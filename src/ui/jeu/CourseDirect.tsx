@@ -4,7 +4,7 @@
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix } from '../../engine';
+import { apercuGrandPrix, propositionsCourse, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 
@@ -46,6 +46,12 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [vitesse, setVitesse] = useState(1);
   const [pauseAlertes, setPauseAlertes] = useState(true);
   const [faits, setFaits] = useState<Fait[]>([]);
+  // D-203 : mode de course (choisi avant le départ), onglet du pilote affiché, propositions déjà présentées (au plus 4 par course).
+  const [mode, setMode] = useState<ModeCourse | null>(gp.direct?.ordres.length ? (e.modeCourse ?? 'assiste') : null);
+  const [onglet, setOnglet] = useState(0);
+  const presentees = useRef<Set<string>>(new Set());
+  const [enCours, setEnCours] = useState<PropositionCourse | null>(null);
+  const BUDGET_PROPOSITIONS = 4;
   const [, setVersion] = useState(0);
   const precedent = useRef<ApercuCourse | null>(null);
   const a = apercuGrandPrix(m, gpId, tour);
@@ -76,7 +82,25 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     return () => clearTimeout(id);
   }, [lecture, tour, vitesse]);
 
+  // Mode assisté : le stratège propose (pause), au plus BUDGET_PROPOSITIONS fois par course.
+  useEffect(() => {
+    if (!a || mode !== 'assiste' || enCours || presentees.current.size >= BUDGET_PROPOSITIONS) return;
+    const p = propositionsCourse(a, e.id, court).find((x) => !presentees.current.has(x.cle));
+    if (p) { presentees.current.add(p.cle); setEnCours(p); setLecture(false); }
+  }, [tour, mode]);
+
   if (!a) return <div class="carte"><p>Cette course ne peut pas être regardée en direct.</p><button class="btn" onClick={terminer}>Retour</button></div>;
+  if (!mode) return (
+    <div class="carte">
+      <h3>{nomCircuit(m, gp.circuit)} — comment gérer la course ?</h3>
+      <div class="actions">
+        {([['assiste', 'Assisté (conseillé)', 'Le stratège gère et vous propose les décisions importantes (au plus 4).'], ['automatique', 'Automatique', 'Le stratège gère tout ; vous regardez.'], ['manuel', 'Manuel', 'Rien n’est automatique : arrêts, pneus et consignes sont à vous.']] as const).map(([k, lib, texte]) => (
+          <button key={k} class={`btn ${k === 'assiste' ? 'principal' : ''}`} title={texte} onClick={() => { const r = commander(partie, 'course.regarder', { grandPrix: gpId, ecurie: e.id, mode: k }); if (r.ok) setMode(k); }}>{lib}</button>
+        ))}
+      </div>
+      <p class="muted petit">Assisté : le stratège gère et propose les décisions importantes (au plus {BUDGET_PROPOSITIONS}). Automatique : il gère tout. Manuel : tout est à vous.</p>
+    </div>
+  );
   const fini = a.tour >= a.tours;
   const ordre = a.etat.ordre;
   const t0 = a.etat.voitures[ordre[0]!]!.temps;
@@ -130,12 +154,29 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
           </table>
         </div>
         <div>
-          {!fini && nosPilotes.map((id) => {
+          {enCours && (
+            <div class="carte attention">
+              <h3>Proposition du stratège</h3>
+              <p>{enCours.texte}</p>
+              <div class="actions">
+                <button class="btn principal" onClick={() => { ordonner(enCours.pilote, enCours.ordre as Record<string, unknown>, `Proposition acceptée : ${enCours.texte}`); setEnCours(null); }}>Accepter</button>
+                <button class="btn" onClick={() => { setFaits((x) => [{ tour: a.tour, texte: `Proposition refusée : ${enCours.texte}` }, ...x]); setEnCours(null); }}>Refuser</button>
+              </div>
+            </div>
+          )}
+          {!fini && nosPilotes.length > 0 && (
+            <div class="actions onglets">
+              {nosPilotes.map((id, i) => <button key={id} class={`btn ${onglet === i ? 'principal' : ''}`} onClick={() => setOnglet(i)}>Pilote {i + 1} : {court(id)}</button>)}
+              <span class="muted petit">Mode {mode === 'assiste' ? 'assisté' : mode}</span>
+            </div>
+          )}
+          {!fini && nosPilotes.filter((_, i) => i === onglet).map((id) => {
             const v = a.etat.voitures[id]!;
-            if (!v.enCourse) return null;
+            if (!v.enCourse) return <div class="carte" key={id}><p>{court(id)} a abandonné.</p></div>;
             return (
               <div class="carte" key={id}>
                 <h3>{nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h3>
+                {(() => { const c = a.partants.find((x) => x.id === id)?.consignes; return c ? <p class="petit">Consignes en cours : conduite {c.conduite}, pneus {c.pneus}, batterie {c.batterie}, carburant {c.carburant}{v.reserve !== undefined ? ` · batterie ${v.reserve.toFixed(1)} / 4` : ''}</p> : null; })()}
                 <p class="muted petit">Pneus {v.composes[v.relais]} depuis {v.tourRelais} tours · arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? ` · prochain arrêt prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ' · plus d’arrêt prévu'}</p>
                 <div class="actions">
                   {(['tendre', 'moyen', 'dur', 'pluie'] as const).map((c) => <button key={c} class="btn" onClick={() => ordonner(id, { arret: c }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${c}`)}>Stand : {c}</button>)}

@@ -127,6 +127,8 @@ export interface Ecurie {
   programmesEssais?: Record<string, ProgrammeEssais[]>;
   /** Phase 13d : style de stratégie en course choisi par le joueur (absent = selon la personnalité du directeur sportif). */
   styleStrategie?: StyleStrategie;
+  /** D-203 : mode de course préféré du joueur (absent = assisté). */
+  modeCourse?: ModeCourse;
   /** Phase 10 : domaines que le joueur confie à son équipe (règles de l'IA). Absent = le joueur décide (défauts inscrits à la prise de fonction). */
   delegations?: Partial<Record<'pilotes' | 'personnel' | 'academie' | 'politique' | 'stands' | 'communication' | 'commercial', boolean>>;
   /** Phase 11 : image publique de l'écurie (−100 à 100, absente = 0). Lue par les sponsors, le conseil et les candidats. */
@@ -647,6 +649,9 @@ export interface Neutralisation { type: 'sc' | 'vsc' | 'rouge'; tour: number; to
  */
 export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant'>> }
 
+/** D-203 : implication du joueur pendant la course regardée : le personnel gère, propose, ou laisse tout au joueur. */
+export type ModeCourse = 'automatique' | 'assiste' | 'manuel';
+
 /** Phase 13d : style du stratège en course. */
 export type StyleStrategie = 'prudent' | 'equilibre' | 'offensif';
 
@@ -712,7 +717,7 @@ export interface GrandPrix {
   /** Phase 13c-2 : tours où la piste change (mouillée ↔ sèche) ; `pluie` donne l'état au départ. */
   changementsMeteo?: number[];
   /** Phase 13e : ordres donnés par le joueur pendant la course regardée en direct (commande `course.ordre`). */
-  direct?: { ordres: OrdreCourse[] };
+  direct?: { ordres: OrdreCourse[]; /** D-203 : écuries dont le joueur pilote lui-même les voitures (mode assisté ou manuel). */ pilotees?: string[] };
 }
 
 export interface LigneClassementPilote {

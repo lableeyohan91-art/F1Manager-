@@ -258,3 +258,13 @@ export const STRATEGE = {
   reference: 12, lectureBase: 0.35, lectureParPoint: 0.04, lectureMin: 0.1, lectureMax: 0.8,
   estimationParPoint: 0.03, estimationMin: 0.5, estimationMax: 1.5, meteoParPoint: 0.1, offensifRisque: 13, prudentRisque: 8, defaut: 10,
 };
+
+/**
+ * D-203, lot 2 — vie des pneus en fourchette (porteur : « selon la température, la chauffe, on attaque ou pas, on suit une voiture de
+ * près ou pas »). Chaque train a une vie réelle cachée = vie nominale × (1 + aléa d'écart type `aleaVie`), au moins `vieMin` × la
+ * nominale ; l'équipe n'en connaît que la nominale (estimation). L'usure s'accumule tour par tour en « tours équivalents » : 1 par tour,
+ * + `suiviUsure` dans l'air perturbé d'une autre voiture (pneus qui surchauffent), `neutralisationUsure` par tour neutralisé ; l'attaque
+ * passe par le facteur d'usure des consignes (13a). Mise en température × (1 + `chauffeParDegre` × (`temperatureReference` − T)), bornée
+ * à [`chauffeMin`, `chauffeMax`] (T : température de l'air du mois, °C). Valeurs PROVISOIRES (D-120).
+ */
+export const PNEUS_VARIABLES = { aleaVie: 0.1, vieMin: 0.7, suiviUsure: 0.35, neutralisationUsure: 0.4, chauffeParDegre: 0.03, temperatureReference: 25, chauffeMin: 0.6, chauffeMax: 1.8 };

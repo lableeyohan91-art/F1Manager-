@@ -15,6 +15,7 @@ export * from './generation/chargement';
 export * from './generation/construction';
 export * from './generation/coherence';
 export * from './systems/saison';
+export * from './systems/saison/propositions';
 export * from './systems/saison/performance';
 export * from './systems/saison/calendrier';
 export * from './diagnostics/indicateurs';

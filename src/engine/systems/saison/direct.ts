@@ -5,7 +5,7 @@
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
 import { table, type Monde } from '../../core/monde';
-import { TABLES, type Circuit, type Ecurie, type GrandPrix, type OrdreCourse, type Personne } from '../../model/types';
+import { TABLES, type Circuit, type Ecurie, type GrandPrix, type ModeCourse, type OrdreCourse, type Personne } from '../../model/types';
 import { toursCourse } from './course-tours';
 
 const COMPOSES_ORDRE = ['tendre', 'moyen', 'dur', 'pluie'];
@@ -48,5 +48,36 @@ export const commandeOrdreCourse: DefinitionCommande = {
       type: 'course.ordre', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: o.pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }],
       importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, tour: o.tour, ...(o.arret ? { arret: o.arret } : {}), ...(o.prolonger ? { prolonger: o.prolonger } : {}), ...(o.consignes ?? {}) },
     });
+  },
+};
+
+/**
+ * D-203 : le joueur commence à regarder la course, dans un mode : automatique (le stratège gère ses voitures comme celles de l'IA),
+ * assisté (le stratège ne décide plus seul : il propose) ou manuel (rien d'automatique). Appelée avant le premier aperçu : la vraie
+ * course rejouera le même mode.
+ */
+export const commandeRegarderCourse: DefinitionCommande = {
+  type: 'course.regarder',
+  valider(monde, c) {
+    const gp = table(monde, TABLES.grandsPrix)[String(c.parametres['grandPrix'] ?? '')] as unknown as GrandPrix | undefined;
+    if (!gp || gp.termine) return 'Grand Prix inconnu ou déjà couru.';
+    const e = table(monde, TABLES.ecuries)[String(c.parametres['ecurie'] ?? '')] as unknown as Ecurie | undefined;
+    if (!e || e.statut !== 'active') return 'Écurie inconnue.';
+    const a = table(monde, TABLES.personnes)[c.auteur] as unknown as Personne | undefined;
+    if (!a || a.statut !== 'actif' || a.ecurie !== e.id || !['team_principal', 'directeur_sportif'].includes(a.poste ?? '')) return 'Seuls le team principal et le directeur sportif dirigent la course.';
+    if (!['automatique', 'assiste', 'manuel'].includes(String(c.parametres['mode']))) return 'Mode : automatique, assisté ou manuel.';
+    if ((gp.direct?.ordres.length ?? 0) > 0) return 'La course a déjà commencé : le mode ne change plus.';
+    return null;
+  },
+  appliquer({ monde }, c) {
+    const gp = table(monde, TABLES.grandsPrix)[String(c.parametres['grandPrix'])] as unknown as GrandPrix;
+    const e = table(monde, TABLES.ecuries)[String(c.parametres['ecurie'])] as unknown as Ecurie;
+    const mode = c.parametres['mode'] as ModeCourse;
+    e.modeCourse = mode;
+    gp.direct ??= { ordres: [] };
+    const autres = (gp.direct.pilotees ?? []).filter((x) => x !== e.id);
+    if (mode === 'automatique') { if (autres.length) gp.direct.pilotees = autres; else delete gp.direct.pilotees; }
+    else gp.direct.pilotees = [...autres, e.id];
+    ajouterEvenement(monde, { type: 'course.regarder', acteurs: [{ id: e.id, role: 'ecurie' }, { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, mode } });
   },
 };

@@ -43,7 +43,7 @@ import { ARRETS, CONSIGNES, HUMAIN_COURSE, METEO, NEUTRALISATIONS, PISTE, QUALIF
 import { courirSurPiste, qualifier, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
 import { commandeStyleStrategie, stratege } from './stratege';
-import { commandeOrdreCourse } from './direct';
+import { commandeOrdreCourse, commandeRegarderCourse } from './direct';
 import { fiabiliteVoiture } from '../monoplaces/physique';
 import { ADUO, MOTORISTE_PUISSANCE } from '../../balance/monoplaces';
 
@@ -122,6 +122,8 @@ export function simulerGrandPrix(monde: Monde, idGp: string): GrandPrix {
 /** Phase 13e : la course vue en direct, arrêtée à la fin du tour `tour`. */
 export interface ApercuCourse {
   gp: string; circuit: string; tour: number; tours: number; tempsS: number; grille: string[]; etat: EtatCourse;
+  /** Partants de la course (état au tour de l'aperçu : consignes en cours, style du stratège…), pour les propositions et les bancs. */
+  partants: Partant[];
   ecuries: Record<string, string>; pluie: boolean; changementsMeteo: number[];
 }
 
@@ -204,7 +206,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     const f = tirageLocal(monde, 'course', gp.id, p.id);
     const consignes = e.consignesCourse?.[p.id] ?? CONSIGNES_NEUTRES;
     let course: ReturnType<typeof courirTours> | undefined;
-    let piste: { strategie: ReturnType<typeof meilleureStrategie>; fReel: number; eq: EquipeArret | undefined } | undefined;
+    let piste: { strategie: ReturnType<typeof meilleureStrategie>; fReel: number; eq: EquipeArret | undefined; fEstime: number } | undefined;
     if (parTours) {
       const eq = table(monde, TABLES.equipesStands)[`stands_${e.id}`] as unknown as EquipeArret | undefined;
       const fReel = facteurUsure(circuit, p.competences['gestionPneus'] ?? 10, voitureDe(monde, e.id).gestionPneus, consignes, mois);
@@ -215,7 +217,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
       const strategie = meilleureStrategie(tours, fEstime, ((perteVoie + immobilisationS) / tempsS) * 100, gp.pluie);
       const fa = tirageLocal(monde, 'course.arrets', gp.id, p.id);
       course = courirTours(tours, strategie, fReel, consignes, tempsS, eq, (x) => fa.chance(x), circuit.sensibilites?.d1['masseKg'] ?? 0, perteVoie);
-      piste = { strategie, fReel, eq };
+      piste = { strategie, fReel, eq, fEstime };
     }
     const voiture = (indices.get(e.id) as number) * ECART_VOITURE_PAR_POINT;
     // D-104 à D-108 : niveau du pilote sur CE circuit, affinité, handicaps de nouveauté ; la difficulté technique amplifie l'influence du pilote.
@@ -278,11 +280,13 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     grille = q.grille;
     const fab = tirageLocal(monde, 'course.abandonTour', gp.id);
     const partantsPiste: Partant[] = calcul.map((c) => ({
-      id: c.p.id, base: -(c.voiture + c.pilote + c.forme) + c.alea + c.pression + c.reglage, strategie: c.piste!.strategie, fReel: c.piste!.fReel, consignes: c.consignes, equipe: c.piste!.eq,
+      id: c.p.id, base: -(c.voiture + c.pilote + c.forme) + c.alea + c.pression + c.reglage, strategie: c.piste!.strategie, fReel: c.piste!.fReel, fEstime: c.piste!.fEstime, consignes: c.consignes, equipe: c.piste!.eq,
       depart: c.p.competences['departs'] ?? 10, depassement: c.p.competences['depassement'] ?? 10, defense: c.p.competences['defense'] ?? 10,
       abandonTour: c.abandon ? 1 + Math.floor(fab.suivant() * tours) : null, ...(c.abandon ? { abandonCause: c.abandon } : {}),
       // 13c-1 : petite erreur possible à chaque tour (régularité, consigne de conduite, pluie, circuit).
       ecurie: c.e.id, style: c.st.style, lecture: c.st.lecture, delaiMeteo: c.st.delaiMeteo,
+      // D-203 : voitures pilotées par le joueur (mode assisté ou manuel) : aucune décision automatique.
+      ...(gp.direct?.pilotees?.includes(c.e.id) ? { manuel: true } : {}),
       // Phase 13e : ordres donnés en direct par le joueur (arrêt, consignes), au tour où ils s'appliquent.
       ...(gp.direct?.ordres.some((o) => o.pilote === c.p.id) ? { ordres: gp.direct.ordres.filter((o) => o.pilote === c.p.id) } : {}),
       pIncidentTour: c.pIncBase / tours, incidentDepart: CONSIGNES.conduite[c.consignes.conduite].incident,
@@ -293,9 +297,9 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     }));
     const facilite = circuit.course ? PISTE.faciliteParDifficulte[circuit.course.difficulteDepassement - 1]!
       : PISTE.facileBase + PISTE.facileParPoint * ((circuit.exigences.lignesDroites ?? 3) - 1);
-    const etat = courirSurPiste(grille, partantsPiste, tours, tempsS, { facilite, airPerturbe: PISTE.airPerturbeS * (circuit.exigences.rapides ?? 3) / 3, perteVoieS: perteVoie, risque: circuit.exigences.risqueAccident, departPluie: gp.pluie, changementsMeteo, exigencePhysique: circuit.exigences.exigencePhysique },
+    const etat = courirSurPiste(grille, partantsPiste, tours, tempsS, { facilite, airPerturbe: PISTE.airPerturbeS * (circuit.exigences.rapides ?? 3) / 3, perteVoieS: perteVoie, risque: circuit.exigences.risqueAccident, departPluie: gp.pluie, changementsMeteo, exigencePhysique: circuit.exigences.exigencePhysique, ...(circuit.temperatureMensuelle ? { temperatureC: circuit.temperatureMensuelle[mois - 1]! } : {}) },
       circuit.sensibilites?.d1['masseKg'] ?? 0, (cle) => tirageLocal(monde, 'course.piste', gp.id, cle), apercuTour);
-    if (apercu) return { gp: gp.id, circuit: gp.circuit, tour: etat.tour, tours, tempsS, grille, etat, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pluie: gp.pluie, changementsMeteo };
+    if (apercu) return { partants: partantsPiste, gp: gp.id, circuit: gp.circuit, tour: etat.tour, tours, tempsS, grille, etat, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pluie: gp.pluie, changementsMeteo };
     // Accident survenu en course (conduite rendue plus agressive par un ordre) : abandon sur incident.
     for (const c of calcul) if (!c.abandon && !etat.voitures[c.p.id]!.enCourse) (c as { abandon: CauseAbandon | null }).abandon = 'incident';
     const parId = new Map(calcul.map((c) => [c.p.id, c]));
@@ -625,6 +629,7 @@ export function installerSaison(moteur: Moteur): Moteur {
   moteur.commandes.enregistrer(commandeProgrammesEssais);
   moteur.commandes.enregistrer(commandeStyleStrategie);
   moteur.commandes.enregistrer(commandeOrdreCourse);
+  moteur.commandes.enregistrer(commandeRegarderCourse);
   return moteur.ajouterSysteme(systemeIntersaison).ajouterSysteme(systemeGrandsPrix).ajouterSysteme(systemeDeveloppement).ajouterSysteme(systemeFinDeSaison);
 }
 
