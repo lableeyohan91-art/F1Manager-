@@ -828,3 +828,15 @@ Aucun code à ce stade.
 
 ### Ajouté
 - Vue 2D de la course en direct : vrai tracé du circuit, un point par voiture (couleur par écurie, vos pilotes nommés), glissement d'un tour au suivant, piste mouillée et neutralisations visibles.
+
+## [Campagnes de test du moteur de course] — 28/11/2026
+
+### Ajouté
+- Outils `tools/campagne-g.mts` (valeur des décisions du joueur), `tools/campagne-cd.mts` (consignes et arrêts), `tools/campagne-e.mts` (météo), `tools/campagne-f.mts` (incidents et cohérence), `tools/campagne-pieces.mts` (pièces en course), `tools/scenarios-emergents.mts` (10 scénarios) ; banc des pilotes complété (toutes les compétences, sec et pluie).
+- Ordres en direct « rester dehors » (overcut) et « garder ces pneus » (pari météo).
+- Interrupteurs de banc `course.erreurs`, `course.pannes`, `course.incidents`, scénarios météo imposés ; test de déterminisme.
+
+### Corrigé
+- Un arrêt demandé en direct avance le prochain arrêt prévu au lieu de supprimer les suivants.
+- L'anticipation de la pluie par le joueur n'est plus annulée par la réaction automatique.
+- Une conduite rendue agressive en course augmente le risque d'accident.

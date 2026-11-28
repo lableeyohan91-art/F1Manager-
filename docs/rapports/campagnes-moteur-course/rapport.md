@@ -21,6 +21,7 @@
 | Les temps et les positions sont-ils cohérents ? (F) | 0 anomalie sur 60 courses vérifiées tour par tour | **favorable** |
 | Les pièces servent-elles en course ? (XIV) | Oui : fond plat +5 = +1,45 place par course ; pontons : effet presque nul | favorable, pontons à revoir |
 | Une seule philosophie technique domine-t-elle ? (A) | Oui : l'adhérence mécanique gagne les 30 circuits | **défavorable** (connu) |
+| Une petite équipe peut-elle remonter ? (XII) | Oui : Haas top 3 en 10 saisons dans 30 % des cas ; mais en 50 saisons, titre dans 70 % des cas (presque garanti) | à discuter |
 | Les 10 scénarios émergent-ils ? | 8 sur 10 apparaissent seuls ou par les décisions du joueur ; **la remontée mémorable (scénario 10) n'apparaît jamais** | partiel |
 
 Corrections faites pendant les campagnes (bugs trouvés par les tests) :
@@ -137,6 +138,34 @@ Réponses aux deux questions du porteur :
 Défavorables : **B = A**, il n'existe pas encore de conseil de l'ingénieur distinct de la décision automatique ; la marge de progression
 du joueur reste modeste (environ 0,3 place par course), parce que l'IA automatique est déjà presque optimale et que les arrêts ne
 rapportent pas.
+
+## 7 bis. Partie XII — plusieurs décennies (`decennies.md`, `campagne-10x50.md`)
+
+10 graines × 50 saisons, l'IA seule (aucune décision du joueur) :
+
+10 graines, jusqu'à 50 saisons (diagnostic des hiérarchies).
+
+| Mesure | 10 saisons | 30 saisons | 50 saisons |
+| --- | --- | --- | --- |
+| Champions constructeurs différents | 4.2 | 8.9 | 10.1 |
+| Plus longue série de titres consécutifs | 4.0 | 4.3 | 4.7 |
+| Séries avec 5 titres consécutifs ou plus | 30 % | 40 % | 40 % |
+| Grandes équipes (top 3 au début) tombées au 8e rang ou plus bas | 2.3 | 4.0 | 4.0 |
+| Petites équipes (8e ou plus bas au début) montées dans le top 3 | 1.3 | 2.6 | 2.8 |
+| Haas : meilleur classement constructeurs (moyenne) | 5.6 | 2.2 | 1.4 |
+| Haas : au moins une fois dans le top 3 | 30 % | 80 % | 100 % |
+| Haas : au moins un titre | 0 % | 40 % | 70 % |
+
+Sur 50 saisons : 20,9 champions pilotes différents, 8,1 vainqueurs de Grand Prix par saison, la dernière écurie marque dans 86 % des
+saisons, titre ouvert avant la dernière manche dans 29 % des saisons.
+
+Lecture :
+- **dynasties** : la plus longue série dure 4 à 5 titres, et 40 % des séries ont 5 titres consécutifs ou plus. Une dynastie existe, mais
+  aucune domination n'est éternelle ;
+- **Haas** remonte : top 3 en 10 saisons dans 30 % des cas, titre dans 0 % ; en 50 saisons, top 3 dans 100 % des cas et titre dans 70 %.
+  **À discuter** : sur 50 ans, la remontée devient presque garantie, et 10 écuries sur 11 finissent par être championnes (en F1 réelle,
+  environ 6 écuries actuelles sur 10 ont un titre en 50 ans). Le monde est peut-être un peu trop égalitaire à long terme. Ce n'est pas une
+  priorité (personne ne joue 50 saisons), mais le cahier des charges dit « progression possible, pas garantie ».
 
 ## 8. Partie XIII — finesse, déterminisme, performances (`perf.md`)
 
