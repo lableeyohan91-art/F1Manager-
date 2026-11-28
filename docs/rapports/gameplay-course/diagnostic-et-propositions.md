@@ -145,3 +145,19 @@ pluie, ne reste jamais en piste exprès sous voiture de sécurité.
 3. **Lot 4 (météo)** : on fait tout (humidité, intensité, intermédiaires, radar), ou d'abord radar + intermédiaires ?
 4. **Drapeau rouge** : règle de notre jeu pour les pneus à la reprise : **changement libre** (comme en F1 actuelle), ou changement
    obligatoire de composé ?
+
+## 7. Retours du porteur (29/11) — propositions ajustées, EN ATTENTE DE VALIDATION
+
+Le porteur : « après je valide ». Ajustements intégrés :
+- **Lot 2 (pneus)** : « trop prévisible, la durée de vie devrait être une **fourchette** selon la température, la chauffe (on attaque ou
+  pas), on suit une voiture de près ou pas ». La vie réelle d'un train devient incertaine : température de piste, consigne d'attaque,
+  tours passés dans l'air perturbé d'une autre voiture (surchauffe), aléa propre au train. L'équipe n'en voit qu'une **estimation en
+  fourchette**, plus précise avec un bon stratège et les longs relais des essais libres.
+- **Lot 3 (undercut)** : réponse à « pourquoi l'undercut n'apporte pas ? » : le gain existe (≈ 0,8 s au 1er tour, ≈ 1,3 s au 2e, contre
+  des pneus de 20 tours), mais la mise en température en mange une partie et, sur la plupart des circuits, on double facilement en piste,
+  donc passer par les stands n'apporte rien de plus. Les lots 2 et 3 traitent les deux causes, sans bonus nommé.
+- **Lot 10 (météo)** : tout est fait (humidité progressive, intensité, radar imparfait), **intermédiaires** indispensables.
+- **Drapeau rouge** : changement de pneus **libre**.
+- **Question encore sans réponse** : mode assisté par défaut et nombre maximal de propositions par course (Claude Code propose 4).
+
+Statut : **à valider** par le porteur avant tout code (CLAUDE.md).
