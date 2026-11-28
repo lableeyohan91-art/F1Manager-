@@ -16,7 +16,7 @@ const [N, sortie] = [Number(process.argv[2] ?? 3), process.argv[3] ?? 'campagne-
 const ECURIE = 'eq_haas';
 const NIV = ['agressive', 'neutre', 'conservatrice'];
 const lignes: any[] = [];
-type Gen = (ids: string[], tours: number, plan: Map<string, number[]>) => any[];
+type Gen = (ids: string[], tours: number, plan: Map<string, number[]>, composes: Map<string, string[]>) => any[];
 const profils: Record<string, { ordres: Gen; style?: string }> = {};
 for (const c of NIV) for (const b of NIV) for (const f of NIV) for (const pn of NIV)
   profils[`C:${c[0]}${b[0]}${f[0]}${pn[0]}`] = { ordres: (ids) => ids.map((id) => ({ tour: 1, pilote: id, consignes: { conduite: c, batterie: b, carburant: f, pneus: pn } })) };
@@ -25,8 +25,9 @@ profils['Cv:économie ponctuelle (tours 1-15)'] = { ordres: (ids) => ids.flatMap
 profils['Cv:préservation des pneus 1re moitié'] = { ordres: (ids, t) => ids.flatMap((id) => [{ tour: 1, pilote: id, consignes: { pneus: 'conservatrice' } }, { tour: Math.round(t / 2), pilote: id, consignes: { pneus: 'neutre' } }]) };
 profils['Cv:attaque finale (10 derniers tours)'] = { ordres: (ids, t) => ids.map((id) => ({ tour: t - 9, pilote: id, consignes: { conduite: 'agressive', batterie: 'agressive', pneus: 'agressive' } })) };
 profils['Cv:batterie gardée puis attaque finale'] = { ordres: (ids, t) => ids.flatMap((id) => [{ tour: 1, pilote: id, consignes: { batterie: 'conservatrice' } }, { tour: t - 9, pilote: id, consignes: { batterie: 'agressive' } }]) };
-for (const d of [-10, -5]) profils[`D:arrêt anticipé de ${-d} tours`] = { ordres: (ids, _t, plan) => ids.flatMap((id) => { const p = plan.get(id)!; return p.length > 1 && p[0]! + d >= 2 ? [{ tour: p[0]! + d, pilote: id, arret: 'moyen' }] : []; }) };
-for (const d of [5, 10]) profils[`D:arrêt retardé de ${d} tours`] = { ordres: (ids) => ids.map((id) => ({ tour: 1, pilote: id, prolonger: d })) };
+// Arrêt anticipé avec le composé prévu par la stratégie (correction du 29/11 : la 1re version imposait des moyens).
+for (const d of [-10, -5, -2]) profils[`D:arrêt anticipé de ${-d} tours`] = { ordres: (ids, _t, plan, comp) => ids.flatMap((id) => { const p = plan.get(id)!; return p.length > 1 && p[0]! + d >= 2 ? [{ tour: p[0]! + d, pilote: id, arret: comp.get(id)![1] }] : []; }) };
+for (const d of [2, 5, 10]) profils[`D:arrêt retardé de ${d} tours`] = { ordres: (ids) => ids.map((id) => ({ tour: 1, pilote: id, prolonger: d })) };
 for (const st of ['prudent', 'equilibre', 'offensif']) profils[`D:style ${st}`] = { ordres: () => [], style: st };
 profils['réf:aucun ordre'] = { ordres: () => [] };
 
@@ -40,10 +41,12 @@ for (let g = 1; g <= N; g++) {
       if (a0) {
         const ids = Object.entries(a0.ecuries).filter(([, ec]) => ec === ECURIE).map(([id]) => id);
         const plan = new Map(ids.map((id) => [id, a0.etat.voitures[id].plan]));
+        const composes = new Map(ids.map((id) => [id, a0.etat.voitures[id].composes]));
         const saison = m.tables['saisons'][`ssn_${gp.saison}`];
         for (const [nom, pr] of Object.entries(profils)) {
+          if (process.env.FILTRE && !nom.startsWith(process.env.FILTRE) && !nom.startsWith('réf')) continue;
           const avant = e.styleStrategie; if (pr.style) e.styleStrategie = pr.style;
-          gp.direct = { ordres: pr.ordres(ids, a0.tours, plan) };
+          gp.direct = { ordres: pr.ordres(ids, a0.tours, plan, composes) };
           const a = eng.apercuGrandPrix(m, gp.id, 999)!;
           delete gp.direct; if (pr.style) { if (avant) e.styleStrategie = avant; else delete e.styleStrategie; }
           const fin = a.etat.ordre.filter((id: string) => a.etat.voitures[id].enCourse);

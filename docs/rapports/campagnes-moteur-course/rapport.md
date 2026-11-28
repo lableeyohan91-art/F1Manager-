@@ -92,6 +92,9 @@ Voiture identique, 120 courses (sec puis pluie). Le même pilote avec +5 points 
 | arrêt anticipé de 5 tours | 17,07 | −2,2 |
 | arrêt anticipé de 10 tours | 17,53 | −2,6 |
 
+> **Correction du 29/11** : ces chiffres sont en partie des artefacts (ordres figés au départ, en conflit avec le stratège automatique de
+> l'écurie et avec la météo) : voir `docs/rapports/gameplay-course/diagnostic-et-propositions.md` § 2.1.
+
 **Défavorable** : le moment d'arrêt choisi par la stratégie est un optimum trop pointu ; tout écart coûte cher, l'undercut ne rapporte
 pas en moyenne. Causes probables : falaise des pneus brutale, dépassements assez faciles (la place gagnée au stand vaut peu). C'est le
 premier chantier de la campagne d'équilibrage si l'on veut que les paris d'arrêt existent (scénarios 1 et 2).
