@@ -4,9 +4,9 @@
  * ressortir à sa vraie place, abandons au tour où ils arrivent). Fonctions pures : l'état d'une course est un objet sérialisable, avancé
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
-import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, HUMAIN_COURSE, METEO, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, METEO, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
-import type { Flux } from '../../core/hasard';
+import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
 import { arretEquipe, coutRelais, type Compose, type EquipeArret, type Strategie } from './course-tours';
 
@@ -75,6 +75,8 @@ export interface Partant {
   ecurie?: string; style?: StyleStrategie; lecture?: number; delaiMeteo?: number;
   /** 13e : ordres du joueur donnés en direct (arrêt, consignes), appliqués au début du tour indiqué. */
   ordres?: OrdreCourse[];
+  /** D-203, lot 7 : erreur d'estimation du stratège de l'écurie (écart type, en places). */
+  bruitEstimation?: number;
   /** Chantier gameplay (D-203) : voiture pilotée par le joueur (mode assisté ou manuel) : aucune décision automatique (stratège, arrêt
    * sous neutralisation, changement de pneus à la météo) ; le joueur décide, aidé par les propositions. */
   manuel?: boolean;
@@ -116,6 +118,8 @@ export interface EtatCourse {
   exigencePhysique?: number;
   /** D-203 : perte d'un passage par la voie des stands (s), pour recalculer une stratégie en course. */
   perteVoieS?: number;
+  /** D-203, lot 7 : course projetée par un stratège (aucune décision imbriquée). */
+  projection?: boolean;
   /** D-203, lot 2 : température de l'air pendant la course (°C), pour la mise en température des pneus. */
   temperatureC?: number;
 }
@@ -164,7 +168,8 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
   let carburant = effetMasse(masse - CONDITIONS_COURSE.carburantMoyenKg, d1MasseS, e.tempsS);
   const conso = e.tours * CONSIGNES.carburant[p.consignes.carburant].conso;
   const manque = Math.max(0, conso - e.tours * (1 + RESSOURCES.margeCarburant + charge));
-  carburant += (manque * RESSOURCES.economieParTourManquant) / e.tours;
+  // D-203, lot 6 : l'économie forcée se paie dans le dernier tiers de la course (on a roulé plus vite avant).
+  if (t > e.tours * (1 - RESSOURCES.partFinEconomie)) carburant += (manque * RESSOURCES.economieParTourManquant) / (e.tours * RESSOURCES.partFinEconomie);
   const rythme = CONSIGNES.conduite[p.consignes.conduite].rythme + CONSIGNES.pneus[p.consignes.pneus].rythme + CONSIGNES.carburant[p.consignes.carburant].rythme;
   // 13c-2 : piste mouillée ou sèche à ce tour, par rapport au départ ; pneus inadaptés.
   const mouille = meteoAuTour(e, t);
@@ -197,7 +202,7 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
   const prevOrdre = e.ordre.filter((id) => e.voitures[id]!.enCourse);
   const ecartDevant = new Map<string, number>();
   prevOrdre.forEach((id, i) => { if (i > 0) ecartDevant.set(id, e.voitures[id]!.temps - e.voitures[prevOrdre[i - 1]!]!.temps); });
-  decisionsStrategie(e, partants, t, prevOrdre, ecartDevant, tirage);
+  decisionsStrategie(e, partants, t, prevOrdre, ecartDevant, tirage, circuit, d1MasseS);
   const propre = new Map<string, { fin: number; arret: boolean; tourS: number }>();
   for (const id of prevOrdre) {
     const v = e.voitures[id]!, p = partants.get(id)!;
@@ -207,7 +212,8 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
     let tourS = s + e.tempsS * (f.normale(0, PISTE.aleaTourPct) / 100);
     // 13c-1 : petite erreur (sortie large, blocage de roue).
     // 13c-3 : la fatigue et la pression de fin de course (podium, voiture juste derrière) rendent les erreurs plus probables.
-    let pErr = p.pErreur ?? 0;
+    // D-203, lot 6 : la conduite du tour (consigne en cours) règle le risque de petite erreur.
+    let pErr = (p.pErreur ?? 0) * CONSIGNES.conduite[p.consignes.conduite].incident;
     const H = HUMAIN_COURSE, fMax = H.fatigueParPoint * 3 * H.conditionMax;
     pErr *= 1 + H.erreurFatigue * (fatigue(e, p, t) / fMax);
     const rang = prevOrdre.indexOf(id), derriere = prevOrdre[rang + 1];
@@ -329,17 +335,61 @@ function risqueEnCourse(e: EtatCourse, partants: Map<string, Partant>, t: number
  * undercut sur la voiture devant, ou couverture quand la voiture derrière vient de s'arrêter. Il ne voit une occasion qu'avec la
  * probabilité `lecture` (compétence stratégie du directeur sportif).
  */
-function decisionsStrategie(e: EtatCourse, partants: Map<string, Partant>, t: number, ordre: string[], ecartDevant: Map<string, number>, tirage: (cle: string) => Flux): void {
+function decisionsStrategie(e: EtatCourse, partants: Map<string, Partant>, t: number, ordre: string[], ecartDevant: Map<string, number>, tirage: (cle: string) => Flux, circuit: CircuitPiste, d1MasseS: number): void {
   if (t <= 1) return;
-  ordre.forEach((id) => {
-    const v = e.voitures[id]!, p = partants.get(id)!;
+  for (const id of ordre) {
+    const v = e.voitures[id]!;
     v.toursBloque = (ecartDevant.get(id) ?? Infinity) < UNDERCUT.ecartBloqueS ? (v.toursBloque ?? 0) + 1 : 0;
+  }
+  if (e.projection) return; // pas de décision dans une course projetée
+  ordre.forEach((id, i) => {
+    const v = e.voitures[id]!, p = partants.get(id)!;
     if (!p.style || p.manuel || v.ordreTour === t) return;
     const o = occasion(e, partants, t, ordre, ecartDevant, id, p.style);
     if (!o || !tirage(`${id}|s${t}`).chance(p.lecture ?? 0)) return;
+    // D-203, lots 7-8 : le stratège projette la course avec et sans l'arrêt ; il agit si son estimation (imparfaite) dépasse son seuil.
+    const est = estimerDecision(e, partants, circuit, d1MasseS, id, { arret: v.composes[v.relais + 1] }, t) + tirage(`${id}|e${t}`).normale(0, p.bruitEstimation ?? EVALUATION.bruitBase);
+    if (est < seuilDecision(p.style, i + 1)) return;
     replanifier(e, v, p, v.tourRelais + 1, e.tours - t);
     v.decisions++;
   });
+}
+
+/** Seuil d'action (places estimées) selon le style et la situation : on tente davantage hors des points, on protège un podium. */
+export function seuilDecision(style: StyleStrategie, position: number): number {
+  const E = EVALUATION;
+  return (E.seuils[style] ?? E.seuils['equilibre']!) - (position > E.points ? E.risqueHorsPoints : 0) + (position <= E.podium ? E.prudencePodium : 0);
+}
+
+/**
+ * Projection de la fin de course, telle qu'un stratège peut l'imaginer au tour `t` : copie de l'état, aucune panne ni neutralisation
+ * future, météo connue jusqu'au tour en cours, vie des pneus nominale (la vie réelle de chaque train est inconnue), petites erreurs et
+ * accidents retirés, hasard propre à la projection. `ordres` : décisions supposées.
+ */
+export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, ordres: OrdreCourse[], graine: string): EtatCourse {
+  const c = structuredClone(e);
+  c.projection = true; c.debrisTour = null;
+  if (c.changementsMeteo) c.changementsMeteo = c.changementsMeteo.filter((x) => x <= e.tour + 1);
+  const ps = new Map<string, Partant>();
+  for (const [id, p] of partants) {
+    ps.set(id, { ...p, consignes: { ...p.consignes }, abandonTour: p.abandonTour !== null && p.abandonTour <= e.tour ? p.abandonTour : null, pErreur: 0, pIncidentTour: 0,
+      ordres: [...(p.ordres ?? []).filter((o) => o.tour > e.tour), ...ordres.filter((o) => o.pilote === id)] });
+    const v = c.voitures[id];
+    if (v) { const k = COMPOSES[v.composes[v.relais] as Compose]; v.vieTrain = k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, p.fEstime ?? p.fReel)); }
+  }
+  const tir = (cle: string) => new Flux(etatInitialFlux(0, `projection|${graine}|${cle}`));
+  while (c.tour < c.tours) avancerTour(c, ps, { ...circuit, changementsMeteo: c.changementsMeteo }, d1MasseS, tir);
+  return c;
+}
+
+/** Places estimées gagnées par une décision prise au tour `t` (projection avec et sans, même hasard de projection). */
+export function estimerDecision(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, id: string, decision: Omit<OrdreCourse, 'tour' | 'pilote'>, t: number): number {
+  const graine = `${id}|${t}`;
+  const place = (x: EtatCourse) => { const f = x.ordre.filter((k) => x.voitures[k]!.enCourse); const p = f.indexOf(id); return p >= 0 ? p + 1 : f.length + 1; };
+  const sans = projeter(e, partants, circuit, d1MasseS, [], graine);
+  const avec = projeter(e, partants, circuit, d1MasseS, [{ tour: t, pilote: id, ...decision } as OrdreCourse], graine);
+  const dt = (sans.voitures[id]!.temps - avec.voitures[id]!.temps) / Math.max(1, e.tempsS / 30); // ~3 s ≈ 1 place pour départager
+  return place(sans) - place(avec) + Math.max(-0.5, Math.min(0.5, dt * 0.1));
 }
 
 /**
@@ -372,7 +422,7 @@ export function fatigue(e: EtatCourse, p: Partant, t: number): number {
   const ex = Math.max(0, (e.exigencePhysique ?? H.exigenceNeutre) - H.exigenceNeutre);
   const avance = Math.max(0, (t / e.tours - H.debutFatigue) / (1 - H.debutFatigue));
   const k = Math.min(H.conditionMax, Math.max(H.conditionMin, 1 - H.conditionParPoint * ((p.condition ?? H.conditionReference) - H.conditionReference)));
-  return H.fatigueParPoint * ex * avance * k;
+  return H.fatigueParPoint * ex * avance * k * (H.fatigueConsigne[p.consignes.conduite] ?? 1);
 }
 
 /* ===================================================================== D-203, lot 2 : pneus */
@@ -509,8 +559,20 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
     const restants = v.plan.length - 1 - v.relais;
     if (n.type === 'rouge') {
       // Drapeau rouge : pneus neufs pour tous au premier tour, sans perte (le relais suivant commence si un arrêt restait à faire).
-      if (premier) { if (restants > 0) { replanifier(e, v, p, v.tourRelais, e.tours - e.tour); v.relais++; } v.tourRelais = 0; nouveauTrain(v, p, tirage); }
-    } else if (!p.manuel && v.ordreTour !== t && restants > 0 && v.tourRelais + 1 >= (p.style ? STYLES_STRATEGIE[p.style].partRelaisSc : N.partRelaisArret) * v.plan[v.relais]!) replanifier(e, v, p, v.tourRelais + 1, e.tours - t);
+      if (premier) {
+        // D-203, lot 5 : changement de pneus libre pour tous ; le composé choisi par le joueur (ordre de ce tour) est respecté.
+        const impose = v.ordreTour === t ? v.composes[v.relais + 1] as Compose : undefined;
+        replanifier(e, v, p, v.tourRelais, e.tours - e.tour, impose); v.relais++; v.tourRelais = 0; nouveauTrain(v, p, tirage);
+      }
+    } else if (!p.manuel && v.ordreTour !== t && restants > 0) {
+      const seuilFait = (p.style ? STYLES_STRATEGIE[p.style].partRelaisSc : N.partRelaisArret) * v.plan[v.relais]!;
+      if (e.projection || !p.style) { if (v.tourRelais + 1 >= seuilFait) replanifier(e, v, p, v.tourRelais + 1, e.tours - t); }
+      // D-203, lots 7-8 : au premier tour neutralisé, le stratège projette « s'arrêter maintenant » contre « rester en piste ».
+      else if (premier && v.tourRelais + 1 >= N.partRelaisMinEvaluation * v.plan[v.relais]!) {
+        const est = estimerDecision(e, partants, circuit, d1MasseS, id, { arret: v.composes[v.relais + 1] }, t) + tirage(`${id}|n${t}`).normale(0, p.bruitEstimation ?? EVALUATION.bruitBase);
+        if (est >= seuilDecision(p.style, ordre.indexOf(id) + 1) - N.bonusEvaluationNeutralisation) replanifier(e, v, p, v.tourRelais + 1, e.tours - t);
+      }
+    }
     reagirMeteo(e, v, p, t, tirage);
     const f = tirage(`${id}|t${t}`);
     const { arret, perteArretS } = tempsDuTour(e, v, p, d1MasseS, circuit.perteVoieS, (x) => f.chance(x), facteurStand);

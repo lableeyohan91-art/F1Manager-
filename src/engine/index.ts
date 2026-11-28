@@ -16,6 +16,7 @@ export * from './generation/construction';
 export * from './generation/coherence';
 export * from './systems/saison';
 export * from './systems/saison/propositions';
+export { bilanOrdre, type BilanOrdre } from './systems/saison/direct';
 export * from './systems/saison/performance';
 export * from './systems/saison/calendrier';
 export * from './diagnostics/indicateurs';

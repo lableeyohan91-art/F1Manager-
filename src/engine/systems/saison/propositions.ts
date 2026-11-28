@@ -3,24 +3,32 @@
  * avec la seule information visible (positions, écarts, tours faits sur les pneus, arrêts des autres, météo du moment) : jamais avec
  * l'avenir. Le joueur accepte (l'ordre est envoyé par la commande commune `course.ordre`) ou refuse.
  */
-import { UNDERCUT } from '../../balance/course';
+import { EVALUATION, UNDERCUT } from '../../balance/course';
+import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
-import { meteoAuTour, occasion, type Partant } from './course-piste';
+import { estimerDecision, meteoAuTour, occasion, type Partant } from './course-piste';
 import type { ApercuCourse } from './index';
 
-export type TypeProposition = 'undercut' | 'couverture' | 'neutralisation' | 'meteo' | 'overcut';
+export type TypeProposition = 'undercut' | 'couverture' | 'neutralisation' | 'meteo' | 'overcut' | 'rouge';
 export interface PropositionCourse {
   /** Identifie l'occasion (une seule proposition par type, par pilote et par relais). */
   cle: string;
   pilote: string; type: TypeProposition; texte: string;
   ordre: Omit<OrdreCourse, 'tour' | 'pilote'>;
+  /** D-203, lot 7 : places que le stratège pense gagner (projection sans connaissance de l'avenir, avec son erreur) ; conseil. */
+  estimation: number; recommande: boolean;
 }
 
 const PNEU_SEC = (reste: number) => (reste <= 14 ? 'tendre' : reste <= 24 ? 'moyen' : 'dur') as 'tendre' | 'moyen' | 'dur';
 
-export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: string) => string = (x) => x): PropositionCourse[] {
-  const e = a.etat, t = a.tour + 1, res: PropositionCourse[] = [];
-  if (a.tour >= a.tours - 1) return res;
+/**
+ * `tous` : toutes les occasions, même celles que le stratège déconseille (bancs). Sinon : les occasions recommandées, plus les alertes
+ * (météo, neutralisation) toujours présentées avec le conseil du stratège.
+ */
+export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: string) => string = (x) => x, tous = false): PropositionCourse[] {
+  const e = a.etat, t = a.tour + 1;
+  const res: Omit<PropositionCourse, 'estimation' | 'recommande'>[] = [];
+  if (a.tour >= a.tours - 1) return [];
   const ordre = e.ordre.filter((id) => e.voitures[id]!.enCourse);
   const ecartDevant = new Map<string, number>();
   ordre.forEach((id, i) => { if (i > 0) ecartDevant.set(id, e.voitures[id]!.temps - e.voitures[ordre[i - 1]!]!.temps); });
@@ -39,6 +47,16 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
           texte: mouille ? `${nom(id)} est en pneus secs sur une piste mouillée : rentrer pour des pneus pluie ?` : `La piste sèche : ${nom(id)} peut repasser en pneus secs.` });
         continue;
       }
+    }
+    // Drapeau rouge (lot 5) : changement de pneus libre avant la reprise ; le stratège compare les composés.
+    const derniere = e.neutralisations[e.neutralisations.length - 1];
+    if (e.neutralisation?.type === 'rouge' && derniere?.tour === t) {
+      const choix = (meteoAuTour(e, t) ? ['pluie'] : ['tendre', 'moyen', 'dur']) as ('tendre' | 'moyen' | 'dur' | 'pluie')[];
+      const scores = choix.map((c) => ({ c, s: estimerDecision(e, partants, a.circuitPiste, a.d1MasseS, id, { arret: c }, t) }));
+      const meilleur = scores.sort((x, y) => y.s - x.s)[0]!;
+      res.push({ cle: cle('rouge'), pilote: id, type: 'rouge', ordre: { arret: meilleur.c },
+        texte: `Drapeau rouge : changement de pneus libre avant la reprise. Pour ${nom(id)}, le stratège conseille des ${meilleur.c} (vous pouvez choisir un autre composé dans l'onglet du pilote).` });
+      continue;
     }
     // Neutralisation : arrêt à perte réduite si le relais est assez avancé.
     if (e.neutralisation && e.neutralisation.type !== 'rouge' && restants > 0 && fait >= 0.5) {
@@ -60,5 +78,16 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
     if (!o && restants > 0 && fait >= 0.6 && fait < 0.95 && justeDevant) res.push({ cle: cle('overcut'), pilote: id, type: 'overcut', ordre: { prolonger: 3 },
       texte: `${nom(justeDevant)} vient de s'arrêter devant ${nom(id)}. Rester dehors 3 tours de plus (overcut) ? Il faut que nos pneus tiennent.` });
   }
-  return res;
+  // Estimation du stratège pour chaque occasion, puis tri : alertes toujours présentées ; le reste seulement s'il est recommandé.
+  const sorties: PropositionCourse[] = [];
+  for (const r of res) {
+    const p = partants.get(r.pilote);
+    const bruit = new Flux(etatInitialFlux(0, `estimation|${a.gp}|${r.cle}|${a.tour}`)).normale(0, p?.bruitEstimation ?? EVALUATION.bruitBase);
+    const est = Math.round((estimerDecision(e, partants, a.circuitPiste, a.d1MasseS, r.pilote, r.ordre, t) + bruit) * 10) / 10;
+    const recommande = est >= EVALUATION.seuilProposition;
+    const conseil = `Estimation du stratège : ${est >= 0 ? '+' : ''}${est.toLocaleString('fr-FR')} place${Math.abs(est) >= 2 ? 's' : ''} (${recommande ? 'conseillé' : 'déconseillé'} ; ce n'est qu'une estimation).`;
+    const x = { ...r, estimation: est, recommande, texte: `${r.texte} ${conseil}` };
+    if (tous || recommande || r.type === 'meteo' || r.type === 'neutralisation' || r.type === 'rouge') sorties.push(x);
+  }
+  return sorties;
 }

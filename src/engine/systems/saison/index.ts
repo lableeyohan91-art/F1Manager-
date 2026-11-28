@@ -40,7 +40,7 @@ import { partRecherche } from '../technique/acces';
 import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, pilotesTitulaires, voitureDe } from './performance';
 import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, courirTours, facteurUsure, meilleureStrategie, tempsTourS, toursCourse, type EquipeArret } from './course-tours';
 import { ARRETS, CONSIGNES, HUMAIN_COURSE, METEO, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
-import { courirSurPiste, qualifier, type EtatCourse, type Partant } from './course-piste';
+import { courirSurPiste, qualifier, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
 import { commandeStyleStrategie, stratege } from './stratege';
 import { commandeOrdreCourse, commandeRegarderCourse } from './direct';
@@ -124,6 +124,8 @@ export interface ApercuCourse {
   gp: string; circuit: string; tour: number; tours: number; tempsS: number; grille: string[]; etat: EtatCourse;
   /** Partants de la course (état au tour de l'aperçu : consignes en cours, style du stratège…), pour les propositions et les bancs. */
   partants: Partant[];
+  /** Données du circuit pour la course et sensibilité à la masse : pour les projections du stratège (D-203, lot 7). */
+  circuitPiste: CircuitPiste; d1MasseS: number;
   ecuries: Record<string, string>; pluie: boolean; changementsMeteo: number[];
 }
 
@@ -284,7 +286,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
       depart: c.p.competences['departs'] ?? 10, depassement: c.p.competences['depassement'] ?? 10, defense: c.p.competences['defense'] ?? 10,
       abandonTour: c.abandon ? 1 + Math.floor(fab.suivant() * tours) : null, ...(c.abandon ? { abandonCause: c.abandon } : {}),
       // 13c-1 : petite erreur possible à chaque tour (régularité, consigne de conduite, pluie, circuit).
-      ecurie: c.e.id, style: c.st.style, lecture: c.st.lecture, delaiMeteo: c.st.delaiMeteo,
+      ecurie: c.e.id, style: c.st.style, lecture: c.st.lecture, delaiMeteo: c.st.delaiMeteo, bruitEstimation: c.st.bruit,
       // D-203 : voitures pilotées par le joueur (mode assisté ou manuel) : aucune décision automatique.
       ...(gp.direct?.pilotees?.includes(c.e.id) ? { manuel: true } : {}),
       // Phase 13e : ordres donnés en direct par le joueur (arrêt, consignes), au tour où ils s'appliquent.
@@ -292,14 +294,15 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
       pIncidentTour: c.pIncBase / tours, incidentDepart: CONSIGNES.conduite[c.consignes.conduite].incident,
       ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? 10, condition: c.p.competences['condition'] ?? 10, sangFroid: c.p.traits['sangFroid'] ?? 10,
       // `course.erreurs` = 0 : aucune petite erreur (banc d'essai).
-      pErreur: parametre(monde, 'course.erreurs', 1) <= 0 ? 0 : (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (20 - (c.p.competences['regularite'] ?? 10))) * CONSIGNES.conduite[c.consignes.conduite].incident
+      pErreur: parametre(monde, 'course.erreurs', 1) <= 0 ? 0 : (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (20 - (c.p.competences['regularite'] ?? 10))) /* × consigne du tour (course-piste) */
         * (gp.pluie ? NEUTRALISATIONS.erreurPluie : 1) * (circuit.exigences.risqueAccident / NEUTRALISATIONS.risqueReference),
     }));
     const facilite = circuit.course ? PISTE.faciliteParDifficulte[circuit.course.difficulteDepassement - 1]!
       : PISTE.facileBase + PISTE.facileParPoint * ((circuit.exigences.lignesDroites ?? 3) - 1);
-    const etat = courirSurPiste(grille, partantsPiste, tours, tempsS, { facilite, airPerturbe: PISTE.airPerturbeS * (circuit.exigences.rapides ?? 3) / 3, perteVoieS: perteVoie, risque: circuit.exigences.risqueAccident, departPluie: gp.pluie, changementsMeteo, exigencePhysique: circuit.exigences.exigencePhysique, ...(circuit.temperatureMensuelle ? { temperatureC: circuit.temperatureMensuelle[mois - 1]! } : {}) },
-      circuit.sensibilites?.d1['masseKg'] ?? 0, (cle) => tirageLocal(monde, 'course.piste', gp.id, cle), apercuTour);
-    if (apercu) return { partants: partantsPiste, gp: gp.id, circuit: gp.circuit, tour: etat.tour, tours, tempsS, grille, etat, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pluie: gp.pluie, changementsMeteo };
+    const circuitPiste: CircuitPiste = { facilite, airPerturbe: PISTE.airPerturbeS * (circuit.exigences.rapides ?? 3) / 3, perteVoieS: perteVoie, risque: circuit.exigences.risqueAccident, departPluie: gp.pluie, changementsMeteo, exigencePhysique: circuit.exigences.exigencePhysique, ...(circuit.temperatureMensuelle ? { temperatureC: circuit.temperatureMensuelle[mois - 1]! } : {}) };
+    const d1MasseS = circuit.sensibilites?.d1['masseKg'] ?? 0;
+    const etat = courirSurPiste(grille, partantsPiste, tours, tempsS, circuitPiste, d1MasseS, (cle) => tirageLocal(monde, 'course.piste', gp.id, cle), apercuTour);
+    if (apercu) return { partants: partantsPiste, circuitPiste, d1MasseS, gp: gp.id, circuit: gp.circuit, tour: etat.tour, tours, tempsS, grille, etat, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pluie: gp.pluie, changementsMeteo };
     // Accident survenu en course (conduite rendue plus agressive par un ordre) : abandon sur incident.
     for (const c of calcul) if (!c.abandon && !etat.voitures[c.p.id]!.enCourse) (c as { abandon: CauseAbandon | null }).abandon = 'incident';
     const parId = new Map(calcul.map((c) => [c.p.id, c]));

@@ -116,7 +116,7 @@ export const CONSIGNES = {
  * Carburant et batterie (fiche §4) : marge de carburant (part de la course) ; perte par tour de carburant manquant (économie forcée,
  * % du tour · tour) ; réserve de batterie (unités) et perte par tour quand elle est vide (recharge forcée, % du tour).
  */
-export const RESSOURCES = { margeCarburant: 0.01, economieParTourManquant: 5, reserveBatterie: 4, rechargeForcee: 0.12 };
+export const RESSOURCES = { margeCarburant: 0.01, economieParTourManquant: 5, reserveBatterie: 4, rechargeForcee: 0.12, /** D-203 : part finale de la course où se paie l'économie de carburant */ partFinEconomie: 1 / 3 };
 /**
  * 13a bis — charge de carburant au départ (décision de préparation, fiche d'intention §10) : part de la charge « neutre » en plus ou en moins
  * (`charge`), masse de la charge neutre (`masseNeutreKg`, kg : la masse moyenne en course est déjà dans les sensibilités de course) ; une
@@ -157,15 +157,18 @@ export const QUALIFS = { partFormeWeekend: 0.6, aleaQualifPct: 0.2, q3: 10, tent
  * agressive, bornée à `probaMax` ; tentative ratée en conduite agressive : accrochage avec la probabilité `accrochage`, `perteAccrochageS` s.
  * Écart minimal entre deux voitures `ecartMinS` (s). Batterie : une unité par attaque ou défense, recharge `rechargeParTour` unité par tour.
  * Facilité du circuit (multiplie toute la probabilité de dépassement, sans unité) : `faciliteParDifficulte[d − 1]` où d est la difficulté de
- * dépassement de la fiche du circuit (1 facile → 5 très difficile, data/grille-2026/course-circuits.csv) ; à défaut de fiche :
+ * dépassement de la fiche du circuit (1 facile → 5 très difficile, data/grille-2026/course-circuits.csv ; avant D-203 : 1 ; 0,75 ; 0,5 ;
+ * 0,3 ; 0,12) ; à défaut de fiche :
  * facileBase + facileParPoint × (lignes droites − 1).
  */
 export const PISTE = {
   ecartGrilleS: 0.25, departParPoint: 0.05, departReference: 12, departSigmaS: 0.35,
-  aleaTourPct: 0.08, seuilAirS: 1, airPerturbeS: 0.25, ecartMinS: 0.3,
-  probaBase: 0.05, probaParSeconde: 0.5, parPointCompetence: 0.02, bonusAspiration: 0.1, bonusBatterie: 0.12, bonusAgressif: 0.08, probaMax: 0.85,
+  // D-203, lot 3 : air perturbé 0,25 → 0,4 s ; probaBase 0,05 → 0,02 (une petite avance de rythme ne suffit plus à doubler) ;
+  // facilités resserrées (la position en piste vaut plus sur les circuits difficiles ; Monza reste facile).
+  aleaTourPct: 0.08, seuilAirS: 1, airPerturbeS: 0.4, ecartMinS: 0.3,
+  probaBase: 0.02, probaParSeconde: 0.5, parPointCompetence: 0.02, bonusAspiration: 0.1, bonusBatterie: 0.12, bonusAgressif: 0.08, probaMax: 0.85,
   accrochage: 0.03, perteAccrochageS: 3, rechargeParTour: 0.5, facileBase: 0.15, facileParPoint: 0.2,
-  faciliteParDifficulte: [1, 0.75, 0.5, 0.3, 0.12] as readonly number[],
+  faciliteParDifficulte: [0.9, 0.55, 0.33, 0.18, 0.07] as readonly number[],
   tenterCollee: 1,
 };
 
@@ -205,6 +208,9 @@ export const NEUTRALISATIONS = {
   vsc: { tours: [1, 3] as const, facteur: 1.3, facteurStand: 0.6 },
   rouge: { tours: [2, 2] as const, facteur: 1.35 },
   partRelaisArret: 0.6,
+  // D-203 : sous neutralisation, le stratège évalue l'arrêt dès `partRelaisMinEvaluation` du relais ; seuil abaissé de
+  // `bonusEvaluationNeutralisation` (places) : un arrêt à moitié prix est souvent bon, mais pas toujours.
+  partRelaisMinEvaluation: 0.35, bonusEvaluationNeutralisation: 0.3,
   erreurBase: 0.002, erreurParPoint: 0.0004, erreurPluie: 2, risqueReference: 3, erreurPerteMinS: 1, erreurPerteMaxS: 3,
 };
 
@@ -233,6 +239,8 @@ export const METEO = {
 export const HUMAIN_COURSE = {
   pannesParDegre: 0.03, seuilC: 28,
   fatigueParPoint: 0.02, exigenceNeutre: 2, debutFatigue: 0.5, conditionParPoint: 0.07, conditionReference: 12, conditionMin: 0.3, conditionMax: 1.5, erreurFatigue: 2,
+  /** D-203, lot 6 : fatigue selon la conduite du tour. */
+  fatigueConsigne: { agressive: 1.3, neutre: 1, conservatrice: 0.85 } as Record<string, number>,
   finPression: 0.15, ecartPressionS: 1, pressionParPoint: 0.1, sangFroidReference: 12, pressionMin: 0.5, podium: 3,
 };
 
@@ -268,3 +276,17 @@ export const STRATEGE = {
  * à [`chauffeMin`, `chauffeMax`] (T : température de l'air du mois, °C). Valeurs PROVISOIRES (D-120).
  */
 export const PNEUS_VARIABLES = { aleaVie: 0.1, vieMin: 0.7, suiviUsure: 0.35, neutralisationUsure: 0.4, chauffeParDegre: 0.03, temperatureReference: 25, chauffeMin: 0.6, chauffeMax: 1.8 };
+
+/**
+ * D-203, lots 7 et 8 — le stratège évalue une décision en projetant la course avec et sans elle, sans rien savoir de l'avenir (pas de
+ * panne ni de neutralisation future, météo connue jusqu'au tour en cours, vie nominale des pneus). Son estimation (en places) reçoit une
+ * erreur d'écart type `bruitBase` × (1 − `bruitParPoint` × (stratégie − 12)), bornée à [`bruitMin`, `bruitMax`] : même le meilleur se
+ * trompe. Il agit si l'estimation dépasse le seuil de son style (`seuils`), abaissé de `risqueHorsPoints` hors des points (il tente
+ * davantage) et relevé de `prudencePodium` sur le podium (il protège). Le joueur reçoit les propositions dont l'estimation dépasse
+ * `seuilProposition`, avec l'estimation affichée.
+ */
+export const EVALUATION = {
+  bruitBase: 0.9, bruitParPoint: 0.04, bruitMin: 0.3, bruitMax: 1.6,
+  seuils: { prudent: 0.8, equilibre: 0.5, offensif: 0.2 } as Record<string, number>,
+  risqueHorsPoints: 0.3, prudencePodium: 0.3, points: 10, podium: 3, seuilProposition: 0.3,
+};

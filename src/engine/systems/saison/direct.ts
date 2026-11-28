@@ -81,3 +81,23 @@ export const commandeRegarderCourse: DefinitionCommande = {
     ajouterEvenement(monde, { type: 'course.regarder', acteurs: [{ id: e.id, role: 'ecurie' }, { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, mode } });
   },
 };
+
+/**
+ * D-203, lot 9 — bilan vrai d'un ordre : la même course (mêmes tirages) rejouée sans cet ordre, jusqu'au même tour. Seulement APRÈS
+ * coup (le joueur apprend de sa décision) : ce n'est jamais un conseil. Le monde n'est pas modifié (l'ordre est remis en place).
+ */
+export interface BilanOrdre { pilote: string; tourOrdre: number; tour: number; place: number | null; placeSans: number | null; tempsGagneS: number }
+export function bilanOrdre(monde: Monde, idGp: string, index: number, tour: number, apercu: (m: Monde, gp: string, t: number) => { etat: { ordre: string[]; voitures: Record<string, { temps: number; enCourse: boolean }> } } | null): BilanOrdre | null {
+  const gp = table(monde, TABLES.grandsPrix)[idGp] as unknown as GrandPrix | undefined;
+  const o = gp?.direct?.ordres[index];
+  if (!gp || !o) return null;
+  const avec = apercu(monde, idGp, tour);
+  const tous = gp.direct!.ordres;
+  gp.direct!.ordres = tous.filter((_, i) => i !== index);
+  const sans = apercu(monde, idGp, tour);
+  gp.direct!.ordres = tous;
+  if (!avec || !sans) return null;
+  const place = (a: typeof avec) => { const f = a.etat.ordre.filter((x) => a.etat.voitures[x]!.enCourse); const p = f.indexOf(o.pilote); return p >= 0 ? p + 1 : null; };
+  const ecart = (a: typeof avec) => a.etat.voitures[o.pilote]!.temps - a.etat.voitures[a.etat.ordre[0]!]!.temps;
+  return { pilote: o.pilote, tourOrdre: o.tour, tour, place: place(avec), placeSans: place(sans), tempsGagneS: Math.round((ecart(sans) - ecart(avec)) * 10) / 10 };
+}

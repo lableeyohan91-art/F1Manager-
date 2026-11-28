@@ -4,7 +4,7 @@
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, propositionsCourse, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, propositionsCourse, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 
@@ -50,6 +50,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [mode, setMode] = useState<ModeCourse | null>(gp.direct?.ordres.length ? (e.modeCourse ?? 'assiste') : null);
   const [onglet, setOnglet] = useState(0);
   const presentees = useRef<Set<string>>(new Set());
+  const bilans = useRef<Set<string>>(new Set());
   const [enCours, setEnCours] = useState<PropositionCourse | null>(null);
   const BUDGET_PROPOSITIONS = 4;
   const [, setVersion] = useState(0);
@@ -70,6 +71,19 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
       nouveaux.push(...faitsDuTour(p, x, nosPilotes, court));
       p = x;
     }
+    // D-203, lot 9 : bilan vrai de chaque ordre, 5 tours après (et à l'arrivée) : la même course rejouée sans lui.
+    (gp.direct?.ordres ?? []).forEach((o, i) => {
+      if (!nosPilotes.includes(o.pilote)) return;
+      for (const [cle, quand] of [[`${i}|5`, o.tour + 5], [`${i}|fin`, a.tours]] as const) {
+        if (bilans.current.has(cle) || a.tour < quand || (cle.endsWith('|5') && quand >= a.tours)) continue;
+        bilans.current.add(cle);
+        const b = bilanOrdre(m, gpId, i, Math.min(a.tour, quand), apercuGrandPrix);
+        if (!b) continue;
+        const quoi = o.arret ? `arrêt au tour ${o.tour} (${o.arret})` : o.prolonger ? `relais prolongé au tour ${o.tour}` : o.garderPneus ? `pneus gardés au tour ${o.tour}` : `consignes du tour ${o.tour}`;
+        const d = (b.placeSans ?? 23) - (b.place ?? 23);
+        nouveaux.push({ tour: a.tour, alerte: Math.abs(d) >= 2, texte: `Bilan ${cle.endsWith('fin') ? 'à l’arrivée' : 'après 5 tours'} — ${court(b.pilote)}, ${quoi} : ${b.tempsGagneS >= 0 ? '+' : ''}${b.tempsGagneS} s et ${d > 0 ? `${d} place${d > 1 ? 's' : ''} gagnée${d > 1 ? 's' : ''}` : d < 0 ? `${-d} place${d < -1 ? 's' : ''} perdue${d < -1 ? 's' : ''}` : 'même place'} par rapport à la même course sans cette décision${b.place ? ` (${b.place}e au lieu de ${b.placeSans ?? 'abandon'}e)` : ''}.` });
+      }
+    });
     if (nouveaux.length) setFaits((x) => [...nouveaux.reverse(), ...x].slice(0, 80));
     if (lecture && pauseAlertes && nouveaux.some((x) => x.alerte)) setLecture(false);
     precedent.current = a;

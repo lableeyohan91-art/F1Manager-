@@ -28,7 +28,7 @@ for (let g = 1; g <= N; g++) {
         const vues = new Set<string>();
         for (let k = 1; k < a0.tours - 1; k++) {
           const a = eng.apercuGrandPrix(m, gp.id, k)!;
-          for (const ec of ECURIES) for (const p of eng.propositionsCourse(a, ec)) {
+          for (const ec of ECURIES) for (const p of eng.propositionsCourse(a, ec, (x: string) => x, true)) {
             if (vues.has(p.cle)) continue; vues.add(p.cle);
             gp.direct.ordres = [{ tour: k + 1, pilote: p.pilote, ...p.ordre }];
             const avec = eng.apercuGrandPrix(m, gp.id, 999)!;
@@ -38,7 +38,7 @@ for (let g = 1; g <= N; g++) {
             lignes.push({ graine: g, gp: gp.id, circuit: gp.circuit, tour: k, tours: a0.tours, type: p.type, pilote: p.pilote, ecurie: ec,
               placeAvant: a.etat.ordre.indexOf(p.pilote) + 1, sans: place(sans, p.pilote), avec: place(avec, p.pilote),
               tempsGagne: (sans.etat.voitures[p.pilote].temps - L(sans)) - (avec.etat.voitures[p.pilote].temps - L(avec)),
-              neutralisation: a.etat.neutralisation?.type ?? null, identique: JSON.stringify(avec.etat.voitures[p.pilote].plan) === JSON.stringify(sans.etat.voitures[p.pilote].plan) && avec.etat.voitures[p.pilote].temps === sans.etat.voitures[p.pilote].temps });
+              neutralisation: a.etat.neutralisation?.type ?? null, estimation: p.estimation, recommande: p.recommande, identique: JSON.stringify(avec.etat.voitures[p.pilote].plan) === JSON.stringify(sans.etat.voitures[p.pilote].plan) && avec.etat.voitures[p.pilote].temps === sans.etat.voitures[p.pilote].temps });
           }
         }
       }
