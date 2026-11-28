@@ -6,7 +6,9 @@
 import { EVALUATION, UNDERCUT } from '../../balance/course';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
-import { estimerDecision, meteoAuTour, occasion, type Partant } from './course-piste';
+import { estimerDecision, humidite, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
+import { METEO_PISTE } from '../../balance/course';
+import type { Compose } from './course-tours';
 import type { ApercuCourse } from './index';
 
 export type TypeProposition = 'undercut' | 'couverture' | 'neutralisation' | 'meteo' | 'overcut' | 'rouge';
@@ -39,19 +41,31 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
     const fait = (v.tourRelais + 1) / v.plan[v.relais]!, devant = ordre[ordre.indexOf(id) - 1];
     const suivant = v.composes[v.relais + 1];
     const cle = (type: TypeProposition) => `${type}|${id}|${v.relais}`;
-    // Météo : pneus qui ne correspondent plus à la piste.
-    if (e.changementsMeteo?.length) {
-      const mouille = meteoAuTour(e, t), pluie = v.composes[v.relais] === 'pluie';
-      if (mouille !== pluie) {
-        res.push({ cle: cle('meteo'), pilote: id, type: 'meteo', ordre: { arret: mouille ? 'pluie' : PNEU_SEC(a.tours - t) },
-          texte: mouille ? `${nom(id)} est en pneus secs sur une piste mouillée : rentrer pour des pneus pluie ?` : `La piste sèche : ${nom(id)} peut repasser en pneus secs.` });
+    // Météo (lot 10) : pneus inadaptés à l'humidité du moment, ou changement annoncé par le radar (prévision imparfaite).
+    if (e.averses?.length || e.changementsMeteo?.length) {
+      const h = humidite(e, t), cur = v.composes[v.relais] as Compose, reste = a.tours - t;
+      const best = meilleurPneu(h, reste);
+      const lib = (c: string) => ({ intermediaire: 'intermédiaires', pluie: 'pneus pluie', tendre: 'tendres', moyen: 'moyens', dur: 'durs' })[c] ?? c;
+      if (penaliteHumidite(cur, h) - penaliteHumidite(best, h) >= METEO_PISTE.seuilChangement) {
+        res.push({ cle: cle('meteo'), pilote: id, type: 'meteo', ordre: { arret: best },
+          texte: `La piste ${h >= 0.45 ? 'est mouillée' : h > 0.12 ? 'est humide' : 'sèche'} : ${nom(id)} perd du temps avec ses ${lib(cur)}. Rentrer pour des ${lib(best)} ?` });
+        continue;
+      }
+      const p = partants.get(id);
+      const fiab = (p?.bruitEstimation ?? EVALUATION.bruitBase) / EVALUATION.bruitBase;
+      const prev = radar(e, a.tour, 5, fiab, `${ecurie}|${id}`);
+      const j = prev.findIndex((hf) => penaliteHumidite(cur, hf) - penaliteHumidite(meilleurPneu(hf, reste), hf) >= METEO_PISTE.seuilChangement);
+      if (j >= 0 && j <= 3) {
+        const cible = meilleurPneu(prev[j]!, reste);
+        res.push({ cle: `radar|${id}|${v.relais}|${cible}`, pilote: id, type: 'meteo', ordre: { arret: cible },
+          texte: `Radar (fiabilité ${fiab < 0.8 ? 'bonne' : fiab < 1.2 ? 'moyenne' : 'faible'}) : la piste devrait ${prev[j]! > h ? 'se mouiller' : 'sécher'} dans environ ${j + 1} tour${j ? 's' : ''}. Anticiper en passant aux ${lib(cible)} ? C'est un pari : la prévision peut se tromper.` });
         continue;
       }
     }
     // Drapeau rouge (lot 5) : changement de pneus libre avant la reprise ; le stratège compare les composés.
     const derniere = e.neutralisations[e.neutralisations.length - 1];
     if (e.neutralisation?.type === 'rouge' && derniere?.tour === t) {
-      const choix = (meteoAuTour(e, t) ? ['pluie'] : ['tendre', 'moyen', 'dur']) as ('tendre' | 'moyen' | 'dur' | 'pluie')[];
+      const choix = (meteoAuTour(e, t) ? ['intermediaire', 'pluie'] : ['tendre', 'moyen', 'dur']) as Compose[];
       const scores = choix.map((c) => ({ c, s: estimerDecision(e, partants, a.circuitPiste, a.d1MasseS, id, { arret: c }, t) }));
       const meilleur = scores.sort((x, y) => y.s - x.s)[0]!;
       res.push({ cle: cle('rouge'), pilote: id, type: 'rouge', ordre: { arret: meilleur.c },

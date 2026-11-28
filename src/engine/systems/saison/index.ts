@@ -39,8 +39,8 @@ import { avecVivier, circuitsDeLaSaison, moisDeSemaine } from './calendrier';
 import { partRecherche } from '../technique/acces';
 import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, pilotesTitulaires, voitureDe } from './performance';
 import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, courirTours, facteurUsure, meilleureStrategie, tempsTourS, toursCourse, type EquipeArret } from './course-tours';
-import { ARRETS, CONSIGNES, HUMAIN_COURSE, METEO, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
-import { courirSurPiste, qualifier, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
+import { ARRETS, CONSIGNES, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
+import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
 import { commandeStyleStrategie, stratege } from './stratege';
 import { commandeOrdreCourse, commandeRegarderCourse } from './direct';
@@ -178,23 +178,36 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
   const parTours = parametre(monde, 'course.tours', 1) > 0;
   const tours = toursCourse(circuit), tempsS = tempsTourS(circuit);
   // Phase 13b : perte réelle de la voie des stands du circuit (fiche), sinon valeur par défaut.
-  const changementsMeteo: number[] = [];
+  // D-203, lot 10 : averses d'intensité variable (piste qui mouille et sèche progressivement) ; mêmes probabilités qu'en 13c-2.
+  const averses: Averse[] = [];
+  const intensite = () => METEO_PISTE.intensite[0] + fm.suivant() * (METEO_PISTE.intensite[1] - METEO_PISTE.intensite[0]);
   if (meteoVariable && meteoForcee < 0) {
     const entre = (a: number, b: number) => Math.round(tours * (a + fm.suivant() * (b - a)));
-    if (gp.pluie) { if (fm.chance(METEO.secheEnCours)) changementsMeteo.push(entre(...METEO.secheEntre)); }
+    if (gp.pluie) averses.push({ debut: 0, fin: fm.chance(METEO.secheEnCours) ? entre(...METEO.secheEntre) : tours + 1, intensite: 0.4 + 0.6 * fm.suivant() });
     else if (fm.chance(pluie * METEO.partArrivee)) {
       const debut = entre(...METEO.arriveeEntre);
       const fin = debut + METEO.dureeTours[0] + Math.floor(fm.suivant() * (METEO.dureeTours[1] - METEO.dureeTours[0] + 1));
-      changementsMeteo.push(debut, ...(fin < tours ? [fin] : []));
+      averses.push({ debut, fin, intensite: intensite() });
+    }
+    // Pluie intermittente : une seconde averse, parfois.
+    const derniere = averses[averses.length - 1];
+    if (derniere && derniere.fin < tours && fm.chance(METEO_PISTE.secondeAverse)) {
+      const d2 = derniere.fin + METEO_PISTE.intervalleSeconde[0] + Math.floor(fm.suivant() * (METEO_PISTE.intervalleSeconde[1] - METEO_PISTE.intervalleSeconde[0] + 1));
+      if (d2 < tours) averses.push({ debut: d2, fin: d2 + METEO_PISTE.dureeSeconde[0] + Math.floor(fm.suivant() * (METEO_PISTE.dureeSeconde[1] - METEO_PISTE.dureeSeconde[0] + 1)), intensite: intensite() });
     }
   }
-  // Banc météo (campagne E) : scénario imposé par paramètres d'expérience (en % de la course ; −1 = absent).
+  // Banc météo (campagne E) : scénario imposé par paramètres d'expérience (en % de la course ; −1 = absent ; intensité `course.pluieIntensite`).
   const debutForce = parametre(monde, 'course.pluieDebutPct', -1), finForce = parametre(monde, 'course.pluieFinPct', -1);
+  const iForce = parametre(monde, 'course.pluieIntensite', METEO_PISTE.intensiteDefaut);
   if (meteoForcee >= 0 && (debutForce >= 0 || finForce >= 0)) {
-    changementsMeteo.length = 0;
-    for (const x of [debutForce, finForce]) if (x >= 0) changementsMeteo.push(Math.max(1, Math.round((tours * x) / 100)));
-  }
+    averses.length = 0;
+    const pct = (x: number) => Math.max(1, Math.round((tours * x) / 100));
+    if (meteoForcee >= 1) averses.push({ debut: 0, fin: debutForce >= 0 ? pct(debutForce) : tours + 1, intensite: iForce });
+    else if (debutForce >= 0) averses.push({ debut: pct(debutForce), fin: finForce >= 0 ? pct(finForce) : tours + 1, intensite: iForce });
+  } else if (meteoForcee >= 1 && !averses.length) averses.push({ debut: 0, fin: tours + 1, intensite: iForce });
+  const changementsMeteo = averses.length ? changementsDepuis(humiditesCourse(averses, tours)) : [];
   if (changementsMeteo.length) gp.changementsMeteo = changementsMeteo;
+  if (averses.length) gp.averses = averses;
   const perteVoie = circuit.course ? circuit.course.perteVoieS + ARRETS.perteEntreeSortieS : ARRETS.perteVoieS;
   // Phase 13b+ : essais libres (programmes de chaque titulaire, pièce fragile trouvée, jeune pilote). Paramètre `course.essais` (1 par
   // défaut ; 0 = sans essais libres, aucun effet).
@@ -227,7 +240,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     const mod = modificateurNiveau(monde, p, circuit, el?.facteurNouveaute ?? 1);
     const pilote = (niveauPilote(p, gp.pluie, circuit.exigences) + mod.affinite + mod.nouveaute) * ecartPilote;
     // 13c-2 : écart du pilote entre pluie et sec (lu seulement si la piste change pendant la course).
-    const ecartMeteo = changementsMeteo.length ? (niveauPilote(p, false, circuit.exigences) - niveauPilote(p, true, circuit.exigences)) * ecartPilote : 0;
+    const ecartMeteo = averses.length ? (niveauPilote(p, false, circuit.exigences) - niveauPilote(p, true, circuit.exigences)) * ecartPilote : 0;
     // Banc d'essai : `course.pression` = 0 neutralise l'erreur sous pression (1 par défaut).
     const pression = erreurPression(monde, p, saison, gp.manche, gp.id) * parametre(monde, 'course.pression', 1);
     // D-140 : un pilote démotivé (usure du succès) perd un peu de rythme ; une motivation élevée n'apporte rien de plus.
@@ -258,7 +271,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
         voiture: r3(voiture), pilote: r3(pilote), forme: r3(forme), alea: r3(alea), affinite: r3(mod.affinite * ecartPilote), nouveaute: r3(mod.nouveaute * ecartPilote), pression: r3(pression),
         ...(reglage ? { reglage } : {}),
         // Sauvegarde bornée : les composantes nulles (consignes neutres) ne sont pas écrites.
-        ...(course ? { pneus: r3(course.pneus), arrets: r3(course.arrets), ...(course.carburant ? { carburant: r3(course.carburant) } : {}), ...(course.batterie ? { batterie: r3(course.batterie) } : {}), ...(course.consignes ? { consignes: r3(course.consignes) } : {}), strategie: course.composes.map((x) => ({ tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P' })[x]).join('-'), tours: course.tours } : {}),
+        ...(course ? { pneus: r3(course.pneus), arrets: r3(course.arrets), ...(course.carburant ? { carburant: r3(course.carburant) } : {}), ...(course.batterie ? { batterie: r3(course.batterie) } : {}), ...(course.consignes ? { consignes: r3(course.consignes) } : {}), strategie: course.composes.map((x) => ({ tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' })[x]).join('-'), tours: course.tours } : {}),
       },
     };
   });
@@ -299,7 +312,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     }));
     const facilite = circuit.course ? PISTE.faciliteParDifficulte[circuit.course.difficulteDepassement - 1]!
       : PISTE.facileBase + PISTE.facileParPoint * ((circuit.exigences.lignesDroites ?? 3) - 1);
-    const circuitPiste: CircuitPiste = { facilite, airPerturbe: PISTE.airPerturbeS * (circuit.exigences.rapides ?? 3) / 3, perteVoieS: perteVoie, risque: circuit.exigences.risqueAccident, departPluie: gp.pluie, changementsMeteo, exigencePhysique: circuit.exigences.exigencePhysique, ...(circuit.temperatureMensuelle ? { temperatureC: circuit.temperatureMensuelle[mois - 1]! } : {}) };
+    const circuitPiste: CircuitPiste = { facilite, airPerturbe: PISTE.airPerturbeS * (circuit.exigences.rapides ?? 3) / 3, perteVoieS: perteVoie, risque: circuit.exigences.risqueAccident, departPluie: gp.pluie, changementsMeteo, ...(averses.length ? { averses } : {}), exigencePhysique: circuit.exigences.exigencePhysique, ...(circuit.temperatureMensuelle ? { temperatureC: circuit.temperatureMensuelle[mois - 1]! } : {}) };
     const d1MasseS = circuit.sensibilites?.d1['masseKg'] ?? 0;
     const etat = courirSurPiste(grille, partantsPiste, tours, tempsS, circuitPiste, d1MasseS, (cle) => tirageLocal(monde, 'course.piste', gp.id, cle), apercuTour);
     if (apercu) return { partants: partantsPiste, circuitPiste, d1MasseS, gp: gp.id, circuit: gp.circuit, tour: etat.tour, tours, tempsS, grille, etat, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pluie: gp.pluie, changementsMeteo };
@@ -312,7 +325,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     // Grille et dépassements gardés dans l'explication du résultat (dépassements omis quand nuls, pour borner la sauvegarde).
     for (const id of grille) detailPiste.set(id, { grille: grille.indexOf(id) + 1, ...(etat.voitures[id]!.depassements ? { depassements: etat.voitures[id]!.depassements } : {}), ...(etat.voitures[id]!.erreurs ? { erreurs: etat.voitures[id]!.erreurs } : {}), ...(etat.voitures[id]!.decisions ? { decisions: etat.voitures[id]!.decisions } : {}),
       // Pneus réellement utilisés (arrêts sous neutralisation, changements de météo).
-      strategie: etat.voitures[id]!.composes.slice(0, etat.voitures[id]!.relais + 1).map((x) => ({ tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P' })[x]).join('-') });
+      strategie: etat.voitures[id]!.composes.slice(0, etat.voitures[id]!.relais + 1).map((x) => ({ tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' })[x]).join('-') });
     // 13c-1 : neutralisations gardées dans le Grand Prix, chacune avec son événement (cause : pilote et type d'abandon, ou débris).
     if (etat.neutralisations.length) {
       gp.neutralisations = etat.neutralisations;

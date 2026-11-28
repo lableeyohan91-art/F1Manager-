@@ -647,7 +647,7 @@ export interface Neutralisation { type: 'sc' | 'vsc' | 'rouge'; tour: number; to
  * Phase 13e : ordre donné en direct pour un pilote, appliqué au début du tour `tour` : rentrer au stand à la fin de ce tour pour chausser
  * `arret`, ou changer des consignes.
  */
-export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant'>> }
+export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie' | 'intermediaire'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant'>> }
 
 /** D-203 : implication du joueur pendant la course regardée : le personnel gère, propose, ou laisse tout au joueur. */
 export type ModeCourse = 'automatique' | 'assiste' | 'manuel';
@@ -716,6 +716,8 @@ export interface GrandPrix {
   neutralisations?: Neutralisation[];
   /** Phase 13c-2 : tours où la piste change (mouillée ↔ sèche) ; `pluie` donne l'état au départ. */
   changementsMeteo?: number[];
+  /** D-203, lot 10 : averses de la course (tours, intensité 0 à 1). */
+  averses?: { debut: number; fin: number; intensite: number }[];
   /** Phase 13e : ordres donnés par le joueur pendant la course regardée en direct (commande `course.ordre`). */
   direct?: { ordres: OrdreCourse[]; /** D-203 : écuries dont le joueur pilote lui-même les voitures (mode assisté ou manuel). */ pilotees?: string[] };
 }

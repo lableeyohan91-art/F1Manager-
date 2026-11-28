@@ -85,6 +85,8 @@ export const COMPOSES = {
   moyen: { ecart: 0.6, usure: 0.08, vie: 24, chauffe: [0.6, 0.2] },
   dur: { ecart: 1.1, usure: 0.045, vie: 36, chauffe: [0.9, 0.35, 0.1] },
   pluie: { ecart: 0, usure: 0.04, vie: 60, chauffe: [0.5, 0.15] },
+  /** D-203, lot 10 : intermédiaires (piste humide). */
+  intermediaire: { ecart: 0, usure: 0.06, vie: 35, chauffe: [0.4, 0.1] },
 } as const;
 /**
  * `exposantDegradation` : l'usure suit (dégradation du circuit / référence) ^ exposant (circuits peu et très dégradants plus contrastés) ;
@@ -289,4 +291,24 @@ export const EVALUATION = {
   bruitBase: 0.9, bruitParPoint: 0.04, bruitMin: 0.3, bruitMax: 1.6,
   seuils: { prudent: 0.8, equilibre: 0.5, offensif: 0.2 } as Record<string, number>,
   risqueHorsPoints: 0.3, prudencePodium: 0.3, points: 10, podium: 3, seuilProposition: 0.3,
+  /** Coût de calcul : la projection s'arrête `horizonTours` tours plus loin ; une occasion n'est réévaluée qu'après `intervalleTours`. */
+  horizonTours: 15, intervalleTours: 3,
+};
+
+/**
+ * D-203, lot 10 — humidité de la piste (0 sèche → 1 détrempée), averses d'intensité variable, trois familles de pneus. Pendant une
+ * averse d'intensité I, l'humidité va vers I de `montee` × l'écart à chaque tour ; sans pluie, elle baisse de `sechage` par tour. Piste
+ * « mouillée » (règles anciennes) au-dessus de `seuilMouille`. Pénalité des pneus (% du tour) selon l'humidité h :
+ * secs : `slickPente` × (h − `slickSeuil`) ; intermédiaires : `interSec` × (`interSecSeuil` − h) / `interSecSeuil` sur piste trop sèche,
+ * `interPluie` × (h − `interPluieSeuil`) sur piste trop mouillée ; pluie : `pluieSec` × (`pluieSecSeuil` − h) / `pluieSecSeuil`.
+ * Pneus de pluie usés × `usureMauvais` sur piste trop sèche (surchauffe). Réaction : changer si le meilleur pneu gagne au moins
+ * `seuilChangement` (% du tour). Radar : prévision de l'humidité sur `horizon` tours, erreur d'écart type `sigmaBase` + `sigmaParTour` ×
+ * tour, × erreur du stratège. Averses : intensité tirée dans `intensite` ; seconde averse avec `secondeAverse`. Valeurs PROVISOIRES (D-120).
+ */
+export const METEO_PISTE = {
+  seuilMouille: 0.45, montee: 0.35, sechage: 0.07,
+  slickSeuil: 0.1, slickPente: 20, interSec: 3.5, interSecSeuil: 0.25, interPluie: 10, interPluieSeuil: 0.65, pluieSec: 6, pluieSecSeuil: 0.6,
+  usureMauvais: { intermediaire: 2, pluie: 3 } as Record<string, number>, seuilSecPourUsure: { intermediaire: 0.12, pluie: 0.3 } as Record<string, number>,
+  seuilChangement: 1.5, horizonRadar: 6, sigmaBase: 0.05, sigmaParTour: 0.04,
+  intensite: [0.3, 1] as const, secondeAverse: 0.25, intervalleSeconde: [3, 10] as const, dureeSeconde: [4, 12] as const, intensiteDefaut: 0.8,
 };

@@ -128,16 +128,16 @@ describe('Phase 13c-2 — la pluie arrive pendant la course', () => {
     const e = courirSurPiste(ps.map((p) => p.id), ps, 50, 90, { facilite: 0.5, airPerturbe: 0.2, perteVoieS: 20, changementsMeteo: [20] }, 0, tirage(g));
     return e;
   };
-  it('toutes les voitures passent aux pneus pluie peu après l’arrivée de la pluie', () => {
+  it('toutes les voitures passent à des pneus de pluie (intermédiaires ou pluie) peu après l’arrivée de la pluie', () => {
     const e = pluieAu(10, 1);
-    for (const v of Object.values(e.voitures)) expect(v.composes).toContain('pluie');
+    for (const v of Object.values(e.voitures)) expect(v.composes.some((c) => c === 'pluie' || c === 'intermediaire')).toBe(true);
   });
   it('un pilote à forte intelligence de course réagit en moyenne plus tôt', () => {
     const tourPluie = (ia: number) => {
       let somme = 0, n = 0;
       for (let g = 1; g <= 10; g++) {
         const e = pluieAu(ia, g);
-        for (const v of Object.values(e.voitures)) { const k = v.composes.indexOf('pluie'); somme += v.plan.slice(0, k).reduce((a, b) => a + b, 0); n++; }
+        for (const v of Object.values(e.voitures)) { const k = v.composes.findIndex((c) => c === 'pluie' || c === 'intermediaire'); somme += v.plan.slice(0, k).reduce((a, b) => a + b, 0); n++; }
       }
       return somme / n;
     };
@@ -171,5 +171,18 @@ describe('Phase 13d — décisions du stratège', () => {
     };
     expect(compter()).toBe(0);
     expect(compter('offensif')).toBeGreaterThan(0);
+  });
+});
+
+describe('D-203, lot 10 — humidité et pneus', () => {
+  it('chaque pneu a sa plage : secs au sec, intermédiaires sur piste humide, pluie sur piste détrempée', async () => {
+    const { meilleurPneu, humiditesCourse } = await import('../src/engine/systems/saison/course-piste');
+    expect(meilleurPneu(0, 20)).toBe('moyen');
+    expect(meilleurPneu(0.35, 20)).toBe('intermediaire');
+    expect(meilleurPneu(0.9, 20)).toBe('pluie');
+    const h = humiditesCourse([{ debut: 10, fin: 20, intensite: 0.9 }], 40);
+    expect(h[9]).toBe(0);
+    expect(h[19]!).toBeGreaterThan(0.8);
+    expect(h[30]!).toBeLessThan(h[20]!);
   });
 });

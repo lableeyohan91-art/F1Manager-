@@ -4,11 +4,11 @@
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, propositionsCourse, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, humidite, propositionsCourse, radar, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 
-const PNEU: Record<string, string> = { tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P' };
+const PNEU: Record<string, string> = { tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' };
 const TYPE_NZ: Record<string, string> = { sc: 'Voiture de sécurité', vsc: 'VSC', rouge: 'Drapeau rouge' };
 
 interface Fait { tour: number; texte: string; alerte?: boolean }
@@ -134,6 +134,11 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         <h3>{nomCircuit(m, gp.circuit)} — tour {a.tour} / {a.tours}</h3>
         <p class="muted petit">
           {a.tour === 0 ? `Grille de départ. ` : ''}{a.pluie ? 'Départ sous la pluie. ' : ''}{nz ? `${TYPE_NZ[nz.type]} en piste. ` : ''}
+          {(a.etat.averses?.length || a.etat.changementsMeteo?.length) ? (() => {
+            const h = humidite(a.etat, a.tour), r = radar(a.etat, a.tour, 5, (a.partants.find((x) => x.ecurie === e.id)?.bruitEstimation ?? 0.9) / 0.9, `${e.id}|${nosPilotes[0] ?? ''}`);
+            const mot = (x: number) => (x >= 0.65 ? 'détrempée' : x >= 0.45 ? 'mouillée' : x > 0.12 ? 'humide' : 'sèche');
+            return `Piste ${mot(h)}. Radar (prévision imparfaite) : ${r.map((x) => mot(x)).join(' → ')}. `;
+          })() : ''}
           Ce que vous voyez est la vraie course : vos ordres comptent pour le résultat.
         </p>
         <div class="actions">
@@ -193,7 +198,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                 {(() => { const c = a.partants.find((x) => x.id === id)?.consignes; return c ? <p class="petit">Consignes en cours : conduite {c.conduite}, pneus {c.pneus}, batterie {c.batterie}, carburant {c.carburant}{v.reserve !== undefined ? ` · batterie ${v.reserve.toFixed(1)} / 4` : ''}</p> : null; })()}
                 <p class="muted petit">Pneus {v.composes[v.relais]} depuis {v.tourRelais} tours · arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? ` · prochain arrêt prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ' · plus d’arrêt prévu'}</p>
                 <div class="actions">
-                  {(['tendre', 'moyen', 'dur', 'pluie'] as const).map((c) => <button key={c} class="btn" onClick={() => ordonner(id, { arret: c }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${c}`)}>Stand : {c}</button>)}
+                  {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((c) => <button key={c} class="btn" onClick={() => ordonner(id, { arret: c }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${c}`)}>Stand : {c}</button>)}
                   {<button class="btn" onClick={() => ordonner(id, { garderPneus: true }, `${court(id)} : garder ces pneus malgré la météo`)}>Garder ces pneus</button>}
                   {v.relais < v.plan.length - 1 && <button class="btn" onClick={() => ordonner(id, { prolonger: 3 }, `${court(id)} : rester dehors 3 tours de plus`)}>Rester dehors +3 tours</button>}
                 </div>

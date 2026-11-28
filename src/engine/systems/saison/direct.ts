@@ -8,7 +8,7 @@ import { table, type Monde } from '../../core/monde';
 import { TABLES, type Circuit, type Ecurie, type GrandPrix, type ModeCourse, type OrdreCourse, type Personne } from '../../model/types';
 import { toursCourse } from './course-tours';
 
-const COMPOSES_ORDRE = ['tendre', 'moyen', 'dur', 'pluie'];
+const COMPOSES_ORDRE = ['tendre', 'moyen', 'dur', 'pluie', 'intermediaire'];
 const NIVEAUX = ['agressive', 'neutre', 'conservatrice'];
 
 export function motifRefusOrdre(monde: Monde, auteur: string, prm: Record<string, unknown>): string | null {
@@ -23,7 +23,7 @@ export function motifRefusOrdre(monde: Monde, auteur: string, prm: Record<string
   const tours = toursCourse(table(monde, TABLES.circuits)[gp.circuit] as unknown as Circuit);
   const tour = Number(prm['tour']);
   if (!Number.isInteger(tour) || tour < 1 || tour > tours) return `Tour entre 1 et ${tours}.`;
-  if (prm['arret'] !== undefined && !COMPOSES_ORDRE.includes(String(prm['arret']))) return 'Pneus : tendre, moyen, dur ou pluie.';
+  if (prm['arret'] !== undefined && !COMPOSES_ORDRE.includes(String(prm['arret']))) return 'Pneus : tendre, moyen, dur, intermédiaire ou pluie.';
   if (prm['prolonger'] !== undefined && (!Number.isInteger(Number(prm['prolonger'])) || Number(prm['prolonger']) < 1 || Number(prm['prolonger']) > 20)) return 'Rester dehors : de 1 à 20 tours.';
   const consignes = (prm['consignes'] ?? {}) as Record<string, unknown>;
   for (const [k, v] of Object.entries(consignes)) if (!['conduite', 'pneus', 'batterie', 'carburant'].includes(k) || !NIVEAUX.includes(String(v))) return 'Consigne inconnue.';

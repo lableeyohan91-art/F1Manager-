@@ -4,7 +4,7 @@
  * ressortir à sa vraie place, abandons au tour où ils arrivent). Fonctions pures : l'état d'une course est un objet sérialisable, avancé
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
-import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, METEO, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
@@ -103,6 +103,8 @@ export interface EtatVoiture {
   toursBloque?: number;
   /** D-203 : tour d'un ordre d'arrêt du joueur (il prime sur les règles automatiques pendant ce tour). */
   ordreTour?: number;
+  /** D-203, lot 7 : dernier tour où le stratège a évalué une occasion pour cette voiture. */
+  evaluationTour?: number;
   /** D-203, lot 2 : usure du train monté (tours équivalents) et sa vie réelle cachée (tours équivalents avant la falaise). */
   usureEq?: number; vieTrain?: number;
 }
@@ -114,6 +116,8 @@ export interface EtatCourse {
   debrisTour: number | null;
   /** 13c-2 : piste mouillée au départ ; tours où elle change. */
   departPluie?: boolean; changementsMeteo?: number[];
+  /** D-203, lot 10 : averses et humidité de la piste à chaque tour (index = tour ; 0 = départ). */
+  averses?: Averse[]; humidites?: number[];
   /** 13c-3 : exigence physique du circuit (1–5). */
   exigencePhysique?: number;
   /** D-203 : perte d'un passage par la voie des stands (s), pour recalculer une stratégie en course. */
@@ -149,7 +153,10 @@ export function initialiserCourse(grille: string[], partants: Partant[], tours: 
  * Données du circuit lues sur la piste : facilité de dépassement (multiplicateur de la probabilité), perte dans l'air perturbé (s par tour)
  * perte d'un passage par la voie des stands hors immobilisation (s, fiche du circuit) ; risque d'accident (neutralisations, erreurs).
  */
-export interface CircuitPiste { facilite: number; airPerturbe: number; perteVoieS: number; /** 13c-1 : risque d'accident (1–5). */ risque?: number; /** 13c-2 : météo. */ departPluie?: boolean; changementsMeteo?: number[]; /** 13c-3 */ exigencePhysique?: number; /** lot 2 */ temperatureC?: number }
+/** D-203, lot 10 : averse de `debut` à `fin` (tours ; fin exclue, peut dépasser l'arrivée), d'intensité 0 à 1. */
+export interface Averse { debut: number; fin: number; intensite: number }
+
+export interface CircuitPiste { facilite: number; airPerturbe: number; perteVoieS: number; /** 13c-1 : risque d'accident (1–5). */ risque?: number; /** 13c-2 : météo. */ departPluie?: boolean; changementsMeteo?: number[]; /** lot 10 */ averses?: Averse[]; /** 13c-3 */ exigencePhysique?: number; /** lot 2 */ temperatureC?: number }
 
 /** Temps (s) du prochain tour d'une voiture, hors effets de position ; et si elle s'arrête aux stands à la fin de ce tour. */
 function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number, perteVoieS: number, chance: (x: number) => boolean, facteurStand = 1): { s: number; arret: boolean; perteArretS: number } {
@@ -171,12 +178,9 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
   // D-203, lot 6 : l'économie forcée se paie dans le dernier tiers de la course (on a roulé plus vite avant).
   if (t > e.tours * (1 - RESSOURCES.partFinEconomie)) carburant += (manque * RESSOURCES.economieParTourManquant) / (e.tours * RESSOURCES.partFinEconomie);
   const rythme = CONSIGNES.conduite[p.consignes.conduite].rythme + CONSIGNES.pneus[p.consignes.pneus].rythme + CONSIGNES.carburant[p.consignes.carburant].rythme;
-  // 13c-2 : piste mouillée ou sèche à ce tour, par rapport au départ ; pneus inadaptés.
-  const mouille = meteoAuTour(e, t);
-  let meteo = mouille ? METEO.lentPluiePct : 0;
-  if (mouille !== !!e.departPluie) meteo += (mouille ? 1 : -1) * (p.ecartMeteo ?? 0);
-  if (mouille && compose !== 'pluie') meteo += METEO.slickMouillePct;
-  if (!mouille && compose === 'pluie' && e.changementsMeteo?.length) meteo += METEO.pluieSecPct;
+  // D-203, lot 10 : humidité de la piste à ce tour ; ralentissement commun, compétence pluie (écart à l'état du départ), pneus.
+  const h = humidite(e, t);
+  const meteo = METEO.lentPluiePct * h + (p.ecartMeteo ?? 0) * (h - (e.departPluie ? 1 : 0)) + penaliteHumidite(compose, h);
   let s = e.tempsS * (1 + (p.base + pneus + carburant + rythme + meteo + fatigue(e, p, t)) / 100);
   const arret = v.relais < v.plan.length - 1 && n >= v.plan[v.relais]!;
   let perteArretS = 0;
@@ -274,7 +278,13 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
       const k = prevOrdre.indexOf(id);
       if (k > 0) { v.devantAuArret = prevOrdre[k - 1]; v.ecartAuArret = ecartDevant.get(id); } else delete v.devantAuArret;
       if (prevOrdre[k + 1]) v.derriereAuArret = prevOrdre[k + 1]; else delete v.derriereAuArret;
-    } else { v.tourRelais++; v.usureEq = (v.usureEq ?? 0) + 1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0); }
+    } else {
+      v.tourRelais++;
+      // Pneus de pluie ou intermédiaires sur piste trop sèche : ils surchauffent et s'usent beaucoup plus vite (lot 10).
+      const c = v.composes[v.relais] as string, hh = humidite(e, t);
+      const mauvais = hh < (METEO_PISTE.seuilSecPourUsure[c] ?? -1) ? (METEO_PISTE.usureMauvais[c] ?? 1) : 1;
+      v.usureEq = (v.usureEq ?? 0) + mauvais * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
+    }
     v.reserve = Math.min(RESSOURCES.reserveBatterie, v.reserve + PISTE.rechargeParTour);
     v.tour = t;
     if (p.abandonTour !== null && t >= p.abandonTour) v.enCourse = false;
@@ -347,6 +357,9 @@ function decisionsStrategie(e: EtatCourse, partants: Map<string, Partant>, t: nu
     if (!p.style || p.manuel || v.ordreTour === t) return;
     const o = occasion(e, partants, t, ordre, ecartDevant, id, p.style);
     if (!o || !tirage(`${id}|s${t}`).chance(p.lecture ?? 0)) return;
+    // Une même occasion n'est réévaluée qu'après quelques tours (coût de calcul ; une équipe ne recalcule pas tout à chaque tour).
+    if (v.evaluationTour !== undefined && t - v.evaluationTour < EVALUATION.intervalleTours) return;
+    v.evaluationTour = t;
     // D-203, lots 7-8 : le stratège projette la course avec et sans l'arrêt ; il agit si son estimation (imparfaite) dépasse son seuil.
     const est = estimerDecision(e, partants, circuit, d1MasseS, id, { arret: v.composes[v.relais + 1] }, t) + tirage(`${id}|e${t}`).normale(0, p.bruitEstimation ?? EVALUATION.bruitBase);
     if (est < seuilDecision(p.style, i + 1)) return;
@@ -366,10 +379,22 @@ export function seuilDecision(style: StyleStrategie, position: number): number {
  * future, météo connue jusqu'au tour en cours, vie des pneus nominale (la vie réelle de chaque train est inconnue), petites erreurs et
  * accidents retirés, hasard propre à la projection. `ordres` : décisions supposées.
  */
-export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, ordres: OrdreCourse[], graine: string): EtatCourse {
-  const c = structuredClone(e);
+export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, ordres: OrdreCourse[], graine: string, horizon = EVALUATION.horizonTours): EtatCourse {
+  // Copie légère (l'état d'une course est fait d'objets simples et de tableaux de nombres ou de textes).
+  const c: EtatCourse = { ...e, ordre: [...e.ordre], neutralisations: [...e.neutralisations], voitures: {} };
+  if (e.neutralisation) c.neutralisation = { ...e.neutralisation };
+  if (e.humidites) c.humidites = [...e.humidites];
+  if (e.changementsMeteo) c.changementsMeteo = [...e.changementsMeteo];
+  for (const [id, v] of Object.entries(e.voitures)) c.voitures[id] = { ...v, plan: [...v.plan], composes: [...v.composes] };
   c.projection = true; c.debrisTour = null;
   if (c.changementsMeteo) c.changementsMeteo = c.changementsMeteo.filter((x) => x <= e.tour + 1);
+  // Humidité future : ce que montre le radar (quelques tours, avec erreur), puis persistance ; jamais la vraie météo lointaine.
+  if (c.humidites) {
+    const r = radar(e, e.tour + 1, METEO_PISTE.horizonRadar, 1, graine);
+    const h = c.humidites.slice(0, e.tour + 2);
+    for (let j = 0; h.length < c.humidites.length; j++) h.push(r[Math.min(j, r.length - 1)]!);
+    c.humidites = h;
+  }
   const ps = new Map<string, Partant>();
   for (const [id, p] of partants) {
     ps.set(id, { ...p, consignes: { ...p.consignes }, abandonTour: p.abandonTour !== null && p.abandonTour <= e.tour ? p.abandonTour : null, pErreur: 0, pIncidentTour: 0,
@@ -378,7 +403,8 @@ export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit:
     if (v) { const k = COMPOSES[v.composes[v.relais] as Compose]; v.vieTrain = k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, p.fEstime ?? p.fReel)); }
   }
   const tir = (cle: string) => new Flux(etatInitialFlux(0, `projection|${graine}|${cle}`));
-  while (c.tour < c.tours) avancerTour(c, ps, { ...circuit, changementsMeteo: c.changementsMeteo }, d1MasseS, tir);
+  const fin = Math.min(c.tours, e.tour + horizon);
+  while (c.tour < fin) avancerTour(c, ps, circuit, d1MasseS, tir);
   return c;
 }
 
@@ -400,7 +426,7 @@ export function estimerDecision(e: EtatCourse, partants: Map<string, Partant>, c
 export function occasion(e: EtatCourse, partants: Map<string, Partant>, t: number, ordre: string[], ecartDevant: Map<string, number>, id: string, style: StyleStrategie): 'undercut' | 'couverture' | null {
   const v = e.voitures[id]!, p = partants.get(id)!;
   if (v.relais >= v.plan.length - 1) return null;
-  if (v.composes[v.relais] === 'pluie' || v.changementPrevu !== undefined) return null; // la météo décide
+  if (v.composes[v.relais] === 'pluie' || v.composes[v.relais] === 'intermediaire' || v.changementPrevu !== undefined) return null; // la météo décide
   const S = STYLES_STRATEGIE[style];
   const fait = (v.tourRelais + 1) / v.plan[v.relais]!;
   const devant = ordre[ordre.indexOf(id) - 1];
@@ -444,31 +470,76 @@ function nouveauTrain(v: EtatVoiture, p: Partant, tirage: (cle: string) => Flux)
 
 /* ===================================================================== 13c-2 : météo */
 
-/** Piste mouillée au tour `t` ? (état du départ, inversé à chaque changement déjà survenu). */
-export function meteoAuTour(e: EtatCourse, t: number): boolean {
+/** Humidité de la piste au tour `t` (0 sèche → 1 détrempée). Sans averses connues : ancienne règle (mouillée ou sèche). */
+export function humidite(e: EtatCourse, t: number): number {
+  if (e.humidites) return e.humidites[Math.max(0, Math.min(e.humidites.length - 1, t))]!;
   const n = (e.changementsMeteo ?? []).filter((x) => x <= t).length;
-  return !!e.departPluie !== (n % 2 === 1);
+  return !!e.departPluie !== (n % 2 === 1) ? 1 : 0;
 }
 
-/** Pneus inadaptés à la piste : la voiture rentrera après un délai (intelligence de course) ; le plan des relais est alors remplacé. */
+/** Piste « mouillée » au tour `t` (au-dessus du seuil) : règles qui n'ont besoin que de mouillé / sec. */
+export function meteoAuTour(e: EtatCourse, t: number): boolean { return humidite(e, t) >= METEO_PISTE.seuilMouille; }
+
+/** Humidité de chaque tour (0 … tours) d'après les averses. */
+export function humiditesCourse(averses: Averse[], tours: number): number[] {
+  const M = METEO_PISTE, h: number[] = [];
+  const pluieA = (t: number) => averses.find((a) => a.debut <= t && t < a.fin);
+  h[0] = pluieA(0)?.intensite ?? 0;
+  for (let t = 1; t <= tours; t++) { const a = pluieA(t); h[t] = a ? h[t - 1]! + (a.intensite - h[t - 1]!) * M.montee : Math.max(0, h[t - 1]! - M.sechage); }
+  return h;
+}
+
+/** Tours où la piste passe de sèche à mouillée ou l'inverse (seuil), pour l'affichage et les règles simples. */
+export function changementsDepuis(h: number[]): number[] {
+  const r: number[] = [];
+  for (let t = 1; t < h.length; t++) if ((h[t]! >= METEO_PISTE.seuilMouille) !== (h[t - 1]! >= METEO_PISTE.seuilMouille)) r.push(t);
+  return r;
+}
+
+/** Pénalité d'un pneu selon l'humidité (% du tour, 0 = bon pneu pour ces conditions). */
+export function penaliteHumidite(c: Compose, h: number): number {
+  const M = METEO_PISTE;
+  if (c === 'intermediaire') return M.interSec * Math.max(0, M.interSecSeuil - h) / M.interSecSeuil + M.interPluie * Math.max(0, h - M.interPluieSeuil);
+  if (c === 'pluie') return M.pluieSec * Math.max(0, M.pluieSecSeuil - h) / M.pluieSecSeuil;
+  return M.slickPente * Math.max(0, h - M.slickSeuil);
+}
+
+/** Meilleure famille de pneus pour une humidité (un pneu sec est choisi selon les tours restants). */
+export function meilleurPneu(h: number, reste: number): Compose {
+  const sec: Compose = reste <= COMPOSES.tendre.vie ? 'tendre' : reste <= COMPOSES.moyen.vie ? 'moyen' : 'dur';
+  return ([sec, 'intermediaire', 'pluie'] as Compose[]).sort((a, b) => penaliteHumidite(a, h) - penaliteHumidite(b, h))[0]!;
+}
+
+/**
+ * Prévision radar de l'humidité pour les `horizon` prochains tours, vue par une équipe : vraie évolution + erreur qui grandit avec
+ * l'horizon (× `bruitEquipe`, la qualité du stratège) ; au-delà du radar, persistance de la dernière valeur prévue.
+ */
+export function radar(e: EtatCourse, t: number, horizon: number, bruitEquipe: number, cle: string): number[] {
+  const M = METEO_PISTE, f = new Flux(etatInitialFlux(0, `radar|${cle}|${t}`)), r: number[] = [];
+  for (let j = 1; j <= horizon; j++) r.push(Math.max(0, Math.min(1, humidite(e, t + j) + f.normale(0, (M.sigmaBase + M.sigmaParTour * j) * bruitEquipe))));
+  return r;
+}
+
+/** Pneus inadaptés à l'humidité : la voiture rentrera après un délai (intelligence de course, stratège) pour le meilleur pneu du moment. */
 function reagirMeteo(e: EtatCourse, v: EtatVoiture, p: Partant, t: number, tirage: (cle: string) => Flux): void {
-  if (!e.changementsMeteo?.length || p.manuel) return;
-  const mouille = meteoAuTour(e, t), pneuPluie = v.composes[v.relais] === 'pluie';
-  // Choix du joueur (pneus gardés, ou arrêt décidé) : pas de réaction automatique tant que la piste ne correspond pas aux pneus montés.
+  if (!(e.averses?.length || e.changementsMeteo?.length) || p.manuel) return;
+  const h = humidite(e, t), cur = v.composes[v.relais] as Compose, reste = e.tours - t;
+  const best = meilleurPneu(h, reste);
+  const gain = penaliteHumidite(cur, h) - penaliteHumidite(best, h);
+  const adapte = gain < METEO_PISTE.seuilChangement;
+  // Choix du joueur (pneus gardés, ou arrêt décidé) : pas de réaction automatique tant que les pneus montés ne sont pas adaptés.
   if (v.garderPneus) {
     const arretCeTour = v.relais < v.plan.length - 1 && v.plan[v.relais] === v.tourRelais + 1; // l'arrêt demandé n'est pas encore fait
-    if (mouille === pneuPluie && !arretCeTour) delete v.garderPneus;
+    if (adapte && !arretCeTour) delete v.garderPneus;
     return;
   }
-  if (mouille === pneuPluie) { delete v.changementPrevu; return; }
+  if (adapte) { delete v.changementPrevu; return; }
   if (v.changementPrevu === undefined) {
     const f = tirage(`${v.id}|m${t}`);
     v.changementPrevu = t + Math.max(0, Math.min(METEO.delaiMax, Math.round(METEO.delaiBase - METEO.delaiParPoint * ((p.intelligence ?? 10) - 10) + (p.delaiMeteo ?? 0) + f.normale(0, METEO.delaiSigma))));
   }
-  const reste = e.tours - t;
   if (t < v.changementPrevu || reste <= 0) return;
-  const nouveau: Compose = mouille ? 'pluie' : reste <= COMPOSES.tendre.vie ? 'tendre' : reste <= COMPOSES.moyen.vie ? 'moyen' : 'dur';
-  v.composes = [...v.composes.slice(0, v.relais + 1), nouveau];
+  v.composes = [...v.composes.slice(0, v.relais + 1), best];
   v.plan = [...v.plan.slice(0, v.relais), v.tourRelais + 1, reste];
   delete v.changementPrevu;
 }
@@ -489,25 +560,39 @@ function replanifier(e: EtatCourse, v: EtatVoiture, p: Partant, fin: number, tou
   const f = p.fEstime ?? p.fReel;
   const { immobilisationS } = arretEquipe(p.equipe);
   const perte = (((e.perteVoieS ?? ARRETS.perteVoieS) + immobilisationS) / e.tempsS) * 100;
-  const pluie = !!e.departPluie || !!e.changementsMeteo?.length || v.composes.includes('pluie');
-  const dejaSecs = new Set(v.composes.slice(0, v.relais + 1).filter((c) => c !== 'pluie'));
+  const pluie = !!e.departPluie || !!e.changementsMeteo?.length || !!e.averses?.length || v.composes.some((c) => c === 'pluie' || c === 'intermediaire');
+  const dejaSecs = new Set(v.composes.slice(0, v.relais + 1).filter((c) => c !== 'pluie' && c !== 'intermediaire'));
   // Piste mouillée au prochain tour, ou pneus imposés hors des pneus secs : un seul choix de composé.
-  const mouille = meteoAuTour(e, e.tour + 1); // météo du tour en cours seulement : aucune connaissance de l'avenir
-  let secs: Compose[] = mouille ? ['pluie'] : ['tendre', 'moyen', 'dur'];
+  // Humidité du tour en cours seulement (aucune connaissance de l'avenir) : sur piste humide, le meilleur pneu pluie ou intermédiaire.
+  const hNow = humidite(e, e.tour + 1), bestH = meilleurPneu(hNow, toursRestants), mouille = bestH === 'intermediaire' || bestH === 'pluie';
+  let secs: Compose[] = mouille ? [bestH] : ['tendre', 'moyen', 'dur'];
   if (impose && !secs.includes(impose)) secs = [impose];
   let best: { c: Compose[]; l: number[]; cout: number } | null = null;
-  const essayer = (c: Compose[], l: number[]) => {
-    if (impose && c[0] !== impose) return;
-    if (!pluie && !mouille && new Set([...dejaSecs, ...c]).size < 2) return;
-    const cout = l.reduce((a, x, i) => a + coutRelais(c[i]!, x, f), 0) + perte * (l.length - 1);
-    if (!best || cout < best.cout - 1e-9) best = { c: [...c], l: [...l], cout };
-  };
+  // Coûts des relais pré-calculés (composé × longueur) ; la règle des composés est vérifiée une fois par combinaison : la recherche ne
+  // fait plus que des additions (coût de calcul, D-203).
   const R = toursRestants, min = 4;
+  const table = new Map<Compose, number[]>();
+  for (const c of secs) { const r: number[] = [0]; for (let l = 1; l <= R; l++) r.push(coutRelais(c, l, f)); table.set(c, r); }
+  const valide = (c: Compose[]) => (!impose || c[0] === impose) && (pluie || mouille || new Set([...dejaSecs, ...c]).size >= 2);
+  const garder = (c: Compose[], l: number[], cout: number) => { if (!best || cout < best.cout - 1e-9) best = { c, l, cout }; };
   for (const a of secs) {
-    essayer([a], [R]);
+    const ta = table.get(a)!;
+    if (valide([a])) garder([a], [R], ta[R]!);
     for (const b of secs) {
-      for (let l1 = min; l1 <= R - min; l1++) essayer([a, b], [l1, R - l1]);
-      if (R >= 3 * min) for (const c of secs) for (let l1 = min; l1 <= R - 2 * min; l1 += 2) for (let l2 = min; l1 + l2 <= R - min; l2 += 2) essayer([a, b, c], [l1, l2, R - l1 - l2]);
+      const tb = table.get(b)!;
+      if (valide([a, b])) {
+        let bl = 0, bc = Infinity;
+        for (let l1 = min; l1 <= R - min; l1++) { const c = ta[l1]! + tb[R - l1]!; if (c < bc) { bc = c; bl = l1; } }
+        if (bl) garder([a, b], [bl, R - bl], bc + perte);
+      }
+      if (R < 3 * min) continue;
+      for (const cc of secs) {
+        if (!valide([a, b, cc])) continue;
+        const tc = table.get(cc)!;
+        let b1 = 0, b2 = 0, bc = Infinity;
+        for (let l1 = min; l1 <= R - 2 * min; l1 += 2) for (let l2 = min; l1 + l2 <= R - min; l2 += 2) { const c = ta[l1]! + tb[l2]! + tc[R - l1 - l2]!; if (c < bc) { bc = c; b1 = l1; b2 = l2; } }
+        if (b1) garder([a, b, cc], [b1, b2, R - b1 - b2], bc + 2 * perte);
+      }
     }
   }
   const b = best as { c: Compose[]; l: number[] } | null;
@@ -607,7 +692,22 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
 export function courirSurPiste(grille: string[], partants: Partant[], tours: number, tempsS: number, circuit: CircuitPiste, d1MasseS: number, tirage: (cle: string) => Flux, jusquAuTour?: number): EtatCourse {
   const e = initialiserCourse(grille, partants, tours, tempsS, tirage);
   if (circuit.departPluie) e.departPluie = true;
-  if (circuit.changementsMeteo?.length) e.changementsMeteo = [...circuit.changementsMeteo];
+  // D-203, lot 10 : averses → humidité de chaque tour. Sans averses mais avec des changements (anciens bancs, tests) : averses rebâties.
+  let averses = circuit.averses ? [...circuit.averses] : undefined;
+  if (!averses && circuit.changementsMeteo?.length) {
+    averses = [];
+    let mouille = !!circuit.departPluie, debut = 0;
+    for (const x of [...circuit.changementsMeteo, tours + 1]) { if (mouille) averses.push({ debut, fin: x, intensite: METEO_PISTE.intensiteDefaut }); mouille = !mouille; debut = x; }
+  }
+  if (!averses && circuit.departPluie) averses = [{ debut: 0, fin: tours + 1, intensite: METEO_PISTE.intensiteDefaut }];
+  if (averses?.length) {
+    e.averses = averses; e.humidites = humiditesCourse(averses, tours);
+    const ch = changementsDepuis(e.humidites);
+    if (ch.length) e.changementsMeteo = ch;
+    // Pneus du départ adaptés à l'humidité du départ.
+    const h0 = e.humidites[0]!;
+    if (h0 > 0) for (const p of partants) { const v = e.voitures[p.id]!; const b = meilleurPneu(h0, tours); if (b === 'intermediaire' || b === 'pluie') { v.composes = [b]; v.plan = [tours]; } }
+  }
   if (circuit.exigencePhysique !== undefined) e.exigencePhysique = circuit.exigencePhysique;
   e.perteVoieS = circuit.perteVoieS;
   if (circuit.temperatureC !== undefined) e.temperatureC = circuit.temperatureC;

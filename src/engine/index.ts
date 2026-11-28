@@ -17,6 +17,7 @@ export * from './generation/coherence';
 export * from './systems/saison';
 export * from './systems/saison/propositions';
 export { bilanOrdre, type BilanOrdre } from './systems/saison/direct';
+export { humidite, radar } from './systems/saison/course-piste';
 export * from './systems/saison/performance';
 export * from './systems/saison/calendrier';
 export * from './diagnostics/indicateurs';
