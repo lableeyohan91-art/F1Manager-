@@ -261,9 +261,13 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
           if (passe) { v.depassements++; } else if (agressif && f.chance(PISTE.accrochage)) { fin += PISTE.perteAccrochageS; }
         }
         if (passe) {
-          nouvel.splice(nouvel.length - 1, 0, id);
+          // Passe la voiture devant, puis celles, juste devant, qui sont aussi dans la voie des stands et en ressortent derrière elle
+          // (avant : une voiture restait bloquée derrière une autre qui s'arrêtait, et perdait tout un arrêt sans s'arrêter).
+          let pos = nouvel.length - 1;
+          while (pos > 0 && propre.get(nouvel[pos - 1]!)!.arret && fin < e.voitures[nouvel[pos - 1]!]!.temps) pos--;
+          nouvel.splice(pos, 0, id);
           // Ne pas traverser la voiture encore devant.
-          const k = nouvel[nouvel.length - 3];
+          const k = nouvel[pos - 1];
           if (k && fin < e.voitures[k]!.temps + PISTE.ecartMinS) fin = e.voitures[k]!.temps + PISTE.ecartMinS;
           // La voiture dépassée reste au moins à l'écart minimal derrière.
           if (e.voitures[devant]!.temps < fin + PISTE.ecartMinS) e.voitures[devant]!.temps = fin + PISTE.ecartMinS;
@@ -413,10 +417,16 @@ export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit:
 /** Places estimées gagnées par une décision prise au tour `t` (projection avec et sans, même hasard de projection). */
 export function estimerDecision(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, id: string, decision: Omit<OrdreCourse, 'tour' | 'pilote'>, t: number): number {
   const graine = `${id}|${t}`;
-  const place = (x: EtatCourse) => { const f = x.ordre.filter((k) => x.voitures[k]!.enCourse); const p = f.indexOf(id); return p >= 0 ? p + 1 : f.length + 1; };
+  // Au bout de l'horizon, chaque voiture compte aussi les arrêts qu'il lui reste à faire (position « virtuelle » des équipes) :
+  // sinon un arrêt avancé qui en impose un de plus, après l'horizon, paraîtrait gratuit.
+  const virtuel = (x: EtatCourse, k: string) => { const v = x.voitures[k]!; return v.temps + Math.max(0, v.plan.length - 1 - v.relais) * (circuit.perteVoieS + ARRETS.immobilisationMinS); };
+  const place = (x: EtatCourse) => {
+    const f = x.ordre.filter((k) => x.voitures[k]!.enCourse).sort((a, b) => virtuel(x, a) - virtuel(x, b));
+    const p = f.indexOf(id); return p >= 0 ? p + 1 : f.length + 1;
+  };
   const sans = projeter(e, partants, circuit, d1MasseS, [], graine);
   const avec = projeter(e, partants, circuit, d1MasseS, [{ tour: t, pilote: id, ...decision } as OrdreCourse], graine);
-  const dt = (sans.voitures[id]!.temps - avec.voitures[id]!.temps) / Math.max(1, e.tempsS / 30); // ~3 s ≈ 1 place pour départager
+  const dt = (virtuel(sans, id) - virtuel(avec, id)) / Math.max(1, e.tempsS / 30); // ~3 s ≈ 1 place pour départager
   return place(sans) - place(avec) + Math.max(-0.5, Math.min(0.5, dt * 0.1));
 }
 

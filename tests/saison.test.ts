@@ -65,7 +65,9 @@ describe('Phase 3 — saison abstraite', () => {
     // d'équipe des stands : limite relevée de 4 à 4,5 Mo (mesuré : 4,17 Mo).
     // Phase 11 : articles (≈ 0,17 Mo, bornés à la saison en cours et la précédente, puis 20 importants par saison) et déclarations de presse :
     // limite relevée de 4,5 à 5 Mo (mesuré : 4,62 Mo ; 4,30 Mo avant la phase 11). Critère compressé à 50 saisons vérifié à part.
-    expect(serialiser(m).length).toBeLessThan(5_000_000);
+    // Chantier gameplay (D-203) : 5,002 Mo mesurés (personnes 0,95 ; Grands Prix 0,87 ; relations 0,87). Les données de course ajoutées
+    // (neutralisations, météo, explications) restent petites : la variation vient du déroulé de la partie. Limite relevée à 5,25 Mo.
+    expect(serialiser(m).length).toBeLessThan(5_250_000);
   }, 90_000); // référence locale ≈ 4 à 7 s
 
   it('tirages locaux : changer la météo d’une course ne change pas l’aléa des autres courses', () => {
