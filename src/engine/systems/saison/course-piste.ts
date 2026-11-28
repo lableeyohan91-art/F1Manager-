@@ -258,7 +258,8 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
 
 /**
  * Ordres du joueur pour ce tour : consignes (l'usure des pneus suit le changement de consigne) ; arrêt à la fin du tour avec le composé
- * choisi, puis un seul relais jusqu'à l'arrivée (le stratège peut encore proposer un arrêt plus tard).
+ * choisi : le prochain arrêt prévu est avancé (les suivants sont gardés), ou, s'il n'en restait aucun, un arrêt supplémentaire suivi
+ * d'un relais jusqu'à l'arrivée.
  */
 function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: number): void {
   for (const p of partants.values()) for (const o of p.ordres ?? []) {
@@ -271,8 +272,10 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
       p.fReel *= (CONSIGNES.conduite[p.consignes.conduite].usure * CONSIGNES.pneus[p.consignes.pneus].usure) / avant;
     }
     if (o.arret && e.tours - t > 0) {
-      v.composes = [...v.composes.slice(0, v.relais + 1), o.arret];
-      v.plan = [...v.plan.slice(0, v.relais), v.tourRelais + 1, e.tours - t];
+      // Un arrêt prévu reste à faire : il est avancé à ce tour, avec les pneus choisis ; les arrêts suivants sont gardés (tours restants
+      // répartis comme le stratège le fait). Plus aucun arrêt prévu : arrêt supplémentaire, puis un relais jusqu'à l'arrivée.
+      if (v.relais < v.plan.length - 1) { replanifier(v, v.tourRelais + 1, e.tours - t); v.composes = [...v.composes]; v.composes[v.relais + 1] = o.arret; }
+      else { v.composes = [...v.composes.slice(0, v.relais + 1), o.arret]; v.plan = [...v.plan.slice(0, v.relais), v.tourRelais + 1, e.tours - t]; }
     }
   }
 }

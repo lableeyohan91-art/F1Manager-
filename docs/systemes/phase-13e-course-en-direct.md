@@ -17,8 +17,8 @@ et le stratège gèrent, comme pour l'IA).
 
 - Lecture, pause, +1 tour, +5 tours, aller à l'arrivée ; pause automatique aux **moments clés** (voiture de sécurité, VSC, drapeau rouge,
   changement de météo, arrêt d'un adversaire juste devant ou juste derrière, abandon d'un de ses pilotes).
-- Pour chacun de ses pilotes : **rentrer au stand** (tendre, moyen, dur, pluie) à la fin du tour suivant, puis un seul relais jusqu'à
-  l'arrivée (le stratège peut encore proposer un arrêt) ; changer la **conduite**, la gestion des **pneus** ou la **batterie** (l'usure
+- Pour chacun de ses pilotes : **rentrer au stand** (tendre, moyen, dur, pluie) à la fin du tour suivant (le prochain arrêt prévu est
+  avancé, les suivants sont gardés) ; changer la **conduite**, la gestion des **pneus** ou la **batterie** (l'usure
   suit la nouvelle consigne).
 - Ne rien faire : l'ingénieur et le stratège gèrent, avec les règles de l'IA.
 
@@ -32,7 +32,8 @@ neutralisations et leur cause, météo, arrêts des adversaires directs.
 - Une course commencée et quittée sans la terminer n'est pas reprise au même tour : les ordres déjà donnés sont gardés dans la sauvegarde,
   et la course se rejoue avec eux. (Format 37 inchangé : le champ `direct` du Grand Prix est facultatif.)
 - Pas encore de vue de la piste : la vue 2D est la phase 13f.
-- Les ordres d'arrêt remplacent toute la fin de la stratégie (un seul relais) ; pas de plan à plusieurs arrêts saisi en direct.
+- Correction du 28/11 (campagne G) : un ordre d'arrêt **avance le prochain arrêt prévu** et garde les suivants (avant : il les supprimait,
+  ce qui faisait finir la course sur un seul train de pneus). S'il ne restait aucun arrêt, c'est un arrêt supplémentaire.
 
 ## 5. Phase 13f — vue 2D (28/11, porteur : « lance la 13f »)
 
