@@ -85,6 +85,9 @@ export interface EtatVoiture {
   plan: number[]; erreurs: number;
   /** 13c-2 : composés des relais (copie de la stratégie, changée quand la météo change) ; tour où la voiture rentrera changer de pneus. */
   composes: Compose[]; changementPrevu?: number;
+  /** 13e : choix du joueur (pneus gardés ou arrêt décidé) : pas de réaction automatique à la météo tant que la piste ne correspond
+   * pas aux pneus montés. */
+  garderPneus?: boolean;
   /** 13d : dernier arrêt (tour), voiture devant et écart à ce moment ; arrêts décidés en course. */
   dernierArret?: number; devantAuArret?: string; ecartAuArret?: number; decisions: number;
   /** 13d : tours de suite passés bloqué derrière la voiture devant. */
@@ -275,6 +278,8 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
       p.consignes = { ...p.consignes, ...o.consignes };
       p.fReel *= (CONSIGNES.conduite[p.consignes.conduite].usure * CONSIGNES.pneus[p.consignes.pneus].usure) / avant;
     }
+    // Garder ses pneus, ou un arrêt choisi par le joueur : la réaction automatique à la météo attend que la piste corresponde aux pneus.
+    if (o.garderPneus || o.arret) { v.garderPneus = true; delete v.changementPrevu; }
     // Rester dehors : le prochain arrêt prévu est retardé (le relais suivant raccourcit d'autant, au moins 1 tour).
     if (o.prolonger && v.relais < v.plan.length - 1) {
       const n = Math.min(o.prolonger, v.plan[v.relais + 1]! - 1);
@@ -354,6 +359,12 @@ export function meteoAuTour(e: EtatCourse, t: number): boolean {
 function reagirMeteo(e: EtatCourse, v: EtatVoiture, p: Partant, t: number, tirage: (cle: string) => Flux): void {
   if (!e.changementsMeteo?.length) return;
   const mouille = meteoAuTour(e, t), pneuPluie = v.composes[v.relais] === 'pluie';
+  // Choix du joueur (pneus gardés, ou arrêt décidé) : pas de réaction automatique tant que la piste ne correspond pas aux pneus montés.
+  if (v.garderPneus) {
+    const arretCeTour = v.relais < v.plan.length - 1 && v.plan[v.relais] === v.tourRelais + 1; // l'arrêt demandé n'est pas encore fait
+    if (mouille === pneuPluie && !arretCeTour) delete v.garderPneus;
+    return;
+  }
   if (mouille === pneuPluie) { delete v.changementPrevu; return; }
   if (v.changementPrevu === undefined) {
     const f = tirage(`${v.id}|m${t}`);

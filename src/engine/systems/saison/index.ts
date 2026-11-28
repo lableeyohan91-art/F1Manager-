@@ -184,6 +184,12 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
       changementsMeteo.push(debut, ...(fin < tours ? [fin] : []));
     }
   }
+  // Banc météo (campagne E) : scénario imposé par paramètres d'expérience (en % de la course ; −1 = absent).
+  const debutForce = parametre(monde, 'course.pluieDebutPct', -1), finForce = parametre(monde, 'course.pluieFinPct', -1);
+  if (meteoForcee >= 0 && (debutForce >= 0 || finForce >= 0)) {
+    changementsMeteo.length = 0;
+    for (const x of [debutForce, finForce]) if (x >= 0) changementsMeteo.push(Math.max(1, Math.round((tours * x) / 100)));
+  }
   if (changementsMeteo.length) gp.changementsMeteo = changementsMeteo;
   const perteVoie = circuit.course ? circuit.course.perteVoieS + ARRETS.perteEntreeSortieS : ARRETS.perteVoieS;
   // Phase 13b+ : essais libres (programmes de chaque titulaire, pièce fragile trouvée, jeune pilote). Paramètre `course.essais` (1 par

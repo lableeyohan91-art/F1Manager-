@@ -27,7 +27,7 @@ export function motifRefusOrdre(monde: Monde, auteur: string, prm: Record<string
   if (prm['prolonger'] !== undefined && (!Number.isInteger(Number(prm['prolonger'])) || Number(prm['prolonger']) < 1 || Number(prm['prolonger']) > 20)) return 'Rester dehors : de 1 à 20 tours.';
   const consignes = (prm['consignes'] ?? {}) as Record<string, unknown>;
   for (const [k, v] of Object.entries(consignes)) if (!['conduite', 'pneus', 'batterie', 'carburant'].includes(k) || !NIVEAUX.includes(String(v))) return 'Consigne inconnue.';
-  if (prm['arret'] === undefined && prm['prolonger'] === undefined && !Object.keys(consignes).length) return 'Ordre vide.';
+  if (prm['arret'] === undefined && prm['prolonger'] === undefined && prm['garderPneus'] === undefined && !Object.keys(consignes).length) return 'Ordre vide.';
   return null;
 }
 
@@ -40,6 +40,7 @@ export const commandeOrdreCourse: DefinitionCommande = {
     const o: OrdreCourse = { tour: Number(c.parametres['tour']), pilote: String(c.parametres['pilote']) };
     if (c.parametres['arret'] !== undefined) o.arret = c.parametres['arret'] as OrdreCourse['arret'];
     if (c.parametres['prolonger'] !== undefined) o.prolonger = Number(c.parametres['prolonger']);
+    if (c.parametres['garderPneus']) o.garderPneus = true;
     const consignes = c.parametres['consignes'] as OrdreCourse['consignes'] | undefined;
     if (consignes && Object.keys(consignes).length) o.consignes = consignes;
     (gp.direct ??= { ordres: [] }).ordres.push(o);

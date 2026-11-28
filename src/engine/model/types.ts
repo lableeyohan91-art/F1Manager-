@@ -645,7 +645,7 @@ export interface Neutralisation { type: 'sc' | 'vsc' | 'rouge'; tour: number; to
  * Phase 13e : ordre donné en direct pour un pilote, appliqué au début du tour `tour` : rentrer au stand à la fin de ce tour pour chausser
  * `arret`, ou changer des consignes.
  */
-export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant'>> }
+export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant'>> }
 
 /** Phase 13d : style du stratège en course. */
 export type StyleStrategie = 'prudent' | 'equilibre' | 'offensif';
