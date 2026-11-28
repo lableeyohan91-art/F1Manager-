@@ -243,7 +243,10 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
       * (gp.pluie ? INCIDENT.multiplicateurPluie : 1) * (circuit.exigences.risqueAccident / INCIDENT.risqueReference);
     // Banc d'essai : `course.abandons` = 0 neutralise pannes et incidents (les tirages de rythme restent identiques).
     const abandonsActifs = parametre(monde, 'course.abandons', 1) > 0;
-    const abandon = !abandonsActifs ? null : f.chance(pMeca) ? ('mecanique' as const) : f.chance(pInc) ? ('incident' as const) : course?.panneSeche ? ('carburant' as const) : null;
+    // Partie XIII du prompt maître : pannes (`course.pannes`) et accidents (`course.incidents`) se désactivent aussi séparément (1 par défaut).
+    const pannesActives = parametre(monde, 'course.pannes', 1) > 0, incidentsActifs = parametre(monde, 'course.incidents', 1) > 0;
+    const tirPanne = f.chance(pMeca), tirInc = f.chance(pInc); // tirages toujours faits : les autres tirages ne bougent pas
+    const abandon = !abandonsActifs ? null : tirPanne && pannesActives ? ('mecanique' as const) : tirInc && incidentsActifs ? ('incident' as const) : course?.panneSeche ? ('carburant' as const) : null;
     return {
       p, e, temps: -(voiture + pilote + forme) + alea + pression + reglage + (course?.total ?? 0), abandon, consignes, piste, voiture, pilote, forme, alea, pression, reglage, el, ecartMeteo, st, pIncBase,
       explication: {
@@ -284,7 +287,8 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
       ...(gp.direct?.ordres.some((o) => o.pilote === c.p.id) ? { ordres: gp.direct.ordres.filter((o) => o.pilote === c.p.id) } : {}),
       pIncidentTour: c.pIncBase / tours, incidentDepart: CONSIGNES.conduite[c.consignes.conduite].incident,
       ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? 10, condition: c.p.competences['condition'] ?? 10, sangFroid: c.p.traits['sangFroid'] ?? 10,
-      pErreur: (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (20 - (c.p.competences['regularite'] ?? 10))) * CONSIGNES.conduite[c.consignes.conduite].incident
+      // `course.erreurs` = 0 : aucune petite erreur (banc d'essai).
+      pErreur: parametre(monde, 'course.erreurs', 1) <= 0 ? 0 : (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (20 - (c.p.competences['regularite'] ?? 10))) * CONSIGNES.conduite[c.consignes.conduite].incident
         * (gp.pluie ? NEUTRALISATIONS.erreurPluie : 1) * (circuit.exigences.risqueAccident / NEUTRALISATIONS.risqueReference),
     }));
     const facilite = circuit.course ? PISTE.faciliteParDifficulte[circuit.course.difficulteDepassement - 1]!
