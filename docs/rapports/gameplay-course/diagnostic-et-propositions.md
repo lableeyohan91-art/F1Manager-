@@ -160,4 +160,8 @@ Le porteur : « après je valide ». Ajustements intégrés :
 - **Drapeau rouge** : changement de pneus **libre**.
 - **Question encore sans réponse** : mode assisté par défaut et nombre maximal de propositions par course (Claude Code propose 4).
 
-Statut : **à valider** par le porteur avant tout code (CLAUDE.md).
+Statut : **VALIDÉ** le 29/11 (porteur : « 1 oui, 2 ok »), avec trois demandes en plus :
+- garder en course un **onglet Pilote 1 / Pilote 2** avec les consignes, quel que soit le mode ;
+- des **erreurs de stratégie** (bons et mauvais choix des stratèges, IA comme joueur) qui rebattent les cartes ;
+- un joueur peut réussir de gros coups et gagner quelques places, ou en perdre (fatigue, erreurs), mais **ne doit pas passer
+  facilement de la 10e à la 1re place** ; tout tester comme IA et comme joueur, en course et selon les circuits.
