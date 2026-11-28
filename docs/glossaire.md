@@ -265,3 +265,12 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Style de stratégie** | Prudent (couvre), équilibré (couvre et tente l'undercut), offensif (tente l'undercut, s'arrête plus tôt sous neutralisation) ; choisi par le joueur, ou selon la propension au risque du directeur sportif (phase 13d). |
 | **Course en direct** | Le Grand Prix regardé tour par tour par le joueur ; ce qu'il voit est la vraie course, ses ordres comptent pour le résultat (phase 13e). |
 | **Ordre en course** | Consigne ou arrêt demandé par le joueur pendant la course en direct, appliqué au tour suivant (phase 13e). |
+| **Mode de course** | Implication du joueur dans la course regardée : automatique (le stratège gère), assisté (il réagit seul à la météo et propose ses décisions), manuel (rien d'automatique) (D-203). |
+| **Proposition du stratège** | Décision suggérée au joueur pendant la course (undercut, couverture, arrêt sous neutralisation, pneus, overcut), avec l'estimation du stratège ; au plus 4 par course en mode assisté (D-203). |
+| **Projection (du stratège)** | Course imaginée par le stratège à partir de ce que l'équipe sait, sans connaître l'avenir, pour estimer ce qu'une décision rapporterait ; son erreur dépend de sa compétence (D-203). |
+| **Bilan d'une décision** | Ce qu'un ordre a rapporté ou coûté, calculé en rejouant la même course sans lui (mêmes tirages) ; seulement après coup (D-203). |
+| **Vie réelle d'un train** | Nombre de tours avant la falaise propre à un train de pneus, inconnu de l'équipe (vie nominale ± 10 %), raccourci par l'air perturbé, l'attaque et la chaleur (D-203). |
+| **Humidité de la piste** | État de la piste de 0 (sèche) à 1 (détrempée), qui monte sous une averse et baisse ensuite ; elle décide du meilleur pneu (D-203). |
+| **Intermédiaires** | Pneus pour piste humide, entre les pneus secs et les pneus pluie (D-203). |
+| **Radar** | Prévision de l'humidité sur quelques tours, d'autant moins fiable que l'horizon est lointain et le stratège moins bon (D-203). |
+| **Briefing du stratège** | Analyse d'avant-course : stratégies envisagées, fiabilité de l'estimation de l'usure, difficulté de dépasser, risque de pluie, adversaires à surveiller (D-203). |

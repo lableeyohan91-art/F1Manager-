@@ -840,3 +840,18 @@ Aucun code à ce stade.
 - Un arrêt demandé en direct avance le prochain arrêt prévu au lieu de supprimer les suivants.
 - L'anticipation de la pluie par le joueur n'est plus annulée par la réaction automatique.
 - Une conduite rendue agressive en course augmente le risque d'accident.
+
+## [Chantier gameplay des courses] — 29/11/2026 (nuit)
+
+### Ajouté
+- Modes de course automatique, assisté (par défaut) et manuel ; propositions chiffrées du stratège (au plus 4 par course) ; onglets Pilote 1 / Pilote 2.
+- Stratège qui projette la course avant de décider, sans connaître l'avenir ; erreurs selon sa compétence ; prise de risque selon la position ; briefing d'avant-course.
+- Bilans vrais des décisions (course rejouée sans la décision).
+- Vie des pneus en fourchette (vie réelle cachée, usure cumulée, air perturbé, chaleur) ; position en piste plus précieuse.
+- Météo complète : humidité progressive, averses d'intensité variable, intermédiaires, radar imparfait.
+- Drapeau rouge : changement de pneus libre et choix du composé.
+- Outils `tools/banc-decisions.mts`, `tools/campagne-gameplay.mts`.
+
+### Corrigé
+- Un arrêt avancé recalcule la fin de course au lieu de faire tomber la voiture dans la falaise.
+- Un ordre du joueur n'est plus écrasé, pendant son tour, par une règle automatique ; la stratégie recalculée ne lit plus la météo du tour suivant.
