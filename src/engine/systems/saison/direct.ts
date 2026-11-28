@@ -24,9 +24,10 @@ export function motifRefusOrdre(monde: Monde, auteur: string, prm: Record<string
   const tour = Number(prm['tour']);
   if (!Number.isInteger(tour) || tour < 1 || tour > tours) return `Tour entre 1 et ${tours}.`;
   if (prm['arret'] !== undefined && !COMPOSES_ORDRE.includes(String(prm['arret']))) return 'Pneus : tendre, moyen, dur ou pluie.';
+  if (prm['prolonger'] !== undefined && (!Number.isInteger(Number(prm['prolonger'])) || Number(prm['prolonger']) < 1 || Number(prm['prolonger']) > 20)) return 'Rester dehors : de 1 à 20 tours.';
   const consignes = (prm['consignes'] ?? {}) as Record<string, unknown>;
   for (const [k, v] of Object.entries(consignes)) if (!['conduite', 'pneus', 'batterie', 'carburant'].includes(k) || !NIVEAUX.includes(String(v))) return 'Consigne inconnue.';
-  if (prm['arret'] === undefined && !Object.keys(consignes).length) return 'Ordre vide.';
+  if (prm['arret'] === undefined && prm['prolonger'] === undefined && !Object.keys(consignes).length) return 'Ordre vide.';
   return null;
 }
 
@@ -38,12 +39,13 @@ export const commandeOrdreCourse: DefinitionCommande = {
     const gp = table(monde, TABLES.grandsPrix)[String(c.parametres['grandPrix'])] as unknown as GrandPrix;
     const o: OrdreCourse = { tour: Number(c.parametres['tour']), pilote: String(c.parametres['pilote']) };
     if (c.parametres['arret'] !== undefined) o.arret = c.parametres['arret'] as OrdreCourse['arret'];
+    if (c.parametres['prolonger'] !== undefined) o.prolonger = Number(c.parametres['prolonger']);
     const consignes = c.parametres['consignes'] as OrdreCourse['consignes'] | undefined;
     if (consignes && Object.keys(consignes).length) o.consignes = consignes;
     (gp.direct ??= { ordres: [] }).ordres.push(o);
     ajouterEvenement(monde, {
       type: 'course.ordre', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: o.pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }],
-      importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, tour: o.tour, ...(o.arret ? { arret: o.arret } : {}), ...(o.consignes ?? {}) },
+      importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, tour: o.tour, ...(o.arret ? { arret: o.arret } : {}), ...(o.prolonger ? { prolonger: o.prolonger } : {}), ...(o.consignes ?? {}) },
     });
   },
 };

@@ -73,6 +73,9 @@ export interface Partant {
   ecurie?: string; style?: StyleStrategie; lecture?: number; delaiMeteo?: number;
   /** 13e : ordres du joueur donnés en direct (arrêt, consignes), appliqués au début du tour indiqué. */
   ordres?: OrdreCourse[];
+  /** Risque d'accident par tour hors consigne (le risque de la consigne de départ est déjà dans `abandonTour`) : une conduite plus
+   * agressive décidée en course ajoute le surplus de risque, tour par tour. */
+  pIncidentTour?: number; incidentDepart?: number;
 }
 
 export interface EtatVoiture {
@@ -169,6 +172,7 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
  */
 export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, tirage: (cle: string) => Flux): void {
   appliquerOrdres(e, partants, e.tour + 1);
+  risqueEnCourse(e, partants, e.tour + 1, tirage);
   if (e.neutralisation) { tourNeutralise(e, partants, circuit, d1MasseS, tirage); return; }
   const t = e.tour + 1;
   const prevOrdre = e.ordre.filter((id) => e.voitures[id]!.enCourse);
@@ -271,12 +275,27 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
       p.consignes = { ...p.consignes, ...o.consignes };
       p.fReel *= (CONSIGNES.conduite[p.consignes.conduite].usure * CONSIGNES.pneus[p.consignes.pneus].usure) / avant;
     }
+    // Rester dehors : le prochain arrêt prévu est retardé (le relais suivant raccourcit d'autant, au moins 1 tour).
+    if (o.prolonger && v.relais < v.plan.length - 1) {
+      const n = Math.min(o.prolonger, v.plan[v.relais + 1]! - 1);
+      if (n > 0) { v.plan = [...v.plan]; v.plan[v.relais] = v.plan[v.relais]! + n; v.plan[v.relais + 1] = v.plan[v.relais + 1]! - n; }
+    }
     if (o.arret && e.tours - t > 0) {
       // Un arrêt prévu reste à faire : il est avancé à ce tour, avec les pneus choisis ; les arrêts suivants sont gardés (tours restants
       // répartis comme le stratège le fait). Plus aucun arrêt prévu : arrêt supplémentaire, puis un relais jusqu'à l'arrivée.
       if (v.relais < v.plan.length - 1) { replanifier(v, v.tourRelais + 1, e.tours - t); v.composes = [...v.composes]; v.composes[v.relais + 1] = o.arret; }
       else { v.composes = [...v.composes.slice(0, v.relais + 1), o.arret]; v.plan = [...v.plan.slice(0, v.relais), v.tourRelais + 1, e.tours - t]; }
     }
+  }
+}
+
+/** Surplus de risque d'accident d'une conduite rendue plus agressive pendant la course (ordre du joueur). */
+function risqueEnCourse(e: EtatCourse, partants: Map<string, Partant>, t: number, tirage: (cle: string) => Flux): void {
+  for (const p of partants.values()) {
+    if (!p.pIncidentTour || p.abandonTour !== null) continue;
+    const surplus = CONSIGNES.conduite[p.consignes.conduite].incident - (p.incidentDepart ?? 1);
+    if (surplus <= 0 || !e.voitures[p.id]?.enCourse) continue;
+    if (tirage(`${p.id}|r${t}`).chance(surplus * p.pIncidentTour)) { p.abandonTour = t; p.abandonCause = 'incident'; }
   }
 }
 

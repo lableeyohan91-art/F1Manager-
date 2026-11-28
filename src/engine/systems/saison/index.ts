@@ -12,6 +12,7 @@ import { PERSONNEL_MARCHE, USURE_SUCCES } from '../../balance/marche';
 import { SEMAINES_PAR_AN } from '../../balance/calendrier';
 import { PHASES_SAISON } from '../../balance/calendrier';
 import { CARACTERISTIQUES_VITESSE, PROBABILITE_PLUIE } from '../../balance/circuits';
+import type { CauseAbandon } from '../../model/types';
 import {
   ABANDON_MECANIQUE, ALEA_SIGMA, CONFIANCE_REFERENCE, DIFFICULTE_CIRCUIT, ECART_PILOTE_PAR_POINT, ECART_VOITURE_PAR_POINT, EFFET_FORME_MAX, INCIDENT,
   MULTIPLICATEUR_ALEA_PLUIE, SEUIL_SURPRISE_PCT,
@@ -230,13 +231,15 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     // 13c-3 : la chaleur du mois augmente les pannes (course tour par tour).
     const chaleur = parTours && circuit.temperatureMensuelle ? 1 + HUMAIN_COURSE.pannesParDegre * Math.max(0, circuit.temperatureMensuelle[mois - 1]! - HUMAIN_COURSE.seuilC) : 1;
     const pMeca = chaleur * Math.max(ABANDON_MECANIQUE.plancher, ABANDON_MECANIQUE.base + (20 - fiabiliteVoiture(monde, e, voitureDe(monde, e.id).fiabilite)) * ABANDON_MECANIQUE.parPoint) * facteurAbandon(monde, e.id);
+    const pIncBase = (INCIDENT.base + (20 - (p.competences['regularite'] ?? 10)) * INCIDENT.parPoint)
+      * (gp.pluie ? INCIDENT.multiplicateurPluie : 1) * (circuit.exigences.risqueAccident / INCIDENT.risqueReference);
     const pInc = CONSIGNES.conduite[consignes.conduite].incident * (INCIDENT.base + (20 - (p.competences['regularite'] ?? 10)) * INCIDENT.parPoint)
       * (gp.pluie ? INCIDENT.multiplicateurPluie : 1) * (circuit.exigences.risqueAccident / INCIDENT.risqueReference);
     // Banc d'essai : `course.abandons` = 0 neutralise pannes et incidents (les tirages de rythme restent identiques).
     const abandonsActifs = parametre(monde, 'course.abandons', 1) > 0;
     const abandon = !abandonsActifs ? null : f.chance(pMeca) ? ('mecanique' as const) : f.chance(pInc) ? ('incident' as const) : course?.panneSeche ? ('carburant' as const) : null;
     return {
-      p, e, temps: -(voiture + pilote + forme) + alea + pression + reglage + (course?.total ?? 0), abandon, consignes, piste, voiture, pilote, forme, alea, pression, reglage, el, ecartMeteo, st,
+      p, e, temps: -(voiture + pilote + forme) + alea + pression + reglage + (course?.total ?? 0), abandon, consignes, piste, voiture, pilote, forme, alea, pression, reglage, el, ecartMeteo, st, pIncBase,
       explication: {
         // Sauvegarde bornée : composantes arrondies au millième de % du tour (bien en dessous de toute différence visible).
         voiture: r3(voiture), pilote: r3(pilote), forme: r3(forme), alea: r3(alea), affinite: r3(mod.affinite * ecartPilote), nouveaute: r3(mod.nouveaute * ecartPilote), pression: r3(pression),
@@ -273,6 +276,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
       ecurie: c.e.id, style: c.st.style, lecture: c.st.lecture, delaiMeteo: c.st.delaiMeteo,
       // Phase 13e : ordres donnés en direct par le joueur (arrêt, consignes), au tour où ils s'appliquent.
       ...(gp.direct?.ordres.some((o) => o.pilote === c.p.id) ? { ordres: gp.direct.ordres.filter((o) => o.pilote === c.p.id) } : {}),
+      pIncidentTour: c.pIncBase / tours, incidentDepart: CONSIGNES.conduite[c.consignes.conduite].incident,
       ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? 10, condition: c.p.competences['condition'] ?? 10, sangFroid: c.p.traits['sangFroid'] ?? 10,
       pErreur: (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (20 - (c.p.competences['regularite'] ?? 10))) * CONSIGNES.conduite[c.consignes.conduite].incident
         * (gp.pluie ? NEUTRALISATIONS.erreurPluie : 1) * (circuit.exigences.risqueAccident / NEUTRALISATIONS.risqueReference),
@@ -282,6 +286,8 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     const etat = courirSurPiste(grille, partantsPiste, tours, tempsS, { facilite, airPerturbe: PISTE.airPerturbeS * (circuit.exigences.rapides ?? 3) / 3, perteVoieS: perteVoie, risque: circuit.exigences.risqueAccident, departPluie: gp.pluie, changementsMeteo, exigencePhysique: circuit.exigences.exigencePhysique },
       circuit.sensibilites?.d1['masseKg'] ?? 0, (cle) => tirageLocal(monde, 'course.piste', gp.id, cle), apercuTour);
     if (apercu) return { gp: gp.id, circuit: gp.circuit, tour: etat.tour, tours, tempsS, grille, etat, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pluie: gp.pluie, changementsMeteo };
+    // Accident survenu en course (conduite rendue plus agressive par un ordre) : abandon sur incident.
+    for (const c of calcul) if (!c.abandon && !etat.voitures[c.p.id]!.enCourse) (c as { abandon: CauseAbandon | null }).abandon = 'incident';
     const parId = new Map(calcul.map((c) => [c.p.id, c]));
     arrives = etat.ordre.filter((id) => etat.voitures[id]!.enCourse).map((id) => parId.get(id)!);
     const t0 = etat.voitures[arrives[0]?.p.id ?? '']?.temps ?? 0;

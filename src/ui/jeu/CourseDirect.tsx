@@ -139,6 +139,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                 <p class="muted petit">Pneus {v.composes[v.relais]} depuis {v.tourRelais} tours · arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? ` · prochain arrêt prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ' · plus d’arrêt prévu'}</p>
                 <div class="actions">
                   {(['tendre', 'moyen', 'dur', 'pluie'] as const).map((c) => <button key={c} class="btn" onClick={() => ordonner(id, { arret: c }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${c}`)}>Stand : {c}</button>)}
+                  {v.relais < v.plan.length - 1 && <button class="btn" onClick={() => ordonner(id, { prolonger: 3 }, `${court(id)} : rester dehors 3 tours de plus`)}>Rester dehors +3 tours</button>}
                 </div>
                 <div class="ligne-champs">
                   {([['conduite', 'Conduite'], ['pneus', 'Pneus'], ['batterie', 'Batterie']] as const).map(([k, lib]) => (
