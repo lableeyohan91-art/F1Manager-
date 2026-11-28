@@ -8,7 +8,7 @@ import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
 import { estimerDecision, humidite, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
 import { METEO_PISTE } from '../../balance/course';
-import type { Compose } from './course-tours';
+import { arretEquipe, coutRelais, type Compose } from './course-tours';
 import type { ApercuCourse } from './index';
 
 export type TypeProposition = 'undercut' | 'couverture' | 'neutralisation' | 'meteo' | 'overcut' | 'rouge';
@@ -43,7 +43,8 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
     const cle = (type: TypeProposition) => `${type}|${id}|${v.relais}`;
     // Météo (lot 10) : pneus inadaptés à l'humidité du moment, ou changement annoncé par le radar (prévision imparfaite).
     if (e.averses?.length || e.changementsMeteo?.length) {
-      const h = humidite(e, t), cur = v.composes[v.relais] as Compose, reste = a.tours - t;
+      // Humidité du tour qui vient de s'achever (ce que l'équipe voit) ; l'avenir passe par le radar.
+      const h = humidite(e, a.tour), cur = v.composes[v.relais] as Compose, reste = a.tours - t;
       const best = meilleurPneu(h, reste);
       const lib = (c: string) => ({ intermediaire: 'intermédiaires', pluie: 'pneus pluie', tendre: 'tendres', moyen: 'moyens', dur: 'durs' })[c] ?? c;
       if (penaliteHumidite(cur, h) - penaliteHumidite(best, h) >= METEO_PISTE.seuilChangement) {
@@ -65,7 +66,7 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
     // Drapeau rouge (lot 5) : changement de pneus libre avant la reprise ; le stratège compare les composés.
     const derniere = e.neutralisations[e.neutralisations.length - 1];
     if (e.neutralisation?.type === 'rouge' && derniere?.tour === t) {
-      const choix = (meteoAuTour(e, t) ? ['intermediaire', 'pluie'] : ['tendre', 'moyen', 'dur']) as Compose[];
+      const choix = (meteoAuTour(e, a.tour) ? ['intermediaire', 'pluie'] : ['tendre', 'moyen', 'dur']) as Compose[];
       const scores = choix.map((c) => ({ c, s: estimerDecision(e, partants, a.circuitPiste, a.d1MasseS, id, { arret: c }, t) }));
       const meilleur = scores.sort((x, y) => y.s - x.s)[0]!;
       res.push({ cle: cle('rouge'), pilote: id, type: 'rouge', ordre: { arret: meilleur.c },
@@ -104,4 +105,46 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
     if (tous || recommande || r.type === 'meteo' || r.type === 'neutralisation' || r.type === 'rouge') sorties.push(x);
   }
   return sorties;
+}
+
+/**
+ * D-203, lot 7 (et 11) — briefing d'avant-course du stratège, à partir de ce que l'équipe sait au départ : stratégies envisageables
+ * (coût estimé avec SON estimation de l'usure, donc imparfaite), fenêtres d'arrêt, difficulté de dépasser, possibilité d'undercut, risque
+ * de pluie (climat du mois et radar, jamais la vraie météo à venir), adversaires proches sur la grille.
+ */
+export function briefingCourse(a: ApercuCourse, ecurie: string, nom: (id: string) => string = (x) => x, pluieMois?: number): string[] {
+  const lignes: string[] = [];
+  const nous = a.partants.filter((p) => p.ecurie === ecurie);
+  if (!nous.length) return lignes;
+  const p = nous[0]!, f = p.fEstime ?? p.fReel;
+  const { immobilisationS } = arretEquipe(p.equipe);
+  const perte = (((a.etat.perteVoieS ?? 21) + immobilisationS) / a.tempsS) * 100;
+  const un = meilleureStrategieN(a.tours, f, perte, 1), deux = meilleureStrategieN(a.tours, f, perte, 2);
+  const ecart = ((un.cout - deux.cout) / 100) * a.tempsS;
+  const lib = (s: { composes: string[]; relais: number[] }) => s.composes.map((c, i) => `${c} (${s.relais[i]} t.)`).join(' → ');
+  lignes.push(`Stratégies envisagées : 1 arrêt ${lib(un)} ; 2 arrêts ${lib(deux)}. Selon notre estimation de l'usure, ${Math.abs(ecart) < 2 ? 'les deux se valent' : ecart > 0 ? `2 arrêts serait plus rapide d'environ ${ecart.toFixed(0)} s` : `1 arrêt serait plus rapide d'environ ${(-ecart).toFixed(0)} s`} — sans compter le trafic.`);
+  const fiab = p.bruitEstimation ?? EVALUATION.bruitBase;
+  lignes.push(`Notre estimation de l'usure est ${fiab < 0.6 ? 'fiable' : fiab < 1 ? 'correcte' : 'incertaine'} (stratège et longs relais des essais libres) : la vie réelle d'un train peut s'écarter de 10 % ou plus.`);
+  const fac = a.circuitPiste.facilite;
+  lignes.push(fac < 0.25 ? 'Dépasser sera très difficile : la position en piste vaut cher. Un undercut peut payer si nous restons à moins de 2 s de la voiture devant, mais ressortir dans le trafic coûterait beaucoup.'
+    : fac < 0.5 ? 'Dépasser sera compliqué : un arrêt anticipé peut faire gagner une place si nous sommes bloqués, à condition de ressortir dans une fenêtre libre.'
+    : 'Dépasser sera assez facile : gagner une place aux stands vaut moins qu\'ailleurs ; le rythme et les pneus comptent davantage.');
+  if (pluieMois !== undefined) lignes.push(`Météo : ${pluieMois >= 0.3 ? 'risque de pluie élevé' : pluieMois >= 0.12 ? 'pluie possible' : 'pluie peu probable'} à cette période (${Math.round(pluieMois * 100)} % d'après le climat) ; le radar ne voit que quelques tours à l'avance.`);
+  for (const q of nous) {
+    const pos = a.grille.indexOf(q.id) + 1;
+    const autour = [a.grille[pos - 2], a.grille[pos]].filter((x): x is string => !!x && a.ecuries[x] !== ecurie);
+    lignes.push(`${nom(q.id)} part ${pos}e${autour.length ? ` ; à surveiller : ${autour.map(nom).join(' et ')}` : ''}.`);
+  }
+  return lignes;
+}
+
+/** Meilleure stratégie avec exactement `n` arrêts (pour le briefing). */
+function meilleureStrategieN(tours: number, f: number, perte: number, n: 1 | 2): { composes: string[]; relais: number[]; cout: number } {
+  const secs: Compose[] = ['tendre', 'moyen', 'dur'];
+  let best = { composes: [] as string[], relais: [] as number[], cout: Infinity };
+  for (const a of secs) for (const b of secs) {
+    if (n === 1) { if (a === b) continue; for (let l = 5; l <= tours - 5; l++) { const c = coutRelais(a, l, f) + coutRelais(b, tours - l, f) + perte; if (c < best.cout) best = { composes: [a, b], relais: [l, tours - l], cout: c }; } }
+    else for (const cc of secs) { if (new Set([a, b, cc]).size < 2) continue; for (let l1 = 5; l1 <= tours - 10; l1 += 2) for (let l2 = 5; l1 + l2 <= tours - 5; l2 += 2) { const c = coutRelais(a, l1, f) + coutRelais(b, l2, f) + coutRelais(cc, tours - l1 - l2, f) + 2 * perte; if (c < best.cout) best = { composes: [a, b, cc], relais: [l1, l2, tours - l1 - l2], cout: c }; } }
+  }
+  return best;
 }

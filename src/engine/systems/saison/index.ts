@@ -301,7 +301,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
       // 13c-1 : petite erreur possible à chaque tour (régularité, consigne de conduite, pluie, circuit).
       ecurie: c.e.id, style: c.st.style, lecture: c.st.lecture, delaiMeteo: c.st.delaiMeteo, bruitEstimation: c.st.bruit,
       // D-203 : voitures pilotées par le joueur (mode assisté ou manuel) : aucune décision automatique.
-      ...(gp.direct?.pilotees?.includes(c.e.id) ? { manuel: true } : {}),
+      ...(gp.direct?.pilotees?.includes(c.e.id) ? { manuel: true } : {}), ...(gp.direct?.assistees?.includes(c.e.id) ? { assiste: true } : {}),
       // Phase 13e : ordres donnés en direct par le joueur (arrêt, consignes), au tour où ils s'appliquent.
       ...(gp.direct?.ordres.some((o) => o.pilote === c.p.id) ? { ordres: gp.direct.ordres.filter((o) => o.pilote === c.p.id) } : {}),
       pIncidentTour: c.pIncBase / tours, incidentDepart: CONSIGNES.conduite[c.consignes.conduite].incident,

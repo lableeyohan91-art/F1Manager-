@@ -4,7 +4,7 @@
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, humidite, propositionsCourse, radar, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, moisDeSemaine, propositionsCourse, radar, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 
@@ -108,11 +108,11 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     <div class="carte">
       <h3>{nomCircuit(m, gp.circuit)} — comment gérer la course ?</h3>
       <div class="actions">
-        {([['assiste', 'Assisté (conseillé)', 'Le stratège gère et vous propose les décisions importantes (au plus 4).'], ['automatique', 'Automatique', 'Le stratège gère tout ; vous regardez.'], ['manuel', 'Manuel', 'Rien n’est automatique : arrêts, pneus et consignes sont à vous.']] as const).map(([k, lib, texte]) => (
+        {([['assiste', 'Assisté (conseillé)', 'Le stratège gère (il réagit seul à la météo) et vous propose les décisions importantes (au plus 4).'], ['automatique', 'Automatique', 'Le stratège gère tout ; vous regardez.'], ['manuel', 'Manuel', 'Rien n’est automatique : arrêts, pneus et consignes sont à vous.']] as const).map(([k, lib, texte]) => (
           <button key={k} class={`btn ${k === 'assiste' ? 'principal' : ''}`} title={texte} onClick={() => { const r = commander(partie, 'course.regarder', { grandPrix: gpId, ecurie: e.id, mode: k }); if (r.ok) setMode(k); }}>{lib}</button>
         ))}
       </div>
-      <p class="muted petit">Assisté : le stratège gère et propose les décisions importantes (au plus {BUDGET_PROPOSITIONS}). Automatique : il gère tout. Manuel : tout est à vous.</p>
+      <p class="muted petit">Assisté : le stratège gère, réagit seul à la météo et vous propose les décisions importantes (au plus {BUDGET_PROPOSITIONS}). Automatique : il gère tout. Manuel : tout est à vous.</p>
     </div>
   );
   const fini = a.tour >= a.tours;
@@ -153,6 +153,10 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         </div>
         <div class="piste-carte"><PisteDirect a={a} dureeMs={Math.min(900, 1000 / vitesse)} nous={nosPilotes} court={court} /></div>
       </div>
+      <details class="carte" open={a.tour === 0}>
+        <summary><strong>Briefing du stratège</strong> <span class="muted petit">(estimations faites avant le départ : elles peuvent se tromper)</span></summary>
+        <ul class="liste-faits">{briefingCourse(a, e.id, court, (table(m, TABLES.circuits)[gp.circuit] as unknown as { pluieMensuelle?: number[] }).pluieMensuelle?.[moisDeSemaine(gp.semaine) - 1]).map((l, i) => <li key={i}>{l}</li>)}</ul>
+      </details>
       <div class="grille">
         <div class="carte">
           <h3>Classement</h3>
@@ -198,7 +202,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                 {(() => { const c = a.partants.find((x) => x.id === id)?.consignes; return c ? <p class="petit">Consignes en cours : conduite {c.conduite}, pneus {c.pneus}, batterie {c.batterie}, carburant {c.carburant}{v.reserve !== undefined ? ` · batterie ${v.reserve.toFixed(1)} / 4` : ''}</p> : null; })()}
                 <p class="muted petit">Pneus {v.composes[v.relais]} depuis {v.tourRelais} tours · arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? ` · prochain arrêt prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ' · plus d’arrêt prévu'}</p>
                 <div class="actions">
-                  {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((c) => <button key={c} class="btn" onClick={() => ordonner(id, { arret: c }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${c}`)}>Stand : {c}</button>)}
+                  {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((c) => { const lib = { tendre: 'tendres', moyen: 'moyens', dur: 'durs', intermediaire: 'intermédiaires', pluie: 'pluie' }[c]; return <button key={c} class="btn" onClick={() => ordonner(id, { arret: c }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${lib}`)}>Stand : {lib}</button>; })}
                   {<button class="btn" onClick={() => ordonner(id, { garderPneus: true }, `${court(id)} : garder ces pneus malgré la météo`)}>Garder ces pneus</button>}
                   {v.relais < v.plan.length - 1 && <button class="btn" onClick={() => ordonner(id, { prolonger: 3 }, `${court(id)} : rester dehors 3 tours de plus`)}>Rester dehors +3 tours</button>}
                 </div>

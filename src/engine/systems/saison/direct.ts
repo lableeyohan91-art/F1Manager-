@@ -75,9 +75,12 @@ export const commandeRegarderCourse: DefinitionCommande = {
     const mode = c.parametres['mode'] as ModeCourse;
     e.modeCourse = mode;
     gp.direct ??= { ordres: [] };
-    const autres = (gp.direct.pilotees ?? []).filter((x) => x !== e.id);
-    if (mode === 'automatique') { if (autres.length) gp.direct.pilotees = autres; else delete gp.direct.pilotees; }
-    else gp.direct.pilotees = [...autres, e.id];
+    const sans = (l?: string[]) => (l ?? []).filter((x) => x !== e.id);
+    const man = sans(gp.direct.pilotees), ass = sans(gp.direct.assistees);
+    if (mode === 'manuel') man.push(e.id);
+    if (mode === 'assiste') ass.push(e.id);
+    if (man.length) gp.direct.pilotees = man; else delete gp.direct.pilotees;
+    if (ass.length) gp.direct.assistees = ass; else delete gp.direct.assistees;
     ajouterEvenement(monde, { type: 'course.regarder', acteurs: [{ id: e.id, role: 'ecurie' }, { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, mode } });
   },
 };

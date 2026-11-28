@@ -719,7 +719,7 @@ export interface GrandPrix {
   /** D-203, lot 10 : averses de la course (tours, intensité 0 à 1). */
   averses?: { debut: number; fin: number; intensite: number }[];
   /** Phase 13e : ordres donnés par le joueur pendant la course regardée en direct (commande `course.ordre`). */
-  direct?: { ordres: OrdreCourse[]; /** D-203 : écuries dont le joueur pilote lui-même les voitures (mode assisté ou manuel). */ pilotees?: string[] };
+  direct?: { ordres: OrdreCourse[]; /** D-203 : écuries du joueur en mode manuel (rien d'automatique) et en mode assisté (le stratège propose ses décisions au lieu de les prendre ; la réaction à la météo reste automatique). */ pilotees?: string[]; assistees?: string[] };
 }
 
 export interface LigneClassementPilote {

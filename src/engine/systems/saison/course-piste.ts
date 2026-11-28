@@ -80,6 +80,8 @@ export interface Partant {
   /** Chantier gameplay (D-203) : voiture pilotée par le joueur (mode assisté ou manuel) : aucune décision automatique (stratège, arrêt
    * sous neutralisation, changement de pneus à la météo) ; le joueur décide, aidé par les propositions. */
   manuel?: boolean;
+  /** D-203 : mode assisté : le stratège ne prend plus seul ses décisions (il les propose) ; la réaction à la météo reste automatique. */
+  assiste?: boolean;
   /** Risque d'accident par tour hors consigne (le risque de la consigne de départ est déjà dans `abandonTour`) : une conduite plus
    * agressive décidée en course ajoute le surplus de risque, tour par tour. */
   pIncidentTour?: number; incidentDepart?: number;
@@ -354,7 +356,7 @@ function decisionsStrategie(e: EtatCourse, partants: Map<string, Partant>, t: nu
   if (e.projection) return; // pas de décision dans une course projetée
   ordre.forEach((id, i) => {
     const v = e.voitures[id]!, p = partants.get(id)!;
-    if (!p.style || p.manuel || v.ordreTour === t) return;
+    if (!p.style || p.manuel || p.assiste || v.ordreTour === t) return;
     const o = occasion(e, partants, t, ordre, ecartDevant, id, p.style);
     if (!o || !tirage(`${id}|s${t}`).chance(p.lecture ?? 0)) return;
     // Une même occasion n'est réévaluée qu'après quelques tours (coût de calcul ; une équipe ne recalcule pas tout à chaque tour).
@@ -649,7 +651,7 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
         const impose = v.ordreTour === t ? v.composes[v.relais + 1] as Compose : undefined;
         replanifier(e, v, p, v.tourRelais, e.tours - e.tour, impose); v.relais++; v.tourRelais = 0; nouveauTrain(v, p, tirage);
       }
-    } else if (!p.manuel && v.ordreTour !== t && restants > 0) {
+    } else if (!p.manuel && !p.assiste && v.ordreTour !== t && restants > 0) {
       const seuilFait = (p.style ? STYLES_STRATEGIE[p.style].partRelaisSc : N.partRelaisArret) * v.plan[v.relais]!;
       if (e.projection || !p.style) { if (v.tourRelais + 1 >= seuilFait) replanifier(e, v, p, v.tourRelais + 1, e.tours - t); }
       // D-203, lots 7-8 : au premier tour neutralisé, le stratège projette « s'arrêter maintenant » contre « rester en piste ».
