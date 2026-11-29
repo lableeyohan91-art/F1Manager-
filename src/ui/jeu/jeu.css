@@ -179,3 +179,4 @@ button.lien:hover { text-decoration: underline; }
 .editeur-strategie { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .editeur-strategie .relais { display: inline-flex; gap: 4px; align-items: center; }
 .editeur-strategie input.num { width: 4em; }
+.ligne-elimination { text-align: center; color: var(--accent); font-size: .75rem; padding: 2px 0; }

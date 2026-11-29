@@ -876,5 +876,8 @@ Aucun code à ce stade.
 - Budget de développement : un budget plus haut ne donne plus moins de pièces ; l'écran Finances dit quelle part du budget peut vraiment être dépensée sous le plafond (D-212).
 - Vie des pneus et calcul des stratégies alignés sur la même règle d'usure (la conduite agressive ne fait plus tomber l'équipe dans la falaise par surprise).
 
+- Qualifications jouables avec chronomètre (D-209) : Q1 18 min, Q2 15 min, Q3 12 min ; jusqu'à 3 sorties par séance (1 ou 2 tours lancés) ; piste qui s'améliore, trafic, drapeau rouge, météo propre aux qualifications ; écran en direct (Envoyer / Rappeler, limite d'élimination, vitesses x1 à Max) avant la course, ou course seule.
+- L'équipe avance l'arrêt prévu quand une consigne plus dure use le train plus vite (hors mode manuel).
+
 ### Mesures
 - Rapport `docs/rapports/gameplay-course/rapport.md` : banc des décisions, cinq profils de joueur, circuits, 20 situations reproductibles, saisons complètes.

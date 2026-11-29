@@ -77,3 +77,14 @@ séances, pas du chronomètre, horizon du radar de qualification. Tous PROVISOIR
 1. Durées réelles des séances (18 / 15 / 12 min) : d'accord ?
 2. Jusqu'à **3 essais** par séance et 1 ou 2 tours lancés par essai : d'accord, ou plus simple (2 essais, 1 tour lancé) ?
 3. Météo des qualifications **tirée à part** (veille de la course, même climat du mois) : d'accord ?
+
+## 12. Réalisation (29/11)
+
+- Moteur : `src/engine/systems/saison/qualif-chrono.ts` (fonction pure `qualifierChrono`, météo `humiditesQualif`, plan du stratège
+  `planStratege`) ; coefficients `QUALIF_CHRONO` ; ancien calcul gardé derrière le paramètre de banc `qualifs.chrono` = 0 (comparaisons).
+- Commandes communes `qualif.plan` (plan d'une séance) et `qualif.ordre` (envoyer, rappeler) ; aperçu `apercuQualifications` (même calcul
+  que la grille de la course, testé).
+- Écran `QualifDirect` : chronomètre, classement avec limite d'élimination, statut de chaque voiture, Envoyer (1 ou 2 tours lancés) /
+  Rappeler, vitesses x1 à Max, retour en x1 aux moments importants (drapeau rouge, pluie, pilote éliminé à moins de 3 minutes de la fin).
+- Réglages faits en mesurant : amélioration de la piste 0,002 → 0,015 % par minute (sinon sortir tard n'était jamais rentable) ; le
+  stratège fait trois sorties (sinon « trois sorties » battait son plan à deux de 1,7 place : une sortie ne coûte rien sans trains comptés).

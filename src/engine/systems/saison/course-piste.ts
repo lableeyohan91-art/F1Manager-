@@ -116,6 +116,8 @@ export interface EtatVoiture {
   evaluationTour?: number;
   /** D-203, lot 2 : usure du train monté (tours équivalents) et sa vie réelle cachée (tours équivalents avant la falaise). */
   usureEq?: number; vieTrain?: number;
+  /** Facteur d'usure des consignes au moment où le train a été monté (vie du train en tours-équivalents). */
+  consigneTrain?: number;
   /** Audit externe (M2) : carburant consommé depuis le départ (en tours de consommation neutre). */
   carburantUtilise?: number;
   /** Audit externe (H1) : dernier tour où la réaction à la météo attend, après un arrêt choisi par le joueur. */
@@ -408,7 +410,19 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     const v = e.voitures[p.id];
     if (!v || !v.enCourse) continue;
     // Audit externe (M1) : la nouvelle consigne compte pour l'usure des tours suivants seulement (elle ne réécrit plus le relais déjà fait).
-    if (o.consignes) p.consignes = { ...p.consignes, ...o.consignes };
+    if (o.consignes) {
+      p.consignes = { ...p.consignes, ...o.consignes };
+      // Une consigne plus dure use le train plus vite : hors mode manuel, l'équipe avance l'arrêt prévu si, selon SON estimation de
+      // l'usure, le train n'irait plus jusque-là (sinon la voiture tombait dans la falaise sans que personne ne réagisse).
+      if (!p.manuel && !o.arret && v.relais < v.plan.length - 1) {
+        const k = COMPOSES[v.composes[v.relais] as Compose];
+        const fEstBase = (p.fEstime ?? p.fReel) * usureBase(p) / p.fReel;
+        const vieEst = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, fEstBase))) * Math.sqrt(v.consigneTrain ?? facteurConsigneUsure(p.consignes));
+        const restant = Math.max(1, Math.floor((vieEst - (v.usureEq ?? v.tourRelais)) / facteurConsigneUsure(p.consignes)));
+        const fin = v.tourRelais + restant;
+        if (fin < v.plan[v.relais]!) replanifier(e, v, p, fin, e.tours - (t - 1) - restant);
+      }
+    }
     // « Garder ces pneus » : la réaction automatique à la météo attend que la piste corresponde aux pneus. Audit externe (H1) : un arrêt
     // choisi par le joueur ne la bloque plus que `toursPari` tours (avant : jusqu'à l'arrivée si la pluie ne venait pas).
     if (o.garderPneus) { v.garderPneus = true; delete v.changementPrevu; }
@@ -600,6 +614,7 @@ function nouveauTrain(v: EtatVoiture, p: Partant, tirage: (cle: string) => Flux)
   // que dans le calcul des stratégies (vie ÷ √(usure de base × consigne)) ; une consigne plus dure ensuite la rapproche.
   const nominale = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)))) * Math.sqrt(facteurConsigneUsure(p.consignes));
   v.usureEq = 0;
+  v.consigneTrain = facteurConsigneUsure(p.consignes);
   v.vieTrain = nominale * Math.max(PNEUS_VARIABLES.vieMin, 1 + tirage(`${v.id}|vie${v.relais}`).normale(0, PNEUS_VARIABLES.aleaVie));
 }
 

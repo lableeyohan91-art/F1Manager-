@@ -5,7 +5,8 @@
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
 import { table, type Monde } from '../../core/monde';
-import { TABLES, type Circuit, type ConsigneEquipe, type Ecurie, type GrandPrix, type ModeCourse, type OrdreCourse, type Personne } from '../../model/types';
+import { QUALIF_CHRONO } from '../../balance/course';
+import { TABLES, type Circuit, type ConsigneEquipe, type Ecurie, type OrdreQualif, type SortieQualifPrevue, type GrandPrix, type ModeCourse, type OrdreCourse, type Personne } from '../../model/types';
 import { motifStrategie, toursCourse } from './course-tours';
 
 const COMPOSES_ORDRE = ['tendre', 'moyen', 'dur', 'pluie', 'intermediaire'];
@@ -93,6 +94,70 @@ export const commandeStrategieCourse: DefinitionCommande = {
     if (Object.keys(s).length) gp.direct.strategies = s; else delete gp.direct.strategies;
     ajouterEvenement(monde, { type: 'course.strategie', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive',
       contexte: { grandPrix: gp.id, strategie: s[pilote] ? s[pilote]!.composes.map((x, i) => `${x}:${s[pilote]!.relais[i]}`).join(' ') : 'equipe' } });
+  },
+};
+
+/**
+ * D-209 — plan de qualification d'un pilote pour une séance : sorties (départ du garage en s depuis le début de la séance, 1 ou 2 tours
+ * lancés), au plus `sortiesMax`. `sorties` = null : plan du stratège. Même règle pour l'IA (son plan passe par la même validation).
+ */
+export function motifPlanQualif(seance: unknown, sorties: unknown): string | null {
+  const s = Number(seance);
+  if (![1, 2, 3].includes(s)) return 'Séance : 1, 2 ou 3.';
+  if (sorties === null) return null;
+  if (!Array.isArray(sorties) || sorties.length < 1 || sorties.length > QUALIF_CHRONO.sortiesMax) return `De 1 à ${QUALIF_CHRONO.sortiesMax} sorties.`;
+  const duree = QUALIF_CHRONO.dureesMin[s - 1]! * 60;
+  for (const x of sorties as { departS?: unknown; tours?: unknown }[]) {
+    if (typeof x?.departS !== 'number' || !Number.isFinite(x.departS) || x.departS < 0 || x.departS >= duree) return `Départ entre 0 et ${duree} s.`;
+    if (x.tours !== 1 && x.tours !== 2) return 'Un ou deux tours lancés par sortie.';
+  }
+  return null;
+}
+
+/** D-209 — plan de qualification (avant ou pendant les qualifications ; une séance commencée garde les sorties déjà faites). */
+export const commandePlanQualif: DefinitionCommande = {
+  type: 'qualif.plan',
+  valider(monde, c) {
+    const r = motifDirection(monde, c.auteur, c.parametres);
+    if ('motif' in r) return r.motif;
+    if (!titulaire(monde, r.e, c.parametres['pilote'])) return 'Pilote titulaire inconnu dans cette écurie.';
+    if ((r.gp.direct?.ordres ?? []).length) return 'La course a commencé : les qualifications sont finies.';
+    return motifPlanQualif(c.parametres['seance'], c.parametres['sorties'] ?? null);
+  },
+  appliquer({ monde }, c) {
+    const gp = table(monde, TABLES.grandsPrix)[String(c.parametres['grandPrix'])] as unknown as GrandPrix;
+    const pilote = String(c.parametres['pilote']), s = Number(c.parametres['seance']) - 1;
+    gp.direct ??= { ordres: [] };
+    const q = (gp.direct.qualif ??= {});
+    const plans = { ...(q.plans ?? {}) };
+    const p = [...(plans[pilote] ?? [null, null, null])];
+    p[s] = c.parametres['sorties'] === null || c.parametres['sorties'] === undefined ? null : (c.parametres['sorties'] as SortieQualifPrevue[]).map((x) => ({ departS: Math.round(x.departS), tours: x.tours }));
+    plans[pilote] = p; q.plans = plans;
+    ajouterEvenement(monde, { type: 'qualif.plan', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, seance: s + 1, sorties: p[s] ? p[s]!.length : 'stratege' } });
+  },
+};
+
+/** D-209 — ordre en direct pendant une séance : envoyer un pilote en piste maintenant, ou le rappeler au garage. */
+export const commandeOrdreQualif: DefinitionCommande = {
+  type: 'qualif.ordre',
+  valider(monde, c) {
+    const r = motifDirection(monde, c.auteur, c.parametres);
+    if ('motif' in r) return r.motif;
+    if (!titulaire(monde, r.e, c.parametres['pilote'])) return 'Pilote titulaire inconnu dans cette écurie.';
+    if ((r.gp.direct?.ordres ?? []).length) return 'La course a commencé : les qualifications sont finies.';
+    const s = Number(c.parametres['seance']), t = Number(c.parametres['tempsS']);
+    if (![1, 2, 3].includes(s)) return 'Séance : 1, 2 ou 3.';
+    if (!Number.isFinite(t) || t < 0 || t >= QUALIF_CHRONO.dureesMin[s - 1]! * 60) return 'Instant hors de la séance.';
+    if (!['envoyer', 'rappeler'].includes(String(c.parametres['action']))) return 'Action : envoyer ou rappeler.';
+    return null;
+  },
+  appliquer({ monde }, c) {
+    const gp = table(monde, TABLES.grandsPrix)[String(c.parametres['grandPrix'])] as unknown as GrandPrix;
+    gp.direct ??= { ordres: [] };
+    const q = (gp.direct.qualif ??= {});
+    const o: OrdreQualif = { seance: Number(c.parametres['seance']) as 1 | 2 | 3, tempsS: Math.round(Number(c.parametres['tempsS'])), pilote: String(c.parametres['pilote']), action: c.parametres['action'] as 'envoyer' | 'rappeler', ...(c.parametres['tours'] === 2 ? { tours: 2 as const } : {}) };
+    q.ordres = [...(q.ordres ?? []), o];
+    ajouterEvenement(monde, { type: 'qualif.ordre', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: o.pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, seance: o.seance, tempsS: o.tempsS, action: o.action } });
   },
 };
 

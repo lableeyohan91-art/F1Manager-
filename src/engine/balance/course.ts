@@ -152,6 +152,30 @@ export const ARRETS = { perteVoieS: 21, perteEntreeSortieS: 6, immobilisationMin
 export const QUALIFS = { partFormeWeekend: 0.6, aleaQualifPct: 0.2, q3: 10, tentatives: 2, sigma: 0.12, erreurBase: 0.02, erreurParPoint: 0.004, perteErreur: 1.5, evolutionPiste: 0.05 };
 
 /**
+ * D-209 — qualifications avec chronomètre (fiche docs/systemes/fiche-qualifications-jouables.md). Durées des séances `dureesMin` (min) et
+ * pauses entre elles `pausesMin` ; pas du chronomètre `pasS` (s, affichage et ordres). Une sortie = tour de sortie (temps du tour ×
+ * `facteurSortie`), 1 ou 2 tours lancés (le second plus lent de `usureSecondTourPct` %), tour de rentrée (× `facteurRentree`) ; au plus
+ * `sortiesMax` sorties par séance, `garageMinS` s au garage entre deux sorties. Piste qui s'améliore de `evolutionParMinute` % par minute
+ * * depuis le début de Q1 (≈ 0,3 % sur une Q1, ≈ 1 % de Q1 à Q3, ordre de grandeur réel). Trafic : probabilité `traficBase` × (voitures en piste au même moment
+ * − 1), bornée à `traficMax`, perte entre `perteTraficMin` et `perteTraficMax` % du tour. Drapeau rouge : probabilité `rougeParSeance` ×
+ * risque du circuit / `risqueReference`, à un moment entre `rougeEntre` de la séance ; les tours en cours sont perdus, la sortie interrompue
+ * est rendue ; reprise `repriseS` s plus tard (chronomètre arrêté). Météo à part de la course (veille, même climat du mois) : départ sous la
+ * pluie avec la probabilité du mois × `partPluieDebut`, averse en cours avec × `partAverse` ; humidité qui monte et sèche comme en course,
+ * ramenée à la minute. Le stratège (IA et joueur sans plan) : trois sorties à `planSorties` de la séance (une sortie ne coûte rien tant
+ * que les trains de pneus ne sont pas comptés : mesure du 29/11, trois sorties battaient le plan à deux du stratège de 1,7 place) ; une seule à `planUneSeule` en Q1 si la
+ * voiture est nettement au-dessus de la limite (marge de `margeUneSortie` places) ; sortie avancée si son radar annonce la pluie dans
+ * `horizonRadarMin` minutes. Valeurs PROVISOIRES (D-120).
+ */
+export const QUALIF_CHRONO = {
+  dureesMin: [18, 15, 12] as const, pausesMin: [7, 8] as const, pasS: 10,
+  facteurSortie: 1.3, facteurRentree: 1.2, usureSecondTourPct: 0.15, sortiesMax: 3, garageMinS: 60,
+  evolutionParMinute: 0.015, traficBase: 0.06, traficMax: 0.45, perteTraficMin: 0.2, perteTraficMax: 1,
+  rougeParSeance: 0.05, risqueReference: 3, rougeEntre: [0.1, 0.9] as const, repriseS: 300,
+  partPluieDebut: 0.5, partAverse: 0.5, averseDureeMin: [10, 40] as const,
+  planSorties: [0.2, 0.5, 0.8] as const, planUneSeule: 0.72, margeUneSortie: 3, horizonRadarMin: 10,
+};
+
+/**
  * Course sur la piste (fiche 13b §3 à §6). Départ : `ecartGrilleS` s par place de grille, ± departParPoint s par point de la compétence
  * « départs » autour de `departReference`, aléa `departSigmaS` (s). Tour : aléa `aleaTourPct` (%) ; air perturbé à moins de `seuilAirS` s :
  * perte `airPerturbeS` × virages rapides du circuit / 3 (s). Dépassement : probabilité = facilité du circuit × (probaBase + probaParSeconde ×

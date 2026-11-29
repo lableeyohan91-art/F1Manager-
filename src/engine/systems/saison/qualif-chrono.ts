@@ -1,0 +1,172 @@
+/**
+ * D-209 (fiche docs/systemes/fiche-qualifications-jouables.md) — qualifications Q1, Q2, Q3 avec chronomètre. Fonction pure : les sorties
+ * en piste viennent des plans (stratège, ou joueur) et des ordres donnés en direct (envoyer, rappeler) ; le hasard passe par `tirage`.
+ * Le même calcul sert à la simulation et à la séance regardée (arrêtée à un instant `jusqua`).
+ */
+import { METEO, METEO_PISTE, MULTIPLICATEUR_ALEA_PLUIE, QUALIFS, QUALIF_CHRONO } from '../../balance/course';
+import { NOTE_MAX } from '../../balance/personnages';
+import type { Flux } from '../../core/hasard';
+import { meilleurPneu, penaliteHumidite } from './course-piste';
+import type { Compose } from './course-tours';
+
+export interface PiloteQualif {
+  id: string; ecurie: string;
+  /** Avance en conditions de qualification (% du tour, positif = plus rapide), comme pour l'ancien calcul. */
+  rythme: number; regularite: number; facteurErreur?: number;
+  /** Erreur du radar du stratège (1 = moyen). */
+  bruitRadar?: number;
+}
+import type { OrdreQualif, SortieQualifPrevue } from '../../model/types';
+type SortiePrevue = SortieQualifPrevue;
+/** Plans par pilote et par séance (index 0 = Q1). Absent ou null : plan du stratège. */
+export type PlansQualif = Record<string, (SortiePrevue[] | null | undefined)[]>;
+
+export interface TourLance { pilote: string; seance: number; sortie: number; debutS: number; finS: number; tempsPct: number | null; trafic: boolean; erreur: boolean; compose: Compose }
+export interface SortieFaite { pilote: string; seance: number; departS: number; finS: number; tours: TourLance[]; interrompue?: 'rouge' | 'rappel' }
+export interface SeanceQualif { numero: number; participants: string[]; sorties: SortieFaite[]; rougeS: number | null; classement: { pilote: string; meilleur: number | null }[]; elimines: string[] }
+export interface ResultatQualif { grille: string[]; temps: Record<string, number>; seances: SeanceQualif[]; humidites: number[] }
+
+/** Instant absolu (s depuis le début de Q1) du début de la séance `s` (0 = Q1). */
+export function debutSeanceS(s: number): number {
+  const C = QUALIF_CHRONO;
+  let t = 0;
+  for (let k = 0; k < s; k++) t += (C.dureesMin[k]! + (C.pausesMin[k] ?? 0)) * 60;
+  return t;
+}
+const dureeS = (s: number) => QUALIF_CHRONO.dureesMin[s]! * 60;
+
+/**
+ * Humidité de la piste à chaque minute des qualifications (veille de la course, même climat du mois `pluieMois`). Même modèle que la
+ * course (monte vers l'intensité de l'averse, sèche ensuite), ramené à la minute avec le temps du tour.
+ */
+export function humiditesQualif(pluieMois: number, tempsTourS: number, tirage: Flux): number[] {
+  const C = QUALIF_CHRONO, M = METEO_PISTE;
+  // Minutes jusqu'à la fin de Q3, plus la marge d'un drapeau rouge par séance.
+  const total = Math.ceil((debutSeanceS(2) + dureeS(2) + 3 * C.repriseS) / 60) + 1;
+  const toursParMinute = 60 / tempsTourS;
+  const monteeMin = 1 - (1 - M.montee) ** toursParMinute, sechageMin = M.sechage * toursParMinute;
+  let debut = -1, fin = -1, intensite = 0;
+  if (tirage.chance(pluieMois * C.partPluieDebut)) { debut = 0; fin = tirage.chance(METEO.secheEnCours) ? Math.floor(tirage.suivant() * total) : total + 1; intensite = M.intensite[0] + tirage.suivant() * (M.intensite[1] - M.intensite[0]); }
+  else if (tirage.chance(pluieMois * C.partAverse)) {
+    debut = Math.floor(tirage.suivant() * total);
+    fin = debut + C.averseDureeMin[0] + Math.floor(tirage.suivant() * (C.averseDureeMin[1] - C.averseDureeMin[0] + 1));
+    intensite = M.intensite[0] + tirage.suivant() * (M.intensite[1] - M.intensite[0]);
+  }
+  const h: number[] = [];
+  for (let m = 0; m < total; m++) {
+    const pluie = m >= debut && m < fin && debut >= 0;
+    const avant = m === 0 ? (pluie ? intensite : 0) : h[m - 1]!;
+    h.push(pluie ? avant + (intensite - avant) * monteeMin : Math.max(0, avant - sechageMin));
+  }
+  return h;
+}
+const hA = (h: number[], tS: number) => h[Math.max(0, Math.min(h.length - 1, Math.floor(tS / 60)))]!;
+
+/**
+ * Plan du stratège pour une séance : trois sorties (`planSorties`) ; une seule, tardive, en Q1 pour une voiture nettement au-dessus de la
+ * limite d'élimination ; première sortie avancée si son radar (avec erreur) annonce la pluie dans les `horizonRadarMin` minutes.
+ */
+export function planStratege(p: PiloteQualif, s: number, rangRythme: number, limite: number, h: number[], tirage: Flux): SortiePrevue[] {
+  const C = QUALIF_CHRONO, D = dureeS(s), t0 = debutSeanceS(s);
+  const radar = (m: number) => hA(h, t0 + m * 60) + tirage.normale(0, METEO_PISTE.sigmaBase * (p.bruitRadar ?? 1) * (1 + m / C.horizonRadarMin));
+  const pluieAnnoncee = radar(C.horizonRadarMin) - hA(h, t0) >= METEO_PISTE.seuilHumide;
+  if (s === 0 && rangRythme <= limite - C.margeUneSortie && !pluieAnnoncee) return [{ departS: Math.round(C.planUneSeule * D), tours: 1 }];
+  return C.planSorties.map((x, i) => ({ departS: i === 0 && pluieAnnoncee ? 0 : Math.round(x * D), tours: 1 as const }));
+}
+
+/**
+ * Les trois séances. `tempsTourS` : temps de référence d'un tour (s) ; `risque` : risque d'accident du circuit (drapeau rouge) ; `sigma` :
+ * aléa de tour (% du tour) ; `jusqua` : instant absolu (s depuis le début de Q1) où arrêter (séance regardée) — les tours non finis à cet
+ * instant ne comptent pas encore.
+ */
+export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: number[], plans: PlansQualif, ordres: OrdreQualif[], risque: number, sigma: number, tirage: (cle: string) => Flux, jusqua = Infinity): ResultatQualif {
+  const C = QUALIF_CHRONO;
+  const parId = new Map(pilotes.map((p) => [p.id, p]));
+  const q3 = Math.min(QUALIFS.q3, pilotes.length), elim = Math.max(0, Math.floor((pilotes.length - q3) / 2));
+  const tailles = [pilotes.length, pilotes.length - elim, q3];
+  let restants = pilotes.map((p) => p.id);
+  const seances: SeanceQualif[] = [], meilleurs: Record<string, number> = {};
+  const eliminesParSeance: string[][] = [];
+  for (let s = 0; s < 3; s++) {
+    const t0 = debutSeanceS(s), D = dureeS(s);
+    if (t0 > jusqua) break;
+    const fr = tirage(`rouge|q${s + 1}`);
+    const rougeS = fr.chance(C.rougeParSeance * risque / C.risqueReference) ? Math.round((C.rougeEntre[0] + fr.suivant() * (C.rougeEntre[1] - C.rougeEntre[0])) * D) : null;
+    const limite = s < 2 ? tailles[s + 1]! : q3;
+    const rangs = [...restants].sort((a, b) => parId.get(b)!.rythme - parId.get(a)!.rythme || (a < b ? -1 : 1));
+    // 1. Fenêtres en piste (elles ne dépendent que des plans et des ordres, pas des temps) : traffic calculable ensuite.
+    const fenetres: { pilote: string; departS: number; finS: number; lances: { debutS: number; finS: number }[]; tours: 1 | 2; interrompue?: 'rouge' | 'rappel' }[] = [];
+    for (const id of restants) {
+      const p = parId.get(id)!;
+      const prevues = (plans[id]?.[s] ?? planStratege(p, s, rangs.indexOf(id) + 1, limite, h, tirage(`plan|${id}|q${s + 1}`))).slice().sort((a, b) => a.departS - b.departS);
+      const mesOrdres = ordres.filter((o) => o.pilote === id && o.seance === s + 1).sort((a, b) => a.tempsS - b.tempsS);
+      // Ordres « envoyer » : une sortie de plus à cet instant (les sorties prévues après restent).
+      for (const o of mesOrdres) if (o.action === 'envoyer') prevues.push({ departS: o.tempsS, tours: o.tours ?? 1 });
+      prevues.sort((a, b) => a.departS - b.departS);
+      let libre = 0, faites = 0;
+      const queue = [...prevues];
+      while (queue.length && faites < C.sortiesMax) {
+        const sp = queue.shift()!;
+        let depart = Math.max(sp.departS, libre);
+        if (rougeS !== null && depart >= rougeS && depart < rougeS + C.repriseS) depart = rougeS + C.repriseS; // chronomètre arrêté : on attend la reprise
+        if (depart >= D + (rougeS !== null ? C.repriseS : 0)) break;
+        const sortie = tempsTourS * C.facteurSortie;
+        const lances: { debutS: number; finS: number }[] = [];
+        let t = depart + sortie;
+        const finSeance = D + (rougeS !== null ? C.repriseS : 0);
+        for (let k = 0; k < sp.tours; k++) { if (t >= finSeance) break; lances.push({ debutS: t, finS: t + tempsTourS }); t += tempsTourS; }
+        let fin = t + tempsTourS * C.facteurRentree;
+        let interrompue: 'rouge' | 'rappel' | undefined;
+        // Rappel au garage : la sortie s'arrête, le tour lancé en cours ne compte pas.
+        const rappel = mesOrdres.find((o) => o.action === 'rappeler' && o.tempsS > depart && o.tempsS < fin);
+        if (rappel) { interrompue = 'rappel'; fin = rappel.tempsS + tempsTourS * C.facteurRentree / 2; lances.splice(0, lances.length, ...lances.filter((l) => l.finS <= rappel.tempsS)); }
+        // Drapeau rouge : tours en cours perdus, la sortie est rendue et reprend à la reprise.
+        if (rougeS !== null && depart < rougeS && fin > rougeS && !interrompue) {
+          interrompue = 'rouge';
+          const gardes = lances.filter((l) => l.finS <= rougeS);
+          lances.splice(0, lances.length, ...gardes);
+          fin = rougeS;
+          queue.unshift({ departS: rougeS + C.repriseS, tours: sp.tours });
+          faites--;
+        }
+        fenetres.push({ pilote: id, departS: depart, finS: fin, lances, tours: sp.tours, ...(interrompue ? { interrompue } : {}) });
+        faites++;
+        libre = fin + C.garageMinS;
+      }
+    }
+    // 2. Temps des tours lancés (trafic selon les voitures en piste au même moment, piste qui s'améliore, humidité, erreur).
+    const enPiste = (t: number, sauf: string) => fenetres.filter((f) => f.pilote !== sauf && f.departS <= t && f.finS > t).length;
+    const sorties: SortieFaite[] = [];
+    fenetres.forEach((f, i) => {
+      const p = parId.get(f.pilote)!;
+      const ff = tirage(`${f.pilote}|q${s + 1}|s${i}`);
+      const tours: TourLance[] = f.lances.map((l, k) => {
+        const debutAbs = t0 + l.debutS, humide = hA(h, debutAbs);
+        const compose: Compose = meilleurPneu(humide, QUALIFS.q3) === 'pluie' ? 'pluie' : meilleurPneu(humide, QUALIFS.q3) === 'intermediaire' ? 'intermediaire' : 'tendre';
+        const erreur = ff.chance(Math.max(0, QUALIFS.erreurBase + (NOTE_MAX - p.regularite) * QUALIFS.erreurParPoint) * (p.facteurErreur ?? 1));
+        const trafic = ff.chance(Math.min(C.traficMax, C.traficBase * enPiste((l.debutS + l.finS) / 2, f.pilote)));
+        const perte = trafic ? C.perteTraficMin + ff.suivant() * (C.perteTraficMax - C.perteTraficMin) : 0;
+        const temps = -p.rythme + ff.normale(0, sigma * (1 + (MULTIPLICATEUR_ALEA_PLUIE - 1) * humide)) + (erreur ? QUALIFS.perteErreur : 0) + perte
+          - C.evolutionParMinute * (debutAbs / 60) + penaliteHumidite(compose, humide) + (k > 0 ? C.usureSecondTourPct : 0);
+        return { pilote: f.pilote, seance: s + 1, sortie: i, debutS: l.debutS, finS: l.finS, tempsPct: t0 + l.finS <= jusqua ? temps : null, trafic, erreur, compose };
+      });
+      sorties.push({ pilote: f.pilote, seance: s + 1, departS: f.departS, finS: f.finS, tours, ...(f.interrompue ? { interrompue: f.interrompue } : {}) });
+    });
+    const meilleur = (id: string) => { const t = sorties.filter((x) => x.pilote === id).flatMap((x) => x.tours).map((x) => x.tempsPct).filter((x): x is number => x !== null); return t.length ? Math.min(...t) : null; };
+    const classement = restants.map((id) => ({ pilote: id, meilleur: meilleur(id) }))
+      .sort((a, b) => (a.meilleur ?? Infinity) - (b.meilleur ?? Infinity) || parId.get(b.pilote)!.rythme - parId.get(a.pilote)!.rythme || (a.pilote < b.pilote ? -1 : 1));
+    for (const c of classement) if (c.meilleur !== null) meilleurs[c.pilote] = c.meilleur;
+    const fini = t0 + D <= jusqua;
+    const garde = s < 2 ? tailles[s + 1]! : classement.length;
+    const elimines = fini && s < 2 ? classement.slice(garde).map((c) => c.pilote) : [];
+    seances.push({ numero: s + 1, participants: [...restants], sorties, rougeS, classement, elimines });
+    eliminesParSeance.unshift(s < 2 ? elimines : classement.map((c) => c.pilote));
+    if (!fini) break;
+    restants = classement.slice(0, garde).map((c) => c.pilote);
+  }
+  // Grille : Q3 dans l'ordre, puis les éliminés de Q2, puis ceux de Q1 (dans leur ordre de séance).
+  const vus = new Set<string>(), grille: string[] = [];
+  for (const g of eliminesParSeance) for (const id of g) if (!vus.has(id)) { vus.add(id); grille.push(id); }
+  for (const id of restants) if (!vus.has(id)) { vus.add(id); grille.push(id); }
+  return { grille, temps: meilleurs, seances, humidites: h };
+}

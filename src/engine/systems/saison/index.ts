@@ -41,11 +41,12 @@ import { avecVivier, circuitsDeLaSaison, moisDeSemaine } from './calendrier';
 import { partRecherche } from '../technique/acces';
 import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, pilotesTitulaires, voitureDe } from './performance';
 import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, courirTours, coutRelais, facteurUsure, meilleureStrategie, motifStrategie, tempsTourS, toursCourse, type Compose, type EquipeArret } from './course-tours';
-import { ARRETS, CONSIGNE_EQUIPE, CONSIGNES, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
+import { ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
+import { humiditesQualif, qualifierChrono, type ResultatQualif } from './qualif-chrono';
 import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
 import { commandeStyleStrategie, stratege } from './stratege';
-import { commandeConsigneEquipe, commandeOrdreCourse, commandeRegarderCourse, commandeStrategieCourse, motifConsigneEquipe } from './direct';
+import { commandeConsigneEquipe, commandeOrdreCourse, commandeOrdreQualif, commandePlanQualif, commandeRegarderCourse, commandeStrategieCourse, motifConsigneEquipe } from './direct';
 import { fiabiliteVoiture } from '../monoplaces/physique';
 import { ADUO, MOTORISTE_PUISSANCE } from '../../balance/monoplaces';
 
@@ -136,6 +137,13 @@ export interface ApercuCourse {
  * Même calcul que la vraie course (mêmes tirages, mêmes ordres du joueur) : ce que le joueur regarde est ce qui comptera.
  * Renvoie null si le Grand Prix est déjà couru ou si la course n'est pas simulée sur la piste.
  */
+/** D-209 : les qualifications regardées en direct, arrêtées à l'instant `jusqua` (s depuis le début de Q1). */
+export interface ApercuQualif { gp: string; circuit: string; tempsTourS: number; jusqua: number; resultat: ResultatQualif; ecuries: Record<string, string>; pilotes: string[] }
+export function apercuQualifications(monde: Monde, idGp: string, jusqua: number): ApercuQualif | null {
+  const r = deroulerGrandPrix(monde, idGp, undefined, Math.max(0, jusqua));
+  return r && 'resultat' in r ? r : null;
+}
+
 export function apercuGrandPrix(monde: Monde, idGp: string, tour: number): ApercuCourse | null {
   const r = deroulerGrandPrix(monde, idGp, Math.max(0, tour));
   return r && 'etat' in r ? r : null;
@@ -168,8 +176,8 @@ function consigneIA(monde: Monde, gp: GrandPrix, e: Ecurie, saison: Saison, pilo
   return pts(a) - pts(b) >= K.ecartPointsIA * (1 + K.loyauteDirecteurIA * (loyaute - 10)) ? { tour: 1, ecurie: e.id, priorite: a } : null;
 }
 
-function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): GrandPrix | ApercuCourse | null {
-  const apercu = apercuTour !== undefined;
+function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qualifJusqua?: number): GrandPrix | ApercuCourse | ApercuQualif | null {
+  const apercu = apercuTour !== undefined || qualifJusqua !== undefined;
   // En aperçu, on travaille sur une copie du Grand Prix : rien n'est écrit dans le monde.
   const gp = apercu ? { ...grandPrix(monde, idGp) } : grandPrix(monde, idGp);
   // Audit n°5 : idempotence. Un Grand Prix déjà couru (reprise, rendez-vous en double) ne redistribue ni points,
@@ -324,9 +332,20 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     const indQ = new Map([...ecuries.values()].map((e) => [e.id, indiceSurCircuit(monde, e, cq, mois)]));
     // 13c-1 : part du rythme propre à la qualification (tour lancé réussi ou non, pneus tendres bien chauffés), indépendante de la course.
     const fq = tirageLocal(monde, 'qualifs.forme', gp.id);
-    const q = qualifier(calcul.map((c) => ({ id: c.p.id, rythme: (indQ.get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, QUALIFS.aleaQualifPct * (gp.pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1)), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, facteurErreur: c.el?.facteurErreurQualif })),
-      QUALIFS.sigma * (gp.pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1), (cle) => tirageLocal(monde, 'qualifs', gp.id, cle));
-    grille = q.grille;
+    // D-209 : qualifications avec chronomètre (paramètre `qualifs.chrono`, 1 par défaut ; 0 = ancien calcul d'un bloc, pour les bancs).
+    const chrono = parametre(monde, 'qualifs.chrono', 1) > 0;
+    const rythmeQ = (c: (typeof calcul)[number], pluieDepart: boolean) => (indQ.get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, QUALIFS.aleaQualifPct * (pluieDepart ? MULTIPLICATEUR_ALEA_PLUIE : 1));
+    if (chrono) {
+      const hq = humiditesQualif(pluie, tempsS, tirageLocal(monde, 'qualifs.meteo', gp.id));
+      const pilotesQ = calcul.map((c) => ({ id: c.p.id, ecurie: c.e.id, rythme: rythmeQ(c, false), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, ...(c.el?.facteurErreurQualif !== undefined ? { facteurErreur: c.el.facteurErreurQualif } : {}), bruitRadar: c.st.bruit / EVALUATION.bruitBase }));
+      const rq = qualifierChrono(pilotesQ, tempsS, hq, gp.direct?.qualif?.plans ?? {}, gp.direct?.qualif?.ordres ?? [], circuit.exigences.risqueAccident, QUALIFS.sigma, (cle) => tirageLocal(monde, 'qualifs', gp.id, cle), qualifJusqua ?? Infinity);
+      if (qualifJusqua !== undefined) return { gp: gp.id, circuit: gp.circuit, tempsTourS: tempsS, jusqua: qualifJusqua, resultat: rq, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pilotes: pilotesQ.map((x) => x.id) };
+      grille = rq.grille;
+    } else {
+      const q = qualifier(calcul.map((c) => ({ id: c.p.id, rythme: rythmeQ(c, gp.pluie), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, facteurErreur: c.el?.facteurErreurQualif })),
+        QUALIFS.sigma * (gp.pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1), (cle) => tirageLocal(monde, 'qualifs', gp.id, cle));
+      grille = q.grille;
+    }
     const fab = tirageLocal(monde, 'course.abandonTour', gp.id);
     // D-208 : consignes d'équipe : celles du joueur (Grand Prix regardé), puis celles des autres écuries (même validation).
     const consignesEquipe: ConsigneEquipe[] = [...(gp.direct?.consignesEquipe ?? [])];
@@ -708,6 +727,8 @@ export function installerSaison(moteur: Moteur): Moteur {
   moteur.commandes.enregistrer(commandeOrdreCourse);
   moteur.commandes.enregistrer(commandeStrategieCourse);
   moteur.commandes.enregistrer(commandeConsigneEquipe);
+  moteur.commandes.enregistrer(commandePlanQualif);
+  moteur.commandes.enregistrer(commandeOrdreQualif);
   moteur.commandes.enregistrer(commandeRegarderCourse);
   return moteur.ajouterSysteme(systemeIntersaison).ajouterSysteme(systemeGrandsPrix).ajouterSysteme(systemeDeveloppement).ajouterSysteme(systemeFinDeSaison);
 }
@@ -715,3 +736,4 @@ export function installerSaison(moteur: Moteur): Moteur {
 export { CARACTERISTIQUES_VITESSE, SEMAINES_PAR_AN };
 export * from './course-tours';
 export type { LigneClassementConstructeur, LigneClassementPilote, Voiture };
+export * from './qualif-chrono';

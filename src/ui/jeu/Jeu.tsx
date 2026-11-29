@@ -12,6 +12,7 @@ import { EcranActualites, EcranArchives, Image } from './Medias';
 import { EcranChampionnat, EcranDirection, EcranFinances, EcranReglages, EcranTechnique } from './Gestion';
 import { EcranCircuits } from './Circuits';
 import { CourseDirect } from './CourseDirect';
+import { QualifDirect } from './QualifDirect';
 import './jeu.css';
 
 export type Ecran = 'tableau' | 'actualites' | 'equipe' | 'marche' | 'technique' | 'finances' | 'championnat' | 'circuits' | 'archives' | 'direction' | 'reglages';
@@ -43,6 +44,8 @@ export function Jeu() {
   const [message, setMessage] = useState<string | null>(null);
   const [plus, setPlus] = useState(false);
   const [courseDirect, setCourseDirect] = useState<string | null>(null);
+  // D-209 : d'abord les qualifications regardées (ou passées), puis la course.
+  const [qualifVue, setQualifVue] = useState(false);
   const rafraichir = () => setVersion((v) => v + 1);
   const nav: Navigation = {
     aller: (e) => { setFiche(null); setEcran(e); setPlus(false); window.scrollTo(0, 0); },
@@ -103,8 +106,9 @@ export function Jeu() {
       <main class="jeu-page">
         {fiche ? <FichePersonne partie={p} id={fiche} nav={nav} retour={() => setFiche(null)} /> : (
           <>
-            {courseDirect && <CourseDirect partie={p} gpId={courseDirect} terminer={() => { coursesDecidees.add(courseDirect); setCourseDirect(null); void lancer('grand_prix'); }} />}
-            {!courseDirect && ecran === 'tableau' && <TableauDeBord partie={p} nav={nav} lancer={lancer} occupe={!!calcul} regarder={(id) => { setCourseDirect(id); window.scrollTo(0, 0); }} />}
+            {courseDirect && !qualifVue && <QualifDirect partie={p} gpId={courseDirect} terminer={() => { setQualifVue(true); window.scrollTo(0, 0); }} />}
+            {courseDirect && qualifVue && <CourseDirect partie={p} gpId={courseDirect} terminer={() => { coursesDecidees.add(courseDirect); setCourseDirect(null); setQualifVue(false); void lancer('grand_prix'); }} />}
+            {!courseDirect && ecran === 'tableau' && <TableauDeBord partie={p} nav={nav} lancer={lancer} occupe={!!calcul} regarder={(id, sansQualif) => { setQualifVue(!!sansQualif); setCourseDirect(id); window.scrollTo(0, 0); }} />}
             {!courseDirect && ecran === 'actualites' && <EcranActualites partie={p} nav={nav} />}
             {!courseDirect && ecran === 'archives' && <EcranArchives partie={p} />}
             {!courseDirect && ecran === 'equipe' && <EcranEquipe partie={p} nav={nav} />}
@@ -306,7 +310,7 @@ function cibleDecision(d: DecisionEnAttente, nav: Navigation) {
   return () => nav.aller('direction');
 }
 
-function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Partie; nav: Navigation; lancer: (m: 'semaine' | 'grand_prix' | 'decision') => void; occupe: boolean; regarder: (gp: string) => void }) {
+function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Partie; nav: Navigation; lancer: (m: 'semaine' | 'grand_prix' | 'decision') => void; occupe: boolean; regarder: (gp: string, sansQualif?: boolean) => void }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
   const decisions = decisionsEnAttente(m);
@@ -332,7 +336,8 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
           <h3>Prochain Grand Prix</h3>
           {gp && gp.semaine === m.date.semaine && !coursesDecidees.has(gp.id) && (
             <div class="actions">
-              <button class="btn principal" disabled={occupe} onClick={() => regarder(gp.id)}>🏁 Regarder la course en direct</button>
+              <button class="btn principal" disabled={occupe} onClick={() => regarder(gp.id)}>🏁 Regarder les qualifications et la course</button>
+              <button class="btn" disabled={occupe} onClick={() => regarder(gp.id, true)}>Regarder la course seulement</button>
               <button class="btn" disabled={occupe} onClick={() => { coursesDecidees.add(gp.id); lancer('decision'); }}>Simuler (l’ingénieur gère)</button>
             </div>
           )}
