@@ -42,6 +42,7 @@ import { partRecherche } from '../technique/acces';
 import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, pilotesTitulaires, voitureDe } from './performance';
 import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, courirTours, coutRelais, facteurUsure, meilleureStrategie, motifStrategie, strategiesPossibles, tempsTourS, toursCourse, type Compose, type EquipeArret, type Train } from './course-tours';
 import { ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, STRATEGIES_VARIEES, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
+import { victoireSurprise } from './chronique';
 import { humiditesQualif, qualifierChrono, type ResultatQualif } from './qualif-chrono';
 import { apresEssais, choisirStrategie, dotation, objectifChampionnat, philosophie } from './trains';
 import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
@@ -520,7 +521,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       contexte: { gp: gp.id, circuit: circuit.id, pluie: gp.pluie, double: doubl },
       texte: `${nom(vainqueur.pilote)} (${eq.nom}) remporte le Grand Prix de ${circuit.nom}${gp.pluie ? ' sous la pluie' : ''}${doubl ? ', doublé de son écurie' : ''}.`,
     });
-    if (vainqueur.retardVoiturePct >= SEUIL_SURPRISE_PCT) {
+    if (victoireSurprise(monde, gp, vainqueur)) {
       ajouterEvenement(monde, {
         type: 'gp.victoire_surprise',
         acteurs: [{ id: vainqueur.pilote, role: 'vainqueur' }, { id: vainqueur.ecurie, role: 'ecurie' }],

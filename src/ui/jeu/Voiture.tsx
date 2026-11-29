@@ -148,8 +148,11 @@ export function CarteVoiture({ partie, nav }: { partie: Partie; nav: Navigation 
             <p class="muted petit">
               Les ingénieurs du pôle se partagent ses projets (au plus 3) : un projet seul avance plus vite, un projet prioritaire reçoit deux parts.
               {' '}{PIECES[type].conceptionJours} jours de conception, {PIECES[type].fabricationJours} jours de fabrication, {meur(coutTotal(type))} en tout.
-              Avis du responsable : {estime.gain > 0.005 ? `environ ${secondes(estime.gain)} par tour sur les circuits à venir avec un concept ${libConcept(type, estime.concept)}` : 'peu à gagner sur cette pièce pour l’instant'} ;
-              efficacité visée {efficaciteAttendue(m, e, type, Number(concept)) >= (pieces.find((x) => x.type === type)?.efficacite ?? 0) ? 'en progrès' : 'en recul (concept trop différent de l’actuel)'}.
+              {/* Bilan joueur du 29/11 : avis et effet du concept expliqués ensemble (avant : « concept faible traînée » conseillé, puis
+                  « efficacité en recul » en le choisissant, sans dire que l'un compense l'autre). */}
+              Avis du responsable : {estime.gain > 0.005 ? <>concept conseillé <strong>{libConcept(type, estime.concept)} ({estime.concept > 0 ? '+' : ''}{estime.concept})</strong>, environ {secondes(estime.gain)} par tour à gagner sur les circuits à venir</> : 'peu à gagner sur cette pièce pour l’instant'}.
+              {' '}Avec le concept choisi, l’efficacité de la pièce {efficaciteAttendue(m, e, type, Number(concept)) >= (pieces.find((x) => x.type === type)?.efficacite ?? 0) ? 'progresse' : 'recule un peu au départ, parce que le concept s’éloigne de celui de la pièce actuelle : c’est le prix du changement, que le gain sur les circuits doit compenser (l’avis du responsable en tient compte)'}.
+              {estime.gain > 0.005 && Number(concept) !== estime.concept && <> <button class="btn petit" onClick={() => setConcept(String(estime.concept))}>Prendre le concept conseillé</button></>}
             </p>
             <div class="actions"><button class="btn principal" onClick={() => agir('conception.lancer', { ecurie: e.id, type, concept: Number(concept), essais }, 'Projet lancé.')}>Lancer le projet</button></div>
           </>

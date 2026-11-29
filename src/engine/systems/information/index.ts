@@ -9,6 +9,7 @@
  * - Avant-projets de règlement : une écurie peut en avoir vent avant leur publication, et les perçoit approximativement.
  */
 
+import { phraseFait } from './libelles';
 import { DIFFUSION, FAITS_DIFFUSABLES, FUITES_REGLEMENT, REVELATION, RUMEURS } from '../../balance/information';
 import { ORIENTATIONS, type Orientation } from '../../balance/technique';
 import { ajouterEvenement, type Evenement } from '../../core/evenements';
@@ -145,9 +146,7 @@ function reveler(monde: Monde, e: Evenement, f: FaitSuivi, motif: 'presse' | 'tr
     importance: f.interet >= REVELATION.seuilImportanceNotable ? 3 : 2, visibilite: 'public', causes: [e.id],
     contexte: { fait: e.id, type: e.type, motif, connaisseurs: e.connuPar.length, rumeurs: f.rumeur.length },
     // Le fait révélé est cité tel quel quand il a une phrase ; sinon, son type.
-    texte: motif === 'presse'
-      ? `La presse révèle ${e.texte ? `: « ${e.texte.replace(/\.$/, '')} »` : `une information jusque-là confidentielle (${e.type.replace('.', ' : ').replace(/_/g, ' ')})`}.`
-      : `Le paddock en parlait tant que c'est devenu public : ${e.texte ? `« ${e.texte.replace(/\.$/, '')} »` : e.type.replace('.', ' : ').replace(/_/g, ' ')}.`,
+    texte: motif === 'presse' ? `La presse révèle : « ${phraseFait(monde, e)} ».` : `Le paddock en parlait tant que c'est devenu public : « ${phraseFait(monde, e)} ».`,
   });
 }
 

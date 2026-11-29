@@ -10,6 +10,7 @@
  * - Archives : records (systems/medias/archives.ts).
  */
 
+import { phraseFait } from '../information/libelles';
 import {
   ARTICLES, CONFERENCES, EXPOSITION, IMAGE, IMAGE_PAR_FAIT, LASSITUDE_PUBLIC, IMAGE_PAR_REPONSE, LIGNES_EDITORIALES, RETOUR_ZERO_SEUIL, RUMEURS_MEDIAS, SCANDALE, SCANDALES, TYPES_IGNORES,
 } from '../../balance/medias';
@@ -153,7 +154,7 @@ function scandale(m: Monde, revelee: Evenement): Evenement | undefined {
   return ajouterEvenement(m, {
     type: 'media.scandale', acteurs: [...(personne ? [{ id: personne.id, role: 'auteur' }] : []), { id: ecurie.id, role: 'ecurie' }],
     importance: gravite >= 0.6 ? 4 : 3, visibilite: 'public', causes: [revelee.id], contexte: { gravite, fait: fait.id },
-    texte: `Scandale chez ${ecurie.nom}${personne ? ` : ${nomDe(personne)} mis en cause` : ''}. ${fait.texte ?? ''}`.trim(),
+    texte: `Scandale chez ${ecurie.nom}${personne ? ` : ${nomDe(personne)} mis en cause` : ''}. ${phraseFait(m, fait)}.`,
   });
 }
 

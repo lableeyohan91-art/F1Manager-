@@ -211,6 +211,9 @@ export const systemeVieDuPersonnel: Systeme = {
       const p = tp[id] as unknown as Personne;
       if (p.statut === 'actif' && p.poste === 'team_principal' && p.ecurie && !dirigeants.has(p.ecurie)) dirigeants.set(p.ecurie, p);
     }
+    // Bilan joueur du 29/11 : qui vient de refuser une prolongation ne réclame pas d'augmentation dans la foulée.
+    const depuis = rangSemaine(date) - DEMANDE_AUGMENTATION.semainesApresRefus;
+    const refusRecents = new Set((Object.values(monde.evenements) as Evenement[]).filter((x) => x.type === 'negociation.refus' && rangSemaine(x.date) >= depuis).flatMap((x) => x.acteurs.filter((a) => a.role === 'personne').map((a) => a.id)));
     for (const id of idsTries(tp)) {
       const p = tp[id] as unknown as Personne;
       if (p.statut !== 'actif' || !p.ecurie || p.poste === 'team_principal') continue;
@@ -221,7 +224,7 @@ export const systemeVieDuPersonnel: Systeme = {
       const f = tirageLocal(monde, 'vie', p.id, date.annee, date.semaine);
       const c = contratEmploi(monde, p.id) as Contrat | undefined;
       // Demande d'augmentation : personne sous-payée, ambitieuse, pas déjà en demande.
-      if (c && c.demandeAugmentation === undefined && c.salaireMEUR < DEMANDE_AUGMENTATION.seuilSousPaye * valeurMarche(monde, p)
+      if (c && c.demandeAugmentation === undefined && !refusRecents.has(p.id) && !c.nonProlonge && c.salaireMEUR < DEMANDE_AUGMENTATION.seuilSousPaye * valeurMarche(monde, p)
         && f.chance(DEMANDE_AUGMENTATION.probabiliteMensuelle * ((p.traits['ambition'] ?? 10) / 10))) {
         c.demandeAugmentation = Math.round(c.salaireMEUR * (1 + DEMANDE_AUGMENTATION.hausseDemandee) * 10) / 10;
         c.demandeAugmentationDepuis = { ...date };

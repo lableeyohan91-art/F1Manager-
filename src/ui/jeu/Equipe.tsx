@@ -1,11 +1,24 @@
 /** Phase 10 — écrans Équipe, fiche d'une personne, Marché. Toutes les actions passent par les commandes du moteur. */
 import { useState } from 'preact/hooks';
 import {
-  contratEmploi, enFenetre, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
+  contratSigne, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
   type NegociationEnCours, type OffreMarche, type Personne,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
 import { commander, ecurieJoueur, meur, nom, nomEcurie, personne, verifier, type Partie } from './partie';
+
+/** Bilan joueur du 29/11 : situation contractuelle à jour (avant : « libre » pour un pilote déjà signé ailleurs ou lié à une écurie). */
+function situation(m: Partie['monde'], x: Personne): string {
+  const signe = contratSigne(m, x.id);
+  if (signe) return `a signé avec ${nomEcurie(m, signe.organisation)} pour ${signe.debut}`;
+  const c = contratEmploi(m, x.id);
+  if (x.statut === 'retraite') return 'retraité';
+  if (!c) return 'libre';
+  const e = ecurieJoueur(m);
+  const lie = x.statut === 'actif' ? nomEcurie(m, x.ecurie) : `sous contrat avec ${nomEcurie(m, c.organisation)}`;
+  const indemnite = e && c.organisation !== e.id ? ` · indemnité ≈ ${c.clauses.rachatMEUR ?? indemniteExigee(m, c, e, m.date.annee + 1)} M€` : '';
+  return `${lie} jusqu’en ${c.fin}${indemnite}`;
+}
 import type { Navigation } from './Jeu';
 import { Image } from './Medias';
 
@@ -93,7 +106,7 @@ export function FichePersonne({ partie, id, nav, retour }: { partie: Partie; id:
       {msg && <div class="carte retour" role="status">{msg}</div>}
       <div class="carte">
         <h2 style={{ margin: '0 0 4px' }}>{nom(x)}</h2>
-        <p class="muted">{poste(x.poste)} · {age(partie, x)} ans · {x.nationalite}{x.statut === 'actif' ? ` · ${nomEcurie(m, x.ecurie)}` : x.statut === 'libre' ? ' · libre' : ' · retraité'}</p>
+        <p class="muted">{poste(x.poste)} · {age(partie, x)} ans · {x.nationalite} · {situation(m, x)}</p>
         {c && <p>Contrat : {c.salaireMEUR} M€ par an, jusqu’en {c.fin}{c.clauses.statutN1 ? ' · pilote n°1' : ''}{c.nonProlonge ? ' · ne sera pas prolongé' : ''}</p>}
         {!x.joueur && <p>Niveau actuel <strong>{Math.round(niveauMetier(x))}</strong>/20 · potentiel estimé par votre écurie : <strong>{Math.round(est.centre)}</strong> ± {Math.round(est.demiLargeur)}</p>}
         {!chezMoi && <p class="muted petit">Valeur sur le marché : {meur(valeurMarche(m, x))} par an.</p>}
@@ -215,8 +228,9 @@ function ActionsEmploye({ partie, x, agir }: { partie: Partie; x: Personne; agir
         <div class="actions">
           <button class="btn principal" onClick={() => prolonger(Number(salaire.replace(',', '.')), Number(duree), nego ? 1 : 0)}>Proposer une prolongation</button>
           {!c.nonProlonge && <button class="btn" onClick={() => agir('contrat.ne_pas_prolonger', {}, 'Le contrat ne sera pas prolongé.')}>Ne pas prolonger</button>}
+          {/* Bilan joueur du 29/11 : le coût du licenciement est affiché avant de confirmer. */}
           {!confirmer ? <button class="btn danger" onClick={() => setConfirmer(true)}>Licencier…</button>
-            : <button class="btn danger" onClick={() => { setConfirmer(false); agir('contrat.licencier', {}, 'Licenciement prononcé (indemnité versée).'); }}>Confirmer le licenciement</button>}
+            : <button class="btn danger" onClick={() => { setConfirmer(false); agir('contrat.licencier', {}, `Licenciement prononcé (indemnité de ${indemniteRupture(c)} M€ versée).`); }}>Confirmer le licenciement (indemnité {indemniteRupture(c)} M€)</button>}
         </div>
       </div>
       <div class="carte">
@@ -324,7 +338,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
               <li key={x.id} onClick={() => nav.ouvrirPersonne(x.id)}>
                 <div>
                   <strong>{nom(x)}</strong>
-                  <div class="muted petit">{poste(x.poste)} · {m.date.annee - x.anneeNaissance} ans · {x.statut === 'actif' ? `${nomEcurie(m, x.ecurie)}${c ? ` jusqu’en ${c.fin}` : ''}` : 'libre'}</div>
+                  <div class="muted petit">{poste(x.poste)} · {m.date.annee - x.anneeNaissance} ans · {situation(m, x)}</div>
                 </div>
                 <div class="droite"><span class="num">{Math.round(n)}</span><span class="muted petit">pot. {Math.round(est.centre)}±{Math.round(est.demiLargeur)}</span></div>
               </li>

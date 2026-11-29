@@ -386,7 +386,9 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
   const e = ecurieJoueur(m)!;
   const decisions = decisionsEnAttente(m);
   const s = saisonCourante(m);
-  const rangC = s ? s.constructeurs.findIndex((x) => x.ecurie === e.id) + 1 : 0;
+  // Bilan joueur du 29/11 : pas de classement affiché avant la première course de la saison.
+  const courue = grandsPrix(m).some((g) => g.saison === m.date.annee && g.termine);
+  const rangC = s && courue ? s.constructeurs.findIndex((x) => x.ecurie === e.id) + 1 : 0;
   const lignesPilotes = s ? s.pilotes.map((l, i) => ({ ...l, rang: i + 1 })).filter((l) => l.ecurie === e.id) : [];
   const fi = financesDe(m, e.id);
   const gp = prochainGP(m);
@@ -400,7 +402,7 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
       <div class="grille">
         <div class="carte">
           <h3>Championnat {m.date.annee}</h3>
-          {s ? (
+          {s && courue ? (
             <>
               <p class="grand">{rangC ? `${rangC}${rangC === 1 ? 're' : 'e'}` : '—'} <span class="muted">constructeurs · {s.constructeurs.find((x) => x.ecurie === e.id)?.points ?? 0} pts</span></p>
               {lignesPilotes.map((l) => <p key={l.pilote} class="muted">{nom(personne(m, l.pilote))} : {l.rang}e, {l.points} pts</p>)}

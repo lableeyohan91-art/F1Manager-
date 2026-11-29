@@ -613,7 +613,17 @@ export function activerContratsSignes(monde: Monde): void {
     if (c.type !== 'emploi' || c.statut !== 'signe' || c.debut !== annee + 1) continue;
     const p = table(monde, TABLES.personnes)[c.personne] as unknown as Personne | undefined;
     const e = ecurie(monde, c.organisation);
-    if (!p || !e || p.statut === 'retraite' || e.statut !== 'active') { c.statut = 'rompu'; c.motifFin = 'demission'; continue; }
+    if (!p || !e || p.statut === 'retraite' || e.statut !== 'active') {
+      c.statut = 'rompu'; c.motifFin = 'demission';
+      // Bilan joueur du 29/11 : un contrat signé qui tombe (retraite, écurie disparue) est annoncé (avant : rompu en silence, la recrue
+      // « disparaissait » de l'effectif).
+      if (p && e) ajouterEvenement(monde, {
+        type: 'marche.contrat_signe_annule', acteurs: [{ id: p.id, role: 'personne' }, { id: e.id, role: 'organisation' }], importance: e.pilotee ? 4 : 2, visibilite: 'public',
+        contexte: { contrat: c.id, motif: p.statut === 'retraite' ? 'retraite' : 'ecurie_disparue' },
+        texte: p.statut === 'retraite' ? `${p.prenom} ${p.nom} prend sa retraite : son contrat signé avec ${e.nom} pour ${c.debut} est annulé.` : `Le contrat signé par ${p.prenom} ${p.nom} avec ${e.nom} est annulé.`,
+      });
+      continue;
+    }
     for (const x of contrats(monde)) {
       if (x.personne !== p.id || x.type !== 'emploi' || x.statut !== 'actif') continue;
       if (x.fin > annee && x.organisation !== c.organisation) { x.statut = 'rompu'; x.motifFin = 'rachat'; }

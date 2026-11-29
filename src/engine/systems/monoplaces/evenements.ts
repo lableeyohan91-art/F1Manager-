@@ -30,6 +30,10 @@ function personnel(monde: Monde, idEcurie: string, pole: Pole): { innovation: nu
 }
 
 /** Au lancement d'un projet : y aura-t-il un événement, de quelle famille, à quel moment (tirage unique, à graine). */
+const ARTICLES_PIECES: Record<TypePiece, string> = { chassis: 'le châssis', aileron_avant: 'l’aileron avant', aileron_arriere: 'l’aileron arrière', pontons: 'les pontons', fond_plat: 'le fond plat', suspensions: 'les suspensions' };
+
+const ARTICLES_DE_PIECES: Record<TypePiece, string> = { chassis: 'du châssis', aileron_avant: 'de l’aileron avant', aileron_arriere: 'de l’aileron arrière', pontons: 'des pontons', fond_plat: 'du fond plat', suspensions: 'des suspensions' };
+
 export function tirerEvenement(monde: Monde, p: ProjetConception): void {
   const type = p.type as TypePiece;
   const pole = PIECES[type].pole as Pole;
@@ -52,24 +56,24 @@ export function tirerEvenement(monde: Monde, p: ProjetConception): void {
 
 const TEXTES: Record<Famille, string[]> = {
   piste: [
-    'Chef, nos ingénieurs ont identifié une modification du {piece} qui pourrait nous faire gagner du temps. Il nous faudrait deux semaines et un budget supplémentaire. On tente ?',
-    'Chef, une idée est sortie des derniers essais sur le {piece}. Je ne peux rien garantir, mais ça mérite peut-être qu’on creuse.',
-    'Chef, l’équipe pense tenir une piste sur le {piece}. Deux semaines d’exploration pour en avoir le cœur net : à vous de voir.',
+    'Chef, nos ingénieurs ont identifié une modification {de_piece} qui pourrait nous faire gagner du temps. Il nous faudrait deux semaines et un budget supplémentaire. On tente ?',
+    'Chef, une idée est sortie des derniers essais sur {piece}. Je ne peux rien garantir, mais ça mérite peut-être qu’on creuse.',
+    'Chef, l’équipe pense tenir une piste sur {piece}. Deux semaines d’exploration pour en avoir le cœur net : à vous de voir.',
   ],
   contradiction: [
-    'Chef, le simulateur annonce un gain sur le {piece}, mais la soufflerie ne le confirme pas. Je ne sais pas encore lequel croire.',
-    'Chef, nos chiffres CFD et nos essais en soufflerie se contredisent sur le {piece}. On vérifie, on joue la prudence, ou on continue ?',
-    'Chef, la corrélation ne tient pas sur le {piece} : la CFD et la soufflerie racontent deux histoires différentes.',
+    'Chef, le simulateur annonce un gain sur {piece}, mais la soufflerie ne le confirme pas. Je ne sais pas encore lequel croire.',
+    'Chef, nos chiffres CFD et nos essais en soufflerie se contredisent sur {piece}. On vérifie, on joue la prudence, ou on continue ?',
+    'Chef, la corrélation ne tient pas sur {piece} : la CFD et la soufflerie racontent deux histoires différentes.',
   ],
   materiau: [
-    'Chef, un ingénieur propose un matériau plus léger pour le {piece}. Intéressant, mais sa durabilité reste incertaine.',
-    'Chef, on peut gagner de la masse sur le {piece} avec une solution expérimentale. Faut-il la tester avant de l’adopter ?',
-    'Chef, le fournisseur nous propose un composite inédit pour le {piece}. Prometteur, pas encore éprouvé.',
+    'Chef, un ingénieur propose un matériau plus léger pour {piece}. Intéressant, mais sa durabilité reste incertaine.',
+    'Chef, on peut gagner de la masse sur {piece} avec une solution expérimentale. Faut-il la tester avant de l’adopter ?',
+    'Chef, le fournisseur nous propose un composite inédit pour {piece}. Prometteur, pas encore éprouvé.',
   ],
   reorientation: [
-    'Chef, le {piece} pourrait finalement être plus intéressant avec une autre orientation, vu les circuits qui arrivent.',
-    'Chef, en cours de route, on s’aperçoit que le {piece} gagnerait peut-être à changer de concept. On garde le cap ?',
-    'Chef, les essais suggèrent une autre direction pour le {piece}. Ça coûterait une semaine.',
+    'Chef, une autre orientation pourrait finalement être plus intéressante pour {piece}, vu les circuits qui arrivent.',
+    'Chef, en cours de route, on s’aperçoit qu’un autre concept serait peut-être meilleur pour {piece}. On garde le cap ?',
+    'Chef, les essais suggèrent une autre direction pour {piece}. Ça coûterait une semaine.',
   ],
 };
 
@@ -87,8 +91,9 @@ export function presenterEvenement(monde: Monde, p: ProjetConception, creer: (d:
   const pole = PIECES[type].pole as Pole;
   const pers = personnel(monde, p.ecurie, pole);
   const f = tirageLocal(monde, 'monoplaces.evenement.verite', p.id);
-  const piece = PIECES[type].libelle.toLowerCase();
-  const texte = TEXTES[prevu.famille as Famille][f.entier(0, 2)]!.replace('{piece}', piece);
+  // Bilan joueur du 29/11 : nom de la pièce avec son article (« l’aileron arrière », « les suspensions » ; avant : « le aileron »).
+  const piece = ARTICLES_PIECES[type];
+  const texte = TEXTES[prevu.famille as Famille][f.entier(0, 2)]!.replace('{piece}', piece).replace('{de_piece}', ARTICLES_DE_PIECES[type]);
   const bruit = (1.5 - pers.correlation / 20) * 0.5;
   switch (prevu.famille as Famille) {
     case 'piste': {

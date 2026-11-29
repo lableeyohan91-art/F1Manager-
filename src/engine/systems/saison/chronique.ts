@@ -4,11 +4,22 @@
  * Aucune phrase n'invente un fait : tout vient des classements et des Grands Prix de la saison.
  */
 
-import { SEUIL_SURPRISE_PCT } from '../../balance/course';
+import { SEUIL_SURPRISE_PCT, SURPRISE } from '../../balance/course';
 import { table, type Monde } from '../../core/monde';
 import { TABLES, type Circuit, type Ecurie, type GrandPrix, type Personne, type Saison } from '../../model/types';
 
 const ordinal = (n: number) => (n === 1 ? '1re' : `${n}e`);
+
+/** Une victoire est-elle une surprise ? Voiture nettement en retard sur ce circuit, écurie peu victorieuse cette saison, pilote qui
+ * n'est pas le champion en titre. */
+export function victoireSurprise(monde: Monde, gp: GrandPrix, v: { pilote: string; ecurie: string; retardVoiturePct: number }): boolean {
+  if (v.retardVoiturePct < SEUIL_SURPRISE_PCT) return false;
+  const gps = Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[];
+  const avant = gps.filter((g) => g.saison === gp.saison && g.manche < gp.manche && g.termine && g.resultats[0]?.ecurie === v.ecurie).length;
+  if (avant > SURPRISE.victoiresEcurieMax) return false;
+  const precedente = table(monde, TABLES.saisons)[`ssn_${gp.saison - 1}`] as unknown as Saison | undefined;
+  return precedente?.pilotes[0]?.pilote !== v.pilote;
+}
 
 export function genererChronique(monde: Monde, s: Saison): string[] {
   const nomP = (id: string) => {
@@ -50,7 +61,7 @@ export function genererChronique(monde: Monde, s: Saison): string[] {
   for (const idGp of s.calendrier) {
     const gp = table(monde, TABLES.grandsPrix)[idGp] as unknown as GrandPrix;
     const v = gp.resultats[0];
-    if (v?.position === 1 && v.retardVoiturePct >= SEUIL_SURPRISE_PCT) {
+    if (v?.position === 1 && victoireSurprise(monde, gp, v)) {
       const c = table(monde, TABLES.circuits)[gp.circuit] as unknown as Circuit;
       lignes.push(`Victoire surprise de ${nomP(v.pilote)} (${nomE(v.ecurie)}) à ${c.nom}${gp.pluie ? ', sous la pluie' : ''}.`);
     }

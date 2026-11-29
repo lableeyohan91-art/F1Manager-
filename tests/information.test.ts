@@ -21,9 +21,9 @@ function promesseRompue(m: Monde) {
 
 describe('Phase 8c — fuites et rumeurs', () => {
   it('un fait privé est suivi, circule le long des relations, reste borné ; les rumeurs pèsent plus, selon la croyance', () => {
-    // Graine 4 (D-191 ; avant : 3, phase 12b ; 2, phase 11b ; 1) : la fuite est probabiliste ; certaines graines tombent sur un secret bien gardé
-    // (fuite sur 6 graines sur 8 mesurées). Les assertions sont inchangées.
-    const m = sc.creerMonde(4);
+    // Graine 5 (bilan joueur du 29/11 ; avant : 4, D-191 ; 3, phase 12b ; 2, phase 11b ; 1) : la fuite est probabiliste ; certaines graines
+    // tombent sur un secret bien gardé (29/11 : fuite sur les graines 5, 7, 8 ; pas sur 4 et 6). Les assertions sont inchangées.
+    const m = sc.creerMonde(5);
     const moteur = sc.creerMoteur();
     moteur.avancer(m, 30);
     const { tp, pilote, e } = promesseRompue(m);

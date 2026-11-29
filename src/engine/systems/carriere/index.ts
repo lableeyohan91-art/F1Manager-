@@ -170,7 +170,16 @@ export function annoncerRetraites(monde: Monde): void {
     });
     const c = contratActif(monde, p);
     if (c && c.fin > annee) c.fin = annee; // le contrat prend fin avec la saison (aucune indemnité : décision annoncée)
-    for (const s of contratsSignes(monde, p)) { s.statut = 'rompu'; s.motifFin = 'demission'; }
+    for (const s of contratsSignes(monde, p)) {
+    s.statut = 'rompu'; s.motifFin = 'demission';
+    // Bilan joueur du 29/11 : l'écurie qui avait signé est prévenue (avant : la recrue disparaissait sans message).
+    const ec = table(monde, TABLES.ecuries)[s.organisation] as unknown as { nom: string; pilotee?: boolean } | undefined;
+    ajouterEvenement(monde, {
+      type: 'marche.contrat_signe_annule', acteurs: [{ id: p.id, role: 'personne' }, { id: s.organisation, role: 'organisation' }], importance: ec?.pilotee ? 4 : 2, visibilite: 'public',
+      contexte: { contrat: s.id, motif: 'retraite' },
+      texte: `${p.prenom} ${p.nom} met fin à sa carrière : son contrat signé avec ${ec?.nom ?? s.organisation} pour ${s.debut} est annulé.`,
+    });
+  }
     void evt;
   }
 }

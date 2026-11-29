@@ -889,3 +889,15 @@ Aucun code à ce stade.
 - Écran titre (Continuer, Nouvelle partie, Charger une partie) ; nouvelle partie en 4 étapes : manager, départ, nom de l'écurie, livrée de la voiture (dessin vectoriel, aperçu de côté et de dessus : couleurs, ailerons, motif, numéros, casque) ; 3 emplacements de sauvegarde, anciennes sauvegardes reprises (D-214). Couleurs inventées pour les écuries de l'IA, visibles sur la piste 2D. Format de sauvegarde 39.
 - Carrière du manager (D-215) : le conseil juge sur les moyens que le manager ne contrôle pas ; jamais de renvoi sans une saison d'avertissement avec objectif chiffré (joueur comme IA, rachat compris) ; l'argent qui dort en caisse est repris en dividendes ; l'objectif du propriétaire ne descend plus sous ce que permettent les moyens ; message « Pourquoi notre voiture recule » avec ses causes ; bilan de saison sur l'accueil et dans les Archives. Format de sauvegarde 40.
 - Illustration de l'écran titre (générée par le porteur avec ChatGPT, `public/images/titre.webp`, 51 Ko) ; document des prompts des 12 images prévues : `docs/echanges/prompts-images-chatgpt.docx`.
+
+### Corrigé (bilan de joueur, 10 saisons avec Audy, 29/11)
+- Accueil : plus de classement « 3e · 0 pts » avant la première course de la saison.
+- Finances : l'objectif du propriétaire n'est plus affiché « atteint » en cours de saison (« actuellement Xe, en bonne voie / en retard ») ; le premier bilan annuel est expliqué (clôture en janvier).
+- Actualités : les faits révélés par la presse et les scandales ont une phrase lisible (avant : « (marche : offre) », scandale sans détail).
+- Dilemmes techniques : « l'aileron arrière », « les suspensions » (avant : « le aileron », « le suspensions »).
+- Chronique : pas de « victoire surprise » pour l'écurie la plus victorieuse de la saison ni pour le champion en titre.
+- Marché : situation à jour de chaque pilote (a signé ailleurs, sous contrat avec, indemnité estimée avant l'offre).
+- Un contrat signé annulé par une retraite est annoncé (avant : la recrue disparaissait sans message).
+- Licenciement : coût affiché avant de confirmer.
+- Un pilote qui refuse de prolonger dit pourquoi, et ne réclame plus d'augmentation dans les 26 semaines qui suivent.
+- Conception : l'avis du responsable donne le réglage de concept conseillé (bouton pour le prendre) et explique le recul d'efficacité d'un changement de concept.

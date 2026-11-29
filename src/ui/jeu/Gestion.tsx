@@ -242,7 +242,11 @@ export function EcranFinances({ partie, nav }: { partie: Partie; nav: Navigation
         {/* D-179 : objectif du propriétaire de la saison, et bonus d'apport gagné l'an dernier. */}
         {fi.objectifProprietaire?.annee === m.date.annee && (
           <p>Objectif du propriétaire : <strong>{fi.objectifProprietaire.place === 1 ? 'le titre constructeurs' : `${fi.objectifProprietaire.place}e place ou mieux`}</strong>
-            <span class="muted petit"> · atteint, il augmente son apport de {Math.round(100 * OBJECTIF_PROPRIETAIRE.bonusApport)} % la saison suivante</span></p>
+            <span class="muted petit"> · {(() => {
+              // Bilan joueur du 29/11 : l'objectif n'est jugé qu'en fin de saison (avant : « atteint » dès la première course).
+              const sc = saisonCourante(m), rang = sc && grandsPrix(m).some((g) => g.saison === m.date.annee && g.termine) ? sc.constructeurs.findIndex((x) => x.ecurie === e.id) + 1 : 0;
+              return rang ? `actuellement ${rang}e, ${rang <= fi.objectifProprietaire!.place ? 'en bonne voie' : 'en retard'}` : 'saison pas encore commencée';
+            })()} · s'il est atteint en fin de saison, il augmente son apport de {Math.round(100 * OBJECTIF_PROPRIETAIRE.bonusApport)} % la saison suivante</span></p>
         )}
         {fi.bonusApport?.annee === m.date.annee && <p class="retour">Objectif de l'an dernier atteint : apport du propriétaire majoré de {Math.round(100 * (fi.bonusApport.facteur - 1))} % cette saison.</p>}
       </div>
@@ -263,7 +267,8 @@ export function EcranFinances({ partie, nav }: { partie: Partie; nav: Navigation
       </div>
       <div class="carte">
         <h3>Années précédentes</h3>
-        {fi.historique.length === 0 ? <p class="muted">Aucun bilan pour l’instant.</p> : (
+        {/* Bilan joueur du 29/11 : le bilan annuel s'établit à la clôture des comptes, en janvier (avant : « Aucun bilan » sans explication). */}
+        {fi.historique.length === 0 ? <p class="muted">Le premier bilan annuel sera établi à la clôture des comptes, la première semaine de janvier. Les chiffres de l’année en cours sont dans « Situation » ci-dessus.</p> : (
           <div class="defile"><table class="compact"><thead><tr><th>Année</th><th>Trésorerie fin</th><th>Plafonnées</th><th>Dépassement</th></tr></thead>
             <tbody>{fi.historique.slice(-5).reverse().map((h) => <tr key={h.annee}><td>{h.annee}</td><td class="num">{meur(h.tresorerieFin)}</td><td class="num">{meur(h.plafonnees)}</td><td class="num">{h.depassement > 0 ? meur(h.depassement) : '—'}</td></tr>)}</tbody>
           </table></div>

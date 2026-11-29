@@ -64,6 +64,9 @@ export const INCIDENT = { base: 0.018, parPoint: 0.003, multiplicateurPluie: 1.8
  * sur la meilleure voiture du circuit (≈ 2 points d'indice).
  */
 export const SEUIL_SURPRISE_PCT = 0.4;
+/** Bilan joueur du 29/11 : pas de « surprise » pour une écurie qui a déjà gagné plus de `victoiresEcurieMax` courses cette saison, ni pour
+ * le champion du monde en titre (avant : Audy, écurie la plus victorieuse de la saison, « surprenait » encore à Monaco). */
+export const SURPRISE = { victoiresEcurieMax: 1 };
 
 /* ===================================================================== Phase 13a — course tour par tour (D-192) */
 

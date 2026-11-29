@@ -143,7 +143,8 @@ export function proposerProlongation(monde: Monde, c: Contrat, auteur: string, s
   const evt = ajouterEvenement(monde, {
     type: 'negociation.refus', acteurs, importance: 2, visibilite: 'prive', causes: [offreEvt.id],
     contexte: { contrat: c.id, raisons, ligneRouge: rep.ligneRouge ?? null },
-    texte: `${nomDe(monde, p.id)} refuse de prolonger avec ${nomDe(monde, c.organisation)}${rep.ligneRouge ? ` (${rep.ligneRouge})` : ''}.`,
+    // Bilan joueur du 29/11 : le refus dit pourquoi (ligne rouge, sinon ce qui a pesé contre).
+    texte: `${nomDe(monde, p.id)} refuse de prolonger avec ${nomDe(monde, c.organisation)}${rep.ligneRouge ? ` (${rep.ligneRouge})` : (() => { const contre = rep.raisons.filter((r) => r.contribution < 0).slice(0, 2).map((r) => r.libelle); return contre.length ? ` : ${contre.join(', ')}` : ''; })()}.`,
   });
   if (tour >= 1) {
     lireEvenement(monde, p.id, auteur, 'conflit', evt.id);
