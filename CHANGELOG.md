@@ -918,3 +918,12 @@ Aucun code à ce stade.
 - Case « Masquer ceux qui ont déjà signé ailleurs » dans les cibles du marché (cochée par défaut).
 - Habillage du jeu avec les 27 images d'ambiance du porteur : fond assombri derrière chaque écran (l'image change chaque semaine de jeu), bandeau d'en-tête avec le titre de l'écran, écran de chargement animé pendant la simulation (images en fondu, conseils), vignette de victoire ou de podium à l'accueil.
 - Outil de mesure `tools/diagnostic-marche.mts`.
+
+## Écran de course en plein écran (29/11/2026)
+
+### Modifié
+- La course en direct occupe tout l'écran : classement à gauche (couleur d'écurie, gomme, écart, usure de nos pneus), circuit au centre, cartes de nos deux pilotes à droite (place, anneau d'usure des pneus, style, carburant, batterie, boutons Stand et Écarts), barre du bas (météo actuelle, eau sur la piste, radar, consigne d'équipe).
+- Tout s'ouvre en fenêtres par-dessus la course : choix des gommes en cartes (trains restants), style (Attaquer / Neutre / Conserver pour la conduite, les pneus et la batterie), consigne d'équipe (Prioriser A / Même statut / Prioriser B), météo, briefing, journal, écarts avec les voisins, stratégie de départ, avance rapide et réglages.
+- Le stratège propose dans une bulle au-dessus du circuit ; le dernier fait de la course s'affiche en bas du circuit.
+- Choix du mode (Assisté / Automatique / Manuel) en grandes cartes sur une image d'ambiance.
+- Circuit : voitures numérotées à leur place, étiquettes de nos pilotes, herbe et asphalte ; décor peint vu de dessus quand il existe (Spa pour l'instant), cadré exactement sur le tracé.

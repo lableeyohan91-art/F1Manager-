@@ -26,6 +26,13 @@ export const FONDS: Record<string, string[]> = {
   fin: ['conseil'],
 };
 
+/**
+ * Décors de circuit vus de dessus (porteur, ChatGPT), peints sur les plans de docs/echanges/traces-circuits : public/images/circuits/<id>.webp.
+ * Seuls les circuits dont le décor a été vérifié (tracé superposé) sont listés.
+ */
+const DECORS = new Set(['cir_spa']);
+export const imageDecor = (circuit: string) => (DECORS.has(circuit) ? `${import.meta.env.BASE_URL}images/circuits/${circuit}.webp` : null);
+
 /** Images de l'écran de chargement (action et piste). */
 const CHARGEMENT = ['piste', 'stand-nuit', 'pluie', 'depart', 'stand-crepuscule', 'muret', 'atelier', 'soufflerie-nuit', 'stand-jour', 'paddock'];
 

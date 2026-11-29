@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { humidite, motHumidite, type ApercuCourse } from '../../engine';
 import { chargerFiches, type Fiche } from './Circuits';
+import { imageDecor } from './Fonds';
 
 // Couleurs d'écurie : palette neutre attribuée dans l'ordre des identifiants (pas de couleurs de marques réelles).
 const PALETTE = ['#e6194b', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', '#46f0f0', '#f032e6', '#bcf60c', '#fabebe', '#008080', '#e6beff'];
@@ -55,28 +56,58 @@ export function PisteDirect({ a, depart: departAlpha = 0, dureeMs, nous, court, 
   };
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const taille = Math.max(x1 - x0, y1 - y0), marge = taille * 0.08, e = taille / 100;
+  // Cadrage 16:9 identique aux plans de circuits donnés pour les décors (docs/echanges/traces-circuits) : le tracé occupe 70 % de la
+  // largeur ou 80 % de la hauteur d'un cadre 1600 × 900, centré. Le décor peint par-dessus le plan tombe donc sur le tracé.
+  const k = Math.min((0.7 * 1600) / (x1 - x0), (0.8 * 900) / (y1 - y0));
+  const lw = 1600 / k, lh = 900 / k, vx = (x0 + x1) / 2 - lw / 2, vy = (y0 + y1) / 2 - lh / 2;
+  const e = lh / 100; // unité de dessin : 1 % de la hauteur du cadre
   const maintenant = avancements(a), avant = precedent ? avancements(precedent) : null;
   const ecuries = [...new Set(Object.values(a.ecuries))].sort();
   const couleur = (id: string) => couleurs?.[a.ecuries[id]!] ?? PALETTE[ecuries.indexOf(a.ecuries[id]!) % PALETTE.length]!;
   const h = humidite(a.etat, a.tour), mot = motHumidite(h), mouille = mot === 'mouillée' || mot === 'détrempée';
   const ordre = [...maintenant.keys()].reverse(); // le leader dessiné en dernier (au-dessus)
+  const trace = pts.map((p) => `${p[0]},${p[1]}`).join(' ');
+  const decor = imageDecor(a.circuit);
+  const nz = a.etat.neutralisation;
   return (
-    <svg class="piste-direct" viewBox={`${x0 - marge} ${y0 - marge} ${x1 - x0 + 2 * marge} ${y1 - y0 + 2 * marge}`} role="img" aria-label="Vue de la course sur le tracé">
-      <polygon points={pts.map((p) => `${p[0]},${p[1]}`).join(' ')} fill="none" stroke={mouille ? '#4a90d9' : mot === 'humide' ? '#6f8fb0' : 'var(--line)'} stroke-width={e * 3} stroke-linejoin="round" />
-      <polygon points={pts.map((p) => `${p[0]},${p[1]}`).join(' ')} fill="none" stroke={a.etat.neutralisation ? 'var(--yellow)' : 'var(--muted)'} stroke-width={e * 0.6} stroke-linejoin="round" />
-      <line x1={pts[0]![0]} y1={pts[0]![1] - e * 3} x2={pts[0]![0]} y2={pts[0]![1] + e * 3} stroke="var(--text)" stroke-width={e * 0.8} />
+    <svg class="piste-direct" viewBox={`${vx} ${vy} ${lw} ${lh}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vue de la course sur le tracé">
+      {decor ? <image href={decor} x={vx} y={vy} width={lw} height={lh} preserveAspectRatio="none" /> : (
+        <>
+          <defs><radialGradient id="herbe" cx="50%" cy="50%" r="75%"><stop offset="0%" stop-color="#3f6b35" /><stop offset="100%" stop-color="#1c3019" /></radialGradient></defs>
+          <rect x={vx} y={vy} width={lw} height={lh} fill="url(#herbe)" />
+          <polygon points={trace} fill="none" stroke="#e9e9e9" stroke-width={e * 3.6} stroke-linejoin="round" />
+          <polygon points={trace} fill="none" stroke="#2b2e33" stroke-width={e * 3} stroke-linejoin="round" />
+        </>
+      )}
+      {/* Piste mouillée ou neutralisée : un voile coloré sur le tracé. */}
+      {(mouille || mot === 'humide') && <polygon points={trace} fill="none" stroke="#4a90d9" stroke-opacity={mouille ? 0.55 : 0.3} stroke-width={e * 2.4} stroke-linejoin="round" />}
+      {nz && <polygon points={trace} fill="none" stroke="#f5c518" stroke-opacity={0.5} stroke-width={e * 0.8} stroke-dasharray={`${e * 2} ${e * 2}`} stroke-linejoin="round" />}
+      <line x1={pts[0]![0]} y1={pts[0]![1] - e * 2.2} x2={pts[0]![0]} y2={pts[0]![1] + e * 2.2} stroke="#fff" stroke-width={e * 0.9} stroke-dasharray={`${e * 0.6} ${e * 0.6}`} />
       {ordre.map((id) => {
         const f1 = maintenant.get(id)!, f0 = avant?.get(id) ?? f1;
         const [x, y] = point(f0 + (f1 - f0) * alpha);
-        const n = nous.includes(id);
+        const n = nous.includes(id), r = e * (n ? 2.4 : 1.9), place = a.etat.ordre.indexOf(id) + 1;
         return (
           <g key={id}>
-            <circle cx={x} cy={y} r={e * (n ? 2.6 : 1.8)} fill={couleur(id)} stroke={n ? 'var(--text)' : '#000'} stroke-width={e * (n ? 0.7 : 0.3)}><title>{court(id)}</title></circle>
-            {n && <text x={x + e * 3.5} y={nous.indexOf(id) === 0 ? y - e * 2.5 : y + e * 6} font-size={e * 4.5} fill="var(--text)" font-weight="700">{court(id)}</text>}
+            <circle cx={x} cy={y} r={r} fill={couleur(id)} stroke={n ? '#fff' : '#111'} stroke-width={e * (n ? 0.6 : 0.3)}><title>{court(id)}</title></circle>
+            <text x={x} y={y + r * 0.38} font-size={r * 1.05} text-anchor="middle" fill={clair(couleur(id)) ? '#111' : '#fff'} font-weight="800">{place}</text>
+            {n && (
+              <g transform={`translate(${x + r * 1.4} ${nous.indexOf(id) === 0 ? y - r * 2.6 : y + r * 1.2})`}>
+                <rect width={e * (court(id).length * 2.3 + 6)} height={e * 4.4} rx={e} fill="rgba(10,12,16,.85)" stroke="#fff" stroke-opacity=".25" stroke-width={e * 0.2} />
+                <text x={e * 1.5} y={e * 3.1} font-size={e * 3} fill="#fff" font-weight="700">{place} · {court(id)}</text>
+              </g>
+            )}
           </g>
         );
       })}
     </svg>
   );
+}
+
+/** Couleur claire (texte foncé par-dessus) ? */
+function clair(c: string): boolean {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(c);
+  if (!m) return false;
+  const [r, g, b] = [m[1], m[2], m[3]].map((x) => parseInt(x!, 16));
+  return 0.299 * r! + 0.587 * g! + 0.114 * b! > 160;
 }

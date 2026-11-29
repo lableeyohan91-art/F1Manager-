@@ -4,11 +4,12 @@
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, propositionsCourse, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
 import { StrategieDepart } from './StrategieDepart';
+import { imageDecor, imageFond } from './Fonds';
 
 const PNEU: Record<string, string> = { tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' };
 const TYPE_NZ: Record<string, string> = { sc: 'Voiture de sécurité', vsc: 'VSC', rouge: 'Drapeau rouge' };
@@ -65,12 +66,13 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const avance = useRef({ tour: -1, fraction: 0, debut: 0, duree: 1 });
   const [glisse, setGlisse] = useState({ depart: 0, duree: 1 });
   const [faits, setFaits] = useState<Fait[]>([]);
-  // D-203 : mode de course (choisi avant le départ), onglet du pilote affiché, propositions déjà présentées (au plus 4 par course).
+  // D-203 : mode de course (choisi avant le départ), propositions déjà présentées (au plus 4 par course).
   const [mode, setMode] = useState<ModeCourse | null>(gp.direct?.ordres.length ? (e.modeCourse ?? 'assiste') : null);
-  const [onglet, setOnglet] = useState(0);
   const presentees = useRef<Set<string>>(new Set());
   const bilans = useRef<Set<string>>(new Set());
   const [enCours, setEnCours] = useState<(PropositionCourse & { tour: number }) | null>(null);
+  // Refonte visuelle (29/11) : fenêtre ouverte par-dessus la course (stand, style, consigne, météo…).
+  const [fenetre, setFenetre] = useState<Fenetre | null>(null);
   const BUDGET_PROPOSITIONS = 4;
   const [, setVersion] = useState(0);
   const precedent = useRef<ApercuCourse | null>(null);
@@ -165,15 +167,21 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   }, [tour, mode]);
 
   if (!a) return <div class="carte"><p>Cette course ne peut pas être regardée en direct.</p><button class="btn" onClick={terminer}>Retour</button></div>;
+  const decor = imageDecor(gp.circuit);
   if (!mode) return (
-    <div class="carte">
-      <h3>{nomCircuit(m, gp.circuit)} — comment gérer la course ?</h3>
-      <div class="actions">
-        {([['assiste', 'Assisté (conseillé)', 'Le stratège gère (il réagit seul à la météo) et vous propose les décisions importantes (au plus 4).'], ['automatique', 'Automatique', 'Le stratège gère tout ; vous regardez.'], ['manuel', 'Manuel', 'Rien n’est automatique : arrêts, pneus et consignes sont à vous.']] as const).map(([k, lib, texte]) => (
-          <button key={k} class={`btn ${k === 'assiste' ? 'principal' : ''}`} title={texte} onClick={() => { const r = commander(partie, 'course.regarder', { grandPrix: gpId, ecurie: e.id, mode: k }); if (r.ok) setMode(k); }}>{lib}</button>
-        ))}
+    <div class="course-ecran choix-mode" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,10,14,.95), rgba(8,10,14,.6)), url(${decor ?? imageFond('depart')})` }}>
+      <div class="choix-mode-contenu">
+        <p class="sur-titre">Manche {gp.manche} · {a.tours} tours</p>
+        <h1>{nomCircuit(m, gp.circuit)}</h1>
+        <p class="muted">Comment voulez-vous gérer la course ?</p>
+        <div class="cartes-mode">
+          {([['assiste', 'Assisté', 'conseillé', 'Le stratège gère, réagit seul à la météo et vous propose les décisions importantes (au plus 4).'], ['automatique', 'Automatique', '', 'Le stratège gère tout : vous regardez.'], ['manuel', 'Manuel', '', 'Rien n’est automatique : arrêts, pneus et consignes sont à vous.']] as const).map(([k, lib, badge, texte]) => (
+            <button key={k} class={`carte-mode ${k}`} onClick={() => { const r = commander(partie, 'course.regarder', { grandPrix: gpId, ecurie: e.id, mode: k }); if (r.ok) setMode(k); }}>
+              <strong>{lib}</strong>{badge && <span class="badge">{badge}</span>}<span>{texte}</span>
+            </button>
+          ))}
+        </div>
       </div>
-      <p class="muted petit">Assisté : le stratège gère, réagit seul à la météo et vous propose les décisions importantes (au plus {BUDGET_PROPOSITIONS}). Automatique : il gère tout. Manuel : tout est à vous.</p>
     </div>
   );
   const fini = a.tour >= a.tours;
@@ -181,188 +189,284 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const t0 = a.etat.voitures[ordre[0]!]!.temps;
   const nz = a.etat.neutralisation;
   const ordreSuivant = Math.min(a.tours, a.tour + 1);
+  const couleurs = Object.fromEntries((Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]).filter((x) => x.livree).map((x) => [x.id, x.livree!.principale]));
+  const couleurDe = (id: string) => couleurs[a.ecuries[id]!] ?? '#888';
+  const h = humidite(a.etat, a.tour), radar = radarEcurie(a, e.id);
+  const meteoIcone = (x: number) => (x >= 0.6 ? '🌧' : x >= 0.25 ? '🌦' : x > 0.05 ? '⛅' : '☀');
 
   const ordonner = (pilote: string, prm: Record<string, unknown>, texte: string) => {
     const r = commander(partie, 'course.ordre', { grandPrix: gpId, ecurie: e.id, pilote, tour: ordreSuivant, ...prm });
     setFaits((x) => [{ tour: a.tour, texte: r.ok ? texte : `Refusé : ${r.motif}` }, ...x]);
     setVersion((v) => v + 1);
+    return r.ok;
   };
+  const consigneEquipe = (v: string | null) => {
+    const r = commander(partie, 'course.consigneEquipe', { grandPrix: gpId, ecurie: e.id, priorite: v, tour: a.tour === 0 ? 1 : ordreSuivant });
+    setFaits((f) => [{ tour: a.tour, texte: r.ok ? (v ? `Consigne d'équipe : priorité à ${court(v)}` : 'Consigne d’équipe : même statut') : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1);
+  };
+  const consigneActuelle = (gp.direct?.consignesEquipe?.filter((x) => x.ecurie === e.id) ?? []).filter((x) => x.tour <= Math.max(1, a.tour + 1)).pop()?.priorite ?? null;
+  const fermer = () => setFenetre(null);
+  const ouvrir = (type: Fenetre['type'], pilote?: string) => { setLecture(false); setFenetre({ type, ...(pilote ? { pilote } : {}) }); };
+  const vitesseSuivante = () => { const l = [...VITESSES, VITESSE_MAX] as number[]; setVitesse(l[(l.indexOf(vitesse) + 1) % l.length]!); };
+  const consignesDe = (id: string) => a.partants.find((x) => x.id === id)?.consignes;
 
   return (
-    <div class="course-direct">
-      <div class="carte course-haut">
-        <div class="course-commandes">
-        <h3>{nomCircuit(m, gp.circuit)} — tour {a.tour} / {a.tours}</h3>
-        <p class="muted petit">
-          {a.tour === 0 ? `Grille de départ. ` : ''}{a.pluie ? 'Départ sous la pluie. ' : ''}{nz ? `${TYPE_NZ[nz.type]} en piste. ` : ''}
-          {(a.etat.averses?.length || a.etat.changementsMeteo?.length) ? (() => {
-            const h = humidite(a.etat, a.tour), r = radarEcurie(a, e.id), mot = motHumidite;
-            return `Piste ${mot(h)}. Radar (prévision imparfaite) : ${r.map((x) => mot(x)).join(' → ')}. `;
-          })() : ''}
-          Ce que vous voyez est la vraie course : vos ordres comptent pour le résultat.
-        </p>
-        <div class="actions">
-          {!fini && <button class="btn principal" onClick={() => setLecture(!lecture)}>{lecture ? '⏸ Pause' : '▶ Lecture'}</button>}
-          {!fini && <button class="btn" onClick={() => { setLecture(false); setTour((t) => t + 1); }}>+1 tour</button>}
-          {!fini && <button class="btn" onClick={() => { setLecture(false); setTour((t) => Math.min(a.tours, t + 5)); }}>+5 tours</button>}
-          {!fini && <button class="btn" onClick={() => { setLecture(false); setTour(a.tours); }}>Aller à l’arrivée</button>}
-          <span class="vitesses" role="group" aria-label="Vitesse">
-            {[...VITESSES, VITESSE_MAX].map((x) => (
-              <button key={x} class={`btn petit ${vitesse === x ? 'principal' : ''}`} title={x === 1 ? 'Temps réel : un tour dure autant qu’en vrai' : x === VITESSE_MAX ? 'Le plus vite possible' : `${x} fois plus vite que la réalité`} onClick={() => setVitesse(x)}>{x === VITESSE_MAX ? 'Max' : `x${x}`}</button>
-            ))}
-          </span>
-          <span class="muted petit">{lecture ? `${Math.round(dureeTour(vitesse) / 100) / 10} s par tour` : 'en pause'}</span>
-          {nosPilotes.length === 2 && !fini && (() => {
-            const ces = gp.direct?.consignesEquipe?.filter((x) => x.ecurie === e.id) ?? [];
-            const actuelle = ces.filter((x) => x.tour <= Math.max(1, a.tour + 1)).pop()?.priorite ?? null;
-            return (
-              <label class="champ" title="Le coéquipier n'attaque pas le pilote prioritaire, le laisse passer s'il est juste devant et plus lent, et s'arrête après lui. Il peut refuser selon son caractère, et il s'en souviendra.">Consigne d’équipe <select value={actuelle ?? ''} onChange={(x) => {
-                const v = (x.target as HTMLSelectElement).value || null;
-                const r = commander(partie, 'course.consigneEquipe', { grandPrix: gpId, ecurie: e.id, priorite: v, tour: a.tour === 0 ? 1 : ordreSuivant });
-                setFaits((f) => [{ tour: a.tour, texte: r.ok ? (v ? `Consigne d'équipe : priorité à ${court(v)}` : 'Consigne d’équipe : même statut') : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1);
-              }}><option value="">même statut</option>{nosPilotes.map((id) => <option key={id} value={id}>priorité à {court(id)}</option>)}</select></label>
-            );
-          })()}
-          <label class="champ">Moments importants <select value={reaction} onChange={(v) => setReaction((v.target as HTMLSelectElement).value as ReactionMoment)}><option value="x1">repasser en x1</option><option value="pause">mettre en pause</option><option value="rien">ne rien changer</option></select></label>
-          {fini && <button class="btn principal" onClick={terminer}>Terminer le Grand Prix ▸</button>}
+    <div class="course-ecran">
+      {/* Barre du haut : retour d'information, tour, lecture. */}
+      <header class="ce-haut">
+        <button class="btn ce-btn" onClick={() => ouvrir('briefing')} title="Briefing du stratège">📋 Briefing</button>
+        <button class="btn ce-btn" onClick={() => ouvrir('journal')} title="Tout ce qui s'est passé">📰 Journal</button>
+        <div class="ce-titre">
+          <strong>{nomCircuit(m, gp.circuit)}</strong>
+          <span>{a.tour === 0 ? 'Grille de départ' : fini ? 'Arrivée' : `Tour ${a.tour} / ${a.tours}`}{nz ? ` · ${TYPE_NZ[nz.type]}` : ''}</span>
+          <span class="ce-progres"><span style={{ width: `${(100 * a.tour) / a.tours}%` }} /></span>
         </div>
-        </div>
-        <div class="piste-carte"><PisteDirect a={a} depart={glisse.depart} dureeMs={glisse.duree} nous={nosPilotes} court={court} couleurs={Object.fromEntries((Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]).filter((x) => x.livree).map((x) => [x.id, x.livree!.principale]))} /></div>
-      </div>
-      <details class="carte" open={a.tour === 0}>
-        <summary><strong>Briefing du stratège</strong> <span class="muted petit">(estimations faites avant le départ : elles peuvent se tromper)</span></summary>
-        <ul class="liste-faits">{briefingCourse(a, e.id, court, (table(m, TABLES.circuits)[gp.circuit] as unknown as { pluieMensuelle?: number[] }).pluieMensuelle?.[moisDeSemaine(gp.semaine) - 1]).map((l, i) => <li key={i}>{l}</li>)}</ul>
-      </details>
-      {(a.etat.averses?.length || a.etat.changementsMeteo?.length) ? (
-        <details class="carte" open>
-          <summary><strong>Météo</strong></summary>
-          <MeteoDirect a={a} prevision={radarEcurie(a, e.id)} />
-        </details>
-      ) : null}
-      <div class="grille">
-        <div class="carte">
-          <h3>Classement</h3>
-          <table class="compact">
-            <thead><tr><th>#</th><th>Pilote</th><th>Écurie</th><th>Écart</th><th title="relais faits puis relais en cours : composé et nombre de tours">Pneus (historique)</th><th>Arrêts</th></tr></thead>
-            <tbody>
-              {ordre.map((id, i) => {
-                const v = a.etat.voitures[id]!;
-                return (
-                  <tr key={id} class={nosPilotes.includes(id) ? 'nous' : ''}>
-                    <td>{v.enCourse ? i + 1 : '—'}</td><td>{court(id)}</td><td class="muted">{nomCourt(a.ecuries[id]!)}</td>
-                    <td>{!v.enCourse ? 'abandon' : i === 0 ? 'en tête' : `+${(v.temps - t0).toFixed(1)} s`}</td>
-                    <td class="historique-pneus">{v.plan.slice(0, v.relais).map((l, k) => <span key={k} class={`pneu p-${v.composes[k]}`}>{PNEU[v.composes[k] ?? ''] ?? '?'}{l}</span>)}<span class={`pneu actuel p-${v.composes[v.relais]}`}>{PNEU[v.composes[v.relais] ?? ''] ?? '?'}{v.tourRelais}</span></td><td>{v.relais}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <div>
-          {enCours && (
-            <div class="carte attention">
-              <h3>Proposition du stratège</h3>
-              <p>{enCours.texte}</p>
-              <div class="actions">
-                <button class="btn principal" onClick={() => { ordonner(enCours.pilote, enCours.ordre as Record<string, unknown>, `Proposition acceptée : ${enCours.texte}`); setEnCours(null); }}>Accepter</button>
-                <button class="btn" onClick={() => { setFaits((x) => [{ tour: a.tour, texte: `Proposition refusée : ${enCours.texte}` }, ...x]); setEnCours(null); }}>Refuser</button>
-              </div>
+        {!fini && <>
+          <button class="btn principal ce-btn ce-lecture" onClick={() => setLecture(!lecture)}>{lecture ? '⏸' : '▶'}</button>
+          <button class="btn ce-btn" onClick={vitesseSuivante} title="Vitesse (x1 = temps réel)">{vitesse === VITESSE_MAX ? 'Max' : `x${vitesse}`} ⏩</button>
+          <button class="btn ce-btn" onClick={() => { setLecture(false); setTour((t) => t + 1); }} title="Un tour">+1</button>
+          <button class="btn ce-btn" onClick={() => ouvrir('reglages')} title="Avance rapide et réglages">⋯</button>
+        </>}
+        {fini && <button class="btn principal ce-btn" onClick={terminer}>Terminer ▸</button>}
+      </header>
+
+      {/* Classement en direct. */}
+      <aside class="ce-classement">
+        {ordre.map((id, i) => {
+          const v = a.etat.voitures[id]!, c = v.composes[v.relais] ?? '';
+          const tb = nosPilotes.includes(id) ? tableauPilote(a, id) : null;
+          return (
+            <div key={id} class={`ce-ligne ${nosPilotes.includes(id) ? 'nous' : ''} ${v.enCourse ? '' : 'out'}`}>
+              <span class="ce-pos">{v.enCourse ? i + 1 : '—'}</span>
+              <span class="ce-barre" style={{ background: couleurDe(id) }} />
+              <span class="ce-nom">{court(id)}</span>
+              <span class={`ce-gomme g-${c}`} title={`${c}, ${v.tourRelais} tours`}>{PNEU[c] ?? '?'}</span>
+              <span class="ce-ecart">{!v.enCourse ? 'abandon' : i === 0 ? 'Leader' : `+${(v.temps - t0).toFixed(1)}`}</span>
+              {tb && <span class="ce-usure">{Math.max(0, Math.round((1 - tb.pneus.usure) * 100))} %</span>}
             </div>
-          )}
-          {!fini && nosPilotes.length > 0 && (
-            <div class="actions onglets">
-              {nosPilotes.map((id, i) => <button key={id} class={`btn ${onglet === i ? 'principal' : ''}`} onClick={() => setOnglet(i)}>Pilote {i + 1} : {court(id)}</button>)}
-              <span class="muted petit">Mode {mode === 'assiste' ? 'assisté' : mode}</span>
+          );
+        })}
+      </aside>
+
+      {/* Le circuit. */}
+      <main class="ce-piste">
+        <PisteDirect a={a} depart={glisse.depart} dureeMs={glisse.duree} nous={nosPilotes} court={court} couleurs={couleurs} />
+        {!lecture && !fini && <div class="ce-pause">EN PAUSE</div>}
+        {enCours && (
+          <div class="ce-proposition">
+            <strong>💬 Le stratège propose</strong>
+            <p>{enCours.texte}</p>
+            <div class="actions">
+              <button class="btn principal" onClick={() => { ordonner(enCours.pilote, enCours.ordre as Record<string, unknown>, `Proposition acceptée : ${enCours.texte}`); setEnCours(null); }}>Accepter</button>
+              <button class="btn" onClick={() => { setFaits((x) => [{ tour: a.tour, texte: `Proposition refusée : ${enCours.texte}` }, ...x]); setEnCours(null); }}>Refuser</button>
             </div>
-          )}
-          {!fini && nosPilotes.filter((_, i) => i === onglet).map((id) => {
-            const v = a.etat.voitures[id]!;
-            if (!v.enCourse) return <div class="carte" key={id}><p>{court(id)} a abandonné.</p></div>;
-            return (
-              <div class="carte" key={id}>
-                <h3>{nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h3>
-                {(() => { const c = a.partants.find((x) => x.id === id)?.consignes; return c ? <p class="petit">Consignes en cours : conduite {c.conduite}, pneus {c.pneus}, batterie {c.batterie}, carburant {c.carburant}{v.reserve !== undefined ? ` · batterie ${v.reserve.toFixed(1)} / ${tableauPilote(a, id)?.batterie.max ?? ''}` : ''}</p> : null; })()}
-                {(() => {
-                  const tb = tableauPilote(a, id);
-                  if (!tb) return null;
-                  const u = tb.pneus.usure, couleurPneu = u >= 1 ? 'var(--accent)' : u >= 0.75 ? 'var(--yellow)' : 'var(--green)';
-                  const c = tb.carburantMargeTours;
-                  return (
-                    <div class="jauges">
-                      <div class="jauge-ligne" title="Estimation de l'équipe : la vraie vie de ce train est inconnue (± 10 %), et l'air perturbé, l'attaque et la chaleur l'usent plus vite.">
-                        <span>Pneus {v.composes[v.relais]} · {tb.pneus.tours} t.</span>
-                        <span class="jauge"><span style={{ width: `${Math.max(0, Math.min(100, (1 - u) * 100))}%`, background: couleurPneu }} /></span>
-                        <span class="petit">{u >= 1 ? 'dans la falaise' : `≈ ${tb.pneus.toursAvantFalaise} t. avant la falaise`}</span>
-                      </div>
-                      <div class="jauge-ligne">
-                        <span>Batterie</span>
-                        <span class="jauge"><span style={{ width: `${(100 * tb.batterie.reserve) / tb.batterie.max}%`, background: 'var(--purple)' }} /></span>
-                        <span class="petit">{tb.batterie.reserve.toFixed(1)} / {tb.batterie.max}</span>
-                      </div>
-                      <div class="jauge-ligne" title="Avec la consigne de carburant en cours, jusqu'à l'arrivée.">
-                        <span>Carburant</span>
-                        <span class="jauge"><span style={{ width: `${Math.max(5, Math.min(100, 50 + c * 25))}%`, background: c >= 0 ? 'var(--green)' : 'var(--yellow)' }} /></span>
-                        <span class="petit">{c >= 0 ? `marge ${c.toLocaleString('fr-FR')} tour${c >= 2 ? 's' : ''}` : `manque ${(-c).toLocaleString('fr-FR')} tour${c <= -2 ? 's' : ''} : économie forcée en fin de course`}</span>
-                      </div>
-                      <p class="muted petit">Arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? ` · prochain arrêt prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ' · plus d’arrêt prévu'}</p>
-                    </div>
-                  );
-                })()}
-                {a.tour === 0 && (
-                  <StrategieDepart a={a} id={id} choisie={gp.direct?.strategies?.[id]} choisir={(st) => {
-                    const r = commander(partie, 'course.strategie', { grandPrix: gpId, ecurie: e.id, pilote: id, composes: st ? st.composes : null, relais: st ? st.relais : null });
-                    setFaits((f) => [{ tour: 0, texte: r.ok ? (st ? `${court(id)} : stratégie de départ choisie` : `${court(id)} : stratégie de l'équipe`) : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1);
-                  }} />
+          </div>
+        )}
+        {faits[0] && !enCours && <div key={faits.length} class={`ce-fait ${faits[0].alerte ? 'alerte' : ''}`}>Tour {faits[0].tour} — {faits[0].texte}</div>}
+      </main>
+
+      {/* Nos deux pilotes. */}
+      <aside class="ce-pilotes">
+        {nosPilotes.map((id) => {
+          const v = a.etat.voitures[id]!, tb = tableauPilote(a, id), c = consignesDe(id), place = ordre.indexOf(id) + 1;
+          const usure = tb ? Math.max(0, Math.min(1, 1 - tb.pneus.usure)) : 0, comp = v.composes[v.relais] ?? '';
+          return (
+            <section key={id} class={`ce-carte ${v.enCourse ? '' : 'out'}`} style={{ '--ecurie': couleurDe(id) } as Record<string, string>}>
+              <div class="ce-carte-tete">
+                <span class="ce-casque" aria-hidden="true">⛑</span>
+                <div><span class="ce-place">{v.enCourse ? `${place}${place === 1 ? 'er' : 'e'}` : 'Abandon'}</span><span class="ce-pilote">{court(id)}</span></div>
+                {v.enCourse && tb && (
+                  <div class="ce-resume">
+                    <span title="Carburant jusqu'à l'arrivée avec la consigne en cours" class={tb.carburantMargeTours >= 0 ? 'ok' : 'ko'}>⛽ {tb.carburantMargeTours >= 0 ? '+' : ''}{tb.carburantMargeTours.toLocaleString('fr-FR')} t.</span>
+                    <span title="Batterie">⚡ {Math.round((100 * tb.batterie.reserve) / tb.batterie.max)} %</span>
+                  </div>
                 )}
-                {(() => {
-                  // D-206 : de quoi décider seul (aucune connaissance de l'avenir).
-                  const sa = siArretMaintenant(a, id);
-                  const o = ordre.filter((k) => a.etat.voitures[k]!.enCourse), i = o.indexOf(id);
-                  const voisins = ([['devant', o[i - 1]], ['derrière', o[i + 1]]] as const).filter(([, k]) => k) as [string, string][];
-                  const derniers = [a.tour - 2, a.tour - 1, a.tour].filter((k) => k >= 1).map((k) => tempsTour(id, k)).filter((x): x is number => x !== null);
-                  const pneuDe = (k: string) => { const w = a.etat.voitures[k]!; return `${PNEU[w.composes[w.relais] ?? ''] ?? '?'}, ${w.tourRelais} t.${w.relais ? ` (${w.relais} arrêt${w.relais > 1 ? 's' : ''})` : ''}`; };
-                  return (
-                    <div class="situation">
-                      {sa && <p><strong>Si on rentre maintenant :</strong> ≈ {sec(sa.perteS)} au stand → ressort <strong>{sa.place}e</strong>{sa.devant ? `, ${sec(sa.ecartDevantS!)} derrière ${court(sa.devant)}` : ''}{sa.derriere ? `, ${sec(sa.ecartDerriereS!)} devant ${court(sa.derriere)}` : ''}.{nz?.type === 'sc' ? ' (Peloton qui se resserre : estimation approximative.)' : ''}</p>}
-                      <table class="compact">
-                        <thead><tr><th></th><th>Pilote</th><th>Écart</th><th title="évolution de l'écart sur les 3 derniers tours">Tendance</th><th>Dernier tour</th><th>Pneus</th></tr></thead>
-                        <tbody>
-                          {voisins.map(([ou, k]) => {
-                            const ecart = Math.abs(a.etat.voitures[id]!.temps - a.etat.voitures[k]!.temps), td = tendance(id, k), dt = tempsTour(k, a.tour);
-                            return (
-                              <tr key={k}><td class="muted">{ou}</td><td>{court(k)}</td><td>{sec(ecart)}</td>
-                                <td>{td === null ? '—' : Math.abs(td) < 0.05 ? 'stable' : td < 0 ? `se rapproche (${sec(-td)}/t.)` : `s'éloigne (${sec(td)}/t.)`}</td>
-                                <td>{dt === null ? '—' : sec(dt)}</td><td>{pneuDe(k)}</td></tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                      <p class="muted petit">Derniers tours de {court(id)} : {derniers.length ? derniers.map(sec).join(' · ') : '—'}{sa ? ` · arrêt ici : ≈ ${sec(sa.perteNormaleS)} (≈ ${sec(sa.perteScS)} sous voiture de sécurité)` : ''}</p>
-                    </div>
-                  );
-                })()}
-                <div class="actions">
-                  {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((c) => { const lib = { tendre: 'tendres', moyen: 'moyens', dur: 'durs', intermediaire: 'intermédiaires', pluie: 'pluie' }[c]; return <button key={c} class="btn" onClick={() => ordonner(id, { arret: c }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${lib}`)}>Stand : {lib}</button>; })}
-                  {<button class="btn" onClick={() => ordonner(id, { garderPneus: true }, `${court(id)} : garder ces pneus malgré la météo`)}>Garder ces pneus</button>}
-                  {v.relais < v.plan.length - 1 && <button class="btn" onClick={() => ordonner(id, { prolonger: 3 }, `${court(id)} : rester dehors 3 tours de plus`)}>Rester dehors +3 tours</button>}
+              </div>
+              {v.enCourse && tb && (
+                <div class="ce-jauges">
+                  <button class="ce-jauge" onClick={() => ouvrir('stand', id)} title="Pneus : changer au prochain passage">
+                    <span class={`ce-anneau g-${comp}`} style={{ '--p': `${usure * 100}` } as Record<string, string>}><span>{PNEU[comp]}</span></span>
+                    <small>{Math.round(usure * 100)} % · {tb.pneus.tours} t.</small>
+                  </button>
+                  <button class="ce-jauge" onClick={() => ouvrir('conduite', id)} title="Style de conduite">
+                    <span class={`ce-compteur ${c?.conduite ?? 'neutre'}`}>⏲</span>
+                    <small>{c?.conduite === 'agressive' ? 'Attaque' : c?.conduite === 'conservatrice' ? 'Conserve' : 'Neutre'}</small>
+                  </button>
                 </div>
-                <div class="ligne-champs">
+              )}
+              {v.enCourse && !fini && (
+                <div class="ce-actions">
+                  {a.tour === 0 ? <button class="btn principal" onClick={() => ouvrir('strategie', id)}>Stratégie</button> : <button class="btn principal" onClick={() => ouvrir('stand', id)}>Stand</button>}
+                  <button class="btn" onClick={() => ouvrir('situation', id)}>Écarts</button>
+                </div>
+              )}
+            </section>
+          );
+        })}
+        {/* Grand écran : le fil de la course sous les cartes. */}
+        <ul class="ce-fil liste-faits">{faits.slice(0, 12).map((f, i) => <li key={i} class={f.alerte ? 'fort' : ''}><span class="muted petit">T{f.tour}</span> {f.texte}</li>)}</ul>
+      </aside>
+
+      {/* Barre du bas : météo et consigne d'équipe. */}
+      <footer class="ce-bas">
+        <button class="ce-meteo" onClick={() => ouvrir('meteo')} title="Météo et radar">
+          <span class="ce-meteo-actuel">{meteoIcone(h)}<small>Actuel</small></span>
+          <span class="ce-eau"><small>Eau sur la piste</small><span class="ce-eau-barre"><span style={{ width: `${Math.round(h * 100)}%` }} /></span></span>
+          <span class="ce-radar">{radar.slice(0, 5).map((x, j) => <span key={j}>{meteoIcone(x)}</span>)}<small>radar</small></span>
+        </button>
+        {nosPilotes.length === 2 && !fini && (
+          <button class="btn ce-consigne" onClick={() => ouvrir('consigne')}>🏎🏎 {consigneActuelle ? `Priorité : ${court(consigneActuelle)}` : 'Même statut'}</button>
+        )}
+        <span class="muted petit ce-mode">Mode {mode === 'assiste' ? 'assisté' : mode}</span>
+      </footer>
+
+      {/* Fenêtres par-dessus la course. */}
+      {fenetre && (
+        <div class="ce-voile" onClick={fermer}>
+          <div class="ce-fenetre" onClick={(x) => x.stopPropagation()}>
+            <button class="ce-fermer" onClick={fermer} aria-label="Fermer">✕</button>
+            {fenetre.type === 'stand' && fenetre.pilote && (() => {
+              const id = fenetre.pilote, v = a.etat.voitures[id]!, sa = siArretMaintenant(a, id);
+              const pt = a.partants.find((x) => x.id === id)?.trains, trains = pt ? resumeTrains(pt) : null;
+              return (
+                <>
+                  <h2>Stand — {court(id)}</h2>
+                  <p class="muted">Rentrer au tour {ordreSuivant}.{sa ? ` Perte ≈ ${sec(sa.perteS)}, ressort ${sa.place}e.` : ''}</p>
+                  <div class="ce-gommes">
+                    {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((g) => {
+                      const tr = trains?.[g];
+                      return (
+                        <button key={g} class={`ce-gomme-carte g-${g}`} onClick={() => { if (ordonner(id, { arret: g }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${LIB_GOMME[g]}`)) fermer(); }}>
+                          <span class="ce-titre-gomme">{LIB_GOMME_CAP[g]}</span>
+                          <span class={`ce-anneau grand g-${g}`} style={{ '--p': '100' } as Record<string, string>}><span>{PNEU[g]}</span></span>
+                          <small>{g === 'intermediaire' ? 'piste humide' : g === 'pluie' ? 'piste détrempée' : g === 'tendre' ? 'rapide, s’use vite' : g === 'dur' ? 'lent, dure longtemps' : 'compromis'}</small>
+                          {tr && g !== 'intermediaire' && g !== 'pluie' && <small class="ce-trains">{tr.neufs} neuf{tr.neufs > 1 ? 's' : ''}{tr.uses.length ? ` + ${tr.uses.length} usé${tr.uses.length > 1 ? 's' : ''}` : ''}</small>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div class="actions">
+                    <button class="btn" onClick={() => { if (ordonner(id, { garderPneus: true }, `${court(id)} : garder ces pneus malgré la météo`)) fermer(); }}>Garder ces pneus</button>
+                    {v.relais < v.plan.length - 1 && <button class="btn" onClick={() => { if (ordonner(id, { prolonger: 3 }, `${court(id)} : rester dehors 3 tours de plus`)) fermer(); }}>Rester dehors +3 tours</button>}
+                  </div>
+                </>
+              );
+            })()}
+            {fenetre.type === 'conduite' && fenetre.pilote && (() => {
+              const id = fenetre.pilote, c = consignesDe(id);
+              return (
+                <>
+                  <h2>Style — {court(id)}</h2>
                   {([['conduite', 'Conduite'], ['pneus', 'Pneus'], ['batterie', 'Batterie']] as const).map(([k, lib]) => (
-                    <label key={k} class="champ">{lib} <select value="" onChange={(x) => { const val = (x.target as HTMLSelectElement).value; if (val) ordonner(id, { consignes: { [k]: val } }, `${court(id)} : ${lib.toLowerCase()} ${val}`); }}>
-                      <option value="">changer…</option><option value="agressive">agressive</option><option value="neutre">neutre</option><option value="conservatrice">conservatrice</option>
-                    </select></label>
+                    <div key={k} class="ce-styles">
+                      <span class="ce-styles-lib">{lib}</span>
+                      {(['agressive', 'neutre', 'conservatrice'] as const).map((val) => (
+                        <button key={val} class={`ce-style ${val} ${(c as Record<string, string> | undefined)?.[k] === val ? 'actif' : ''}`} onClick={() => ordonner(id, { consignes: { [k]: val } }, `${court(id)} : ${lib.toLowerCase()} ${val}`)}>
+                          <strong>{val === 'agressive' ? 'Attaquer' : val === 'neutre' ? 'Neutre' : 'Conserver'}</strong>
+                          <small>{STYLE_EFFET[k]?.[val]}</small>
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                  <p class="muted petit">Prend effet au tour {ordreSuivant}.</p>
+                </>
+              );
+            })()}
+            {fenetre.type === 'consigne' && (
+              <>
+                <h2>Consigne d’équipe</h2>
+                <div class="ce-consignes">
+                  {[nosPilotes[0]!, null, nosPilotes[1]!].map((p, j) => (
+                    <button key={j} class={`ce-consigne-carte ${consigneActuelle === p ? 'actif' : ''} ${p ? 'prio' : ''}`} onClick={() => { consigneEquipe(p); fermer(); }}>
+                      <span class="ce-voitures">{j === 0 ? '🏎 ·' : j === 2 ? '· 🏎' : '🏎 🏎'}</span>
+                      <strong>{p ? 'Prioriser' : 'Même statut'}</strong>
+                      <small>{p ? court(p) : 'chacun sa course'}</small>
+                    </button>
                   ))}
                 </div>
-              </div>
-            );
-          })}
-          <div class="carte">
-            <h3>En direct</h3>
-            {!faits.length && <p class="muted petit">Lancez la course. L’ingénieur gère tout seul si vous ne donnez aucun ordre.</p>}
-            <ul class="liste-faits">{faits.map((f, i) => <li key={i} class={f.alerte ? 'fort' : ''}>Tour {f.tour} — {f.texte}</li>)}</ul>
+                <p class="muted petit">Le coéquipier n’attaque pas le pilote prioritaire, le laisse passer s’il est juste devant et plus lent, et s’arrête après lui. Il peut refuser selon son caractère, et il s’en souviendra.</p>
+              </>
+            )}
+            {fenetre.type === 'meteo' && (
+              <>
+                <h2>Météo</h2>
+                <p class="muted">Piste {motHumidite(h)}. Radar (prévision imparfaite) : {radar.map((x) => motHumidite(x)).join(' → ') || '—'}.</p>
+                <MeteoDirect a={a} prevision={radar} />
+              </>
+            )}
+            {fenetre.type === 'briefing' && (
+              <>
+                <h2>Briefing du stratège</h2>
+                <p class="muted petit">Estimations faites avant le départ : elles peuvent se tromper.</p>
+                <ul class="liste-faits">{briefingCourse(a, e.id, court, (table(m, TABLES.circuits)[gp.circuit] as unknown as { pluieMensuelle?: number[] }).pluieMensuelle?.[moisDeSemaine(gp.semaine) - 1]).map((l, i) => <li key={i}>{l}</li>)}</ul>
+              </>
+            )}
+            {fenetre.type === 'journal' && (
+              <>
+                <h2>En direct</h2>
+                {!faits.length && <p class="muted">Lancez la course. L’ingénieur gère tout seul si vous ne donnez aucun ordre.</p>}
+                <ul class="liste-faits">{faits.map((f, i) => <li key={i} class={f.alerte ? 'fort' : ''}>Tour {f.tour} — {f.texte}</li>)}</ul>
+              </>
+            )}
+            {fenetre.type === 'strategie' && fenetre.pilote && (
+              <>
+                <h2>Stratégie de départ — {court(fenetre.pilote)}</h2>
+                <StrategieDepart a={a} id={fenetre.pilote} choisie={gp.direct?.strategies?.[fenetre.pilote]} choisir={(st) => {
+                  const id = fenetre.pilote!;
+                  const r = commander(partie, 'course.strategie', { grandPrix: gpId, ecurie: e.id, pilote: id, composes: st ? st.composes : null, relais: st ? st.relais : null });
+                  setFaits((f) => [{ tour: 0, texte: r.ok ? (st ? `${court(id)} : stratégie de départ choisie` : `${court(id)} : stratégie de l'équipe`) : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1);
+                }} />
+              </>
+            )}
+            {fenetre.type === 'situation' && fenetre.pilote && (() => {
+              const id = fenetre.pilote, sa = siArretMaintenant(a, id), tb = tableauPilote(a, id), v = a.etat.voitures[id]!;
+              const o = ordre.filter((k) => a.etat.voitures[k]!.enCourse), i = o.indexOf(id);
+              const voisins = ([['devant', o[i - 1]], ['derrière', o[i + 1]]] as const).filter(([, k]) => k) as [string, string][];
+              const derniers = [a.tour - 2, a.tour - 1, a.tour].filter((k) => k >= 1).map((k) => tempsTour(id, k)).filter((x): x is number => x !== null);
+              const pneuDe = (k: string) => { const w = a.etat.voitures[k]!; return `${PNEU[w.composes[w.relais] ?? ''] ?? '?'}, ${w.tourRelais} t.${w.relais ? ` (${w.relais} arrêt${w.relais > 1 ? 's' : ''})` : ''}`; };
+              return (
+                <>
+                  <h2>{nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h2>
+                  {sa && <p><strong>Si on rentre maintenant :</strong> ≈ {sec(sa.perteS)} au stand → ressort <strong>{sa.place}e</strong>{sa.devant ? `, ${sec(sa.ecartDevantS!)} derrière ${court(sa.devant)}` : ''}{sa.derriere ? `, ${sec(sa.ecartDerriereS!)} devant ${court(sa.derriere)}` : ''}.{nz?.type === 'sc' ? ' (Peloton qui se resserre : estimation approximative.)' : ''}</p>}
+                  <table class="compact">
+                    <thead><tr><th></th><th>Pilote</th><th>Écart</th><th>Tendance</th><th>Dernier tour</th><th>Pneus</th></tr></thead>
+                    <tbody>
+                      {voisins.map(([ou, k]) => {
+                        const ecart = Math.abs(v.temps - a.etat.voitures[k]!.temps), td = tendance(id, k), dt = tempsTour(k, a.tour);
+                        return <tr key={k}><td class="muted">{ou}</td><td>{court(k)}</td><td>{sec(ecart)}</td><td>{td === null ? '—' : Math.abs(td) < 0.05 ? 'stable' : td < 0 ? `se rapproche (${sec(-td)}/t.)` : `s'éloigne (${sec(td)}/t.)`}</td><td>{dt === null ? '—' : sec(dt)}</td><td>{pneuDe(k)}</td></tr>;
+                      })}
+                    </tbody>
+                  </table>
+                  <p class="muted petit">Derniers tours : {derniers.length ? derniers.map(sec).join(' · ') : '—'}{tb ? ` · pneus : ≈ ${tb.pneus.toursAvantFalaise} t. avant la falaise (estimation ± 10 %)` : ''} · arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? `, prochain prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ', plus d’arrêt prévu'}</p>
+                </>
+              );
+            })()}
+            {fenetre.type === 'reglages' && (
+              <>
+                <h2>Avance et réglages</h2>
+                <div class="actions">
+                  <button class="btn" onClick={() => { setTour((t) => Math.min(a.tours, t + 5)); fermer(); }}>+5 tours</button>
+                  <button class="btn" onClick={() => { setTour(a.tours); fermer(); }}>Aller à l’arrivée</button>
+                </div>
+                <h4>Vitesse</h4>
+                <div class="actions">{[...VITESSES, VITESSE_MAX].map((x) => <button key={x} class={`btn petit ${vitesse === x ? 'principal' : ''}`} onClick={() => setVitesse(x)}>{x === VITESSE_MAX ? 'Max' : `x${x}`}</button>)}</div>
+                <label class="champ">Moments importants <select value={reaction} onChange={(v) => setReaction((v.target as HTMLSelectElement).value as ReactionMoment)}><option value="x1">repasser en x1</option><option value="pause">mettre en pause</option><option value="rien">ne rien changer</option></select></label>
+                <p class="muted petit">Ce que vous voyez est la vraie course : vos ordres comptent pour le résultat.</p>
+              </>
+            )}
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
+
+const LIB_GOMME: Record<string, string> = { tendre: 'tendres', moyen: 'moyens', dur: 'durs', intermediaire: 'intermédiaires', pluie: 'pluie' };
+const LIB_GOMME_CAP: Record<string, string> = { tendre: 'Tendre', moyen: 'Moyen', dur: 'Dur', intermediaire: 'Intermédiaire', pluie: 'Pluie' };
+/** Effet de chaque consigne, en mots (les chiffres sont dans le moteur, D-076 : rien d'inventé ici). */
+const STYLE_EFFET: Record<string, Record<string, string>> = {
+  conduite: { agressive: 'plus rapide, use pneus et carburant, erreurs', neutre: 'rythme normal', conservatrice: 'plus lent, épargne la voiture' },
+  pneus: { agressive: 'pousse sur les pneus', neutre: 'usure normale', conservatrice: 'préserve les pneus' },
+  batterie: { agressive: 'déploie plus (attaque, défense)', neutre: 'gestion normale', conservatrice: 'recharge, garde de la réserve' },
+};
+interface Fenetre { type: 'stand' | 'conduite' | 'consigne' | 'meteo' | 'briefing' | 'journal' | 'strategie' | 'situation' | 'reglages'; pilote?: string }
