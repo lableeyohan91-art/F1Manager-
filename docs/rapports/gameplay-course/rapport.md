@@ -330,3 +330,49 @@ Profils de joueur, toutes courses (comparer à la section 5) :
 Lecture : suivre les conseils rapporte maintenant **+21 %** de points (contre +13 %), le joueur attentif **+38 %** (contre +31 %). Sous la
 pluie, les conseils sont devenus gagnants. Le stratège reste **trop confiant** sur ses grosses estimations (+3 places annoncées, +0,5
 réelle), mais nettement moins. Toujours à traiter : l'overcut (D-204, point 2), Suzuka, Montréal et Silverstone (point 3).
+
+## 11. Après les corrections de l'audit externe (D-210 et rangement des coefficients)
+
+Corrections : pari météo raté (H1), pneu imposé pour un seul relais (H2), batterie conservatrice (H3), un seul radar par écurie (I1),
+relais minimal unifié à 5 tours. Mêmes graines, mêmes outils qu'à la section 10 (seules ces corrections diffèrent).
+
+### Banc des décisions
+
+| Décision conseillée | Avant (§ 10) | Après |
+|---|---|---|
+| Pari météo | +0,43 place (35 cas), réussis / ratés 37 % / 26 % | **+1,33 place** (51 cas), 45 % / 31 % |
+| Undercut | +0,84 (74 cas) | +0,78 (79 cas) |
+| Arrêt sous neutralisation | +0,68 (40 cas) | +0,76 (38 cas) |
+| Couverture | +0,44 (25 cas) | +0,61 (28 cas) |
+| Overcut | −0,38 (8 cas) | −0,38 (8 cas) — **toujours perdant** |
+| Estimations « +3 places ou plus » : gain réel | +0,54 (57 cas) | **+1,34** (74 cas) |
+| Corrélation estimation ↔ résultat | 0,50 | **0,59** |
+
+Les décisions déconseillées restent perdantes (pari météo déconseillé −3,78 ; couverture −2,00 ; overcut −0,93).
+
+### Profils de joueur
+
+| Profil | Points/course | Écart vs A | Place moy. | Abandons | Mieux que A | Pire que A | Gain max (places) | Perte max | Gains ≥ +5 places |
+|---|---|---|---|---|---|---|---|---|---|
+| A | 0.59 | +0.00 (+0 %) | 13.4 | 10 % | 0 % | 0 % | +0 | +0 | 0.0 % |
+| B | 0.69 | +0.10 (+17 %) | 13.0 | 10 % | 29 % | 16 % | +13 | -14 | 4.5 % |
+| C | 0.79 | +0.21 (+35 %) | 12.7 | 10 % | 42 % | 18 % | +13 | -14 | 5.9 % |
+| D | 0.34 | -0.24 (-42 %) | 15.4 | 13 % | 23 % | 61 % | +14 | -16 | 3.6 % |
+| E | 0.15 | -0.44 (-75 %) | 16.1 | 10 % | 18 % | 72 % | +11 | -17 | 2.7 % |
+
+| Profil | Sec : avant → après | Pluie : avant → après | Pertes ≥ 5 places sous la pluie |
+|---|---|---|---|
+| B (conseils) | +0,43 → +0,43 | +0,49 → **−0,01** | 3 % → 4 % |
+| C (attentif) | +0,77 → +0,74 | +0,58 → **+0,34** | 4 % → 4 % |
+| D (risques) | −1,46 → −1,50 | −5,87 → −5,69 | 67 % → 61 % |
+| E (mauvais) | −2,24 → −2,38 | −5,35 → −5,40 | 60 % → 64 % |
+
+Lecture :
+- Le stratège est nettement **mieux calibré** : quand il annonce un gros coup, le gain réel est maintenant de +1,3 place (contre +0,5).
+  Une partie des « paris perdants » venait bien du piège corrigé, comme l'audit l'avait prévu.
+- **Défavorable** : sous la pluie, suivre les conseils (profil B) ne rapporte plus rien en moyenne (−0,01 place, contre +0,49), et le
+  joueur attentif gagne moins (+0,34 contre +0,58). Raison probable : la correction H2 profite à **toutes** les équipes, y compris à la
+  gestion automatique qui sert de référence (elle ne finit plus sur des pneus de pluie inadaptés) ; l'avance relative du joueur se réduit.
+  Sur 100 courses sous la pluie seulement : à confirmer avec plus de graines.
+- Points par course : suivre les conseils +17 % (contre +21 %), joueur attentif +35 % (contre +38 %).
+- **Objectif toujours non atteint** : l'overcut conseillé reste perdant (8 cas).
