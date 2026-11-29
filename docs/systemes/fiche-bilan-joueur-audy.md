@@ -77,4 +77,4 @@ Ces deux points relèvent de l'équilibrage : je les mesure et les documente pou
 - **A, B1, D faits** : voir `docs/rapports/d-216/rapport-b1-a.md` (règles, mesures avant / après, points défavorables).
 - Règle de l'IA face à une offre de rachat (`RACHAT_EMPLOYEUR`, provisoire) : elle garde ses piliers (meilleur pilote ; personnel de
   niveau ≥ 15), sauf crise financière. Attributs lus : niveau de métier, état de crise des finances.
-- B2, C, E2, F, G : à faire.
+- **B2, C, E2, F, G faits** : voir `docs/rapports/d-216/rapport-b2-c-e2-f-g.md` (G : pas un défaut, 2,2 propositions par course). D-216 terminé, sauf E1 (refusé).

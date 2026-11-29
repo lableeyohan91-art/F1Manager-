@@ -936,3 +936,19 @@ Aucun code à ce stade.
 - En poste, après la saison, une écurie mieux dotée dont le patron est sur la sellette peut vous approcher (carte « Offres de poste » sur l'accueil).
 - Accepter (vous quittez votre écurie tout de suite), refuser (elle ne revient pas dans la saison), prendre sa retraite (fin de partie avec le bilan de carrière : postes, saisons, classement obtenu contre attendu, réputation).
 - Format de sauvegarde 43 : une partie terminée par un renvoi reprend, manager sans poste.
+
+## D-216 terminé et style (nuit du 29 au 30/11/2026)
+
+### Ajouté
+- Délégation du personnel : l'équipe **propose** les remplacements (vous acceptez ou gardez la personne) et ne touche jamais à vos propres recrues.
+- **Fins de contrat** (écran Équipe) : toutes les prolongations de la saison sur une page, avec l'avis de l'équipe et « Suivre tous les avis ».
+- **Remplaçant immédiat** : une personne sans contrat peut rejoindre l'écurie tout de suite (case dans le formulaire d'offre).
+- **Qualifications en plein écran** : classement avec la limite d'élimination et l'état (PISTE / STAND), circuit et chrono au centre, cartes de vos pilotes avec le choix des gommes (T, M, D, I, P, train usé) et « Envoyer / ×2 / Rappeler au stand », grille de départ à la fin.
+- **Dépêches des médias** : après chaque simulation, les articles marquants de la période s'affichent un à un.
+- **Actualités en boîte de messages** : la liste à gauche, l'article choisi à droite (média, fiabilité, genre).
+- **Style** : titres en capitales condensées, bandeau de titre sur chaque carte, boutons en pastille, trésorerie et classement dans la barre du haut.
+
+### Modifié
+- Une star exige plus d'une petite écurie : à son prix normal, elle n'accepte plus qu'environ une fois sur cinq (au lieu de deux sur trois) ; il faut payer plus et promettre le statut de n°1.
+- Mode « Assisté » vérifié : 2,2 propositions par course en moyenne, ce n'était pas une panne.
+- Format de sauvegarde 44 (champs facultatifs, migration sans transformation).
