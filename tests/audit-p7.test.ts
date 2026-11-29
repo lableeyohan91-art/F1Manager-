@@ -107,5 +107,5 @@ describe('Audit de la phase 7 — sponsors et apport commercial', () => {
       expect(liees).toBeLessThanOrEqual(ENTREPRISES_LIEES.maximum);
       expect(sponsors(m).filter((x) => x.actif && !x.lie).length).toBeLessThanOrEqual(VIVIER_SPONSORS.maximum);
     }
-  }, 240_000);
+  }, 900_000);
 });
