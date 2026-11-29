@@ -260,18 +260,22 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
   const [salaire, setSalaire] = useState(String(Math.round(valeurMarche(m, x) * 10) / 10));
   const [duree, setDuree] = useState('2');
   const [n1, setN1] = useState(false);
+  // D-216 (F) : une personne sans contrat peut arriver tout de suite (remplaçant d'urgence).
+  const sansContrat = x.statut === 'libre' && !contratEmploi(m, x.id) && !contratSigne(m, x.id);
+  const [maintenant, setMaintenant] = useState(false);
   const occupants = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((q) => q.statut === 'actif' && q.ecurie === e.id && q.poste === postesPossibles[0]);
   const [remplace, setRemplace] = useState('');
   if (!postesPossibles.length) return <div class="carte"><p class="muted">Ce poste n’est pas ouvert au marché.</p></div>;
   const prm = () => ({
-    ecurie: e.id, personne: x.id, poste: postesPossibles[0], salaire: Number(salaire.replace(',', '.')), duree: Number(duree), debut: m.date.annee + 1,
+    ecurie: e.id, personne: x.id, poste: postesPossibles[0], salaire: Number(salaire.replace(',', '.')), duree: Number(duree), debut: m.date.annee + (sansContrat && maintenant ? 0 : 1),
     ...(postesPossibles[0] === 'pilote_titulaire' ? { statutN1: n1 } : {}), ...(remplace ? { remplace } : {}),
   });
   const v = verifier(partie, 'marche.offre', prm());
   const d = disponibilite(m, x, e, m.date.annee + 1, undefined, postesPossibles[0] as Poste);
   return (
     <div class="carte">
-      <h3>Faire une offre pour {m.date.annee + 1}</h3>
+      <h3>Faire une offre pour {sansContrat && maintenant ? `tout de suite (${m.date.annee})` : m.date.annee + 1}</h3>
+      {sansContrat && <label class="case"><input type="checkbox" checked={maintenant} onChange={() => setMaintenant(!maintenant)} /> Sans contrat : le faire venir tout de suite (s’il accepte, il rejoint l’écurie dès la signature ; il faut une place libre cette saison)</label>}
       {typeof d !== 'string' && d.beneficiaire && <p class="petit">Sous contrat avec {nomEcurie(m, d.beneficiaire)} : votre offre propose à son écurie une indemnité de <strong>{d.indemniteMEUR} M€</strong>. Elle accepte ou refuse de le libérer ; {x.prenom} {x.nom} ne répond qu’après son accord. L’indemnité n’est versée qu’à la signature.</p>}
       {!enFenetre(m) && <p class="muted">Le marché est fermé : il ouvre en semaine 26 et ferme en semaine 48.</p>}
       {enFenetre(m) && <p class="muted petit">Le marché est ouvert toute l’année ; les autres écuries sont surtout actives de fin juin à fin novembre. Une offre sans réponse expire au bout de 8 semaines.</p>}

@@ -120,3 +120,34 @@ describe('D-216 (B2) — délégation du personnel : l’équipe propose, le jou
     else expect((r as { motif: string }).motif.length).toBeGreaterThan(0);
   }, 300_000);
 });
+
+describe('D-216 (F) — recrue sans contrat engagée tout de suite', () => {
+  it('une personne sans contrat peut signer pour la saison en cours et rejoint l’écurie à la signature ; une personne sous contrat non', () => {
+    const m = sc.creerMonde(7), moteur = sc.creerMoteur();
+    executerCommandeJoueur(moteur, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: ID, prenom: 'Camille', nom: 'Essai' } });
+    const manager = teamPrincipal(m, ID)!.id;
+    // Un baquet libre cette saison (un titulaire licencié) ; les candidats : pilotes sans contrat.
+    const poste = 'pilote_titulaire';
+    const libresDe = (_: string) => (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((p) => p.statut === 'libre' && !p.joueur && p.poste.startsWith('pilote') && m.date.annee - p.anneeNaissance >= 19 && m.date.annee - p.anneeNaissance <= 34).sort((a, b) => (a.id < b.id ? -1 : 1));
+    const enPlace = contrats(m).find((c) => c.organisation === ID && c.statut === 'actif' && c.poste === poste)!;
+    expect(executerCommandeJoueur(moteur, m, { type: 'contrat.licencier', auteur: manager, parametres: { personne: enPlace.personne } }).ok).toBe(true);
+    const sousContrat = contrats(m).find((c) => c.organisation !== ID && c.statut === 'actif' && c.poste === poste)!;
+    const offre = (personne: string, salaire: number) => executerCommandeJoueur(moteur, m, { type: 'marche.offre', auteur: manager, parametres: { ecurie: ID, personne, poste, salaire, duree: 2, debut: m.date.annee } });
+    expect(offre(sousContrat.personne, 5).ok).toBe(false);
+    let arrive: Personne | undefined;
+    for (const p of libresDe(poste).filter((p) => p.id !== enPlace.personne).slice(0, 8)) {
+      const r0 = offre(p.id, Math.round(valeurTitulaire(m, p) * 3 + 3));
+      if (!r0.ok) continue;
+      for (let i = 0; i < 4; i++) moteur.avancer(m, 1);
+      const o = offresMarche(m).find((x) => x.personne === p.id && x.ecurie === ID);
+      if (o?.statut === 'acceptee') { arrive = p; break; }
+      if (o?.statut === 'contre_offre' && o.salaireDemande && offre(p.id, o.salaireDemande).ok) {
+        for (let i = 0; i < 4; i++) moteur.avancer(m, 1);
+        if (offresMarche(m).find((x) => x.personne === p.id && x.ecurie === ID)?.statut === 'acceptee') { arrive = p; break; }
+      }
+    }
+    expect(arrive).toBeDefined();
+    expect(arrive!.ecurie).toBe(ID);
+    expect(contratEmploi(m, arrive!.id)?.organisation).toBe(ID);
+  }, 300_000);
+});

@@ -93,7 +93,7 @@ export function expirerOffres(monde: Monde): void {
   const maintenant = monde.date.annee * 52 + monde.date.semaine;
   for (const o of offresMarche(monde)) {
     if (o.statut !== 'en_attente' && o.statut !== 'contre_offre') continue;
-    if (maintenant - (o.annee * 52 + o.semaine) < MERCATO.delaiOffreSemaines && o.debut > monde.date.annee) continue;
+    if (maintenant - (o.annee * 52 + o.semaine) < MERCATO.delaiOffreSemaines && o.debut >= monde.date.annee && !(o.debut === monde.date.annee && o.annee < monde.date.annee)) continue;
     o.statut = 'expiree';
     ajouterEvenement(monde, {
       type: 'marche.offre_expiree', acteurs: [{ id: o.personne, role: 'personne' }, { id: o.decideur, role: 'auteur' }, { id: o.ecurie, role: 'organisation' }],
@@ -213,7 +213,10 @@ export function motifRefusOffre(monde: Monde, auteur: string, prm: Record<string
   if (!p) return 'Personne inconnue.';
   if (p.joueur) return 'Le manager du joueur n’est pas sur le marché.';
   const debut = prm['debut'];
-  if (debut !== monde.date.annee + 1 && debut !== monde.date.annee + 2) return 'Un contrat commence la saison suivante, ou celle d’après (pré-accord).';
+  // D-216 (F) : une personne sans aucun contrat (ni emploi, ni affiliation, ni contrat signé) peut rejoindre l'écurie tout de suite.
+  const immediat = debut === monde.date.annee;
+  if (immediat && (contratEmploi(monde, p.id) || affiliationDe(monde, p.id) || contratSigne(monde, p.id) || p.statut !== 'libre')) return 'Seule une personne sans contrat peut rejoindre l’écurie tout de suite.';
+  if (!immediat && debut !== monde.date.annee + 1 && debut !== monde.date.annee + 2) return 'Un contrat commence cette saison (personne sans contrat), la suivante, ou celle d’après (pré-accord).';
   if (prm['statutN1'] !== undefined && typeof prm['statutN1'] !== 'boolean') return 'Statut de n°1 : vrai ou faux.';
   const poste = (prm['poste'] ?? POSTE_MARCHE) as Poste;
   if (!POSTES_MARCHE.includes(poste)) return 'Poste non ouvert au marché.';
@@ -478,6 +481,8 @@ function signer(monde: Monde, o: OffreMarche, p: Personne, raisons: string[], nb
   };
   table(monde, TABLES.contrats)[c.id] = c as unknown as Entite;
   o.statut = 'acceptee';
+  // D-216 (F) : recrue sans contrat engagée pour la saison en cours : elle rejoint l'écurie tout de suite.
+  const immediate = o.debut === monde.date.annee;
   o.raisons = raisons;
   const evt = ajouterEvenement(monde, {
     type: 'marche.signature', acteurs: [{ id: p.id, role: 'personne' }, { id: o.decideur, role: 'auteur' }, { id: e.id, role: 'organisation' }, ...(o.beneficiaireIndemnite ? [{ id: o.beneficiaireIndemnite, role: 'cedant' }] : [])],
@@ -502,6 +507,7 @@ function signer(monde: Monde, o: OffreMarche, p: Personne, raisons: string[], nb
   for (const autre of offresMarche(monde)) {
     if (autre.personne === p.id && autre.id !== o.id && (autre.statut === 'en_attente' || autre.statut === 'contre_offre')) refuserOffre(monde, autre, [`− a signé avec ${e.nom}`]);
   }
+  if (immediate) activerContrat(monde, c);
   return evt;
 }
 
@@ -769,6 +775,14 @@ export function activerContratsSignes(monde: Monde): void {
   const annee = monde.date.annee;
   for (const c of contratsTries(monde)) {
     if (c.type !== 'emploi' || c.statut !== 'signe' || c.debut !== annee + 1) continue;
+    activerContrat(monde, c);
+  }
+}
+
+/** Prise d'effet d'un contrat signé : la personne quitte son employeur (fin ou rachat) et rejoint sa nouvelle écurie. */
+function activerContrat(monde: Monde, c: Contrat): void {
+  const annee = c.debut - 1;
+  {
     const p = table(monde, TABLES.personnes)[c.personne] as unknown as Personne | undefined;
     const e = ecurie(monde, c.organisation);
     if (!p || !e || p.statut === 'retraite' || e.statut !== 'active') {
@@ -780,7 +794,7 @@ export function activerContratsSignes(monde: Monde): void {
         contexte: { contrat: c.id, motif: p.statut === 'retraite' ? 'retraite' : 'ecurie_disparue' },
         texte: p.statut === 'retraite' ? `${p.prenom} ${p.nom} prend sa retraite : son contrat signé avec ${e.nom} pour ${c.debut} est annulé.` : `Le contrat signé par ${p.prenom} ${p.nom} avec ${e.nom} est annulé.`,
       });
-      continue;
+      return;
     }
     for (const x of contrats(monde)) {
       if (x.personne !== p.id || x.type !== 'emploi' || x.statut !== 'actif') continue;
