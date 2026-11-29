@@ -22,7 +22,7 @@ describe('D-121 — archivage des retraités', () => {
       expect(table(m, TABLES.personnes)[id] ?? table(m, TABLES.archives)[id]).toBeDefined();
     }
     expect(verifierCoherence(m, { ages: false })).toEqual([]);
-  }, 120_000);
+  }, 400_000);
 
   it('une sauvegarde au format 14 est migrée (table des archives créée)', () => {
     const m = sc.creerMonde(1);

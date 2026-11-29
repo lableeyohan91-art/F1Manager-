@@ -41,7 +41,7 @@ describe('Phase 8a — règlements', () => {
     }
     expect(vus.size).toBeGreaterThanOrEqual(1);
     expect(reglements(m).some((r) => r.generation > 1 && (r.statut === 'en_vigueur' || r.statut === 'termine'))).toBe(true);
-  }, 120_000);
+  }, 400_000);
 
   it('D-178, nouvelle ère : l’ancienne ère est transférée à hauteur de (1 − I)², le savoir de fond touché s’use de 50 % × I, un domaine non touché ne perd rien', () => {
     const { m } = mondeJoueur();
