@@ -3,7 +3,7 @@
  * avec la seule information visible (positions, écarts, tours faits sur les pneus, arrêts des autres, météo du moment) : jamais avec
  * l'avenir. Le joueur accepte (l'ordre est envoyé par la commande commune `course.ordre`) ou refuse.
  */
-import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, NEUTRALISATIONS, PNEUS_COURSE, RESSOURCES, UNDERCUT } from '../../balance/course';
+import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, NEUTRALISATIONS, PNEUS_COURSE, PNEUS_VARIABLES, RESSOURCES, UNDERCUT } from '../../balance/course';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
 import { estimerDecision, estimerDecisionDetail, humidite, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
@@ -24,7 +24,6 @@ export interface PropositionCourse {
   fourchette: [number, number];
 }
 
-const PNEU_SEC = (reste: number) => (reste <= 14 ? 'tendre' : reste <= 24 ? 'moyen' : 'dur') as 'tendre' | 'moyen' | 'dur';
 
 /**
  * `tous` : toutes les occasions, même celles que le stratège déconseille (bancs). Sinon : les occasions recommandées, plus les alertes
@@ -52,16 +51,16 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
       const lib = (c: string) => ({ intermediaire: 'intermédiaires', pluie: 'pneus pluie', tendre: 'tendres', moyen: 'moyens', dur: 'durs' })[c] ?? c;
       if (penaliteHumidite(cur, h) - penaliteHumidite(best, h) >= METEO_PISTE.seuilChangement) {
         res.push({ cle: cle('meteo'), pilote: id, type: 'meteo', ordre: { arret: best },
-          texte: `La piste ${h >= 0.45 ? 'est mouillée' : h > 0.12 ? 'est humide' : 'sèche'} : ${nom(id)} perd du temps avec ses ${lib(cur)}. Rentrer pour des ${lib(best)} ?` });
+          texte: `La piste ${motHumidite(h) === 'sèche' ? 'sèche' : `est ${motHumidite(h)}`} : ${nom(id)} perd du temps avec ses ${lib(cur)}. Rentrer pour des ${lib(best)} ?` });
         continue;
       }
       const fiab = fiabiliteRadar(a, ecurie);
       const prev = radarEcurie(a, ecurie);
       const j = prev.findIndex((hf) => penaliteHumidite(cur, hf) - penaliteHumidite(meilleurPneu(hf, reste), hf) >= METEO_PISTE.seuilChangement);
-      if (j >= 0 && j <= 3) {
+      if (j >= 0 && j < METEO_PISTE.anticipationRadar) {
         const cible = meilleurPneu(prev[j]!, reste);
         res.push({ cle: `radar|${id}|${v.relais}|${cible}`, pilote: id, type: 'meteo', ordre: { arret: cible },
-          texte: `Radar (fiabilité ${fiab < 0.8 ? 'bonne' : fiab < 1.2 ? 'moyenne' : 'faible'}) : la piste devrait ${prev[j]! > h ? 'se mouiller' : 'sécher'} dans environ ${j + 1} tour${j ? 's' : ''}. Anticiper en passant aux ${lib(cible)} ? C'est un pari : la prévision peut se tromper.` });
+          texte: `Radar (fiabilité ${fiab < METEO_PISTE.fiabiliteBonne ? 'bonne' : fiab < METEO_PISTE.fiabiliteMoyenne ? 'moyenne' : 'faible'}) : la piste devrait ${prev[j]! > h ? 'se mouiller' : 'sécher'} dans environ ${j + 1} tour${j ? 's' : ''}. Anticiper en passant aux ${lib(cible)} ? C'est un pari : la prévision peut se tromper.` });
         continue;
       }
     }
@@ -76,7 +75,7 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
       continue;
     }
     // Neutralisation : arrêt à perte réduite si le relais est assez avancé.
-    if (e.neutralisation && e.neutralisation.type !== 'rouge' && restants > 0 && fait >= 0.5) {
+    if (e.neutralisation && e.neutralisation.type !== 'rouge' && restants > 0 && fait >= EVALUATION.partRelaisNeutralisation) {
       res.push({ cle: cle('neutralisation'), pilote: id, type: 'neutralisation', ordre: { arret: suivant as never },
         texte: `${e.neutralisation.type === 'vsc' ? 'VSC' : 'Voiture de sécurité'} : un arrêt coûte moins de temps maintenant. ${nom(id)} a fait ${v.tourRelais} tours sur ses pneus. On rentre ?` });
       continue;
@@ -92,8 +91,8 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
       texte: `La voiture qui suivait ${nom(id)} vient de s'arrêter. Couvrir son undercut en rentrant au prochain tour ?` });
     // Overcut : la voiture qui était juste devant vient de s'arrêter ; nos pneus tiennent encore.
     const justeDevant = ordre.find((x) => x !== id && a.ecuries[x] !== ecurie && e.voitures[x]!.dernierArret === a.tour && e.voitures[x]!.derriereAuArret === id);
-    if (!o && restants > 0 && fait >= 0.6 && fait < 0.95 && justeDevant) res.push({ cle: cle('overcut'), pilote: id, type: 'overcut', ordre: { prolonger: 3 },
-      texte: `${nom(justeDevant)} vient de s'arrêter devant ${nom(id)}. Rester dehors 3 tours de plus (overcut) ? Il faut que nos pneus tiennent.` });
+    if (!o && restants > 0 && fait >= EVALUATION.overcutDe && fait < EVALUATION.overcutA && justeDevant) res.push({ cle: cle('overcut'), pilote: id, type: 'overcut', ordre: { prolonger: EVALUATION.toursOvercut },
+      texte: `${nom(justeDevant)} vient de s'arrêter devant ${nom(id)}. Rester dehors ${EVALUATION.toursOvercut} tours de plus (overcut) ? Il faut que nos pneus tiennent.` });
   }
   // Estimation du stratège pour chaque occasion, puis tri : alertes toujours présentées ; le reste seulement s'il est recommandé.
   const sorties: PropositionCourse[] = [];
@@ -124,18 +123,18 @@ export function briefingCourse(a: ApercuCourse, ecurie: string, nom: (id: string
   if (!nous.length) return lignes;
   const p = nous[0]!, f = p.fEstime ?? p.fReel;
   const { immobilisationS } = arretEquipe(p.equipe);
-  const perte = (((a.etat.perteVoieS ?? 21) + immobilisationS) / a.tempsS) * 100;
+  const perte = (((a.etat.perteVoieS ?? ARRETS.perteVoieS) + immobilisationS) / a.tempsS) * 100;
   const un = meilleureStrategieN(a.tours, f, perte, 1), deux = meilleureStrategieN(a.tours, f, perte, 2);
   const ecart = ((un.cout - deux.cout) / 100) * a.tempsS;
   const lib = (s: { composes: string[]; relais: number[] }) => s.composes.map((c, i) => `${c} (${s.relais[i]} t.)`).join(' → ');
-  lignes.push(`Stratégies envisagées : 1 arrêt ${lib(un)} ; 2 arrêts ${lib(deux)}. Selon notre estimation de l'usure, ${Math.abs(ecart) < 2 ? 'les deux se valent' : ecart > 0 ? `2 arrêts serait plus rapide d'environ ${ecart.toFixed(0)} s` : `1 arrêt serait plus rapide d'environ ${(-ecart).toFixed(0)} s`} — sans compter le trafic.`);
+  lignes.push(`Stratégies envisagées : 1 arrêt ${lib(un)} ; 2 arrêts ${lib(deux)}. Selon notre estimation de l'usure, ${Math.abs(ecart) < EVALUATION.briefingEgaliteS ? 'les deux se valent' : ecart > 0 ? `2 arrêts serait plus rapide d'environ ${ecart.toFixed(0)} s` : `1 arrêt serait plus rapide d'environ ${(-ecart).toFixed(0)} s`} — sans compter le trafic.`);
   const fiab = p.bruitEstimation ?? EVALUATION.bruitBase;
-  lignes.push(`Notre estimation de l'usure est ${fiab < 0.6 ? 'fiable' : fiab < 1 ? 'correcte' : 'incertaine'} (stratège et longs relais des essais libres) : la vie réelle d'un train peut s'écarter de 10 % ou plus.`);
+  lignes.push(`Notre estimation de l'usure est ${fiab < EVALUATION.briefingFiable ? 'fiable' : fiab < EVALUATION.briefingCorrecte ? 'correcte' : 'incertaine'} (stratège et longs relais des essais libres) : la vie réelle d'un train peut s'écarter de 10 % ou plus.`);
   const fac = a.circuitPiste.facilite;
-  lignes.push(fac < 0.25 ? 'Dépasser sera très difficile : la position en piste vaut cher. Un undercut peut payer si nous restons à moins de 2 s de la voiture devant, mais ressortir dans le trafic coûterait beaucoup.'
-    : fac < 0.5 ? 'Dépasser sera compliqué : un arrêt anticipé peut faire gagner une place si nous sommes bloqués, à condition de ressortir dans une fenêtre libre.'
+  lignes.push(fac < EVALUATION.facileTresDur ? 'Dépasser sera très difficile : la position en piste vaut cher. Un undercut peut payer si nous restons à moins de 2 s de la voiture devant, mais ressortir dans le trafic coûterait beaucoup.'
+    : fac < EVALUATION.facileDur ? 'Dépasser sera compliqué : un arrêt anticipé peut faire gagner une place si nous sommes bloqués, à condition de ressortir dans une fenêtre libre.'
     : 'Dépasser sera assez facile : gagner une place aux stands vaut moins qu\'ailleurs ; le rythme et les pneus comptent davantage.');
-  if (pluieMois !== undefined) lignes.push(`Météo : ${pluieMois >= 0.3 ? 'risque de pluie élevé' : pluieMois >= 0.12 ? 'pluie possible' : 'pluie peu probable'} à cette période (${Math.round(pluieMois * 100)} % d'après le climat) ; le radar ne voit que quelques tours à l'avance.`);
+  if (pluieMois !== undefined) lignes.push(`Météo : ${pluieMois >= EVALUATION.pluieElevee ? 'risque de pluie élevé' : pluieMois >= EVALUATION.pluiePossible ? 'pluie possible' : 'pluie peu probable'} à cette période (${Math.round(pluieMois * 100)} % d'après le climat) ; le radar ne voit que quelques tours à l'avance.`);
   for (const q of nous) {
     const pos = a.grille.indexOf(q.id) + 1;
     const autour = [a.grille[pos - 2], a.grille[pos]].filter((x): x is string => !!x && a.ecuries[x] !== ecurie);
@@ -149,8 +148,8 @@ function meilleureStrategieN(tours: number, f: number, perte: number, n: 1 | 2):
   const secs: Compose[] = ['tendre', 'moyen', 'dur'];
   let best = { composes: [] as string[], relais: [] as number[], cout: Infinity };
   for (const a of secs) for (const b of secs) {
-    if (n === 1) { if (a === b) continue; for (let l = 5; l <= tours - 5; l++) { const c = coutRelais(a, l, f) + coutRelais(b, tours - l, f) + perte; if (c < best.cout) best = { composes: [a, b], relais: [l, tours - l], cout: c }; } }
-    else for (const cc of secs) { if (new Set([a, b, cc]).size < 2) continue; for (let l1 = 5; l1 <= tours - 10; l1 += 2) for (let l2 = 5; l1 + l2 <= tours - 5; l2 += 2) { const c = coutRelais(a, l1, f) + coutRelais(b, l2, f) + coutRelais(cc, tours - l1 - l2, f) + 2 * perte; if (c < best.cout) best = { composes: [a, b, cc], relais: [l1, l2, tours - l1 - l2], cout: c }; } }
+    if (n === 1) { if (a === b) continue; for (let l = ARRETS.relaisMin; l <= tours - ARRETS.relaisMin; l++) { const c = coutRelais(a, l, f) + coutRelais(b, tours - l, f) + perte; if (c < best.cout) best = { composes: [a, b], relais: [l, tours - l], cout: c }; } }
+    else for (const cc of secs) { if (new Set([a, b, cc]).size < 2) continue; for (let l1 = ARRETS.relaisMin; l1 <= tours - 2 * ARRETS.relaisMin; l1 += ARRETS.pasRecherche) for (let l2 = ARRETS.relaisMin; l1 + l2 <= tours - ARRETS.relaisMin; l2 += ARRETS.pasRecherche) { const c = coutRelais(a, l1, f) + coutRelais(b, l2, f) + coutRelais(cc, tours - l1 - l2, f) + 2 * perte; if (c < best.cout) best = { composes: [a, b, cc], relais: [l1, l2, tours - l1 - l2], cout: c }; } }
   }
   return best;
 }
@@ -180,7 +179,7 @@ export function tableauPilote(a: ApercuCourse, id: string): TableauPilote | null
   const marge = a.tours * (1 + RESSOURCES.margeCarburant + charge) - a.tours * CONSIGNES.carburant[p.consignes.carburant].conso;
   const relais = v.plan.slice(0, v.relais).map((l, i) => ({ compose: v.composes[i]!, tours: l }));
   relais.push({ compose, tours: v.tourRelais });
-  return { pneus: { compose, tours: v.tourRelais, usure: Math.min(1.5, eq / vie), toursAvantFalaise: Math.round(vie - eq) },
+  return { pneus: { compose, tours: v.tourRelais, usure: Math.min(PNEUS_VARIABLES.usureAfficheeMax, eq / vie), toursAvantFalaise: Math.round(vie - eq) },
     batterie: { reserve: v.reserve, max: RESSOURCES.reserveBatterie }, carburantMargeTours: Math.round(marge * 10) / 10, relais };
 }
 
@@ -255,4 +254,10 @@ export function fiabiliteRadar(a: ApercuCourse, ecurie: string): number {
  */
 export function radarEcurie(a: ApercuCourse, ecurie: string): number[] {
   return radar(a.etat, a.tour, METEO_PISTE.horizonRadar, fiabiliteRadar(a, ecurie), ecurie);
+}
+
+/** Audit externe (I5) : le mot de l'humidité affiché au joueur (une seule échelle pour tout le jeu). */
+export function motHumidite(h: number): 'sèche' | 'humide' | 'mouillée' | 'détrempée' {
+  const M = METEO_PISTE;
+  return h >= M.seuilDetrempe ? 'détrempée' : h >= M.seuilMouille ? 'mouillée' : h > M.seuilHumide ? 'humide' : 'sèche';
 }

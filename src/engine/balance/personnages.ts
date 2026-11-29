@@ -6,6 +6,11 @@
  * Échelle : notes entières de 1 à 20 (D-027).
  */
 
+/** Échelle des notes (D-027) : maximum `NOTE_MAX` ; valeur de référence et valeur par défaut d'une note absente `NOTE_DEFAUT` (milieu de
+ * l'échelle), lues par les formules de course (audit externe : ces deux nombres étaient répétés en dur). */
+export const NOTE_MAX = 20;
+export const NOTE_DEFAUT = 10;
+
 /** Couche 1 — les 9 traits proposés. Clé technique → libellé. */
 export const TRAITS = {
   ambition: 'Ambition',

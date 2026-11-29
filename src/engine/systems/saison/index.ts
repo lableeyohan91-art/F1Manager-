@@ -8,6 +8,7 @@
  *   saison.finDeSaison   (semaine 49)       : titres, palmarès, primes, chronique
  */
 
+import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
 import { PERSONNEL_MARCHE, USURE_SUCCES } from '../../balance/marche';
 import { SEMAINES_PAR_AN } from '../../balance/calendrier';
 import { PHASES_SAISON } from '../../balance/calendrier';
@@ -145,7 +146,7 @@ export function apercuGrandPrix(monde: Monde, idGp: string, tour: number): Aperc
  * professionnalisme et confiance envers son directeur la réduisent (`CONSIGNE_EQUIPE`).
  */
 function probaDesobeir(monde: Monde, p: Personne, ecurie: string): number {
-  const K = CONSIGNE_EQUIPE, t = (k: string) => (p.traits[k] ?? 10) - 10;
+  const K = CONSIGNE_EQUIPE, t = (k: string) => (p.traits[k] ?? NOTE_DEFAUT) - NOTE_DEFAUT;
   const tp = teamPrincipal(monde, ecurie);
   const confiance = tp ? relation(monde, p.id, tp.id).confiance : 0;
   return Math.max(0, K.desobeissanceBase + K.parPointAmbition * t('ambition') + K.parPointTemperament * t('temperament')
@@ -163,7 +164,7 @@ function consigneIA(monde: Monde, gp: GrandPrix, e: Ecurie, saison: Saison, pilo
   if (gp.manche < K.partSaisonIA * manches) return null;
   const pts = (id: string) => saison.pilotes.find((l) => l.pilote === id)?.points ?? 0;
   const [a, b] = pilotes.sort((x, y) => pts(y) - pts(x) || (x < y ? -1 : 1)) as [string, string];
-  const loyaute = teamPrincipal(monde, e.id)?.traits['loyaute'] ?? 10;
+  const loyaute = teamPrincipal(monde, e.id)?.traits['loyaute'] ?? NOTE_DEFAUT;
   return pts(a) - pts(b) >= K.ecartPointsIA * (1 + K.loyauteDirecteurIA * (loyaute - 10)) ? { tour: 1, ecurie: e.id, priorite: a } : null;
 }
 
@@ -211,7 +212,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
   const intensite = () => METEO_PISTE.intensite[0] + fm.suivant() * (METEO_PISTE.intensite[1] - METEO_PISTE.intensite[0]);
   if (meteoVariable && meteoForcee < 0) {
     const entre = (a: number, b: number) => Math.round(tours * (a + fm.suivant() * (b - a)));
-    if (gp.pluie) averses.push({ debut: 0, fin: fm.chance(METEO.secheEnCours) ? entre(...METEO.secheEntre) : tours + 1, intensite: 0.4 + 0.6 * fm.suivant() });
+    if (gp.pluie) averses.push({ debut: 0, fin: fm.chance(METEO.secheEnCours) ? entre(...METEO.secheEntre) : tours + 1, intensite: METEO_PISTE.intensiteDepart[0] + METEO_PISTE.intensiteDepart[1] * fm.suivant() });
     else if (fm.chance(pluie * METEO.partArrivee)) {
       const debut = entre(...METEO.arriveeEntre);
       const fin = debut + METEO.dureeTours[0] + Math.floor(fm.suivant() * (METEO.dureeTours[1] - METEO.dureeTours[0] + 1));
@@ -252,10 +253,10 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     let piste: { strategie: ReturnType<typeof meilleureStrategie>; fReel: number; eq: EquipeArret | undefined; fEstime: number; imposee?: boolean } | undefined;
     if (parTours) {
       const eq = table(monde, TABLES.equipesStands)[`stands_${e.id}`] as unknown as EquipeArret | undefined;
-      const fReel = facteurUsure(circuit, p.competences['gestionPneus'] ?? 10, voitureDe(monde, e.id).gestionPneus, consignes, mois);
+      const fReel = facteurUsure(circuit, p.competences['gestionPneus'] ?? NOTE_DEFAUT, voitureDe(monde, e.id).gestionPneus, consignes, mois);
       // L'ingénieur estime l'usure avec une erreur (même règle pour toutes les écuries) ; la stratégie se choisit sur cette estimation.
       const ft = tirageLocal(monde, 'course.strategie', gp.id, p.id);
-      const fEstime = fReel * Math.max(0.5, 1 + ft.normale(0, ARRETS.erreurEstimation * (el?.facteurEstimation ?? 1) * st.facteurEstimation));
+      const fEstime = fReel * Math.max(ARRETS.estimationMin, 1 + ft.normale(0, ARRETS.erreurEstimation * (el?.facteurEstimation ?? 1) * st.facteurEstimation));
       const { immobilisationS } = arretEquipe(eq);
       const perteArret = ((perteVoie + immobilisationS) / tempsS) * 100;
       // D-208 : stratégie choisie avant le départ par le joueur (même validation que celle de l'équipe), sinon celle de l'équipe.
@@ -286,10 +287,10 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     // D-181 : le département fiabilité réduit (ou augmente) les pannes.
     // 13c-3 : la chaleur du mois augmente les pannes (course tour par tour).
     const chaleur = parTours && circuit.temperatureMensuelle ? 1 + HUMAIN_COURSE.pannesParDegre * Math.max(0, circuit.temperatureMensuelle[mois - 1]! - HUMAIN_COURSE.seuilC) : 1;
-    const pMeca = chaleur * Math.max(ABANDON_MECANIQUE.plancher, ABANDON_MECANIQUE.base + (20 - fiabiliteVoiture(monde, e, voitureDe(monde, e.id).fiabilite)) * ABANDON_MECANIQUE.parPoint) * facteurAbandon(monde, e.id);
-    const pIncBase = (INCIDENT.base + (20 - (p.competences['regularite'] ?? 10)) * INCIDENT.parPoint)
+    const pMeca = chaleur * Math.max(ABANDON_MECANIQUE.plancher, ABANDON_MECANIQUE.base + (NOTE_MAX - fiabiliteVoiture(monde, e, voitureDe(monde, e.id).fiabilite)) * ABANDON_MECANIQUE.parPoint) * facteurAbandon(monde, e.id);
+    const pIncBase = (INCIDENT.base + (NOTE_MAX - (p.competences['regularite'] ?? NOTE_DEFAUT)) * INCIDENT.parPoint)
       * (gp.pluie ? INCIDENT.multiplicateurPluie : 1) * (circuit.exigences.risqueAccident / INCIDENT.risqueReference);
-    const pInc = CONSIGNES.conduite[consignes.conduite].incident * (INCIDENT.base + (20 - (p.competences['regularite'] ?? 10)) * INCIDENT.parPoint)
+    const pInc = CONSIGNES.conduite[consignes.conduite].incident * (INCIDENT.base + (NOTE_MAX - (p.competences['regularite'] ?? NOTE_DEFAUT)) * INCIDENT.parPoint)
       * (gp.pluie ? INCIDENT.multiplicateurPluie : 1) * (circuit.exigences.risqueAccident / INCIDENT.risqueReference);
     // Banc d'essai : `course.abandons` = 0 neutralise pannes et incidents (les tirages de rythme restent identiques).
     const abandonsActifs = parametre(monde, 'course.abandons', 1) > 0;
@@ -323,7 +324,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     const indQ = new Map([...ecuries.values()].map((e) => [e.id, indiceSurCircuit(monde, e, cq, mois)]));
     // 13c-1 : part du rythme propre à la qualification (tour lancé réussi ou non, pneus tendres bien chauffés), indépendante de la course.
     const fq = tirageLocal(monde, 'qualifs.forme', gp.id);
-    const q = qualifier(calcul.map((c) => ({ id: c.p.id, rythme: (indQ.get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, QUALIFS.aleaQualifPct * (gp.pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1)), regularite: c.p.competences['regularite'] ?? 10, facteurErreur: c.el?.facteurErreurQualif })),
+    const q = qualifier(calcul.map((c) => ({ id: c.p.id, rythme: (indQ.get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, QUALIFS.aleaQualifPct * (gp.pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1)), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, facteurErreur: c.el?.facteurErreurQualif })),
       QUALIFS.sigma * (gp.pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1), (cle) => tirageLocal(monde, 'qualifs', gp.id, cle));
     grille = q.grille;
     const fab = tirageLocal(monde, 'course.abandonTour', gp.id);
@@ -337,7 +338,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
     }
     const partantsPiste: Partant[] = calcul.map((c) => ({
       id: c.p.id, base: -(c.voiture + c.pilote + c.forme) + c.alea + c.pression + c.reglage, strategie: c.piste!.strategie, fReel: c.piste!.fReel, fEstime: c.piste!.fEstime, consignes: c.consignes, equipe: c.piste!.eq,
-      depart: c.p.competences['departs'] ?? 10, depassement: c.p.competences['depassement'] ?? 10, defense: c.p.competences['defense'] ?? 10,
+      depart: c.p.competences['departs'] ?? NOTE_DEFAUT, depassement: c.p.competences['depassement'] ?? NOTE_DEFAUT, defense: c.p.competences['defense'] ?? NOTE_DEFAUT,
       abandonTour: c.abandon ? 1 + Math.floor(fab.suivant() * tours) : null, ...(c.abandon ? { abandonCause: c.abandon } : {}),
       // 13c-1 : petite erreur possible à chaque tour (régularité, consigne de conduite, pluie, circuit).
       ecurie: c.e.id, style: c.st.style, lecture: c.st.lecture, delaiMeteo: c.st.delaiMeteo, bruitEstimation: c.st.bruit,
@@ -348,9 +349,9 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
       pIncidentTour: c.pIncBase / tours, incidentDepart: CONSIGNES.conduite[c.consignes.conduite].incident,
       ...(c.piste!.imposee ? { strategieImposee: true } : {}),
       ...(consignesEquipe.some((x) => x.ecurie === c.e.id && x.priorite) ? { pDesobeir: probaDesobeir(monde, c.p, c.e.id) } : {}),
-      ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? 10, condition: c.p.competences['condition'] ?? 10, sangFroid: c.p.traits['sangFroid'] ?? 10,
+      ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? NOTE_DEFAUT, condition: c.p.competences['condition'] ?? NOTE_DEFAUT, sangFroid: c.p.traits['sangFroid'] ?? NOTE_DEFAUT,
       // `course.erreurs` = 0 : aucune petite erreur (banc d'essai).
-      pErreur: parametre(monde, 'course.erreurs', 1) <= 0 ? 0 : (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (20 - (c.p.competences['regularite'] ?? 10))) /* × consigne du tour (course-piste) */
+      pErreur: parametre(monde, 'course.erreurs', 1) <= 0 ? 0 : (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (NOTE_MAX - (c.p.competences['regularite'] ?? NOTE_DEFAUT))) /* × consigne du tour (course-piste) */
         * (gp.pluie ? NEUTRALISATIONS.erreurPluie : 1) * (circuit.exigences.risqueAccident / NEUTRALISATIONS.risqueReference),
     }));
     const facilite = circuit.course ? PISTE.faciliteParDifficulte[circuit.course.difficulteDepassement - 1]!
@@ -543,7 +544,7 @@ export function capaciteDeveloppement(monde: Monde, e: Ecurie): number {
     const p = equipe.find((x) => x.poste === poste);
     if (!p) return 10;
     const efficacite = enNonConcurrence(p) ? PERSONNEL_MARCHE.efficaciteNonConcurrence : 1;
-    return (p.competences[comp] ?? 10) * (0.7 + 0.6 * (p.etat.motivation / 100)) * efficacite;
+    return (p.competences[comp] ?? NOTE_DEFAUT) * (0.7 + 0.6 * (p.etat.motivation / 100)) * efficacite;
   };
   const competences = moyenne([
     c('directeur_technique', 'visionTechnique'), c('directeur_technique', 'gestionProjet'),

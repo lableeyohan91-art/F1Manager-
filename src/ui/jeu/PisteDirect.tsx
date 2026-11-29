@@ -4,7 +4,7 @@
  * glisse d'un aperçu au suivant. Aucune règle propre.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { humidite, type ApercuCourse } from '../../engine';
+import { humidite, motHumidite, type ApercuCourse } from '../../engine';
 import { chargerFiches, type Fiche } from './Circuits';
 
 // Couleurs d'écurie : palette neutre attribuée dans l'ordre des identifiants (pas de couleurs de marques réelles).
@@ -59,11 +59,11 @@ export function PisteDirect({ a, depart: departAlpha = 0, dureeMs, nous, court }
   const maintenant = avancements(a), avant = precedent ? avancements(precedent) : null;
   const ecuries = [...new Set(Object.values(a.ecuries))].sort();
   const couleur = (id: string) => PALETTE[ecuries.indexOf(a.ecuries[id]!) % PALETTE.length]!;
-  const h = humidite(a.etat, a.tour), mouille = h >= 0.45;
+  const h = humidite(a.etat, a.tour), mot = motHumidite(h), mouille = mot === 'mouillée' || mot === 'détrempée';
   const ordre = [...maintenant.keys()].reverse(); // le leader dessiné en dernier (au-dessus)
   return (
     <svg class="piste-direct" viewBox={`${x0 - marge} ${y0 - marge} ${x1 - x0 + 2 * marge} ${y1 - y0 + 2 * marge}`} role="img" aria-label="Vue de la course sur le tracé">
-      <polygon points={pts.map((p) => `${p[0]},${p[1]}`).join(' ')} fill="none" stroke={mouille ? '#4a90d9' : h > 0.12 ? '#6f8fb0' : 'var(--line)'} stroke-width={e * 3} stroke-linejoin="round" />
+      <polygon points={pts.map((p) => `${p[0]},${p[1]}`).join(' ')} fill="none" stroke={mouille ? '#4a90d9' : mot === 'humide' ? '#6f8fb0' : 'var(--line)'} stroke-width={e * 3} stroke-linejoin="round" />
       <polygon points={pts.map((p) => `${p[0]},${p[1]}`).join(' ')} fill="none" stroke={a.etat.neutralisation ? 'var(--yellow)' : 'var(--muted)'} stroke-width={e * 0.6} stroke-linejoin="round" />
       <line x1={pts[0]![0]} y1={pts[0]![1] - e * 3} x2={pts[0]![0]} y2={pts[0]![1] + e * 3} stroke="var(--text)" stroke-width={e * 0.8} />
       {ordre.map((id) => {

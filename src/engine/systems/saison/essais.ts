@@ -3,6 +3,7 @@
  * séance et par pilote titulaire. Le joueur fixe ses programmes par la commande `essais.programmes` ; sans choix enregistré (toutes les
  * écuries de l'IA), le plan par défaut s'applique, avec les mêmes règles et la même information.
  */
+import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
 import { ESSAIS } from '../../balance/course';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
@@ -80,7 +81,7 @@ export function essaisLibres(monde: Monde, gp: GrandPrix, circuit: Circuit, part
         ajouterEvenement(monde, { type: 'essais.piece', acteurs: [{ id: e.id, role: 'ecurie' }, { id: p.id, role: 'pilote' }], importance: 2, visibilite: 'prive', contexte: { grandPrix: gp.id, piece: fragile.id, type: fragile.type, cause: 'essai d\'une pièce aux essais libres' } });
       }
     }
-    const rt = p.competences['retourTechnique'] ?? 10;
+    const rt = p.competences['retourTechnique'] ?? NOTE_DEFAUT;
     const retour = Math.min(ESSAIS.retourMax, Math.max(ESSAIS.retourMin, 1 - ESSAIS.retourParPoint * (rt - ESSAIS.retourReference)));
     const erreur = Math.abs(f.normale(0, ESSAIS.reglageSigmaPct));
     res.set(p.id, {

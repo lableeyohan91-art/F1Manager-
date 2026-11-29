@@ -4,7 +4,7 @@
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, propositionsCourse, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, propositionsCourse, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
@@ -126,7 +126,8 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         const b = bilanOrdre(m, gpId, i, Math.min(a.tour, quand), apercuGrandPrix);
         if (!b) continue;
         const quoi = o.arret ? `arrêt au tour ${o.tour} (${o.arret})` : o.prolonger ? `relais prolongé au tour ${o.tour}` : o.garderPneus ? `pneus gardés au tour ${o.tour}` : `consignes du tour ${o.tour}`;
-        const d = (b.placeSans ?? 23) - (b.place ?? 23);
+        const abandon = a.partants.length + 1; // un abandon compte comme une place après la dernière
+        const d = (b.placeSans ?? abandon) - (b.place ?? abandon);
         nouveaux.push({ tour: a.tour, alerte: Math.abs(d) >= 2, texte: `Bilan ${cle.endsWith('fin') ? 'à l’arrivée' : 'après 5 tours'} — ${court(b.pilote)}, ${quoi} : ${b.tempsGagneS >= 0 ? '+' : ''}${b.tempsGagneS} s et ${d > 0 ? `${d} place${d > 1 ? 's' : ''} gagnée${d > 1 ? 's' : ''}` : d < 0 ? `${-d} place${d < -1 ? 's' : ''} perdue${d < -1 ? 's' : ''}` : 'même place'} par rapport à la même course sans cette décision${b.place ? ` (${b.place}e au lieu de ${b.placeSans ?? 'abandon'}e)` : ''}.` });
       }
     });
@@ -192,8 +193,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         <p class="muted petit">
           {a.tour === 0 ? `Grille de départ. ` : ''}{a.pluie ? 'Départ sous la pluie. ' : ''}{nz ? `${TYPE_NZ[nz.type]} en piste. ` : ''}
           {(a.etat.averses?.length || a.etat.changementsMeteo?.length) ? (() => {
-            const h = humidite(a.etat, a.tour), r = radarEcurie(a, e.id);
-            const mot = (x: number) => (x >= 0.65 ? 'détrempée' : x >= 0.45 ? 'mouillée' : x > 0.12 ? 'humide' : 'sèche');
+            const h = humidite(a.etat, a.tour), r = radarEcurie(a, e.id), mot = motHumidite;
             return `Piste ${mot(h)}. Radar (prévision imparfaite) : ${r.map((x) => mot(x)).join(' → ')}. `;
           })() : ''}
           Ce que vous voyez est la vraie course : vos ordres comptent pour le résultat.
@@ -278,7 +278,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
             return (
               <div class="carte" key={id}>
                 <h3>{nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h3>
-                {(() => { const c = a.partants.find((x) => x.id === id)?.consignes; return c ? <p class="petit">Consignes en cours : conduite {c.conduite}, pneus {c.pneus}, batterie {c.batterie}, carburant {c.carburant}{v.reserve !== undefined ? ` · batterie ${v.reserve.toFixed(1)} / 4` : ''}</p> : null; })()}
+                {(() => { const c = a.partants.find((x) => x.id === id)?.consignes; return c ? <p class="petit">Consignes en cours : conduite {c.conduite}, pneus {c.pneus}, batterie {c.batterie}, carburant {c.carburant}{v.reserve !== undefined ? ` · batterie ${v.reserve.toFixed(1)} / ${tableauPilote(a, id)?.batterie.max ?? ''}` : ''}</p> : null; })()}
                 {(() => {
                   const tb = tableauPilote(a, id);
                   if (!tb) return null;

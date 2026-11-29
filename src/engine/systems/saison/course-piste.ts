@@ -4,6 +4,7 @@
  * ressortir à sa vraie place, abandons au tour où ils arrivent). Fonctions pures : l'état d'une course est un objet sérialisable, avancé
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
+import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
 import { ARRETS, CARBURANT, CONSIGNE_EQUIPE, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
@@ -32,7 +33,7 @@ export function qualifier(pilotes: Qualifiable[], sigma: number, tirage: (cle: s
       const f = tirage(`${p.id}|q${s + 1}`);
       let best = Infinity;
       for (let k = 0; k < QUALIFS.tentatives; k++) {
-        const erreur = f.chance(Math.max(0, QUALIFS.erreurBase + (20 - p.regularite) * QUALIFS.erreurParPoint) * (p.facteurErreur ?? 1)) ? QUALIFS.perteErreur : 0;
+        const erreur = f.chance(Math.max(0, QUALIFS.erreurBase + (NOTE_MAX - p.regularite) * QUALIFS.erreurParPoint) * (p.facteurErreur ?? 1)) ? QUALIFS.perteErreur : 0;
         best = Math.min(best, -p.rythme + f.normale(0, sigma) + erreur - QUALIFS.evolutionPiste * s);
       }
       meilleur[p.id] = best;
@@ -169,7 +170,7 @@ function obeit(e: EtatCourse, v: EtatVoiture, p: Partant, situation: SituationCo
   if (c.tirees.includes(situation)) return true;
   c.tirees.push(situation);
   const K = CONSIGNE_EQUIPE;
-  const enjeu = place === 1 ? K.enjeuVictoire : place <= 3 ? K.enjeuPodium : 1;
+  const enjeu = place === 1 ? K.enjeuVictoire : place <= EVALUATION.podium ? K.enjeuPodium : 1;
   if (tirage(`${v.id}|consigne|${situation}`).chance(Math.min(K.max, (p.pDesobeir ?? 0) * enjeu))) { c.desobeit = { tour: e.tour + 1, situation }; return false; }
   return true;
 }
@@ -278,7 +279,7 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
     // 13c-3 : la fatigue et la pression de fin de course (podium, voiture juste derrière) rendent les erreurs plus probables.
     // D-203, lot 6 : la conduite du tour (consigne en cours) règle le risque de petite erreur.
     let pErr = (p.pErreur ?? 0) * CONSIGNES.conduite[p.consignes.conduite].incident;
-    const H = HUMAIN_COURSE, fMax = H.fatigueParPoint * 3 * H.conditionMax;
+    const H = HUMAIN_COURSE, fMax = H.fatigueParPoint * (H.exigenceMax - H.exigenceNeutre) * H.conditionMax;
     pErr *= 1 + H.erreurFatigue * (fatigue(e, p, t) / fMax);
     const rang = prevOrdre.indexOf(id), derriere = prevOrdre[rang + 1];
     if (t > e.tours * (1 - H.finPression) && rang < H.podium && derriere && e.voitures[derriere]!.temps - v.temps < H.ecartPressionS)
@@ -513,8 +514,8 @@ export function estimerDecisionDetail(e: EtatCourse, partants: Map<string, Parta
     const meteo = { bruit: fiab, cle: `${graine}|s${s}` };
     const sans = projeter(e, partants, circuit, d1MasseS, [], graine, EVALUATION.horizonTours, meteo);
     const avec = projeter(e, partants, circuit, d1MasseS, [{ tour: t, pilote: id, ...decision } as OrdreCourse], graine, EVALUATION.horizonTours, meteo);
-    const dt = (virtuel(sans, id) - virtuel(avec, id)) / Math.max(1, e.tempsS / 30); // ~3 s ≈ 1 place pour départager
-    const g = place(sans) - place(avec) + Math.max(-0.5, Math.min(0.5, dt * 0.1));
+    const E = EVALUATION, dt = (virtuel(sans, id) - virtuel(avec, id)) / Math.max(1, e.tempsS / E.toursParPlace); // places, au temps
+    const g = place(sans) - place(avec) + Math.max(-E.departageMax, Math.min(E.departageMax, dt * E.poidsDepartage));
     total += g; min = Math.min(min, g); max = Math.max(max, g);
   }
   return { moyenne: total / n, min, max };
@@ -640,7 +641,7 @@ function reagirMeteo(e: EtatCourse, v: EtatVoiture, p: Partant, t: number, tirag
   if (adapte) { delete v.changementPrevu; return; }
   if (v.changementPrevu === undefined) {
     const f = tirage(`${v.id}|m${t}`);
-    v.changementPrevu = t + Math.max(0, Math.min(METEO.delaiMax, Math.round(METEO.delaiBase - METEO.delaiParPoint * ((p.intelligence ?? 10) - 10) + (p.delaiMeteo ?? 0) + f.normale(0, METEO.delaiSigma))));
+    v.changementPrevu = t + Math.max(0, Math.min(METEO.delaiMax, Math.round(METEO.delaiBase - METEO.delaiParPoint * ((p.intelligence ?? NOTE_DEFAUT) - NOTE_DEFAUT) + (p.delaiMeteo ?? 0) + f.normale(0, METEO.delaiSigma))));
   }
   if (t < v.changementPrevu || reste <= 0) return;
   // Arrêt à la fin de ce tour, puis fin de course recalculée avec ce pneu (avant : un seul relais jusqu'à l'arrivée, quelle que soit la
@@ -679,7 +680,7 @@ function replanifier(e: EtatCourse, v: EtatVoiture, p: Partant, fin: number, tou
   let best: { c: Compose[]; l: number[]; cout: number } | null = null;
   // Coûts des relais pré-calculés (composé × longueur) ; la règle des composés est vérifiée une fois par combinaison : la recherche ne
   // fait plus que des additions (coût de calcul, D-203).
-  const R = toursRestants, min = 4;
+  const R = toursRestants, min = ARRETS.relaisMin;
   const table = new Map<Compose, number[]>();
   for (const c of secs) { const r: number[] = [0]; for (let l = 1; l <= R; l++) r.push(coutRelais(c, l, f)); table.set(c, r); }
   const valide = (c: Compose[]) => (!impose || c[0] === impose) && (pluie || mouille || new Set([...dejaSecs, ...c]).size >= 2);
@@ -699,7 +700,7 @@ function replanifier(e: EtatCourse, v: EtatVoiture, p: Partant, fin: number, tou
         if (!valide([a, b, cc])) continue;
         const tc = table.get(cc)!;
         let b1 = 0, b2 = 0, bc = Infinity;
-        for (let l1 = min; l1 <= R - 2 * min; l1 += 2) for (let l2 = min; l1 + l2 <= R - min; l2 += 2) { const c = ta[l1]! + tb[l2]! + tc[R - l1 - l2]!; if (c < bc) { bc = c; b1 = l1; b2 = l2; } }
+        for (let l1 = min; l1 <= R - 2 * min; l1 += ARRETS.pasRecherche) for (let l2 = min; l1 + l2 <= R - min; l2 += ARRETS.pasRecherche) { const c = ta[l1]! + tb[l2]! + tc[R - l1 - l2]!; if (c < bc) { bc = c; b1 = l1; b2 = l2; } }
         if (b1) garder([a, b, cc], [b1, b2, R - b1 - b2], bc + 2 * perte);
       }
     }

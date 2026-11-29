@@ -136,7 +136,7 @@ export const CARBURANT = { charge: { reduite: -0.05, neutre: 0, reserve: 0.03 },
  * du tracé) + `perteEntreeSortieS` (s : freinage d'entrée et relance de sortie, que le calcul de la fiche ne compte pas ; 6 s ramène la
  * moyenne des 30 circuits à ≈ 20,7 s, proche des `perteVoieS` = 21 s utilisés jusque-là, en gardant les écarts entre circuits).
  */
-export const ARRETS = { perteVoieS: 21, perteEntreeSortieS: 6, immobilisationMinS: 2, parPointRapidite: 0.015, parPointFatigue: 0.005, erreurParPoint: 0.002, perteErreurS: 4, defaut: 70, arretsMax: 3, erreurEstimation: 0.1, /** D-208 : longueur minimale d'un relais (tours), pour l'équipe comme pour le joueur */ relaisMin: 5 };
+export const ARRETS = { perteVoieS: 21, perteEntreeSortieS: 6, immobilisationMinS: 2, parPointRapidite: 0.015, parPointFatigue: 0.005, erreurParPoint: 0.002, perteErreurS: 4, defaut: 70, arretsMax: 3, erreurEstimation: 0.1, /** plancher du facteur d'usure estimé (× vraie usure) */ estimationMin: 0.5, /** D-208, audit externe : longueur minimale d'un relais (tours), partout (stratégie de départ, recalcul en course, propositions, validation du joueur) */ relaisMin: 5, /** pas de la recherche des stratégies à 2 arrêts (tours ; coût de calcul) */ pasRecherche: 2 };
 
 /* ===================================================================== Phase 13b — la piste (D-194, D-195) */
 
@@ -220,13 +220,13 @@ export const NEUTRALISATIONS = {
  * Phase 13c-2 — météo qui change pendant la course (fiche phase-13c-aleas-de-course.md §2). Probabilités sans unité, parts de la course,
  * tours, % du tour. Départ sous la pluie : probabilité du mois × `partDepart` ; la piste sèche avec `secheEnCours`, entre `secheEntre`
  * de la course. Départ au sec : la pluie arrive avec la probabilité du mois × `partArrivee`, entre `arriveeEntre`, pour `dureeTours`.
- * Tour mouillé : +`lentPluiePct` pour tous ; pneus secs sur le mouillé +`slickMouillePct`, pneus pluie sur le sec +`pluieSecPct`.
+ * Tour mouillé : +`lentPluiePct` × humidité pour tous (les pénalités des pneus selon l'humidité sont dans METEO_PISTE).
  * Délai avant de changer de pneus : delaiBase − delaiParPoint × (intelligence de course − 10) + aléa (écart type delaiSigma), borné à
  * [0, delaiMax] tours.
  */
 export const METEO = {
   partDepart: 0.65, secheEnCours: 0.35, secheEntre: [0.25, 0.8] as const, partArrivee: 0.5, arriveeEntre: [0.2, 0.85] as const, dureeTours: [8, 30] as const,
-  lentPluiePct: 8, slickMouillePct: 15, pluieSecPct: 4,
+  lentPluiePct: 8,
   delaiBase: 2, delaiParPoint: 0.25, delaiSigma: 1, delaiMax: 4,
 };
 
@@ -240,7 +240,7 @@ export const METEO = {
  */
 export const HUMAIN_COURSE = {
   pannesParDegre: 0.03, seuilC: 28,
-  fatigueParPoint: 0.02, exigenceNeutre: 2, debutFatigue: 0.5, conditionParPoint: 0.07, conditionReference: 12, conditionMin: 0.3, conditionMax: 1.5, erreurFatigue: 2,
+  fatigueParPoint: 0.02, exigenceNeutre: 2, /** exigence physique la plus haute d'un circuit (échelle 1–5) */ exigenceMax: 5, debutFatigue: 0.5, conditionParPoint: 0.07, conditionReference: 12, conditionMin: 0.3, conditionMax: 1.5, erreurFatigue: 2,
   /** D-203, lot 6 : fatigue selon la conduite du tour. */
   fatigueConsigne: { agressive: 1.3, neutre: 1, conservatrice: 0.85 } as Record<string, number>,
   finPression: 0.15, ecartPressionS: 1, pressionParPoint: 0.1, sangFroidReference: 12, pressionMin: 0.5, podium: 3,
@@ -294,7 +294,7 @@ export const STRATEGE = {
  * passe par le facteur d'usure des consignes (13a). Mise en température × (1 + `chauffeParDegre` × (`temperatureReference` − T)), bornée
  * à [`chauffeMin`, `chauffeMax`] (T : température de l'air du mois, °C). Valeurs PROVISOIRES (D-120).
  */
-export const PNEUS_VARIABLES = { aleaVie: 0.1, vieMin: 0.7, suiviUsure: 0.35, neutralisationUsure: 0.4, chauffeParDegre: 0.03, temperatureReference: 25, chauffeMin: 0.6, chauffeMax: 1.8 };
+export const PNEUS_VARIABLES = { aleaVie: 0.1, vieMin: 0.7, suiviUsure: 0.35, neutralisationUsure: 0.4, chauffeParDegre: 0.03, temperatureReference: 25, chauffeMin: 0.6, chauffeMax: 1.8, /** jauge d'usure affichée au joueur bornée à cette valeur (1 = début de la falaise) */ usureAfficheeMax: 1.5 };
 
 /**
  * D-203, lots 7 et 8 — le stratège évalue une décision en projetant la course avec et sans elle, sans rien savoir de l'avenir (pas de
@@ -310,6 +310,16 @@ export const EVALUATION = {
   risqueHorsPoints: 0.3, prudencePodium: 0.3, points: 10, podium: 3, seuilProposition: 0.3,
   /** Coût de calcul : la projection s'arrête `horizonTours` tours plus loin ; une occasion n'est réévaluée qu'après `intervalleTours`. */
   horizonTours: 15, intervalleTours: 3,
+  /** Audit externe : départage des places estimées par le temps : un tour ÷ `toursParPlace` ≈ une place (≈ 3 s), avec le poids
+   * `poidsDepartage` par place, borné à ± `departageMax` place. */
+  toursParPlace: 30, poidsDepartage: 0.1, departageMax: 0.5,
+  /** Propositions au joueur : arrêt sous neutralisation si le relais est fait à `partRelaisNeutralisation` ; overcut entre `overcutDe` et
+   * `overcutA` du relais, en restant `toursOvercut` tours de plus. */
+  partRelaisNeutralisation: 0.5, overcutDe: 0.6, overcutA: 0.95, toursOvercut: 3,
+  /** Briefing : estimation de l'usure « fiable » sous `briefingFiable`, « correcte » sous `briefingCorrecte` (écart type, places) ;
+   * stratégies « qui se valent » à moins de `briefingEgaliteS` s ; dépassement « très difficile » sous `facileTresDur`, « compliqué »
+   * sous `facileDur` (facilité du circuit) ; pluie « élevée » dès `pluieElevee`, « possible » dès `pluiePossible` (probabilité du mois). */
+  briefingFiable: 0.6, briefingCorrecte: 1, briefingEgaliteS: 2, facileTresDur: 0.25, facileDur: 0.5, pluieElevee: 0.3, pluiePossible: 0.12,
 };
 
 /**
@@ -325,6 +335,14 @@ export const EVALUATION = {
  */
 export const METEO_PISTE = {
   seuilMouille: 0.45, montee: 0.35, sechage: 0.07,
+  /** Audit externe (I5) : une seule échelle de mots pour l'humidité affichée au joueur : sèche, humide au-dessus de `seuilHumide`,
+   * mouillée au-dessus de `seuilMouille`, détrempée au-dessus de `seuilDetrempe`. */
+  seuilHumide: 0.12, seuilDetrempe: 0.65,
+  /** Alerte radar proposée au joueur si le changement de pneus utile est prévu dans les `anticipationRadar` prochains tours ; fiabilité
+   * du radar dite « bonne » sous `fiabiliteBonne`, « moyenne » sous `fiabiliteMoyenne`, « faible » au-delà (1 = stratège moyen). */
+  anticipationRadar: 4, fiabiliteBonne: 0.8, fiabiliteMoyenne: 1.2,
+  /** Intensité d'une pluie présente dès le départ : `intensiteDepart[0]` + tirage × `intensiteDepart[1]` (0 à 1). */
+  intensiteDepart: [0.4, 0.6] as const,
   slickSeuil: 0.1, slickPente: 20, interSec: 3.5, interSecSeuil: 0.25, interPluie: 10, interPluieSeuil: 0.65, pluieSec: 6, pluieSecSeuil: 0.6,
   usureMauvais: { intermediaire: 2, pluie: 3 } as Record<string, number>, seuilSecPourUsure: { intermediaire: 0.12, pluie: 0.3 } as Record<string, number>,
   seuilChangement: 1.5, horizonRadar: 6, sigmaBase: 0.05, sigmaParTour: 0.04, scenariosRadar: 4,
