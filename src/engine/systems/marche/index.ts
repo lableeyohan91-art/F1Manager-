@@ -4,17 +4,20 @@
  * - Fenêtre principale (semaines 26 à 48) : tous les deux semaines, les personnes répondent aux offres reçues, puis les écuries
  *   (IA) font de nouvelles offres d'après leur plan de personnel. Le joueur passe par les mêmes commandes, validées par les mêmes règles.
  * - Offres concurrentes : la personne compare toutes ses offres (utilité de la phase 4) ; jusqu'à trois tours de contre-offres.
- * - Débauchage : un pilote sous contrat à la date de début s'obtient en versant sa clause de rachat, ou l'indemnité exigée par son écurie.
- *   Son employeur peut contre-attaquer (prolonger et augmenter). Un affilié d'académie se rachète aussi (levée de l'option prioritaire).
+ * - Débauchage (D-216, B1) : un contrat en cours ne se rompt jamais seul. L'écurie intéressée offre à l'employeur l'indemnité qu'il exige ;
+ *   l'employeur accepte ou refuse (le joueur décide s'il gère le domaine, sinon la règle de l'IA). La personne ne répond qu'après l'accord
+ *   de son employeur. Une IA qui refuse de céder un pilier tente de le prolonger en l'augmentant (contre-attaque). Un affilié d'académie
+ *   se rachète de la même façon (levée de l'option prioritaire).
  * - Pré-accords : contrats qui commencent l'année suivante, ou celle d'après. Ils restent « signés » jusqu'à la semaine 50 de l'année
  *   qui précède leur début, où ils prennent effet (activerContratsSignes, appelée par les fins de contrat).
  * Le remplacement provisoire D-066 (pourvoirPostes) ne sert plus que de filet de sécurité en semaine 50.
  */
 
-import { causesConnues, dernierFait } from '../humain/causes';
+import { causesConnues, dernierFait, noterFaitDepart } from '../humain/causes';
 import { AGE_MINIMAL_F1 } from '../../balance/carriere';
 import { PRIME_CONTINUITE, SEMAINE_FIN_CONTRATS } from '../../balance/contrats';
-import { CANDIDATURES, DEPART_GROUPE, PERSONNEL_MARCHE, RACHAT, CONTRE_ATTAQUE, FENETRE, HORIZON, INERTIE_CONTRAT, MERCATO, OFFRE_MARCHE, PLAN_MARCHE, PREDATEUR, TOURS_MARCHE } from '../../balance/marche';
+import { SOUVENIRS_DEPARTS } from '../../balance/departs';
+import { CANDIDATURES, DEPART_GROUPE, PERSONNEL_MARCHE, RACHAT, RACHAT_EMPLOYEUR, CONTRE_ATTAQUE, FENETRE, HORIZON, INERTIE_CONTRAT, MERCATO, OFFRE_MARCHE, PLAN_MARCHE, PREDATEUR, TOURS_MARCHE } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement, type Evenement } from '../../core/evenements';
 import { nouvelIdentifiant } from '../../core/identifiants';
@@ -94,7 +97,7 @@ export function expirerOffres(monde: Monde): void {
     o.statut = 'expiree';
     ajouterEvenement(monde, {
       type: 'marche.offre_expiree', acteurs: [{ id: o.personne, role: 'personne' }, { id: o.decideur, role: 'auteur' }, { id: o.ecurie, role: 'organisation' }],
-      importance: 1, visibilite: 'prive', contexte: { offre: o.id, salaire: o.salaireMEUR, debut: o.debut, salaireDemande: o.salaireDemande ?? null },
+      importance: 1, visibilite: 'prive', contexte: { offre: o.id, salaire: o.salaireMEUR, debut: o.debut, salaireDemande: o.salaireDemande ?? null, poste: o.poste },
       texte: `L'offre de ${nom(monde, o.ecurie)} à ${nom(monde, o.personne)} expire sans accord.`,
     });
   }
@@ -168,11 +171,8 @@ export function disponibilite(monde: Monde, p: Personne, e: Ecurie, debut: numbe
   if (c && c.organisation === e.id && p.poste === poste) return 'Déjà à ce poste dans l’écurie : passer par une prolongation.';
   if (c && c.organisation === e.id) return { indemniteMEUR: 0, debauchage: false }; // promotion interne
   if (c && c.organisation !== e.id && c.fin >= debut) {
-    const vendeur = ecurie(monde, c.organisation);
-    if (c.clauses.rachatMEUR !== undefined) return { indemniteMEUR: c.clauses.rachatMEUR, beneficiaire: c.organisation, debauchage: true };
-    // Audit 10.7 : mêmes règles pour le joueur et l'IA (D-012) : le personnel du joueur peut être débauché contre la même
-    // indemnité que celui de l'IA (avant : intouchable, faute de commande permettant au joueur de donner son accord).
-    void vendeur;
+    // D-216 (B1) : plus de clause de rachat qui s'impose ; l'indemnité exigée est offerte à l'employeur, qui accepte ou refuse
+    // (commande marche.reponse_rachat, mêmes règles pour le joueur et l'IA).
     return { indemniteMEUR: indemniteExigee(monde, c, e, debut), beneficiaire: c.organisation, debauchage: true };
   }
   const aff = idx ? idx.affiliation.get(p.id) : affiliationDe(monde, p.id);
@@ -255,6 +255,9 @@ function enregistrerOffre(monde: Monde, auteur: string, prm: Record<string, unkn
   if (prm['remplace'] !== undefined) o.remplace = String(prm['remplace']);
   o.indemniteMEUR = d.indemniteMEUR;
   if (d.beneficiaire) o.beneficiaireIndemnite = d.beneficiaire;
+  // D-216 (B1) : un rachat attend l'accord de l'employeur (déjà donné lors d'un tour précédent de la négociation : il reste acquis).
+  const nouvelleDemande = !!d.beneficiaire && o.accordEmployeur !== 'accepte';
+  if (nouvelleDemande) o.accordEmployeur = 'en_attente';
   o.tour += 1;
   o.semaine = monde.date.semaine;
   o.statut = 'en_attente';
@@ -267,7 +270,111 @@ function enregistrerOffre(monde: Monde, auteur: string, prm: Record<string, unkn
     importance: d.debauchage ? 2 : 1, visibilite: 'prive',
     contexte: { offre: o.id, salaire: o.salaireMEUR, duree: o.dureeAnnees, debut, indemnite: o.indemniteMEUR, tour: o.tour },
   }).id;
+  if (nouvelleDemande) {
+    ajouterEvenement(monde, {
+      type: 'marche.offre_rachat', acteurs: [{ id: p.id, role: 'personne' }, { id: auteur, role: 'auteur' }, { id: e.id, role: 'organisation' }, { id: d.beneficiaire!, role: 'cedant' }],
+      importance: 2, visibilite: 'prive', causes: [o.evenement], contexte: { offre: o.id, indemnite: o.indemniteMEUR, salaire: o.salaireMEUR, debut },
+      texte: `${e.nom} veut racheter le contrat de ${nom(monde, p.id)} à ${nom(monde, d.beneficiaire!)} : indemnité proposée ${o.indemniteMEUR} M€ (arrivée en ${debut}).`,
+    });
+  }
   return o;
+}
+
+/* ===================================================================== D-216 (B1) : accord de l'employeur */
+
+/** Contrat qui lie la personne à l'organisation qui recevrait l'indemnité (emploi, ou affiliation d'académie). */
+function contratCede(monde: Monde, o: OffreMarche): Contrat | undefined {
+  const c = contratEmploi(monde, o.personne);
+  if (c && c.organisation === o.beneficiaireIndemnite) return c;
+  const aff = affiliationDe(monde, o.personne);
+  return aff && aff.organisation === o.beneficiaireIndemnite ? aff : undefined;
+}
+
+/** Qui répond pour l'employeur : son team principal (écurie), ou l'organisation elle-même (académie hors écurie). */
+function decideurCedant(monde: Monde, o: OffreMarche): string | undefined {
+  const b = o.beneficiaireIndemnite;
+  if (!b) return undefined;
+  return ecurie(monde, b) ? teamPrincipal(monde, b)?.id : b;
+}
+
+/** Règles communes au joueur et à l'IA pour répondre à une offre de rachat. */
+export function motifRefusReponseRachat(monde: Monde, auteur: string, prm: Record<string, unknown>): string | null {
+  const o = table(monde, TABLES.offres)[String(prm['offre'] ?? '')] as unknown as OffreMarche | undefined;
+  if (!o) return 'Offre inconnue.';
+  if (o.accordEmployeur !== 'en_attente' || o.statut !== 'en_attente') return 'Aucune offre de rachat en attente de votre réponse.';
+  if (typeof prm['accepter'] !== 'boolean') return 'Réponse attendue : accepter (vrai) ou refuser (faux).';
+  if (decideurCedant(monde, o) !== auteur) return 'Seul le team principal de l’écurie employeuse répond à une offre de rachat.';
+  if (!contratCede(monde, o)) return 'Cette personne n’est plus sous contrat avec vous.';
+  return null;
+}
+
+/**
+ * Réponse de l'employeur. Accepter : la personne peut maintenant répondre à l'offre (l'indemnité n'est versée qu'à sa signature).
+ * Refuser : l'offre tombe ; la personne, si elle voulait partir, en garde un souvenir de conflit envers son team principal.
+ */
+export const commandeReponseRachat: DefinitionCommande = {
+  type: 'marche.reponse_rachat',
+  valider: (monde, c) => motifRefusReponseRachat(monde, c.auteur, c.parametres),
+  appliquer({ monde }, c) {
+    const o = table(monde, TABLES.offres)[String(c.parametres['offre'])] as unknown as OffreMarche;
+    const p = table(monde, TABLES.personnes)[o.personne] as unknown as Personne;
+    const accepte = c.parametres['accepter'] === true;
+    const acteurs = [{ id: p.id, role: 'personne' }, { id: c.auteur, role: 'auteur' }, { id: o.beneficiaireIndemnite!, role: 'cedant' }, { id: o.ecurie, role: 'organisation' }];
+    if (accepte) {
+      o.accordEmployeur = 'accepte';
+      ajouterEvenement(monde, {
+        type: 'marche.rachat_accepte', acteurs, importance: 2, visibilite: 'prive', causes: causesConnues(monde, o.evenement),
+        contexte: { offre: o.id, indemnite: o.indemniteMEUR },
+        texte: `${nom(monde, o.beneficiaireIndemnite!)} accepte de libérer ${nom(monde, p.id)} pour ${o.indemniteMEUR} M€ si l'offre de ${nom(monde, o.ecurie)} le convainc.`,
+      });
+      return;
+    }
+    o.statut = 'refusee';
+    o.raisons = ['− son écurie refuse de le libérer'];
+    const evt = ajouterEvenement(monde, {
+      type: 'marche.rachat_refuse', acteurs, importance: 2, visibilite: 'prive', causes: causesConnues(monde, o.evenement),
+      contexte: { offre: o.id, indemnite: o.indemniteMEUR },
+      texte: `${nom(monde, o.beneficiaireIndemnite!)} refuse de libérer ${nom(monde, p.id)} : l'offre de ${nom(monde, o.ecurie)} (${o.indemniteMEUR} M€) est rejetée.`,
+    });
+    // « Selon son envie de partir » : l'offre le séduisait plus que rester (même seuil que sa propre réponse).
+    const ce = contratEmploi(monde, p.id);
+    if (ce && ce.organisation === o.beneficiaireIndemnite && evaluerOffre(monde, p, versOffre(o)).utilite - utiliteRester(monde, p, ce) - INERTIE_CONTRAT >= 0) {
+      noterFaitDepart(p, evt.id);
+      lireEvenement(monde, p.id, c.auteur, 'conflit', evt.id, { facteur: SOUVENIRS_DEPARTS.conflitRefusDepart });
+    }
+  },
+};
+
+/** Règle de l'IA (RACHAT_EMPLOYEUR) : céder, sauf un pilier ; un pilier se cède quand même si les finances sont en crise. */
+export function iaCede(monde: Monde, o: OffreMarche): boolean {
+  const c = contratCede(monde, o);
+  if (!c || c.type !== 'emploi') return true;
+  const fi = finances(monde, c.organisation);
+  if (fi && (fi.etatCrise === 'crise' || fi.etatCrise === 'administration')) return true;
+  const p = table(monde, TABLES.personnes)[o.personne] as unknown as Personne;
+  if (!estPilote(c.poste)) return niveauMetier(p) < RACHAT_EMPLOYEUR.niveauPilierPersonnel;
+  const coequipier = contrats(monde).find((x) => x.type === 'emploi' && x.statut === 'actif' && x.organisation === c.organisation && x.poste === POSTE_MARCHE && x.personne !== p.id);
+  const niveauCoequipier = coequipier ? niveauMetier(table(monde, TABLES.personnes)[coequipier.personne] as unknown as Personne) : 0;
+  return niveauMetier(p) + PRIME_CONTINUITE.pilote < niveauCoequipier;
+}
+
+/** Les employeurs décidés par l'IA (écuries de l'IA, domaine délégué du joueur, académies) répondent aux offres de rachat reçues. */
+function reponsesEmployeursIA(monde: Monde, commander: Commander): void {
+  for (const o of offresMarche(monde)) {
+    if (o.accordEmployeur !== 'en_attente' || o.statut !== 'en_attente') continue;
+    const b = ecurie(monde, o.beneficiaireIndemnite ?? '');
+    if (b && !iaDecide(b, domainePoste(o.poste))) continue; // le joueur décide lui-même
+    const auteur = decideurCedant(monde, o);
+    if (!auteur) continue;
+    const cede = iaCede(monde, o);
+    const r = commander({ type: 'marche.reponse_rachat', auteur, parametres: { offre: o.id, accepter: cede } });
+    // Une IA qui garde un pilier courtisé tente de le prolonger en l'augmentant (contre-attaque).
+    if (r.ok && !cede) {
+      const c = contratEmploi(monde, o.personne);
+      const p = table(monde, TABLES.personnes)[o.personne] as unknown as Personne;
+      if (c && c.organisation === o.beneficiaireIndemnite) contreAttaque(monde, p, c, [o]);
+    }
+  }
 }
 
 /**
@@ -277,6 +384,8 @@ function enregistrerOffre(monde: Monde, auteur: string, prm: Record<string, unkn
 export function engagerPiloteSoutenu(monde: Monde, e: Ecurie, p: Personne, auteur: string, salaire: number, duree: number, debut: number): Evenement | string {
   const refus = motifRefusEngagement(monde, e, p, salaire, duree, debut);
   if (refus) return refus;
+  const d = disponibilite(monde, p, e, debut);
+  if (typeof d !== 'string' && d.beneficiaire) return 'Sous contrat : un rachat passe par une offre à son employeur (D-216).';
   const o = enregistrerOffre(monde, auteur, { ecurie: e.id, personne: p.id, salaire, duree, debut, statutN1: true });
   return signer(monde, o, p, ['pilote soutenu par un grand groupe de son pays'], 1);
 }
@@ -325,7 +434,7 @@ function signer(monde: Monde, o: OffreMarche, p: Personne, raisons: string[], nb
   if (debauche) e.reputationPredateur = (e.reputationPredateur ?? 0) + PREDATEUR.parDebauchage;
   const c: Contrat = {
     id: nouvelIdentifiant(monde, 'ctr'), personne: p.id, organisation: e.id, type: 'emploi', poste: o.poste, debut: o.debut, fin: o.debut + o.dureeAnnees - 1,
-    salaireMEUR: o.salaireMEUR, clauses: { ...(o.statutN1 ? { statutN1: true } : {}), rachatMEUR: arrondi(o.salaireMEUR * o.dureeAnnees * RACHAT.multiple) },
+    salaireMEUR: o.salaireMEUR, clauses: { ...(o.statutN1 ? { statutN1: true } : {}) },
     statut: 'signe', verification: 'contrat simulé (marché 7)',
     ...(o.remplace ? { remplace: o.remplace } : {}),
     // Phase 7b (D-117) : un membre du personnel débauché sert une période de non-concurrence au début de son nouveau contrat.
@@ -355,12 +464,23 @@ function signer(monde: Monde, o: OffreMarche, p: Personne, raisons: string[], nb
   }
   lireEvenement(monde, p.id, o.decideur, 'gratitude', evt.id, { facteur: 0.5 });
   for (const autre of offresMarche(monde)) {
-    if (autre.personne === p.id && autre.id !== o.id && (autre.statut === 'en_attente' || autre.statut === 'contre_offre')) autre.statut = 'refusee';
+    if (autre.personne === p.id && autre.id !== o.id && (autre.statut === 'en_attente' || autre.statut === 'contre_offre')) refuserOffre(monde, autre, [`− a signé avec ${e.nom}`]);
   }
   return evt;
 }
 
 /* ===================================================================== Réponses des personnes */
+
+/** D-216 (A) : une offre refusée par la personne est un fait (boîte de réception du marché de l'écurie qui l'a faite). */
+function refuserOffre(monde: Monde, o: OffreMarche, raisons: string[]): void {
+  o.statut = 'refusee';
+  o.raisons = raisons;
+  ajouterEvenement(monde, {
+    type: 'marche.offre_refusee', acteurs: [{ id: o.personne, role: 'personne' }, { id: o.decideur, role: 'auteur' }, { id: o.ecurie, role: 'organisation' }],
+    importance: 1, visibilite: 'prive', causes: o.evenement ? [o.evenement] : [], contexte: { offre: o.id, salaire: o.salaireMEUR, raisons, poste: o.poste },
+    texte: `${nom(monde, o.personne)} refuse l'offre de ${nom(monde, o.ecurie)} (${o.salaireMEUR} M€ par an)${raisons.length ? ` : ${raisons.map((r) => r.replace(/^[−+]\s*/, '')).slice(0, 2).join(', ')}` : ''}.`,
+  });
+}
 
 function versOffre(o: OffreMarche): Offre {
   return { organisation: o.ecurie, decideur: o.decideur, poste: o.poste, salaireMEUR: o.salaireMEUR, dureeAnnees: o.dureeAnnees, promesses: o.statutN1 ? ['statut_n1'] : [], prolongation: false };
@@ -396,8 +516,9 @@ function contreAttaque(monde: Monde, p: Personne, c: Contrat, offres: OffreMarch
     res = proposerProlongation(monde, c, tp.id, res.salaireDemande, dureeMax, [], 1, [res.evenement.id]);
   }
   if (res.issue !== 'accord') return false;
-  for (const o of offres) { o.statut = 'refusee'; o.raisons = ['+ a prolongé avec son écurie']; }
-  ajouterEvenement(monde, { type: 'marche.contre_attaque', acteurs: [{ id: p.id, role: 'personne' }, { id: tp.id, role: 'auteur' }, { id: e.id, role: 'organisation' }], importance: 2, visibilite: 'public', causes: [res.evenement.id], contexte: { offres: causes, salaire } });
+  for (const o of offres) refuserOffre(monde, o, ['+ a prolongé avec son écurie']);
+  ajouterEvenement(monde, { type: 'marche.contre_attaque', acteurs: [{ id: p.id, role: 'personne' }, { id: tp.id, role: 'auteur' }, { id: e.id, role: 'organisation' }], importance: 2, visibilite: 'public', causes: [res.evenement.id], contexte: { offres: causes, salaire },
+    texte: `${e.nom} garde ${nom(monde, p.id)} : prolongation et augmentation à ${salaire} M€ par an face aux offres reçues.` });
   return true;
 }
 
@@ -406,6 +527,7 @@ function repondreAuxOffres(monde: Monde, cloture = false): void {
   const parPersonne = new Map<string, OffreMarche[]>();
   for (const o of offresMarche(monde)) {
     if (o.statut !== 'en_attente' || (o.annee === monde.date.annee && o.semaine >= monde.date.semaine)) continue;
+    if (o.accordEmployeur === 'en_attente') continue; // D-216 (B1) : la personne attend l'accord de son employeur
     const l = parPersonne.get(o.personne) ?? [];
     l.push(o);
     parPersonne.set(o.personne, l);
@@ -422,7 +544,6 @@ function repondreAuxOffres(monde: Monde, cloture = false): void {
     if (!p || valides.length === 0) continue;
     const actuel = contratEmploi(monde, p.id);
     const sousContrat = !!actuel && valides.some((o) => actuel.organisation !== o.ecurie && actuel.fin >= o.debut);
-    if (sousContrat && actuel && contreAttaque(monde, p, actuel, valides)) continue;
     const rester = sousContrat && actuel ? utiliteRester(monde, p, actuel) : null;
     let meilleure: { o: OffreMarche; u: number; raisons: string[] } | null = null;
     for (const o of valides) {
@@ -434,7 +555,7 @@ function repondreAuxOffres(monde: Monde, cloture = false): void {
         const bruit = tirageLocal(monde, 'decision', p.id, cle).normale(0, 0.04 + ((p.traits['temperament'] ?? 10) / 20) * 0.1);
         if (ev.ligneRouge?.sens !== 'refus' && ev.utilite - rester - INERTIE_CONTRAT + bruit >= 0) {
           if (!meilleure || ev.utilite > meilleure.u) meilleure = { o, u: ev.utilite, raisons: texteRaisons(ev.raisons) };
-        } else { o.statut = 'refusee'; o.raisons = ['− préfère honorer son contrat actuel', ...texteRaisons(ev.raisons)]; }
+        } else refuserOffre(monde, o, ['− préfère honorer son contrat actuel', ...texteRaisons(ev.raisons)]);
         continue;
       }
       // Séance de clôture : réponse définitive (plus de contre-offre possible).
@@ -445,10 +566,7 @@ function repondreAuxOffres(monde: Monde, cloture = false): void {
         o.statut = 'contre_offre';
         o.salaireDemande = rep.salaireDemande;
         o.raisons = texteRaisons(rep.raisons);
-      } else {
-        o.statut = 'refusee';
-        o.raisons = texteRaisons(rep.raisons);
-      }
+      } else refuserOffre(monde, o, texteRaisons(rep.raisons));
     }
     if (meilleure) signer(monde, meilleure.o, p, meilleure.raisons, valides.length);
   }
@@ -463,8 +581,12 @@ function motifRefusOffreEnAttente(monde: Monde, o: OffreMarche, p: Personne, e: 
   const refus = motifRefusEngagement(monde, e, p, o.salaireMEUR, o.dureeAnnees, o.debut, o.poste, o.remplace);
   if (refus) return refus;
   const d = disponibilite(monde, p, e, o.debut, undefined, o.poste) as Disponibilite;
+  // D-216 (B1) : l'employeur a accepté une indemnité ; elle ne change plus. Changement d'employeur entre-temps : l'accord est à redemander.
+  if (o.accordEmployeur === 'accepte' && d.beneficiaire === o.beneficiaireIndemnite) return null;
+  if (d.beneficiaire && d.beneficiaire !== o.beneficiaireIndemnite) return 'employeur changé : nouvelle offre de rachat nécessaire';
   o.indemniteMEUR = d.indemniteMEUR;
   if (d.beneficiaire) o.beneficiaireIndemnite = d.beneficiaire;
+  else { delete o.beneficiaireIndemnite; delete o.accordEmployeur; }
   return null;
 }
 
@@ -685,6 +807,33 @@ function departEnGroupe(monde: Monde, p: Personne, ancienne: string, nouvelle: s
   });
 }
 
+/**
+ * D-216 (A) — boîte de réception du marché d'une écurie : offres acceptées, refusées ou expirées, approches de ses pilotes et de son
+ * personnel (offres de rachat), réponses des employeurs (y compris celles de l'équipe quand le domaine est délégué), rachats conclus,
+ * contrats signés qui tombent. `apres` : numéro d'événement (seuls les faits plus récents sont rendus).
+ */
+export const TYPES_MESSAGES_MARCHE = ['marche.signature', 'marche.offre_refusee', 'marche.offre_expiree', 'marche.offre_rachat', 'marche.rachat_accepte', 'marche.rachat_refuse', 'marche.contrat_signe_annule', 'marche.contre_attaque'] as const;
+export const numeroEvenement = (id: string) => Number(id.slice(id.lastIndexOf('_') + 1)) || 0;
+export function messagesMarche(monde: Monde, idEcurie: string, apres = 0): Evenement[] {
+  const nous = (ev: Evenement, role: string) => ev.acteurs.some((a) => a.id === idEcurie && a.role === role);
+  const res: Evenement[] = [];
+  for (const id of Object.keys(monde.evenements)) {
+    const ev = monde.evenements[id]!;
+    if (!(TYPES_MESSAGES_MARCHE as readonly string[]).includes(ev.type) || numeroEvenement(id) <= apres) continue;
+    let garde = false;
+    switch (ev.type) {
+      case 'marche.signature': garde = nous(ev, 'organisation') || nous(ev, 'cedant'); break;
+      case 'marche.offre_refusee': case 'marche.offre_expiree': garde = nous(ev, 'organisation'); break;
+      case 'marche.offre_rachat': garde = nous(ev, 'cedant'); break;
+      case 'marche.rachat_accepte': case 'marche.rachat_refuse': garde = nous(ev, 'organisation') || nous(ev, 'cedant'); break;
+      case 'marche.contrat_signe_annule': garde = nous(ev, 'organisation'); break;
+      case 'marche.contre_attaque': garde = nous(ev, 'organisation'); break;
+    }
+    if (garde) res.push(ev);
+  }
+  return res.sort((a, b) => numeroEvenement(a.id) - numeroEvenement(b.id));
+}
+
 /** Fin de saison : offres effacées (volume borné), réputation de prédateur qui s'efface. */
 export function clotureMarche(monde: Monde): void {
   const t = table(monde, TABLES.offres);
@@ -702,7 +851,7 @@ export function cloturerFenetre(monde: Monde): void {
     o.statut = 'expiree';
     ajouterEvenement(monde, {
       type: 'marche.offre_expiree', acteurs: [{ id: o.personne, role: 'personne' }, { id: o.decideur, role: 'auteur' }, { id: o.ecurie, role: 'organisation' }],
-      importance: 1, visibilite: 'prive', contexte: { offre: o.id, salaire: o.salaireMEUR, debut: o.debut, salaireDemande: o.salaireDemande ?? null },
+      importance: 1, visibilite: 'prive', contexte: { offre: o.id, salaire: o.salaireMEUR, debut: o.debut, salaireDemande: o.salaireDemande ?? null, poste: o.poste },
       texte: `La fenêtre de transferts se ferme : l'offre de ${nom(monde, o.ecurie)} à ${nom(monde, o.personne)} expire sans accord.`,
     });
   }
@@ -724,7 +873,7 @@ export const systemeMarche: Systeme = {
     if (!toutLAnnee && date.semaine === FENETRE.cloture) { cloturerFenetre(monde); return; }
     // D-193 : hors du pic de l'IA, le marché reste ouvert : réponses aux offres et expiration, tous les FENETRE.pas semaines.
     if (toutLAnnee && !enPicIA(monde)) {
-      if (date.semaine % FENETRE.pas === 0) { repondreAuxOffres(monde); expirerOffres(monde); }
+      if (date.semaine % FENETRE.pas === 0) { reponsesEmployeursIA(monde, (c) => commanderIA(c)); repondreAuxOffres(monde); expirerOffres(monde); }
       return;
     }
     if (date.semaine < FENETRE.debut || date.semaine > FENETRE.fin || (date.semaine - FENETRE.debut) % FENETRE.pas !== 0) return;
@@ -732,6 +881,7 @@ export const systemeMarche: Systeme = {
     const liste = vivier(monde);
     if (date.semaine === FENETRE.debut) prolongationsTitulaires(monde, liste);
     if (date.semaine === FENETRE.debut) offrePiloteSoutenu(monde); // levier B (prototype, désactivé par défaut)
+    reponsesEmployeursIA(monde, (c) => commanderIA(c));
     repondreAuxOffres(monde);
     if (date.semaine === CANDIDATURES.semaine) candidaturesSpontanees(monde, (c) => commanderIA(c));
     planIA(monde, liste, (c) => commanderIA(c));
@@ -745,5 +895,6 @@ export function installerMarche<M extends { ajouterSysteme(s: Systeme): M; comma
   moteur.commandes.enregistrer(commandeOffre);
   moteur.commandes.enregistrer(commandeCandidature);
   moteur.commandes.enregistrer(commandeRetirerOffre);
+  moteur.commandes.enregistrer(commandeReponseRachat);
   return moteur;
 }

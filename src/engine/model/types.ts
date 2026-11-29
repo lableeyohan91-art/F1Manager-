@@ -346,7 +346,10 @@ export interface Clauses {
   indemniteRuptureMEUR?: number;
   /** Prime par victoire, en M€. */
   primeVictoireMEUR?: number;
-  /** Réservé (phase 6/7) : option prioritaire de l'académie, montant de rachat, financement annuel, organisation de placement. */
+  /**
+   * Réservé (phase 6/7) : option prioritaire de l'académie, montant de rachat (affiliation d'académie seulement ; D-216 : plus de clause de
+   * rachat dans les contrats d'emploi), financement annuel, organisation de placement.
+   */
   optionPrioritaire?: boolean;
   rachatMEUR?: number;
   financementAnnuelMEUR?: number;
@@ -1075,6 +1078,11 @@ export interface OffreMarche {
   raisons?: string[];
   /** Phase 7b : titulaire actuel du poste que la recrue remplacerait (amélioration de l'effectif). */
   remplace?: string;
+  /**
+   * D-216 (B1) : accord de l'employeur actuel à une offre de rachat (personne sous contrat). « en_attente » : la personne ne répond pas
+   * tant que son employeur n'a pas accepté l'indemnité. Absent : pas d'employeur à consulter (ou offre d'une ancienne sauvegarde).
+   */
+  accordEmployeur?: 'en_attente' | 'accepte';
 }
 
 /** Phase 7b : candidature spontanée d'une personne ambitieuse ou lassée (bornée ; effacée chaque fin de saison). */

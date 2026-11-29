@@ -3,13 +3,14 @@
  * Le diagnostic reste accessible à l'adresse #diagnostic.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, formaterDate, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Scenario } from '../../engine';
+import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, formaterDate, messagesMarche, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Monde, type Scenario } from '../../engine';
 import { fichiersGrille2026 } from '../donnees';
 import { MANAGER_JOUEUR } from '../../engine/balance/joueur';
 import { chargerAvecSecours, demanderStockagePersistant } from '../../platform/navigateur/stockage';
 import { EMPLACEMENTS, lireEmplacements, reprendreAnciennesSauvegardes, sauvegarderPartie, supprimerEmplacement, type Emplacement, type InfosEmplacement } from './emplacements';
 import { EditeurLivree, livreeDefaut, VoitureLivree } from './Livree';
 import { CarteBilan } from './Bilan';
+import { BandeauEcran, Chargement, fondPour, FondEcran, imageFond } from './Fonds';
 /** D-215 : semaines de la nouvelle saison pendant lesquelles le bilan de la précédente reste en tête de l'accueil. */
 const SEMAINES_BILAN = 8;
 import { avancer, commander, coursesDecidees, mesurerAppareil, ecurieJoueur, faitsVisibles, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, prochainGP, saisonCourante, type ArretAvance, type Partie } from './partie';
@@ -68,7 +69,7 @@ export function Jeu() {
     setCalcul(null);
     const textes: Record<ArretAvance, string> = {
       course: '🏁 C’est la semaine du Grand Prix : regardez la course en direct ou laissez-la se simuler (tableau de bord).',
-      bloquante: '❗ Une demande attend votre réponse : répondez-y (ou choisissez « ne pas répondre ») pour continuer.', decision: 'Arrêt : une décision vous attend.', urgence: 'Arrêt : l’échéance d’une décision approche.', derniere_chance: 'Arrêt : dernière semaine pour répondre à une décision.', marche: 'Le marché des transferts est ouvert.',
+      bloquante: '❗ Une demande attend votre réponse : répondez-y (ou choisissez « ne pas répondre ») pour continuer.', decision: 'Arrêt : une décision vous attend.', urgence: 'Arrêt : l’échéance d’une décision approche.', derniere_chance: 'Arrêt : dernière semaine pour répondre à une décision.', marche: 'Le marché des transferts est ouvert.', message_marche: '📨 Nouveau message du marché des transferts (voir la boîte de réception).',
       grand_prix: 'Grand Prix couru.', fin_de_saison: 'Fin de saison.',
       fin_de_partie: 'Le conseil vous a remplacé.', limite: 'Une saison s’est écoulée.', semaine: '',
     };
@@ -81,8 +82,15 @@ export function Jeu() {
   if (p.monde.joueur.etat === 'licencie') return <FinDePartie partie={p} recommencer={() => { partie.current = null; rafraichir(); }} />;
 
   const e = ecurieJoueur(p.monde)!;
+  // Habillage : image d'ambiance de l'écran (change chaque semaine de jeu), bandeau d'en-tête, écran de chargement.
+  const rangS = p.monde.date.annee * 52 + p.monde.date.semaine;
+  const cleFond = courseDirect ? (qualifVue ? 'course' : 'qualif') : fiche ? 'equipe' : ecran;
+  const fond = fondPour(cleFond, rangS);
+  const titreEcran = NAV.find(([id]) => id === ecran)?.[1] ?? '';
   return (
     <div class="jeu">
+      <FondEcran nom={fond} />
+      {calcul && <Chargement texte={calcul} />}
       <header class="jeu-entete">
         <span class="marque" />
         <div class="jeu-titre">
@@ -107,6 +115,7 @@ export function Jeu() {
         </button>
       </nav>
       <main class="jeu-page">
+        {!fiche && !courseDirect && <BandeauEcran nom={fond} titre={ecran === 'tableau' ? e.nom : titreEcran} sous={ecran === 'tableau' ? `${formaterDate(p.monde.date)} · ${nom(personne(p.monde, p.monde.joueur.personne))}, team principal` : `${e.nom} · ${formaterDate(p.monde.date)}`} />}
         {fiche ? <FichePersonne partie={p} id={fiche} nav={nav} retour={() => setFiche(null)} /> : (
           <>
             {courseDirect && !qualifVue && <QualifDirect partie={p} gpId={courseDirect} terminer={() => { setQualifVue(true); window.scrollTo(0, 0); }} />}
@@ -396,7 +405,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
 /* ------------------------------------------------------------------ Tableau de bord */
 
 const LIB_DECISION: Record<DecisionEnAttente['type'], string> = {
-  contre_offre: 'Négociation', augmentation: 'Augmentation', depart: 'Départ', fin_contrat: 'Contrat',
+  rachat: 'Rachat', contre_offre: 'Négociation', augmentation: 'Augmentation', depart: 'Départ', fin_contrat: 'Contrat',
   poste_vacant: 'Recrutement', offre_marche: 'Marché', vote_reglement: 'Règlement', election: 'Fédération', vote_federation: 'Fédération', conference: 'Presse',
   offre_sponsor: 'Sponsor', operation_sponsor: 'Sponsor', dilemme_technique: 'Technique',
 };
@@ -404,6 +413,7 @@ const LIB_DECISION: Record<DecisionEnAttente['type'], string> = {
 function cibleDecision(d: DecisionEnAttente, nav: Navigation) {
   if (d.type === 'offre_sponsor' || d.type === 'operation_sponsor') return () => nav.aller('finances');
   if (d.type === 'dilemme_technique') return () => nav.aller('technique');
+  if (d.type === 'rachat') return () => nav.aller('marche');
   if (d.personne && d.type !== 'offre_marche' && d.type !== 'conference') return () => nav.ouvrirPersonne(d.personne!);
   if (d.type === 'poste_vacant' || d.type === 'offre_marche') return () => nav.aller('marche');
   if (d.type === 'conference') return () => nav.aller('actualites');
@@ -422,11 +432,19 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
   const fi = financesDe(m, e.id);
   const gp = prochainGP(m);
   const derniers = grandsPrix(m).filter((g) => g.termine).slice(-1)[0];
+  // Habillage : un de nos pilotes sur le podium du dernier Grand Prix (pendant les 2 semaines qui suivent).
+  const podium = derniers && m.date.annee === derniers.saison && m.date.semaine - derniers.semaine <= 2 ? derniers.resultats.filter((r) => r.ecurie === e.id && r.position && r.position <= 3).sort((a, b) => a.position! - b.position!)[0] : undefined;
   // D-215 : bilan de la saison écoulée affiché en tête de l'accueil pendant les premières semaines de la nouvelle saison.
   const saisonFinie = (table(m, TABLES.saisons)[`ssn_${m.date.annee}`] as unknown as { termine?: boolean } | undefined)?.termine ? m.date.annee
     : m.date.semaine <= SEMAINES_BILAN ? m.date.annee - 1 : null;
   return (
     <>
+      {podium && (
+        <div class="carte pleine vignette-podium" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,10,14,.85), rgba(8,10,14,.2) 60%), url(${imageFond(podium.position === 1 ? 'podium' : 'podium-dos')})` }}>
+          <h2>{podium.position === 1 ? '🏆 Victoire !' : `🍾 Podium : ${podium.position}e place`}</h2>
+          <p>{nom(personne(m, podium.pilote))} · {nomCircuit(m, derniers!.circuit)}</p>
+        </div>
+      )}
       {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
       <div class="grille">
         <div class="carte">
@@ -484,12 +502,26 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
           </ul>
         )}
       </div>
+      <BoiteMarche m={m} idEcurie={e.id} semaines={8} max={6} />
       <div class="carte">
         <h3>Dernières nouvelles de l’écurie</h3>
         <ListeFaits faits={faitsVisibles(m, 'ecurie', 6)} />
         <button class="btn" onClick={() => nav.aller('actualites')}>Actualités</button>
       </div>
     </>
+  );
+}
+
+/** D-216 (A) : boîte de réception du marché (faits récents de l'écurie : offres, approches, rachats, contrats signés qui tombent). */
+export function BoiteMarche({ m, idEcurie, semaines, max }: { m: Monde; idEcurie: string; semaines: number; max: number }) {
+  const depuis = m.date.annee * 52 + m.date.semaine - semaines;
+  const msgs = messagesMarche(m, idEcurie).filter((x) => x.date.annee * 52 + x.date.semaine > depuis).reverse().slice(0, max);
+  if (!msgs.length) return null;
+  return (
+    <div class="carte">
+      <h3>📨 Boîte de réception du marché</h3>
+      <ListeFaits faits={msgs} />
+    </div>
   );
 }
 
@@ -509,6 +541,7 @@ function FinDePartie({ partie, recommencer }: { partie: Partie; recommencer: () 
   const causes = fin?.causes.map((c) => m.evenements[c]).filter(Boolean) ?? [];
   return (
     <div class="jeu">
+      <FondEcran nom="conseil" />
       <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>Fin de partie</strong><span class="muted">{formaterDate(m.date)}</span></div></header>
       <main class="jeu-page">
         <div class="carte">

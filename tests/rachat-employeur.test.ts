@@ -1,0 +1,97 @@
+/**
+ * D-216 (B1 et A) — un contrat en cours ne se rompt jamais seul : l'écurie intéressée offre une indemnité à l'employeur, qui accepte ou
+ * refuse (le joueur décide s'il gère le domaine, sinon la règle de l'IA) ; boîte de réception du marché.
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  contratEmploi, creerScenarioGrille2026, decisionsEnAttente, deserialiser, executerCommandeJoueur, financesDe, iaCede, messagesMarche, niveauMetier, offresMarche,
+  serialiser, table, TABLES, teamPrincipal, valeurTitulaire, VERSION_FORMAT, type Contrat, type Finances, type Monde, type OffreMarche, type Personne,
+} from '../src/engine';
+import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
+
+const sc = creerScenarioGrille2026(lireDonneesGrille2026());
+const ID = 'eq_williams';
+const contrats = (m: Monde) => Object.values(table(m, TABLES.contrats)) as unknown as Contrat[];
+const evts = (m: Monde, type: string) => Object.values(m.evenements).filter((e) => e.type === type);
+
+/** Partie du joueur chez Williams (pilotes non délégués) ; un acheteur de l'IA avec un baquet libre l'an prochain et de l'argent. */
+function partie(acheteur: string) {
+  const m = sc.creerMonde(3), moteur = sc.creerMoteur();
+  executerCommandeJoueur(moteur, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: ID, prenom: 'Camille', nom: 'Essai' } });
+  const cA = contrats(m).find((x) => x.organisation === acheteur && x.poste === 'pilote_titulaire' && x.statut === 'actif')!;
+  cA.fin = m.date.annee;
+  cA.nonProlonge = true;
+  (financesDe(m, acheteur) as Finances).tresorerieMEUR = 500;
+  const cible = contrats(m).find((x) => x.organisation === ID && x.poste === 'pilote_titulaire' && x.statut === 'actif')!;
+  cible.fin = Math.max(cible.fin, m.date.annee + 2);
+  const p = table(m, TABLES.personnes)[cible.personne] as unknown as Personne;
+  const tpA = teamPrincipal(m, acheteur)!.id;
+  const r = moteur.commandes.executer(m, { type: 'marche.offre', auteur: tpA, source: 'ia', parametres: { ecurie: acheteur, personne: p.id, salaire: Math.round(valeurTitulaire(m, p) * 3), duree: 3, debut: m.date.annee + 1 } });
+  expect(r).toEqual({ ok: true });
+  const o = offresMarche(m).find((x) => x.personne === p.id && x.ecurie === acheteur)!;
+  const manager = teamPrincipal(m, ID)!.id;
+  const repondre = (accepter: boolean) => executerCommandeJoueur(moteur, m, { type: 'marche.reponse_rachat', auteur: manager, parametres: { offre: o.id, accepter } });
+  return { m, moteur, p, o, cible, repondre, tpA };
+}
+
+describe('D-216 (B1) — rachat d’un contrat : accord de l’employeur', () => {
+  it('le joueur gère ses pilotes : l’offre attend sa réponse (décision bloquante), la personne ne répond pas avant', () => {
+    const { m, moteur, o, p, repondre, tpA } = partie('eq_mclaren');
+    expect(o.indemniteMEUR).toBeGreaterThan(0);
+    expect(o.beneficiaireIndemnite).toBe(ID);
+    expect(o.accordEmployeur).toBe('en_attente');
+    const d = decisionsEnAttente(m).find((x) => x.type === 'rachat');
+    expect(d?.bloquante).toBe(true);
+    expect(d?.offreMarche).toBe(o.id);
+    expect(messagesMarche(m, ID).some((x) => x.type === 'marche.offre_rachat')).toBe(true);
+    // Le temps passe : ni l'IA ni la personne ne répondent à la place du joueur.
+    moteur.avancer(m, 4);
+    expect(o.statut).toBe('en_attente');
+    expect(o.accordEmployeur).toBe('en_attente');
+    // Seul le team principal de l'employeur répond.
+    expect(moteur.commandes.executer(m, { type: 'marche.reponse_rachat', auteur: tpA, source: 'ia', parametres: { offre: o.id, accepter: true } }).ok).toBe(false);
+    expect(repondre(false)).toEqual({ ok: true });
+    expect(o.statut).toBe('refusee');
+    expect(contratEmploi(m, p.id)?.organisation).toBe(ID);
+    expect(evts(m, 'marche.rachat_refuse')).toHaveLength(1);
+    expect(decisionsEnAttente(m).some((x) => x.type === 'rachat')).toBe(false);
+    expect(repondre(true).ok).toBe(false); // plus rien en attente
+    // L'acheteur est prévenu (sa boîte de réception).
+    expect(messagesMarche(m, 'eq_mclaren').some((x) => x.type === 'marche.rachat_refuse')).toBe(true);
+  }, 60_000);
+
+  it('accepter laisse la personne choisir ; l’indemnité n’est versée qu’à la signature ; aucun contrat neuf n’a de clause de rachat', () => {
+    const { m, moteur, o, repondre } = partie('eq_ferrari');
+    const fW = financesDe(m, ID) as Finances;
+    const avant = fW.comptes.transfertsRecus ?? 0;
+    expect(repondre(true)).toEqual({ ok: true });
+    expect(o.accordEmployeur).toBe('accepte');
+    expect(fW.comptes.transfertsRecus ?? 0).toBe(avant); // rien n'est encore versé
+    for (let i = 0; i < 8 && o.statut === 'en_attente'; i++) moteur.avancer(m, 1);
+    expect(o.statut).not.toBe('en_attente'); // la personne a répondu
+    if (o.statut === 'acceptee') expect(fW.comptes.transfertsRecus ?? 0).toBeCloseTo(avant + o.indemniteMEUR, 5);
+    for (const c of contrats(m).filter((x) => x.statut === 'signe')) expect(c.clauses.rachatMEUR).toBeUndefined();
+  }, 60_000);
+
+  it('règle de l’IA : elle garde son meilleur pilote et son personnel de haut niveau, cède les autres (sauf crise financière)', () => {
+    const m = sc.creerMonde(5);
+    const e = 'eq_mclaren';
+    const titulaires = contrats(m).filter((x) => x.organisation === e && x.poste === 'pilote_titulaire' && x.statut === 'actif')
+      .map((c) => ({ c, p: table(m, TABLES.personnes)[c.personne] as unknown as Personne }))
+      .sort((a, b) => niveauMetier(b.p) - niveauMetier(a.p));
+    const offre = (p: Personne, poste: string) => ({ personne: p.id, beneficiaireIndemnite: e, poste } as unknown as OffreMarche);
+    expect(iaCede(m, offre(titulaires[0]!.p, 'pilote_titulaire'))).toBe(false);
+    // Le second pilote : cédé seulement s'il est nettement moins bon que le premier.
+    const ecart = niveauMetier(titulaires[0]!.p) - niveauMetier(titulaires[1]!.p);
+    expect(iaCede(m, offre(titulaires[1]!.p, 'pilote_titulaire'))).toBe(ecart > 0.5);
+    // Crise financière : même le meilleur se vend.
+    (financesDe(m, e) as Finances).etatCrise = 'crise';
+    expect(iaCede(m, offre(titulaires[0]!.p, 'pilote_titulaire'))).toBe(true);
+  });
+
+  it('une sauvegarde au format 41 est migrée', () => {
+    const m = sc.creerMonde(2);
+    const migre = deserialiser(serialiser(m).replaceAll(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":41'));
+    expect(migre.versionFormat).toBe(VERSION_FORMAT);
+  });
+});

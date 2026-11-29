@@ -904,3 +904,17 @@ Aucun code à ce stade.
 - Création du manager refaite (carte du manager, nom, nationalité avec drapeau, âge de 28 à 70 ans) ; éditeur de livrée en « studio » : 8 styles à faire défiler, 4 couleurs (primaire, secondaire, tertiaire, garniture), casque, numéros, préréglages, peinture aléatoire ; format de sauvegarde 41 (couleur tertiaire facultative). 
 - Livrée : la voiture est désormais un rendu 3D (images de profil et de dessus fournies par le porteur, sans logo) colorié en direct : carrosserie en multiplication (reflets conservés), ailerons teintés par la garniture, styles calés sur la forme de la voiture (`public/images/voiture/`, environ 350 Ko).
 - Garage (écran Technique) : la voiture vue de dessus à vos couleurs, ses 6 pièces en cartes reliées à leur place (niveau, version, projet en cours), résumé à gauche (niveau moyen, fiabilité, rang moyen sur les circuits à venir, fatigue des pôles, budget pièces). Seul ce que l'écurie sait est affiché (D-170).
+
+## D-216 — marché : rachat par offre à l'employeur, boîte de réception (29/11/2026)
+
+### Modifié
+- **Un contrat en cours ne se rompt plus jamais seul** : une écurie qui veut une personne sous contrat propose l'indemnité à son employeur, qui accepte ou refuse. La personne ne répond qu'après l'accord. Plus de clause de rachat automatique dans les contrats d'emploi.
+- Joueur : une offre de rachat d'un de vos pilotes (ou de votre personnel, si vous le gérez) est une **décision bloquante** ; réponse dans l'écran Marché (accepter / refuser). Refuser garde la personne ; si elle voulait partir, elle vous en veut.
+- IA (et domaines délégués) : elle garde ses **piliers** (meilleur pilote, personnel de niveau 15 ou plus), sauf crise financière ; elle cède les autres. Quand elle garde un pilier courtisé, elle tente de le prolonger en l'augmentant.
+- Format de sauvegarde 42 (migration sans transformation).
+
+### Ajouté
+- **Boîte de réception du marché** (accueil et écran Marché) : offres acceptées, refusées (avec la raison), expirées, approches de vos gens, réponses des employeurs, rachats, contrats signés qui tombent. Un nouveau message **arrête « Continuer »**.
+- Case « Masquer ceux qui ont déjà signé ailleurs » dans les cibles du marché (cochée par défaut).
+- Habillage du jeu avec les 27 images d'ambiance du porteur : fond assombri derrière chaque écran (l'image change chaque semaine de jeu), bandeau d'en-tête avec le titre de l'écran, écran de chargement animé pendant la simulation (images en fondu, conseils), vignette de victoire ou de podium à l'accueil.
+- Outil de mesure `tools/diagnostic-marche.mts`.

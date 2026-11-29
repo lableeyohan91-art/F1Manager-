@@ -6,7 +6,7 @@ import { FENETRE } from '../../engine/balance/marche';
 import { rangSemaine } from '../../engine/core/calendrier';
 import { exporter } from '../../platform/navigateur/stockage';
 import {
-  copierMonde, decisionsEnAttente, executerCommandeJoueur, iaDecide, managerJoueur, serialiser, table, TABLES,
+  copierMonde, decisionsEnAttente, domainePoste, executerCommandeJoueur, iaDecide, managerJoueur, messagesMarche, serialiser, table, TABLES,
   type DecisionEnAttente, type Ecurie, type Evenement, type GrandPrix, type Monde, type Moteur, type Personne, type ResultatCommande, type Saison,
 } from '../../engine';
 
@@ -72,7 +72,7 @@ export function faitsVisibles(m: Monde, portee: 'ecurie' | 'paddock', limite = 8
 /** Phase 13e : Grands Prix pour lesquels le joueur a choisi (regarder ou simuler) ; la partie ne s'y arrête plus. */
 export const coursesDecidees = new Set<string>();
 
-export type ArretAvance = 'course' | 'bloquante' | 'decision' | 'urgence' | 'derniere_chance' | 'marche' | 'grand_prix' | 'fin_de_saison' | 'fin_de_partie' | 'limite' | 'semaine';
+export type ArretAvance = 'course' | 'bloquante' | 'decision' | 'urgence' | 'derniere_chance' | 'marche' | 'message_marche' | 'grand_prix' | 'fin_de_saison' | 'fin_de_partie' | 'limite' | 'semaine';
 
 /**
  * Avance le temps semaine par semaine, en rendant la main à l'écran entre deux semaines (calcul par tranches, D-147).
@@ -81,7 +81,7 @@ export type ArretAvance = 'course' | 'bloquante' | 'decision' | 'urgence' | 'der
 export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decision', surProgression: (semaines: number) => void, max = 52): Promise<{ arret: ArretAvance; semaines: number; msParSemaine: number }> {
   const m = p.monde;
   // Audit 10.5 : la clé distingue aussi chaque conférence, offre et opération (deux décisions du même type ne se confondent plus).
-  const cle = (d: DecisionEnAttente) => `${d.type}|${d.contrat ?? d.poste ?? ''}|${d.personne ?? ''}|${d.conference ?? d.offreSponsor ?? d.operation ?? ''}`;
+  const cle = (d: DecisionEnAttente) => `${d.type}|${d.contrat ?? d.poste ?? ''}|${d.personne ?? ''}|${d.conference ?? d.offreSponsor ?? d.operation ?? d.offreMarche ?? ''}`;
   const depart = decisionsEnAttente(m);
   // D-168 : une demande bloquante attend une réponse (accepter, refuser ou « ne pas répondre ») : le temps n'avance pas.
   if (depart.some((d) => d.bloquante)) return { arret: 'bloquante', semaines: 0, msParSemaine: 0 };
@@ -91,6 +91,8 @@ export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decis
   const derniereChance = (d: DecisionEnAttente) => !!d.echeance && rangSemaine(d.echeance) - rangSemaine(m.date) <= 1;
   const derniereChanceAvant = new Set(depart.filter(derniereChance).map(cle));
   const gpAvant = grandsPrix(m).filter((g) => g.termine).length;
+  // D-216 (A) : un nouveau message du marché (offre acceptée, refusée ou expirée, approche d'un des nôtres, rachat…) arrête l'avance.
+  const evtAvant = m.compteurs['evt'] ?? 0;
   let n = 0;
   let total = 0;
   while (n < max) {
@@ -110,6 +112,7 @@ export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decis
     if (maintenant.some((d) => d.bloquante)) return { arret: 'bloquante', semaines: n, msParSemaine: total / n };
     if (maintenant.some((d) => derniereChance(d) && !derniereChanceAvant.has(cle(d)))) return { arret: 'derniere_chance', semaines: n, msParSemaine: total / n };
     if (maintenant.some((d) => !avant.has(cle(d)))) return { arret: 'decision', semaines: n, msParSemaine: total / n };
+    if (messagesAArreter(m, evtAvant).length) return { arret: 'message_marche', semaines: n, msParSemaine: total / n };
     if (mode === 'grand_prix' && m.date.annee === annee && grandsPrix(m).filter((g) => g.termine).length > gpAvant) return { arret: 'grand_prix', semaines: n, msParSemaine: total / n };
     // Une décision déjà connue dont l'échéance approche : on s'arrête aussi (le joueur ne la laisse pas filer sans le savoir).
     if (maintenant.some((d) => d.urgente && !urgentesAvant.has(cle(d)))) return { arret: 'urgence', semaines: n, msParSemaine: total / n };
@@ -118,6 +121,16 @@ export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decis
     await new Promise((r) => setTimeout(r, 0));
   }
   return { arret: 'limite', semaines: n, msParSemaine: total / n };
+}
+
+/**
+ * D-216 (A) : messages du marché qui arrêtent « Continuer » : tous, sauf les refus et expirations d'offres faites par l'équipe dans un domaine
+ * délégué (elle s'en occupe ; ils restent dans la boîte de réception).
+ */
+export function messagesAArreter(m: Monde, apres: number) {
+  const e = ecurieJoueur(m);
+  if (!e) return [];
+  return messagesMarche(m, e.id, apres).filter((ev) => !((ev.type === 'marche.offre_refusee' || ev.type === 'marche.offre_expiree') && iaDecide(e, domainePoste(String(ev.contexte['poste'] ?? 'pilote_titulaire')))));
 }
 
 export const r1 = (x: number) => Math.round(x * 10) / 10;

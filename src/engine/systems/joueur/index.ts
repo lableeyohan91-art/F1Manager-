@@ -28,7 +28,8 @@ import { contratEmploi, creerContrat, deciderProlongation, liberer, nePasProlong
 import { repondreAugmentation } from '../humain/interactions';
 import { repondreDepart } from '../humain/departs';
 import { commandePersonnaliserEcurie } from './livree';
-import { reprendreProlongationsPilotes } from '../marche';
+import { offresMarche, reprendreProlongationsPilotes } from '../marche';
+import { MERCATO } from '../../balance/marche';
 import { teamPrincipal, valeurMarche } from '../humain/decision';
 import { placesLibres } from '../humain/effectifs';
 import { financesDe, offresSponsors, operationsSponsors, plafond } from '../economie';
@@ -261,9 +262,11 @@ export const commandeIgnorerDemande: DefinitionCommande = {
 /* ------------------------------------------------------------------ Décisions en attente (consultation) */
 
 export interface DecisionEnAttente {
-  type: 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique';
+  type: 'rachat' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique';
   /** Phase 11c : offre de contrat ou opération exceptionnelle d'un sponsor. */
   offreSponsor?: string;
+  /** D-216 (B1) : offre de rachat d'un de nos contrats, en attente de notre accord. */
+  offreMarche?: string;
   /** Phase 12b : dilemme technique (alerte d'un responsable, événement de conception). */
   dilemme?: string;
   operation?: string;
@@ -332,6 +335,15 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
       const ech = { annee, semaine: FENETRE.fin };
       res.push({ type: 'poste_vacant', titre: `${libres > 1 ? `${libres} places` : 'Une place'} à pourvoir en ${suivante} : ${String(poste).replace(/_/g, ' ')}`, detail: `Marché ouvert de la semaine ${FENETRE.debut} à la semaine ${FENETRE.fin}.`, consequence: 'Sans recrutement, un remplaçant est engagé d’office en fin de saison.', echeance: ech, urgente: urgente(ech), bloquante: false, poste: poste as Poste });
     }
+  }
+  // D-216 (B1) : offres de rachat de nos contrats (pilotes ou personnel non délégués) : bloquantes, comme une demande de départ.
+  for (const o of offresMarche(monde)) {
+    if (o.beneficiaireIndemnite !== idEcurie || o.accordEmployeur !== 'en_attente' || o.statut !== 'en_attente' || iaDecide(e, domainePoste(o.poste))) continue;
+    const p = personneDe(monde, o.personne);
+    const acheteur = ecurieDe(monde, o.ecurie);
+    if (!p || !acheteur) continue;
+    const ech = ajouterSemaines({ annee: o.annee, semaine: o.semaine }, MERCATO.delaiOffreSemaines);
+    res.push({ type: 'rachat', titre: `${acheteur.nom} veut racheter ${nomDe(p)}`, detail: `Indemnité proposée : ${o.indemniteMEUR} M€. Contrat offert : ${o.salaireMEUR} M€ par an sur ${o.dureeAnnees} an(s), à partir de ${o.debut}.`, consequence: 'Sans réponse, l’offre expire et la personne reste.', echeance: ech, urgente: urgente(ech), bloquante: true, personne: p.id, offreMarche: o.id, poste: o.poste });
   }
   // Offres du marché : contre-propositions reçues.
   for (const o of Object.values(table(monde, TABLES.offres)) as unknown as { id: string; ecurie: string; personne: string; statut: string; salaireMEUR: number; contreOffreMEUR?: number }[]) {

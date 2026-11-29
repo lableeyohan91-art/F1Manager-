@@ -380,6 +380,9 @@ const MIGRATIONS: Record<number, Migration> = {
   39: (m) => ({ ...m, versionFormat: 40 }),
   // v40 → v41 (refonte de la livrée, 29/11) : couleur tertiaire facultative, trois styles de plus. Rien à transformer.
   40: (m) => ({ ...m, versionFormat: 41 }),
+  // v41 → v42 (D-216, rachat par offre à l'employeur) : accord de l'employeur facultatif sur les offres ; une offre en cours d'une ancienne
+  // sauvegarde (sans ce champ) garde l'ancienne règle (indemnité versée sans consultation). Rien à transformer.
+  41: (m) => ({ ...m, versionFormat: 42 }),
 };
 
 export function serialiser(monde: Monde): string {

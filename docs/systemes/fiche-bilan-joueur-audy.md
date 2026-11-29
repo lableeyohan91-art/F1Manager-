@@ -71,3 +71,10 @@ Ces deux points relèvent de l'équilibrage : je les mesure et les documente pou
 4. **C** (stars plus exigeantes avec les petites écuries) : d'accord, avec mesure avant / après ?
 5. **D, E, F** : d'accord pour les trois ?
 6. **G** : d'accord pour vérifier d'abord, et corriger si c'est un défaut ?
+
+## 7. Réalisation (29/11)
+
+- **A, B1, D faits** : voir `docs/rapports/d-216/rapport-b1-a.md` (règles, mesures avant / après, points défavorables).
+- Règle de l'IA face à une offre de rachat (`RACHAT_EMPLOYEUR`, provisoire) : elle garde ses piliers (meilleur pilote ; personnel de
+  niveau ≥ 15), sauf crise financière. Attributs lus : niveau de métier, état de crise des finances.
+- B2, C, E2, F, G : à faire.

@@ -148,8 +148,11 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Pré-accord** | Contrat signé pendant la fenêtre qui ne commence qu'une saison plus tard (ou deux) ; la personne reste chez son employeur jusque-là (phase 7a, D-117). |
 | **Contrat signé** | Statut d'un contrat conclu mais pas encore commencé (« signe ») ; il devient actif en semaine 50 de l'année qui précède son début (phase 7a). |
 | **Débauchage** | Recrutement d'une personne encore sous contrat (ou affiliée à une académie) à la date de début du nouveau contrat, contre une indemnité versée à son employeur (phase 7a). |
-| **Clause de rachat** | Montant inscrit au contrat qui permet à une autre écurie de libérer la personne sans l'accord de son employeur (phase 7a). |
-| **Indemnité de transfert** | Somme versée à l'employeur actuel lors d'un débauchage : la clause de rachat si elle existe, sinon l'indemnité exigée par l'écurie (phase 7a). |
+| **Clause de rachat** | Montant inscrit au contrat qui permettait à une autre écurie de libérer la personne sans l'accord de son employeur (phase 7a). **Supprimée pour les contrats d'emploi (D-216)** ; ne subsiste que pour l'affiliation d'académie. |
+| **Offre de rachat** | Offre d'une écurie pour une personne encore sous contrat ailleurs : l'indemnité exigée est proposée à l'employeur, qui l'accepte ou la refuse avant que la personne réponde (D-216). |
+| **Pilier** | Pour la règle de l'IA face à une offre de rachat : le meilleur pilote de l'écurie (ou presque aussi bon), ou un membre du personnel de niveau 15 ou plus. L'IA ne le cède pas, sauf crise financière (D-216). |
+| **Boîte de réception du marché** | Liste des faits du marché qui concernent l'écurie du joueur (offres acceptées, refusées, expirées, approches de ses gens, rachats, contrats signés qui tombent) ; un nouveau message arrête « Continuer » (D-216). |
+| **Indemnité de transfert** | Somme versée à l'employeur actuel lors d'un débauchage : l'indemnité exigée par l'écurie, versée à la signature si l'employeur a accepté l'offre de rachat (phase 7a, D-216). |
 | **Contre-attaque** | Réaction d'un employeur à une offre extérieure faite à son pilote : il le prolonge et l'augmente pour le garder (phase 7a). |
 | **Lassitude** | Envie d'un nouveau défi d'une personne installée depuis longtemps (et titrée) au même endroit ; calculée, modérée, jamais un départ automatique (D-117 ; pilotes en 7a, personnel en 7b). |
 | **Réputation de prédatrice** | Réputation d'une écurie qui débauche souvent : un coût (méfiance, indemnités plus chères), jamais une interdiction ; elle s'efface avec le temps (D-117). |

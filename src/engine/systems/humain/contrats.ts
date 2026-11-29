@@ -3,7 +3,6 @@
  * renouvellement du réservoir. Toutes les actions passent par des commandes (mêmes règles pour le joueur et l'IA).
  */
 
-import { RACHAT } from '../../balance/marche';
 import { causesConnues, dernierFait, noterFaitDepart } from './causes';
 import {
   BORNES_CONTRAT, INDEMNITE_RUPTURE, OFFRE_SALAIRE, PRIME_CONTINUITE, RESERVOIR_MINIMUM, SEUIL_PROLONGATION, SEMAINE_FIN_CONTRATS, SEMAINE_NEGOCIATIONS, TOURS_RECRUTEMENT,
@@ -117,8 +116,6 @@ export function proposerProlongation(monde: Monde, c: Contrat, auteur: string, s
     const ancienSalaire = c.salaireMEUR;
     c.fin = Math.max(c.fin, monde.date.annee) + duree;
     c.salaireMEUR = arrondi(salaire);
-    // Audit 6.8 : la clause de rachat suit le nouveau contrat (salaire × années restantes), comme à la signature.
-    if (c.clauses.rachatMEUR !== undefined) c.clauses.rachatMEUR = arrondi(c.salaireMEUR * Math.max(1, c.fin - monde.date.annee) * RACHAT.multiple);
     if (promesses.includes('statut_n1')) c.clauses.statutN1 = true;
     const evt = ajouterEvenement(monde, {
       type: 'negociation.accord', acteurs, importance: 2, visibilite: 'public', causes: [offreEvt.id],

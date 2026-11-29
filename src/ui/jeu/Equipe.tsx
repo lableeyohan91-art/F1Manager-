@@ -1,8 +1,8 @@
 /** Phase 10 — écrans Équipe, fiche d'une personne, Marché. Toutes les actions passent par les commandes du moteur. */
 import { useState } from 'preact/hooks';
 import {
-  contratSigne, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
-  type NegociationEnCours, type OffreMarche, type Personne,
+  contratSigne, disponibilite, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
+  type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
 import { commander, ecurieJoueur, meur, nom, nomEcurie, personne, verifier, type Partie } from './partie';
@@ -16,7 +16,8 @@ function situation(m: Partie['monde'], x: Personne): string {
   if (!c) return 'libre';
   const e = ecurieJoueur(m);
   const lie = x.statut === 'actif' ? nomEcurie(m, x.ecurie) : `sous contrat avec ${nomEcurie(m, c.organisation)}`;
-  const indemnite = e && c.organisation !== e.id ? ` · indemnité ≈ ${c.clauses.rachatMEUR ?? indemniteExigee(m, c, e, m.date.annee + 1)} M€` : '';
+  // D-216 : plus de clause de rachat ; c'est l'indemnité que son écurie demanderait (elle peut refuser de le libérer).
+  const indemnite = e && c.organisation !== e.id ? ` · indemnité demandée ≈ ${indemniteExigee(m, c, e, m.date.annee + 1)} M€` : '';
   return `${lie} jusqu’en ${c.fin}${indemnite}`;
 }
 import type { Navigation } from './Jeu';
@@ -267,9 +268,11 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
     ...(postesPossibles[0] === 'pilote_titulaire' ? { statutN1: n1 } : {}), ...(remplace ? { remplace } : {}),
   });
   const v = verifier(partie, 'marche.offre', prm());
+  const d = disponibilite(m, x, e, m.date.annee + 1, undefined, postesPossibles[0] as Poste);
   return (
     <div class="carte">
       <h3>Faire une offre pour {m.date.annee + 1}</h3>
+      {typeof d !== 'string' && d.beneficiaire && <p class="petit">Sous contrat avec {nomEcurie(m, d.beneficiaire)} : votre offre propose à son écurie une indemnité de <strong>{d.indemniteMEUR} M€</strong>. Elle accepte ou refuse de le libérer ; {x.prenom} {x.nom} ne répond qu’après son accord. L’indemnité n’est versée qu’à la signature.</p>}
       {!enFenetre(m) && <p class="muted">Le marché est fermé : il ouvre en semaine 26 et ferme en semaine 48.</p>}
       {enFenetre(m) && <p class="muted petit">Le marché est ouvert toute l’année ; les autres écuries sont surtout actives de fin juin à fin novembre. Une offre sans réponse expire au bout de 8 semaines.</p>}
       <div class="ligne-champs">
@@ -299,10 +302,20 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
   const [filtre, setFiltre] = useState<string>('pilote_titulaire');
-  const mesOffres = (Object.values(table(m, TABLES.offres)) as unknown as OffreMarche[]).filter((o) => o.ecurie === e.id);
+  const [masquerSignes, setMasquerSignes] = useState(true);
+  const [msg, noter] = useRetour();
+  const offres = Object.values(table(m, TABLES.offres)) as unknown as OffreMarche[];
+  const mesOffres = offres.filter((o) => o.ecurie === e.id);
+  // D-216 (B1) : offres de rachat de nos contrats, en attente de notre réponse (domaine non délégué : sinon l'équipe répond).
+  const rachats = offres.filter((o) => o.beneficiaireIndemnite === e.id && o.accordEmployeur === 'en_attente' && o.statut === 'en_attente');
+  const repondre = (o: OffreMarche, accepter: boolean) => {
+    noter(commander(partie, 'marche.reponse_rachat', { offre: o.id, accepter }), accepter ? `Accord donné : ${nom(personne(m, o.personne))} peut maintenant répondre à ${nomEcurie(m, o.ecurie)}.` : `Refusé : ${nom(personne(m, o.personne))} reste chez vous.`);
+    nav.rafraichir();
+  };
+  const messages = messagesMarche(m, e.id).filter((x) => x.date.annee === m.date.annee || (x.date.annee === m.date.annee - 1 && x.date.semaine > m.date.semaine)).reverse();
   const pilotes = filtre === 'pilote_titulaire';
   const candidats = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[])
-    .filter((x) => !x.joueur && x.statut !== 'retraite' && x.ecurie !== e.id && (pilotes ? x.poste.startsWith('pilote') && (x.statut === 'actif' || (x.carriere?.saisonsF1 ?? 0) > 0 || x.poste !== 'pilote_junior' || m.date.annee - x.anneeNaissance >= 18) : x.poste === filtre))
+    .filter((x) => !x.joueur && x.statut !== 'retraite' && x.ecurie !== e.id && !(masquerSignes && contratSigne(m, x.id)) && (pilotes ? x.poste.startsWith('pilote') && (x.statut === 'actif' || (x.carriere?.saisonsF1 ?? 0) > 0 || x.poste !== 'pilote_junior' || m.date.annee - x.anneeNaissance >= 18) : x.poste === filtre))
     .map((x) => ({ x, n: niveauMetier(x) }))
     .sort((a, b) => b.n - a.n)
     .slice(0, 40);
@@ -314,6 +327,22 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
           {POSTES_MARCHE.map((q) => <button key={q} class={`btn ${filtre === q ? 'actif' : ''}`} onClick={() => setFiltre(q)}>{poste(q)}</button>)}
         </div>
       </div>
+      {rachats.map((o) => {
+        const p = personne(m, o.personne);
+        return (
+          <div key={o.id} class="carte alerte-carte">
+            <h3>❗ {nomEcurie(m, o.ecurie)} veut racheter {nom(p)}</h3>
+            <p>Indemnité proposée : <strong>{meur(o.indemniteMEUR)}</strong>. Contrat offert à {p?.prenom} : {o.salaireMEUR} M€ par an sur {o.dureeAnnees} an(s), à partir de {o.debut}.</p>
+            <p class="muted petit">Accepter : {p?.prenom} choisit ensuite entre rester et partir ; l’indemnité vous est versée s’il signe. Refuser : il reste, mais s’il voulait partir, il vous en voudra.</p>
+            <div class="actions">
+              <button class="btn principal" onClick={() => repondre(o, true)}>Accepter l’indemnité</button>
+              <button class="btn" onClick={() => repondre(o, false)}>Refuser de le libérer</button>
+              <button class="btn" onClick={() => nav.ouvrirPersonne(o.personne)}>Voir sa fiche</button>
+            </div>
+          </div>
+        );
+      })}
+      {msg && <div class="carte"><p class="retour">{msg}</p></div>}
       {mesOffres.length > 0 && (
         <div class="carte">
           <h3>Mes offres</h3>
@@ -322,14 +351,21 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
             {mesOffres.map((o) => (
               <li key={o.id} onClick={() => nav.ouvrirPersonne(o.personne)}>
                 <div><strong>{nom(personne(m, o.personne))}</strong><div class="muted petit">{poste(o.poste)} · {o.salaireMEUR} M€ × {o.dureeAnnees} an(s)</div></div>
-                <span class={`etat-offre ${o.statut}`}>{LIB_STATUT[o.statut]}{o.salaireDemande ? ` (${o.salaireDemande} M€)` : ''}</span>
+                <span class={`etat-offre ${o.statut}`}>{o.statut === 'en_attente' && o.accordEmployeur === 'en_attente' ? `attend l’accord de ${nomEcurie(m, o.beneficiaireIndemnite ?? '')}` : LIB_STATUT[o.statut]}{o.salaireDemande ? ` (${o.salaireDemande} M€)` : ''}</span>
               </li>
             ))}
           </ul>
         </div>
       )}
+      {messages.length > 0 && (
+        <div class="carte">
+          <h3>📨 Boîte de réception du marché</h3>
+          <ul class="liste-faits">{messages.slice(0, 30).map((f) => <li key={f.id}><span class="muted petit">{f.date.annee} · sem. {f.date.semaine}</span> {f.texte}</li>)}</ul>
+        </div>
+      )}
       <div class="carte">
         <h3>Cibles possibles</h3>
+        <label class="case"><input type="checkbox" checked={masquerSignes} onChange={() => setMasquerSignes(!masquerSignes)} /> Masquer ceux qui ont déjà signé ailleurs</label>
         <ul class="liste-personnes">
           {candidats.map(({ x, n }) => {
             const c = contratEmploi(m, x.id);

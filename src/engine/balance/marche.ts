@@ -40,14 +40,22 @@ export const HORIZON = { progressionParAn: 0.9, poids: 0.6 };
 export const OFFRE_MARCHE = { min: 0.9, max: 1.2, plafondBase: 1.15, plafondAudace: 0.3 };
 
 /**
- * Clause de rachat inscrite dans un nouveau contrat de pilote titulaire : salaire × années restantes × multiple.
- * Indemnité exigée par une écurie (sans clause) : salaire × années restantes × multipleIndemnite, + majorations si c'est son meilleur pilote
- * ou si l'acheteur est réputé prédateur. Affilié d'académie : financement annuel × multipleAffiliation.
+ * Indemnité exigée par une écurie pour libérer une personne sous contrat : salaire × années restantes × multipleIndemnite, + majorations si
+ * c'est son meilleur pilote ou si l'acheteur est réputé prédateur. Affilié d'académie : financement annuel × multipleAffiliation.
+ * D-216 (B1) : plus de clause de rachat automatique ; l'indemnité est une offre que l'employeur accepte ou refuse.
  */
-export const RACHAT = { multiple: 1.5, multipleIndemnite: 2.0, majorationMeilleur: 0.5, majorationParPointPredateur: 0.1, multipleAffiliation: 3, minimumMEUR: 1 };
+export const RACHAT = { multipleIndemnite: 2.0, majorationMeilleur: 0.5, majorationParPointPredateur: 0.1, multipleAffiliation: 3, minimumMEUR: 1 };
 
 /** Un pilote sous contrat ne part que si l'offre le séduit nettement plus que rester (unités d'utilité). */
 export const INERTIE_CONTRAT = 0.12;
+
+/**
+ * D-216 (B1) — réponse d'une écurie (IA, ou domaine délégué du joueur) à une offre de rachat d'une personne sous contrat. Elle refuse de
+ * céder un « pilier » : son meilleur pilote (ou un pilote à moins de PRIME_CONTINUITE.pilote point de niveau du meilleur), ou un membre du
+ * personnel de niveau ≥ niveauPilierPersonnel (sur 20). Elle cède tout de même un pilier quand ses finances sont en crise ou sous
+ * administration (besoin d'argent). Les autres sont cédés contre l'indemnité exigée.
+ */
+export const RACHAT_EMPLOYEUR = { niveauPilierPersonnel: 15 };
 
 /** Contre-attaque de l'employeur : il prolonge et augmente un pilote courtisé qu'il veut garder, jusqu'à ce multiple de la meilleure offre extérieure. */
 export const CONTRE_ATTAQUE = { surenchere: 1.05, plafondValeur: 1.4 };

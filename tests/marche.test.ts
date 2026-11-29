@@ -67,14 +67,15 @@ describe('Phase 7a — marché des transferts des pilotes', () => {
     let signe: { c: Contrat; p: Personne } | undefined;
     for (const x of cibles) {
       const vendeur = financesDe(m, x.c.organisation) as Finances;
-      const avant = { tresorerieW: fW.tresorerieMEUR, recus: vendeur.comptes.transfertsRecus ?? 0 };
+      const avant = { indemnitesW: fW.comptes.indemnites, recus: vendeur.comptes.transfertsRecus ?? 0 };
       const r = moteur.commandes.executer(m, { type: 'marche.offre', auteur: tp, source: 'exterieur', parametres: { ecurie: 'eq_williams', personne: x.p.id, salaire: Math.round(valeurTitulaire(m, x.p) * 2.5), duree: 3, debut: 2028 } });
       if (!r.ok) continue;
       const o = offresMarche(m).find((y) => y.personne === x.p.id && y.ecurie === 'eq_williams')!;
       expect(o.indemniteMEUR).toBeGreaterThan(0);
       for (let i = 0; i < 6 && o.statut === 'en_attente'; i++) moteur.avancer(m, 1);
       if (o.statut !== 'acceptee') continue;
-      expect(fW.tresorerieMEUR).toBeCloseTo(avant.tresorerieW - o.indemniteMEUR, 5);
+      // D-216 : l'employeur répond d'abord, la personne ensuite (plusieurs semaines de comptes courants) : on suit la ligne des indemnités.
+      expect(fW.comptes.indemnites).toBeCloseTo(avant.indemnitesW + o.indemniteMEUR, 5);
       expect(vendeur.comptes.transfertsRecus ?? 0).toBeCloseTo(avant.recus + o.indemniteMEUR, 5);
       expect(ecurie(m, 'eq_williams').reputationPredateur).toBeGreaterThan(0);
       signe = x;

@@ -9,11 +9,16 @@ import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
 let m: Monde;
 const SAISONS = 7;
+/** Reculs relevés au fil de la simulation (les faits d'importance 1 peuvent être effacés plus tard : volume borné des événements). */
+const reculs: Evenement[] = [];
 
 beforeAll(() => {
   m = sc.creerMonde(8);
   const mo = sc.creerMoteur();
-  mo.avancer(m, 52 * SAISONS + 2);
+  for (let k = 0; k < 52 * SAISONS + 2; k++) {
+    mo.avancerUneSemaine(m);
+    if (m.date.semaine % 4 === 0) for (const x of Object.values(m.evenements) as Evenement[]) if (x.type === 'voiture.recul' && !reculs.some((y) => y.id === x.id)) reculs.push(x);
+  }
 }, 600_000);
 
 const evts = (type: string) => (Object.values(m.evenements) as Evenement[]).filter((x) => x.type === type);
@@ -48,7 +53,7 @@ describe('D-215 — carrière du manager', () => {
   });
 
   it('le recul de la voiture est expliqué, avec au moins une cause', () => {
-    const r = evts('voiture.recul');
+    const r = reculs;
     expect(r.length).toBeGreaterThan(0);
     for (const x of r) {
       expect((x.contexte['causes'] as string[]).length).toBeGreaterThan(0);
