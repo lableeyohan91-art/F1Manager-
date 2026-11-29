@@ -416,6 +416,11 @@ export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit:
 
 /** Places estimées gagnées par une décision prise au tour `t` (projection avec et sans, même hasard de projection). */
 export function estimerDecision(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, id: string, decision: Omit<OrdreCourse, 'tour' | 'pilote'>, t: number): number {
+  return estimerDecisionDetail(e, partants, circuit, d1MasseS, id, decision, t).moyenne;
+}
+
+/** Même estimation, avec le plus bas et le plus haut des scénarios imaginés (fourchette affichée au joueur, D-206). */
+export function estimerDecisionDetail(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, id: string, decision: Omit<OrdreCourse, 'tour' | 'pilote'>, t: number): { moyenne: number; min: number; max: number } {
   const graine = `${id}|${t}`;
   // Au bout de l'horizon, chaque voiture compte aussi les arrêts qu'il lui reste à faire (position « virtuelle » des équipes) :
   // sinon un arrêt avancé qui en impose un de plus, après l'horizon, paraîtrait gratuit.
@@ -428,15 +433,16 @@ export function estimerDecision(e: EtatCourse, partants: Map<string, Partant>, c
   // moyenne. Avant, une seule lecture du radar était prise pour certaine et le stratège conseillait des paris trop confiants.
   const fiab = (partants.get(id)?.bruitEstimation ?? EVALUATION.bruitBase) / EVALUATION.bruitBase;
   const n = e.humidites ? METEO_PISTE.scenariosRadar : 1;
-  let total = 0;
+  let total = 0, min = Infinity, max = -Infinity;
   for (let s = 0; s < n; s++) {
     const meteo = { bruit: fiab, cle: `${graine}|s${s}` };
     const sans = projeter(e, partants, circuit, d1MasseS, [], graine, EVALUATION.horizonTours, meteo);
     const avec = projeter(e, partants, circuit, d1MasseS, [{ tour: t, pilote: id, ...decision } as OrdreCourse], graine, EVALUATION.horizonTours, meteo);
     const dt = (virtuel(sans, id) - virtuel(avec, id)) / Math.max(1, e.tempsS / 30); // ~3 s ≈ 1 place pour départager
-    total += place(sans) - place(avec) + Math.max(-0.5, Math.min(0.5, dt * 0.1));
+    const g = place(sans) - place(avec) + Math.max(-0.5, Math.min(0.5, dt * 0.1));
+    total += g; min = Math.min(min, g); max = Math.max(max, g);
   }
-  return total / n;
+  return { moyenne: total / n, min, max };
 }
 
 /**

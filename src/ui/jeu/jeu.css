@@ -170,3 +170,4 @@ button.lien:hover { text-decoration: underline; }
 .pneu.p-tendre { border-color: var(--accent); } .pneu.p-moyen { border-color: var(--yellow); } .pneu.p-dur { border-color: var(--text); }
 .pneu.p-intermediaire { border-color: var(--green); } .pneu.p-pluie { border-color: #4a90d9; }
 .meteo-direct { margin: 0; } .meteo-direct svg { width: 100%; max-height: 160px; display: block; }
+.situation { margin: 8px 0; } .situation table { margin: 4px 0; }

@@ -3,10 +3,10 @@
  * avec la seule information visible (positions, écarts, tours faits sur les pneus, arrêts des autres, météo du moment) : jamais avec
  * l'avenir. Le joueur accepte (l'ordre est envoyé par la commande commune `course.ordre`) ou refuse.
  */
-import { CARBURANT, COMPOSES, CONSIGNES, EVALUATION, PNEUS_COURSE, RESSOURCES, UNDERCUT } from '../../balance/course';
+import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, NEUTRALISATIONS, PNEUS_COURSE, RESSOURCES, UNDERCUT } from '../../balance/course';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
-import { estimerDecision, humidite, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
+import { estimerDecision, estimerDecisionDetail, humidite, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
 import { METEO_PISTE } from '../../balance/course';
 import { arretEquipe, coutRelais, type Compose } from './course-tours';
 import type { ApercuCourse } from './index';
@@ -19,6 +19,8 @@ export interface PropositionCourse {
   ordre: Omit<OrdreCourse, 'tour' | 'pilote'>;
   /** D-203, lot 7 : places que le stratège pense gagner (projection sans connaissance de l'avenir, avec son erreur) ; conseil. */
   estimation: number; recommande: boolean;
+  /** D-206 : fourchette probable de l'estimation (places) : scénarios imaginés ± l'erreur habituelle du stratège. */
+  fourchette: [number, number];
 }
 
 const PNEU_SEC = (reste: number) => (reste <= 14 ? 'tendre' : reste <= 24 ? 'moyen' : 'dur') as 'tendre' | 'moyen' | 'dur';
@@ -29,7 +31,7 @@ const PNEU_SEC = (reste: number) => (reste <= 14 ? 'tendre' : reste <= 24 ? 'moy
  */
 export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: string) => string = (x) => x, tous = false): PropositionCourse[] {
   const e = a.etat, t = a.tour + 1;
-  const res: Omit<PropositionCourse, 'estimation' | 'recommande'>[] = [];
+  const res: Omit<PropositionCourse, 'estimation' | 'recommande' | 'fourchette'>[] = [];
   if (a.tour >= a.tours - 1) return [];
   const ordre = e.ordre.filter((id) => e.voitures[id]!.enCourse);
   const ecartDevant = new Map<string, number>();
@@ -98,10 +100,14 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
   for (const r of res) {
     const p = partants.get(r.pilote);
     const bruit = new Flux(etatInitialFlux(0, `estimation|${a.gp}|${r.cle}|${a.tour}`)).normale(0, p?.bruitEstimation ?? EVALUATION.bruitBase);
-    const est = Math.round((estimerDecision(e, partants, a.circuitPiste, a.d1MasseS, r.pilote, r.ordre, t) + bruit) * 10) / 10;
+    const det = estimerDecisionDetail(e, partants, a.circuitPiste, a.d1MasseS, r.pilote, r.ordre, t);
+    const est = Math.round((det.moyenne + bruit) * 10) / 10;
+    const sigma = p?.bruitEstimation ?? EVALUATION.bruitBase;
+    const fourchette: [number, number] = [Math.round(det.min + bruit - sigma), Math.round(det.max + bruit + sigma)];
     const recommande = est >= EVALUATION.seuilProposition;
-    const conseil = `Estimation du stratège : ${est >= 0 ? '+' : ''}${est.toLocaleString('fr-FR')} place${Math.abs(est) >= 2 ? 's' : ''} (${recommande ? 'conseillé' : 'déconseillé'} ; ce n'est qu'une estimation).`;
-    const x = { ...r, estimation: est, recommande, texte: `${r.texte} ${conseil}` };
+    const signe = (x: number) => `${x > 0 ? '+' : ''}${x}`;
+    const conseil = `Avis du stratège : entre ${signe(fourchette[0])} et ${signe(fourchette[1])} places, le plus probable ${signe(est)} (${recommande ? 'il conseille' : 'il déconseille'} ; à vous de décider).`;
+    const x = { ...r, estimation: est, recommande, fourchette, texte: `${r.texte} ${conseil}` };
     if (tous || recommande || r.type === 'meteo' || r.type === 'neutralisation' || r.type === 'rouge') sorties.push(x);
   }
   return sorties;
@@ -188,4 +194,28 @@ export function plagesPneus(reste: number): { famille: 'sec' | 'intermediaire' |
     if (der && der.famille === f) der.a = Math.min(1, h); else { if (der) der.a = Math.min(1, h); res.push({ famille: f, de: Math.min(1, h), a: Math.min(1, h) }); }
   }
   return res;
+}
+
+/**
+ * D-206 — « si on rentre maintenant » : perte d'un arrêt sur ce circuit (réduite sous voiture de sécurité ou VSC) et place estimée à la
+ * sortie des stands, avec les écarts du moment (les autres voitures supposées ne pas s'arrêter). Information qu'une équipe a en direct ;
+ * rien sur l'avenir. Sous voiture de sécurité, le peloton se resserre : l'estimation est alors approximative.
+ */
+export interface SiArret { perteS: number; /** perte d'un arrêt en course normale et sous voiture de sécurité (s) */ perteNormaleS: number; perteScS: number; place: number; devant: string | null; ecartDevantS: number | null; derriere: string | null; ecartDerriereS: number | null }
+
+export function siArretMaintenant(a: ApercuCourse, id: string): SiArret | null {
+  const e = a.etat, v = e.voitures[id], p = a.partants.find((x) => x.id === id);
+  if (!v || !p || !v.enCourse) return null;
+  const n = e.neutralisation;
+  const facteur = n?.type === 'sc' ? NEUTRALISATIONS.sc.facteurStand : n?.type === 'vsc' ? NEUTRALISATIONS.vsc.facteurStand : n?.type === 'rouge' ? 0 : 1;
+  const perteS = (a.etat.perteVoieS ?? ARRETS.perteVoieS) * facteur + (n?.type === 'rouge' ? 0 : arretEquipe(p.equipe).immobilisationS);
+  const sortie = v.temps + perteS;
+  const autres = e.ordre.filter((k) => k !== id && e.voitures[k]!.enCourse).map((k) => ({ k, t: e.voitures[k]!.temps })).sort((x, y) => x.t - y.t);
+  const i = autres.findIndex((x) => x.t > sortie);
+  const devant = i === 0 ? null : (i < 0 ? autres[autres.length - 1] : autres[i - 1]) ?? null;
+  const derriere = i < 0 ? null : autres[i] ?? null;
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  const immo = arretEquipe(p.equipe).immobilisationS, voie = a.etat.perteVoieS ?? ARRETS.perteVoieS;
+  return { perteS: r1(perteS), perteNormaleS: r1(voie + immo), perteScS: r1(voie * NEUTRALISATIONS.sc.facteurStand + immo), place: (i < 0 ? autres.length : i) + 1, devant: devant?.k ?? null, ecartDevantS: devant ? r1(sortie - devant.t) : null,
+    derriere: derriere?.k ?? null, ecartDerriereS: derriere ? r1(derriere.t - sortie) : null };
 }

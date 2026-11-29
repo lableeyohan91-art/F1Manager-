@@ -42,3 +42,21 @@ describe('D-206 — plages jointives', () => {
     for (let i = 1; i < p.length; i++) expect(p[i]!.de).toBeCloseTo(p[i - 1]!.a, 9);
   });
 });
+
+describe('D-206 — si on rentre maintenant', () => {
+  it('la place de sortie tient compte de la perte au stand, et la perte est réduite sous voiture de sécurité', async () => {
+    const { siArretMaintenant } = await import('../src/engine');
+    const m = sc.creerMonde(5), mo = sc.creerMoteur();
+    mo.avancer(m, 14);
+    const gp = (Object.values(table(m, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => !g.termine).sort((a, b) => a.manche - b.manche)[0]!;
+    const a = apercuGrandPrix(m, gp.id, 20)!;
+    const o = a.etat.ordre.filter((k) => a.etat.voitures[k]!.enCourse);
+    const tete = siArretMaintenant(a, o[0]!)!;
+    expect(tete.perteS).toBe(tete.perteNormaleS);
+    expect(tete.perteScS).toBeLessThan(tete.perteNormaleS);
+    // Le leader qui s'arrête ressort derrière toutes les voitures à moins de « perte » secondes de lui.
+    const t0 = a.etat.voitures[o[0]!]!.temps;
+    const devant = o.slice(1).filter((k) => a.etat.voitures[k]!.temps < t0 + tete.perteS).length;
+    expect(tete.place).toBe(devant + 1);
+  });
+});

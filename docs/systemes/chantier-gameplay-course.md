@@ -87,3 +87,15 @@ Une course complète : ≈ 63 ms (contre 22 ms avant le chantier), à cause des 
 - **Historique des pneus** de chaque voiture dans le classement (relais faits, relais en cours).
 - **Graphique météo** (`MeteoDirect`) : humidité mesurée jusqu'au tour en cours, radar de l'équipe sur 5 tours (imparfait), plages où
   chaque famille de pneus est la meilleure (`plagesPneus`, tirées des pénalités du moteur : aucun seuil recopié dans l'interface).
+
+## Infos de décision du joueur (D-207)
+
+Le stratège conseille, le joueur décide. Dans l'onglet de chaque pilote :
+
+- **Si on rentre maintenant** (`siArretMaintenant`, moteur) : perte au stand sur ce circuit (voie des stands × facteur de
+  neutralisation + immobilisation de l'équipe), place de sortie et écarts avec les voitures qui l'encadreraient, avec les écarts du
+  moment (les autres supposées ne pas s'arrêter ; approximatif sous voiture de sécurité, le peloton se resserrant).
+- **Voisins** (devant, derrière) : écart, tendance sur 3 tours, dernier temps au tour, pneus (composé, tours, arrêts).
+- **Derniers temps au tour** du pilote ; perte d'un arrêt ici, normale et sous voiture de sécurité.
+- **Avis du stratège en fourchette** (`estimerDecisionDetail`) : plus bas et plus haut des scénarios imaginés, ± l'erreur habituelle du
+  stratège (écart type de sa compétence), et la valeur la plus probable. L'avis lui-même ne change pas (même calcul qu'avant).

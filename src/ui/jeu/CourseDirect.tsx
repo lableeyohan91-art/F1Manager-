@@ -4,7 +4,7 @@
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, tableauPilote, moisDeSemaine, propositionsCourse, radar, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, siArretMaintenant, tableauPilote, moisDeSemaine, propositionsCourse, radar, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
@@ -71,6 +71,29 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [, setVersion] = useState(0);
   const precedent = useRef<ApercuCourse | null>(null);
   const a = apercuGrandPrix(m, gpId, tour);
+  // D-206 : temps cumulés de chaque voiture à la fin des tours déjà vus (derniers tours, tendance des écarts). Aperçus recalculés au besoin.
+  const instantanes = useRef(new Map<number, Record<string, number>>());
+  const tempsAu = (k: number): Record<string, number> | null => {
+    if (k < 0) return null;
+    let x = instantanes.current.get(k);
+    if (!x) {
+      const ap = k === a?.tour ? a : apercuGrandPrix(m, gpId, k);
+      if (!ap) return null;
+      x = Object.fromEntries(Object.entries(ap.etat.voitures).map(([id, v]) => [id, v.temps]));
+      instantanes.current.set(k, x);
+    }
+    return x;
+  };
+  /** Temps du tour `k` d'une voiture (s), arrêt compris. */
+  const tempsTour = (id: string, k: number) => { const t1 = tempsAu(k)?.[id], t0 = tempsAu(k - 1)?.[id]; return t1 !== undefined && t0 !== undefined && k >= 1 ? t1 - t0 : null; };
+  /** Évolution de l'écart avec une autre voiture sur les `n` derniers tours (s par tour, négatif = on se rapproche). */
+  const tendance = (id: string, autre: string, n = 3) => {
+    if (!a || a.tour < n + 1) return null;
+    const g = (k: number) => { const x = tempsAu(k); return x && x[id] !== undefined && x[autre] !== undefined ? Math.abs(x[id]! - x[autre]!) : null; };
+    const g1 = g(a.tour), g0 = g(a.tour - n);
+    return g1 !== null && g0 !== null ? (g1 - g0) / n : null;
+  };
+  const sec = (x: number) => `${x.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
   /** Durée d'un tour à l'écran (ms) pour une vitesse. */
   const dureeTour = (x: number) => (x === VITESSE_MAX || !a ? TOUR_MIN_MS : Math.max(TOUR_MIN_MS, (a.tempsS * 1000) / x));
   /** Moment important : repasser en x1, mettre en pause, ou rien, selon le choix du joueur. */
@@ -264,6 +287,33 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                         <span class="petit">{c >= 0 ? `marge ${c.toLocaleString('fr-FR')} tour${c >= 2 ? 's' : ''}` : `manque ${(-c).toLocaleString('fr-FR')} tour${c <= -2 ? 's' : ''} : économie forcée en fin de course`}</span>
                       </div>
                       <p class="muted petit">Arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? ` · prochain arrêt prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ' · plus d’arrêt prévu'}</p>
+                    </div>
+                  );
+                })()}
+                {(() => {
+                  // D-206 : de quoi décider seul (aucune connaissance de l'avenir).
+                  const sa = siArretMaintenant(a, id);
+                  const o = ordre.filter((k) => a.etat.voitures[k]!.enCourse), i = o.indexOf(id);
+                  const voisins = ([['devant', o[i - 1]], ['derrière', o[i + 1]]] as const).filter(([, k]) => k) as [string, string][];
+                  const derniers = [a.tour - 2, a.tour - 1, a.tour].filter((k) => k >= 1).map((k) => tempsTour(id, k)).filter((x): x is number => x !== null);
+                  const pneuDe = (k: string) => { const w = a.etat.voitures[k]!; return `${PNEU[w.composes[w.relais] ?? ''] ?? '?'}, ${w.tourRelais} t.${w.relais ? ` (${w.relais} arrêt${w.relais > 1 ? 's' : ''})` : ''}`; };
+                  return (
+                    <div class="situation">
+                      {sa && <p><strong>Si on rentre maintenant :</strong> ≈ {sec(sa.perteS)} au stand → ressort <strong>{sa.place}e</strong>{sa.devant ? `, ${sec(sa.ecartDevantS!)} derrière ${court(sa.devant)}` : ''}{sa.derriere ? `, ${sec(sa.ecartDerriereS!)} devant ${court(sa.derriere)}` : ''}.{nz?.type === 'sc' ? ' (Peloton qui se resserre : estimation approximative.)' : ''}</p>}
+                      <table class="compact">
+                        <thead><tr><th></th><th>Pilote</th><th>Écart</th><th title="évolution de l'écart sur les 3 derniers tours">Tendance</th><th>Dernier tour</th><th>Pneus</th></tr></thead>
+                        <tbody>
+                          {voisins.map(([ou, k]) => {
+                            const ecart = Math.abs(a.etat.voitures[id]!.temps - a.etat.voitures[k]!.temps), td = tendance(id, k), dt = tempsTour(k, a.tour);
+                            return (
+                              <tr key={k}><td class="muted">{ou}</td><td>{court(k)}</td><td>{sec(ecart)}</td>
+                                <td>{td === null ? '—' : Math.abs(td) < 0.05 ? 'stable' : td < 0 ? `se rapproche (${sec(-td)}/t.)` : `s'éloigne (${sec(td)}/t.)`}</td>
+                                <td>{dt === null ? '—' : sec(dt)}</td><td>{pneuDe(k)}</td></tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                      <p class="muted petit">Derniers tours de {court(id)} : {derniers.length ? derniers.map(sec).join(' · ') : '—'}{sa ? ` · arrêt ici : ≈ ${sec(sa.perteNormaleS)} (≈ ${sec(sa.perteScS)} sous voiture de sécurité)` : ''}</p>
                     </div>
                   );
                 })()}
