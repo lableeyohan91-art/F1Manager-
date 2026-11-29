@@ -53,8 +53,9 @@ Quand un pilote est prioritaire, son coéquipier :
 1. **ne l'attaque pas** : s'il est juste derrière lui, il ne tente pas de dépassement (il reste à l'écart minimal) ;
 2. **le laisse passer** s'il est juste devant lui (à moins de 1 s) et plus lent sur le tour : échange de places, qui coûte au pilote qui
    s'efface une petite perte de temps (`perteCederS`, proposé 0,4 s) ;
-3. **lui laisse le premier arrêt** si les deux devaient s'arrêter au même tour : le second s'arrête un tour plus tard (pas d'arrêt
-   double au même tour pour l'équipe qui a donné une consigne).
+3. **lui laisse le premier arrêt** si les deux s'arrêtent au même tour : il attend au stand que l'arrêt du prioritaire soit fini
+   (D-211 : pour toutes les écuries, le second pilote d'un double arrêt attend l'immobilisation du premier, + 1,5 s ; la consigne décide
+   qui passe en premier ; avant D-211 : décalage d'un tour).
 
 ### Le prix humain (systèmes existants : mémoire, relations, traits)
 

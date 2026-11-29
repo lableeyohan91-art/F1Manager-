@@ -5,7 +5,7 @@
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
-import { ARRETS, CARBURANT, CONSIGNE_EQUIPE, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, CARBURANT, CONSIGNE_EQUIPE, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
@@ -86,6 +86,9 @@ export interface Partant {
   /** Risque d'accident par tour hors consigne (le risque de la consigne de départ est déjà dans `abandonTour`) : une conduite plus
    * agressive décidée en course ajoute le surplus de risque, tour par tour. */
   pIncidentTour?: number; incidentDepart?: number;
+  /** Audit externe (M1) : usure hors consignes (`fReel` ÷ facteur des consignes du départ), fixée au départ. */
+  fBase?: number;
+  /** Audit externe (M2) : consommation de carburant suivie tour par tour (voir EtatVoiture). */
   /** D-208 : probabilité de base de désobéir à une consigne d'équipe (traits, relation avec le directeur) ; stratégie de départ choisie
    * par le joueur (respectée même sur piste mouillée au départ). */
   pDesobeir?: number; strategieImposee?: boolean;
@@ -113,6 +116,8 @@ export interface EtatVoiture {
   evaluationTour?: number;
   /** D-203, lot 2 : usure du train monté (tours équivalents) et sa vie réelle cachée (tours équivalents avant la falaise). */
   usureEq?: number; vieTrain?: number;
+  /** Audit externe (M2) : carburant consommé depuis le départ (en tours de consommation neutre). */
+  carburantUtilise?: number;
   /** Audit externe (H1) : dernier tour où la réaction à la météo attend, après un arrêt choisi par le joueur. */
   pariJusqua?: number;
   /** D-208 : consigne d'équipe vécue par cette voiture : places cédées au coéquipier prioritaire, situations déjà tirées (une fois par
@@ -150,6 +155,25 @@ export interface EtatCourse {
 function recharge(p: Partant): number {
   const en = CONSIGNES.batterie[p.consignes.batterie].energie;
   return PISTE.rechargeParTour * (en < 0 ? 1 - en : 1);
+}
+
+/**
+ * D-211 (porteur : « faut attendre comme en F1 ») — deux voitures d'une même écurie au stand au même tour : la seconde attend
+ * l'immobilisation de la première, plus `margeDoubleArretS`. Ordre : celle qui arrive la première (position en piste), sauf consigne
+ * d'équipe : le pilote prioritaire passe d'abord (l'autre peut refuser d'attendre, voir `obeit`). Renvoie l'attente (s) de chaque voiture.
+ */
+function attenteDoubleArret(e: EtatCourse, partants: Map<string, Partant>, t: number, ordre: string[], estArret: (id: string) => boolean, tirage: (cle: string) => Flux): Map<string, number> {
+  const res = new Map<string, number>(), parEcurie = new Map<string, string[]>();
+  for (const id of ordre) { if (!estArret(id)) continue; const ec = partants.get(id)!.ecurie ?? id; parEcurie.set(ec, [...(parEcurie.get(ec) ?? []), id]); }
+  for (const [ec, ids] of parEcurie) {
+    if (ids.length < 2) continue;
+    let pile = ids;
+    const prio = prioriteDe(e, ec, t), premier = ids[0]!;
+    if (prio && ids.includes(prio) && premier !== prio && obeit(e, e.voitures[premier]!, partants.get(premier)!, 'arret', ordre.indexOf(premier) + 1, tirage)) pile = [prio, ...ids.filter((x) => x !== prio)];
+    let attente = 0;
+    pile.forEach((id, k) => { if (k > 0) res.set(id, attente); attente += arretEquipe(partants.get(id)!.equipe).immobilisationS + ARRETS.margeDoubleArretS; });
+  }
+  return res;
 }
 
 /** D-208 : pilote prioritaire d'une écurie au tour `t` (dernière consigne d'effet), ou null. */
@@ -212,15 +236,19 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
   const k = COMPOSES[compose];
   const n = v.tourRelais + 1; // tour du relais (1 = pneus neufs)
   // D-203, lot 2 : usure accumulée (tours équivalents) et vie réelle cachée du train ; mise en température selon la chaleur.
-  const eq = v.usureEq ?? n - 1, vie = v.vieTrain ?? k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, p.fReel));
-  let pneus = k.ecart + k.usure * p.fReel * eq + ((k.chauffe as readonly number[])[n - 1] ?? 0) * facteurChauffe(e);
+  // Audit externe (M1) : `usureEq` cumule déjà la consigne de chaque tour ; la perte se calcule sur l'usure hors consignes.
+  const eq = v.usureEq ?? n - 1, vie = v.vieTrain ?? k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)));
+  let pneus = k.ecart + k.usure * usureBase(p) * eq + ((k.chauffe as readonly number[])[n - 1] ?? 0) * facteurChauffe(e);
   if (eq + 1 > vie) pneus += PNEUS_COURSE.falaise * (eq + 1 - vie);
   // Carburant : masse réelle de ce tour (charge de départ, consommation), écart à la masse moyenne de course déjà dans les sensibilités.
   const charge = CARBURANT.charge[p.consignes.charge ?? 'neutre'];
   const depart = CARBURANT.masseNeutreKg * (1 + charge);
   const masse = Math.max(0, depart * (1 - (t - 0.5) / e.tours));
   let carburant = effetMasse(masse - CONDITIONS_COURSE.carburantMoyenKg, d1MasseS, e.tempsS);
-  const conso = e.tours * CONSIGNES.carburant[p.consignes.carburant].conso;
+  // Audit externe (M2) : consommation réelle des tours déjà faits, puis la consigne en cours jusqu'à l'arrivée (avant : la consigne du
+  // moment comptait pour toute la course, et changer de consigne effaçait la dette).
+  const consoTour = CONSIGNES.carburant[p.consignes.carburant].conso;
+  const conso = (v.carburantUtilise ?? (t - 1) * consoTour) + (e.tours - t + 1) * consoTour;
   const manque = Math.max(0, conso - e.tours * (1 + RESSOURCES.margeCarburant + charge));
   // D-203, lot 6 : l'économie forcée se paie dans le dernier tiers de la course (on a roulé plus vite avant).
   if (t > e.tours * (1 - RESSOURCES.partFinEconomie)) carburant += (manque * RESSOURCES.economieParTourManquant) / (e.tours * RESSOURCES.partFinEconomie);
@@ -257,17 +285,6 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
   const ecartDevant = new Map<string, number>();
   prevOrdre.forEach((id, i) => { if (i > 0) ecartDevant.set(id, e.voitures[id]!.temps - e.voitures[prevOrdre[i - 1]!]!.temps); });
   decisionsStrategie(e, partants, t, prevOrdre, ecartDevant, tirage, circuit, d1MasseS);
-  // D-208 : deux coéquipiers qui devaient s'arrêter au même tour : le pilote prioritaire passe d'abord, l'autre un tour plus tard.
-  if (e.consignesEquipe) for (const id of prevOrdre) {
-    const p = partants.get(id)!, prio = prioriteDe(e, p.ecurie, t);
-    if (!prio || prio === id || !e.voitures[prio]?.enCourse || partants.get(prio)?.ecurie !== p.ecurie) continue;
-    const auStand = (w: EtatVoiture) => w.relais < w.plan.length - 1 && w.tourRelais + 1 >= w.plan[w.relais]!;
-    const v = e.voitures[id]!;
-    if (auStand(v) && auStand(e.voitures[prio]!) && v.ordreTour !== t && obeit(e, v, p, 'arret', prevOrdre.indexOf(id) + 1, tirage)) {
-      v.plan = [...v.plan]; v.plan[v.relais]! += 1;
-      if (v.plan[v.relais + 1] !== undefined && v.plan[v.relais + 1]! > 1) v.plan[v.relais + 1]! -= 1;
-    }
-  }
   const propre = new Map<string, { fin: number; arret: boolean; tourS: number }>();
   for (const id of prevOrdre) {
     const v = e.voitures[id]!, p = partants.get(id)!;
@@ -278,7 +295,8 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
     // 13c-1 : petite erreur (sortie large, blocage de roue).
     // 13c-3 : la fatigue et la pression de fin de course (podium, voiture juste derrière) rendent les erreurs plus probables.
     // D-203, lot 6 : la conduite du tour (consigne en cours) règle le risque de petite erreur.
-    let pErr = (p.pErreur ?? 0) * CONSIGNES.conduite[p.consignes.conduite].incident;
+    // Audit externe (M3) : la pluie multiplie les erreurs selon l'humidité du tour (avant : seulement si la course partait sous la pluie).
+    let pErr = (p.pErreur ?? 0) * CONSIGNES.conduite[p.consignes.conduite].incident * (1 + (NEUTRALISATIONS.erreurPluie - 1) * humidite(e, t));
     const H = HUMAIN_COURSE, fMax = H.fatigueParPoint * (H.exigenceMax - H.exigenceNeutre) * H.conditionMax;
     pErr *= 1 + H.erreurFatigue * (fatigue(e, p, t) / fMax);
     const rang = prevOrdre.indexOf(id), derriere = prevOrdre[rang + 1];
@@ -289,6 +307,8 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
     if ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS) tourS += circuit.airPerturbe;
     propre.set(id, { fin: v.temps + tourS, arret, tourS });
   }
+  // D-211 : double arrêt : la seconde voiture d'une écurie attend que la première ait fini au stand.
+  for (const [id, w] of attenteDoubleArret(e, partants, t, prevOrdre, (x) => propre.get(x)!.arret, tirage)) { const x = propre.get(id)!; x.fin += w; x.tourS += w; }
   const nouvel: string[] = [];
   for (const id of prevOrdre) {
     const v = e.voitures[id]!, p = partants.get(id)!;
@@ -363,9 +383,10 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
       // Pneus de pluie ou intermédiaires sur piste trop sèche : ils surchauffent et s'usent beaucoup plus vite (lot 10).
       const c = v.composes[v.relais] as string, hh = humidite(e, t);
       const mauvais = hh < (METEO_PISTE.seuilSecPourUsure[c] ?? -1) ? (METEO_PISTE.usureMauvais[c] ?? 1) : 1;
-      v.usureEq = (v.usureEq ?? 0) + mauvais * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
+      v.usureEq = (v.usureEq ?? 0) + mauvais * facteurConsigneUsure(p.consignes) * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
     }
     v.reserve = Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p));
+    v.carburantUtilise = (v.carburantUtilise ?? 0) + CONSIGNES.carburant[p.consignes.carburant].conso;
     v.tour = t;
     if (p.abandonTour !== null && t >= p.abandonTour) v.enCourse = false;
   }
@@ -386,11 +407,8 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     if (o.tour !== t) continue;
     const v = e.voitures[p.id];
     if (!v || !v.enCourse) continue;
-    if (o.consignes) {
-      const avant = CONSIGNES.conduite[p.consignes.conduite].usure * CONSIGNES.pneus[p.consignes.pneus].usure;
-      p.consignes = { ...p.consignes, ...o.consignes };
-      p.fReel *= (CONSIGNES.conduite[p.consignes.conduite].usure * CONSIGNES.pneus[p.consignes.pneus].usure) / avant;
-    }
+    // Audit externe (M1) : la nouvelle consigne compte pour l'usure des tours suivants seulement (elle ne réécrit plus le relais déjà fait).
+    if (o.consignes) p.consignes = { ...p.consignes, ...o.consignes };
     // « Garder ces pneus » : la réaction automatique à la météo attend que la piste corresponde aux pneus. Audit externe (H1) : un arrêt
     // choisi par le joueur ne la bloque plus que `toursPari` tours (avant : jusqu'à l'arrivée si la pluie ne venait pas).
     if (o.garderPneus) { v.garderPneus = true; delete v.changementPrevu; }
@@ -414,7 +432,10 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
 function risqueEnCourse(e: EtatCourse, partants: Map<string, Partant>, t: number, tirage: (cle: string) => Flux): void {
   for (const p of partants.values()) {
     if (!p.pIncidentTour || p.abandonTour !== null) continue;
-    const surplus = CONSIGNES.conduite[p.consignes.conduite].incident - (p.incidentDepart ?? 1);
+    // Audit externe (M3) : une averse en cours de course ajoute aussi du risque (au-delà de l'humidité du départ, déjà dans le tirage
+    // d'avant course).
+    const pluie = (INCIDENT.multiplicateurPluie - 1) * Math.max(0, humidite(e, t) - humidite(e, 0));
+    const surplus = CONSIGNES.conduite[p.consignes.conduite].incident - (p.incidentDepart ?? 1) + pluie;
     if (surplus <= 0 || !e.voitures[p.id]?.enCourse) continue;
     if (tirage(`${p.id}|r${t}`).chance(surplus * p.pIncidentTour)) { p.abandonTour = t; p.abandonCause = 'incident'; }
   }
@@ -482,7 +503,7 @@ export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit:
     ps.set(id, { ...p, consignes: { ...p.consignes }, abandonTour: p.abandonTour !== null && p.abandonTour <= e.tour ? p.abandonTour : null, pErreur: 0, pIncidentTour: 0,
       ordres: [...(p.ordres ?? []).filter((o) => o.tour > e.tour), ...ordres.filter((o) => o.pilote === id)] });
     const v = c.voitures[id];
-    if (v) { const k = COMPOSES[v.composes[v.relais] as Compose]; v.vieTrain = k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, p.fEstime ?? p.fReel)); }
+    if (v) { const k = COMPOSES[v.composes[v.relais] as Compose]; v.vieTrain = k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * usureBase(p) / p.fReel)); }
   }
   const tir = (cle: string) => new Flux(etatInitialFlux(0, `projection|${graine}|${cle}`));
   const fin = Math.min(c.tours, e.tour + horizon);
@@ -563,10 +584,19 @@ function facteurChauffe(e: EtatCourse): number {
   return Math.min(P.chauffeMax, Math.max(P.chauffeMin, 1 + P.chauffeParDegre * (P.temperatureReference - e.temperatureC)));
 }
 
+/** Audit externe (M1) : facteur d'usure des consignes en cours (conduite × gestion des pneus). */
+export function facteurConsigneUsure(c: ConsignesCourse): number {
+  return CONSIGNES.conduite[c.conduite].usure * CONSIGNES.pneus[c.pneus].usure;
+}
+/** Usure de la voiture hors consignes (circuit, pilote, voiture, chaleur) : `fReel` est calculé avec les consignes du départ. */
+function usureBase(p: Partant): number {
+  return p.fBase ?? p.fReel;
+}
+
 /** Nouveau train de pneus monté : usure à zéro, vie réelle tirée autour de la vie nominale (inconnue de l'équipe). */
 function nouveauTrain(v: EtatVoiture, p: Partant, tirage: (cle: string) => Flux): void {
   const k = COMPOSES[v.composes[v.relais] as Compose];
-  const nominale = k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, p.fReel));
+  const nominale = k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)));
   v.usureEq = 0;
   v.vieTrain = nominale * Math.max(PNEUS_VARIABLES.vieMin, 1 + tirage(`${v.id}|vie${v.relais}`).normale(0, PNEUS_VARIABLES.aleaVie));
 }
@@ -667,7 +697,7 @@ function replanifier(e: EtatCourse, v: EtatVoiture, p: Partant, fin: number, tou
   const f = p.fEstime ?? p.fReel;
   const { immobilisationS } = arretEquipe(p.equipe);
   const perte = (((e.perteVoieS ?? ARRETS.perteVoieS) + immobilisationS) / e.tempsS) * 100;
-  const pluie = !!e.departPluie || !!e.changementsMeteo?.length || !!e.averses?.length || v.composes.some((c) => c === 'pluie' || c === 'intermediaire');
+  const pluie = v.composes.slice(0, v.relais + 1).some((c) => c === 'pluie' || c === 'intermediaire');
   const dejaSecs = new Set(v.composes.slice(0, v.relais + 1).filter((c) => c !== 'pluie' && c !== 'intermediaire'));
   // Piste mouillée au prochain tour, ou pneus imposés hors des pneus secs : un seul choix de composé.
   // Humidité du tour en cours seulement (aucune connaissance de l'avenir) : sur piste humide, le meilleur pneu pluie ou intermédiaire.
@@ -683,7 +713,10 @@ function replanifier(e: EtatCourse, v: EtatVoiture, p: Partant, fin: number, tou
   const R = toursRestants, min = ARRETS.relaisMin;
   const table = new Map<Compose, number[]>();
   for (const c of secs) { const r: number[] = [0]; for (let l = 1; l <= R; l++) r.push(coutRelais(c, l, f)); table.set(c, r); }
-  const valide = (c: Compose[]) => (!impose || c[0] === impose) && (pluie || mouille || new Set([...dejaSecs, ...c]).size >= 2);
+  // Audit externe (B1) : la règle des deux composés secs tombe seulement si des pneus pluie ou intermédiaires ont servi (ou serviront dans
+  // ce plan), pas parce qu'une averse existe quelque part dans la course (l'équipe ne connaît pas l'avenir).
+  const mouillesPlan = (c: Compose[]) => c.some((x) => x === 'pluie' || x === 'intermediaire');
+  const valide = (c: Compose[]) => (!impose || c[0] === impose) && (pluie || mouille || mouillesPlan(c) || new Set([...dejaSecs, ...c]).size >= 2);
   const garder = (c: Compose[], l: number[], cout: number) => { if (!best || cout < best.cout - 1e-9) best = { c, l, cout }; };
   for (const a of premiers) {
     const ta = table.get(a)!;
@@ -772,10 +805,13 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
     const f = tirage(`${id}|t${t}`);
     const { arret, perteArretS } = tempsDuTour(e, v, p, d1MasseS, circuit.perteVoieS, (x) => f.chance(x), facteurStand);
     arrets.set(id, arret ? perteArretS : 0);
-    if (arret) { v.relais++; v.tourRelais = 0; v.dernierArret = t; delete v.devantAuArret; nouveauTrain(v, p, tirage); } else { v.tourRelais++; v.usureEq = (v.usureEq ?? 0) + PNEUS_VARIABLES.neutralisationUsure; }
+    if (arret) { v.relais++; v.tourRelais = 0; v.dernierArret = t; delete v.devantAuArret; delete v.derriereAuArret; nouveauTrain(v, p, tirage); } // audit externe (B2) else { v.tourRelais++; v.usureEq = (v.usureEq ?? 0) + PNEUS_VARIABLES.neutralisationUsure; }
     v.reserve = Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p));
+    v.carburantUtilise = (v.carburantUtilise ?? 0) + CONSIGNES.carburant[p.consignes.carburant].conso;
     v.tour = t;
   }
+  // D-211 : double arrêt sous neutralisation (pas sous drapeau rouge : tout le monde change ses pneus à l'arrêt, sans perte).
+  if (n.type !== 'rouge') for (const [id, w] of attenteDoubleArret(e, partants, t, ordre, (x) => arrets.get(x)! > 0, tirage)) arrets.set(id, arrets.get(id)! + w);
   // Nouveaux temps : rythme imposé, regroupement (voiture de sécurité, drapeau rouge), puis perte des arrêts.
   const K = n.type === 'vsc' ? N.vsc : n.type === 'sc' ? N.sc : N.rouge;
   let precedent = 0;
@@ -832,7 +868,7 @@ export function courirSurPiste(grille: string[], partants: Partant[], tours: num
   }
   if (circuit.exigencePhysique !== undefined) e.exigencePhysique = circuit.exigencePhysique;
   if (circuit.temperatureC !== undefined) e.temperatureC = circuit.temperatureC;
-  for (const p of partants) nouveauTrain(e.voitures[p.id]!, p, tirage);
+  for (const p of partants) { p.fBase ??= p.fReel / facteurConsigneUsure(p.consignes); nouveauTrain(e.voitures[p.id]!, p, tirage); }
   const parId = new Map(partants.map((p) => [p.id, p]));
   // 13e : `jusquAuTour` arrête la course à la fin de ce tour (aperçu de la course regardée en direct).
   const fin = jusquAuTour === undefined ? tours : Math.min(tours, jusquAuTour);

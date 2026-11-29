@@ -156,8 +156,11 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
       if (a.tour > enCours.tour) { setFaits((x) => [{ tour: a.tour, texte: `Proposition non retenue, le moment est passé : ${enCours.texte}` }, ...x]); setEnCours(null); }
       return;
     }
-    if (presentees.current.size >= BUDGET_PROPOSITIONS) return;
-    const p = propositionsCourse(a, e.id, court).find((x) => !presentees.current.has(x.cle));
+    // Audit externe (I3) : les alertes (météo, neutralisation, drapeau rouge) ne comptent pas dans le budget ; seules les décisions au
+    // choix du stratège (undercut, couverture, overcut) sont limitées à BUDGET_PROPOSITIONS par course.
+    const auChoix = (t: string) => t === 'undercut' || t === 'couverture' || t === 'overcut';
+    const faites = [...presentees.current].filter((k) => auChoix(k.split('|')[0]!)).length;
+    const p = propositionsCourse(a, e.id, court).find((x) => !presentees.current.has(x.cle) && (!auChoix(x.type) || faites < BUDGET_PROPOSITIONS));
     if (p) { presentees.current.add(p.cle); setEnCours({ ...p, tour: a.tour }); if (lecture) momentImportant(); }
   }, [tour, mode]);
 

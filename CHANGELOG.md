@@ -870,5 +870,8 @@ Aucun code à ce stade.
 - La batterie « conservatrice » a un effet réel (recharge plus rapide, léger ralentissement).
 - Un seul radar par écurie : l'affichage et le stratège ne se contredisent plus.
 
+- Double arrêt : la seconde voiture d'une écurie attend la fin de l'arrêt de la première (D-211).
+- Usure des pneus et consommation de carburant suivies tour par tour selon la consigne du tour ; risque d'erreur et d'accident selon l'humidité du tour ; règle des deux composés levée seulement après des pneus de pluie ; alertes hors du budget de propositions ; style de l'écurie pris en compte par les propositions ; avis du stratège stable d'un tour à l'autre (audit externe).
+
 ### Mesures
 - Rapport `docs/rapports/gameplay-course/rapport.md` : banc des décisions, cinq profils de joueur, circuits, 20 situations reproductibles, saisons complètes.

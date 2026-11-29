@@ -352,7 +352,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number): Gra
       ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? NOTE_DEFAUT, condition: c.p.competences['condition'] ?? NOTE_DEFAUT, sangFroid: c.p.traits['sangFroid'] ?? NOTE_DEFAUT,
       // `course.erreurs` = 0 : aucune petite erreur (banc d'essai).
       pErreur: parametre(monde, 'course.erreurs', 1) <= 0 ? 0 : (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (NOTE_MAX - (c.p.competences['regularite'] ?? NOTE_DEFAUT))) /* × consigne du tour (course-piste) */
-        * (gp.pluie ? NEUTRALISATIONS.erreurPluie : 1) * (circuit.exigences.risqueAccident / NEUTRALISATIONS.risqueReference),
+        /* × humidité du tour (course-piste, audit externe M3) */ * (circuit.exigences.risqueAccident / NEUTRALISATIONS.risqueReference),
     }));
     const facilite = circuit.course ? PISTE.faciliteParDifficulte[circuit.course.difficulteDepassement - 1]!
       : PISTE.facileBase + PISTE.facileParPoint * ((circuit.exigences.lignesDroites ?? 3) - 1);

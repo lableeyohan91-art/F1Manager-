@@ -28,11 +28,14 @@ function jouerAssiste(m: any, gp: any, profil: 'B' | 'C' | 'D'): { a: any; ordre
   const vues = new Set<string>(); let acceptees = 0; const batterie = new Map<string, string>();
   for (let k = 0; k < a0.tours - 1; k++) {
     const a = eng.apercuGrandPrix(m, gp.id, k)!;
-    if (acceptees < BUDGET || profil === 'D') for (const p of eng.propositionsCourse(a, ECURIE, (x: string) => x, profil === 'D')) {
-      if (vues.has(p.cle)) continue; vues.add(p.cle);
+    // Comme l'écran (audit externe, I3) : seules les décisions au choix du stratège comptent dans le budget, pas les alertes.
+    const auChoix = (t: string) => t === 'undercut' || t === 'couverture' || t === 'overcut';
+    for (const p of eng.propositionsCourse(a, ECURIE, (x: string) => x, profil === 'D')) {
+      if (vues.has(p.cle)) continue;
+      if (profil !== 'D' && auChoix(p.type) && acceptees >= BUDGET) continue;
+      vues.add(p.cle);
       if (profil !== 'D' && !p.recommande) continue;
-      ordres.push({ tour: k + 1, pilote: p.pilote, ...p.ordre }); acceptees++;
-      if (acceptees >= BUDGET && profil !== 'D') break;
+      ordres.push({ tour: k + 1, pilote: p.pilote, ...p.ordre }); if (auChoix(p.type)) acceptees++;
     }
     if (profil === 'C') for (const id of ids) {
       const v = a.etat.voitures[id]; if (!v.enCourse) continue;

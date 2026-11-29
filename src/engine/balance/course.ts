@@ -136,7 +136,7 @@ export const CARBURANT = { charge: { reduite: -0.05, neutre: 0, reserve: 0.03 },
  * du tracé) + `perteEntreeSortieS` (s : freinage d'entrée et relance de sortie, que le calcul de la fiche ne compte pas ; 6 s ramène la
  * moyenne des 30 circuits à ≈ 20,7 s, proche des `perteVoieS` = 21 s utilisés jusque-là, en gardant les écarts entre circuits).
  */
-export const ARRETS = { perteVoieS: 21, perteEntreeSortieS: 6, immobilisationMinS: 2, parPointRapidite: 0.015, parPointFatigue: 0.005, erreurParPoint: 0.002, perteErreurS: 4, defaut: 70, arretsMax: 3, erreurEstimation: 0.1, /** plancher du facteur d'usure estimé (× vraie usure) */ estimationMin: 0.5, /** D-208, audit externe : longueur minimale d'un relais (tours), partout (stratégie de départ, recalcul en course, propositions, validation du joueur) */ relaisMin: 5, /** pas de la recherche des stratégies à 2 arrêts (tours ; coût de calcul) */ pasRecherche: 2 };
+export const ARRETS = { perteVoieS: 21, perteEntreeSortieS: 6, immobilisationMinS: 2, parPointRapidite: 0.015, parPointFatigue: 0.005, erreurParPoint: 0.002, perteErreurS: 4, defaut: 70, arretsMax: 3, erreurEstimation: 0.1, /** plancher du facteur d'usure estimé (× vraie usure) */ estimationMin: 0.5, /** D-208, audit externe : longueur minimale d'un relais (tours), partout (stratégie de départ, recalcul en course, propositions, validation du joueur) */ relaisMin: 5, /** pas de la recherche des stratégies à 2 arrêts (tours ; coût de calcul) */ pasRecherche: 2, /** D-211 : double arrêt d'une écurie au même tour : la seconde voiture attend l'immobilisation de la première, plus cette marge (s) pour dégager le stand */ margeDoubleArretS: 1.5 };
 
 /* ===================================================================== Phase 13b — la piste (D-194, D-195) */
 
@@ -301,13 +301,13 @@ export const PNEUS_VARIABLES = { aleaVie: 0.1, vieMin: 0.7, suiviUsure: 0.35, ne
  * panne ni de neutralisation future, météo connue jusqu'au tour en cours, vie nominale des pneus). Son estimation (en places) reçoit une
  * erreur d'écart type `bruitBase` × (1 − `bruitParPoint` × (stratégie − 12)), bornée à [`bruitMin`, `bruitMax`] : même le meilleur se
  * trompe. Il agit si l'estimation dépasse le seuil de son style (`seuils`), abaissé de `risqueHorsPoints` hors des points (il tente
- * davantage) et relevé de `prudencePodium` sur le podium (il protège). Le joueur reçoit les propositions dont l'estimation dépasse
- * `seuilProposition`, avec l'estimation affichée.
+ * davantage) et relevé de `prudencePodium` sur le podium (il protège). Les propositions au joueur suivent la même règle, avec le style de
+ * son écurie (audit externe, I4), et affichent l'estimation.
  */
 export const EVALUATION = {
   bruitBase: 0.9, bruitParPoint: 0.04, bruitMin: 0.3, bruitMax: 1.6,
   seuils: { prudent: 0.8, equilibre: 0.5, offensif: 0.2 } as Record<string, number>,
-  risqueHorsPoints: 0.3, prudencePodium: 0.3, points: 10, podium: 3, seuilProposition: 0.3,
+  risqueHorsPoints: 0.3, prudencePodium: 0.3, points: 10, podium: 3,
   /** Coût de calcul : la projection s'arrête `horizonTours` tours plus loin ; une occasion n'est réévaluée qu'après `intervalleTours`. */
   horizonTours: 15, intervalleTours: 3,
   /** Audit externe : départage des places estimées par le temps : un tour ÷ `toursParPlace` ≈ une place (≈ 3 s), avec le poids

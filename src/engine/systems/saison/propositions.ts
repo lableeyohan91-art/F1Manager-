@@ -6,7 +6,7 @@
 import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, NEUTRALISATIONS, PNEUS_COURSE, PNEUS_VARIABLES, RESSOURCES, UNDERCUT } from '../../balance/course';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
-import { estimerDecision, estimerDecisionDetail, humidite, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
+import { estimerDecision, estimerDecisionDetail, humidite, seuilDecision, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
 import { METEO_PISTE } from '../../balance/course';
 import { arretEquipe, coutRelais, meilleureStrategie, motifStrategie, type Compose } from './course-tours';
 export { motifStrategie };
@@ -83,7 +83,8 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
     // Undercut ou couverture : mêmes règles que le stratège (style équilibré).
     const tb = v.toursBloque;
     v.toursBloque = (ecartDevant.get(id) ?? Infinity) < UNDERCUT.ecartBloqueS ? (tb ?? 0) + 1 : 0;
-    const o = occasion(e, partants, t, ordre, ecartDevant, id, 'equilibre');
+    // Audit externe (I4) : les occasions suivent le style de stratégie de l'écurie (réglé par le joueur), comme pour l'IA.
+    const o = occasion(e, partants, t, ordre, ecartDevant, id, partants.get(id)?.style ?? 'equilibre');
     v.toursBloque = tb;
     if (o === 'undercut' && devant) res.push({ cle: cle('undercut'), pilote: id, type: 'undercut', ordre: { arret: suivant as never },
       texte: `${nom(id)} est bloqué derrière ${nom(devant)} depuis ${(tb ?? 0) + 1} tours, à ${(ecartDevant.get(id) ?? 0).toFixed(1)} s. Undercut possible : on rentre maintenant ? Risque : ressortir dans le trafic.` });
@@ -98,12 +99,13 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
   const sorties: PropositionCourse[] = [];
   for (const r of res) {
     const p = partants.get(r.pilote);
-    const bruit = new Flux(etatInitialFlux(0, `estimation|${a.gp}|${r.cle}|${a.tour}`)).normale(0, p?.bruitEstimation ?? EVALUATION.bruitBase);
+    const bruit = new Flux(etatInitialFlux(0, `estimation|${a.gp}|${r.cle}`)) /* audit externe (I6) : une erreur par occasion, pas par tour */.normale(0, p?.bruitEstimation ?? EVALUATION.bruitBase);
     const det = estimerDecisionDetail(e, partants, a.circuitPiste, a.d1MasseS, r.pilote, r.ordre, t);
     const est = Math.round((det.moyenne + bruit) * 10) / 10;
     const sigma = p?.bruitEstimation ?? EVALUATION.bruitBase;
     const fourchette: [number, number] = [Math.round(det.min + bruit - sigma), Math.round(det.max + bruit + sigma)];
-    const recommande = est >= EVALUATION.seuilProposition;
+    // Audit externe (I4) : même seuil que le stratège de l'IA (style de l'écurie, position : on tente plus hors des points, on protège un podium).
+    const recommande = est >= seuilDecision(p?.style ?? 'equilibre', ordre.indexOf(r.pilote) + 1);
     const signe = (x: number) => `${x > 0 ? '+' : ''}${x}`;
     const conseil = `Avis du stratège : entre ${signe(fourchette[0])} et ${signe(fourchette[1])} places, le plus probable ${signe(est)} (${recommande ? 'il conseille' : 'il déconseille'} ; à vous de décider).`;
     const x = { ...r, estimation: est, recommande, fourchette, texte: `${r.texte} ${conseil}` };
@@ -173,10 +175,12 @@ export function tableauPilote(a: ApercuCourse, id: string): TableauPilote | null
   if (!v || !p) return null;
   const compose = v.composes[v.relais] as Compose;
   // Vie connue de l'équipe : nominale, avec SON estimation de l'usure de la voiture (lot 2).
-  const vie = COMPOSES[compose].vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, p.fEstime ?? p.fReel));
+  const vie = COMPOSES[compose].vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * (p.fBase ?? p.fReel) / p.fReel));
   const eq = v.usureEq ?? v.tourRelais;
   const charge = CARBURANT.charge[p.consignes.charge ?? 'neutre'];
-  const marge = a.tours * (1 + RESSOURCES.margeCarburant + charge) - a.tours * CONSIGNES.carburant[p.consignes.carburant].conso;
+  // Audit externe (M2) : carburant déjà consommé, puis la consigne en cours jusqu'à l'arrivée.
+  const consoTour = CONSIGNES.carburant[p.consignes.carburant].conso;
+  const marge = a.tours * (1 + RESSOURCES.margeCarburant + charge) - ((v.carburantUtilise ?? a.tour * consoTour) + (a.tours - a.tour) * consoTour);
   const relais = v.plan.slice(0, v.relais).map((l, i) => ({ compose: v.composes[i]!, tours: l }));
   relais.push({ compose, tours: v.tourRelais });
   return { pneus: { compose, tours: v.tourRelais, usure: Math.min(PNEUS_VARIABLES.usureAfficheeMax, eq / vie), toursAvantFalaise: Math.round(vie - eq) },

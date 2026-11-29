@@ -82,3 +82,57 @@ describe('Audit externe — un seul radar (I1)', () => {
     expect(alertes).toBeGreaterThanOrEqual(0);
   }, 120_000);
 });
+
+describe('Audit externe — usure, carburant, pluie en course (M1, M2, M3)', () => {
+  it('M1 : une consigne change l’usure des tours suivants seulement', () => {
+    const { m, gp } = monde({});
+    const id = titulaires(m, 'eq_alpine')[0]!;
+    gp.direct = { ordres: [] };
+    const s20 = apercuGrandPrix(m, gp.id, 20)!.etat.voitures[id]!, s25 = apercuGrandPrix(m, gp.id, 25)!.etat.voitures[id]!;
+    gp.direct = { ordres: [{ tour: 21, pilote: id, consignes: { conduite: 'conservatrice', pneus: 'conservatrice' } }] };
+    const c20 = apercuGrandPrix(m, gp.id, 20)!.etat.voitures[id]!, c25 = apercuGrandPrix(m, gp.id, 25)!.etat.voitures[id]!;
+    expect(c20.usureEq).toBe(s20.usureEq); // le passé ne bouge pas
+    if (c25.relais === s25.relais && c25.relais === c20.relais) expect(c25.usureEq!).toBeLessThan(s25.usureEq!); // l'avenir s'use moins
+  });
+
+  it('M2 : la consommation déjà faite compte (agressif puis neutre ne remet pas la dette à zéro)', async () => {
+    const { tableauPilote } = await import('../src/engine');
+    const { m, gp } = monde({});
+    const id = titulaires(m, 'eq_alpine')[0]!;
+    gp.direct = { ordres: [] };
+    const neutre = tableauPilote(apercuGrandPrix(m, gp.id, 35)!, id)!.carburantMargeTours;
+    gp.direct = { ordres: [{ tour: 1, pilote: id, consignes: { carburant: 'agressive' } }, { tour: 33, pilote: id, consignes: { carburant: 'neutre' } }] };
+    const mixte = tableauPilote(apercuGrandPrix(m, gp.id, 35)!, id)!.carburantMargeTours;
+    expect(mixte).toBeLessThan(neutre);
+  });
+
+  it('M3 : une averse en cours de course rend les petites erreurs plus fréquentes', () => {
+    let sec = 0, pluie = 0;
+    for (const [p, acc] of [[{ 'course.meteoForcee': 0 }, 's'], [{ 'course.meteoForcee': 0, 'course.pluieDebutPct': 20, 'course.pluieFinPct': 90, 'course.pluieIntensite': 1 }, 'p']] as const) {
+      const { m, gp } = monde(p as Record<string, number>);
+      gp.direct = { ordres: [] };
+      const a = apercuGrandPrix(m, gp.id, 999)!;
+      const n = Object.values(a.etat.voitures).reduce((s, v) => s + v.erreurs, 0);
+      if (acc === 's') sec = n; else pluie = n;
+    }
+    expect(pluie).toBeGreaterThan(sec);
+  });
+});
+
+describe('D-211 — double arrêt : le second pilote attend', () => {
+  it('deux voitures d’une écurie au stand au même tour : la seconde perd l’immobilisation de la première en plus', () => {
+    const { m, gp } = monde({ 'course.meteoForcee': 0 });
+    const [p1, p2] = titulaires(m, 'eq_alpine') as [string, string];
+    const T = 18;
+    const temps = (ordres: { tour: number; pilote: string; arret: 'dur' }[]) => {
+      gp.direct = { ordres, pilotees: ['eq_alpine'] };
+      const av = apercuGrandPrix(m, gp.id, T - 1)!, ap = apercuGrandPrix(m, gp.id, T)!;
+      return (id: string) => ap.etat.voitures[id]!.temps - av.etat.voitures[id]!.temps;
+    };
+    const seul1 = temps([{ tour: T, pilote: p1, arret: 'dur' }]), seul2 = temps([{ tour: T, pilote: p2, arret: 'dur' }]);
+    const deux = temps([{ tour: T, pilote: p1, arret: 'dur' }, { tour: T, pilote: p2, arret: 'dur' }]);
+    // Une des deux voitures (celle qui arrive en second) attend : au moins la marge en plus par rapport à son arrêt seul.
+    const surcout = Math.max(deux(p1) - seul1(p1), deux(p2) - seul2(p2));
+    expect(surcout).toBeGreaterThan(1.5);
+  });
+});
