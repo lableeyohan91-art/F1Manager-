@@ -10,6 +10,7 @@ import { chargerAvecSecours, demanderStockagePersistant } from '../../platform/n
 import { EMPLACEMENTS, lireEmplacements, reprendreAnciennesSauvegardes, sauvegarderPartie, supprimerEmplacement, type Emplacement, type InfosEmplacement } from './emplacements';
 import { EditeurLivree, livreeDefaut, VoitureLivree } from './Livree';
 import { CarteBilan } from './Bilan';
+import { BilanCarriere, CarteOffresManager, EcranSansPoste } from './Carriere';
 import { BandeauEcran, Chargement, fondPour, FondEcran, imageFond } from './Fonds';
 /** D-215 : semaines de la nouvelle saison pendant lesquelles le bilan de la précédente reste en tête de l'accueil. */
 const SEMAINES_BILAN = 8;
@@ -71,7 +72,7 @@ export function Jeu() {
       course: '🏁 C’est la semaine du Grand Prix : regardez la course en direct ou laissez-la se simuler (tableau de bord).',
       bloquante: '❗ Une demande attend votre réponse : répondez-y (ou choisissez « ne pas répondre ») pour continuer.', decision: 'Arrêt : une décision vous attend.', urgence: 'Arrêt : l’échéance d’une décision approche.', derniere_chance: 'Arrêt : dernière semaine pour répondre à une décision.', marche: 'Le marché des transferts est ouvert.', message_marche: '📨 Nouveau message du marché des transferts (voir la boîte de réception).',
       grand_prix: 'Grand Prix couru.', fin_de_saison: 'Fin de saison.',
-      fin_de_partie: 'Le conseil vous a remplacé.', limite: 'Une saison s’est écoulée.', semaine: '',
+      fin_de_partie: 'Vous avez quitté votre poste : vous êtes sans poste et attendez des offres.', limite: 'Une saison s’est écoulée.', semaine: '',
     };
     setMessage(textes[r.arret] || null);
     // Audit 10.10 : un échec de la sauvegarde automatique est signalé (avant : ignoré en silence).
@@ -79,7 +80,14 @@ export function Jeu() {
     rafraichir();
   };
 
-  if (p.monde.joueur.etat === 'licencie') return <FinDePartie partie={p} recommencer={() => { partie.current = null; rafraichir(); }} />;
+  if (p.monde.joueur.etat === 'retraite') return <FinDePartie partie={p} recommencer={() => { partie.current = null; rafraichir(); }} />;
+  // Phase 14 : sans poste, la simulation continue ; on attend des offres (arrêt dès qu'une arrive, ou après 8 semaines).
+  if (p.monde.joueur.etat === 'sans_poste') return <EcranSansPoste partie={p} rafraichir={rafraichir} occupe={!!calcul} attendre={async () => {
+    setCalcul('Le paddock continue sans vous…');
+    const m = p.monde;
+    for (let i = 0; i < 8 && !(m.joueur!.offres ?? []).length && m.joueur!.etat === 'sans_poste'; i++) { p.moteur.avancerUneSemaine(m); await new Promise((r) => setTimeout(r, 0)); }
+    setCalcul(null); rafraichir();
+  }} />;
 
   const e = ecurieJoueur(p.monde)!;
   // Habillage : image d'ambiance de l'écran (change chaque semaine de jeu), bandeau d'en-tête, écran de chargement.
@@ -445,6 +453,7 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
           <p>{nom(personne(m, podium.pilote))} · {nomCircuit(m, derniers!.circuit)}</p>
         </div>
       )}
+      <CarteOffresManager partie={partie} rafraichir={nav.rafraichir} />
       {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
       <div class="grille">
         <div class="carte">
@@ -542,15 +551,14 @@ function FinDePartie({ partie, recommencer }: { partie: Partie; recommencer: () 
   return (
     <div class="jeu">
       <FondEcran nom="conseil" />
-      <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>Fin de partie</strong><span class="muted">{formaterDate(m.date)}</span></div></header>
+      <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>Fin de carrière</strong><span class="muted">{formaterDate(m.date)}</span></div></header>
       <main class="jeu-page">
         <div class="carte">
           <h2 style={{ marginTop: 0 }}>{fin?.texte ?? 'Vous avez quitté la tête de l’écurie.'}</h2>
           {causes.map((c) => <p key={c!.id} class="muted">Pourquoi : {c!.texte ?? c!.type}</p>)}
-          <p>À la tête de {nomEcurie(m, j.ecurie)} depuis {j.depuis.annee}.</p>
-          <p class="muted">Retrouver un poste dans une autre écurie viendra avec la phase 14 (carrière du manager).</p>
           <button class="btn principal" onClick={recommencer}>Nouvelle partie</button>
         </div>
+        <BilanCarriere partie={partie} />
       </main>
     </div>
   );

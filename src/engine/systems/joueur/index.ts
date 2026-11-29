@@ -28,6 +28,7 @@ import { contratEmploi, creerContrat, deciderProlongation, liberer, nePasProlong
 import { repondreAugmentation } from '../humain/interactions';
 import { repondreDepart } from '../humain/departs';
 import { commandePersonnaliserEcurie } from './livree';
+import { commandePrendrePoste, commandeRefuserOffre, commandeRetraiteManager, systemeCarriereJoueur } from './carriere';
 import { offresMarche, reprendreProlongationsPilotes } from '../marche';
 import { MERCATO } from '../../balance/marche';
 import { teamPrincipal, valeurMarche } from '../humain/decision';
@@ -117,7 +118,7 @@ export const commandePrendreEcurie: DefinitionCommande = {
     e.delegationRecherche = DELEGATION_RECHERCHE_DEFAUT;
     const eq = equipeStands(monde, e.id);
     if (eq) eq.delegation = DELEGATION_STANDS_DEFAUT;
-    monde.joueur = { personne: p.id, ecurie: e.id, depuis: { ...monde.date }, etat: 'actif' };
+    monde.joueur = { personne: p.id, ecurie: e.id, depuis: { ...monde.date }, etat: 'actif', saisons: [], carriere: [{ ecurie: e.id, debut: annee }] };
   },
 };
 
@@ -397,7 +398,7 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
 
 /* ------------------------------------------------------------------ Suivi : fin de partie */
 
-/** Le joueur a perdu son poste (licenciement par le conseil, rachat) : la partie est terminée (phase 14 pour la suite). */
+/** Le joueur a perdu son poste (licenciement par le conseil, rachat, contrat non prolongé) : il est sans poste (phase 14). */
 export const systemeSuiviJoueur: Systeme = {
   nom: 'joueur.suivi',
   executer({ monde }) {
@@ -406,7 +407,10 @@ export const systemeSuiviJoueur: Systeme = {
     const e = ecurieDe(monde, j.ecurie);
     const p = personneDe(monde, j.personne);
     if (e?.pilotee && p && p.statut === 'actif' && p.ecurie === j.ecurie) return;
-    j.etat = 'licencie';
+    // Phase 14 (D-217) : la partie continue ; le manager est sans poste et attend des offres.
+    j.etat = 'sans_poste';
+    j.sansPosteDepuis = { ...monde.date };
+    j.offres = [];
     let fin: string | undefined;
     // Audit 10.11 : la décision du conseil prime sur le simple fait « fin de contrat » qui la suit (sinon l'écran de fin de partie
     // n'expliquait pas le renvoi).
@@ -415,17 +419,18 @@ export const systemeSuiviJoueur: Systeme = {
       ?? ids.find((id) => { const ev = monde.evenements[id]!; return ev.type === 'contrat.fin' && ev.acteurs.some((a) => a.id === j.personne); });
     if (e) { e.pilotee = false; delete e.delegations; e.delegationRecherche = false; const eq = equipeStands(monde, e.id); if (eq) eq.delegation = false; }
     if (p) {
-      // Le manager quitte le paddock : il n'est plus recrutable par l'IA (la suite de sa carrière : phase 14).
+      // Le manager redevient libre (jamais recruté par l'IA : il choisit lui-même ses offres, phase 14).
       if (p.statut === 'actif') { const c = contratEmploi(monde, p.id); if (c) liberer(monde, p, c, 'licenciement', fin ? [fin] : []); }
-      p.statut = 'retraite';
+      p.statut = 'libre';
       p.ecurie = '';
-      p.retraiteDepuis = monde.date.annee;
     }
+    const der = (j.carriere ??= [{ ecurie: j.ecurie, debut: j.depuis.annee }]).at(-1)!;
+    if (der.fin === undefined) { der.fin = monde.date.annee; der.motif = fin && monde.evenements[fin]?.type === 'conseil.licenciement_joueur' ? 'renvoi' : 'depart'; }
     // Le poste de team principal est pourvu tout de suite, comme après tout licenciement.
     if (e && !teamPrincipal(monde, e.id)) pourvoirPostes(monde, true);
     const evt = ajouterEvenement(monde, {
-      type: 'joueur.fin_de_partie', acteurs: [{ id: j.personne, role: 'personne' }, { id: j.ecurie, role: 'organisation' }], importance: 4, visibilite: 'public',
-      causes: fin ? [fin] : [], texte: `${p ? nomDe(p) : 'Le manager'} quitte la tête de ${e?.nom ?? 'son écurie'}.`,
+      type: 'joueur.sans_poste', acteurs: [{ id: j.personne, role: 'personne' }, { id: j.ecurie, role: 'organisation' }], importance: 4, visibilite: 'public',
+      causes: fin ? [fin] : [], texte: `${p ? nomDe(p) : 'Le manager'} quitte la tête de ${e?.nom ?? 'son écurie'} et attend des offres.`,
     });
     j.evenementFin = evt.id;
   },
@@ -451,8 +456,11 @@ export function executerCommandeJoueur(moteur: Moteur, monde: Monde, commande: O
 
 export function installerJoueur(moteur: Moteur): Moteur {
   moteur.ajouterSysteme(systemeSuiviJoueur);
+  moteur.ajouterSysteme(systemeCarriereJoueur);
+  moteur.commandes.enregistrer(commandePrendrePoste).enregistrer(commandeRefuserOffre).enregistrer(commandeRetraiteManager);
   moteur.commandes.enregistrer(commandePersonnaliserEcurie).enregistrer(commandePrendreEcurie).enregistrer(commandeDeleguerJoueur).enregistrer(commandeBudgetDeveloppement).enregistrer(commandeIgnorerDemande);
   return moteur;
 }
 
 export * from './livree';
+export * from './carriere';

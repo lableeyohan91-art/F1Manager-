@@ -188,7 +188,7 @@ export function nePasProlonger(monde: Monde, c: Contrat, auteur: string, motif: 
 
 /** Meilleur niveau disponible parmi les personnes libres pour un poste (abordables par l'écurie). */
 function meilleurLibre(monde: Monde, poste: Poste, e: Ecurie): number {
-  const libres = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).filter((p) => p.statut === 'libre' && candidatPour(p, poste));
+  const libres = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).filter((p) => p.statut === 'libre' && !p.joueur && candidatPour(p, poste));
   const abordables = libres.filter((p) => valeurMarche(monde, p) <= e.budgetMEUR * (poste.startsWith('pilote') ? 0.06 : 0.02));
   return Math.max(0, ...abordables.map(niveauMetier));
 }
@@ -399,7 +399,7 @@ export function pourvoirPostes(monde: Monde, seulementPersonnel = false): void {
         const cle = `${e.id}:${poste}`;
         const refus = refusesPar.get(cle) ?? new Set<string>();
         const candidats = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[])
-          .filter((p) => p.statut === 'libre' && candidatPour(p, poste) && assezAgePourLaF1(monde, p) && engageablePar(monde, p, e) && !refus.has(p.id) && !dejaVise.has(p.id) && !signes.has(p.id))
+          .filter((p) => p.statut === 'libre' && !p.joueur && candidatPour(p, poste) && assezAgePourLaF1(monde, p) && engageablePar(monde, p, e) && !refus.has(p.id) && !dejaVise.has(p.id) && !signes.has(p.id))
           .sort((a, b) => (a.id < b.id ? -1 : 1));
         if (candidats.length === 0) continue;
         const f = tirageLocal(monde, 'recrutement', e.id, poste, monde.date.annee, tour);

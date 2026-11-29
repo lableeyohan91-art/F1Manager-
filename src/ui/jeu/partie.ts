@@ -105,7 +105,7 @@ export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decis
     total += performance.now() - t0;
     n++;
     surProgression(n);
-    if (m.joueur?.etat === 'licencie') return { arret: 'fin_de_partie', semaines: n, msParSemaine: total / n };
+    if (m.joueur && m.joueur.etat !== 'actif') return { arret: 'fin_de_partie', semaines: n, msParSemaine: total / n };
     if (mode === 'semaine') return { arret: 'semaine', semaines: n, msParSemaine: total / n };
     if (m.date.annee !== annee || m.date.semaine === 50) return { arret: 'fin_de_saison', semaines: n, msParSemaine: total / n };
     const maintenant = decisionsEnAttente(m);

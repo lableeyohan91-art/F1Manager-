@@ -927,3 +927,12 @@ Aucun code à ce stade.
 - Le stratège propose dans une bulle au-dessus du circuit ; le dernier fait de la course s'affiche en bas du circuit.
 - Choix du mode (Assisté / Automatique / Manuel) en grandes cartes sur une image d'ambiance.
 - Circuit : voitures numérotées à leur place, étiquettes de nos pilotes, herbe et asphalte ; décor peint vu de dessus quand il existe (Spa pour l'instant), cadré exactement sur le tracé.
+
+## Phase 14 — carrière du manager (D-217, 29/11/2026)
+
+### Ajouté
+- Un renvoi (ou un contrat non prolongé) ne termine plus la partie : le manager est **sans poste**. La saison continue sans lui ; bouton « Attendre des offres ».
+- **Offres de poste** des écuries qui cherchent un team principal (conseil qui a averti le sien, résultats loin de ses moyens), selon la **réputation** du manager (places gagnées sur le classement attendu, titres, moins les renvois) et l'exigence de l'écurie. Au plus tard après 16 semaines sans offre, une écurie fait un pari sur lui.
+- En poste, après la saison, une écurie mieux dotée dont le patron est sur la sellette peut vous approcher (carte « Offres de poste » sur l'accueil).
+- Accepter (vous quittez votre écurie tout de suite), refuser (elle ne revient pas dans la saison), prendre sa retraite (fin de partie avec le bilan de carrière : postes, saisons, classement obtenu contre attendu, réputation).
+- Format de sauvegarde 43 : une partie terminée par un renvoi reprend, manager sans poste.

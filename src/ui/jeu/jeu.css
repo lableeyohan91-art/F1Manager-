@@ -431,3 +431,5 @@ button.lien:hover { text-decoration: underline; }
 }
 .ce-fil { display: none; margin: 4px 0 0; padding: 0; overflow-y: auto; font-size: .78rem; }
 @media (min-height: 620px) { .ce-fil { display: block; } }
+.offre-manager { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-left: 4px solid var(--accent); padding: 8px 12px; margin: 8px 0; background: rgba(255,255,255,.03); border-radius: 8px; flex-wrap: wrap; }
+.offre-manager p { margin: 2px 0; }

@@ -37,3 +37,24 @@ export const URGENCE_SEMAINES = 4;
  * comprises). Affichage seulement : aucune formule du moteur ne lit le nom ni la livrée.
  */
 export const PERSONNALISATION = { nomMin: 3, nomMax: 30, nomCourtMin: 2, nomCourtMax: 12, numeroMin: 2, numeroMax: 99 };
+
+/**
+ * Phase 14 (D-217, fiche docs/systemes/phase-14-carriere-joueur.md) — carrière du manager joueur. PROVISOIRE (D-120).
+ * - saisonsGardees : saisons retenues pour la réputation (et l'écran de carrière) ;
+ * - parPlace : réputation par place gagnée sur le rang attendu, par saison (points de réputation) ; parTitre : par titre constructeurs ;
+ *   parRenvoi : retirés par renvoi du conseil ;
+ * - seuilMin / seuilMax : réputation exigée par la moins bien dotée et la mieux dotée des écuries (interpolation sur le rang attendu) ;
+ * - ecartInteret : places sous le rang attendu (saison écoulée) qui font chercher un nouveau team principal ;
+ * - pasSemaines : rythme des offres au manager sans poste ; semainesFilet : sans offre depuis ce délai, l'écurie accessible la moins
+ *   exigeante en fait une ; offresMax : offres ouvertes au plus ; dureeOffreSemaines : validité d'une offre ;
+ * - semaineOffresEnPoste : à partir de cette semaine (après la saison), un manager en poste peut être approché ; ecartMieuxDotee : places
+ *   de rang attendu d'avance exigées de l'écurie qui l'approche ;
+ * - dureeContratAnnees : durée du contrat proposé.
+ */
+export const CARRIERE_MANAGER = {
+  saisonsGardees: 6, parPlace: 1, parTitre: 3, parRenvoi: 2,
+  seuilMin: -4, seuilMax: 6, ecartInteret: 2,
+  pasSemaines: 2, semainesFilet: 16, offresMax: 3, dureeOffreSemaines: 6,
+  semaineOffresEnPoste: 49, ecartMieuxDotee: 2,
+  dureeContratAnnees: 3,
+};

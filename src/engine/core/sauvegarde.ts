@@ -383,6 +383,23 @@ const MIGRATIONS: Record<number, Migration> = {
   // v41 → v42 (D-216, rachat par offre à l'employeur) : accord de l'employeur facultatif sur les offres ; une offre en cours d'une ancienne
   // sauvegarde (sans ce champ) garde l'ancienne règle (indemnité versée sans consultation). Rien à transformer.
   41: (m) => ({ ...m, versionFormat: 42 }),
+  // v42 → v43 (phase 14, D-217) : la partie ne s'arrête plus à un renvoi. Une partie terminée par un renvoi (« licencie ») reprend : le
+  // manager est sans poste et redevient libre (il était mis à la retraite) ; carrière initialisée avec son unique poste.
+  42: (m) => {
+    const j = (m as { joueur?: Record<string, unknown> }).joueur;
+    if (j) {
+      const depuis = j['depuis'] as { annee: number } | undefined;
+      j['carriere'] ??= [{ ecurie: j['ecurie'], debut: depuis?.annee ?? 0, ...(j['etat'] === 'licencie' ? { fin: (m as { date: { annee: number } }).date.annee, motif: 'renvoi' } : {}) }];
+      j['saisons'] ??= [];
+      if (j['etat'] === 'licencie') {
+        j['etat'] = 'sans_poste';
+        j['sansPosteDepuis'] = { ...(m as { date: object }).date };
+        const p = ((m as { tables: Record<string, Record<string, Record<string, unknown>>> }).tables['personnes'] ?? {})[String(j['personne'])];
+        if (p && p['statut'] === 'retraite') { p['statut'] = 'libre'; delete p['retraiteDepuis']; }
+      }
+    }
+    return { ...m, versionFormat: 43 };
+  },
 };
 
 export function serialiser(monde: Monde): string {

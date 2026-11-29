@@ -13,7 +13,7 @@ import type { Evenement } from './evenements';
 import type { Commande } from './commandes';
 
 /** Version actuelle du format de sauvegarde. Toute modification de structure l'incrémente (+ migration). */
-export const VERSION_FORMAT = 42;
+export const VERSION_FORMAT = 43;
 
 /** Version du jeu (informative). */
 export const VERSION_JEU = '0.1.0';
@@ -84,11 +84,27 @@ export interface EtatJoueur {
   personne: string;
   ecurie: string;
   depuis: DateJeu;
-  /** « licencie » : le conseil l'a renvoyé (D-089), la partie est terminée (la suite viendra en phase 14). */
-  etat: 'actif' | 'licencie';
+  /**
+   * Phase 14 (D-217) : « sans_poste » : renvoyé ou parti, le manager attend une offre (l'écurie `ecurie` est la dernière dirigée) ;
+   * « retraite » : il a mis fin à sa carrière, la partie est terminée.
+   */
+  etat: 'actif' | 'sans_poste' | 'retraite';
   /** Événement de fin (licenciement), cité par l'écran de fin de partie. */
   evenementFin?: string;
+  /** Phase 14 : bilan de chaque saison dirigée (borné, CARRIERE_MANAGER.saisonsGardees), lu par la réputation. */
+  saisons?: { annee: number; ecurie: string; rang: number; attendu: number; titre: boolean }[];
+  /** Phase 14 : postes occupés (début, fin, motif du départ), lus par la réputation (renvois) et l'écran de carrière. */
+  carriere?: { ecurie: string; debut: number; fin?: number; motif?: 'renvoi' | 'depart' | 'retraite' }[];
+  /** Phase 14 : offres de poste de team principal ouvertes au manager. */
+  offres?: OffreManager[];
+  /** Phase 14 : écuries dont le manager a refusé une offre (elles ne reviennent pas avant la saison suivante). */
+  refus?: { ecurie: string; annee: number }[];
+  /** Phase 14 : date depuis laquelle le manager est sans poste (filet des offres). */
+  sansPosteDepuis?: DateJeu;
 }
+
+/** Phase 14 : offre d'un poste de team principal au manager joueur. */
+export interface OffreManager { ecurie: string; salaireMEUR: number; dureeAnnees: number; expire: DateJeu; raison: string; exigence: number }
 
 export function creerMondeVide(graine: number, scenario: string, dateDepart: DateJeu): Monde {
   if (!Number.isInteger(graine)) throw new Error('La graine doit être un entier');

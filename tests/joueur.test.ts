@@ -128,13 +128,13 @@ describe('Phase 10 — parties de contrôle', () => {
     expect(vuDecisions).toBeGreaterThan(0); // des fins de contrat, des places à pourvoir… lui ont été signalées
   }, 120_000);
 
-  it('licencié (l’écurie lui échappe), le joueur quitte la partie : fin de partie expliquée, écurie rendue à l’IA', () => {
+  it('licencié (l’écurie lui échappe), le joueur est sans poste (phase 14, D-217) : départ expliqué, écurie rendue à l’IA', () => {
     const { m, moteur, manager } = partie();
     ecurie(m, ID).pilotee = false; // ce que fait le conseil (D-089) en le licenciant
     moteur.avancer(m, 1);
-    expect(m.joueur?.etat).toBe('licencie');
-    expect(manager.statut).toBe('retraite');
-    expect(m.evenements[m.joueur!.evenementFin!]?.type).toBe('joueur.fin_de_partie');
+    expect(m.joueur?.etat).toBe('sans_poste');
+    expect(manager.statut).toBe('libre');
+    expect(m.evenements[m.joueur!.evenementFin!]?.type).toBe('joueur.sans_poste');
     moteur.avancer(m, 2);
     expect(teamPrincipal(m, ID)).toBeDefined(); // un successeur est recruté par l'IA
     expect(decisionsEnAttente(m)).toEqual([]);
