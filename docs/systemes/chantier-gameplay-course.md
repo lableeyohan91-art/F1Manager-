@@ -59,8 +59,8 @@ lisent l'humidité du tour écoulé et le radar, jamais la vraie météo à veni
 
 ## Coût de calcul
 
-Une course complète : ≈ 63 ms (contre 22 ms avant le chantier), à cause des projections du stratège ; une saison simulée : à mesurer
-(rapport). La recherche de stratégie a été accélérée (coûts pré-calculés).
+Une course complète : ≈ 63 ms (contre 22 ms avant le chantier), à cause des projections du stratège ; une saison simulée : ≈ 5,1 s (contre 4,7 s avant, +9 %), mesurée sur
+20 graines × 30 saisons. La recherche de stratégie a été accélérée (coûts pré-calculés).
 
 ## Limites connues
 

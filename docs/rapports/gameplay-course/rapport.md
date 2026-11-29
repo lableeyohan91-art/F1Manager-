@@ -201,4 +201,100 @@ pari réussi sur une averse tardive. À l'inverse, les plus gros échecs conseil
 
 ## 9. Saisons complètes (20 graines × 30 saisons)
 
-Campagne en cours au moment de l'écriture ; résultats ajoutés dès la fin du calcul.
+Même scénario, mêmes graines (1 à 20), 30 saisons chacune, avant le chantier (référence conservée : `saisons-reference-avant.md`) et
+après les trois corrections (`saisons-apres.md`). Tous les indicateurs suivis sont listés.
+
+**Lecture rapide** : le chantier change la course, pas l'équilibre des saisons. Les écarts sont faibles, de l'ordre du bruit sur 20
+graines. Les plus nets :
+
+- un peu plus de vainqueurs différents (7,9 → 8,3 par saison) : l'objectif 3–8 est **moins souvent tenu** (63 % → 55 % des saisons) ;
+- plus de victoires inattendues (1,1 → 1,4 par saison) et de retournements à la dernière manche (6 % → 9 %) ;
+- moins de dynasties de 5 titres constructeurs consécutifs (50 % → 30 % des séries ; objectif ≤ 25 %, toujours **non atteint**) ;
+- mais un peu plus de dominations d'un pilote (12 % → 16 % des saisons) ;
+- objectifs toujours non atteints, inchangés par le chantier : écart de performance 1re–dernière voiture (0,77 % pour 1,5–4 %), champions
+  différents sur 30 saisons (13,3 pour 3–7), écuries victorieuses par saison (6,1 pour 2–5).
+- **Temps de calcul** : 600 saisons en 3 043 s contre 2 800 s avant (+9 %, environ 5,1 s par saison). Une course regardée coûte bien plus
+  (projections du stratège à chaque tour), mais les courses de fond restent rapides.
+
+| Indicateur | Avant le chantier | Après | Objectif | Dans l’objectif avant → après |
+|---|---|---|---|---|
+| Vainqueurs de Grand Prix différents par saison | 7,9 | 8,3 | 3,0 – 8,0 | 63 % → 55 % |
+| Écuries victorieuses par saison | 5,9 | 6,1 | 2,0 – 5,0 | 40 % → 34 % |
+| Part des victoires de l'écurie dominante | 41 % | 40 % | 35 % – 80 % | 64 % → 61 % |
+| Taux d’abandon par départ | 7 % | 7 % | 5 % – 15 % | 89 % → 87 % |
+| Écart de performance 1re–dernière voiture (% temps au tour) | 0,74 | 0,77 | 1,50 – 4,00 | 4 % → 5 % |
+| Écart de points entre les deux premiers | 55 | 54 | — | — → — |
+| Changements de leader du championnat | 3,5 | 3,4 | — | — → — |
+| Doublés par saison (toutes écuries) | 2,1 | 2,0 | — | — → — |
+| Corrélation voiture ↔ points constructeurs (Spearman) | 0,53 | 0,54 | — | — → — |
+| Plus forte progression d’une voiture dans la saison (points d’indice) | 0,99 | 1,01 | — | — → — |
+| Victoires inattendues par saison | 1,1 | 1,4 | — | — → — |
+| Courses sous la pluie par saison | 1,5 | 1,5 | — | — → — |
+| Champions pilotes différents sur 30 saisons | 12,7 | 13,3 | 3,0 – 7,0 | 0 % → 5 % |
+| Champions constructeurs différents sur 30 saisons | 8,7 | 7,9 | — | — → — |
+| Plus longue série de titres constructeurs consécutifs | 4,4 | 4,5 | — | — → — |
+| Écuries sans aucune victoire sur 30 saisons | 0,0 | 0,0 | — | — → — |
+| Remontées (+3 places ou plus d’une saison à l’autre) | 42,9 | 43,5 | — | — → — |
+| Écuries changeant d’étage par saison (étages 1–4 / 5–8 / 9+, D-081) | 4,2 | 4,2 | — | — → — |
+| Transitions de saison sans aucun changement d’étage (D-081) | 4 % | 3 % | — | — → — |
+| Saisons où la dernière écurie marque au moins 1 point | 87 % | 95 % | 40 % – 90 % | — → — |
+| Séries de 30 saisons avec 5 titres constructeurs consécutifs ou plus | 50 % | 30 % | 0 % – 25 % | — → — |
+| Titre encore ouvert avant la dernière manche (définition exacte) | 31 % | 33 % | — | — → — |
+| Retournement à la dernière manche (le leader perd le titre) | 6 % | 9 % | — | — → — |
+| Champion et vice-champion coéquipiers | 13 % | 14 % | — | — → — |
+| Lutte jusqu’à la dernière manche entre coéquipiers | 5 % | 3 % | — | — → — |
+| Lutte jusqu’à la dernière manche entre écuries différentes | 26 % | 30 % | — | — → — |
+| Saisons très serrées entre écuries différentes (≤ 10 points entre le champion et le meilleur pilote d’une autre écurie) | 11 % | 14 % | — | — → — |
+| Dominations (≥ 120 points d’avance sur le meilleur pilote d’une autre écurie) | 12 % | 16 % | — | — → — |
+| Écart moyen entre le champion et le meilleur pilote d’une autre écurie (points) | 62 | 61 | — | — → — |
+| Championnat constructeurs serré (≤ 25 points entre les deux premiers) | 21 % | 18 % | — | — → — |
+| Domination constructeurs (≥ 150 points entre les deux premiers) | 26 % | 24 % | — | — → — |
+| Saisons très serrées, coéquipiers compris (≤ 10 points entre les deux premiers pilotes ; ancienne mesure) | 13 % | 15 % | — | — → — |
+| Dominations, coéquipiers compris (≥ 120 points entre les deux premiers pilotes ; ancienne mesure) | 9 % | 11 % | — | — → — |
+| Coéquipiers : écart moyen à l’arrivée (% temps au tour) | 0,43 | 0,43 | — | — → — |
+| Coéquipiers : écart moyen dû aux compétences | 0,23 | 0,23 | — | — → — |
+| Coéquipiers : écart moyen dû à la forme | 0,02 | 0,02 | — | — → — |
+| Coéquipiers : écart moyen dû à l’aléa | 0,36 | 0,35 | — | — → — |
+| Coéquipiers : part de l’écart quadratique due aux compétences | 28 % | 29 % | — | — → — |
+| Coéquipiers : part de l’écart quadratique due à la forme | 0 % | 0 % | — | — → — |
+| Coéquipiers : part de l’écart quadratique due à l’aléa | 72 % | 71 % | — | — → — |
+| Pilotes : mobilité — corrélation classement à 25 % ↔ final | 0,86 | 0,83 | — | — → — |
+| Pilotes : mobilité — corrélation classement à 50 % ↔ final | 0,94 | 0,93 | — | — → — |
+| Pilotes : mobilité — corrélation classement à 75 % ↔ final | 0,97 | 0,97 | — | — → — |
+| Pilotes : déplacement moyen entre la mi-saison et la fin (places) | 1,59 | 1,70 | — | — → — |
+| Pilotes : part gagnant ou perdant ≥ 2 places en seconde moitié | 41 % | 44 % | — | — → — |
+| Pilotes : changements de position par concurrent sur la saison | 8,9 | 9,2 | — | — → — |
+| Pilotes : écart moyen entre voisins (points) — haut | 32,2 | 31,0 | — | — → — |
+| Pilotes : écart moyen entre voisins (points) — milieu | 13,3 | 12,9 | — | — → — |
+| Pilotes : écart moyen entre voisins (points) — bas | 5,7 | 5,8 | — | — → — |
+| Pilotes : frontières mathématiquement disputées à 3 manches de la fin | 98 % | 98 % | — | — → — |
+| Pilotes : frontières raisonnablement disputées à 3 manches — toutes | 80 % | 81 % | — | — → — |
+| Pilotes : frontières raisonnablement disputées — haut | 49 % | 51 % | — | — → — |
+| Pilotes : frontières raisonnablement disputées — milieu | 81 % | 82 % | — | — → — |
+| Pilotes : frontières raisonnablement disputées — bas | 97 % | 97 % | — | — → — |
+| Pilotes : positions déjà acquises à 3 manches de la fin | 1 % | 1 % | — | — → — |
+| Pilotes : positions déjà acquises — haut | 4 % | 4 % | — | — → — |
+| Pilotes : positions déjà acquises — milieu | 0 % | 0 % | — | — → — |
+| Pilotes : positions déjà acquises — bas | 0 % | 0 % | — | — → — |
+| Pilotes : positions stables mais disputées (voisin à moins d’une victoire) | 36 % | 34 % | — | — → — |
+| Pilotes : positions isolées (voisins à plus de 3 victoires) | 1 % | 1 % | — | — → — |
+| Constructeurs : mobilité — corrélation classement à 25 % ↔ final | 0,87 | 0,85 | — | — → — |
+| Constructeurs : mobilité — corrélation classement à 50 % ↔ final | 0,94 | 0,93 | — | — → — |
+| Constructeurs : mobilité — corrélation classement à 75 % ↔ final | 0,97 | 0,97 | — | — → — |
+| Constructeurs : déplacement moyen entre la mi-saison et la fin (places) | 0,68 | 0,74 | — | — → — |
+| Constructeurs : part gagnant ou perdant ≥ 2 places en seconde moitié | 15 % | 17 % | — | — → — |
+| Constructeurs : changements de position par concurrent sur la saison | 5,9 | 6,2 | — | — → — |
+| Constructeurs : écart moyen entre voisins (points) — haut | 69,7 | 68,5 | — | — → — |
+| Constructeurs : écart moyen entre voisins (points) — milieu | 31,9 | 30,0 | — | — → — |
+| Constructeurs : écart moyen entre voisins (points) — bas | 22,7 | 23,3 | — | — → — |
+| Constructeurs : frontières mathématiquement disputées à 3 manches de la fin | 95 % | 95 % | — | — → — |
+| Constructeurs : frontières raisonnablement disputées à 3 manches — toutes | 60 % | 62 % | — | — → — |
+| Constructeurs : frontières raisonnablement disputées — haut | 43 % | 44 % | — | — → — |
+| Constructeurs : frontières raisonnablement disputées — milieu | 68 % | 71 % | — | — → — |
+| Constructeurs : frontières raisonnablement disputées — bas | 81 % | 80 % | — | — → — |
+| Constructeurs : positions déjà acquises à 3 manches de la fin | 2 % | 2 % | — | — → — |
+| Constructeurs : positions déjà acquises — haut | 7 % | 6 % | — | — → — |
+| Constructeurs : positions déjà acquises — milieu | 0 % | 0 % | — | — → — |
+| Constructeurs : positions déjà acquises — bas | 0 % | 0 % | — | — → — |
+| Constructeurs : positions stables mais disputées (voisin à moins d’une victoire) | 49 % | 46 % | — | — → — |
+| Constructeurs : positions isolées (voisins à plus de 3 victoires) | 3 % | 3 % | — | — → — |
