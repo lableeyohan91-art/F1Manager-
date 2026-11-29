@@ -180,3 +180,28 @@ button.lien:hover { text-decoration: underline; }
 .editeur-strategie .relais { display: inline-flex; gap: 4px; align-items: center; }
 .editeur-strategie input.num { width: 4em; }
 .ligne-elimination { text-align: center; color: var(--accent); font-size: .75rem; padding: 2px 0; }
+
+/* D-214 : écran titre, création de partie, emplacements, livrée */
+.ecran-titre { max-width: 560px; margin: 4vh auto 0; text-align: center; }
+.ecran-titre h1 { font-size: 2.2rem; letter-spacing: .04em; margin: 0 0 8px; }
+.menu-titre { display: flex; flex-direction: column; gap: 10px; margin: 24px auto; max-width: 340px; }
+.menu-titre .btn { padding: 12px 16px; font-size: 1.05rem; }
+.options-avancees { text-align: left; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 8px; }
+.etapes-creation { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; flex-wrap: wrap; }
+.etapes-creation li { font-size: .8rem; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+.etapes-creation li.actif { border-color: var(--accent); color: var(--text); }
+.etapes-creation li.fait { color: var(--text); }
+.emplacement { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.emplacement.libre .emplacement-texte strong { color: var(--muted); }
+.emplacement.actif { box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
+.emplacement-texte { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.pastille-ecurie { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+.editeur-livree { display: flex; gap: 16px; flex-wrap: wrap; }
+.apercu-livree { flex: 1 1 320px; min-width: 0; }
+.apercu-livree svg, .voiture-livree { max-width: 100%; height: auto; display: block; }
+.reglages-livree { flex: 1 1 300px; display: flex; flex-direction: column; gap: 10px; }
+.choix-couleur { display: flex; flex-direction: column; gap: 4px; }
+.pastilles { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.pastille { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); padding: 0; cursor: pointer; }
+.pastille.actif { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pastilles input[type=color] { width: 30px; height: 24px; padding: 0; border: 1px solid var(--line); background: none; cursor: pointer; }

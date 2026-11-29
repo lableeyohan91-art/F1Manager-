@@ -30,3 +30,9 @@ export const BUDGET_JOUEUR = { maxEnPartDuPlafond: 1 };
 
 /** Décisions en attente : nombre de semaines avant l'échéance au-delà duquel une décision n'est pas encore signalée comme urgente. */
 export const URGENCE_SEMAINES = 4;
+
+/**
+ * D-214 — personnalisation de l'écurie du joueur : longueur du nom complet et du nom court (caractères), numéros des voitures (bornes
+ * comprises). Affichage seulement : aucune formule du moteur ne lit le nom ni la livrée.
+ */
+export const PERSONNALISATION = { nomMin: 3, nomMax: 30, nomCourtMin: 2, nomCourtMax: 12, numeroMin: 2, numeroMax: 99 };

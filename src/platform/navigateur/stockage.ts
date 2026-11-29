@@ -116,3 +116,44 @@ export async function exporter(monde: Monde): Promise<Blob> {
 export async function importer(fichier: Blob): Promise<Monde> {
   return deserialiser(await decompresser(fichier));
 }
+
+/** D-214 : supprime une sauvegarde (principale, secours et informations). */
+export async function supprimer(nom: string): Promise<void> {
+  const db = await ouvrir();
+  await new Promise<void>((resoudre, rejeter) => {
+    const tx = db.transaction(MAGASIN, 'readwrite');
+    for (const k of [nom, nom + SECOURS, nom + INFOS]) tx.objectStore(MAGASIN).delete(k);
+    tx.oncomplete = () => resoudre();
+    tx.onerror = () => rejeter(tx.error);
+  });
+}
+
+const INFOS = '::infos';
+
+/** D-214 : petites informations d'un emplacement (affichées sans relire toute la partie). */
+export async function enregistrerInfos(nom: string, infos: Record<string, unknown>): Promise<void> {
+  const db = await ouvrir();
+  await new Promise<void>((resoudre, rejeter) => {
+    const tx = db.transaction(MAGASIN, 'readwrite');
+    tx.objectStore(MAGASIN).put(JSON.stringify(infos), nom + INFOS);
+    tx.oncomplete = () => resoudre();
+    tx.onerror = () => rejeter(tx.error);
+  });
+}
+
+export async function lireInfos(nom: string): Promise<Record<string, unknown> | null> {
+  const db = await ouvrir();
+  const v = await new Promise<unknown>((resoudre, rejeter) => {
+    const req = db.transaction(MAGASIN).objectStore(MAGASIN).get(nom + INFOS);
+    req.onsuccess = () => resoudre(req.result);
+    req.onerror = () => rejeter(req.error);
+  });
+  try { return typeof v === 'string' ? (JSON.parse(v) as Record<string, unknown>) : null; } catch { return null; }
+}
+
+/** D-214 : copie aussi la sauvegarde de secours (reprise des anciennes sauvegardes dans les emplacements). */
+export async function copierAvecSecours(de: string, vers: string): Promise<boolean> {
+  const ok = await copier(de, vers);
+  await copier(de + SECOURS, vers + SECOURS).catch(() => false);
+  return ok;
+}

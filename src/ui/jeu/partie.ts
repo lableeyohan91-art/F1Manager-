@@ -13,6 +13,8 @@ import {
 export interface Partie {
   monde: Monde;
   moteur: Moteur;
+  /** D-214 : emplacement de sauvegarde de la partie (absent : le premier). */
+  emplacement?: string;
 }
 
 export const ecurieJoueur = (m: Monde) => (m.joueur ? (table(m, TABLES.ecuries)[m.joueur.ecurie] as unknown as Ecurie) : undefined);

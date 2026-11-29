@@ -22,7 +22,7 @@ export function avancements(a: ApercuCourse): Map<string, number> {
  * `depart` : avancement déjà fait du glissement (0 à 1) ; `dureeMs` : temps pour finir le glissement (0 : arrêté, en pause). Aux vitesses
  * lentes, les points glissent pendant tout le tour (D-205).
  */
-export function PisteDirect({ a, depart: departAlpha = 0, dureeMs, nous, court }: { a: ApercuCourse; depart?: number; dureeMs: number; nous: string[]; court: (id: string) => string }) {
+export function PisteDirect({ a, depart: departAlpha = 0, dureeMs, nous, court, couleurs }: { a: ApercuCourse; depart?: number; dureeMs: number; nous: string[]; court: (id: string) => string; /** D-214 : couleur de chaque écurie (livrée) */ couleurs?: Record<string, string> }) {
   const [fiche, setFiche] = useState<Fiche | null>(null);
   const [alpha, setAlpha] = useState(1);
   const anim = useRef(0);
@@ -58,7 +58,7 @@ export function PisteDirect({ a, depart: departAlpha = 0, dureeMs, nous, court }
   const taille = Math.max(x1 - x0, y1 - y0), marge = taille * 0.08, e = taille / 100;
   const maintenant = avancements(a), avant = precedent ? avancements(precedent) : null;
   const ecuries = [...new Set(Object.values(a.ecuries))].sort();
-  const couleur = (id: string) => PALETTE[ecuries.indexOf(a.ecuries[id]!) % PALETTE.length]!;
+  const couleur = (id: string) => couleurs?.[a.ecuries[id]!] ?? PALETTE[ecuries.indexOf(a.ecuries[id]!) % PALETTE.length]!;
   const h = humidite(a.etat, a.tour), mot = motHumidite(h), mouille = mot === 'mouillée' || mot === 'détrempée';
   const ordre = [...maintenant.keys()].reverse(); // le leader dessiné en dernier (au-dessus)
   return (

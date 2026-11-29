@@ -31,18 +31,32 @@ async function parcours(nomAppareil, contexteOptions) {
   };
   const capture = (n) => page.screenshot({ path: `${dossier}/${nomAppareil}-${n}.png`, fullPage: false });
 
+  // D-214 : nouvelle partie en 4 étapes (manager, départ, écurie, voiture), puis emplacement de sauvegarde.
+  const creerPartie = async (prenom, nomM, depart, { emplacement, captures = false } = {}) => {
+    await page.getByRole('button', { name: 'Nouvelle partie' }).click();
+    await page.getByRole('heading', { name: 'Votre manager' }).waitFor({ timeout: 60_000 });
+    await page.getByLabel('Prénom').fill(prenom);
+    await page.getByLabel('Nom', { exact: true }).fill(nomM);
+    await page.getByRole('button', { name: 'Suivant ▸' }).click();
+    await page.locator('.carte-choix')[depart]().click();
+    if (captures) await capture('02-choix');
+    await page.getByRole('button', { name: 'Suivant ▸' }).click();
+    await page.getByLabel('Nom de l’écurie').fill(`${nomM} Racing`);
+    await page.getByRole('button', { name: 'Suivant ▸' }).click();
+    await page.getByRole('button', { name: 'Bande centrale' }).click();
+    if (captures) await capture('02b-voiture');
+    await page.getByRole('button', { name: 'Suivant ▸' }).click();
+    if (emplacement !== undefined) await page.locator('.emplacement').nth(emplacement).getByRole('button').click();
+    await page.getByRole('button', { name: 'Commencer la partie' }).click();
+  };
+
   await page.goto(URL_SITE);
-  await page.getByText('Prendre la tête d’une écurie').waitFor();
+  await page.getByRole('heading', { name: 'APEX Manager' }).waitFor();
+  await page.getByText('Options avancées').click();
   await page.locator('input.num').first().fill('42');
   await capture('01-accueil');
-  await page.getByRole('button', { name: 'Nouvelle partie' }).click();
-  await page.getByText('Votre manager').waitFor({ timeout: 60_000 });
-  ok(`${nomAppareil} : monde préparé`);
-  await page.getByLabel('Prénom').fill('Camille');
-  await page.getByLabel('Nom', { exact: true }).fill('Essai');
-  await page.locator('.carte-choix').last().click();
-  await capture('02-choix');
-  await page.getByRole('button', { name: 'Prendre la tête de l’écurie' }).click();
+  await creerPartie('Camille', 'Essai', 'last', { captures: true });
+  ok(`${nomAppareil} : monde préparé, partie créée en 4 étapes`);
   await page.getByText('Décisions en attente').waitFor();
   ok(`${nomAppareil} : prise de fonction`);
   await capture('03-tableau');
@@ -116,7 +130,7 @@ async function parcours(nomAppareil, contexteOptions) {
   await page.getByText('Partie sauvegardée').waitFor({ timeout: 30_000 });
   const date = await page.locator('.jeu-titre .muted').textContent();
   await page.reload();
-  await page.getByRole('button', { name: 'Reprendre la partie' }).click();
+  await page.getByRole('button', { name: /^Continuer \(/ }).click(); // D-214 : « Continuer » reprend la dernière partie sauvegardée
   await page.getByText('Décisions en attente').waitFor({ timeout: 30_000 });
   const dateReprise = await page.locator('.jeu-titre .muted').textContent();
   if (dateReprise !== date) throw new Error(`Reprise à une autre date : ${dateReprise} au lieu de ${date}`);
@@ -143,29 +157,27 @@ async function parcours(nomAppareil, contexteOptions) {
   await page.getByText('Partie importée').waitFor();
   ok(`${nomAppareil} : import d’une sauvegarde téléchargée`);
 
-  // Audit de la phase 10 : nouvelle partie alors qu'une partie existe → confirmation, annulation possible, ancienne partie récupérable.
+  // D-214 : nouvelle partie alors que des parties existent : emplacement libre par défaut, remplacement seulement après confirmation.
   await allerA('Réglages');
   await page.getByRole('button', { name: 'Sauvegarder' }).click();
   await page.getByText('Partie sauvegardée').waitFor({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Quitter vers l’accueil' }).click();
-  await page.getByRole('button', { name: 'Nouvelle partie' }).click();
-  await page.getByText('Votre manager').waitFor({ timeout: 60_000 });
-  await page.getByLabel('Prénom').fill('Deuxième');
-  await page.getByLabel('Nom', { exact: true }).fill('Partie');
-  await page.locator('.carte-choix').first().click();
-  await page.getByRole('button', { name: 'Prendre la tête de l’écurie' }).click();
-  await page.getByText('Une partie est déjà sauvegardée.').waitFor();
+  // D-214 : un emplacement occupé n'est remplacé qu'après confirmation ; un emplacement libre est proposé par défaut.
+  await creerPartie('Deuxième', 'Partie', 'first', { emplacement: 0 });
+  await page.getByText('contient déjà une partie').waitFor();
   await page.getByRole('button', { name: 'Annuler' }).click();
-  if (await page.getByText('Une partie est déjà sauvegardée.').isVisible()) throw new Error('la confirmation ne s’est pas fermée');
-  await page.getByRole('button', { name: 'Prendre la tête de l’écurie' }).click();
-  await page.getByRole('button', { name: 'Confirmer et commencer' }).click();
-  await page.getByText('La précédente est conservée').waitFor({ timeout: 30_000 });
-  ok(`${nomAppareil} : nouvelle partie avec confirmation (annulation puis confirmation)`);
+  if (await page.getByText('contient déjà une partie').isVisible()) throw new Error('la confirmation ne s’est pas fermée');
+  await page.locator('.emplacement').nth(1).getByRole('button').click();
+  await page.getByRole('button', { name: 'Commencer la partie' }).click();
+  await page.getByText('Décisions en attente').waitFor({ timeout: 30_000 });
+  ok(`${nomAppareil} : nouvelle partie dans un autre emplacement (remplacement annulé)`);
   await allerA('Réglages');
   await page.getByRole('button', { name: 'Quitter vers l’accueil' }).click();
-  await page.getByRole('button', { name: 'Reprendre l’ancienne partie' }).click();
-  await page.getByText('Ancienne partie reprise').waitFor({ timeout: 30_000 });
-  ok(`${nomAppareil} : ancienne partie récupérée`);
+  await page.getByRole('button', { name: 'Charger une partie' }).click();
+  if ((await page.locator('.emplacement:not(.libre)').count()) !== 2) throw new Error('deux emplacements occupés attendus');
+  await page.locator('.emplacement').first().getByRole('button', { name: 'Charger' }).click();
+  await page.getByText('Décisions en attente').waitFor({ timeout: 30_000 });
+  ok(`${nomAppareil} : première partie rechargée depuis son emplacement`);
 
   // Audit de la phase 10 : sauvegarde principale corrompue → reprise par le secours ; les deux corrompues → message clair.
   const corrompre = (cles) => page.evaluate((cles) => new Promise((ok, ko) => {
@@ -173,16 +185,18 @@ async function parcours(nomAppareil, contexteOptions) {
     req.onsuccess = () => { const tx = req.result.transaction('sauvegardes', 'readwrite'); for (const k of cles) tx.objectStore('sauvegardes').put(new Blob(['corrompu']), k); tx.oncomplete = () => ok(true); tx.onerror = () => ko(tx.error); };
     req.onerror = () => ko(req.error);
   }), cles);
-  await corrompre(['partie-joueur']);
+  const chargerPremier = async () => { await page.getByRole('button', { name: 'Charger une partie' }).click(); await page.locator('.emplacement').first().getByRole('button', { name: 'Charger' }).click(); };
+  await corrompre(['partie-1']);
   await page.reload();
-  await page.getByRole('button', { name: 'Reprendre la partie' }).click();
+  await chargerPremier();
   await page.getByText('Partie récupérée depuis la sauvegarde de secours').waitFor({ timeout: 30_000 });
   ok(`${nomAppareil} : principale corrompue, partie récupérée par le secours`);
-  await corrompre(['partie-joueur', 'partie-joueur::secours']);
+  await corrompre(['partie-1', 'partie-1::secours']);
   await page.reload();
-  await page.getByRole('button', { name: 'Reprendre la partie' }).click();
+  await chargerPremier();
   await page.getByText('Sauvegardes illisibles').waitFor();
   ok(`${nomAppareil} : principale et secours corrompues, refus expliqué`);
+  await page.getByRole('button', { name: 'Retour' }).click();
   await page.getByRole('button', { name: 'Nouvelle partie' }).waitFor();
 
   await ctx.close();

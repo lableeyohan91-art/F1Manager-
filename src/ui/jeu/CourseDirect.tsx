@@ -227,7 +227,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
           {fini && <button class="btn principal" onClick={terminer}>Terminer le Grand Prix ▸</button>}
         </div>
         </div>
-        <div class="piste-carte"><PisteDirect a={a} depart={glisse.depart} dureeMs={glisse.duree} nous={nosPilotes} court={court} /></div>
+        <div class="piste-carte"><PisteDirect a={a} depart={glisse.depart} dureeMs={glisse.duree} nous={nosPilotes} court={court} couleurs={Object.fromEntries((Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]).filter((x) => x.livree).map((x) => [x.id, x.livree!.principale]))} /></div>
       </div>
       <details class="carte" open={a.tour === 0}>
         <summary><strong>Briefing du stratège</strong> <span class="muted petit">(estimations faites avant le départ : elles peuvent se tromper)</span></summary>

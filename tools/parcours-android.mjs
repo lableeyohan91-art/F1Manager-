@@ -26,16 +26,19 @@ for (const nomAppareil of APPAREILS) {
   const court = nomAppareil.replace(/[^a-zA-Z0-9]+/g, '-');
   try {
     await page.goto(URL_SITE);
+    await page.getByText('Options avancées').click();
     await page.locator('input.num').first().fill('42');
     await page.getByRole('button', { name: 'Mesurer les performances de cet appareil' }).click();
     await page.getByText(/semaines en/).waitFor({ timeout: 90_000 });
     console.log(`✔ ${nomAppareil} : mesure depuis l'accueil — ${await page.locator('[role=status]').first().textContent()}`);
     await page.getByRole('button', { name: 'Nouvelle partie' }).click();
-    await page.getByText('Votre manager').waitFor({ timeout: 60_000 });
+    await page.getByRole('heading', { name: 'Votre manager' }).waitFor({ timeout: 60_000 });
     await page.getByLabel('Prénom').fill('Android');
     await page.getByLabel('Nom', { exact: true }).fill('Test');
+    await page.getByRole('button', { name: 'Suivant ▸' }).click();
     await page.locator('.carte-choix').first().click();
-    await page.getByRole('button', { name: 'Prendre la tête de l’écurie' }).click();
+    for (let k = 0; k < 3; k++) await page.getByRole('button', { name: 'Suivant ▸' }).click(); // D-214 : écurie, voiture, récapitulatif
+    await page.getByRole('button', { name: 'Commencer la partie' }).click();
     await page.getByText('Décisions en attente').waitFor();
     for (const [nom, loc] of [['Réglages (en-tête)', page.getByRole('button', { name: 'Réglages' }).first()], ['Continuer', page.getByRole('button', { name: 'Continuer ▸' })]]) await dansLEcran(page, loc, nom);
     await page.screenshot({ path: `${dossier}/${court}-accueil-partie.png` });

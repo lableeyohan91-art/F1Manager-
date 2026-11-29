@@ -372,6 +372,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // v37 → v38 (D-208) : stratégies d'avant-course et consignes d'équipe facultatives dans la course regardée (absentes = stratégie de
   // l'équipe, même statut) ; nouvelle étiquette de souvenir. Rien à transformer.
   37: (m) => ({ ...m, versionFormat: 38 }),
+  // v38 → v39 (D-214) : livrée facultative des écuries (absente = couleurs par défaut de l'interface ; donnée d'affichage). Rien à
+  // transformer.
+  38: (m) => ({ ...m, versionFormat: 39 }),
 };
 
 export function serialiser(monde: Monde): string {

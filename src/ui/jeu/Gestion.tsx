@@ -8,12 +8,13 @@ import { DOMAINES, LISTE_DOMAINES, ORIENTATIONS, PROGRAMMES } from '../../engine
 import { ORIENTATIONS_STANDS } from '../../engine/balance/stands';
 import { COUT_INFRASTRUCTURE, DEVELOPPEMENT_MINIMUM, INVESTISSEMENT_ANNUEL_MAX, OBJECTIF_PROPRIETAIRE } from '../../engine/balance/finances';
 import { INSTALLATIONS_COUT, RECRUTEMENT_DEPARTEMENT } from '../../engine/balance/capacites';
-import { enregistrer, exporter, importer } from '../../platform/navigateur/stockage';
+import { exporter, importer } from '../../platform/navigateur/stockage';
 import { commander, ecurieJoueur, mesurerAppareil, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, saisonCourante, type Partie } from './partie';
 import type { Navigation } from './Jeu';
-import { NOM_SAUVEGARDE } from './Jeu';
+import { sauvegarderPartie } from './emplacements';
 import { Sponsors } from './Sponsors';
 import { CarteVoiture } from './Voiture';
+import { CartePersonnalisation } from './Livree';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
@@ -132,6 +133,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
     <>
       {msg && <div class="carte retour" role="status">{msg}</div>}
       <CarteVoiture partie={partie} nav={nav} />
+      <CartePersonnalisation ecurie={e} envoyer={(prm) => { const r = commander(partie, 'ecurie.personnaliser', prm); nav.rafraichir(); return r; }} />
       <CarteCapacites partie={partie} nav={nav} />
       <div class="carte">
         <h3>Savoir technique</h3>
@@ -392,7 +394,7 @@ export function EcranReglages({ partie, nav, quitter, remplacer }: { partie: Par
   };
   const [mesure, setMesure] = useState<string | null>(null);
   const sauver = async () => {
-    try { const o = await enregistrer(NOM_SAUVEGARDE, partie.monde); setMsg(`Partie sauvegardée (${Math.round(o / 1024)} Ko compressés).`); } catch (x) { setMsg(`Échec de la sauvegarde : ${String(x)}`); }
+    try { const o = await sauvegarderPartie(partie); setMsg(`Partie sauvegardée (${Math.round(o / 1024)} Ko compressés).`); } catch (x) { setMsg(`Échec de la sauvegarde : ${String(x)}`); }
   };
   const telecharger = async () => {
     const blob = await exporter(partie.monde);

@@ -4,6 +4,8 @@
  */
 
 import { creerMondeVide, table, type Monde } from './core/monde';
+import type { Livree } from './model/types';
+import { estCouleur } from './systems/joueur/livree';
 import { Moteur } from './core/moteur';
 import { installerDemo } from './systems/demo';
 import { chargerDonnees, type FichiersDonnees } from './generation/chargement';
@@ -72,11 +74,12 @@ export function nomsScenarios(): string[] {
  */
 export function creerScenarioGrille2026(fichiers: FichiersDonnees): Scenario {
   const donnees = chargerDonnees(fichiers);
+  const couleurs = lireCouleurs(fichiers, new Set(donnees.ecuries.map((e) => e.id)));
   return {
     departs: lireDeparts(fichiers, new Set(donnees.ecuries.map((e) => e.id))),
     nom: 'grille-2026',
     description: 'Départ en 2027 avec la grille inspirée de 2026 (data/grille-2026).',
-    creerMonde: (graine) => construireMonde(graine, donnees, 'grille-2026'),
+    creerMonde: (graine) => appliquerCouleurs(construireMonde(graine, donnees, 'grille-2026'), couleurs),
     creerMoteur: () => installerSponsoring(installerMedias(installerJoueur(installerDeveloppeur(installerStands(installerInformation(installerJuniors(installerCarriere(installerHumain(installerPolitique(installerMonoplaces(installerTechnique(installerSaison(installerEconomie(new Moteur())))))))))))))),
   };
 }
@@ -92,4 +95,26 @@ function lireDeparts(fichiers: FichiersDonnees, ecuries: Set<string>): DepartPro
   const inconnues = [...r.problemes, ...res.filter((d) => !ecuries.has(d.ecurie)).map((d) => `departs.csv : écurie inconnue ${d.ecurie}`)];
   if (inconnues.length) throw new ErreurDonnees(inconnues);
   return res;
+}
+
+/** D-214 : couleurs des écuries (`couleurs.csv`, facultatif ; inventées, jamais copiées d'une livrée réelle) ; chaque écurie doit exister. */
+function lireCouleurs(fichiers: FichiersDonnees, ecuries: Set<string>): Map<string, Livree> {
+  const texte = fichiers['couleurs.csv'];
+  const res = new Map<string, Livree>();
+  if (texte === undefined) return res;
+  const r = new Lecteur('couleurs.csv');
+  const problemes: string[] = [];
+  for (const l of lireCsv('couleurs.csv', texte, ['ecurie', 'principale', 'secondaire'])) {
+    const id = r.texte(l, 'ecurie'), principale = r.texte(l, 'principale'), secondaire = r.texte(l, 'secondaire');
+    if (!ecuries.has(id)) problemes.push(`couleurs.csv : écurie inconnue ${id}`);
+    if (!estCouleur(principale) || !estCouleur(secondaire)) problemes.push(`couleurs.csv : couleur invalide pour ${id} (attendu #rrggbb)`);
+    res.set(id, { principale, secondaire, ailerons: secondaire, motif: 'aucun', casque: principale });
+  }
+  if (r.problemes.length || problemes.length) throw new ErreurDonnees([...r.problemes, ...problemes]);
+  return res;
+}
+
+function appliquerCouleurs(monde: Monde, couleurs: Map<string, Livree>): Monde {
+  for (const [id, l] of couleurs) { const e = table(monde, 'ecuries')[id] as { livree?: Livree } | undefined; if (e) e.livree = { ...l }; }
+  return monde;
 }

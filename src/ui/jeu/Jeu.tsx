@@ -3,9 +3,11 @@
  * Le diagnostic reste accessible à l'adresse #diagnostic.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, formaterDate, plafond, type DecisionEnAttente, type Scenario } from '../../engine';
+import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, formaterDate, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Scenario } from '../../engine';
 import { fichiersGrille2026 } from '../donnees';
-import { chargerAvecSecours, copier, demanderStockagePersistant, enregistrer, existe } from '../../platform/navigateur/stockage';
+import { chargerAvecSecours, demanderStockagePersistant } from '../../platform/navigateur/stockage';
+import { EMPLACEMENTS, lireEmplacements, reprendreAnciennesSauvegardes, sauvegarderPartie, supprimerEmplacement, type Emplacement, type InfosEmplacement } from './emplacements';
+import { EditeurLivree, livreeDefaut, VoitureLivree } from './Livree';
 import { avancer, commander, coursesDecidees, mesurerAppareil, ecurieJoueur, faitsVisibles, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, prochainGP, saisonCourante, type ArretAvance, type Partie } from './partie';
 import { EcranEquipe, EcranMarche, FichePersonne } from './Equipe';
 import { EcranActualites, EcranArchives, Image } from './Medias';
@@ -22,9 +24,6 @@ const NAV: [Ecran, string, string][] = [
   ['tableau', 'Accueil', '◉'], ['actualites', 'Actualités', '✉'], ['equipe', 'Équipe', '☰'], ['marche', 'Marché', '⇄'], ['technique', 'Technique', '⚙'],
   ['finances', 'Finances', '€'], ['championnat', 'Championnat', '🏁'], ['circuits', 'Circuits', '◎'], ['archives', 'Archives', '★'], ['direction', 'Direction', '⚖'], ['reglages', 'Réglages', '⋯'],
 ];
-export const NOM_SAUVEGARDE = 'partie-joueur';
-/** Audit de la phase 10 : partie remplacée par une nouvelle, conservée et récupérable. */
-export const NOM_ANCIENNE = 'partie-joueur-ancienne';
 
 let scenario: Scenario | null = null;
 const sc = () => (scenario ??= creerScenarioGrille2026(fichiersGrille2026()));
@@ -71,7 +70,7 @@ export function Jeu() {
     };
     setMessage(textes[r.arret] || null);
     // Audit 10.10 : un échec de la sauvegarde automatique est signalé (avant : ignoré en silence).
-    if (r.arret === 'fin_de_saison' || r.arret === 'fin_de_partie') void enregistrer(NOM_SAUVEGARDE, p.monde).catch((x) => setMessage(`Sauvegarde automatique impossible : ${x instanceof Error ? x.message : String(x)}. Libérez de l’espace puis sauvegardez dans Réglages.`));
+    if (r.arret === 'fin_de_saison' || r.arret === 'fin_de_partie') void sauvegarderPartie(p).catch((x) => setMessage(`Sauvegarde automatique impossible : ${x instanceof Error ? x.message : String(x)}. Libérez de l’espace puis sauvegardez dans Réglages.`));
     rafraichir();
   };
 
@@ -126,165 +125,232 @@ export function Jeu() {
   );
 }
 
-/* ------------------------------------------------------------------ Accueil */
+/* ------------------------------------------------------------------ Accueil (D-214 : écran titre, nouvelle partie en 4 étapes) */
+
+type EtapeAccueil = 'titre' | 'charger' | 'preparation' | 'manager' | 'depart' | 'ecurie' | 'voiture' | 'recap';
+const ETAPES_CREATION: EtapeAccueil[] = ['manager', 'depart', 'ecurie', 'voiture', 'recap'];
+const LIB_ETAPE: Partial<Record<EtapeAccueil, string>> = { manager: 'Votre manager', depart: 'Votre départ', ecurie: 'Votre écurie', voiture: 'Votre voiture', recap: 'C’est parti' };
 
 function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void }) {
-  const [etape, setEtape] = useState<'menu' | 'choix' | 'preparation'>('menu');
+  const [etape, setEtape] = useState<EtapeAccueil>('titre');
   const [graine, setGraine] = useState(String(1 + Math.floor(Math.random() * 99999)));
   const [prenom, setPrenom] = useState('');
   const [nomManager, setNomManager] = useState('');
   const [choix, setChoix] = useState<string | null>(null);
+  const [nomEcurieSaisi, setNomEcurieSaisi] = useState('');
+  const [nomCourtSaisi, setNomCourtSaisi] = useState('');
+  const [livree, setLivree] = useState<Livree | null>(null);
+  const [vue, setVue] = useState<'cote' | 'dessus'>('cote');
+  const [emplacement, setEmplacement] = useState<Emplacement | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
-  const apercu = useRef<Partie | null>(null);
   const [mesure, setMesure] = useState<string | null>(null);
-  const [existante, setExistante] = useState(false);
-  const [ancienne, setAncienne] = useState(false);
-  const [confirmation, setConfirmation] = useState(false);
-  useEffect(() => {
-    void existe(NOM_SAUVEGARDE).then(setExistante).catch(() => undefined);
-    void existe(NOM_ANCIENNE).then(setAncienne).catch(() => undefined);
-  }, []);
-  /** Mesure des performances depuis l'accueil (monde de test de la graine choisie ; aucune partie n'est créée ni sauvegardée). */
+  const [slots, setSlots] = useState<Record<Emplacement, InfosEmplacement | null> | null>(null);
+  const [aSupprimer, setASupprimer] = useState<Emplacement | null>(null);
+  const [ecraser, setEcraser] = useState(false);
+  const apercu = useRef<Partie | null>(null);
+  const relire = () => void lireEmplacements().then(setSlots).catch(() => setSlots(null));
+  useEffect(() => { void reprendreAnciennesSauvegardes().catch(() => undefined).then(relire); }, []);
+
+  const m = apercu.current?.monde;
+  const ecurieChoisie = m && choix ? (table(m, TABLES.ecuries)[choix] as unknown as Ecurie) : undefined;
+  const occupes = slots ? EMPLACEMENTS.filter((e) => slots[e]) : [];
+  const derniere = slots ? [...occupes].sort((a, b) => (slots[b]!.enregistreLe ?? 0) - (slots[a]!.enregistreLe ?? 0))[0] : undefined;
+
   const mesurerIci = async () => {
     setMesure('Mesure en cours… (préparation du monde, puis 8 semaines)');
     await new Promise((r) => setTimeout(r, 30));
     const g = Number.parseInt(graine, 10);
-    const p = { monde: sc().creerMonde(Number.isInteger(g) ? g : 1), moteur: sc().creerMoteur() };
-    setMesure(await mesurerAppareil(p, 8));
+    setMesure(await mesurerAppareil({ monde: sc().creerMonde(Number.isInteger(g) ? g : 1), moteur: sc().creerMoteur() }, 8));
   };
-
-  const preparer = () => {
+  const nouvellePartie = () => {
     setErreur(null);
     setEtape('preparation');
     setTimeout(() => {
       try {
         const g = Number.parseInt(graine, 10);
         apercu.current = { monde: sc().creerMonde(Number.isInteger(g) ? g : 1), moteur: sc().creerMoteur() };
-        setEtape('choix');
-      } catch (x) {
-        setErreur(String(x));
-        setEtape('menu');
-      }
+        setChoix(null); setLivree(null);
+        setEmplacement(slots ? (EMPLACEMENTS.find((e) => !slots[e]) ?? null) : EMPLACEMENTS[0]);
+        setEtape('manager');
+      } catch (x) { setErreur(String(x)); setEtape('titre'); }
     }, 20);
   };
-  const reprendre = async () => {
+  const charger = async (e: Emplacement) => {
     setErreur(null);
     try {
-      // Audit de la phase 10 : reprise par la sauvegarde de secours si la principale est illisible.
-      const r = await chargerAvecSecours(NOM_SAUVEGARDE);
-      if (!r) { setErreur('Aucune partie sauvegardée.'); return; }
-      demarrer({ monde: r.monde, moteur: sc().creerMoteur() }, r.depuisSecours
+      const r = await chargerAvecSecours(e);
+      if (!r) { setErreur('Emplacement vide.'); return; }
+      demarrer({ monde: r.monde, moteur: sc().creerMoteur(), emplacement: e }, r.depuisSecours
         ? `Partie récupérée depuis la sauvegarde de secours : la sauvegarde principale était illisible (${r.erreur ?? 'erreur inconnue'}). Vérifiez la partie, puis sauvegardez-la dans Réglages.`
         : undefined);
-    } catch (x) {
-      setErreur(`Sauvegardes illisibles (principale et secours) : ${x instanceof Error ? x.message : String(x)}`);
-    }
+    } catch (x) { setErreur(`Sauvegardes illisibles (principale et secours) : ${x instanceof Error ? x.message : String(x)}`); }
   };
-  /**
-   * Audit de la phase 10 (arbitrage du porteur) : une nouvelle partie ne détruit jamais l'ancienne sans confirmation ;
-   * la partie remplacée est gardée dans l'emplacement « ancienne partie », récupérable depuis l'accueil.
-   */
-  const valider = async (confirme = false) => {
+  const choisirDepart = (id: string) => {
+    setChoix(id);
+    const e = table(apercu.current!.monde, TABLES.ecuries)[id] as unknown as Ecurie;
+    setNomEcurieSaisi(e.nom); setNomCourtSaisi(e.nomCourt); setLivree(livreeDefaut(e));
+  };
+  // Vérification par le moteur (mêmes règles que la commande) : nom, nom court, livrée.
+  const motifEcurie = m && choix ? motifPersonnalisation(Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[], choix, { nom: nomEcurieSaisi, nomCourt: nomCourtSaisi }) : 'Choisissez un départ.';
+  const motifVoiture = livree ? motifLivree(livree) : 'Livrée manquante.';
+  const peutAvancer: Partial<Record<EtapeAccueil, string | null>> = {
+    manager: !prenom.trim() || !nomManager.trim() ? 'Indiquez votre prénom et votre nom.' : null,
+    depart: choix ? null : 'Choisissez un départ.',
+    ecurie: motifEcurie, voiture: motifVoiture,
+    recap: !emplacement ? 'Choisissez un emplacement de sauvegarde.' : null,
+  };
+  const i = ETAPES_CREATION.indexOf(etape);
+  const suivante = () => { setErreur(null); setEtape(ETAPES_CREATION[i + 1]!); };
+  const precedente = () => { setErreur(null); setEtape(i > 0 ? ETAPES_CREATION[i - 1]! : 'titre'); };
+
+  const commencer = async (confirme = false) => {
     const p = apercu.current;
-    if (!p || !choix) return;
-    if (!confirme && existante) { setConfirmation(true); return; }
+    if (!p || !choix || !livree || !emplacement) return;
+    if (!confirme && slots?.[emplacement]) { setEcraser(true); return; }
     const r = commander(p, 'joueur.prendre_ecurie', { ecurie: choix, prenom, nom: nomManager });
     if (!r.ok) { setErreur(r.motif); return; }
-    // Audit 10.10 : le message « conservée » n'est affiché que si la copie a vraiment réussi ; stockage persistant demandé.
+    const e = ecurieJoueur(p.monde)!;
+    const prm: Record<string, unknown> = { ecurie: choix, livree };
+    if (nomEcurieSaisi.trim() !== e.nom) prm['nom'] = nomEcurieSaisi;
+    if (nomCourtSaisi.trim() !== e.nomCourt) prm['nomCourt'] = nomCourtSaisi;
+    const r2 = commander(p, 'ecurie.personnaliser', prm);
+    if (!r2.ok) { setErreur(r2.motif); return; }
+    p.emplacement = emplacement;
     void demanderStockagePersistant();
-    const conservee = existante ? await copier(NOM_SAUVEGARDE, NOM_ANCIENNE).catch(() => false) : false;
-    const enregistree = await enregistrer(NOM_SAUVEGARDE, p.monde).then(() => true, () => false);
-    demarrer(p, [existante ? (conservee ? 'Nouvelle partie commencée. La précédente est conservée : « Reprendre l’ancienne partie » sur l’accueil.' : 'Nouvelle partie commencée, mais la précédente n’a pas pu être mise de côté.') : '',
-      enregistree ? '' : 'Attention : la nouvelle partie n’a pas pu être sauvegardée (espace de stockage ?).'].filter(Boolean).join(' ') || undefined);
+    const ok = await sauvegarderPartie(p).then(() => true, () => false);
+    demarrer(p, ok ? undefined : 'Attention : la nouvelle partie n’a pas pu être sauvegardée (espace de stockage ?).');
   };
-  /** Reprend l'ancienne partie : les deux emplacements sont échangés (la partie reprise redevient la principale). */
-  const reprendreAncienne = async () => {
-    setErreur(null);
-    try {
-      const r = await chargerAvecSecours(NOM_ANCIENNE);
-      if (!r) { setErreur('Aucune ancienne partie.'); return; }
-      await copier(NOM_SAUVEGARDE, `${NOM_SAUVEGARDE}::echange`);
-      await copier(NOM_ANCIENNE, NOM_SAUVEGARDE);
-      await copier(`${NOM_SAUVEGARDE}::echange`, NOM_ANCIENNE);
-      demarrer({ monde: r.monde, moteur: sc().creerMoteur() }, 'Ancienne partie reprise ; l’autre partie devient à son tour l’« ancienne partie ».');
-    } catch (x) {
-      setErreur(`Ancienne partie illisible : ${x instanceof Error ? x.message : String(x)}`);
-    }
+
+  const date = (x: InfosEmplacement) => (x.enregistreLe ? new Date(x.enregistreLe).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '');
+  const ligneSlot = (e: Emplacement, k: number, action: (e: Emplacement) => void, libelle: string) => {
+    const x = slots?.[e];
+    return (
+      <div key={e} class={`emplacement ${x ? '' : 'libre'} ${emplacement === e && etape === 'recap' ? 'actif' : ''}`}>
+        <span class="pastille-ecurie" style={{ background: x?.couleur ?? 'transparent' }} />
+        <div class="emplacement-texte">
+          <strong>Emplacement {k + 1}</strong>
+          {x ? <span class="muted petit">{x.manager} · {x.ecurie} · {x.date}{x.enregistreLe ? ` · sauvegardée le ${date(x)}` : ''}</span> : <span class="muted petit">Libre</span>}
+        </div>
+        {(x || etape === 'recap') && <button class="btn petit" onClick={() => action(e)}>{libelle}</button>}
+        {x && etape === 'charger' && <button class="btn petit" onClick={() => setASupprimer(e)}>Supprimer</button>}
+      </div>
+    );
   };
 
   return (
-    <div class="jeu">
+    <div class="jeu accueil">
       <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>APEX Manager</strong><span class="muted">nom de travail</span></div></header>
       <main class="jeu-page">
-        {etape === 'menu' && (
+        {etape === 'titre' && (
+          <div class="ecran-titre">
+            <h1>APEX Manager</h1>
+            <p class="muted">Prenez la tête d’une écurie de Formule 1. Départ en 2027, avec une grille inspirée de 2026. Noms altérés, personnalités fictives.</p>
+            <div class="menu-titre">
+              {derniere && <button class="btn principal" onClick={() => void charger(derniere)}>Continuer <span class="petit">({slots![derniere]!.ecurie}, {slots![derniere]!.date})</span></button>}
+              <button class={`btn ${derniere ? '' : 'principal'}`} onClick={nouvellePartie}>Nouvelle partie</button>
+              <button class="btn" disabled={!occupes.length} onClick={() => setEtape('charger')}>Charger une partie</button>
+            </div>
+            <details class="options-avancees">
+              <summary class="muted petit">Options avancées</summary>
+              <label class="champ">Graine du monde <input class="num" value={graine} onInput={(x) => setGraine((x.target as HTMLInputElement).value)} /></label>
+              <div class="actions">
+                <a class="btn petit" href="#diagnostic">Diagnostic</a>
+                <button class="btn petit" disabled={!!mesure && mesure.startsWith('Mesure en cours')} onClick={mesurerIci}>Mesurer les performances de cet appareil</button>
+              </div>
+              {mesure && <p class="num petit" role="status">{mesure}</p>}
+            </details>
+            {erreur && <p class="erreur">{erreur}</p>}
+          </div>
+        )}
+        {etape === 'charger' && (
           <div class="carte">
-            <h2 style={{ marginTop: 0 }}>Prendre la tête d’une écurie</h2>
-            <p class="muted">Départ en 2027, avec une grille inspirée de 2026 et un paddock qui partage déjà un passé. Noms altérés, personnalités fictives.</p>
-            <label class="champ">Graine du monde <input class="num" value={graine} onInput={(x) => setGraine((x.target as HTMLInputElement).value)} /></label>
-            <div class="actions">
-              <button class="btn principal" onClick={preparer}>Nouvelle partie</button>
-              <button class="btn" onClick={reprendre}>Reprendre la partie</button>
-              {ancienne && <button class="btn" onClick={reprendreAncienne}>Reprendre l’ancienne partie</button>}
-              <a class="btn" href="#diagnostic">Diagnostic</a>
-            </div>
-            <div class="actions">
-              <button class="btn" disabled={!!mesure && mesure.startsWith('Mesure en cours')} onClick={mesurerIci}>Mesurer les performances de cet appareil</button>
-            </div>
-            {mesure && <p class="num petit" role="status">{mesure}</p>}
+            <h2 style={{ marginTop: 0 }}>Charger une partie</h2>
+            {EMPLACEMENTS.map((e, k) => ligneSlot(e, k, (x) => void charger(x), 'Charger'))}
+            {aSupprimer && (
+              <div class="carte attention" role="alertdialog">
+                <p><strong>Supprimer l’emplacement {EMPLACEMENTS.indexOf(aSupprimer) + 1} ?</strong> La partie sera perdue (sauvegarde de secours comprise).</p>
+                <div class="actions">
+                  <button class="btn principal" onClick={() => { const e = aSupprimer; setASupprimer(null); void supprimerEmplacement(e).then(relire); }}>Supprimer</button>
+                  <button class="btn" onClick={() => setASupprimer(null)}>Annuler</button>
+                </div>
+              </div>
+            )}
+            <div class="actions"><button class="btn" onClick={() => setEtape('titre')}>Retour</button></div>
             {erreur && <p class="erreur">{erreur}</p>}
           </div>
         )}
         {etape === 'preparation' && <div class="carte">Préparation du monde (histoire 2010–2026)…</div>}
-        {etape === 'choix' && apercu.current && (
+        {i >= 0 && m && (
           <>
-            <div class="carte">
-              <h2 style={{ marginTop: 0 }}>Votre manager</h2>
-              <div class="ligne-champs">
-                <label class="champ">Prénom <input value={prenom} maxLength={30} onInput={(x) => setPrenom((x.target as HTMLInputElement).value)} /></label>
-                <label class="champ">Nom <input value={nomManager} maxLength={30} onInput={(x) => setNomManager((x.target as HTMLInputElement).value)} /></label>
-              </div>
-            </div>
-            <h3>{sc().departs ? 'Choisir votre départ' : 'Choisir une écurie'}</h3>
-            <div class="liste-cartes">
-              {/* D-185 : en V1, le joueur choisit un mode de départ (données : departs.csv) ; l'écurie est imposée par ce mode. */}
-              {sc().departs?.map((d) => {
-                const m = apercu.current!.monde;
-                const e = ecuriesActives(m).find((x) => x.id === d.ecurie);
-                if (!e) return null;
-                const fi = financesDe(m, e.id);
-                return (
-                  <button key={d.mode} class={`carte-choix ${choix === e.id ? 'actif' : ''}`} onClick={() => setChoix(e.id)}>
-                    <strong>{d.libelle} : {e.nom}</strong>
-                    <span class="muted">{d.description}</span>
-                    <span class="muted">Budget {meur(e.budgetMEUR)}{fi ? ` · trésorerie ${meur(fi.tresorerieMEUR)}` : ''}</span>
-                  </button>
-                );
-              })}
-              {!sc().departs && ecuriesActives(apercu.current.monde).sort((a, b) => b.prestige - a.prestige).map((e) => {
-                const m = apercu.current!.monde;
-                const fi = financesDe(m, e.id);
-                return (
-                  <button key={e.id} class={`carte-choix ${choix === e.id ? 'actif' : ''}`} onClick={() => setChoix(e.id)}>
-                    <strong>{e.nom}</strong>
-                    <span class="muted">Prestige {e.prestige}/20 · budget {meur(e.budgetMEUR)}{fi ? ` · trésorerie ${meur(fi.tresorerieMEUR)}` : ''}</span>
-                    <span class="muted">Attentes du conseil : {e.toleranceConseil >= 14 ? 'patient' : e.toleranceConseil >= 9 ? 'exigeant' : 'très exigeant'}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <div class="actions collant">
-              <button class="btn" onClick={() => setEtape('menu')}>Retour</button>
-              <button class="btn principal" disabled={!choix || !prenom.trim() || !nomManager.trim()} onClick={() => void valider()}>Prendre la tête de l’écurie</button>
-            </div>
-            {confirmation && (
-              <div class="carte attention" role="alertdialog">
-                <p><strong>Une partie est déjà sauvegardée.</strong> Elle ne sera pas perdue : elle devient l’« ancienne partie », récupérable depuis l’accueil. Une seule ancienne partie est gardée.</p>
-                <div class="actions">
-                  <button class="btn principal" onClick={() => { setConfirmation(false); void valider(true); }}>Confirmer et commencer</button>
-                  <button class="btn" onClick={() => setConfirmation(false)}>Annuler</button>
+            <ol class="etapes-creation">{ETAPES_CREATION.map((x, k) => <li key={x} class={k === i ? 'actif' : k < i ? 'fait' : ''}>{LIB_ETAPE[x]}</li>)}</ol>
+            {etape === 'manager' && (
+              <div class="carte">
+                <h2 style={{ marginTop: 0 }}>Votre manager</h2>
+                <div class="ligne-champs">
+                  <label class="champ">Prénom <input value={prenom} maxLength={30} onInput={(x) => setPrenom((x.target as HTMLInputElement).value)} /></label>
+                  <label class="champ">Nom <input value={nomManager} maxLength={30} onInput={(x) => setNomManager((x.target as HTMLInputElement).value)} /></label>
                 </div>
               </div>
             )}
+            {etape === 'depart' && (
+              <div class="liste-cartes">
+                {/* D-185 : le joueur choisit un mode de départ (données : departs.csv) ; l'écurie est imposée par ce mode. */}
+                {(sc().departs ?? ecuriesActives(m).map((e) => ({ mode: e.id, ecurie: e.id, libelle: `Prestige ${e.prestige}/20`, description: '' }))).map((d) => {
+                  const e = ecuriesActives(m).find((x) => x.id === d.ecurie);
+                  if (!e) return null;
+                  const fi = financesDe(m, e.id);
+                  return (
+                    <button key={d.mode} class={`carte-choix ${choix === e.id ? 'actif' : ''}`} onClick={() => choisirDepart(e.id)}>
+                      <strong>{d.libelle} : {e.nom}</strong>
+                      {d.description && <span class="muted">{d.description}</span>}
+                      <span class="muted">Budget {meur(e.budgetMEUR)}{fi ? ` · trésorerie ${meur(fi.tresorerieMEUR)}` : ''}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {etape === 'ecurie' && ecurieChoisie && (
+              <div class="carte">
+                <h2 style={{ marginTop: 0 }}>Votre écurie</h2>
+                <p class="muted petit">Vous reprenez {ecurieChoisie.nom}, avec son usine, son budget et son personnel. Donnez-lui le nom de votre choix.</p>
+                <div class="ligne-champs">
+                  <label class="champ">Nom de l’écurie <input value={nomEcurieSaisi} maxLength={30} onInput={(x) => setNomEcurieSaisi((x.target as HTMLInputElement).value)} /></label>
+                  <label class="champ">Nom court <input value={nomCourtSaisi} maxLength={12} onInput={(x) => setNomCourtSaisi((x.target as HTMLInputElement).value)} /></label>
+                </div>
+                {motifEcurie && <p class="erreur petit">{motifEcurie}</p>}
+              </div>
+            )}
+            {etape === 'voiture' && livree && (
+              <div class="carte">
+                <h2 style={{ marginTop: 0 }}>Votre voiture</h2>
+                <EditeurLivree livree={livree} changer={setLivree} vue={vue} changerVue={setVue} />
+                {motifVoiture && <p class="erreur petit">{motifVoiture}</p>}
+              </div>
+            )}
+            {etape === 'recap' && livree && ecurieChoisie && (
+              <div class="carte">
+                <h2 style={{ marginTop: 0 }}>{nomEcurieSaisi}</h2>
+                <VoitureLivree livree={livree} vue="cote" />
+                <p>Manager : <strong>{prenom} {nomManager}</strong> · départ : {sc().departs?.find((d) => d.ecurie === choix)?.libelle ?? ecurieChoisie.nom}</p>
+                <h3>Où sauvegarder la partie ?</h3>
+                {EMPLACEMENTS.map((e, k) => ligneSlot(e, k, (x) => { setEmplacement(x); setEcraser(false); }, emplacement === e ? 'Choisi' : 'Choisir'))}
+                {ecraser && emplacement && (
+                  <div class="carte attention" role="alertdialog">
+                    <p><strong>L’emplacement {EMPLACEMENTS.indexOf(emplacement) + 1} contient déjà une partie.</strong> Elle sera remplacée par la nouvelle.</p>
+                    <div class="actions">
+                      <button class="btn principal" onClick={() => { setEcraser(false); void commencer(true); }}>Remplacer et commencer</button>
+                      <button class="btn" onClick={() => setEcraser(false)}>Annuler</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            <div class="actions collant">
+              <button class="btn" onClick={precedente}>{i === 0 ? 'Retour au menu' : 'Précédent'}</button>
+              {etape !== 'recap'
+                ? <button class="btn principal" disabled={!!peutAvancer[etape]} title={peutAvancer[etape] ?? ''} onClick={suivante}>Suivant ▸</button>
+                : <button class="btn principal" disabled={!!peutAvancer.recap} onClick={() => void commencer()}>Commencer la partie</button>}
+            </div>
             {erreur && <p class="erreur">{erreur}</p>}
           </>
         )}

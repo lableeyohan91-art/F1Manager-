@@ -91,6 +91,15 @@ export interface Motoriste {
   aduoReport?: number;
 }
 
+/** D-214 : motif de la livrée. */
+export type MotifLivree = 'aucun' | 'centrale' | 'laterales' | 'chevron' | 'deuxTons';
+/** D-214 : livrée d'une écurie (couleurs « #rrggbb ») ; affichage seulement. */
+export interface Livree {
+  principale: string; secondaire: string; ailerons: string; motif: MotifLivree; casque: string;
+  /** Numéros des deux voitures (2 à 99, différents) ; absents pour les écuries de l'IA. */
+  numeros?: [number, number];
+}
+
 export interface Ecurie {
   id: string;
   nom: string;
@@ -115,6 +124,8 @@ export interface Ecurie {
   typeOrganisation: TypeOrganisation;
   /** Écurie pilotée par le joueur (bac à sable) : l'IA ne prend pas ses décisions de personnel à sa place. */
   pilotee?: boolean;
+  /** D-214 : livrée (couleurs de la voiture) ; donnée d'AFFICHAGE, lue par aucune formule du moteur (exception assumée, porteur 29/11). */
+  livree?: Livree;
   /** Écurie « sœur » en F1 (lien réel conservé, D-112) : placement et promotion des affiliés de l'académie. */
   ecuriePartenaire?: string;
   /** Phase 7a : réputation de prédatrice (débauchages récents, s'efface avec le temps). Lue par l'utilité des offres et l'indemnité exigée. */

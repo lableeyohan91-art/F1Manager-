@@ -1,6 +1,6 @@
 # Fiche de conception — écran titre, nouvelle partie, nom de l'écurie, livrée de la voiture, 3 sauvegardes (D-214)
 
-> Statut : **À VALIDER par le porteur.** Aucun code avant validation. Choix déjà faits par le porteur le 29/11 : renommer l'écurie du
+> Statut : **VALIDÉE** par le porteur le 29/11 (oui aux 3 questions du § 8). Choix déjà faits par le porteur le 29/11 : renommer l'écurie du
 > départ choisi (pas d'écurie nouvelle) ; 3 emplacements de sauvegarde ; personnalisation « un peu plus » que le minimum.
 > Complète D-185 (« renommer son écurie (nom, couleurs) : à faire, affichage seulement »).
 
@@ -84,3 +84,15 @@ Choix proposés :
 1. La livrée est une donnée d'affichage, lue par aucune formule (exception à la règle des attributs) : d'accord ?
 2. Couleurs inventées pour les écuries de l'IA, dans un fichier de données : d'accord ?
 3. Bouton « Continuer » (dernière partie jouée) en plus de « Charger une partie » : d'accord ?
+
+## 9. Réalisation (29/11)
+
+- Moteur : `Ecurie.livree` (types), commande `ecurie.personnaliser` et règles de validation (`systems/joueur/livree.ts`), bornes dans
+  `balance/joueur.ts` (`PERSONNALISATION`), événement `ecurie.renommee`, couleurs de l'IA lues dans `data/grille-2026/couleurs.csv`
+  (inventées) ; format de sauvegarde 39 (migration sans transformation, testée).
+- Interface : écran titre (Continuer, Nouvelle partie, Charger une partie, options avancées), création en 4 étapes + récapitulatif et choix
+  de l'emplacement (`Jeu.tsx`), monoplace vectorielle et éditeur (`Livree.tsx`), carte « Nom et livrée » dans l'écran Technique, couleurs
+  des écuries sur la piste 2D ; 3 emplacements (`emplacements.ts`, `stockage.ts`) avec reprise des anciennes sauvegardes (partie →
+  emplacement 1, ancienne partie → emplacement 2).
+- Tests : `tests/personnalisation.test.ts` (commande, refus, sauvegarde, migration, aucun effet sur la simulation) ; parcours navigateur
+  `tools/parcours-joueur.mjs` mis à jour (34 étapes réussies, téléphone et ordinateur).

@@ -27,6 +27,7 @@ import { genererPersonne } from '../../generation/construction';
 import { contratEmploi, creerContrat, deciderProlongation, liberer, nePasProlonger, pourvoirPostes, TABLE_NEGOCIATIONS, type NegociationEnCours } from '../humain/contrats';
 import { repondreAugmentation } from '../humain/interactions';
 import { repondreDepart } from '../humain/departs';
+import { commandePersonnaliserEcurie } from './livree';
 import { reprendreProlongationsPilotes } from '../marche';
 import { teamPrincipal, valeurMarche } from '../humain/decision';
 import { placesLibres } from '../humain/effectifs';
@@ -436,6 +437,8 @@ export function executerCommandeJoueur(moteur: Moteur, monde: Monde, commande: O
 
 export function installerJoueur(moteur: Moteur): Moteur {
   moteur.ajouterSysteme(systemeSuiviJoueur);
-  moteur.commandes.enregistrer(commandePrendreEcurie).enregistrer(commandeDeleguerJoueur).enregistrer(commandeBudgetDeveloppement).enregistrer(commandeIgnorerDemande);
+  moteur.commandes.enregistrer(commandePersonnaliserEcurie).enregistrer(commandePrendreEcurie).enregistrer(commandeDeleguerJoueur).enregistrer(commandeBudgetDeveloppement).enregistrer(commandeIgnorerDemande);
   return moteur;
 }
+
+export * from './livree';
