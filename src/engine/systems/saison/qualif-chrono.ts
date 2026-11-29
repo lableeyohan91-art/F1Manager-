@@ -64,15 +64,16 @@ export function humiditesQualif(pluieMois: number, tempsTourS: number, tirage: F
 const hA = (h: number[], tS: number) => h[Math.max(0, Math.min(h.length - 1, Math.floor(tS / 60)))]!;
 
 /**
- * Plan du stratège pour une séance : trois sorties (`planSorties`) ; une seule, tardive, en Q1 pour une voiture nettement au-dessus de la
+ * Plan du stratège pour une séance : sorties à `planSorties` de la séance, la dernière sur un train neuf avec `toursDerniereSortie` tours
+ * lancés (D-213 : les trains sont comptés, une sortie de plus n'est plus gratuite) ; une seule, tardive, en Q1 pour une voiture nettement au-dessus de la
  * limite d'élimination ; première sortie avancée si son radar (avec erreur) annonce la pluie dans les `horizonRadarMin` minutes.
  */
 export function planStratege(p: PiloteQualif, s: number, rangRythme: number, limite: number, h: number[], tirage: Flux): SortiePrevue[] {
   const C = QUALIF_CHRONO, D = dureeS(s), t0 = debutSeanceS(s);
   const radar = (m: number) => hA(h, t0 + m * 60) + tirage.normale(0, METEO_PISTE.sigmaBase * (p.bruitRadar ?? 1) * (1 + m / C.horizonRadarMin));
   const pluieAnnoncee = radar(C.horizonRadarMin) - hA(h, t0) >= METEO_PISTE.seuilHumide;
-  if (s === 0 && rangRythme <= limite - C.margeUneSortie && !pluieAnnoncee) return [{ departS: Math.round(C.planUneSeule * D), tours: 1 }];
-  return C.planSorties.map((x, i) => ({ departS: i === 0 && pluieAnnoncee ? 0 : Math.round(x * D), tours: 1 as const }));
+  if (s === 0 && rangRythme <= limite - C.margeUneSortie && !pluieAnnoncee) return [{ departS: Math.round(C.planUneSeule * D), tours: C.toursDerniereSortie }];
+  return C.planSorties.map((x, i) => ({ departS: i === 0 && pluieAnnoncee ? 0 : Math.round(x * D), tours: i === C.planSorties.length - 1 ? C.toursDerniereSortie : 1 }));
 }
 
 /**

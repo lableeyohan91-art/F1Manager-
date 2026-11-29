@@ -88,3 +88,5 @@ séances, pas du chronomètre, horizon du radar de qualification. Tous PROVISOIR
   Rappeler, vitesses x1 à Max, retour en x1 aux moments importants (drapeau rouge, pluie, pilote éliminé à moins de 3 minutes de la fin).
 - Réglages faits en mesurant : amélioration de la piste 0,002 → 0,015 % par minute (sinon sortir tard n'était jamais rentable) ; le
   stratège fait trois sorties (sinon « trois sorties » battait son plan à deux de 1,7 place : une sortie ne coûte rien sans trains comptés).
+- D-213 (29/11) : trains de pneus comptés ; le stratège fait désormais une sortie sur train usé puis une dernière sur train neuf avec deux
+  tours lancés (les trois sorties gaspillaient des pneus). Mesures : `fiche-trains-pneus-strategies.md` § 7.

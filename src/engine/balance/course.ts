@@ -161,8 +161,8 @@ export const QUALIFS = { partFormeWeekend: 0.6, aleaQualifPct: 0.2, q3: 10, tent
  * risque du circuit / `risqueReference`, à un moment entre `rougeEntre` de la séance ; les tours en cours sont perdus, la sortie interrompue
  * est rendue ; reprise `repriseS` s plus tard (chronomètre arrêté). Météo à part de la course (veille, même climat du mois) : départ sous la
  * pluie avec la probabilité du mois × `partPluieDebut`, averse en cours avec × `partAverse` ; humidité qui monte et sèche comme en course,
- * ramenée à la minute. Le stratège (IA et joueur sans plan) : trois sorties à `planSorties` de la séance (une sortie ne coûte rien tant
- * que les trains de pneus ne sont pas comptés : mesure du 29/11, trois sorties battaient le plan à deux du stratège de 1,7 place) ; une seule à `planUneSeule` en Q1 si la
+ * ramenée à la minute. Le stratège (IA et joueur sans plan) : sorties à `planSorties` de la séance, la dernière sur train neuf avec
+ * `toursDerniereSortie` tours lancés (D-213 : trains comptés ; avec trois sorties à 1 tour, « deux tours lancés » le battait de 1,9 place) ; une seule à `planUneSeule` en Q1 si la
  * voiture est nettement au-dessus de la limite (marge de `margeUneSortie` places) ; sortie avancée si son radar annonce la pluie dans
  * `horizonRadarMin` minutes. Valeurs PROVISOIRES (D-120).
  */
@@ -204,7 +204,7 @@ export const QUALIF_CHRONO = {
   evolutionParMinute: 0.015, traficBase: 0.06, traficMax: 0.45, perteTraficMin: 0.2, perteTraficMax: 1,
   rougeParSeance: 0.05, risqueReference: 3, rougeEntre: [0.1, 0.9] as const, repriseS: 300,
   partPluieDebut: 0.5, partAverse: 0.5, averseDureeMin: [10, 40] as const,
-  planSorties: [0.2, 0.5, 0.8] as const, planUneSeule: 0.72, margeUneSortie: 3, horizonRadarMin: 10,
+  planSorties: [0.3, 0.75] as const, toursDerniereSortie: 2 as const, planUneSeule: 0.72, margeUneSortie: 3, horizonRadarMin: 10,
 };
 
 /**

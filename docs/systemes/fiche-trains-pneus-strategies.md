@@ -104,3 +104,21 @@ Aucun bonus caché : la course dit qui avait raison.
   **19 courses sur 19** (avant : 6 sur 19). Pneus de départ : 172 tendres, 147 durs, 99 moyens.
 - **Point d'attention** : 8,4 stratégies pour 22 voitures, c'est sans doute plus dispersé qu'en F1 réelle (souvent 3 à 5). Les réglages
   qui le règlent sont `toleranceS` (8 s) et `bruitParCompetence` (3 s). Pas de recalibrage avant la mesure complète (D-095).
+
+### Qualifications : non-domination refaite avec les trains (3 graines, 240 cas par plan)
+
+Un plan simple remplace celui du stratège pour une voiture ; gain en places sur la grille (> 0 : le plan simple fait mieux).
+
+| Plan simple | 1) stratège à 3 sorties, bug | 2) bug corrigé | 3) nouveau plan du stratège |
+|---|---|---|---|
+| Tôt (une sortie) | +3,4 (mieux 67 %, pire 23 %) | +0,0 (43 % / 41 %) | −0,7 (34 % / 50 %) |
+| Tard (une sortie) | +1,5 (56 % / 31 %) | +0,6 (52 % / 35 %) | −1,7 (28 % / 60 %) |
+| Deux tours lancés | **+6,7 (86 % / 9 %)** | **+1,9 (65 % / 23 %)** | +0,7 (42 % / 33 %) |
+| Trois sorties fixes | −1,3 (12 % / 44 %) | −0,3 (25 % / 31 %) | −3,0 (22 % / 69 %) |
+
+- 1) Bug : le stratège gardait un train neuf pour sa « dernière » sortie, mais sa troisième sortie prévue ne pouvait pas partir avant le
+  damier ; il ne montait donc jamais de train neuf en Q2 et Q3. Corrigé : le train neuf va à la dernière sortie qui peut vraiment partir.
+- 2) Même corrigé, trois sorties à un tour lancé gaspillent des pneus : « deux tours lancés » restait nettement meilleur.
+- 3) Nouveau plan du stratège : une sortie sur un train usé (temps assuré), puis la dernière sur un train neuf avec deux tours lancés
+  (`planSorties` [0,3 ; 0,75], `toursDerniereSortie` 2). **Plus aucun plan simple ne domine** ; « deux tours lancés » garde un petit
+  avantage (+0,7 place), à surveiller.
