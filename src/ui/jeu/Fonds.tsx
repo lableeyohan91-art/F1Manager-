@@ -11,7 +11,7 @@ export const imageFond = (nom: string) => `${import.meta.env.BASE_URL}images/fon
 /** Images d'ambiance par écran (la première est celle par défaut). */
 export const FONDS: Record<string, string[]> = {
   tableau: ['bureau-casque', 'bureau-nuit', 'bureau-stand', 'salle-reunion'],
-  actualites: ['presse-jour', 'presse-nuit', 'presse-crepuscule'],
+  actualites: ['presse-jour', 'presse-crepuscule'],
   archives: ['podium', 'podium-dos'],
   equipe: ['stand-face', 'stand-jour', 'stand-crepuscule', 'muret'],
   marche: ['paddock', 'bureau-jour'],

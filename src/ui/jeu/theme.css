@@ -60,3 +60,22 @@
 .depeche.technique .depeche-source { background: linear-gradient(160deg, #183b36, #2f7d6f); }
 .depeche.national .depeche-source { background: linear-gradient(160deg, #3a2a4f, #6c4a94); }
 @media (max-height: 500px) { .depeche { grid-template-columns: 150px 1fr; min-height: 170px; } .depeche-corps { padding: 14px 18px; } .depeche-corps h3 { font-size: 1.2rem; } .depeche-logo { font-size: 1.3rem; } }
+
+/* Actualités : boîte de messages (liste à gauche, article à droite). */
+.boite-messages { display: grid; grid-template-columns: minmax(220px, 40%) 1fr; gap: 12px; min-height: 360px; }
+.boite-liste { list-style: none; margin: 0; padding: 0; max-height: 70vh; overflow-y: auto; border-right: 1px solid var(--line); padding-right: 6px; }
+.boite-liste li { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 10px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.04); }
+.boite-liste li:hover { background: rgba(255,255,255,.04); }
+.boite-liste li.actif { background: rgba(225,6,0,.18); box-shadow: inset 3px 0 0 var(--accent); }
+.boite-liste li.fort .boite-titre { font-weight: 700; }
+.boite-titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.boite-meta { display: flex; justify-content: space-between; gap: 6px; font-size: .78rem; }
+.boite-genre { font-family: var(--titre); text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; padding: 1px 8px; border-radius: 999px; background: #2a3039; color: #c9cfd8; }
+.boite-genre.g-rumeur { background: #4a3a10; color: #f5d36b; } .boite-genre.g-scandale { background: #5a1111; color: #ff9a9a; }
+.boite-detail { padding: 4px 6px; animation: surgit .25s ease; }
+.boite-detail h3 { font-family: var(--titre); font-size: 1.6rem; line-height: 1.15; margin: 14px 0 8px; }
+.boite-detail p { color: #c9cfd8; line-height: 1.5; }
+.boite-source { display: flex; align-items: center; gap: 12px; border-radius: 12px; overflow: hidden; background: #1b2029; grid-template-columns: none; min-height: 0; box-shadow: none; animation: none; }
+.boite-source .depeche-source { padding: 10px 14px; align-self: stretch; }
+.boite-source .depeche-logo { font-size: 1.2rem; padding: 6px 10px; }
+@media (max-height: 500px) { .boite-messages { min-height: 0; } .boite-liste { max-height: 62vh; } .boite-detail h3 { font-size: 1.25rem; } }

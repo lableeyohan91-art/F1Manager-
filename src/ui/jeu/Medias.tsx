@@ -68,28 +68,47 @@ function ConferenceEnAttente({ partie, nav }: { partie: Partie; nav: Navigation 
   );
 }
 
-/** Un même fait repris par plusieurs médias n'apparaît qu'une fois, avec la liste des médias qui en parlent. */
+/**
+ * Un même fait repris par plusieurs médias n'apparaît qu'une fois, avec la liste des médias qui en parlent. Refonte du 29/11 : boîte de
+ * messages, la liste à gauche, l'article choisi à droite (le premier par défaut).
+ */
 function ListeArticles({ liste, mediasParId }: { liste: Article[]; mediasParId: Map<string, Media> }) {
+  const [choisi, setChoisi] = useState<string | null>(null);
   if (!liste.length) return <p class="muted">Aucun article pour l’instant.</p>;
   const groupes = new Map<string, Article[]>();
   for (const a of liste) (groupes.get(a.source) ?? groupes.set(a.source, []).get(a.source)!).push(a);
+  const g = [...groupes.values()];
+  const actif = g.find((x) => x[0]!.id === choisi) ?? g[0]!;
+  const a = actif[0]!;
+  const sources = actif.map((x) => mediasParId.get(x.media)).filter((x): x is Media => !!x);
+  const principal = sources[0];
+  const sigle = (n: string) => n.split(/\s+/).filter((x) => x.length > 2 || /^[A-Z]/.test(x)).map((x) => x[0]!.toUpperCase()).join('').slice(0, 4);
+  const genre = (x: Article) => (x.genre === 'rumeur' ? 'Rumeur' : x.genre === 'scandale' ? 'Scandale' : x.genre === 'declaration' ? 'Déclaration' : x.genre === 'record' ? 'Record' : 'Fait');
   return (
-    <ul class="liste-faits">
-      {[...groupes.values()].map((g) => {
-        const a = g[0]!;
-        const sources = g.map((x) => mediasParId.get(x.media)).filter((x): x is Media => !!x);
-        return (
-          <li key={a.id} class={a.importance >= 4 ? 'fort' : ''}>
-            <div class="muted petit">
-              {sources.map((md, i) => <span key={md.id}>{i ? ', ' : ''}{md.nom} <span title="Fiabilité du média">{etoiles(md.fiabilite)}</span></span>)}
-              {' · '}{a.date.annee}, sem. {a.date.semaine}{a.genre === 'rumeur' ? ' · RUMEUR' : a.genre === 'scandale' ? ' · SCANDALE' : ''}
-            </div>
-            <strong>{a.titre}</strong>
-            {a.texte && texteArticle(a) !== a.titre && <div class="petit">{texteArticle(a)}</div>}
-          </li>
-        );
-      })}
-    </ul>
+    <div class="boite-messages">
+      <ul class="boite-liste">
+        {g.map((x) => {
+          const y = x[0]!, md = mediasParId.get(y.media);
+          return (
+            <li key={y.id} class={`${y.id === a.id ? 'actif' : ''} ${y.importance >= 4 ? 'fort' : ''}`} onClick={() => setChoisi(y.id)}>
+              <span class="boite-titre">{y.titre}</span>
+              <span class="boite-meta"><span class="muted">De : {md?.nom ?? 'Presse'}{x.length > 1 ? ` (+${x.length - 1})` : ''}</span><span class={`boite-genre g-${y.genre}`}>{genre(y)}</span></span>
+              <span class="muted petit">{y.date.annee}, sem. {y.date.semaine}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <article class="boite-detail">
+        <header class={`boite-source depeche ${principal?.type ?? 'reference'}`}>
+          <span class="depeche-source"><span class="depeche-logo">{sigle(principal?.nom ?? 'Presse')}</span></span>
+          <div><strong>{principal?.nom ?? 'Presse'}</strong><span class="muted petit"> · {genre(a)} · {a.date.annee}, sem. {a.date.semaine}</span>
+            <div class="petit">{sources.map((md, i) => <span key={md.id}>{i ? ', ' : ''}{md.nom} <span title="Fiabilité du média">{etoiles(md.fiabilite)}</span></span>)}</div></div>
+        </header>
+        <h3>{a.titre}</h3>
+        {a.texte && texteArticle(a) !== a.titre && <p>{texteArticle(a)}</p>}
+        {a.genre === 'rumeur' && <p class="muted petit">Une rumeur peut être vraie, exagérée ou fausse : fiez-vous à la fiabilité du média.</p>}
+      </article>
+    </div>
   );
 }
 
@@ -111,7 +130,7 @@ export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigati
           <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => setVue(v)}>{l}</button>
         ))}
       </div>
-      <div class="carte">
+      <div class="carte pleine">
         {vue === 'rumeurs' && <p class="muted petit">Une rumeur peut être vraie, exagérée ou fausse. Fiez-vous à la fiabilité du média (étoiles).</p>}
         {vue === 'coulisses' ? (
           <>
