@@ -269,6 +269,7 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Proposition du stratège** | Décision suggérée au joueur pendant la course (undercut, couverture, arrêt sous neutralisation, pneus, overcut), avec l'estimation du stratège ; au plus 4 par course en mode assisté (D-203). |
 | **Projection (du stratège)** | Course imaginée par le stratège à partir de ce que l'équipe sait, sans connaître l'avenir, pour estimer ce qu'une décision rapporterait ; son erreur dépend de sa compétence (D-203). |
 | **Bilan d'une décision** | Ce qu'un ordre a rapporté ou coûté, calculé en rejouant la même course sans lui (mêmes tirages) ; seulement après coup (D-203). |
+| **Livrée** | Couleurs et motif de la voiture d'une écurie (principale, secondaire, ailerons, motif, numéros, casque) ; donnée d'affichage, lue par aucune formule (D-214). |
 | **Train de pneus** | Jeu de quatre pneus d'un composé, compté pour le week-end (D-213) : dotation par pilote, usé par les essais libres, les sorties de qualification et les relais de course ; un train usé garde son usure (tours-équivalents). |
 | **Philosophie de stratégie** | Préférence d'une écurie pour des stratégies offensives (plus d'arrêts, tendres au départ) ou prudentes (D-213) : base stable, dérive d'une saison à l'autre, objectif au championnat, style du stratège. |
 | **Vie réelle d'un train** | Nombre de tours avant la falaise propre à un train de pneus, inconnu de l'équipe (vie nominale ± 10 %), raccourci par l'air perturbé, l'attaque et la chaleur (D-203). |
