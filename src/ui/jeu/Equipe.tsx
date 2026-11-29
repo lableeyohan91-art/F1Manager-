@@ -276,7 +276,7 @@ function CarteProlongations({ partie, nav }: { partie: Partie; nav: Navigation }
     <div class="carte pleine">
       <h3>Fins de contrat {m.date.annee} : {fins.length} à décider</h3>
       <p class="muted petit">L’avis de l’équipe compare chacun au meilleur remplaçant libre (niveau, continuité, relation, âge). Suivre un avis envoie l’offre proposée ; la personne peut accepter, refuser ou faire une contre-proposition.</p>
-      <ul class="liste-personnes">
+      <ul class="liste-personnes liste-fins">
         {fins.map((c) => {
           const p = personne(m, c.personne)!, a = avisProlongation(m, c);
           return (

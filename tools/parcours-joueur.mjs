@@ -29,6 +29,10 @@ async function parcours(nomAppareil, contexteOptions) {
     if (!(await bouton.isVisible())) await page.locator('.jeu-nav button.plus').click(); // téléphone : écrans secondaires derrière « Plus »
     await bouton.click();
   };
+  // Habillage : les dépêches des médias s'affichent après une simulation ; le parcours les fait défiler dès qu'elles gênent.
+  await page.addLocatorHandler(page.locator('.depeches'), async () => {
+    for (let i = 0; i < 5 && await page.locator('.depeches').isVisible(); i++) await page.locator('.depeches .btn.principal').click();
+  });
   const capture = (n) => page.screenshot({ path: `${dossier}/${nomAppareil}-${n}.png`, fullPage: false });
 
   // D-214 : nouvelle partie en 4 étapes (manager, départ, écurie, voiture), puis emplacement de sauvegarde.
@@ -108,7 +112,7 @@ async function parcours(nomAppareil, contexteOptions) {
 
   // Fiche d'un pilote de l'équipe, et une action (soutien).
   await allerA('Équipe');
-  await page.locator('.liste-personnes li', { hasText: 'Pilote titulaire' }).first().click();
+  await page.locator('.liste-personnes:not(.liste-fins) li', { hasText: 'Pilote titulaire' }).first().click();
   await page.getByText('Compétences').waitFor();
   await page.getByRole('button', { name: 'Soutenir' }).click();
   await page.getByText('Soutien exprimé.').waitFor();

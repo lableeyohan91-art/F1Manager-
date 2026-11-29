@@ -22,6 +22,8 @@ import { EcranCircuits } from './Circuits';
 import { CourseDirect } from './CourseDirect';
 import { QualifDirect } from './QualifDirect';
 import './jeu.css';
+import './theme.css';
+import { Depeches, nouvellesDepeches, type Depeche } from './Depeches';
 
 export type Ecran = 'tableau' | 'actualites' | 'equipe' | 'marche' | 'technique' | 'finances' | 'championnat' | 'circuits' | 'archives' | 'direction' | 'reglages';
 /** Sur téléphone, les 4 premiers écrans sont dans la barre du bas ; les autres derrière « Plus ». */
@@ -46,6 +48,7 @@ export function Jeu() {
   const [ecran, setEcran] = useState<Ecran>('tableau');
   const [fiche, setFiche] = useState<string | null>(null);
   const [calcul, setCalcul] = useState<string | null>(null);
+  const [depeches, setDepeches] = useState<Depeche[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [plus, setPlus] = useState(false);
   const [courseDirect, setCourseDirect] = useState<string | null>(null);
@@ -66,8 +69,11 @@ export function Jeu() {
   const lancer = async (mode: 'semaine' | 'grand_prix' | 'decision') => {
     setMessage(null);
     setCalcul('Simulation…');
+    const articlesAvant = new Set(Object.keys(table(p.monde, TABLES.articles)));
     const r = await avancer(p, mode, (n) => setCalcul(`Simulation… ${n} semaine(s)`));
     setCalcul(null);
+    // Habillage : les dépêches marquantes de la période s'affichent une à une (comme un fil d'actualité).
+    setDepeches(nouvellesDepeches(p.monde, articlesAvant));
     const textes: Record<ArretAvance, string> = {
       course: '🏁 C’est la semaine du Grand Prix : regardez la course en direct ou laissez-la se simuler (tableau de bord).',
       bloquante: '❗ Une demande attend votre réponse : répondez-y (ou choisissez « ne pas répondre ») pour continuer.', decision: 'Arrêt : une décision vous attend.', urgence: 'Arrêt : l’échéance d’une décision approche.', derniere_chance: 'Arrêt : dernière semaine pour répondre à une décision.', marche: 'Le marché des transferts est ouvert.', message_marche: '📨 Nouveau message du marché des transferts (voir la boîte de réception).',
@@ -99,12 +105,14 @@ export function Jeu() {
     <div class="jeu">
       <FondEcran nom={fond} />
       {calcul && <Chargement texte={calcul} />}
+      {!calcul && depeches.length > 0 && <Depeches liste={depeches} fermer={() => setDepeches([])} />}
       <header class="jeu-entete">
         <span class="marque" />
         <div class="jeu-titre">
           <strong>{e.nom}</strong>
           <span class="muted">{formaterDate(p.monde.date)}</span>
         </div>
+        <Indicateurs partie={p} />
         <div class="jeu-avance">
           <button class="btn reglages" onClick={() => nav.aller('reglages')} title="Réglages : sauvegarde, import, mesure des performances" aria-label="Réglages">⚙</button>
           <button class="btn" disabled={!!calcul} onClick={() => lancer('semaine')} title="Avancer d'une semaine">+1 sem.</button>
@@ -530,6 +538,19 @@ export function BoiteMarche({ m, idEcurie, semaines, max }: { m: Monde; idEcurie
     <div class="carte">
       <h3>📨 Boîte de réception du marché</h3>
       <ListeFaits faits={msgs} />
+    </div>
+  );
+}
+
+/** Barre du haut : trésorerie et classement constructeurs (après la première course). */
+function Indicateurs({ partie }: { partie: Partie }) {
+  const m = partie.monde, e = ecurieJoueur(m)!, fi = financesDe(m, e.id), s = saisonCourante(m);
+  const courue = grandsPrix(m).some((g) => g.saison === m.date.annee && g.termine);
+  const rang = s && courue ? s.constructeurs.findIndex((x) => x.ecurie === e.id) + 1 : 0;
+  return (
+    <div class="indicateurs">
+      {fi && <span class="indicateur" title="Trésorerie"><span class="ico">€</span><strong class={fi.tresorerieMEUR >= 0 ? 'ok' : 'ko'}>{meur(fi.tresorerieMEUR)}</strong></span>}
+      {rang > 0 && <span class="indicateur secondaire" title="Classement constructeurs"><span class="ico">🏁</span><strong>{rang}{rang === 1 ? 'er' : 'e'}</strong></span>}
     </div>
   );
 }

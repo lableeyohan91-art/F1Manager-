@@ -1,0 +1,62 @@
+/*
+ * Habillage visuel (29/11, porteur : « on s'appuie sur mes captures MM3 pour les menus », inspiration sans copie) : titres condensés en
+ * capitales, bandeau de titre sur chaque carte, boutons en pastille, barre du haut avec indicateurs, dépêches des médias en fenêtre.
+ * Police : Barlow Condensed (Google Fonts, chargée par index.html ; repli : police système étroite).
+ */
+:root { --titre: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif; --carte-tete: rgba(255,255,255,.045); }
+
+/* Titres de cartes : bandeau en capitales, comme une étiquette de panneau. */
+.jeu .carte > h3:first-child, .jeu .carte > h2:first-child, .ce-fenetre h2 {
+  font-family: var(--titre); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; font-size: 1.08rem;
+  margin: -14px -14px 12px; padding: 9px 14px; background: var(--carte-tete); border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0;
+}
+.ce-fenetre h2 { margin: -14px -18px 12px; padding: 10px 18px; font-size: 1.2rem; }
+.jeu .carte { border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.bandeau-ecran h2, .choix-mode h1, .ecran-titre h1, .ce-titre strong, .ce-place, .vignette-podium h2 { font-family: var(--titre); }
+.bandeau-ecran h2 { font-size: 1.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+
+/* Boutons : pastilles ; le bouton principal en capitales condensées. */
+.jeu .btn { border-radius: 999px; padding: 7px 16px; transition: background .15s, border-color .15s, transform .1s; }
+.jeu .btn:hover:not(:disabled) { border-color: #4a5260; }
+.jeu .btn:active:not(:disabled) { transform: translateY(1px); }
+.jeu .btn.principal { font-family: var(--titre); text-transform: uppercase; letter-spacing: .06em; font-size: 1rem; background: linear-gradient(180deg, #ff2a1f, #c40500); box-shadow: 0 2px 10px rgba(225,6,0,.35); }
+.jeu .btn.danger { background: #5a1111; border-color: #8a1c1c; }
+
+/* Barre du haut : nom de l'écurie, indicateurs, Continuer. */
+.jeu-entete { gap: 8px; }
+.jeu-titre strong { font-family: var(--titre); text-transform: uppercase; letter-spacing: .06em; font-size: 1.1rem; }
+.indicateurs { display: flex; gap: 6px; margin-right: 6px; }
+.indicateur { display: flex; align-items: center; gap: 6px; background: #12161c; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 6px; white-space: nowrap; }
+.indicateur .ico { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #222934; font-size: .8rem; }
+.indicateur strong { font-family: var(--titre); font-size: 1rem; letter-spacing: .03em; }
+.indicateur .ok { color: var(--green); } .indicateur .ko { color: #ff6b6b; }
+.jeu-avance .btn.principal { padding: 8px 22px; font-size: 1.05rem; }
+@media (max-width: 760px) { .indicateur.secondaire { display: none; } }
+
+/* Navigation : libellés condensés. */
+.jeu-nav button .lib { font-family: var(--titre); text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; }
+
+/* Tableaux : en-têtes en capitales, lignes alternées. */
+.jeu th { font-family: var(--titre); text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; }
+.jeu tbody tr:nth-child(even) td { background: rgba(255,255,255,.018); }
+
+/* Listes cliquables : lignes en cartes. */
+.jeu .liste-personnes li, .jeu .liste-decisions li { border-radius: 10px; transition: background .15s; }
+.jeu .liste-personnes li:hover, .jeu .liste-decisions li:hover { background: rgba(255,255,255,.04); }
+.jeu .etiquette { font-family: var(--titre); letter-spacing: .06em; }
+
+/* Dépêches des médias après une simulation (une à la fois, comme un fil d'actualité). */
+.depeches { position: fixed; inset: 0; z-index: 950; background: rgba(6,8,11,.78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: chargement-entree .25s ease forwards; }
+.depeche { display: grid; grid-template-columns: 210px 1fr; width: min(820px, 100%); min-height: 220px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: surgit .3s ease; }
+.depeche-source { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; color: #fff; }
+.depeche-logo { font-family: var(--titre); font-weight: 700; font-size: 1.7rem; letter-spacing: .02em; line-height: 1; padding: 10px 14px; border: 2px solid rgba(255,255,255,.85); border-radius: 6px; }
+.depeche-source small { opacity: .85; }
+.depeche-corps { background: #171b22; padding: 22px 26px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.depeche-corps h3 { margin: 0; font-family: var(--titre); font-size: 1.5rem; line-height: 1.15; }
+.depeche-corps p { margin: 0; color: #c9cfd8; }
+.depeche-pied { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.depeche.reference .depeche-source { background: linear-gradient(160deg, #24324a, #3f5c86); }
+.depeche.tabloid .depeche-source { background: linear-gradient(160deg, #8a1010, #d4281d); }
+.depeche.technique .depeche-source { background: linear-gradient(160deg, #183b36, #2f7d6f); }
+.depeche.national .depeche-source { background: linear-gradient(160deg, #3a2a4f, #6c4a94); }
+@media (max-height: 500px) { .depeche { grid-template-columns: 150px 1fr; min-height: 170px; } .depeche-corps { padding: 14px 18px; } .depeche-corps h3 { font-size: 1.2rem; } .depeche-logo { font-size: 1.3rem; } }

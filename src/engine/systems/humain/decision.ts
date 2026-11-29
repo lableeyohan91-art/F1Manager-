@@ -6,7 +6,7 @@
  */
 
 import { COMPETENCES_TRANSVERSALES, courbeAge } from '../../balance/personnages';
-import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
+import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
 import { tirageLocal } from '../../core/moteur';
 import { TABLES, type Carriere, type Contrat, type Ecurie, type Palmares, type Personne, type Saison } from '../../model/types';
@@ -217,6 +217,12 @@ export function evaluerOffre(monde: Monde, p: Personne, o: Offre): Evaluation {
   // Promesses : valeur pondérée par leur crédibilité (confiance envers celui qui promet).
   const credibilite = 0.5 + 0.5 * rd.confiance;
   if (o.promesses.includes('statut_n1')) u += ajouter('statut de n°1 promis', 0.4 * ((p.traits['ambition'] ?? 10) / 20) * credibilite);
+  // D-216 (C) : une star exige plus d'une petite écurie (pilotes, hors prolongation).
+  if (!o.prolongation && o.poste.startsWith('pilote')) {
+    const S = STAR_EXIGEANTE;
+    const exigence = borner((niveauMetier(p) - S.niveauMin) / (20 - S.niveauMin), 0, 1) * borner((S.forceMax - force) / S.forceMax, 0, 1);
+    if (exigence > 0) u += ajouter('une star ne vient pas pour rien dans une petite écurie', -S.malus * exigence * (o.promesses.includes('statut_n1') ? 1 - S.partN1 : 1));
+  }
   if (o.promesses.includes('titularisation')) u += ajouter('titularisation promise', 0.5 * credibilite);
 
   raisons.sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));

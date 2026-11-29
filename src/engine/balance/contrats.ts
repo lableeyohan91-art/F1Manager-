@@ -140,3 +140,11 @@ export const INDEMNITE_RUPTURE = { partSalaireAnnuel: 0.5 };
  * dans la même écurie pendant la saison du départ et les `saisons` suivantes. Une fin de contrat à son échéance n'est pas concernée.
  */
 export const RETOUR_APRES_DEPART = { saisons: 1 };
+
+/**
+ * D-216 (C) — une star exige plus d'une petite écurie (bilan de joueur : un des meilleurs pilotes rejoignait la dernière écurie en une
+ * semaine, moins payé). Pour un pilote, hors prolongation : exigence = part du niveau au-dessus de `niveauMin` (sur 20) × faiblesse de
+ * l'écurie (force sous `forceMax`, 0 à 1). Utilité retirée : `malus` × exigence ; une promesse de statut de n°1 en rend `partN1`. Le
+ * salaire au-dessus de sa valeur compense déjà par ailleurs. PROVISOIRE (D-120), mesuré avant / après (D-076).
+ */
+export const STAR_EXIGEANTE = { niveauMin: 15.5, forceMax: 0.5, malus: 0.35, partN1: 0.4 };
