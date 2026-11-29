@@ -551,8 +551,10 @@ function reagirMeteo(e: EtatCourse, v: EtatVoiture, p: Partant, t: number, tirag
     v.changementPrevu = t + Math.max(0, Math.min(METEO.delaiMax, Math.round(METEO.delaiBase - METEO.delaiParPoint * ((p.intelligence ?? 10) - 10) + (p.delaiMeteo ?? 0) + f.normale(0, METEO.delaiSigma))));
   }
   if (t < v.changementPrevu || reste <= 0) return;
+  // Arrêt à la fin de ce tour, puis fin de course recalculée avec ce pneu (avant : un seul relais jusqu'à l'arrivée, quelle que soit la
+  // vie du pneu ; une voiture pouvait rouler 70 tours sur les mêmes intermédiaires).
   v.composes = [...v.composes.slice(0, v.relais + 1), best];
-  v.plan = [...v.plan.slice(0, v.relais), v.tourRelais + 1, reste];
+  replanifier(e, v, p, v.tourRelais + 1, reste, best);
   delete v.changementPrevu;
 }
 
@@ -704,6 +706,7 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
 export function courirSurPiste(grille: string[], partants: Partant[], tours: number, tempsS: number, circuit: CircuitPiste, d1MasseS: number, tirage: (cle: string) => Flux, jusquAuTour?: number): EtatCourse {
   const e = initialiserCourse(grille, partants, tours, tempsS, tirage);
   if (circuit.departPluie) e.departPluie = true;
+  e.perteVoieS = circuit.perteVoieS; // lu par le calcul des relais (départ sous la pluie)
   // D-203, lot 10 : averses → humidité de chaque tour. Sans averses mais avec des changements (anciens bancs, tests) : averses rebâties.
   let averses = circuit.averses ? [...circuit.averses] : undefined;
   if (!averses && circuit.changementsMeteo?.length) {
@@ -718,10 +721,18 @@ export function courirSurPiste(grille: string[], partants: Partant[], tours: num
     if (ch.length) e.changementsMeteo = ch;
     // Pneus du départ adaptés à l'humidité du départ.
     const h0 = e.humidites[0]!;
-    if (h0 > 0) for (const p of partants) { const v = e.voitures[p.id]!; const b = meilleurPneu(h0, tours); if (b === 'intermediaire' || b === 'pluie') { v.composes = [b]; v.plan = [tours]; } }
+    // Premier relais au plus de la vie nominale du pneu (relais égaux), puis fin de course calculée comme après un arrêt (avant : un
+    // seul relais sur toute la course).
+    if (h0 > 0) for (const p of partants) {
+      const v = e.voitures[p.id]!; const b = meilleurPneu(h0, tours);
+      if (b !== 'intermediaire' && b !== 'pluie') continue;
+      const vie = COMPOSES[b].vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, p.fEstime ?? p.fReel));
+      const premier = Math.ceil(tours / Math.max(1, Math.ceil(tours / vie)));
+      v.composes = [b]; v.plan = [tours];
+      if (premier < tours) replanifier(e, v, p, premier, tours - premier, b);
+    }
   }
   if (circuit.exigencePhysique !== undefined) e.exigencePhysique = circuit.exigencePhysique;
-  e.perteVoieS = circuit.perteVoieS;
   if (circuit.temperatureC !== undefined) e.temperatureC = circuit.temperatureC;
   for (const p of partants) nouveauTrain(e.voitures[p.id]!, p, tirage);
   const parId = new Map(partants.map((p) => [p.id, p]));
