@@ -3,20 +3,17 @@
  * radar de l'équipe pour les tours suivants (imparfaite), et plages où chaque famille de pneus est la meilleure. Affichage seul : les
  * valeurs viennent du moteur (`humidite`, `radar`, `plagesPneus`), jamais la vraie météo à venir.
  */
-import { humidite, plagesPneus, radar, type ApercuCourse } from '../../engine';
+import { humidite, plagesPneus, type ApercuCourse } from '../../engine';
 
 const COULEUR: Record<string, string> = { sec: 'transparent', intermediaire: 'rgba(34,197,94,.16)', pluie: 'rgba(74,144,217,.2)' };
 const NOM: Record<string, string> = { sec: 'pneus secs', intermediaire: 'intermédiaires', pluie: 'pluie' };
-/** Tours de radar affichés (même horizon que la ligne de texte du radar). */
-const HORIZON = 5;
-
-export function MeteoDirect({ a, fiabilite, cle }: { a: ApercuCourse; fiabilite: number; cle: string }) {
+/** `prevision` : la lecture du radar de l'écurie (`radarEcurie`), la même que l'en-tête et les propositions du stratège. */
+export function MeteoDirect({ a, prevision }: { a: ApercuCourse; prevision: number[] }) {
   const L = 300, H = 90, g = 26, d = 4; // largeur et hauteur du dessin, marges gauche et droite (unités du SVG)
   const x = (t: number) => g + ((L - g - d) * t) / Math.max(1, a.tours);
   const y = (h: number) => 6 + (H - 22) * (1 - h);
   const passe: string[] = [];
   for (let t = 0; t <= a.tour; t++) passe.push(`${x(t).toFixed(1)},${y(humidite(a.etat, t)).toFixed(1)}`);
-  const prevision = radar(a.etat, a.tour, HORIZON, fiabilite, cle);
   const futur = [`${x(a.tour).toFixed(1)},${y(humidite(a.etat, a.tour)).toFixed(1)}`, ...prevision.map((h, j) => `${x(Math.min(a.tours, a.tour + j + 1)).toFixed(1)},${y(h).toFixed(1)}`)];
   const plages = plagesPneus(Math.max(1, a.tours - a.tour));
   return (
@@ -33,7 +30,7 @@ export function MeteoDirect({ a, fiabilite, cle }: { a: ApercuCourse; fiabilite:
         <text x={g} y={H - 3} font-size="7" fill="var(--muted)">départ</text>
         <text x={L - d} y={H - 3} font-size="7" text-anchor="end" fill="var(--muted)">arrivée (tour {a.tours})</text>
       </svg>
-      <figcaption class="muted petit">Humidité de la piste : trait plein = mesurée ; pointillés = radar de l’équipe ({HORIZON} tours, prévision imparfaite). Zones colorées : où les intermédiaires et les pneus pluie sont les meilleurs.</figcaption>
+      <figcaption class="muted petit">Humidité de la piste : trait plein = mesurée ; pointillés = radar de l’équipe ({prevision.length} tours, prévision imparfaite). Zones colorées : où les intermédiaires et les pneus pluie sont les meilleurs.</figcaption>
     </figure>
   );
 }

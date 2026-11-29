@@ -55,9 +55,8 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
           texte: `La piste ${h >= 0.45 ? 'est mouillée' : h > 0.12 ? 'est humide' : 'sèche'} : ${nom(id)} perd du temps avec ses ${lib(cur)}. Rentrer pour des ${lib(best)} ?` });
         continue;
       }
-      const p = partants.get(id);
-      const fiab = (p?.bruitEstimation ?? EVALUATION.bruitBase) / EVALUATION.bruitBase;
-      const prev = radar(e, a.tour, 5, fiab, `${ecurie}|${id}`);
+      const fiab = fiabiliteRadar(a, ecurie);
+      const prev = radarEcurie(a, ecurie);
       const j = prev.findIndex((hf) => penaliteHumidite(cur, hf) - penaliteHumidite(meilleurPneu(hf, reste), hf) >= METEO_PISTE.seuilChangement);
       if (j >= 0 && j <= 3) {
         const cible = meilleurPneu(prev[j]!, reste);
@@ -241,4 +240,19 @@ export function strategiesProposees(a: ApercuCourse, id: string): StrategiePropo
   if (!a.pluie) liste.push({ nom: '1 arrêt', ...meilleureStrategieN(a.tours, f, perte, 1) }, { nom: '2 arrêts', ...meilleureStrategieN(a.tours, f, perte, 2) });
   const best = Math.min(...liste.map(cout));
   return liste.map((s) => ({ nom: s.nom, composes: s.composes, relais: s.relais, ecartS: Math.round(((cout(s) - best) / 100) * a.tempsS * 10) / 10 }));
+}
+
+/* ===================================================================== Audit externe (I1) : un seul radar par écurie */
+
+/** Fiabilité du radar d'une écurie (1 = stratège moyen ; plus grand = moins fiable), d'après la compétence de son stratège. */
+export function fiabiliteRadar(a: ApercuCourse, ecurie: string): number {
+  return (a.partants.find((x) => x.ecurie === ecurie)?.bruitEstimation ?? EVALUATION.bruitBase) / EVALUATION.bruitBase;
+}
+
+/**
+ * Prévision radar d'une écurie à la fin du tour en cours, sur `horizonRadar` tours : UNE seule lecture par écurie et par tour, partagée
+ * par l'affichage (en-tête, graphique) et par les propositions du stratège (avant : une lecture par pilote, qui pouvaient se contredire).
+ */
+export function radarEcurie(a: ApercuCourse, ecurie: string): number[] {
+  return radar(a.etat, a.tour, METEO_PISTE.horizonRadar, fiabiliteRadar(a, ecurie), ecurie);
 }

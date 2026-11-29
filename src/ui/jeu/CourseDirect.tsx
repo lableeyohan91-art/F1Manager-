@@ -4,7 +4,7 @@
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, siArretMaintenant, tableauPilote, moisDeSemaine, propositionsCourse, radar, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, propositionsCourse, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
@@ -192,7 +192,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         <p class="muted petit">
           {a.tour === 0 ? `Grille de départ. ` : ''}{a.pluie ? 'Départ sous la pluie. ' : ''}{nz ? `${TYPE_NZ[nz.type]} en piste. ` : ''}
           {(a.etat.averses?.length || a.etat.changementsMeteo?.length) ? (() => {
-            const h = humidite(a.etat, a.tour), r = radar(a.etat, a.tour, 5, (a.partants.find((x) => x.ecurie === e.id)?.bruitEstimation ?? 0.9) / 0.9, `${e.id}|${nosPilotes[0] ?? ''}`);
+            const h = humidite(a.etat, a.tour), r = radarEcurie(a, e.id);
             const mot = (x: number) => (x >= 0.65 ? 'détrempée' : x >= 0.45 ? 'mouillée' : x > 0.12 ? 'humide' : 'sèche');
             return `Piste ${mot(h)}. Radar (prévision imparfaite) : ${r.map((x) => mot(x)).join(' → ')}. `;
           })() : ''}
@@ -233,7 +233,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
       {(a.etat.averses?.length || a.etat.changementsMeteo?.length) ? (
         <details class="carte" open>
           <summary><strong>Météo</strong></summary>
-          <MeteoDirect a={a} fiabilite={(a.partants.find((x) => x.ecurie === e.id)?.bruitEstimation ?? 0.9) / 0.9} cle={`${e.id}|${nosPilotes[0] ?? ''}`} />
+          <MeteoDirect a={a} prevision={radarEcurie(a, e.id)} />
         </details>
       ) : null}
       <div class="grille">

@@ -865,5 +865,10 @@ Aucun code à ce stade.
 - Course regardée : jauges par pilote (pneus, batterie, carburant), historique des pneus de chaque voiture, graphique météo avec le radar et les plages de chaque pneu (D-206).
 - Course regardée : « si on rentre maintenant » (place de sortie estimée), écarts et tendance avec les voisins, derniers temps au tour, pneus des voisins, perte d'un arrêt sur le circuit, avis du stratège en fourchette (D-207).
 
+### Corrigé (audit externe)
+- Un pari météo raté n'immobilise plus la voiture sur de mauvais pneus jusqu'à l'arrivée ; un pneu imposé ne vaut que pour le relais suivant.
+- La batterie « conservatrice » a un effet réel (recharge plus rapide, léger ralentissement).
+- Un seul radar par écurie : l'affichage et le stratège ne se contredisent plus.
+
 ### Mesures
 - Rapport `docs/rapports/gameplay-course/rapport.md` : banc des décisions, cinq profils de joueur, circuits, 20 situations reproductibles, saisons complètes.

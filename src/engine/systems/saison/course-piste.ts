@@ -112,6 +112,8 @@ export interface EtatVoiture {
   evaluationTour?: number;
   /** D-203, lot 2 : usure du train monté (tours équivalents) et sa vie réelle cachée (tours équivalents avant la falaise). */
   usureEq?: number; vieTrain?: number;
+  /** Audit externe (H1) : dernier tour où la réaction à la météo attend, après un arrêt choisi par le joueur. */
+  pariJusqua?: number;
   /** D-208 : consigne d'équipe vécue par cette voiture : places cédées au coéquipier prioritaire, situations déjà tirées (une fois par
    * course), désobéissance (elle ignore alors la consigne jusqu'à l'arrivée). */
   consigne?: { cede: number; tirees: string[]; desobeit?: { tour: number; situation: SituationConsigne } };
@@ -138,6 +140,15 @@ export interface EtatCourse {
   temperatureC?: number;
   /** D-208 : consignes d'équipe (joueur et IA), triées par tour. */
   consignesEquipe?: ConsigneEquipe[];
+}
+
+/**
+ * Audit externe (H3) — recharge de la batterie par tour : × (1 − énergie de la consigne) en conservatrice (énergie négative : elle
+ * recharge plus vite), normale sinon.
+ */
+function recharge(p: Partant): number {
+  const en = CONSIGNES.batterie[p.consignes.batterie].energie;
+  return PISTE.rechargeParTour * (en < 0 ? 1 - en : 1);
 }
 
 /** D-208 : pilote prioritaire d'une écurie au tour `t` (dernière consigne d'effet), ou null. */
@@ -212,7 +223,10 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
   const manque = Math.max(0, conso - e.tours * (1 + RESSOURCES.margeCarburant + charge));
   // D-203, lot 6 : l'économie forcée se paie dans le dernier tiers de la course (on a roulé plus vite avant).
   if (t > e.tours * (1 - RESSOURCES.partFinEconomie)) carburant += (manque * RESSOURCES.economieParTourManquant) / (e.tours * RESSOURCES.partFinEconomie);
-  const rythme = CONSIGNES.conduite[p.consignes.conduite].rythme + CONSIGNES.pneus[p.consignes.pneus].rythme + CONSIGNES.carburant[p.consignes.carburant].rythme;
+  // Audit externe (H3) : batterie « conservatrice » = on lève un peu le pied pour recharger (rythme de la consigne) ; « agressive » se paie
+  // par la réserve dépensée aux dépassements (bonus de dépassement et de défense), pas par le rythme.
+  const rythme = CONSIGNES.conduite[p.consignes.conduite].rythme + CONSIGNES.pneus[p.consignes.pneus].rythme + CONSIGNES.carburant[p.consignes.carburant].rythme
+    + (p.consignes.batterie === 'conservatrice' ? CONSIGNES.batterie.conservatrice.rythme : 0);
   // D-203, lot 10 : humidité de la piste à ce tour ; ralentissement commun, compétence pluie (écart à l'état du départ), pneus.
   const h = humidite(e, t);
   const meteo = METEO.lentPluiePct * h + (p.ecartMeteo ?? 0) * (h - (e.departPluie ? 1 : 0)) + penaliteHumidite(compose, h);
@@ -350,7 +364,7 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
       const mauvais = hh < (METEO_PISTE.seuilSecPourUsure[c] ?? -1) ? (METEO_PISTE.usureMauvais[c] ?? 1) : 1;
       v.usureEq = (v.usureEq ?? 0) + mauvais * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
     }
-    v.reserve = Math.min(RESSOURCES.reserveBatterie, v.reserve + PISTE.rechargeParTour);
+    v.reserve = Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p));
     v.tour = t;
     if (p.abandonTour !== null && t >= p.abandonTour) v.enCourse = false;
   }
@@ -376,8 +390,10 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
       p.consignes = { ...p.consignes, ...o.consignes };
       p.fReel *= (CONSIGNES.conduite[p.consignes.conduite].usure * CONSIGNES.pneus[p.consignes.pneus].usure) / avant;
     }
-    // Garder ses pneus, ou un arrêt choisi par le joueur : la réaction automatique à la météo attend que la piste corresponde aux pneus.
-    if (o.garderPneus || o.arret) { v.garderPneus = true; delete v.changementPrevu; }
+    // « Garder ces pneus » : la réaction automatique à la météo attend que la piste corresponde aux pneus. Audit externe (H1) : un arrêt
+    // choisi par le joueur ne la bloque plus que `toursPari` tours (avant : jusqu'à l'arrivée si la pluie ne venait pas).
+    if (o.garderPneus) { v.garderPneus = true; delete v.changementPrevu; }
+    if (o.arret) { v.pariJusqua = t + METEO_PISTE.toursPari; delete v.changementPrevu; }
     // Rester dehors : le prochain arrêt prévu est retardé (le relais suivant raccourcit d'autant, au moins 1 tour).
     if (o.prolonger && v.relais < v.plan.length - 1) {
       const n = Math.min(o.prolonger, v.plan[v.relais + 1]! - 1);
@@ -387,8 +403,8 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     if (o.arret && e.tours - t > 0) {
       // Un arrêt prévu reste à faire : il est avancé à ce tour, avec les pneus choisis ; les arrêts suivants sont gardés (tours restants
       // répartis comme le stratège le fait). Plus aucun arrêt prévu : arrêt supplémentaire, puis un relais jusqu'à l'arrivée.
-      if (v.relais < v.plan.length - 1) replanifier(e, v, p, v.tourRelais + 1, e.tours - t, o.arret);
-      else { v.composes = [...v.composes.slice(0, v.relais + 1), o.arret]; v.plan = [...v.plan.slice(0, v.relais), v.tourRelais + 1, e.tours - t]; }
+      // Audit externe (H2) : arrêt supplémentaire compris, la fin de course est recalculée (pneu imposé pour le relais suivant seulement).
+      replanifier(e, v, p, v.tourRelais + 1, e.tours - t, o.arret);
     }
   }
 }
@@ -613,7 +629,9 @@ function reagirMeteo(e: EtatCourse, v: EtatVoiture, p: Partant, t: number, tirag
   const best = meilleurPneu(h, reste);
   const gain = penaliteHumidite(cur, h) - penaliteHumidite(best, h);
   const adapte = gain < METEO_PISTE.seuilChangement;
-  // Choix du joueur (pneus gardés, ou arrêt décidé) : pas de réaction automatique tant que les pneus montés ne sont pas adaptés.
+  // Arrêt choisi par le joueur : pas de réaction pendant `toursPari` tours (le pari a le temps de se jouer).
+  if (v.pariJusqua !== undefined) { if (t <= v.pariJusqua) return; delete v.pariJusqua; }
+  // Choix du joueur (pneus gardés) : pas de réaction automatique tant que les pneus montés ne sont pas adaptés.
   if (v.garderPneus) {
     const arretCeTour = v.relais < v.plan.length - 1 && v.plan[v.relais] === v.tourRelais + 1; // l'arrêt demandé n'est pas encore fait
     if (adapte && !arretCeTour) delete v.garderPneus;
@@ -653,8 +671,11 @@ function replanifier(e: EtatCourse, v: EtatVoiture, p: Partant, fin: number, tou
   // Piste mouillée au prochain tour, ou pneus imposés hors des pneus secs : un seul choix de composé.
   // Humidité du tour en cours seulement (aucune connaissance de l'avenir) : sur piste humide, le meilleur pneu pluie ou intermédiaire.
   const hNow = humidite(e, e.tour + 1), bestH = meilleurPneu(hNow, toursRestants), mouille = bestH === 'intermediaire' || bestH === 'pluie';
-  let secs: Compose[] = mouille ? [bestH] : ['tendre', 'moyen', 'dur'];
-  if (impose && !secs.includes(impose)) secs = [impose];
+  // Audit externe (H2) : le composé imposé ne vaut que pour le relais suivant ; les relais d'après se choisissent selon l'humidité du
+  // moment, comme sans ordre (avant : un pneu pluie imposé valait pour tous les relais, même sur le sec).
+  const suivants: Compose[] = mouille ? [bestH] : ['tendre', 'moyen', 'dur'];
+  const premiers: Compose[] = impose ? [impose] : suivants;
+  const secs: Compose[] = [...new Set([...premiers, ...suivants])];
   let best: { c: Compose[]; l: number[]; cout: number } | null = null;
   // Coûts des relais pré-calculés (composé × longueur) ; la règle des composés est vérifiée une fois par combinaison : la recherche ne
   // fait plus que des additions (coût de calcul, D-203).
@@ -663,10 +684,10 @@ function replanifier(e: EtatCourse, v: EtatVoiture, p: Partant, fin: number, tou
   for (const c of secs) { const r: number[] = [0]; for (let l = 1; l <= R; l++) r.push(coutRelais(c, l, f)); table.set(c, r); }
   const valide = (c: Compose[]) => (!impose || c[0] === impose) && (pluie || mouille || new Set([...dejaSecs, ...c]).size >= 2);
   const garder = (c: Compose[], l: number[], cout: number) => { if (!best || cout < best.cout - 1e-9) best = { c, l, cout }; };
-  for (const a of secs) {
+  for (const a of premiers) {
     const ta = table.get(a)!;
     if (valide([a])) garder([a], [R], ta[R]!);
-    for (const b of secs) {
+    for (const b of suivants) {
       const tb = table.get(b)!;
       if (valide([a, b])) {
         let bl = 0, bc = Infinity;
@@ -674,7 +695,7 @@ function replanifier(e: EtatCourse, v: EtatVoiture, p: Partant, fin: number, tou
         if (bl) garder([a, b], [bl, R - bl], bc + perte);
       }
       if (R < 3 * min) continue;
-      for (const cc of secs) {
+      for (const cc of suivants) {
         if (!valide([a, b, cc])) continue;
         const tc = table.get(cc)!;
         let b1 = 0, b2 = 0, bc = Infinity;
@@ -751,7 +772,7 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
     const { arret, perteArretS } = tempsDuTour(e, v, p, d1MasseS, circuit.perteVoieS, (x) => f.chance(x), facteurStand);
     arrets.set(id, arret ? perteArretS : 0);
     if (arret) { v.relais++; v.tourRelais = 0; v.dernierArret = t; delete v.devantAuArret; nouveauTrain(v, p, tirage); } else { v.tourRelais++; v.usureEq = (v.usureEq ?? 0) + PNEUS_VARIABLES.neutralisationUsure; }
-    v.reserve = Math.min(RESSOURCES.reserveBatterie, v.reserve + PISTE.rechargeParTour);
+    v.reserve = Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p));
     v.tour = t;
   }
   // Nouveaux temps : rythme imposé, regroupement (voiture de sécurité, drapeau rouge), puis perte des arrêts.
