@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  creerScenarioGrille2026, deserialiser, ecuriesActives, financesDe, proprietaireActif, serialiser, table, TABLES, verifierInvestisseur, VERSION_FORMAT,
+  rangAttendu, creerScenarioGrille2026, deserialiser, ecuriesActives, financesDe, proprietaireActif, serialiser, table, TABLES, verifierInvestisseur, VERSION_FORMAT,
   type Ecurie, type Finances, type Saison,
 } from '../src/engine';
 import { INVESTISSEUR, OBJECTIF_PROPRIETAIRE } from '../src/engine/balance/finances';
@@ -16,10 +16,14 @@ describe('D-179, levier C — objectifs du propriétaire', () => {
     const m = sc.creerMonde(2), moteur = sc.creerMoteur();
     moteur.avancer(m, 53);
     const s = table(m, TABLES.saisons)['ssn_2027'] as unknown as Saison;
+    const objectifs = new Map<string, number>();
     for (const e of ecuriesActives(m)) {
       const fi = financesDe(m, e.id) as Finances;
       const rang = s.constructeurs.findIndex((c) => c.ecurie === e.id) + 1;
-      expect(fi.objectifProprietaire).toEqual({ annee: 2028, place: Math.max(1, rang - OBJECTIF_PROPRIETAIRE.progressionPlaces), depart: rang });
+      // D-215 (avarice, D) : gagner une place, mais jamais un objectif plus bas que le rang permis par les moyens de l'écurie.
+      const place = Math.min(Math.max(1, rang - OBJECTIF_PROPRIETAIRE.progressionPlaces), rangAttendu(m, e.id));
+      expect(fi.objectifProprietaire).toEqual({ annee: 2028, place, depart: rang });
+      objectifs.set(e.id, place);
     }
     moteur.avancer(m, 52);
     const s2 = table(m, TABLES.saisons)['ssn_2028'] as unknown as Saison;
@@ -28,7 +32,7 @@ describe('D-179, levier C — objectifs du propriétaire', () => {
       const rang2028 = s2.constructeurs.findIndex((c) => c.ecurie === e.id) + 1;
       const rang2027 = s.constructeurs.findIndex((c) => c.ecurie === e.id) + 1;
       // Bonus : une progression atteinte, par une écurie partie de la 5e place ou au-delà (les grandes sont au plafond).
-      const atteint = rang2028 <= Math.max(1, rang2027 - 1) && rang2027 >= OBJECTIF_PROPRIETAIRE.placeMinBonus;
+      const atteint = rang2028 <= objectifs.get(e.id)! && objectifs.get(e.id)! < rang2027 && rang2027 >= OBJECTIF_PROPRIETAIRE.placeMinBonus;
       expect(fi.bonusApport?.annee === 2029).toBe(atteint);
       if (atteint) expect(fi.bonusApport!.facteur).toBeCloseTo(1 + OBJECTIF_PROPRIETAIRE.bonusApport, 5);
     }
