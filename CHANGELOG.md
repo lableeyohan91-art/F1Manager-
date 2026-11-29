@@ -881,3 +881,7 @@ Aucun code à ce stade.
 
 ### Mesures
 - Rapport `docs/rapports/gameplay-course/rapport.md` : banc des décisions, cinq profils de joueur, circuits, 20 situations reproductibles, saisons complètes.
+
+- Trains de pneus comptés (D-213) : par pilote et par week-end, 13 trains secs (répartition selon le circuit), 4 intermédiaires et 3 pluie ; les essais libres et chaque sortie de qualification usent un train ; la course se construit avec les trains restants (un train usé repart avec son usure). Pneus de pluie toujours disponibles en course.
+- Qualifications : choix du composé et du train (neuf ou déjà utilisé) au bouton « Envoyer » ; trains restants affichés ; un train usé est plus lent.
+- Stratégies variées pour l'IA (D-213) : choix parmi les stratégies proches de la meilleure selon la philosophie de l'écurie (stable, qui dérive d'une saison à l'autre et suit l'objectif au championnat), la place sur la grille, la difficulté de dépasser et la compétence du stratège ; stratégie de départ choisie après les qualifications. Écran de stratégie d'avant-course : trains restants et propositions avec ces trains.

@@ -269,6 +269,8 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Proposition du stratège** | Décision suggérée au joueur pendant la course (undercut, couverture, arrêt sous neutralisation, pneus, overcut), avec l'estimation du stratège ; au plus 4 par course en mode assisté (D-203). |
 | **Projection (du stratège)** | Course imaginée par le stratège à partir de ce que l'équipe sait, sans connaître l'avenir, pour estimer ce qu'une décision rapporterait ; son erreur dépend de sa compétence (D-203). |
 | **Bilan d'une décision** | Ce qu'un ordre a rapporté ou coûté, calculé en rejouant la même course sans lui (mêmes tirages) ; seulement après coup (D-203). |
+| **Train de pneus** | Jeu de quatre pneus d'un composé, compté pour le week-end (D-213) : dotation par pilote, usé par les essais libres, les sorties de qualification et les relais de course ; un train usé garde son usure (tours-équivalents). |
+| **Philosophie de stratégie** | Préférence d'une écurie pour des stratégies offensives (plus d'arrêts, tendres au départ) ou prudentes (D-213) : base stable, dérive d'une saison à l'autre, objectif au championnat, style du stratège. |
 | **Vie réelle d'un train** | Nombre de tours avant la falaise propre à un train de pneus, inconnu de l'équipe (vie nominale ± 10 %), raccourci par l'air perturbé, l'attaque et la chaleur (D-203). |
 | **Humidité de la piste** | État de la piste de 0 (sèche) à 1 (détrempée), qui monte sous une averse et baisse ensuite ; elle décide du meilleur pneu (D-203). |
 | **Intermédiaires** | Pneus pour piste humide, entre les pneus secs et les pneus pluie (D-203). |

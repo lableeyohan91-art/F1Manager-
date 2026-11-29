@@ -14,7 +14,9 @@ const VITESSES = [1, 2, 4, 8, 16, 32, 64] as const;
 const VITESSE_DEFAUT = 8;
 const VITESSE_MAX = 0;
 const PAS_MAX_MS = 60;
-const PNEU: Record<string, string> = { tendre: 'T', intermediaire: 'I', pluie: 'P' };
+const PNEU: Record<string, string> = { tendre: 'T', moyen: 'M', dur: 'D', intermediaire: 'I', pluie: 'P' };
+const NOM_PNEU: Record<string, string> = { tendre: 'tendres', moyen: 'moyens', dur: 'durs', intermediaire: 'intermédiaires', pluie: 'pluie' };
+type ChoixPneus = { compose: string; train: string };
 const SEANCES = ['Q1', 'Q2', 'Q3'];
 
 const mmss = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
@@ -29,6 +31,8 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [vitesse, setVitesse] = useState<number>(VITESSE_DEFAUT);
   const [journal, setJournal] = useState<string[]>([]);
   const [, setVersion] = useState(0);
+  // D-213 : pneus de la prochaine sortie, par pilote ('' : choix du stratège).
+  const [pneus, setPneus] = useState<Record<string, ChoixPneus>>({});
   const dernier = useRef({ rouge: -1, pluie: false, zone: new Set<string>() });
   const a = apercuQualifications(m, gpId, t);
   const court = (id: string) => personne(m, id)?.nom ?? id;
@@ -77,9 +81,20 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     if (lance) return { texte: `tour lancé (${PNEU[lance.compose] ?? '?'})`, enPiste: true };
     return { texte: cur.tours.length && rel >= cur.tours[cur.tours.length - 1]!.finS ? 'tour de rentrée' : 'tour de sortie', enPiste: true };
   };
+  /** D-213 : trains restants d'un pilote à cet instant : ceux d'avant les qualifications, moins les sorties déjà commencées. */
+  const trainsRestants = (id: string) => {
+    const r: Record<string, { neufs: number; uses: number }> = {};
+    for (const tr of a.resultat.trainsDepart[id] ?? []) { const x = (r[tr.compose] ??= { neufs: 0, uses: 0 }); if (tr.usure <= 0) x.neufs++; else x.uses++; }
+    a.resultat.seances.forEach((se, k) => { for (const so of se.sorties) {
+      if (so.pilote !== id || debutSeanceS(k) + so.departS > t || !r[so.compose]) continue;
+      if (so.neuf) { r[so.compose]!.neufs = Math.max(0, r[so.compose]!.neufs - 1); r[so.compose]!.uses++; }
+    } });
+    return r;
+  };
   const ordre = (id: string, action: 'envoyer' | 'rappeler', tours: 1 | 2 = 1) => {
     const tempsS = Math.min(C.dureesMin[s]! * 60 - 1, Math.ceil((rel + 1) / C.pasS) * C.pasS);
-    const r = commander(partie, 'qualif.ordre', { grandPrix: gpId, ecurie: e.id, pilote: id, seance: s + 1, tempsS, action, ...(tours === 2 ? { tours: 2 } : {}) });
+    const ch = pneus[id];
+    const r = commander(partie, 'qualif.ordre', { grandPrix: gpId, ecurie: e.id, pilote: id, seance: s + 1, tempsS, action, ...(tours === 2 ? { tours: 2 } : {}), ...(action === 'envoyer' && ch?.compose ? { compose: ch.compose } : {}), ...(action === 'envoyer' && ch?.train ? { train: ch.train } : {}) });
     setJournal((j) => [`${SEANCES[s]} ${mmss(rel)} — ${r.ok ? `${court(id)} : ${action === 'envoyer' ? `en piste (${tours} tour${tours > 1 ? 's' : ''} lancé${tours > 1 ? 's' : ''})` : 'rappelé au garage'}` : `refusé : ${r.motif}`}`, ...j]);
     setVersion((v) => v + 1);
   };
@@ -125,6 +140,20 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
               <div class="carte" key={id}>
                 <h3>{court(id)} — {rang}e{s < 2 && rang > limite ? ' (zone d’élimination)' : ''}</h3>
                 <p class="petit">{st.texte}</p>
+                <p class="muted petit">Trains : {Object.entries(trainsRestants(id)).map(([c, x]) => `${NOM_PNEU[c] ?? c} ${x.neufs} neuf${x.neufs > 1 ? 's' : ''}${x.uses ? ` + ${x.uses} usé${x.uses > 1 ? 's' : ''}` : ''}`).join(' · ') || '—'}. Chaque sortie use un train : un train neuf de moins pour la course.</p>
+                {!st.enPiste && (
+                  <div class="actions">
+                    <select aria-label="Pneus" value={pneus[id]?.compose ?? ''} onChange={(ev) => setPneus({ ...pneus, [id]: { compose: (ev.target as HTMLSelectElement).value, train: pneus[id]?.train ?? '' } })}>
+                      <option value="">Pneus : choix du stratège</option>
+                      {['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'].map((c) => <option key={c} value={c}>{NOM_PNEU[c]}</option>)}
+                    </select>
+                    <select aria-label="Train" value={pneus[id]?.train ?? ''} onChange={(ev) => setPneus({ ...pneus, [id]: { compose: pneus[id]?.compose ?? '', train: (ev.target as HTMLSelectElement).value } })}>
+                      <option value="">Train : choix du stratège</option>
+                      <option value="neuf">neuf (le plus rapide)</option>
+                      <option value="use">déjà utilisé (garde un neuf)</option>
+                    </select>
+                  </div>
+                )}
                 <div class="actions">
                   {!st.enPiste && <button class="btn" onClick={() => ordre(id, 'envoyer', 1)}>Envoyer (1 tour lancé)</button>}
                   {!st.enPiste && <button class="btn" onClick={() => ordre(id, 'envoyer', 2)}>Envoyer (2 tours lancés)</button>}

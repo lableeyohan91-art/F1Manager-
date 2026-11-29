@@ -107,10 +107,19 @@ export function motifPlanQualif(seance: unknown, sorties: unknown): string | nul
   if (sorties === null) return null;
   if (!Array.isArray(sorties) || sorties.length < 1 || sorties.length > QUALIF_CHRONO.sortiesMax) return `De 1 à ${QUALIF_CHRONO.sortiesMax} sorties.`;
   const duree = QUALIF_CHRONO.dureesMin[s - 1]! * 60;
-  for (const x of sorties as { departS?: unknown; tours?: unknown }[]) {
+  for (const x of sorties as { departS?: unknown; tours?: unknown; compose?: unknown; train?: unknown }[]) {
     if (typeof x?.departS !== 'number' || !Number.isFinite(x.departS) || x.departS < 0 || x.departS >= duree) return `Départ entre 0 et ${duree} s.`;
     if (x.tours !== 1 && x.tours !== 2) return 'Un ou deux tours lancés par sortie.';
+    const m = motifPneusQualif(x);
+    if (m) return m;
   }
+  return null;
+}
+
+/** D-213 : pneus d'une sortie de qualification (facultatifs : sans choix, le stratège décide). */
+export function motifPneusQualif(x: { compose?: unknown; train?: unknown }): string | null {
+  if (x.compose !== undefined && !['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'].includes(String(x.compose))) return 'Pneus : tendres, moyens, durs, intermédiaires ou pluie.';
+  if (x.train !== undefined && !['neuf', 'use'].includes(String(x.train))) return 'Train : neuf ou déjà utilisé.';
   return null;
 }
 
@@ -131,7 +140,7 @@ export const commandePlanQualif: DefinitionCommande = {
     const q = (gp.direct.qualif ??= {});
     const plans = { ...(q.plans ?? {}) };
     const p = [...(plans[pilote] ?? [null, null, null])];
-    p[s] = c.parametres['sorties'] === null || c.parametres['sorties'] === undefined ? null : (c.parametres['sorties'] as SortieQualifPrevue[]).map((x) => ({ departS: Math.round(x.departS), tours: x.tours }));
+    p[s] = c.parametres['sorties'] === null || c.parametres['sorties'] === undefined ? null : (c.parametres['sorties'] as SortieQualifPrevue[]).map((x) => ({ departS: Math.round(x.departS), tours: x.tours, ...(x.compose ? { compose: x.compose } : {}), ...(x.train ? { train: x.train } : {}) }));
     plans[pilote] = p; q.plans = plans;
     ajouterEvenement(monde, { type: 'qualif.plan', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, seance: s + 1, sorties: p[s] ? p[s]!.length : 'stratege' } });
   },
@@ -149,13 +158,16 @@ export const commandeOrdreQualif: DefinitionCommande = {
     if (![1, 2, 3].includes(s)) return 'Séance : 1, 2 ou 3.';
     if (!Number.isFinite(t) || t < 0 || t >= QUALIF_CHRONO.dureesMin[s - 1]! * 60) return 'Instant hors de la séance.';
     if (!['envoyer', 'rappeler'].includes(String(c.parametres['action']))) return 'Action : envoyer ou rappeler.';
+    const mp = motifPneusQualif(c.parametres);
+    if (mp) return mp;
     return null;
   },
   appliquer({ monde }, c) {
     const gp = table(monde, TABLES.grandsPrix)[String(c.parametres['grandPrix'])] as unknown as GrandPrix;
     gp.direct ??= { ordres: [] };
     const q = (gp.direct.qualif ??= {});
-    const o: OrdreQualif = { seance: Number(c.parametres['seance']) as 1 | 2 | 3, tempsS: Math.round(Number(c.parametres['tempsS'])), pilote: String(c.parametres['pilote']), action: c.parametres['action'] as 'envoyer' | 'rappeler', ...(c.parametres['tours'] === 2 ? { tours: 2 as const } : {}) };
+    const o: OrdreQualif = { seance: Number(c.parametres['seance']) as 1 | 2 | 3, tempsS: Math.round(Number(c.parametres['tempsS'])), pilote: String(c.parametres['pilote']), action: c.parametres['action'] as 'envoyer' | 'rappeler', ...(c.parametres['tours'] === 2 ? { tours: 2 as const } : {}),
+      ...(c.parametres['compose'] !== undefined ? { compose: c.parametres['compose'] as OrdreQualif['compose'] } : {}), ...(c.parametres['train'] !== undefined ? { train: c.parametres['train'] as OrdreQualif['train'] } : {}) };
     q.ordres = [...(q.ordres ?? []), o];
     ajouterEvenement(monde, { type: 'qualif.ordre', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: o.pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, seance: o.seance, tempsS: o.tempsS, action: o.action } });
   },

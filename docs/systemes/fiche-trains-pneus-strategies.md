@@ -1,6 +1,6 @@
 # Fiche de conception — trains de pneus comptés, choix des pneus en qualifications, stratégies variées (D-213)
 
-> Statut : **À VALIDER par le porteur.** Aucun code avant validation. Valeurs PROVISOIRES (D-120).
+> Statut : **VALIDÉE** par le porteur le 29/11 (D-213, réponses au § 6). Valeurs PROVISOIRES (D-120).
 > **Remise en cause signalée** : D-208 et D-209 avaient écarté « pour l'instant » un nombre limité de trains de pneus. Le porteur le
 > demande maintenant (29/11 : « en F1 les écuries ont un nombre limité de gommes pour le week-end, on pourrait avoir pareil »).
 
@@ -81,3 +81,26 @@ Aucun bonus caché : la course dit qui avait raison.
 2. Les **essais libres** usent des trains : d'accord (ça donne un coût aux longs relais et à la simulation de qualification) ?
 3. En course, pneus de pluie **toujours en nombre suffisant** (règle simple) : d'accord ?
 4. Philosophie stable par écurie (préférence d'une course à l'autre) : d'accord ?
+
+## 7. Réalisation (29/11)
+
+- Moteur : `src/engine/systems/saison/trains.ts` (dotation selon le circuit, usure des essais libres, choix de la stratégie, philosophie,
+  objectif au championnat) ; `course-tours.ts` (`strategiesPossibles`, `coutStrategie` : coûts avec l'usure de départ des trains) ;
+  qualifications (`qualifierChrono` : un train par sortie, choisi par le joueur ou par le stratège, qui garde un train neuf pour la
+  dernière sortie de chaque séance ; un train usé coûte `usure du composé × usure du train` sur le tour lancé) ; course (`course-piste.ts` :
+  chaque arrêt monte le train le moins usé du composé, le train démonté garde son usure ; la replanification estime chaque composé sur le
+  train le moins usé qui reste).
+- Stratégie de départ de chaque voiture choisie **après** les qualifications, avec les trains qui restent (avant : avant les
+  qualifications, toujours la meilleure estimée).
+- Aucune donnée nouvelle dans la sauvegarde : les trains se déduisent des programmes d'essais, des sorties et des arrêts ; seuls les choix
+  du joueur (composé, train) s'ajoutent, en champs facultatifs des plans et ordres de qualification (pas de changement de format).
+- Paramètre de banc `course.trains` (1 par défaut ; 0 = ancien calcul, trains neufs à volonté et meilleure stratégie) pour les comparaisons.
+- Coefficients `TRAINS` et `STRATEGIES_VARIEES` (`balance/course.ts`), dont `philosophieStyle` (style du stratège) ajouté pendant la réalisation.
+- Approximation assumée : dans la replanification en course, deux relais futurs du même composé sont estimés sur le même train (le moins usé).
+
+### Premières mesures (indicatives, D-120)
+
+- Une saison (graine 1, 19 courses sèches) : **8,4 stratégies différentes par course** (avant : 2,4) et des pneus de départ différents dans
+  **19 courses sur 19** (avant : 6 sur 19). Pneus de départ : 172 tendres, 147 durs, 99 moyens.
+- **Point d'attention** : 8,4 stratégies pour 22 voitures, c'est sans doute plus dispersé qu'en F1 réelle (souvent 3 à 5). Les réglages
+  qui le règlent sont `toleranceS` (8 s) et `bruitParCompetence` (3 s). Pas de recalibrage avant la mesure complète (D-095).

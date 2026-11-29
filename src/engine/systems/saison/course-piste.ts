@@ -9,7 +9,7 @@ import { ARRETS, CARBURANT, CONSIGNE_EQUIPE, COMPOSES, CONSIGNES, EVALUATION, HU
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
-import { arretEquipe, coutRelais, type Compose, type EquipeArret, type Strategie } from './course-tours';
+import { arretEquipe, coutRelaisDepuis, type Compose, type EquipeArret, type Strategie, type Train } from './course-tours';
 
 /* ===================================================================== Qualifications */
 
@@ -92,6 +92,9 @@ export interface Partant {
   /** D-208 : probabilité de base de désobéir à une consigne d'équipe (traits, relation avec le directeur) ; stratégie de départ choisie
    * par le joueur (respectée même sur piste mouillée au départ). */
   pDesobeir?: number; strategieImposee?: boolean;
+  /** D-213 : trains de pneus restants pour la course (absent : trains neufs à volonté, ancien calcul). Pneus pluie et intermédiaires
+   * toujours neufs en course (porteur : en nombre suffisant). */
+  trains?: Train[];
 }
 
 export interface EtatVoiture {
@@ -125,6 +128,9 @@ export interface EtatVoiture {
   /** D-208 : consigne d'équipe vécue par cette voiture : places cédées au coéquipier prioritaire, situations déjà tirées (une fois par
    * course), désobéissance (elle ignore alors la consigne jusqu'à l'arrivée). */
   consigne?: { cede: number; tirees: string[]; desobeit?: { tour: number; situation: SituationConsigne } };
+  /** D-213 : trains secs de la voiture (copie, usure mise à jour quand un train est démonté) et indice du train monté (-1 : neuf hors
+   * dotation, pneus de pluie). */
+  trains?: Train[]; trainMonte?: number;
 }
 /** D-208 : situations où un coéquipier doit s'effacer devant le pilote prioritaire. */
 export type SituationConsigne = 'attaque' | 'ceder' | 'arret';
@@ -214,7 +220,7 @@ export function initialiserCourse(grille: string[], partants: Partant[], tours: 
     const p = parId.get(id)!;
     const f = tirage(`${id}|depart`);
     const depart = i * PISTE.ecartGrilleS - PISTE.departParPoint * (p.depart - PISTE.departReference) + f.normale(0, PISTE.departSigmaS);
-    voitures[id] = { id, temps: Math.max(0, depart), tour: 0, relais: 0, tourRelais: 0, reserve: RESSOURCES.reserveBatterie, enCourse: true, depassements: 0, positionsGagnees: 0, erreursArret: 0, plan: [...p.strategie.relais], erreurs: 0, composes: [...p.strategie.composes], decisions: 0 };
+    voitures[id] = { id, temps: Math.max(0, depart), tour: 0, relais: 0, tourRelais: 0, reserve: RESSOURCES.reserveBatterie, enCourse: true, depassements: 0, positionsGagnees: 0, erreursArret: 0, plan: [...p.strategie.relais], erreurs: 0, composes: [...p.strategie.composes], decisions: 0, ...(p.trains ? { trains: p.trains.map((t) => ({ ...t })) } : {}) };
   });
   const ordre = [...grille].sort((a, b) => voitures[a]!.temps - voitures[b]!.temps || grille.indexOf(a) - grille.indexOf(b));
   const fd = tirage('debris');
@@ -607,13 +613,28 @@ function usureBase(p: Partant): number {
   return p.fBase ?? p.fReel;
 }
 
+/** D-213 : indice du train le moins usé d'un composé, hors train `sauf` (monté), ou -1. */
+function trainLibre(trains: readonly Train[], c: Compose, sauf: number): number {
+  let i = -1;
+  trains.forEach((t, k) => { if (k !== sauf && t.compose === c && (i < 0 || t.usure < trains[i]!.usure)) i = k; });
+  return i;
+}
+
 /** Nouveau train de pneus monté : usure à zéro, vie réelle tirée autour de la vie nominale (inconnue de l'équipe). */
 function nouveauTrain(v: EtatVoiture, p: Partant, tirage: (cle: string) => Flux): void {
   const k = COMPOSES[v.composes[v.relais] as Compose];
   // Vie en tours-équivalents d'usure (`usureEq` cumule la consigne de chaque tour) : à consigne constante, la falaise tombe au même tour
   // que dans le calcul des stratégies (vie ÷ √(usure de base × consigne)) ; une consigne plus dure ensuite la rapproche.
   const nominale = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)))) * Math.sqrt(facteurConsigneUsure(p.consignes));
-  v.usureEq = 0;
+  // D-213 : le train démonté garde son usure ; le nouveau est le moins usé de son composé (un train déjà utilisé repart avec son usure).
+  let u0 = 0;
+  if (v.trains) {
+    if (v.trainMonte !== undefined && v.trainMonte >= 0) v.trains[v.trainMonte]!.usure = v.usureEq ?? 0;
+    const c = v.composes[v.relais] as Compose;
+    v.trainMonte = c === 'pluie' || c === 'intermediaire' ? -1 : trainLibre(v.trains, c, -1);
+    u0 = v.trainMonte >= 0 ? v.trains[v.trainMonte]!.usure : 0;
+  }
+  v.usureEq = u0;
   v.consigneTrain = facteurConsigneUsure(p.consignes);
   v.vieTrain = nominale * Math.max(PNEUS_VARIABLES.vieMin, 1 + tirage(`${v.id}|vie${v.relais}`).normale(0, PNEUS_VARIABLES.aleaVie));
 }
@@ -729,17 +750,21 @@ function replanifier(e: EtatCourse, v: EtatVoiture, p: Partant, fin: number, tou
   // fait plus que des additions (coût de calcul, D-203).
   const R = toursRestants, min = ARRETS.relaisMin;
   const table = new Map<Compose, number[]>();
-  for (const c of secs) { const r: number[] = [0]; for (let l = 1; l <= R; l++) r.push(coutRelais(c, l, f)); table.set(c, r); }
+  // D-213 : chaque composé sec est estimé sur le train le moins usé qui reste (hors train monté) ; plus aucun train : composé exclu.
+  const u0 = (c: Compose): number | null => { if (!v.trains || c === 'pluie' || c === 'intermediaire') return 0; const i = trainLibre(v.trains, c, v.trainMonte ?? -1); return i < 0 ? null : v.trains[i]!.usure; };
+  for (const c of secs) { const u = u0(c); if (u === null) continue; const r: number[] = [0]; for (let l = 1; l <= R; l++) r.push(coutRelaisDepuis(c, l, f, u)); table.set(c, r); }
   // Audit externe (B1) : la règle des deux composés secs tombe seulement si des pneus pluie ou intermédiaires ont servi (ou serviront dans
   // ce plan), pas parce qu'une averse existe quelque part dans la course (l'équipe ne connaît pas l'avenir).
   const mouillesPlan = (c: Compose[]) => c.some((x) => x === 'pluie' || x === 'intermediaire');
   const valide = (c: Compose[]) => (!impose || c[0] === impose) && (pluie || mouille || mouillesPlan(c) || new Set([...dejaSecs, ...c]).size >= 2);
   const garder = (c: Compose[], l: number[], cout: number) => { if (!best || cout < best.cout - 1e-9) best = { c, l, cout }; };
   for (const a of premiers) {
-    const ta = table.get(a)!;
+    const ta = table.get(a);
+    if (!ta) continue;
     if (valide([a])) garder([a], [R], ta[R]!);
     for (const b of suivants) {
-      const tb = table.get(b)!;
+      const tb = table.get(b);
+      if (!tb) continue;
       if (valide([a, b])) {
         let bl = 0, bc = Infinity;
         for (let l1 = min; l1 <= R - min; l1++) { const c = ta[l1]! + tb[R - l1]!; if (c < bc) { bc = c; bl = l1; } }
@@ -747,8 +772,8 @@ function replanifier(e: EtatCourse, v: EtatVoiture, p: Partant, fin: number, tou
       }
       if (R < 3 * min) continue;
       for (const cc of suivants) {
-        if (!valide([a, b, cc])) continue;
-        const tc = table.get(cc)!;
+        const tc = table.get(cc);
+        if (!tc || !valide([a, b, cc])) continue;
         let b1 = 0, b2 = 0, bc = Infinity;
         for (let l1 = min; l1 <= R - 2 * min; l1 += ARRETS.pasRecherche) for (let l2 = min; l1 + l2 <= R - min; l2 += ARRETS.pasRecherche) { const c = ta[l1]! + tb[l2]! + tc[R - l1 - l2]!; if (c < bc) { bc = c; b1 = l1; b2 = l2; } }
         if (b1) garder([a, b, cc], [b1, b2, R - b1 - b2], bc + 2 * perte);

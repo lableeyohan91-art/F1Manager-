@@ -650,9 +650,9 @@ export interface Neutralisation { type: 'sc' | 'vsc' | 'rouge'; tour: number; to
 export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie' | 'intermediaire'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant'>> }
 
 /** D-209 : sortie prévue en qualification (départ du garage en s depuis le début de la séance, 1 ou 2 tours lancés). */
-export interface SortieQualifPrevue { departS: number; tours: 1 | 2 }
+export interface SortieQualifPrevue { departS: number; tours: 1 | 2; /** D-213 : composé (absent : choix du stratège selon la piste) et train neuf ou déjà utilisé (absent : choix du stratège). */ compose?: 'tendre' | 'moyen' | 'dur' | 'intermediaire' | 'pluie'; train?: 'neuf' | 'use' }
 /** D-209 : ordre en direct pendant une séance de qualification. */
-export interface OrdreQualif { seance: 1 | 2 | 3; tempsS: number; pilote: string; action: 'envoyer' | 'rappeler'; tours?: 1 | 2 }
+export interface OrdreQualif { seance: 1 | 2 | 3; tempsS: number; pilote: string; action: 'envoyer' | 'rappeler'; tours?: 1 | 2; compose?: SortieQualifPrevue['compose']; train?: SortieQualifPrevue['train'] }
 
 /** D-208 : consigne d'équipe à partir d'un tour : pilote prioritaire, ou null (même statut). */
 export interface ConsigneEquipe { tour: number; ecurie: string; priorite: string | null }

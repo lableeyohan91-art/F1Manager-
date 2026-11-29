@@ -154,7 +154,7 @@ export const QUALIFS = { partFormeWeekend: 0.6, aleaQualifPct: 0.2, q3: 10, tent
 /**
  * D-209 — qualifications avec chronomètre (fiche docs/systemes/fiche-qualifications-jouables.md). Durées des séances `dureesMin` (min) et
  * pauses entre elles `pausesMin` ; pas du chronomètre `pasS` (s, affichage et ordres). Une sortie = tour de sortie (temps du tour ×
- * `facteurSortie`), 1 ou 2 tours lancés (le second plus lent de `usureSecondTourPct` %), tour de rentrée (× `facteurRentree`) ; au plus
+ * `facteurSortie`), 1 ou 2 tours lancés (le second plus lent : usure du train, D-213), tour de rentrée (× `facteurRentree`) ; au plus
  * `sortiesMax` sorties par séance, `garageMinS` s au garage entre deux sorties. Piste qui s'améliore de `evolutionParMinute` % par minute
  * * depuis le début de Q1 (≈ 0,3 % sur une Q1, ≈ 1 % de Q1 à Q3, ordre de grandeur réel). Trafic : probabilité `traficBase` × (voitures en piste au même moment
  * − 1), bornée à `traficMax`, perte entre `perteTraficMin` et `perteTraficMax` % du tour. Drapeau rouge : probabilité `rougeParSeance` ×
@@ -166,9 +166,41 @@ export const QUALIFS = { partFormeWeekend: 0.6, aleaQualifPct: 0.2, q3: 10, tent
  * voiture est nettement au-dessus de la limite (marge de `margeUneSortie` places) ; sortie avancée si son radar annonce la pluie dans
  * `horizonRadarMin` minutes. Valeurs PROVISOIRES (D-120).
  */
+/**
+ * D-213 — trains de pneus du week-end, par pilote : `dotation` (secs, intermédiaires, pluie). Circuit très dur pour les pneus (dégradation ≥
+ * `degradationForte`) : un dur de plus et un tendre de moins ; très doux (≤ `degradationFaible`) : l'inverse. Chaque séance d'essais libres
+ * use un train selon son programme (`essais` : composé et usure en tours-équivalents) ; une sortie de qualification use un train de
+ * (tour de sortie + tours lancés + tour de rentrée) × `usureParTourQualif`. Un train usé repart avec son usure (même unité que la course).
+ * En course, les intermédiaires et les pluie sont toujours en nombre suffisant (porteur, 29/11). Valeurs PROVISOIRES (D-120).
+ */
+export const TRAINS = {
+  dotation: { tendre: 8, moyen: 3, dur: 2, intermediaire: 4, pluie: 3 } as Record<string, number>,
+  degradationForte: 4, degradationFaible: 2,
+  essais: {
+    reglages: { compose: 'moyen', usure: 8 }, longsRelais: { compose: 'dur', usure: 16 }, simulationQualif: { compose: 'tendre', usure: 4 },
+    apprentissage: { compose: 'dur', usure: 8 }, essaiPiece: { compose: 'moyen', usure: 6 }, jeunePilote: { compose: 'dur', usure: 8 },
+  } as Record<string, { compose: string; usure: number }>,
+  usureParTourQualif: 1,
+};
+
+/**
+ * D-213 — stratégies variées : le stratège choisit parmi les stratégies estimées à moins de `toleranceS` s de la meilleure ; préférence
+ * (s retirées au coût estimé) : `parArretOffensif` × philosophie par arrêt en plus (offensive > 0 : plus d'arrêts ; prudente < 0 : moins),
+ * `tendreDepartOffensif` × philosophie pour un départ en tendres, `departDurFondGrille` pour un départ en durs à partir de la place
+ * `fondGrille`, `parArretDepassementDur` par arrêt en plus quand dépasser est très difficile (facilité < `faciliteDure`), erreur du stratège
+ * d'écart type `bruitParCompetence` × son erreur habituelle (s). Philosophie de l'écurie : base stable (écart type `philosophieSigma`), dérive
+ * d'une saison à l'autre (`deriveSaison`), et objectif au championnat (seconde moitié de saison) : place à prendre (écart à la place devant ≤
+ * `ecartPointsObjectif` points) → +`objectifAttaque` ; place à défendre (poursuivant à ≤ `ecartPointsObjectif` points, place devant hors de
+ * portée) → −`objectifDefense` ; style du stratège : offensif +`philosophieStyle`, prudent −`philosophieStyle`. Valeurs PROVISOIRES (D-120).
+ */
+export const STRATEGIES_VARIEES = {
+  toleranceS: 8, parArretOffensif: 4, tendreDepartOffensif: 3, departDurFondGrille: 4, fondGrille: 15, parArretDepassementDur: 3, faciliteDure: 0.3,
+  bruitParCompetence: 3, philosophieSigma: 0.6, deriveSaison: 0.3, ecartPointsObjectif: 15, objectifAttaque: 0.5, objectifDefense: 0.5, philosophieStyle: 0.5,
+};
+
 export const QUALIF_CHRONO = {
   dureesMin: [18, 15, 12] as const, pausesMin: [7, 8] as const, pasS: 10,
-  facteurSortie: 1.3, facteurRentree: 1.2, usureSecondTourPct: 0.15, sortiesMax: 3, garageMinS: 60,
+  facteurSortie: 1.3, facteurRentree: 1.2, sortiesMax: 3, garageMinS: 60,
   evolutionParMinute: 0.015, traficBase: 0.06, traficMax: 0.45, perteTraficMin: 0.2, perteTraficMax: 1,
   rougeParSeance: 0.05, risqueReference: 3, rougeEntre: [0.1, 0.9] as const, repriseS: 300,
   partPluieDebut: 0.5, partAverse: 0.5, averseDureeMin: [10, 40] as const,

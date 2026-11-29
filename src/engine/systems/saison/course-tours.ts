@@ -46,6 +46,71 @@ export function coutRelais(compose: Compose, l: number, f: number): number {
 
 export interface Strategie { composes: Compose[]; relais: number[]; cout: number }
 
+/** D-213 : un train de pneus du week-end (composé, usure déjà faite en tours-équivalents ; 0 = neuf). */
+export interface Train { compose: Compose; usure: number }
+
+/** D-213 : coût d'un relais de `l` tours sur un train qui a déjà `u0` tours-équivalents d'usure (0 : neuf, comme `coutRelais`). */
+export function coutRelaisDepuis(compose: Compose, l: number, f: number, u0: number): number {
+  if (u0 <= 0) return coutRelais(compose, l, f);
+  const k = COMPOSES[compose];
+  const usure = k.usure * f * (l * u0 + (l * (l - 1)) / 2);
+  const au = Math.max(0, l - Math.max(0, k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, f)) - u0));
+  const chauffe = (k.chauffe as readonly number[]).slice(0, l).reduce((x, y) => x + y, 0);
+  return k.ecart * l + usure + PNEUS_COURSE.falaise * (au * (au + 1)) / 2 + chauffe;
+}
+
+/** D-213 : usures des trains disponibles d'un composé, du moins usé au plus usé. */
+export function usuresDisponibles(trains: readonly Train[] | undefined, c: Compose): number[] {
+  return (trains ?? []).filter((t) => t.compose === c).map((t) => t.usure).sort((x, y) => x - y);
+}
+
+/** D-213 : usure de départ de chaque relais (le train le moins usé encore libre de son composé), ou null s'il manque un train. Sans
+ * trains : neufs à volonté. */
+export function usuresTrains(composes: readonly Compose[], trains?: readonly Train[]): number[] | null {
+  if (!trains) return composes.map(() => 0);
+  const pris = new Map<Compose, number>(), out: number[] = [];
+  for (const c of composes) {
+    if (c === 'pluie' || c === 'intermediaire') { out.push(0); continue; } // pneus de pluie : toujours neufs en course (porteur)
+    const u = usuresDisponibles(trains, c), k = pris.get(c) ?? 0;
+    if (k >= u.length) return null;
+    out.push(u[k]!); pris.set(c, k + 1);
+  }
+  return out;
+}
+
+/** D-213 : coût estimé d'une stratégie avec les trains du pilote (un train manquant : le plus usé est remonté). */
+export function coutStrategie(s: { composes: readonly string[]; relais: readonly number[] }, f: number, perteArret: number, trains?: readonly Train[]): number {
+  const cs = s.composes as Compose[];
+  const u = usuresTrains(cs, trains) ?? cs.map((c) => usuresDisponibles(trains, c).at(-1) ?? 0);
+  return s.relais.reduce((x, l, i) => x + coutRelaisDepuis(cs[i]!, l, f, u[i]!), 0) + perteArret * (s.relais.length - 1);
+}
+
+/**
+ * D-213 — les meilleures stratégies sèches possibles avec les trains du pilote : pour chaque suite de composés (2 ou 3 relais, deux composés
+ * différents au moins), la meilleure répartition des tours, chaque relais montant le train le moins usé encore libre de son composé. Sans
+ * trains (`trains` absent) : trains neufs à volonté (ancien calcul). Triées du moins coûteux au plus coûteux.
+ */
+export function strategiesPossibles(tours: number, f: number, perteArret: number, trains?: readonly Train[]): Strategie[] {
+  const secs: Compose[] = ['tendre', 'moyen', 'dur'];
+  const res: Strategie[] = [];
+  const min = ARRETS.relaisMin, pas = ARRETS.pasRecherche;
+  const offsets = (composes: Compose[]) => usuresTrains(composes, trains);
+  for (const a of secs) for (const b of secs) {
+    const suites: Compose[][] = [[a, b], ...(ARRETS.arretsMax >= 2 ? secs.map((c) => [a, b, c]) : [])];
+    for (const cs of suites) {
+      if (new Set(cs).size < 2) continue;
+      const u = offsets(cs);
+      if (!u) continue;
+      let best: Strategie | null = null;
+      const garder = (relais: number[]) => { const cout = relais.reduce((x, l, i) => x + coutRelaisDepuis(cs[i]!, l, f, u[i]!), 0) + perteArret * (relais.length - 1); if (!best || cout < best.cout - 1e-9) best = { composes: [...cs], relais: [...relais], cout }; };
+      if (cs.length === 2) for (let l1 = min; l1 <= tours - min; l1++) garder([l1, tours - l1]);
+      else for (let l1 = min; l1 <= tours - 2 * min; l1 += pas) for (let l2 = min; l1 + l2 <= tours - min; l2 += pas) garder([l1, l2, tours - l1 - l2]);
+      if (best) res.push(best);
+    }
+  }
+  return res.sort((x, y) => x.cout - y.cout);
+}
+
 /**
  * Meilleure stratégie pour un facteur d'usure (estimé) : séquence de composés (au moins deux composés secs différents sur le sec) et
  * longueurs de relais, en minimisant la perte des pneus + les arrêts (`perteArret`, % du tour). Recherche exhaustive bornée.
@@ -59,7 +124,7 @@ export function meilleureStrategie(tours: number, f: number, perteArret: number,
     const cout = relais.reduce((a, l, i) => a + coutRelais(composes[i]!, l, f), 0) + perteArret * (relais.length - 1);
     if (!best || cout < best.cout - 1e-9) best = { composes: [...composes], relais: [...relais], cout };
   };
-  const min = ARRETS.relaisMin, pas = 3;
+  const min = ARRETS.relaisMin, pas = 3; // pas de 3 : ancien calcul gardé tel quel (références des bancs)
   for (const a of secs) for (const b of secs) {
     for (let l1 = min; l1 <= tours - min; l1++) essayer([a, b], [l1, tours - l1]);
     if (ARRETS.arretsMax < 2) continue;

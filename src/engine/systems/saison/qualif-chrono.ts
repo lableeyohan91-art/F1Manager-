@@ -3,11 +3,12 @@
  * en piste viennent des plans (stratège, ou joueur) et des ordres donnés en direct (envoyer, rappeler) ; le hasard passe par `tirage`.
  * Le même calcul sert à la simulation et à la séance regardée (arrêtée à un instant `jusqua`).
  */
-import { METEO, METEO_PISTE, MULTIPLICATEUR_ALEA_PLUIE, QUALIFS, QUALIF_CHRONO } from '../../balance/course';
+import { COMPOSES, METEO, METEO_PISTE, MULTIPLICATEUR_ALEA_PLUIE, QUALIFS, QUALIF_CHRONO, TRAINS } from '../../balance/course';
 import { NOTE_MAX } from '../../balance/personnages';
 import type { Flux } from '../../core/hasard';
 import { meilleurPneu, penaliteHumidite } from './course-piste';
-import type { Compose } from './course-tours';
+import type { Compose, Train } from './course-tours';
+import { meilleurTrain } from './trains';
 
 export interface PiloteQualif {
   id: string; ecurie: string;
@@ -21,10 +22,10 @@ type SortiePrevue = SortieQualifPrevue;
 /** Plans par pilote et par séance (index 0 = Q1). Absent ou null : plan du stratège. */
 export type PlansQualif = Record<string, (SortiePrevue[] | null | undefined)[]>;
 
-export interface TourLance { pilote: string; seance: number; sortie: number; debutS: number; finS: number; tempsPct: number | null; trafic: boolean; erreur: boolean; compose: Compose }
-export interface SortieFaite { pilote: string; seance: number; departS: number; finS: number; tours: TourLance[]; interrompue?: 'rouge' | 'rappel' }
+export interface TourLance { pilote: string; seance: number; sortie: number; debutS: number; finS: number; tempsPct: number | null; trafic: boolean; erreur: boolean; compose: Compose; /** D-213 : usure du train au début du tour (tours-équivalents). */ usureTrain: number }
+export interface SortieFaite { pilote: string; seance: number; departS: number; finS: number; tours: TourLance[]; interrompue?: 'rouge' | 'rappel'; compose: Compose; neuf: boolean }
 export interface SeanceQualif { numero: number; participants: string[]; sorties: SortieFaite[]; rougeS: number | null; classement: { pilote: string; meilleur: number | null }[]; elimines: string[] }
-export interface ResultatQualif { grille: string[]; temps: Record<string, number>; seances: SeanceQualif[]; humidites: number[] }
+export interface ResultatQualif { grille: string[]; temps: Record<string, number>; seances: SeanceQualif[]; humidites: number[]; /** D-213 : trains de chaque pilote après les qualifications (pour la course). */ trains: Record<string, Train[]>; /** Trains de chaque pilote avant les qualifications (après les essais libres). */ trainsDepart: Record<string, Train[]> }
 
 /** Instant absolu (s depuis le début de Q1) du début de la séance `s` (0 = Q1). */
 export function debutSeanceS(s: number): number {
@@ -79,9 +80,25 @@ export function planStratege(p: PiloteQualif, s: number, rangRythme: number, lim
  * aléa de tour (% du tour) ; `jusqua` : instant absolu (s depuis le début de Q1) où arrêter (séance regardée) — les tours non finis à cet
  * instant ne comptent pas encore.
  */
-export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: number[], plans: PlansQualif, ordres: OrdreQualif[], risque: number, sigma: number, tirage: (cle: string) => Flux, jusqua = Infinity): ResultatQualif {
+export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: number[], plans: PlansQualif, ordres: OrdreQualif[], risque: number, sigma: number, tirage: (cle: string) => Flux, jusqua = Infinity, trainsDepart: Record<string, Train[]> = {}): ResultatQualif {
   const C = QUALIF_CHRONO;
   const parId = new Map(pilotes.map((p) => [p.id, p]));
+  // D-213 : trains de chaque pilote (après les essais libres), usés au fil des sorties. Sans trains donnés : neufs à volonté (bancs).
+  const trains = new Map(pilotes.map((p) => [p.id, (trainsDepart[p.id] ?? []).map((t) => ({ ...t }))]));
+  const avecTrains = Object.keys(trainsDepart).length > 0;
+  /** Train d'une sortie : composé (choisi, ou selon l'humidité au départ) ; neuf, ou le plus usé disponible pour garder les neufs. */
+  const monter = (id: string, departAbs: number, sp: SortiePrevue, derniere: boolean): { compose: Compose; usure: number; neuf: boolean; indice: number } => {
+    const humide = hA(h, departAbs), best = meilleurPneu(humide, QUALIFS.q3);
+    const compose: Compose = sp.compose ?? (best === 'pluie' || best === 'intermediaire' ? best : 'tendre');
+    if (!avecTrains) return { compose, usure: 0, neuf: true, indice: -1 };
+    const t = trains.get(id)!;
+    const neuf = sp.train ? sp.train === 'neuf' : derniere; // stratège : un train neuf pour la dernière sortie de la séance
+    let i = -1;
+    if (neuf) i = meilleurTrain(t, compose);
+    else t.forEach((x, k) => { if (x.compose === compose && (i < 0 || x.usure > t[i]!.usure)) i = k; });
+    if (i < 0) { t.push({ compose, usure: 0 }); i = t.length - 1; } // plus aucun train de ce composé : cas des pneus de pluie, comptés à part (porteur : toujours en nombre suffisant)
+    return { compose, usure: t[i]!.usure, neuf: t[i]!.usure <= 0, indice: i };
+  };
   const q3 = Math.min(QUALIFS.q3, pilotes.length), elim = Math.max(0, Math.floor((pilotes.length - q3) / 2));
   const tailles = [pilotes.length, pilotes.length - elim, q3];
   let restants = pilotes.map((p) => p.id);
@@ -95,13 +112,13 @@ export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: 
     const limite = s < 2 ? tailles[s + 1]! : q3;
     const rangs = [...restants].sort((a, b) => parId.get(b)!.rythme - parId.get(a)!.rythme || (a < b ? -1 : 1));
     // 1. Fenêtres en piste (elles ne dépendent que des plans et des ordres, pas des temps) : traffic calculable ensuite.
-    const fenetres: { pilote: string; departS: number; finS: number; lances: { debutS: number; finS: number }[]; tours: 1 | 2; interrompue?: 'rouge' | 'rappel' }[] = [];
+    const fenetres: { pilote: string; departS: number; finS: number; lances: { debutS: number; finS: number }[]; tours: 1 | 2; interrompue?: 'rouge' | 'rappel'; compose: Compose; usure: number; neuf: boolean }[] = [];
     for (const id of restants) {
       const p = parId.get(id)!;
       const prevues = (plans[id]?.[s] ?? planStratege(p, s, rangs.indexOf(id) + 1, limite, h, tirage(`plan|${id}|q${s + 1}`))).slice().sort((a, b) => a.departS - b.departS);
       const mesOrdres = ordres.filter((o) => o.pilote === id && o.seance === s + 1).sort((a, b) => a.tempsS - b.tempsS);
       // Ordres « envoyer » : une sortie de plus à cet instant (les sorties prévues après restent).
-      for (const o of mesOrdres) if (o.action === 'envoyer') prevues.push({ departS: o.tempsS, tours: o.tours ?? 1 });
+      for (const o of mesOrdres) if (o.action === 'envoyer') prevues.push({ departS: o.tempsS, tours: o.tours ?? 1, ...(o.compose ? { compose: o.compose } : {}), ...(o.train ? { train: o.train } : {}) });
       prevues.sort((a, b) => a.departS - b.departS);
       let libre = 0, faites = 0;
       const queue = [...prevues];
@@ -129,7 +146,12 @@ export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: 
           queue.unshift({ departS: rougeS + C.repriseS, tours: sp.tours });
           faites--;
         }
-        fenetres.push({ pilote: id, departS: depart, finS: fin, lances, tours: sp.tours, ...(interrompue ? { interrompue } : {}) });
+        // Train monté : la sortie l'use (tour de sortie, tours lancés faits, tour de rentrée), même interrompue.
+        // Dernière sortie : plus aucune prévue, ou la suivante ne pourra pas partir avant le damier (garage compris), ou nombre maximal atteint.
+        const suivante = queue[0], derniere = !suivante || faites + 1 >= C.sortiesMax || Math.max(suivante.departS, fin + C.garageMinS) >= finSeance;
+        const tr = monter(id, t0 + depart, sp, derniere);
+        if (tr.indice >= 0) trains.get(id)![tr.indice]!.usure += (2 + lances.length) * TRAINS.usureParTourQualif;
+        fenetres.push({ pilote: id, departS: depart, finS: fin, lances, tours: sp.tours, ...(interrompue ? { interrompue } : {}), compose: tr.compose, usure: tr.usure, neuf: tr.neuf });
         faites++;
         libre = fin + C.garageMinS;
       }
@@ -142,15 +164,16 @@ export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: 
       const ff = tirage(`${f.pilote}|q${s + 1}|s${i}`);
       const tours: TourLance[] = f.lances.map((l, k) => {
         const debutAbs = t0 + l.debutS, humide = hA(h, debutAbs);
-        const compose: Compose = meilleurPneu(humide, QUALIFS.q3) === 'pluie' ? 'pluie' : meilleurPneu(humide, QUALIFS.q3) === 'intermediaire' ? 'intermediaire' : 'tendre';
+        // D-213 : composé et usure du train monté (tour de sortie, puis chaque tour lancé déjà fait) ; un train usé est plus lent.
+        const compose = f.compose, usureTour = f.usure + TRAINS.usureParTourQualif * (1 + k), kc = COMPOSES[compose];
         const erreur = ff.chance(Math.max(0, QUALIFS.erreurBase + (NOTE_MAX - p.regularite) * QUALIFS.erreurParPoint) * (p.facteurErreur ?? 1));
         const trafic = ff.chance(Math.min(C.traficMax, C.traficBase * enPiste((l.debutS + l.finS) / 2, f.pilote)));
         const perte = trafic ? C.perteTraficMin + ff.suivant() * (C.perteTraficMax - C.perteTraficMin) : 0;
         const temps = -p.rythme + ff.normale(0, sigma * (1 + (MULTIPLICATEUR_ALEA_PLUIE - 1) * humide)) + (erreur ? QUALIFS.perteErreur : 0) + perte
-          - C.evolutionParMinute * (debutAbs / 60) + penaliteHumidite(compose, humide) + (k > 0 ? C.usureSecondTourPct : 0);
-        return { pilote: f.pilote, seance: s + 1, sortie: i, debutS: l.debutS, finS: l.finS, tempsPct: t0 + l.finS <= jusqua ? temps : null, trafic, erreur, compose };
+          - C.evolutionParMinute * (debutAbs / 60) + penaliteHumidite(compose, humide) + kc.ecart + kc.usure * usureTour;
+        return { pilote: f.pilote, seance: s + 1, sortie: i, debutS: l.debutS, finS: l.finS, tempsPct: t0 + l.finS <= jusqua ? temps : null, trafic, erreur, compose, usureTrain: usureTour };
       });
-      sorties.push({ pilote: f.pilote, seance: s + 1, departS: f.departS, finS: f.finS, tours, ...(f.interrompue ? { interrompue: f.interrompue } : {}) });
+      sorties.push({ pilote: f.pilote, seance: s + 1, departS: f.departS, finS: f.finS, tours, ...(f.interrompue ? { interrompue: f.interrompue } : {}), compose: f.compose, neuf: f.neuf });
     });
     const meilleur = (id: string) => { const t = sorties.filter((x) => x.pilote === id).flatMap((x) => x.tours).map((x) => x.tempsPct).filter((x): x is number => x !== null); return t.length ? Math.min(...t) : null; };
     const classement = restants.map((id) => ({ pilote: id, meilleur: meilleur(id) }))
@@ -168,5 +191,5 @@ export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: 
   const vus = new Set<string>(), grille: string[] = [];
   for (const g of eliminesParSeance) for (const id of g) if (!vus.has(id)) { vus.add(id); grille.push(id); }
   for (const id of restants) if (!vus.has(id)) { vus.add(id); grille.push(id); }
-  return { grille, temps: meilleurs, seances, humidites: h };
+  return { grille, temps: meilleurs, seances, humidites: h, trains: Object.fromEntries(trains), trainsDepart: Object.fromEntries(pilotes.map((p) => [p.id, (trainsDepart[p.id] ?? []).map((t) => ({ ...t }))])) };
 }

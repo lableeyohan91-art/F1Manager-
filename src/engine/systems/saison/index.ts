@@ -40,9 +40,10 @@ import { nombreGrandsPrix } from '../politique/acces';
 import { avecVivier, circuitsDeLaSaison, moisDeSemaine } from './calendrier';
 import { partRecherche } from '../technique/acces';
 import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, pilotesTitulaires, voitureDe } from './performance';
-import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, courirTours, coutRelais, facteurUsure, meilleureStrategie, motifStrategie, tempsTourS, toursCourse, type Compose, type EquipeArret } from './course-tours';
+import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, courirTours, coutRelais, facteurUsure, meilleureStrategie, motifStrategie, strategiesPossibles, tempsTourS, toursCourse, type Compose, type EquipeArret, type Train } from './course-tours';
 import { ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
 import { humiditesQualif, qualifierChrono, type ResultatQualif } from './qualif-chrono';
+import { apresEssais, choisirStrategie, dotation, objectifChampionnat, philosophie } from './trains';
 import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
 import { commandeStyleStrategie, stratege } from './stratege';
@@ -258,7 +259,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const f = tirageLocal(monde, 'course', gp.id, p.id);
     const consignes = e.consignesCourse?.[p.id] ?? CONSIGNES_NEUTRES;
     let course: ReturnType<typeof courirTours> | undefined;
-    let piste: { strategie: ReturnType<typeof meilleureStrategie>; fReel: number; eq: EquipeArret | undefined; fEstime: number; imposee?: boolean } | undefined;
+    let piste: { strategie: ReturnType<typeof meilleureStrategie>; fReel: number; eq: EquipeArret | undefined; fEstime: number; imposee?: boolean; perteArret: number } | undefined;
     if (parTours) {
       const eq = table(monde, TABLES.equipesStands)[`stands_${e.id}`] as unknown as EquipeArret | undefined;
       const fReel = facteurUsure(circuit, p.competences['gestionPneus'] ?? NOTE_DEFAUT, voitureDe(monde, e.id).gestionPneus, consignes, mois);
@@ -274,7 +275,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
         : meilleureStrategie(tours, fEstime, perteArret, gp.pluie);
       const fa = tirageLocal(monde, 'course.arrets', gp.id, p.id);
       course = courirTours(tours, strategie, fReel, consignes, tempsS, eq, (x) => fa.chance(x), circuit.sensibilites?.d1['masseKg'] ?? 0, perteVoie);
-      piste = { strategie, fReel, eq, fEstime, imposee: !!choisie && strategie.composes === (choisie.composes as Compose[]) };
+      piste = { strategie, fReel, eq, fEstime, imposee: !!choisie && strategie.composes === (choisie.composes as Compose[]), perteArret };
     }
     const voiture = (indices.get(e.id) as number) * ECART_VOITURE_PAR_POINT;
     // D-104 à D-108 : niveau du pilote sur CE circuit, affinité, handicaps de nouveauté ; la difficulté technique amplifie l'influence du pilote.
@@ -334,17 +335,39 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const fq = tirageLocal(monde, 'qualifs.forme', gp.id);
     // D-209 : qualifications avec chronomètre (paramètre `qualifs.chrono`, 1 par défaut ; 0 = ancien calcul d'un bloc, pour les bancs).
     const chrono = parametre(monde, 'qualifs.chrono', 1) > 0;
+    // D-213 : trains de pneus du week-end comptés (paramètre `course.trains`, 1 par défaut ; 0 = trains neufs à volonté et meilleure
+    // stratégie estimée, ancien calcul) : dotation du circuit, usée par les essais libres, puis par les qualifications.
+    const avecTrains = parametre(monde, 'course.trains', 1) > 0;
+    const trainsDepart: Record<string, Train[]> = avecTrains ? Object.fromEntries(calcul.map((c) => [c.p.id, apresEssais(dotation(circuit), c.el?.programmes ?? [])])) : {};
+    let trainsCourse = trainsDepart;
     const rythmeQ = (c: (typeof calcul)[number], pluieDepart: boolean) => (indQ.get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, QUALIFS.aleaQualifPct * (pluieDepart ? MULTIPLICATEUR_ALEA_PLUIE : 1));
     if (chrono) {
       const hq = humiditesQualif(pluie, tempsS, tirageLocal(monde, 'qualifs.meteo', gp.id));
       const pilotesQ = calcul.map((c) => ({ id: c.p.id, ecurie: c.e.id, rythme: rythmeQ(c, false), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, ...(c.el?.facteurErreurQualif !== undefined ? { facteurErreur: c.el.facteurErreurQualif } : {}), bruitRadar: c.st.bruit / EVALUATION.bruitBase }));
-      const rq = qualifierChrono(pilotesQ, tempsS, hq, gp.direct?.qualif?.plans ?? {}, gp.direct?.qualif?.ordres ?? [], circuit.exigences.risqueAccident, QUALIFS.sigma, (cle) => tirageLocal(monde, 'qualifs', gp.id, cle), qualifJusqua ?? Infinity);
+      const rq = qualifierChrono(pilotesQ, tempsS, hq, gp.direct?.qualif?.plans ?? {}, gp.direct?.qualif?.ordres ?? [], circuit.exigences.risqueAccident, QUALIFS.sigma, (cle) => tirageLocal(monde, 'qualifs', gp.id, cle), qualifJusqua ?? Infinity, trainsDepart);
       if (qualifJusqua !== undefined) return { gp: gp.id, circuit: gp.circuit, tempsTourS: tempsS, jusqua: qualifJusqua, resultat: rq, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pilotes: pilotesQ.map((x) => x.id) };
       grille = rq.grille;
+      if (avecTrains) trainsCourse = rq.trains;
     } else {
       const q = qualifier(calcul.map((c) => ({ id: c.p.id, rythme: rythmeQ(c, gp.pluie), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, facteurErreur: c.el?.facteurErreurQualif })),
         QUALIFS.sigma * (gp.pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1), (cle) => tirageLocal(monde, 'qualifs', gp.id, cle));
       grille = q.grille;
+    }
+    const facilite = circuit.course ? PISTE.faciliteParDifficulte[circuit.course.difficulteDepassement - 1]!
+      : PISTE.facileBase + PISTE.facileParPoint * ((circuit.exigences.lignesDroites ?? 3) - 1);
+    // D-213 : stratégie de départ choisie après les qualifications, avec les trains qui restent et les préférences de l'écurie (sauf choix
+    // du joueur, et départ sous la pluie).
+    if (avecTrains && !gp.pluie) {
+      const manches = (Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => g.saison === gp.saison).length;
+      const philo = new Map([...ecuries.values()].map((e) => [e.id, philosophie(tirageLocal(monde, 'strategie.philosophie', e.id), tirageLocal(monde, 'strategie.philosophie', e.id, gp.saison),
+        strateges.get(e.id)!.style, gp.manche > manches / 2 ? objectifChampionnat(saison.constructeurs, e.id) : null)]));
+      for (const c of calcul) {
+        if (c.piste!.imposee) continue;
+        const possibles = strategiesPossibles(tours, c.piste!.fEstime, c.piste!.perteArret, trainsCourse[c.p.id]);
+        const choix = choisirStrategie(possibles, { philosophie: philo.get(c.e.id)!, place: grille.indexOf(c.p.id) + 1, facilite, erreur: c.st.bruit / EVALUATION.bruitBase, tempsTourS: tempsS },
+          tirageLocal(monde, 'strategie.choix', gp.id, c.p.id));
+        if (choix) c.piste!.strategie = choix;
+      }
     }
     const fab = tirageLocal(monde, 'course.abandonTour', gp.id);
     // D-208 : consignes d'équipe : celles du joueur (Grand Prix regardé), puis celles des autres écuries (même validation).
@@ -366,15 +389,13 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       // Phase 13e : ordres donnés en direct par le joueur (arrêt, consignes), au tour où ils s'appliquent.
       ...(gp.direct?.ordres.some((o) => o.pilote === c.p.id) ? { ordres: gp.direct.ordres.filter((o) => o.pilote === c.p.id) } : {}),
       pIncidentTour: c.pIncBase / tours, incidentDepart: CONSIGNES.conduite[c.consignes.conduite].incident,
-      ...(c.piste!.imposee ? { strategieImposee: true } : {}),
+      ...(c.piste!.imposee ? { strategieImposee: true } : {}), ...(avecTrains ? { trains: trainsCourse[c.p.id] ?? [] } : {}),
       ...(consignesEquipe.some((x) => x.ecurie === c.e.id && x.priorite) ? { pDesobeir: probaDesobeir(monde, c.p, c.e.id) } : {}),
       ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? NOTE_DEFAUT, condition: c.p.competences['condition'] ?? NOTE_DEFAUT, sangFroid: c.p.traits['sangFroid'] ?? NOTE_DEFAUT,
       // `course.erreurs` = 0 : aucune petite erreur (banc d'essai).
       pErreur: parametre(monde, 'course.erreurs', 1) <= 0 ? 0 : (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (NOTE_MAX - (c.p.competences['regularite'] ?? NOTE_DEFAUT))) /* × consigne du tour (course-piste) */
         /* × humidité du tour (course-piste, audit externe M3) */ * (circuit.exigences.risqueAccident / NEUTRALISATIONS.risqueReference),
     }));
-    const facilite = circuit.course ? PISTE.faciliteParDifficulte[circuit.course.difficulteDepassement - 1]!
-      : PISTE.facileBase + PISTE.facileParPoint * ((circuit.exigences.lignesDroites ?? 3) - 1);
     const circuitPiste: CircuitPiste = { ...(consignesEquipe.length ? { consignesEquipe } : {}), facilite, airPerturbe: PISTE.airPerturbeS * (circuit.exigences.rapides ?? 3) / 3, perteVoieS: perteVoie, risque: circuit.exigences.risqueAccident, departPluie: gp.pluie, changementsMeteo, ...(averses.length ? { averses } : {}), exigencePhysique: circuit.exigences.exigencePhysique, ...(circuit.temperatureMensuelle ? { temperatureC: circuit.temperatureMensuelle[mois - 1]! } : {}) };
     const d1MasseS = circuit.sensibilites?.d1['masseKg'] ?? 0;
     const etat = courirSurPiste(grille, partantsPiste, tours, tempsS, circuitPiste, d1MasseS, (cle) => tirageLocal(monde, 'course.piste', gp.id, cle), apercuTour);
@@ -737,3 +758,4 @@ export { CARACTERISTIQUES_VITESSE, SEMAINES_PAR_AN };
 export * from './course-tours';
 export type { LigneClassementConstructeur, LigneClassementPilote, Voiture };
 export * from './qualif-chrono';
+export * from './trains';

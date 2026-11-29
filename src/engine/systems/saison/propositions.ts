@@ -8,7 +8,7 @@ import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
 import { estimerDecision, estimerDecisionDetail, facteurConsigneUsure, humidite, seuilDecision, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
 import { METEO_PISTE } from '../../balance/course';
-import { arretEquipe, coutRelais, meilleureStrategie, motifStrategie, type Compose } from './course-tours';
+import { arretEquipe, coutRelais, coutStrategie, meilleureStrategie, motifStrategie, strategiesPossibles, type Compose } from './course-tours';
 export { motifStrategie };
 import type { ApercuCourse } from './index';
 
@@ -237,8 +237,19 @@ export function strategiesProposees(a: ApercuCourse, id: string): StrategiePropo
   if (!p) return [];
   const f = p.fEstime ?? p.fReel;
   const perte = (((a.etat.perteVoieS ?? ARRETS.perteVoieS) + arretEquipe(p.equipe).immobilisationS) / a.tempsS) * 100;
+  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => coutStrategie(s, f, perte, p.trains);
+  if (p.trains && !a.pluie) {
+    // D-213 : avec les trains qui restent ; la recommandée est le choix du stratège (préférences de l'écurie comprises).
+    const possibles = strategiesPossibles(a.tours, f, perte, p.trains);
+    const equipe = p.strategieImposee ? possibles[0] : p.strategie;
+    const liste: { nom: string; composes: string[]; relais: number[] }[] = equipe ? [{ nom: 'Recommandée par le stratège', composes: [...equipe.composes], relais: [...equipe.relais] }] : [];
+    const n1 = possibles.find((x) => x.relais.length === 2), n2 = possibles.find((x) => x.relais.length === 3);
+    if (n1) liste.push({ nom: '1 arrêt', composes: [...n1.composes], relais: [...n1.relais] });
+    if (n2) liste.push({ nom: '2 arrêts', composes: [...n2.composes], relais: [...n2.relais] });
+    const best = Math.min(...liste.map(cout));
+    return liste.map((s) => ({ nom: s.nom, composes: s.composes, relais: s.relais, ecartS: Math.round(((cout(s) - best) / 100) * a.tempsS * 10) / 10 }));
+  }
   const equipe = meilleureStrategie(a.tours, f, perte, a.pluie);
-  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => s.relais.reduce((x, l, i) => x + coutRelais(s.composes[i] as Compose, l, f), 0) + perte * (s.relais.length - 1);
   const liste: { nom: string; composes: string[]; relais: number[] }[] = [{ nom: 'Recommandée par le stratège', composes: [...equipe.composes], relais: [...equipe.relais] }];
   if (!a.pluie) liste.push({ nom: '1 arrêt', ...meilleureStrategieN(a.tours, f, perte, 1) }, { nom: '2 arrêts', ...meilleureStrategieN(a.tours, f, perte, 2) });
   const best = Math.min(...liste.map(cout));

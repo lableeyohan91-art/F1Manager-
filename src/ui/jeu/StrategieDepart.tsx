@@ -4,7 +4,7 @@
  * le choix passe par la commande commune `course.strategie`.
  */
 import { useState } from 'preact/hooks';
-import { motifStrategie, strategiesProposees, type ApercuCourse } from '../../engine';
+import { motifStrategie, resumeTrains, strategiesProposees, type ApercuCourse } from '../../engine';
 
 const LIB: Record<string, string> = { tendre: 'Tendres', moyen: 'Moyens', dur: 'Durs', intermediaire: 'Intermédiaires', pluie: 'Pluie' };
 const COMPOSES = ['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'];
@@ -13,6 +13,8 @@ const RELAIS_MAX = 4;
 export function StrategieDepart({ a, id, choisie, choisir }: { a: ApercuCourse; id: string; choisie?: { composes: string[]; relais: number[] }; choisir: (s: { composes: string[]; relais: number[] } | null) => void }) {
   const cartes = strategiesProposees(a, id);
   const v = a.etat.voitures[id]!;
+  const pt = a.partants.find((x) => x.id === id)?.trains;
+  const trains = pt ? resumeTrains(pt) : null;
   const [edition, setEdition] = useState<{ composes: string[]; relais: number[] }>(() => ({ composes: [...v.composes], relais: [...v.plan] }));
   const motif = motifStrategie(a.tours, edition.composes, edition.relais, a.pluie);
   const total = edition.relais.reduce((s, x) => s + x, 0);
@@ -34,6 +36,7 @@ export function StrategieDepart({ a, id, choisie, choisir }: { a: ApercuCourse; 
         ))}
       </div>
       <p class="muted petit">Estimations du stratège avec sa propre estimation de l’usure (elle peut se tromper) ; sans compter le trafic.</p>
+      {trains && <p class="muted petit">Trains secs restants : {Object.entries(trains).filter(([c]) => c !== 'intermediaire' && c !== 'pluie').map(([c, x]) => `${LIB[c] ?? c} ${x.neufs} neuf${x.neufs > 1 ? 's' : ''}${x.uses.length ? ` + ${x.uses.length} usé${x.uses.length > 1 ? 's' : ''} (${x.uses.join(', ')} tours)` : ''}`).join(' · ')}. Un arrêt monte le train le moins usé du composé ; sans train neuf, un usé (plus lent, falaise plus proche). Pneus de pluie : toujours disponibles.</p>}
       <div class="editeur-strategie">
         {edition.composes.map((c, i) => (
           <span key={i} class="relais">
