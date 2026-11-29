@@ -204,7 +204,8 @@ button.lien:hover { text-decoration: underline; }
 .studio .btn { color: #1b1f24; background: #fff; border-color: #c3cad2; }
 .studio .btn.principal { color: #10302b; background: #6fd3c0; border-color: #6fd3c0; }
 .studio { background: radial-gradient(ellipse at 50% 35%, #f4f6f8 0%, #d9dee4 70%, #c9cfd6 100%); border-radius: var(--radius); padding: 8px 12px 10px; color: #1b1f24; }
-.studio .voiture-livree { width: 100%; max-height: 46vh; display: block; margin: 0 auto; }
+.studio .voiture-livree { width: 100%; max-height: 46vh; display: block; margin: 0 auto 10px; }
+.studio .voiture-livree.vue-dessus { width: auto; height: 46vh; }
 .barre-studio { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; background: rgba(255,255,255,.55); border-radius: 12px; padding: 6px 10px; }
 .defileur { display: flex; align-items: center; gap: 8px; }
 .defileur .rond { width: 32px; height: 32px; border-radius: 50%; border: none; background: #6fd3c0; color: #10302b; font-size: 1.2rem; font-weight: 700; cursor: pointer; }

@@ -49,129 +49,66 @@ export function livreeAleatoire(l: Livree): Livree {
 
 let compteur = 0;
 
-/* ------------------------------------------------------------------ Vue de côté (silhouette 2022+) */
+/* ------------------------------------------------------------------ Rendu à partir des images (29/11)
+ * Voiture blanche rendue en 3D (images générées par le porteur, sans logo) : la carrosserie blanche est coloriée en « multiplication »
+ * (les reflets et les ombres restent), les ailerons en carbone sont teintés par la garniture (« écran »), les pièces sombres restent sombres.
+ * Masques (`*-masque.png` : carrosserie blanche ; `*-garniture.png` : ailerons) calculés une fois depuis les images. */
 
-const CORPS = 'M70,238 C120,228 200,214 300,200 L400,186 L430,170 L540,166 C560,150 575,118 590,112 L640,112 C660,116 690,126 760,150 L860,176 L872,196 L860,214 L740,222 C700,228 640,236 600,238 L360,240 C300,242 200,244 70,244 Z';
-const PONTON = 'M462,206 C478,186 560,178 640,182 C700,186 752,198 792,212 L772,228 C700,232 600,234 520,236 C490,236 468,228 462,216 Z';
+const IMAGES = {
+  cote: { base: 'profil', l: 1400, h: 368 },
+  dessus: { base: 'dessus', l: 560, h: 1419 },
+} as const;
+const url = (f: string) => `${import.meta.env.BASE_URL}images/voiture/${f}`;
 
-/** Motifs de la vue de côté, en coordonnées du dessin (découpés à la carrosserie). */
-function motifCote(m: MotifLivree, S: string, T: string) {
+/** Motifs, en coordonnées de chaque image (calés sur la forme de la voiture). */
+function motif(vue: 'cote' | 'dessus', m: MotifLivree, S: string, T: string) {
+  if (vue === 'cote') switch (m) {
+    case 'centrale': return <><path d="M0,250 L600,186 L1400,156 L1400,186 L600,216 L0,280 Z" fill={S} /><path d="M0,280 L600,216 L1400,186 L1400,194 L600,224 L0,288 Z" fill={T} /></>;
+    case 'laterales': return <><path d="M0,226 L600,162 L1400,132 L1400,140 L600,170 L0,234 Z" fill={S} /><path d="M0,262 L600,198 L1400,168 L1400,174 L600,204 L0,268 Z" fill={T} /></>;
+    case 'chevron': return <><path d="M120,368 L380,100 L440,100 L180,368 Z" fill={S} /><path d="M196,368 L456,100 L478,100 L218,368 Z" fill={T} /><path d="M880,368 L1060,30 L1120,30 L940,368 Z" fill={S} /></>;
+    case 'deuxTons': return <><path d="M760,368 L880,0 L1400,0 L1400,368 Z" fill={S} /><path d="M744,368 L864,0 L880,0 L760,368 Z" fill={T} /></>;
+    case 'vague': return <><path d="M380,368 C560,250 760,150 1150,80 L1400,80 L1400,170 C1060,190 860,260 660,368 Z" fill={S} /><path d="M660,368 C860,260 1060,190 1400,170 L1400,184 C1060,204 870,274 684,368 Z" fill={T} /></>;
+    case 'diagonale': return <><path d="M0,282 L600,236 L1400,214 L1400,368 L0,368 Z" fill={S} /><path d="M0,274 L600,228 L1400,206 L1400,214 L600,236 L0,282 Z" fill={T} /></>;
+    case 'pointe': return <><path d="M0,120 L300,120 L380,368 L0,368 Z" fill={S} /><path d="M300,120 L316,120 L396,368 L380,368 Z" fill={T} /><path d="M1020,0 L1400,0 L1400,368 L1100,368 Z" fill={S} /></>;
+    default: return null;
+  }
   switch (m) {
-    case 'centrale': return <><path d="M0,206 L1000,178 L1000,194 L0,222 Z" fill={S} /><path d="M0,222 L1000,194 L1000,198 L0,226 Z" fill={T} /></>;
-    case 'laterales': return <><path d="M0,198 L1000,170 L1000,176 L0,204 Z" fill={S} /><path d="M0,212 L1000,184 L1000,188 L0,216 Z" fill={T} /></>;
-    case 'chevron': return <><path d="M110,262 L300,150 L345,150 L160,262 Z" fill={S} /><path d="M175,262 L360,150 L380,150 L198,262 Z" fill={T} /><path d="M640,262 L820,140 L862,140 L690,262 Z" fill={S} /></>;
-    case 'deuxTons': return <><path d="M560,300 L640,90 L1000,90 L1000,300 Z" fill={S} /><path d="M548,300 L628,90 L640,90 L560,300 Z" fill={T} /></>;
-    case 'vague': return <><path d="M330,300 C430,236 540,186 720,120 L1000,100 L1000,150 C800,168 640,214 470,300 Z" fill={S} /><path d="M470,300 C640,214 800,168 1000,150 L1000,160 C800,178 650,222 492,300 Z" fill={T} /></>;
-    case 'diagonale': return <><path d="M0,236 L1000,200 L1000,300 L0,300 Z" fill={S} /><path d="M0,232 L1000,196 L1000,201 L0,237 Z" fill={T} /></>;
-    case 'pointe': return <><path d="M0,190 L250,190 L320,300 L0,300 Z" fill={S} /><path d="M250,190 L262,190 L332,300 L320,300 Z" fill={T} /><path d="M790,90 L1000,90 L1000,300 L850,300 Z" fill={S} /></>;
+    case 'centrale': return <><rect x={258} y={0} width={44} height={1419} fill={S} /><rect x={252} y={0} width={6} height={1419} fill={T} /><rect x={302} y={0} width={6} height={1419} fill={T} /></>;
+    case 'laterales': return <><rect x={222} y={0} width={10} height={1419} fill={S} /><rect x={328} y={0} width={10} height={1419} fill={S} /></>;
+    case 'chevron': return <><path d="M280,260 L110,560 L170,560 L280,360 L390,560 L450,560 Z" fill={S} /><path d="M280,760 L110,1060 L170,1060 L280,860 L390,1060 L450,1060 Z" fill={T} /></>;
+    case 'deuxTons': return <><rect x={0} y={800} width={560} height={619} fill={S} /><rect x={0} y={790} width={560} height={10} fill={T} /></>;
+    case 'vague': return <><path d="M0,700 C200,640 380,560 560,420 L560,560 C380,700 200,780 0,840 Z" fill={S} /><path d="M0,840 C200,780 380,700 560,560 L560,580 C380,720 200,800 0,860 Z" fill={T} /></>;
+    case 'diagonale': return <><rect x={0} y={0} width={228} height={1419} fill={S} /><rect x={332} y={0} width={228} height={1419} fill={S} /></>;
+    case 'pointe': return <><rect x={0} y={0} width={560} height={420} fill={S} /><rect x={0} y={420} width={560} height={10} fill={T} /><rect x={0} y={1120} width={560} height={299} fill={S} /></>;
     default: return null;
   }
 }
 
-function Roue({ cx, cy, r, id }: { cx: number; cy: number; r: number; id: string }) {
-  return (
-    <g>
-      <circle cx={cx} cy={cy} r={r} fill="#16181c" />
-      <circle cx={cx} cy={cy} r={r * 0.97} fill="none" stroke="#2b2e34" stroke-width={r * 0.06} />
-      <circle cx={cx} cy={cy} r={r * 0.8} fill="none" stroke="#3a3e45" stroke-width={1.5} />
-      <circle cx={cx} cy={cy} r={r * 0.86} fill="none" stroke="#d8dadd" stroke-width={2} stroke-dasharray={`${r * 0.9} ${r * 0.5}`} opacity={0.75} />
-      <circle cx={cx} cy={cy} r={r * 0.62} fill={`url(#jante-${id})`} />
-      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => { const a = (k * Math.PI) / 5; return <line key={k} x1={cx + Math.cos(a) * r * 0.18} y1={cy + Math.sin(a) * r * 0.18} x2={cx + Math.cos(a) * r * 0.58} y2={cy + Math.sin(a) * r * 0.58} stroke="#4a4f57" stroke-width={2} />; })}
-      <circle cx={cx} cy={cy} r={r * 0.16} fill="#0c0d10" stroke="#5a5f68" stroke-width={2} />
-    </g>
-  );
-}
-
-function VueCote({ livree, n, id, largeur }: { livree: Livree; n?: number; id: string; largeur: number }) {
-  const { principale: P, secondaire: S, ailerons: G, casque: C, motif } = livree;
-  const T = livree.tertiaire ?? S;
-  return (
-    <svg viewBox="20 84 920 200" width={largeur} role="img" aria-label="Voiture vue de côté" class="voiture-livree">
-      <defs>
-        <clipPath id={`corps-${id}`}><path d={CORPS} /><path d={PONTON} /></clipPath>
-        <linearGradient id={`volume-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity=".45" /><stop offset=".38" stop-color="#fff" stop-opacity=".05" />
-          <stop offset=".62" stop-color="#000" stop-opacity=".05" /><stop offset="1" stop-color="#000" stop-opacity=".45" />
-        </linearGradient>
-        <radialGradient id={`jante-${id}`}><stop offset="0" stop-color="#2a2d33" /><stop offset="1" stop-color="#111316" /></radialGradient>
-        <radialGradient id={`ombre-${id}`} cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".45" /><stop offset="1" stop-color="#000" stop-opacity="0" /></radialGradient>
-      </defs>
-      <ellipse cx={500} cy={274} rx={470} ry={16} fill={`url(#ombre-${id})`} />
-      {/* Aileron arrière, poutre et support */}
-      <path d="M868,112 L878,112 L872,178 L864,178 Z" fill="#1c1e22" />
-      <path d="M856,182 L914,178 L916,190 L858,194 Z" fill={G} />
-      <path d="M862,92 L912,88 L918,208 L868,212 Z" fill={G} opacity={0.92} />
-      <path d="M848,96 L922,90 L924,110 L850,114 Z" fill={G} /><path d="M848,96 L922,90 L922,95 L848,101 Z" fill="#fff" opacity={0.25} />
-      {/* Fond plat */}
-      <path d="M290,246 L884,234 L888,244 L292,254 Z" fill="#111316" /><path d="M290,246 L884,234 L884,236 L290,248 Z" fill="#555" opacity={0.6} />
-      {/* Carrosserie, ponton, livrée, volume */}
-      <path d={CORPS} fill={P} /><path d={PONTON} fill={P} />
-      <g clip-path={`url(#corps-${id})`}>
-        {motifCote(motif, S, T)}
-        <rect x={0} y={80} width={1000} height={200} fill={`url(#volume-${id})`} />
-        <path d="M462,206 C478,186 560,178 640,182 C700,186 752,198 792,212" fill="none" stroke="#000" stroke-opacity=".35" stroke-width={2} />
-        <path d="M590,112 L640,112 C660,116 690,126 760,150 L860,176" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width={2} />
-      </g>
-      {/* Entrée du ponton, prise d'air, aileron de requin */}
-      <path d="M466,204 C474,194 488,190 500,191 L498,216 C484,216 470,212 466,204 Z" fill="#0d0f12" />
-      <ellipse cx={593} cy={122} rx={6} ry={9} fill="#0d0f12" />
-      <path d="M642,112 L652,112 C700,128 780,150 852,174 L846,177 C780,158 700,138 642,120 Z" fill={P} /><path d="M642,112 L652,112 C700,128 780,150 852,174 L846,177 C780,158 700,138 642,120 Z" fill="#000" opacity={0.12} />
-      {n !== undefined && <text x={720} y={168} font-size={26} font-weight={800} font-style="italic" fill={T} stroke="#000" stroke-opacity=".4" stroke-width={1} text-anchor="middle" transform="rotate(14 720 160)">{n}</text>}
-      {/* Pilote, halo, rétroviseur */}
-      <circle cx={498} cy={150} r={17} fill={C} /><path d="M498,140 A12,8 0 0 1 515,146 L515,155 A14,6 0 0 1 500,156 Z" fill="#0d0f12" /><circle cx={492} cy={144} r={5} fill="#fff" opacity={0.35} />
-      <path d="M428,170 C444,138 474,126 520,128 C540,129 549,140 553,164" fill="none" stroke="#17191d" stroke-width={8} stroke-linecap="round" />
-      <path d="M452,168 L447,148" stroke="#17191d" stroke-width={6} stroke-linecap="round" />
-      <path d="M418,166 L436,162 L436,170 L420,172 Z" fill="#17191d" />
-      {/* Aileron avant */}
-      <path d="M40,252 L208,244 L214,256 L46,264 Z" fill={G} /><path d="M58,242 L192,236 L196,243 L60,249 Z" fill={G} opacity={0.85} />
-      <path d="M34,232 L52,232 L58,266 L38,268 Z" fill="#17191d" />
-      <Roue cx={800} cy={222} r={50} id={id} />
-      <Roue cx={245} cy={226} r={46} id={id} />
-    </svg>
-  );
-}
-
-/* ------------------------------------------------------------------ Vue de dessus */
-
-function motifDessus(m: MotifLivree, S: string, T: string) {
-  switch (m) {
-    case 'centrale': return <><rect x={0} y={72} width={400} height={16} fill={S} /><rect x={0} y={88} width={400} height={2} fill={T} /></>;
-    case 'laterales': return <><rect x={0} y={60} width={400} height={5} fill={S} /><rect x={0} y={95} width={400} height={5} fill={S} /></>;
-    case 'chevron': case 'pointe': return <><path d="M30,80 L150,40 L175,40 L70,80 L175,120 L150,120 Z" fill={S} /><path d="M300,40 L400,40 L400,120 L300,120 L340,80 Z" fill={m === 'pointe' ? S : T} /></>;
-    case 'deuxTons': case 'diagonale': return <><rect x={210} y={0} width={200} height={160} fill={S} /><rect x={206} y={0} width={4} height={160} fill={T} /></>;
-    case 'vague': return <><path d="M140,160 C200,100 250,60 400,40 L400,70 C280,80 230,120 190,160 Z" fill={S} /><path d="M140,0 C200,60 250,100 400,120 L400,90 C280,80 230,40 190,0 Z" fill={S} /></>;
-    default: return null;
-  }
-}
-
-function VueDessus({ livree, n, id, largeur }: { livree: Livree; n?: number; id: string; largeur: number }) {
-  const { principale: P, secondaire: S, ailerons: G, casque: C, motif } = livree;
-  const T = livree.tertiaire ?? S;
-  const corps = 'M30,80 C40,70 70,68 110,66 L150,60 C170,44 200,42 230,46 L300,56 C330,60 352,66 360,80 C352,94 330,100 300,104 L230,114 C200,118 170,116 150,100 L110,94 C70,92 40,90 30,80 Z';
-  return (
-    <svg viewBox="0 0 400 160" width={largeur} role="img" aria-label="Voiture vue de dessus" class="voiture-livree">
-      <defs>
-        <clipPath id={`dessus-${id}`}><path d={corps} /></clipPath>
-        <linearGradient id={`vd-${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".3" /><stop offset=".5" stop-color="#fff" stop-opacity=".25" /><stop offset="1" stop-color="#000" stop-opacity=".3" /></linearGradient>
-      </defs>
-      {[[96, 22], [96, 112], [296, 18], [296, 112]].map(([x, y], i) => <rect key={i} x={x} y={y} width={44} height={i < 2 ? 26 : 30} rx={6} fill="#16181c" stroke="#3a3e45" stroke-width={1.5} />)}
-      <rect x={8} y={34} width={22} height={92} rx={4} fill={G} />
-      <rect x={360} y={42} width={30} height={76} rx={4} fill={G} />
-      <path d={corps} fill={P} />
-      <g clip-path={`url(#dessus-${id})`}>{motifDessus(motif, S, T)}<rect x={0} y={0} width={400} height={160} fill={`url(#vd-${id})`} /></g>
-      <ellipse cx={205} cy={80} rx={26} ry={12} fill="#0d0f12" />
-      <circle cx={203} cy={80} r={9} fill={C} />
-      <path d="M185,80 C190,66 220,66 228,80 C220,94 190,94 185,80" fill="none" stroke="#17191d" stroke-width={4} />
-      {n !== undefined && <text x={118} y={86} font-size={16} font-weight={800} fill={T} text-anchor="middle">{n}</text>}
-    </svg>
-  );
-}
-
-/** La monoplace dessinée : `vue` côté ou dessus ; `numero` : numéro affiché (le premier de la livrée par défaut). */
+/** La monoplace : `vue` côté ou dessus ; `numero` : numéro affiché (le premier de la livrée par défaut). */
 export function VoitureLivree({ livree, vue = 'cote', numero, largeur = 640 }: { livree: Livree; vue?: 'cote' | 'dessus'; numero?: number; largeur?: number }) {
   const id = `l${(compteur = (compteur + 1) % 1e6)}`;
   const n = numero ?? livree.numeros?.[0];
-  return vue === 'dessus' ? <VueDessus livree={livree} n={n} id={id} largeur={largeur} /> : <VueCote livree={livree} n={n} id={id} largeur={largeur} />;
+  const I = IMAGES[vue];
+  const { principale: P, secondaire: S, ailerons: G } = livree;
+  const T = livree.tertiaire ?? S;
+  return (
+    <svg viewBox={`0 0 ${I.l} ${I.h}`} width={largeur} role="img" aria-label={vue === 'cote' ? 'Voiture vue de côté' : 'Voiture vue de dessus'} class={`voiture-livree vue-${vue}`}>
+      <defs>
+        <mask id={`m-${id}`} maskUnits="userSpaceOnUse" x={0} y={0} width={I.l} height={I.h}><image href={url(`${I.base}-masque.png`)} width={I.l} height={I.h} /></mask>
+        <mask id={`g-${id}`} maskUnits="userSpaceOnUse" x={0} y={0} width={I.l} height={I.h}><image href={url(`${I.base}-garniture.png`)} width={I.l} height={I.h} /></mask>
+      </defs>
+      {vue === 'cote' && <ellipse cx={I.l / 2} cy={I.h - 12} rx={I.l * 0.46} ry={14} fill="#000" opacity={0.22} />}
+      <image href={url(`${I.base}.webp`)} width={I.l} height={I.h} />
+      <g mask={`url(#m-${id})`} style={{ mixBlendMode: 'multiply' }}>
+        <rect width={I.l} height={I.h} fill={P} />
+        {motif(vue, livree.motif, S, T)}
+      </g>
+      <g mask={`url(#g-${id})`} style={{ mixBlendMode: 'screen' }}><rect width={I.l} height={I.h} fill={G} opacity={0.85} /></g>
+      {n !== undefined && (vue === 'cote'
+        ? <g mask={`url(#m-${id})`}><text x={985} y={232} font-size={64} font-weight={800} font-style="italic" fill={T} opacity={0.92} text-anchor="middle">{n}</text></g>
+        : <g mask={`url(#m-${id})`}><text x={280} y={1180} font-size={70} font-weight={800} fill={T} opacity={0.92} text-anchor="middle">{n}</text></g>)}
+    </svg>
+  );
 }
 
 /** Deux couleurs trop proches : le motif ne se verra pas (distance simple dans l'espace rouge-vert-bleu). */
