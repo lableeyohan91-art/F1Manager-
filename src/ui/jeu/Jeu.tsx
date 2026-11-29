@@ -20,6 +20,7 @@ import { EcranActualites, EcranArchives, Image } from './Medias';
 import { EcranChampionnat, EcranDirection, EcranFinances, EcranReglages, EcranTechnique } from './Gestion';
 import { EcranCircuits } from './Circuits';
 import { CourseDirect } from './CourseDirect';
+import { TraceStatique } from './PisteDirect';
 import { QualifDirect } from './QualifDirect';
 import './jeu.css';
 import './theme.css';
@@ -471,7 +472,13 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
               <p class="grand">{rangC ? `${rangC}${rangC === 1 ? 're' : 'e'}` : '—'} <span class="muted">constructeurs · {s.constructeurs.find((x) => x.ecurie === e.id)?.points ?? 0} pts</span></p>
               {lignesPilotes.map((l) => <p key={l.pilote} class="muted">{nom(personne(m, l.pilote))} : {l.rang}e, {l.points} pts</p>)}
             </>
-          ) : <p class="muted">La saison n’a pas commencé.</p>}
+          ) : (
+            <>
+              <p class="muted">La saison n’a pas commencé.</p>
+              {fi?.objectifProprietaire?.annee === m.date.annee && <p>Objectif du propriétaire : <strong>{fi.objectifProprietaire.place === 1 ? 'le titre' : `${fi.objectifProprietaire.place}e place ou mieux`}</strong></p>}
+              {e.avertissementConseil?.annee === m.date.annee - 1 && <p class="alerte petit">Le conseil vous a averti : objectif {e.avertissementConseil.objectif}e, sinon vous serez remplacé.</p>}
+            </>
+          )}
         </div>
         <div class="carte">
           <h3>Prochain Grand Prix</h3>
@@ -482,6 +489,7 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
               <button class="btn" disabled={occupe} onClick={() => { coursesDecidees.add(gp.id); lancer('decision'); }}>Simuler (l’ingénieur gère)</button>
             </div>
           )}
+          {gp && <div class="mini-trace"><TraceStatique circuit={gp.circuit} /></div>}
           {gp ? <p>{nomCircuit(m, gp.circuit)} <span class="muted">· manche {gp.manche}, semaine {gp.semaine}</span></p> : <p class="muted">{grandsPrix(m).length ? 'Aucun d’ici la fin de saison.' : 'Le calendrier de la saison sera publié la semaine prochaine.'}</p>}
           {derniers && <p class="muted">Dernier : {nomCircuit(m, derniers.circuit)}, vainqueur {nom(personne(m, derniers.resultats.find((r) => r.position === 1)?.pilote ?? ''))}</p>}
           {derniers?.changementsMeteo?.length ? <p class="muted petit">Météo : départ {derniers.pluie ? 'sous la pluie' : 'au sec'}, puis {derniers.changementsMeteo.map((t, i) => `${(derniers.pluie ? i % 2 === 0 : i % 2 === 1) ? 'piste qui sèche' : 'pluie'} au tour ${t}`).join(', ')}.</p> : null}
