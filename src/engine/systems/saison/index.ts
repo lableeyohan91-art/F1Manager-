@@ -41,7 +41,7 @@ import { avecVivier, circuitsDeLaSaison, moisDeSemaine } from './calendrier';
 import { partRecherche } from '../technique/acces';
 import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, pilotesTitulaires, voitureDe } from './performance';
 import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, courirTours, coutRelais, facteurUsure, meilleureStrategie, motifStrategie, strategiesPossibles, tempsTourS, toursCourse, type Compose, type EquipeArret, type Train } from './course-tours';
-import { ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
+import { ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, STRATEGIES_VARIEES, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
 import { humiditesQualif, qualifierChrono, type ResultatQualif } from './qualif-chrono';
 import { apresEssais, choisirStrategie, dotation, objectifChampionnat, philosophie } from './trains';
 import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
@@ -361,12 +361,19 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       const manches = (Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => g.saison === gp.saison).length;
       const philo = new Map([...ecuries.values()].map((e) => [e.id, philosophie(tirageLocal(monde, 'strategie.philosophie', e.id), tirageLocal(monde, 'strategie.philosophie', e.id, gp.saison),
         strateges.get(e.id)!.style, gp.manche > manches / 2 ? objectifChampionnat(saison.constructeurs, e.id) : null)]));
-      for (const c of calcul) {
+      // D-213 bis (plan par écurie, à valider) : la voiture la mieux placée choisit la base de l'écurie ; la seconde la reprend (relais
+      // recalculés pour elle), sauf si cette base lui coûte plus de `separationS` s de plus que sa meilleure (on sépare les stratégies).
+      const planEcurie = parametre(monde, 'strategie.planEcurie', 1) > 0;
+      const base = new Map<string, readonly string[]>();
+      for (const c of [...calcul].sort((x, y) => grille!.indexOf(x.p.id) - grille!.indexOf(y.p.id))) {
         if (c.piste!.imposee) continue;
         const possibles = strategiesPossibles(tours, c.piste!.fEstime, c.piste!.perteArret, trainsCourse[c.p.id]);
-        const choix = choisirStrategie(possibles, { philosophie: philo.get(c.e.id)!, place: grille.indexOf(c.p.id) + 1, facilite, erreur: c.st.bruit / EVALUATION.bruitBase, tempsTourS: tempsS },
-          tirageLocal(monde, 'strategie.choix', gp.id, c.p.id));
-        if (choix) c.piste!.strategie = choix;
+        const b = planEcurie ? base.get(c.e.id) : undefined;
+        const meme = b ? possibles.find((x) => x.composes.join() === b.join()) : undefined;
+        let choix = meme && possibles[0] && ((meme.cout - possibles[0].cout) / 100) * tempsS <= STRATEGIES_VARIEES.separationS ? meme : undefined;
+        choix ??= choisirStrategie(possibles, { philosophie: philo.get(c.e.id)!, place: grille.indexOf(c.p.id) + 1, facilite, erreur: c.st.bruit / EVALUATION.bruitBase, tempsTourS: tempsS },
+          tirageLocal(monde, 'strategie.choix', gp.id, c.p.id)) ?? undefined;
+        if (choix) { c.piste!.strategie = choix; if (!base.has(c.e.id)) base.set(c.e.id, choix.composes); }
       }
     }
     const fab = tirageLocal(monde, 'course.abandonTour', gp.id);

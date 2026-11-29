@@ -123,7 +123,7 @@ Un plan simple remplace celui du stratège pour une voiture ; gain en places sur
   (`planSorties` [0,3 ; 0,75], `toursDerniereSortie` 2). **Plus aucun plan simple ne domine** ; « deux tours lancés » garde un petit
   avantage (+0,7 place), à surveiller.
 
-## 8. Complément : plan par écurie et réglages resserrés (D-213 bis, À VALIDER)
+## 8. Complément : plan par écurie et réglages resserrés (D-213 bis, VALIDÉE le 29/11)
 
 Le porteur vise **3 à 5 stratégies différentes par course** (29/11). Les réglages seuls plafonnent vers 5,5 : la variété vient surtout des
 trains eux-mêmes (essais libres, éliminés en Q1 qui gardent leurs tendres neufs) et de stratégies presque aussi rapides les unes que les

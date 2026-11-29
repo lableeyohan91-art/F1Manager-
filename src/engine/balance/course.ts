@@ -177,8 +177,8 @@ export const TRAINS = {
   dotation: { tendre: 8, moyen: 3, dur: 2, intermediaire: 4, pluie: 3 } as Record<string, number>,
   degradationForte: 4, degradationFaible: 2,
   essais: {
-    reglages: { compose: 'moyen', usure: 8 }, longsRelais: { compose: 'dur', usure: 16 }, simulationQualif: { compose: 'tendre', usure: 4 },
-    apprentissage: { compose: 'dur', usure: 8 }, essaiPiece: { compose: 'moyen', usure: 6 }, jeunePilote: { compose: 'dur', usure: 8 },
+    reglages: { compose: 'moyen', usure: 4 }, longsRelais: { compose: 'dur', usure: 8 }, simulationQualif: { compose: 'tendre', usure: 2 },
+    apprentissage: { compose: 'dur', usure: 4 }, essaiPiece: { compose: 'moyen', usure: 3 }, jeunePilote: { compose: 'dur', usure: 4 },
   } as Record<string, { compose: string; usure: number }>,
   usureParTourQualif: 1,
 };
@@ -194,8 +194,9 @@ export const TRAINS = {
  * portée) → −`objectifDefense` ; style du stratège : offensif +`philosophieStyle`, prudent −`philosophieStyle`. Valeurs PROVISOIRES (D-120).
  */
 export const STRATEGIES_VARIEES = {
-  toleranceS: 8, parArretOffensif: 4, tendreDepartOffensif: 3, departDurFondGrille: 4, fondGrille: 15, parArretDepassementDur: 3, faciliteDure: 0.3,
-  bruitParCompetence: 3, philosophieSigma: 0.6, deriveSaison: 0.3, ecartPointsObjectif: 15, objectifAttaque: 0.5, objectifDefense: 0.5, philosophieStyle: 0.5,
+  toleranceS: 1, parArretOffensif: 4, tendreDepartOffensif: 3, departDurFondGrille: 4, fondGrille: 15, parArretDepassementDur: 3, faciliteDure: 0.3,
+  bruitParCompetence: 0.5, philosophieSigma: 0.6, deriveSaison: 0.3, ecartPointsObjectif: 15, objectifAttaque: 0.5, objectifDefense: 0.5, philosophieStyle: 0.5,
+  /** D-213 bis (plan par écurie) : la seconde voiture quitte la base de l'écurie si elle lui coûte plus que ceci de plus que sa meilleure (s) */ separationS: 6,
 };
 
 export const QUALIF_CHRONO = {
