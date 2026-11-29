@@ -111,3 +111,31 @@ function clair(c: string): boolean {
   const [r, g, b] = [m[1], m[2], m[3]].map((x) => parseInt(x!, 16));
   return 0.299 * r! + 0.587 * g! + 0.114 * b! > 160;
 }
+
+/** Qualifications (refonte du 29/11) : le tracé seul, au même cadrage que la course (décor du circuit s'il existe), sans voitures. */
+export function TraceStatique({ circuit, mouille }: { circuit: string; mouille?: boolean }) {
+  const [fiche, setFiche] = useState<Fiche | null>(null);
+  useEffect(() => { void chargerFiches().then((f) => setFiche(f[circuit] ?? null)); }, [circuit]);
+  if (!fiche) return null;
+  const pts = fiche.A.carte.map(([x, y]) => [x, -y] as [number, number]);
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const k = Math.min((0.7 * 1600) / (x1 - x0), (0.8 * 900) / (y1 - y0));
+  const lw = 1600 / k, lh = 900 / k, vx = (x0 + x1) / 2 - lw / 2, vy = (y0 + y1) / 2 - lh / 2, e = lh / 100;
+  const trace = pts.map((p) => `${p[0]},${p[1]}`).join(' ');
+  const decor = imageDecor(circuit);
+  return (
+    <svg class="piste-direct" viewBox={`${vx} ${vy} ${lw} ${lh}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Le circuit">
+      {decor ? <image href={decor} x={vx} y={vy} width={lw} height={lh} preserveAspectRatio="none" /> : (
+        <>
+          <defs><radialGradient id="herbe-q" cx="50%" cy="50%" r="75%"><stop offset="0%" stop-color="#3f6b35" /><stop offset="100%" stop-color="#1c3019" /></radialGradient></defs>
+          <rect x={vx} y={vy} width={lw} height={lh} fill="url(#herbe-q)" />
+          <polygon points={trace} fill="none" stroke="#e9e9e9" stroke-width={e * 3.6} stroke-linejoin="round" />
+          <polygon points={trace} fill="none" stroke="#2b2e33" stroke-width={e * 3} stroke-linejoin="round" />
+        </>
+      )}
+      {mouille && <polygon points={trace} fill="none" stroke="#4a90d9" stroke-opacity={0.5} stroke-width={e * 2.4} stroke-linejoin="round" />}
+      <line x1={pts[0]![0]} y1={pts[0]![1] - e * 2.2} x2={pts[0]![0]} y2={pts[0]![1] + e * 2.2} stroke="#fff" stroke-width={e * 0.9} stroke-dasharray={`${e * 0.6} ${e * 0.6}`} />
+    </svg>
+  );
+}

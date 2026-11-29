@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { apercuQualifications, debutSeanceS, motHumidite, table, TABLES, type Ecurie, type GrandPrix } from '../../engine';
 import { QUALIF_CHRONO, QUALIFS } from '../../engine/balance/course';
 import { commander, ecurieJoueur, nomCircuit, personne, type Partie } from './partie';
+import { TraceStatique } from './PisteDirect';
 
 /** Vitesses : x1 = temps réel (une seconde de séance par seconde), puis plus vite ; Max = un pas du chronomètre toutes les `PAS_MAX_MS`. */
 const VITESSES = [1, 2, 4, 8, 16, 32, 64] as const;
@@ -102,80 +103,95 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const ecartS = (x: number | null) => (x === null ? '—' : meilleur === null || x === meilleur ? 'meilleur' : `+${(((x - meilleur) / 100) * a.tempsTourS).toFixed(3)} s`);
   const h = a.resultat.humidites[Math.floor(t / 60)] ?? 0;
 
+  const couleurs = Object.fromEntries((Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]).filter((x) => x.livree).map((x) => [x.id, x.livree!.principale]));
+  const rouge = seance.rougeS !== null && rel >= seance.rougeS && rel < seance.rougeS + C.repriseS;
+  const vitesseSuivante = () => { const l = [...VITESSES, VITESSE_MAX] as number[]; setVitesse(l[(l.indexOf(vitesse) + 1) % l.length]!); };
+  const allerFin = () => { setLecture(false); setT(() => Math.min(finQualif, (enPause && s < 2 ? debutSeanceS(s + 1) : debutSeanceS(s) + duree + (s < 2 ? 0 : a.tempsTourS * 3)))); };
   return (
-    <div class="course-direct">
-      <div class="carte">
-        <h3>{nomCircuit(m, gp.circuit)} — qualifications · {SEANCES[s]} {enPause ? (s < 2 ? '(terminée, pause)' : '(terminée)') : `· ${mmss(duree - rel)} restantes`}</h3>
-        <p class="muted petit">Piste {motHumidite(h)}{seance.rougeS !== null && rel >= seance.rougeS && rel < seance.rougeS + C.repriseS ? ' · DRAPEAU ROUGE' : ''}. Sortir tôt : piste plus lente, mais un temps assuré ; sortir tard : piste plus rapide, plus de trafic, et pas de seconde chance.</p>
-        <div class="actions">
-          {!fini && <button class="btn principal" onClick={() => setLecture(!lecture)}>{lecture ? '⏸ Pause' : '▶ Lecture'}</button>}
-          {!fini && <button class="btn" onClick={() => { setLecture(false); setT((x) => Math.min(finQualif, (enPause && s < 2 ? debutSeanceS(s + 1) : debutSeanceS(s) + duree + (s < 2 ? 0 : a.tempsTourS * 3)))); }}>{enPause && s < 2 ? `Aller à ${SEANCES[s + 1]}` : 'Aller à la fin de la séance'}</button>}
-          {fini && <button class="btn principal" onClick={terminer}>Passer à la course ▸</button>}
-          <span class="vitesses" role="group" aria-label="Vitesse">
-            {[...VITESSES, VITESSE_MAX].map((x) => <button key={x} class={`btn petit ${vitesse === x ? 'principal' : ''}`} onClick={() => setVitesse(x)}>{x === VITESSE_MAX ? 'Max' : `x${x}`}</button>)}
-          </span>
+    <div class="course-ecran">
+      <header class="ce-haut">
+        <div class="ce-titre">
+          <strong>{nomCircuit(m, gp.circuit)} · Qualifications</strong>
+          <span>{SEANCES[s]} · {enPause ? (s < 2 ? 'terminée, pause' : 'terminée') : `${mmss(duree - rel)} restantes`}{rouge ? ' · DRAPEAU ROUGE' : ''}</span>
+          <span class="ce-progres"><span style={{ width: `${Math.min(100, (100 * rel) / Math.max(1, duree))}%` }} /></span>
         </div>
-      </div>
-      <div class="grille">
-        <div class="carte">
-          <h3>Classement {SEANCES[s]}</h3>
-          <table class="compact">
-            <thead><tr><th>#</th><th>Pilote</th><th>Écurie</th><th>Meilleur</th><th>Statut</th></tr></thead>
-            <tbody>
-              {seance.classement.map((c, i) => (
-                <Fragment key={c.pilote}>
-                  {s < 2 && i === limite && <tr><td colSpan={5} class="ligne-elimination">— limite d'élimination —</td></tr>}
-                  <tr class={nosPilotes.includes(c.pilote) ? 'nous' : ''}>
-                    <td>{i + 1}</td><td>{court(c.pilote)}</td><td class="muted">{nomCourt(a.ecuries[c.pilote]!)}</td><td>{ecartS(c.meilleur)}</td><td class="muted petit">{statut(c.pilote).texte}</td>
-                  </tr>
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div>
-          {!fini && !enPause && nosPilotes.filter((id) => seance.participants.includes(id)).map((id) => {
-            const st = statut(id), rang = seance.classement.findIndex((c) => c.pilote === id) + 1;
-            return (
-              <div class="carte" key={id}>
-                <h3>{court(id)} — {rang}e{s < 2 && rang > limite ? ' (zone d’élimination)' : ''}</h3>
-                <p class="petit">{st.texte}</p>
-                <p class="muted petit">Trains : {Object.entries(trainsRestants(id)).map(([c, x]) => `${NOM_PNEU[c] ?? c} ${x.neufs} neuf${x.neufs > 1 ? 's' : ''}${x.uses ? ` + ${x.uses} usé${x.uses > 1 ? 's' : ''}` : ''}`).join(' · ') || '—'}. Chaque sortie use un train : un train neuf de moins pour la course.</p>
+        {!fini && <>
+          <button class="btn principal ce-btn ce-lecture" onClick={() => setLecture(!lecture)}>{lecture ? '⏸' : '▶'}</button>
+          <button class="btn ce-btn" onClick={vitesseSuivante} title="Vitesse (x1 = temps réel)">{vitesse === VITESSE_MAX ? 'Max' : `x${vitesse}`} ⏩</button>
+          <button class="btn ce-btn" onClick={allerFin}>{enPause && s < 2 ? `Aller à ${SEANCES[s + 1]} ⏭` : 'Fin de séance ⏭'}</button>
+        </>}
+        {fini && <button class="btn principal ce-btn" onClick={terminer}>Passer à la course ▸</button>}
+      </header>
+
+      <aside class="ce-classement">
+        {seance.classement.map((c, i) => {
+          const st = enPause ? { texte: '', enPiste: false } : statut(c.pilote);
+          return (
+            <Fragment key={c.pilote}>
+              {s < 2 && i === limite && <div class="ce-limite">limite d'élimination</div>}
+              <div class={`ce-ligne ${nosPilotes.includes(c.pilote) ? 'nous' : ''} ${s < 2 && i >= limite ? 'zone' : ''}`}>
+                <span class="ce-pos">{i + 1}</span>
+                <span class="ce-barre" style={{ background: couleurs[a.ecuries[c.pilote]!] ?? '#888' }} />
+                <span class="ce-nom">{court(c.pilote)}</span>
+                <span class={`ce-etat ${st.enPiste ? 'piste' : ''}`}>{st.enPiste ? 'PISTE' : 'STAND'}</span>
+                <span class="ce-ecart">{ecartS(c.meilleur).replace(' s', '')}</span>
+              </div>
+            </Fragment>
+          );
+        })}
+      </aside>
+
+      <main class="ce-piste">
+        <TraceStatique circuit={gp.circuit} mouille={motHumidite(h) !== 'sèche'} />
+        <div class="ce-chrono"><span>{SEANCES[s]}</span><strong>{enPause ? '0:00' : mmss(duree - rel)}</strong></div>
+        {!lecture && !fini && <div class="ce-pause">EN PAUSE</div>}
+        {journal[0] && <div key={journal.length} class="ce-fait">{journal[0]}</div>}
+        {fini && (
+          <div class="ce-grille-finale">
+            <h3>Grille de départ</h3>
+            <ol>{a.resultat.grille.slice(0, 22).map((id) => <li key={id} class={nosPilotes.includes(id) ? 'nous' : ''}>{court(id)} <span class="muted">{nomCourt(a.ecuries[id]!)}</span></li>)}</ol>
+          </div>
+        )}
+      </main>
+
+      <aside class="ce-pilotes">
+        {nosPilotes.map((id) => {
+          const dedans = seance.participants.includes(id);
+          const st = statut(id), rang = seance.classement.findIndex((c) => c.pilote === id) + 1;
+          const tr = trainsRestants(id), choix = pneus[id];
+          return (
+            <section key={id} class="ce-carte" style={{ '--ecurie': couleurs[e.id] ?? '#888' } as Record<string, string>}>
+              <div class="ce-carte-tete">
+                <span class="ce-casque" aria-hidden="true">⛑</span>
+                <div><span class="ce-place">{dedans ? `${rang}${rang === 1 ? 'er' : 'e'}` : 'Éliminé'}</span><span class="ce-pilote">{court(id)}</span></div>
+                <div class="ce-resume"><span>{dedans ? (s < 2 && rang > limite ? (enPause ? 'éliminé' : 'zone rouge') : enPause && s < 2 ? 'qualifié' : '') : ''}</span></div>
+              </div>
+              {dedans && !fini && !enPause && <>
+                <p class="ce-statut">{st.texte}</p>
                 {!st.enPiste && (
-                  <div class="actions">
-                    <select aria-label="Pneus" value={pneus[id]?.compose ?? ''} onChange={(ev) => setPneus({ ...pneus, [id]: { compose: (ev.target as HTMLSelectElement).value, train: pneus[id]?.train ?? '' } })}>
-                      <option value="">Pneus : choix du stratège</option>
-                      {['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'].map((c) => <option key={c} value={c}>{NOM_PNEU[c]}</option>)}
-                    </select>
-                    <select aria-label="Train" value={pneus[id]?.train ?? ''} onChange={(ev) => setPneus({ ...pneus, [id]: { compose: pneus[id]?.compose ?? '', train: (ev.target as HTMLSelectElement).value } })}>
-                      <option value="">Train : choix du stratège</option>
-                      <option value="neuf">neuf (le plus rapide)</option>
-                      <option value="use">déjà utilisé (garde un neuf)</option>
-                    </select>
+                  <div class="ce-choix-gommes">
+                    {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((g) => (
+                      <button key={g} class={`ce-gomme g-${g} ${choix?.compose === g ? 'choisie' : ''}`} title={`${NOM_PNEU[g]}${tr[g] ? ` : ${tr[g]!.neufs} neuf(s), ${tr[g]!.uses} usé(s)` : ''}`} onClick={() => setPneus({ ...pneus, [id]: { compose: choix?.compose === g ? '' : g, train: choix?.train ?? '' } })}>{PNEU[g]}</button>
+                    ))}
+                    <button class={`ce-train ${choix?.train === 'use' ? 'choisie' : ''}`} title="Train déjà utilisé : garde un train neuf pour la course" onClick={() => setPneus({ ...pneus, [id]: { compose: choix?.compose ?? '', train: choix?.train === 'use' ? '' : 'use' } })}>usé</button>
                   </div>
                 )}
-                <div class="actions">
-                  {!st.enPiste && <button class="btn" onClick={() => ordre(id, 'envoyer', 1)}>Envoyer (1 tour lancé)</button>}
-                  {!st.enPiste && <button class="btn" onClick={() => ordre(id, 'envoyer', 2)}>Envoyer (2 tours lancés)</button>}
-                  {st.enPiste && <button class="btn" onClick={() => ordre(id, 'rappeler')}>Rappeler au garage</button>}
+                <div class="ce-actions">
+                  {!st.enPiste && <button class="btn principal" onClick={() => ordre(id, 'envoyer', 1)}>Envoyer</button>}
+                  {!st.enPiste && <button class="btn" onClick={() => ordre(id, 'envoyer', 2)} title="Deux tours lancés">×2</button>}
+                  {st.enPiste && <button class="btn principal" onClick={() => ordre(id, 'rappeler')}>Rappeler au stand</button>}
                 </div>
-                <p class="muted petit">Sans ordre de votre part, le stratège fait sortir le pilote selon son plan.</p>
-              </div>
-            );
-          })}
-          {fini && (
-            <div class="carte">
-              <h3>Grille de départ</h3>
-              <ol class="liste-faits">{a.resultat.grille.map((id) => <li key={id} class={nosPilotes.includes(id) ? 'fort' : ''}>{court(id)} <span class="muted">{nomCourt(a.ecuries[id]!)}</span></li>)}</ol>
-            </div>
-          )}
-          <div class="carte">
-            <h3>En direct</h3>
-            {!journal.length && <p class="muted petit">Lancez la séance. Le stratège gère vos sorties si vous ne donnez aucun ordre.</p>}
-            <ul class="liste-faits">{journal.map((x, i) => <li key={i}>{x}</li>)}</ul>
-          </div>
-        </div>
-      </div>
+              </>}
+            </section>
+          );
+        })}
+        <ul class="ce-fil liste-faits">{journal.slice(0, 12).map((x, i) => <li key={i}>{x}</li>)}</ul>
+      </aside>
+
+      <footer class="ce-bas">
+        <span class="ce-meteo"><span class="ce-meteo-actuel">{h >= 0.6 ? '🌧' : h >= 0.25 ? '🌦' : h > 0.05 ? '⛅' : '☀'}<small>Actuel</small></span><span class="ce-eau"><small>Eau sur la piste</small><span class="ce-eau-barre"><span style={{ width: `${Math.round(h * 100)}%` }} /></span></span></span>
+        <span class="muted petit">Sortir tôt : un temps assuré sur une piste plus lente. Sortir tard : piste plus rapide, plus de trafic, pas de seconde chance. Sans ordre, le stratège fait sortir vos pilotes selon son plan.</span>
+      </footer>
     </div>
   );
 }

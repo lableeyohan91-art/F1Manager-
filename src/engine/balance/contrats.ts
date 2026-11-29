@@ -147,4 +147,4 @@ export const RETOUR_APRES_DEPART = { saisons: 1 };
  * l'écurie (force sous `forceMax`, 0 à 1). Utilité retirée : `malus` × exigence ; une promesse de statut de n°1 en rend `partN1`. Le
  * salaire au-dessus de sa valeur compense déjà par ailleurs. PROVISOIRE (D-120), mesuré avant / après (D-076).
  */
-export const STAR_EXIGEANTE = { niveauMin: 15.5, forceMax: 0.5, malus: 0.35, partN1: 0.4 };
+export const STAR_EXIGEANTE = { niveauMin: 15.5, forceMax: 0.5, malus: 0.8, partN1: 0.35 };
