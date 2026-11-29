@@ -21,8 +21,13 @@ export const systemeMonoplaces: Systeme = {
   },
 };
 
+import { systemeReculVoiture } from './recul';
+
 export function installerMonoplaces(moteur: Moteur): Moteur {
   moteur.ajouterSysteme(systemeMonoplaces);
+  moteur.ajouterSysteme(systemeReculVoiture);
   moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite);
   return moteur;
 }
+
+export * from './recul';

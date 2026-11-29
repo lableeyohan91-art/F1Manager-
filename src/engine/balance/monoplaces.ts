@@ -358,3 +358,10 @@ export const EVENEMENTS_CONCEPTION = {
  */
 export const ADUO = { actif: true, seuil1Pct: 2, seuil2Pct: 4, evolutions1: 1, evolutions2: 2, saisonsSuivantes2: 1, gainParEvolution: 0.6 };
 
+
+/**
+ * D-215 — « Pourquoi notre voiture recule » : toutes les `periodeSemaines` semaines, le rang de la voiture (indice moyen) est comparé au
+ * dernier relevé ; une perte d'au moins `placesMin` places produit un événement avec ses causes connues. Seuil des causes : budget
+ * réellement dépensable inférieur au budget fixé d'au moins `ecartBudgetPart` (part du budget fixé).
+ */
+export const RECUL_VOITURE = { periodeSemaines: 4, placesMin: 2, ecartBudgetPart: 0.1 };

@@ -10,8 +10,9 @@
 
 import {
   CRISE_MOTIVATION, INVESTISSEUR, LASSITUDE, LIMITE_DETTE_RECETTES, PERIODES_CRISE_AVANT_ADMINISTRATION, PERIODES_PAR_AN, RACHAT, REMBOURSEMENT, REPRENEURS,
-  RESERVE_MINIMALE_PERIODES, SAUVETAGE, TAUX_DETTE,
+  RESERVE_MINIMALE_PERIODES, SAUVETAGE, TAUX_DETTE, CONSEIL,
 } from '../../balance/finances';
+import { ecuriesActives } from '../saison/performance';
 import { ajouterEvenement } from '../../core/evenements';
 import { nouvelIdentifiant } from '../../core/identifiants';
 import { tirageLocal } from '../../core/moteur';
@@ -152,21 +153,28 @@ export function racheter(monde: Monde, e: Ecurie, fi: Finances, motif: 'administ
       ? `Un investisseur ambitieux rachète ${e.nom}, qui stagnait en fond de grille : plus de moyens, et de nouvelles exigences.`
       : `${e.nom} change de propriétaire (${motif === 'administration' ? 'rachat après administration' : 'vente par un propriétaire lassé'}).`,
   });
-  // Le nouveau propriétaire veut souvent son propre team principal.
+  // Le nouveau propriétaire veut souvent juger lui-même le team principal. D-215 : jamais de renvoi sans saison d'avertissement (joueur
+  // comme IA) : il fixe un objectif pour la saison qui vient ; le conseil renverra si l'objectif n'est pas tenu.
   const tp = teamPrincipal(monde, e.id);
-  if (tp && f.chance(RACHAT.probabiliteChangementTP)) {
-    const c = (Object.values(table(monde, TABLES.contrats)) as unknown as Contrat[]).find((x) => x.personne === tp.id && x.statut === 'actif' && x.type === 'emploi');
-    if (c) {
-      const evtTp = ajouterEvenement(monde, {
-        type: e.pilotee ? 'conseil.licenciement_joueur' : 'conseil.licenciement_tp', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }],
-        importance: e.pilotee ? 5 : 3, visibilite: 'public', causes: [ev.id], contexte: { motif: 'nouveau_proprietaire' },
-        texte: `Le nouveau propriétaire de ${e.nom} remplace le team principal.`,
-      });
-      if (e.pilotee) e.pilotee = false;
-      liberer(monde, tp, c, 'licenciement', [evtTp.id]);
-      pourvoirPostes(monde);
-    }
+  if (tp && f.chance(RACHAT.probabiliteChangementTP) && !e.avertissementConseil) {
+    const attendu = rangAttenduMoyens(monde, e.id);
+    const objectif = Math.max(1, attendu + CONSEIL.margeAvertissement);
+    const annee = monde.date.semaine <= 1 ? monde.date.annee : monde.date.annee + 1;
+    e.avertissementConseil = { annee, objectif, personne: tp.id };
+    ajouterEvenement(monde, {
+      type: 'conseil.avertissement', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }],
+      importance: e.pilotee ? 5 : 3, visibilite: 'public', causes: [ev.id], contexte: { motif: 'nouveau_proprietaire', objectif, attendu },
+      texte: e.pilotee ? `Le nouveau propriétaire de ${e.nom} vous met à l'épreuve : finir ${objectif}e ou mieux en ${annee}, sinon vous serez remplacé.`
+        : `Le nouveau propriétaire de ${e.nom} met son team principal à l'épreuve : finir ${objectif}e ou mieux en ${annee}.`,
+    });
   }
+}
+
+/** D-215 : rang des moyens non contrôlés par le manager (apport de base du propriétaire + droits commerciaux de base). */
+export function rangAttenduMoyens(monde: Monde, idEcurie: string): number {
+  const moyens = ecuriesActives(monde).map((x) => [x.id, (proprietaireActif(monde, x.id)?.apportBaseMEUR ?? 0) + ((Object.values(table(monde, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === x.id)?.revenusCommerciauxBaseMEUR ?? 0)] as const)
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  return moyens.findIndex(([id]) => id === idEcurie) + 1;
 }
 
 /** Lassitude (bilan annuel) : déficits répétés + mauvais résultats + propriétaire impatient → vente possible. */

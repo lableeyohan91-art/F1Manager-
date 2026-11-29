@@ -1,12 +1,13 @@
 /** Phase 11 — écrans Actualités (articles, rumeurs, conférence de presse) et Archives (records, palmarès). */
 import { useState } from 'preact/hooks';
 import {
-  articles, calculerRecords, chronologie, conferences, LIBELLES_QUESTIONS, LIBELLES_REPONSES, medias, nomArchive, texteArticle,
+  articles, calculerRecords, table, TABLES, chronologie, conferences, LIBELLES_QUESTIONS, LIBELLES_REPONSES, medias, nomArchive, texteArticle,
   type Article, type Media,
 } from '../../engine';
 import { IMAGE_PAR_REPONSE } from '../../engine/balance/medias';
 import { commander, ecurieJoueur, faitsVisibles, membres, nom, nomEcurie, personne, type Partie } from './partie';
 import { ListeFaits, type Navigation } from './Jeu';
+import { CarteBilan } from './Bilan';
 
 /** Libellé d'une image publique (−100 à 100). */
 export function libelleImage(v: number | undefined): string {
@@ -125,16 +126,21 @@ export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigati
 
 export function EcranArchives({ partie }: { partie: Partie }) {
   const m = partie.monde;
-  const [vue, setVue] = useState<'records' | 'palmares' | 'image'>('records');
+  const [vue, setVue] = useState<'records' | 'palmares' | 'image' | 'bilans'>('records');
   const records = calculerRecords(m);
   return (
     <>
       <div class="onglets">
-        {([['records', 'Records'], ['palmares', 'Palmarès'], ['image', 'Image publique']] as const).map(([v, l]) => (
+        {([['records', 'Records'], ['palmares', 'Palmarès'], ['image', 'Image publique'], ['bilans', 'Bilans de saison']] as const).map(([v, l]) => (
           <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => setVue(v)}>{l}</button>
         ))}
       </div>
-      <div class="carte">
+      {vue === 'bilans' && (() => {
+        const e = ecurieJoueur(m);
+        const annees = (Object.values(table(m, TABLES.saisons)) as unknown as { annee: number; termine?: boolean }[]).filter((s) => s.termine && m.joueur && s.annee >= m.joueur.depuis.annee).map((s) => s.annee).sort((a, b) => b - a);
+        return e && annees.length ? annees.map((a) => <CarteBilan key={a} m={m} annee={a} ecurie={e} />) : <div class="carte"><p class="muted">Aucune saison terminée à la tête de l’écurie pour l’instant.</p></div>;
+      })()}
+      <div class="carte" style={vue === 'bilans' ? { display: 'none' } : undefined}>
         {vue === 'records' && (
           <>
             <p class="muted petit">Titres depuis 2010 (données réelles altérées) ; victoires et podiums depuis 2027 (les données n’en ont pas avant).</p>

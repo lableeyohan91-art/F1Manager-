@@ -75,3 +75,27 @@ complètes 20 × 30 (renvois de l'IA, stabilité des directeurs).
 2. Avarice : A (le propriétaire reprend l'argent dormant) + D (objectif plancher) ? Ou aussi B (budget minimum imposé) ?
 3. Bilan de saison : d'accord pour un écran en fin de saison ?
 4. Recul de la voiture expliqué : d'accord ?
+
+## 7. Réalisation (29/11)
+
+- **Renvoi** (`economie/index.ts`, `evaluerTeamPrincipal`) : classement attendu = rang des moyens non contrôlés (apport de base du
+  propriétaire + droits commerciaux de base ; `rangAttendu`, `crises.ts : rangAttenduMoyens`) ; une écurie qui a gagné au moins
+  `progressionPlaces` (2) places entre les deux dernières saisons n'est pas avertie ; sinon, avec la même probabilité qu'avant, **avertissement**
+  (objectif : attendu + `margeAvertissement` (2) places, et au moins une place de mieux) ; la saison suivante, objectif tenu → levé, manqué
+  → renvoi. Un nouveau team principal ne reprend pas l'avertissement. Champ `Ecurie.avertissementConseil`.
+- **Écarts à la fiche, signalés** : (a) le « budget à l'arrivée du manager » n'entre pas dans les moyens (apport et droits commerciaux
+  suffisent à les décrire, sans donnée de plus) ; (b) **rachat** : le nouveau propriétaire ne renvoie plus le team principal sur-le-champ,
+  il lui adresse un avertissement (règle « jamais de renvoi sans avertissement », joueur comme IA) ; (c) **fin de contrat** : le conseil ne
+  refuse plus de prolonger pour les résultats sans avertissement en cours. (b) et (c) réduisent probablement la rotation des team
+  principals de l'IA : à mesurer.
+- Le même classement attendu sert aussi à la lassitude du propriétaire et à la prolongation (une seule notion des moyens).
+- **Avarice A** : au-delà de `seuilDormantAnnees` (1 an de dépenses), la trésorerie est prélevée en dividendes à la part habituelle, même
+  pour une écurie de la seconde moitié (la retenue du 27/11 ne vaut plus que jusqu'à ce seuil). **D** : objectif du propriétaire plafonné
+  au rang attendu (`objectifProprietaire`).
+- **Recul expliqué** : système `monoplaces.recul` (toutes les 4 semaines ; perte d'au moins 2 rangs → événement `voiture.recul` avec ses
+  causes ; `RECUL_VOITURE`) ; champ `Ecurie.suiviVoiture`.
+- **Bilan de saison** : `ui/jeu/Bilan.tsx`, en tête de l'accueil pendant les 8 premières semaines de la saison suivante, et onglet
+  « Bilans de saison » des Archives.
+- Format de sauvegarde 40 (migration sans transformation). Tests : `tests/carriere-manager.test.ts`.
+- Constat à mesurer : une écurie nouvelle mais riche (propriétaire très généreux) est jugée sur ses moyens, donc sévèrement dès ses débuts
+  (exemple : « finir 4e ou mieux » pour une écurie récente).

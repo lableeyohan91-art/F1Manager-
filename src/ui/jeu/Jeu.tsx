@@ -8,6 +8,9 @@ import { fichiersGrille2026 } from '../donnees';
 import { chargerAvecSecours, demanderStockagePersistant } from '../../platform/navigateur/stockage';
 import { EMPLACEMENTS, lireEmplacements, reprendreAnciennesSauvegardes, sauvegarderPartie, supprimerEmplacement, type Emplacement, type InfosEmplacement } from './emplacements';
 import { EditeurLivree, livreeDefaut, VoitureLivree } from './Livree';
+import { CarteBilan } from './Bilan';
+/** D-215 : semaines de la nouvelle saison pendant lesquelles le bilan de la précédente reste en tête de l'accueil. */
+const SEMAINES_BILAN = 8;
 import { avancer, commander, coursesDecidees, mesurerAppareil, ecurieJoueur, faitsVisibles, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, prochainGP, saisonCourante, type ArretAvance, type Partie } from './partie';
 import { EcranEquipe, EcranMarche, FichePersonne } from './Equipe';
 import { EcranActualites, EcranArchives, Image } from './Medias';
@@ -386,8 +389,12 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
   const fi = financesDe(m, e.id);
   const gp = prochainGP(m);
   const derniers = grandsPrix(m).filter((g) => g.termine).slice(-1)[0];
+  // D-215 : bilan de la saison écoulée affiché en tête de l'accueil pendant les premières semaines de la nouvelle saison.
+  const saisonFinie = (table(m, TABLES.saisons)[`ssn_${m.date.annee}`] as unknown as { termine?: boolean } | undefined)?.termine ? m.date.annee
+    : m.date.semaine <= SEMAINES_BILAN ? m.date.annee - 1 : null;
   return (
     <>
+      {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
       <div class="grille">
         <div class="carte">
           <h3>Championnat {m.date.annee}</h3>

@@ -34,7 +34,7 @@ import { ecuriesActives, indiceMoyen } from '../saison/performance';
 import { liberer, nePasProlonger, pourvoirPostes, proposerProlongation } from '../humain/contrats';
 import { forceEcurie, teamPrincipal, valeurMarche } from '../humain/decision';
 import { evaluerSponsors, initialiserSponsors, marcheSponsors, revenusSponsors } from './sponsors';
-import { capaciteEmprunt, gererTresorerie, proprietaireActif, tauxDette, verifierInvestisseur, verifierLassitude } from './crises';
+import { capaciteEmprunt, gererTresorerie, proprietaireActif, rangAttenduMoyens, tauxDette, verifierInvestisseur, verifierLassitude } from './crises';
 import { avancerProjets, commandeChantier, commandeReduction, deciderProjet, deciderReductions, enveloppeInvestissement, negligerEntretien, vieillirInstallations } from './infrastructures';
 import { commandeEffectif, systemeCapacites } from './capacites';
 import { coutAnnuelAcademie } from '../juniors/academies';
@@ -238,8 +238,12 @@ function cloturer(monde: Monde, e: Ecurie, fi: Finances): void {
   // d'au moins margeMinMEUR à la place qui restait sous le plafond après les frais fixes.
   const placeInutilisee = plafond(monde) * (1 - MARGE_SECURITE_PLAFOND) - (c.personnelPlafonne + c.departements + c.operations + c.entretien) - fi.budget.developpementMEUR;
   const facteurResultats = rang > nEcuries / 2 && placeInutilisee >= DIVIDENDES_RESULTATS.margeMinMEUR ? DIVIDENDES_RESULTATS.facteurSecondeMoitie : 1;
-  if (p && fi.tresorerieMEUR > seuil && facteurResultats > 0) {
-    const retrait = facteurResultats * (PART_DIVIDENDES[p.type] ?? 0.5) * (fi.tresorerieMEUR - seuil);
+  // D-215 (avarice, A) : l'argent dormant (au-delà de `seuilDormantAnnees` de dépenses) est repris à la part habituelle, sans retenue.
+  const dormant = DIVIDENDES.seuilDormantAnnees * totalDepenses(c);
+  const partP = p ? (PART_DIVIDENDES[p.type] ?? 0.5) : 0;
+  const retraitTotal = facteurResultats * partP * Math.max(0, Math.min(fi.tresorerieMEUR, dormant) - seuil) + partP * Math.max(0, fi.tresorerieMEUR - Math.max(dormant, seuil));
+  if (p && fi.tresorerieMEUR > seuil && retraitTotal > 0) {
+    const retrait = retraitTotal;
     fi.tresorerieMEUR -= retrait;
     c.dividendes += retrait;
     ajouterEvenement(monde, {
@@ -423,7 +427,8 @@ function objectifProprietaire(monde: Monde, e: Ecurie, fi: Finances): void {
         : atteint ? `Objectif du propriétaire atteint (${rang}e) : la première place est gardée.` : `Objectif du propriétaire manqué (${rang}e, objectif ${o.place}e).`,
     });
   }
-  const place = Math.max(1, rang - OBJECTIF_PROPRIETAIRE.progressionPlaces);
+  // D-215 (avarice, D) : l'objectif ne descend jamais sous le rang que permettent les moyens de l'écurie (fin de l'objectif qui suit les échecs).
+  const place = Math.min(Math.max(1, rang - OBJECTIF_PROPRIETAIRE.progressionPlaces), rangAttendu(monde, e.id));
   fi.objectifProprietaire = { annee: monde.date.annee, place, depart: rang };
   ajouterEvenement(monde, {
     type: 'proprietaire.objectif', acteurs: [{ id: p.id, role: 'auteur' }, { id: e.id, role: 'ecurie' }], importance: 2, visibilite: 'prive',
@@ -432,14 +437,13 @@ function objectifProprietaire(monde: Monde, e: Ecurie, fi: Finances): void {
   });
 }
 
-/** Classement attendu par le conseil : rang des moyens financiers (recettes annuelles) parmi les écuries. */
-function rangAttendu(monde: Monde, idEcurie: string): number {
-  const moyens = ecuriesActives(monde).map((e) => {
-    const fi = financesDe(monde, e.id);
-    const h = fi?.historique.at(-1);
-    return [e.id, h ? totalRecettes(h) : (fi?.revenusCommerciauxBaseMEUR ?? 0)] as const;
-  }).sort((a, b) => b[1] - a[1]);
-  return moyens.findIndex(([id]) => id === idEcurie) + 1;
+/**
+ * Classement attendu par le conseil : rang des moyens de l'écurie parmi les écuries. D-215 : moyens que le manager ne contrôle pas
+ * (apport de base du propriétaire et droits commerciaux de base), et non plus les recettes de l'an dernier (refuser les sponsors
+ * baissait l'exigence).
+ */
+export function rangAttendu(monde: Monde, idEcurie: string): number {
+  return rangAttenduMoyens(monde, idEcurie);
 }
 
 /**
@@ -456,18 +460,51 @@ function evaluerTeamPrincipal(monde: Monde, e: Ecurie): void {
   const attenduSaison = (annee: number) => (e.objectifAnnonce?.annee === annee && e.objectifAnnonce.niveau === 'titre' ? Math.min(attendu, CONFERENCES.objectifTitreRangAttendu) : attendu);
   const ecarts = saisons.map((s) => s.constructeurs.findIndex((c) => c.ecurie === e.id) + 1 - attenduSaison(s.annee));
   const patience = p.patience + patienceImage(e);
+  const rangs = saisons.map((s) => s.constructeurs.findIndex((c) => c.ecurie === e.id) + 1);
+  const joueur = !!e.pilotee;
+  // D-215 : saison d'avertissement obligatoire avant un renvoi (mêmes règles pour l'IA et le joueur). L'avertissement de la saison écoulée
+  // est jugé d'abord : objectif tenu → levé ; manqué → renvoi.
+  const av = e.avertissementConseil;
+  if (av && av.personne !== tp.id) delete e.avertissementConseil; // nouveau team principal : il ne reprend pas l'avertissement
+  else if (av && av.annee === monde.date.annee - 1 && rangs[0]) {
+    delete e.avertissementConseil;
+    if (rangs[0] <= av.objectif) {
+      ajouterEvenement(monde, {
+        type: 'conseil.avertissement_leve', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }], importance: joueur ? 4 : 2, visibilite: joueur ? 'prive' : 'public',
+        contexte: { objectif: av.objectif, rang: rangs[0] }, texte: `Le conseil de ${e.nom} lève son avertissement : objectif tenu (${rangs[0]}e, objectif ${av.objectif}e).`,
+      });
+      return;
+    }
+    licencierTeamPrincipal(monde, e, tp, joueur, { ecarts, attendu, objectif: av.objectif, rang: rangs[0] });
+    return;
+  }
   const grave = (ecarts[0] ?? 0) >= CONSEIL.ecartGrave && patience <= CONSEIL.patienceMaxGrave;
   const repete = ecarts.length === 2 && ecarts.every((x) => x >= CONSEIL.ecartRepete) && patience <= CONSEIL.patienceMaxRepete;
   if (!(grave || repete)) return;
+  // D-215 : une écurie qui remonte nettement (places gagnées entre les deux dernières saisons) n'est pas avertie.
+  if (rangs.length === 2 && rangs[1]! - rangs[0]! >= CONSEIL.progressionPlaces) return;
   if (!tirageLocal(monde, 'conseil.evaluation', e.id, monde.date.annee).chance(CONSEIL.probabilite)) return;
+  const objectif = Math.max(1, Math.min((rangs[0] ?? attendu) - 1, attendu + CONSEIL.margeAvertissement));
+  e.avertissementConseil = { annee: monde.date.annee, objectif, personne: tp.id };
+  ajouterEvenement(monde, {
+    type: 'conseil.avertissement', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }], importance: joueur ? 5 : 3, visibilite: 'public',
+    contexte: { ecarts, attendu, objectif, rang: rangs[0] ?? null },
+    texte: joueur
+      ? `Le conseil de ${e.nom} vous adresse un avertissement : les résultats sont loin de ce que permettent les moyens de l'écurie (${attendu}e attendu). Objectif de la saison : finir ${objectif}e ou mieux, sinon vous serez remplacé.`
+      : `Le conseil de ${e.nom} avertit son team principal, ${tp.prenom} ${tp.nom} : finir ${objectif}e ou mieux cette saison.`,
+  });
+}
+
+/** D-215 : renvoi du team principal après un avertissement non tenu (joueur compris). */
+function licencierTeamPrincipal(monde: Monde, e: Ecurie, tp: Personne, joueur: boolean, contexte: Record<string, unknown>): void {
   const c = (Object.values(table(monde, TABLES.contrats)) as unknown as Contrat[]).find((x) => x.personne === tp.id && x.statut === 'actif' && x.type === 'emploi');
   if (!c) return;
-  const joueur = !!e.pilotee;
+  const { ecarts, attendu } = contexte as { ecarts: number[]; attendu: number };
   const evtConseil = ajouterEvenement(monde, {
     type: joueur ? 'conseil.licenciement_joueur' : 'conseil.licenciement_tp', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }],
-    importance: joueur ? 5 : 4, visibilite: 'public', contexte: { ecarts, attendu, joueur },
+    importance: joueur ? 5 : 4, visibilite: 'public', contexte: { ...contexte, ecarts, attendu, joueur },
     texte: joueur
-      ? `Le conseil de ${e.nom} vous congédie : les résultats sont trop loin de ce que permettent les moyens de l'écurie.`
+      ? `Le conseil de ${e.nom} vous congédie : l'objectif de la saison d'avertissement n'est pas tenu (${String(contexte['rang'])}e, objectif ${String(contexte['objectif'])}e).`
       : `Le conseil de ${e.nom} se sépare de son team principal, ${tp.prenom} ${tp.nom}.`,
   });
   if (joueur) e.pilotee = false; // le joueur perd la main ; l'IA reprend l'écurie et recrute un successeur
@@ -484,7 +521,8 @@ function prolongationTeamPrincipal(monde: Monde, e: Ecurie): void {
   const s = (Object.values(table(monde, TABLES.saisons)) as unknown as Saison[]).filter((x) => x.termine).sort((a, b) => b.annee - a.annee)[0];
   const ecart = s ? s.constructeurs.findIndex((x) => x.ecurie === e.id) + 1 - rangAttendu(monde, e.id) : 0;
   const f = tirageLocal(monde, 'conseil.prolongation', c.id, monde.date.annee);
-  if (ecart >= CONSEIL.ecartRepete && f.chance(0.7 - p.patience / 40)) {
+  // D-215 : pas de non-prolongation pour les résultats sans avertissement en cours adressé à ce team principal (joueur comme IA).
+  if (ecart >= CONSEIL.ecartRepete && e.avertissementConseil?.personne === tp.id && f.chance(0.7 - p.patience / 40)) {
     nePasProlonger(monde, c, e.id, 'résultats jugés insuffisants par le conseil');
     return;
   }

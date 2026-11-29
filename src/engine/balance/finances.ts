@@ -27,7 +27,10 @@ export const PROPRIETAIRES: Record<string, { stabilite: number; sensibiliteResul
  * le propriétaire retire une part de l'excédent, selon son type (un fonds encaisse, un milliardaire réinvestit).
  * Raison : sans ce mécanisme, les écuries riches accumulaient 1 000 à 1 500 M€ en 5 saisons (premier essai 5a).
  */
-export const DIVIDENDES = { seuilAnneesDepenses: 0.25 };
+/** Seuil de trésorerie (années de dépenses) au-delà duquel le propriétaire prend des dividendes. D-215 (avarice, A) : au-delà de
+ * `seuilDormantAnnees`, l'argent « dormant » est prélevé à la part habituelle même pour une écurie de la seconde moitié du classement
+ * (la retenue de la solution A du 27/11 ne vaut plus que jusqu'à ce seuil). */
+export const DIVIDENDES = { seuilAnneesDepenses: 0.25, seuilDormantAnnees: 1 };
 /**
  * Audit économique du 27/11, solution A (porteur : « A B C ») : le propriétaire d'une écurie classée dans la seconde moitié du championnat
  * constructeurs qui vient de se terminer ne prend que `facteurSecondeMoitie` des dividendes habituels (0 = il laisse tout l'excédent à
@@ -100,7 +103,11 @@ export const COUPE_EN_COURS = 0.2;
 /* ---------------------------------------------------------------- Conseil */
 
 /** Le conseil licencie le team principal si l'écart au classement attendu est trop grand, selon sa patience. */
-export const CONSEIL = { ecartGrave: 5, ecartRepete: 3, patienceMaxGrave: 8, patienceMaxRepete: 12, probabilite: 0.6 };
+export const CONSEIL = { ecartGrave: 5, ecartRepete: 3, patienceMaxGrave: 8, patienceMaxRepete: 12, probabilite: 0.6,
+  /** D-215 : progression (places gagnées entre les deux dernières saisons) qui suffit à éviter l'avertissement. */
+  progressionPlaces: 2,
+  /** D-215 : objectif de la saison d'avertissement : classement attendu + `margeAvertissement` places, et au moins une place de mieux. */
+  margeAvertissement: 2 };
 /** Audit 4.1 : contre-offre d'un team principal au conseil — le conseil suit jusqu'à ce multiple de la valeur de marché (H). */
 export const CONSEIL_CONTRE_OFFRE = { plafondValeur: 1.2 };
 

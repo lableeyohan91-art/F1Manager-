@@ -375,6 +375,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // v38 → v39 (D-214) : livrée facultative des écuries (absente = couleurs par défaut de l'interface ; donnée d'affichage). Rien à
   // transformer.
   38: (m) => ({ ...m, versionFormat: 39 }),
+  // v39 → v40 (D-215) : avertissement du conseil et suivi du rang de la voiture facultatifs (absents = aucun avertissement en cours,
+  // suivi recommencé). Rien à transformer.
+  39: (m) => ({ ...m, versionFormat: 40 }),
 };
 
 export function serialiser(monde: Monde): string {

@@ -124,6 +124,10 @@ export interface Ecurie {
   typeOrganisation: TypeOrganisation;
   /** Écurie pilotée par le joueur (bac à sable) : l'IA ne prend pas ses décisions de personnel à sa place. */
   pilotee?: boolean;
+  /** D-215 : avertissement du conseil pour la saison `annee` (objectif : finir `objectif`e ou mieux), adressé au team principal `personne`. */
+  avertissementConseil?: { annee: number; objectif: number; personne: string };
+  /** D-215 : dernier rang de la voiture relevé (suivi du recul). */
+  suiviVoiture?: { rang: number; annee: number; semaine: number };
   /** D-214 : livrée (couleurs de la voiture) ; donnée d'AFFICHAGE, lue par aucune formule du moteur (exception assumée, porteur 29/11). */
   livree?: Livree;
   /** Écurie « sœur » en F1 (lien réel conservé, D-112) : placement et promotion des affiliés de l'académie. */
