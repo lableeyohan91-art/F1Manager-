@@ -18,7 +18,11 @@ export function avancements(a: ApercuCourse): Map<string, number> {
   return new Map(a.etat.ordre.filter((id) => a.etat.voitures[id]!.enCourse).map((id) => [id, a.tour - (a.etat.voitures[id]!.temps - L) / T]));
 }
 
-export function PisteDirect({ a, dureeMs, nous, court }: { a: ApercuCourse; dureeMs: number; nous: string[]; court: (id: string) => string }) {
+/**
+ * `depart` : avancement déjà fait du glissement (0 à 1) ; `dureeMs` : temps pour finir le glissement (0 : arrêté, en pause). Aux vitesses
+ * lentes, les points glissent pendant tout le tour (D-205).
+ */
+export function PisteDirect({ a, depart: departAlpha = 0, dureeMs, nous, court }: { a: ApercuCourse; depart?: number; dureeMs: number; nous: string[]; court: (id: string) => string }) {
   const [fiche, setFiche] = useState<Fiche | null>(null);
   const [alpha, setAlpha] = useState(1);
   const anim = useRef(0);
@@ -32,11 +36,12 @@ export function PisteDirect({ a, dureeMs, nous, court }: { a: ApercuCourse; dure
   // Glissement d'un aperçu au suivant (seulement d'un tour au suivant).
   useEffect(() => {
     if (!precedent || a.tour !== precedent.tour + 1) { setAlpha(1); return; }
+    if (dureeMs <= 0) { setAlpha(departAlpha); return; } // pause : les voitures restent où elles sont
     const t0 = performance.now();
-    const pas = () => { const x = Math.min(1, (performance.now() - t0) / dureeMs); setAlpha(x); if (x < 1) anim.current = requestAnimationFrame(pas); };
-    setAlpha(0); anim.current = requestAnimationFrame(pas);
+    const pas = () => { const x = Math.min(1, departAlpha + (1 - departAlpha) * ((performance.now() - t0) / dureeMs)); setAlpha(x); if (x < 1) anim.current = requestAnimationFrame(pas); };
+    setAlpha(departAlpha); anim.current = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(anim.current);
-  }, [a.tour]);
+  }, [a.tour, departAlpha, dureeMs]);
   if (!fiche) return null;
   const pts = fiche.A.carte.map(([x, y]) => [x, -y] as [number, number]);
   const cum = [0];

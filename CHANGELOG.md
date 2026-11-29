@@ -859,5 +859,8 @@ Aucun code à ce stade.
 - La projection du stratège compte les arrêts restant à faire après son horizon.
 - Sous la pluie, les arrêts sont prévus selon la vie des pneus pluie et intermédiaires (avant : un seul relais jusqu'à l'arrivée).
 
+### Modifié
+- Course regardée : vitesses x1 (temps réel d'un tour) à x128 et Max, x8 par défaut ; retour automatique en x1 aux moments importants (ou pause, au choix) ; voitures qui glissent pendant tout le tour (D-205).
+
 ### Mesures
 - Rapport `docs/rapports/gameplay-course/rapport.md` : banc des décisions, cinq profils de joueur, circuits, 20 situations reproductibles, saisons complètes.

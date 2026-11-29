@@ -13,6 +13,17 @@ const TYPE_NZ: Record<string, string> = { sc: 'Voiture de sécurité', vsc: 'VSC
 
 interface Fait { tour: number; texte: string; alerte?: boolean }
 
+/**
+ * Vitesses de lecture (D-205, porteur) : multiples du temps réel d'un tour (x1 = un tour dure autant qu'en vrai, ≈ 1 min 30), puis
+ * « maximum » (`TOUR_MIN_MS` par tour). Par défaut x8 : une course de 60 tours dure ≈ 10 min.
+ */
+const VITESSES = [1, 2, 4, 8, 16, 32, 64, 128] as const;
+const VITESSE_DEFAUT = 8;
+const VITESSE_MAX = 0; // code de « maximum »
+const TOUR_MIN_MS = 125; // durée d'un tour à la vitesse maximale (8 tours par seconde)
+/** Réaction aux moments importants (neutralisation, météo, arrêt d'un voisin, proposition du stratège). */
+type ReactionMoment = 'x1' | 'pause' | 'rien';
+
 /** Ce qui s'est passé entre deux aperçus, vu du joueur (ses pilotes, les neutralisations, la météo, les arrêts de ses adversaires directs). */
 function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: string[], court: (id: string) => string): Fait[] {
   const t = apres.tour, f: Fait[] = [];
@@ -43,19 +54,26 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const e = ecurieJoueur(m)!;
   const [tour, setTour] = useState(0);
   const [lecture, setLecture] = useState(false);
-  const [vitesse, setVitesse] = useState(1);
-  const [pauseAlertes, setPauseAlertes] = useState(true);
+  const [vitesse, setVitesse] = useState<number>(VITESSE_DEFAUT);
+  const [reaction, setReaction] = useState<ReactionMoment>('x1');
+  // Avancement du tour en cours (0 à 1) : un changement de vitesse ou une pause ne fait pas recommencer le tour.
+  const avance = useRef({ tour: -1, fraction: 0, debut: 0, duree: 1 });
+  const [glisse, setGlisse] = useState({ depart: 0, duree: 1 });
   const [faits, setFaits] = useState<Fait[]>([]);
   // D-203 : mode de course (choisi avant le départ), onglet du pilote affiché, propositions déjà présentées (au plus 4 par course).
   const [mode, setMode] = useState<ModeCourse | null>(gp.direct?.ordres.length ? (e.modeCourse ?? 'assiste') : null);
   const [onglet, setOnglet] = useState(0);
   const presentees = useRef<Set<string>>(new Set());
   const bilans = useRef<Set<string>>(new Set());
-  const [enCours, setEnCours] = useState<PropositionCourse | null>(null);
+  const [enCours, setEnCours] = useState<(PropositionCourse & { tour: number }) | null>(null);
   const BUDGET_PROPOSITIONS = 4;
   const [, setVersion] = useState(0);
   const precedent = useRef<ApercuCourse | null>(null);
   const a = apercuGrandPrix(m, gpId, tour);
+  /** Durée d'un tour à l'écran (ms) pour une vitesse. */
+  const dureeTour = (x: number) => (x === VITESSE_MAX || !a ? TOUR_MIN_MS : Math.max(TOUR_MIN_MS, (a.tempsS * 1000) / x));
+  /** Moment important : repasser en x1, mettre en pause, ou rien, selon le choix du joueur. */
+  const momentImportant = () => { if (reaction === 'pause') setLecture(false); else if (reaction === 'x1') setVitesse(1); };
   const nosPilotes = a ? Object.entries(a.ecuries).filter(([, ec]) => ec === e.id).map(([id]) => id) : [];
   const court = (id: string) => personne(m, id)?.nom ?? id;
   const nomCourt = (ec: string) => (table(m, TABLES.ecuries)[ec] as unknown as Ecurie | undefined)?.nomCourt ?? ec;
@@ -85,22 +103,33 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
       }
     });
     if (nouveaux.length) setFaits((x) => [...nouveaux.reverse(), ...x].slice(0, 80));
-    if (lecture && pauseAlertes && nouveaux.some((x) => x.alerte)) setLecture(false);
+    if (lecture && nouveaux.some((x) => x.alerte)) momentImportant();
     precedent.current = a;
   }, [tour]);
 
-  // Lecture automatique.
+  // Lecture automatique : le reste du tour en cours à la vitesse choisie (un changement de vitesse garde l'avancement du tour).
   useEffect(() => {
-    if (!lecture || !a || a.tour >= a.tours) { if (lecture && a && a.tour >= a.tours) setLecture(false); return; }
-    const id = setTimeout(() => setTour((t) => t + 1), 1000 / vitesse);
-    return () => clearTimeout(id);
+    const v = avance.current;
+    if (v.tour !== tour) { v.tour = tour; v.fraction = 0; }
+    if (!lecture || !a || a.tour >= a.tours) { if (lecture && a && a.tour >= a.tours) setLecture(false); setGlisse({ depart: v.fraction, duree: 0 }); return; }
+    v.debut = performance.now(); v.duree = dureeTour(vitesse);
+    const reste = (1 - v.fraction) * v.duree;
+    setGlisse({ depart: v.fraction, duree: reste });
+    const id = setTimeout(() => setTour((t) => t + 1), reste);
+    return () => { clearTimeout(id); v.fraction = Math.min(1, v.fraction + (performance.now() - v.debut) / v.duree); };
   }, [lecture, tour, vitesse]);
 
   // Mode assisté : le stratège propose (pause), au plus BUDGET_PROPOSITIONS fois par course.
   useEffect(() => {
-    if (!a || mode !== 'assiste' || enCours || presentees.current.size >= BUDGET_PROPOSITIONS) return;
+    if (!a || mode !== 'assiste') return;
+    // Une proposition restée sans réponse pendant tout un tour n'est plus d'actualité (le bon moment est passé).
+    if (enCours) {
+      if (a.tour > enCours.tour) { setFaits((x) => [{ tour: a.tour, texte: `Proposition non retenue, le moment est passé : ${enCours.texte}` }, ...x]); setEnCours(null); }
+      return;
+    }
+    if (presentees.current.size >= BUDGET_PROPOSITIONS) return;
     const p = propositionsCourse(a, e.id, court).find((x) => !presentees.current.has(x.cle));
-    if (p) { presentees.current.add(p.cle); setEnCours(p); setLecture(false); }
+    if (p) { presentees.current.add(p.cle); setEnCours({ ...p, tour: a.tour }); if (lecture) momentImportant(); }
   }, [tour, mode]);
 
   if (!a) return <div class="carte"><p>Cette course ne peut pas être regardée en direct.</p><button class="btn" onClick={terminer}>Retour</button></div>;
@@ -146,12 +175,17 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
           {!fini && <button class="btn" onClick={() => { setLecture(false); setTour((t) => t + 1); }}>+1 tour</button>}
           {!fini && <button class="btn" onClick={() => { setLecture(false); setTour((t) => Math.min(a.tours, t + 5)); }}>+5 tours</button>}
           {!fini && <button class="btn" onClick={() => { setLecture(false); setTour(a.tours); }}>Aller à l’arrivée</button>}
-          <label class="champ">Vitesse <select value={vitesse} onChange={(v) => setVitesse(Number((v.target as HTMLSelectElement).value))}><option value={1}>1 tour/s</option><option value={3}>3 tours/s</option><option value={8}>8 tours/s</option></select></label>
-          <label class="champ"><input type="checkbox" checked={pauseAlertes} onChange={(v) => setPauseAlertes((v.target as HTMLInputElement).checked)} /> pause aux moments clés</label>
+          <span class="vitesses" role="group" aria-label="Vitesse">
+            {[...VITESSES, VITESSE_MAX].map((x) => (
+              <button key={x} class={`btn petit ${vitesse === x ? 'principal' : ''}`} title={x === 1 ? 'Temps réel : un tour dure autant qu’en vrai' : x === VITESSE_MAX ? 'Le plus vite possible' : `${x} fois plus vite que la réalité`} onClick={() => setVitesse(x)}>{x === VITESSE_MAX ? 'Max' : `x${x}`}</button>
+            ))}
+          </span>
+          <span class="muted petit">{lecture ? `${Math.round(dureeTour(vitesse) / 100) / 10} s par tour` : 'en pause'}</span>
+          <label class="champ">Moments importants <select value={reaction} onChange={(v) => setReaction((v.target as HTMLSelectElement).value as ReactionMoment)}><option value="x1">repasser en x1</option><option value="pause">mettre en pause</option><option value="rien">ne rien changer</option></select></label>
           {fini && <button class="btn principal" onClick={terminer}>Terminer le Grand Prix ▸</button>}
         </div>
         </div>
-        <div class="piste-carte"><PisteDirect a={a} dureeMs={Math.min(900, 1000 / vitesse)} nous={nosPilotes} court={court} /></div>
+        <div class="piste-carte"><PisteDirect a={a} depart={glisse.depart} dureeMs={glisse.duree} nous={nosPilotes} court={court} /></div>
       </div>
       <details class="carte" open={a.tour === 0}>
         <summary><strong>Briefing du stratège</strong> <span class="muted petit">(estimations faites avant le départ : elles peuvent se tromper)</span></summary>

@@ -68,3 +68,13 @@ Une course complète : ≈ 63 ms (contre 22 ms avant le chantier), à cause des 
 - Pas de drapeau jaune ; pas d'intensité de pluie visible autrement que par le radar ; pas de choix de pneus au départ sous la pluie.
 - Les estimations du stratège fondées sur le radar peuvent être très confiantes (« +8 places ») alors que le radar se trompe au-delà de
   quelques tours.
+
+## Vitesses de la course regardée (D-205)
+
+- Vitesses en multiples du temps réel d'un tour : x1 (un tour dure autant qu'en vrai, environ 1 min 30), x2, x4, **x8 (par défaut,
+  ≈ 10 min pour une course de 60 tours)**, x16, x32, x64, x128, puis Max (8 tours par seconde). Pause à tout moment.
+- Moments importants (neutralisation, changement de météo, abandon, arrêt d'une voiture juste devant ou derrière, proposition du
+  stratège) : retour automatique en **x1** par défaut ; le joueur peut choisir la pause ou ne rien changer.
+- Une proposition du stratège restée sans réponse pendant un tour entier n'est plus d'actualité.
+- Changer de vitesse ou mettre en pause ne fait pas recommencer le tour ; sur la piste 2D, les voitures glissent pendant tout le tour.
+- Coût : 20 à 110 ms de calcul par tour affiché sur PC (propositions comprises), largement sous la durée d'un tour même en x128.

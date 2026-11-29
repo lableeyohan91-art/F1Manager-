@@ -158,3 +158,4 @@ button.lien:hover { text-decoration: underline; }
 .course-commandes { flex: 1 1 55%; min-width: 0; }
 .piste-carte { flex: 1 1 45%; min-width: 0; }
 .piste-direct { width: 100%; max-height: 60vh; display: block; }
+.vitesses { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
