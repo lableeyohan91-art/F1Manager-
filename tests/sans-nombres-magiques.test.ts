@@ -10,7 +10,7 @@ const AUTORISES = new Set(['0', '1', '100']);
 /** Nombres de structure admis, par fichier : valeur → nombre d'occurrences et raison. */
 const STRUCTURE: Record<string, Record<string, [number, string]>> = {
   'src/engine/systems/saison/course-piste.ts': {
-    '2': [10, 'deuxième élément, moitié, parité (pluie/sec), relais à 2 et 3 composés, tour suivant'],
+    '2': [11, 'deuxième élément, moitié, parité (pluie/sec), relais à 2 et 3 composés, tour suivant, double arrêt (au moins deux voitures)'],
     '3': [2, 'trois séances de qualification (Q1, Q2, Q3) ; 3 relais au minimum pour la recherche à 2 arrêts'],
     '0.5': [1, 'milieu du tour (masse de carburant au milieu du tour)'],
     '1e-9': [1, 'tolérance de comparaison de nombres à virgule'],
