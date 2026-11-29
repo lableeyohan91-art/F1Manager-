@@ -245,7 +245,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
       <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>APEX Manager</strong><span class="muted">nom de travail</span></div></header>
       <main class="jeu-page">
         {etape === 'titre' && (
-          <div class="fond-titre" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,10,14,.92) 0%, rgba(8,10,14,.6) 45%, rgba(8,10,14,0) 75%), url(${import.meta.env.BASE_URL}images/titre.webp)` }}>
+          <div class="fond-titre" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,10,14,.95) 0%, rgba(8,10,14,.75) 40%, rgba(8,10,14,0) 70%), url(${import.meta.env.BASE_URL}images/titre.webp)` }}>
           <div class="ecran-titre">
             <h1>APEX Manager</h1>
             <p class="muted">Prenez la tête d’une écurie de Formule 1. Départ en 2027, avec une grille inspirée de 2026. Noms altérés, personnalités fictives.</p>
