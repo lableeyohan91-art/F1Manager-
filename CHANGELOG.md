@@ -862,5 +862,7 @@ Aucun code à ce stade.
 ### Modifié
 - Course regardée : vitesses x1 (temps réel d'un tour) à x128 et Max, x8 par défaut ; retour automatique en x1 aux moments importants (ou pause, au choix) ; voitures qui glissent pendant tout le tour (D-205).
 
+- Course regardée : jauges par pilote (pneus, batterie, carburant), historique des pneus de chaque voiture, graphique météo avec le radar et les plages de chaque pneu (D-206).
+
 ### Mesures
 - Rapport `docs/rapports/gameplay-course/rapport.md` : banc des décisions, cinq profils de joueur, circuits, 20 situations reproductibles, saisons complètes.

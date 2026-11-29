@@ -78,3 +78,12 @@ Une course complète : ≈ 63 ms (contre 22 ms avant le chantier), à cause des 
 - Une proposition du stratège restée sans réponse pendant un tour entier n'est plus d'actualité.
 - Changer de vitesse ou mettre en pause ne fait pas recommencer le tour ; sur la piste 2D, les voitures glissent pendant tout le tour.
 - Coût : 20 à 110 ms de calcul par tour affiché sur PC (propositions comprises), largement sous la durée d'un tour même en x128.
+
+## Affichage de la course regardée (D-206, étape 1)
+
+- **Jauges du pilote** (`tableauPilote`, moteur) : usure estimée des pneus et tours avant la falaise (vie nominale avec l'estimation
+  de l'usure par l'équipe ; la vie réelle du train reste cachée), batterie (réserve / 4), marge de carburant à l'arrivée avec la consigne
+  en cours (négative : économie forcée dans le dernier tiers).
+- **Historique des pneus** de chaque voiture dans le classement (relais faits, relais en cours).
+- **Graphique météo** (`MeteoDirect`) : humidité mesurée jusqu'au tour en cours, radar de l'équipe sur 5 tours (imparfait), plages où
+  chaque famille de pneus est la meilleure (`plagesPneus`, tirées des pénalités du moteur : aucun seuil recopié dans l'interface).

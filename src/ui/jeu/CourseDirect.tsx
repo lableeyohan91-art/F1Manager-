@@ -4,9 +4,10 @@
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, moisDeSemaine, propositionsCourse, radar, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, tableauPilote, moisDeSemaine, propositionsCourse, radar, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
+import { MeteoDirect } from './MeteoDirect';
 
 const PNEU: Record<string, string> = { tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' };
 const TYPE_NZ: Record<string, string> = { sc: 'Voiture de sécurité', vsc: 'VSC', rouge: 'Drapeau rouge' };
@@ -191,11 +192,17 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         <summary><strong>Briefing du stratège</strong> <span class="muted petit">(estimations faites avant le départ : elles peuvent se tromper)</span></summary>
         <ul class="liste-faits">{briefingCourse(a, e.id, court, (table(m, TABLES.circuits)[gp.circuit] as unknown as { pluieMensuelle?: number[] }).pluieMensuelle?.[moisDeSemaine(gp.semaine) - 1]).map((l, i) => <li key={i}>{l}</li>)}</ul>
       </details>
+      {(a.etat.averses?.length || a.etat.changementsMeteo?.length) ? (
+        <details class="carte" open>
+          <summary><strong>Météo</strong></summary>
+          <MeteoDirect a={a} fiabilite={(a.partants.find((x) => x.ecurie === e.id)?.bruitEstimation ?? 0.9) / 0.9} cle={`${e.id}|${nosPilotes[0] ?? ''}`} />
+        </details>
+      ) : null}
       <div class="grille">
         <div class="carte">
           <h3>Classement</h3>
           <table class="compact">
-            <thead><tr><th>#</th><th>Pilote</th><th>Écurie</th><th>Écart</th><th title="composé et tours faits dessus">Pneus</th><th>Arrêts</th></tr></thead>
+            <thead><tr><th>#</th><th>Pilote</th><th>Écurie</th><th>Écart</th><th title="relais faits puis relais en cours : composé et nombre de tours">Pneus (historique)</th><th>Arrêts</th></tr></thead>
             <tbody>
               {ordre.map((id, i) => {
                 const v = a.etat.voitures[id]!;
@@ -203,7 +210,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                   <tr key={id} class={nosPilotes.includes(id) ? 'nous' : ''}>
                     <td>{v.enCourse ? i + 1 : '—'}</td><td>{court(id)}</td><td class="muted">{nomCourt(a.ecuries[id]!)}</td>
                     <td>{!v.enCourse ? 'abandon' : i === 0 ? 'en tête' : `+${(v.temps - t0).toFixed(1)} s`}</td>
-                    <td>{PNEU[v.composes[v.relais] ?? ''] ?? '?'}{v.tourRelais}</td><td>{v.relais}</td>
+                    <td class="historique-pneus">{v.plan.slice(0, v.relais).map((l, k) => <span key={k} class={`pneu p-${v.composes[k]}`}>{PNEU[v.composes[k] ?? ''] ?? '?'}{l}</span>)}<span class={`pneu actuel p-${v.composes[v.relais]}`}>{PNEU[v.composes[v.relais] ?? ''] ?? '?'}{v.tourRelais}</span></td><td>{v.relais}</td>
                   </tr>
                 );
               })}
@@ -234,7 +241,32 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
               <div class="carte" key={id}>
                 <h3>{nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h3>
                 {(() => { const c = a.partants.find((x) => x.id === id)?.consignes; return c ? <p class="petit">Consignes en cours : conduite {c.conduite}, pneus {c.pneus}, batterie {c.batterie}, carburant {c.carburant}{v.reserve !== undefined ? ` · batterie ${v.reserve.toFixed(1)} / 4` : ''}</p> : null; })()}
-                <p class="muted petit">Pneus {v.composes[v.relais]} depuis {v.tourRelais} tours · arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? ` · prochain arrêt prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ' · plus d’arrêt prévu'}</p>
+                {(() => {
+                  const tb = tableauPilote(a, id);
+                  if (!tb) return null;
+                  const u = tb.pneus.usure, couleurPneu = u >= 1 ? 'var(--accent)' : u >= 0.75 ? 'var(--yellow)' : 'var(--green)';
+                  const c = tb.carburantMargeTours;
+                  return (
+                    <div class="jauges">
+                      <div class="jauge-ligne" title="Estimation de l'équipe : la vraie vie de ce train est inconnue (± 10 %), et l'air perturbé, l'attaque et la chaleur l'usent plus vite.">
+                        <span>Pneus {v.composes[v.relais]} · {tb.pneus.tours} t.</span>
+                        <span class="jauge"><span style={{ width: `${Math.max(0, Math.min(100, (1 - u) * 100))}%`, background: couleurPneu }} /></span>
+                        <span class="petit">{u >= 1 ? 'dans la falaise' : `≈ ${tb.pneus.toursAvantFalaise} t. avant la falaise`}</span>
+                      </div>
+                      <div class="jauge-ligne">
+                        <span>Batterie</span>
+                        <span class="jauge"><span style={{ width: `${(100 * tb.batterie.reserve) / tb.batterie.max}%`, background: 'var(--purple)' }} /></span>
+                        <span class="petit">{tb.batterie.reserve.toFixed(1)} / {tb.batterie.max}</span>
+                      </div>
+                      <div class="jauge-ligne" title="Avec la consigne de carburant en cours, jusqu'à l'arrivée.">
+                        <span>Carburant</span>
+                        <span class="jauge"><span style={{ width: `${Math.max(5, Math.min(100, 50 + c * 25))}%`, background: c >= 0 ? 'var(--green)' : 'var(--yellow)' }} /></span>
+                        <span class="petit">{c >= 0 ? `marge ${c.toLocaleString('fr-FR')} tour${c >= 2 ? 's' : ''}` : `manque ${(-c).toLocaleString('fr-FR')} tour${c <= -2 ? 's' : ''} : économie forcée en fin de course`}</span>
+                      </div>
+                      <p class="muted petit">Arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? ` · prochain arrêt prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ' · plus d’arrêt prévu'}</p>
+                    </div>
+                  );
+                })()}
                 <div class="actions">
                   {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((c) => { const lib = { tendre: 'tendres', moyen: 'moyens', dur: 'durs', intermediaire: 'intermédiaires', pluie: 'pluie' }[c]; return <button key={c} class="btn" onClick={() => ordonner(id, { arret: c }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${lib}`)}>Stand : {lib}</button>; })}
                   {<button class="btn" onClick={() => ordonner(id, { garderPneus: true }, `${court(id)} : garder ces pneus malgré la météo`)}>Garder ces pneus</button>}

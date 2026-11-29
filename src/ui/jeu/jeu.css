@@ -159,3 +159,14 @@ button.lien:hover { text-decoration: underline; }
 .piste-carte { flex: 1 1 45%; min-width: 0; }
 .piste-direct { width: 100%; max-height: 60vh; display: block; }
 .vitesses { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+/* D-206 : jauges du pilote, historique des pneus, graphique météo de la course en direct */
+.jauges { display: grid; gap: 6px; margin: 8px 0; }
+.jauge-ligne { display: grid; grid-template-columns: minmax(7.5em, auto) 1fr minmax(9em, auto); gap: 8px; align-items: center; }
+.jauge { height: 9px; background: var(--line); border-radius: 5px; overflow: hidden; }
+.jauge > span { display: block; height: 100%; border-radius: 5px; }
+.historique-pneus { white-space: nowrap; }
+.historique-pneus .pneu { display: inline-block; padding: 0 4px; margin-right: 2px; border-radius: 4px; border: 1px solid var(--line); font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.historique-pneus .pneu.actuel { color: var(--text); }
+.pneu.p-tendre { border-color: var(--accent); } .pneu.p-moyen { border-color: var(--yellow); } .pneu.p-dur { border-color: var(--text); }
+.pneu.p-intermediaire { border-color: var(--green); } .pneu.p-pluie { border-color: #4a90d9; }
+.meteo-direct { margin: 0; } .meteo-direct svg { width: 100%; max-height: 160px; display: block; }

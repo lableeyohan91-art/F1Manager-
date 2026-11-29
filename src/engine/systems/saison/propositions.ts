@@ -3,7 +3,7 @@
  * avec la seule information visible (positions, écarts, tours faits sur les pneus, arrêts des autres, météo du moment) : jamais avec
  * l'avenir. Le joueur accepte (l'ordre est envoyé par la commande commune `course.ordre`) ou refuse.
  */
-import { EVALUATION, UNDERCUT } from '../../balance/course';
+import { CARBURANT, COMPOSES, CONSIGNES, EVALUATION, PNEUS_COURSE, RESSOURCES, UNDERCUT } from '../../balance/course';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
 import { estimerDecision, humidite, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
@@ -147,4 +147,45 @@ function meilleureStrategieN(tours: number, f: number, perte: number, n: 1 | 2):
     else for (const cc of secs) { if (new Set([a, b, cc]).size < 2) continue; for (let l1 = 5; l1 <= tours - 10; l1 += 2) for (let l2 = 5; l1 + l2 <= tours - 5; l2 += 2) { const c = coutRelais(a, l1, f) + coutRelais(b, l2, f) + coutRelais(cc, tours - l1 - l2, f) + 2 * perte; if (c < best.cout) best = { composes: [a, b, cc], relais: [l1, l2, tours - l1 - l2], cout: c }; } }
   }
   return best;
+}
+
+/* ===================================================================== D-206 : ce que l'équipe voit de ses voitures */
+
+/** Tableau de bord d'un pilote, tel que l'équipe le voit (jamais la vie réelle cachée du train ni l'avenir). */
+export interface TableauPilote {
+  /** Pneus : composé, tours faits, usure estimée (0 neuf → 1 au début de la falaise), tours estimés avant la falaise. */
+  pneus: { compose: string; tours: number; usure: number; toursAvantFalaise: number };
+  /** Batterie : réserve et maximum (unités du moteur). */
+  batterie: { reserve: number; max: number };
+  /** Carburant : marge à l'arrivée avec la consigne en cours, en tours de course (négatif : économie forcée en fin de course). */
+  carburantMargeTours: number;
+  /** Relais faits puis relais en cours : composé et tours. */
+  relais: { compose: string; tours: number }[];
+}
+
+export function tableauPilote(a: ApercuCourse, id: string): TableauPilote | null {
+  const v = a.etat.voitures[id], p = a.partants.find((x) => x.id === id);
+  if (!v || !p) return null;
+  const compose = v.composes[v.relais] as Compose;
+  // Vie connue de l'équipe : nominale, avec SON estimation de l'usure de la voiture (lot 2).
+  const vie = COMPOSES[compose].vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, p.fEstime ?? p.fReel));
+  const eq = v.usureEq ?? v.tourRelais;
+  const charge = CARBURANT.charge[p.consignes.charge ?? 'neutre'];
+  const marge = a.tours * (1 + RESSOURCES.margeCarburant + charge) - a.tours * CONSIGNES.carburant[p.consignes.carburant].conso;
+  const relais = v.plan.slice(0, v.relais).map((l, i) => ({ compose: v.composes[i]!, tours: l }));
+  relais.push({ compose, tours: v.tourRelais });
+  return { pneus: { compose, tours: v.tourRelais, usure: Math.min(1.5, eq / vie), toursAvantFalaise: Math.round(vie - eq) },
+    batterie: { reserve: v.reserve, max: RESSOURCES.reserveBatterie }, carburantMargeTours: Math.round(marge * 10) / 10, relais };
+}
+
+/** Plages d'humidité (0 à 1) où chaque famille de pneus est la meilleure, d'après les pénalités du moteur (graphique météo). */
+export function plagesPneus(reste: number): { famille: 'sec' | 'intermediaire' | 'pluie'; de: number; a: number }[] {
+  const pas = 0.01, res: { famille: 'sec' | 'intermediaire' | 'pluie'; de: number; a: number }[] = [];
+  for (let h = 0; h <= 1 + 1e-9; h += pas) {
+    const b = meilleurPneu(h, reste), f = b === 'intermediaire' || b === 'pluie' ? b : 'sec';
+    const der = res[res.length - 1];
+    // Plages jointives : la frontière est l'humidité où le meilleur pneu change.
+    if (der && der.famille === f) der.a = Math.min(1, h); else { if (der) der.a = Math.min(1, h); res.push({ famille: f, de: Math.min(1, h), a: Math.min(1, h) }); }
+  }
+  return res;
 }
