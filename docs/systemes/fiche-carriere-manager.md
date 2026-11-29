@@ -1,6 +1,6 @@
 # Fiche de conception — juger le manager sur son travail, l'avarice qui coûte, bilan de saison, recul expliqué
 
-> Statut : **À VALIDER par le porteur.** Aucun code avant validation. Valeurs PROVISOIRES (D-120).
+> Statut : **VALIDÉE** par le porteur le 29/11 (D-215) : renvoi (1) oui avec avertissement obligatoire ; avarice A + D ; bilan (3) oui ; recul expliqué (4) oui. Valeurs PROVISOIRES (D-120).
 > Origine : rapport de joueur externe du 29/11 (Fable, 5 saisons avec Alpyne, 6 mondes, 5 façons de jouer). Le point 1 de ce rapport
 > (budget de développement) était un bug, corrigé (D-212). Les quatre points ci-dessous changent des règles : décisions du porteur.
 
