@@ -1,77 +1,79 @@
-# Fiche de conception — qualifications jouables (D-206, étape 3)
+# Fiche de conception — qualifications jouables avec chronomètre (D-209)
 
-> Statut : **À VALIDER par le porteur.** Aucun code avant validation (CLAUDE.md). Valeurs chiffrées PROVISOIRES (D-120).
+> Statut : **À VALIDER par le porteur** (format « vrai chronomètre » choisi le 29/11, D-209). Aucun code avant validation.
+> Valeurs chiffrées PROVISOIRES (D-120). Version 2 : chronomètre, et remarques de l'audit externe (météo, trafic, non-domination).
 
 ## 1. Intention
 
-Aujourd'hui les qualifications (Q1, Q2, Q3) sont **calculées d'un bloc** : chaque pilote fait 2 tours lancés par séance, la piste
-s'améliore d'une séance à l'autre, une erreur est possible. Le joueur n'y fait rien.
+Le joueur choisit **quand** envoyer ses pilotes en piste pendant Q1, Q2 et Q3 et peut les **rappeler**, avec de vrais dilemmes :
+sortir tôt (piste plus lente, mais peu de trafic et un temps assuré si la pluie ou un drapeau rouge arrive) ou tard (piste plus rapide,
+plus de trafic, risque de ne pas avoir de second essai). Inspiration : les jeux de gestion du genre (mécaniques seulement).
 
-Objectif : une séance où le joueur **choisit quand envoyer ses pilotes en piste**, avec de vrais dilemmes :
+## 2. Le chronomètre
 
-- sortir **tôt** : piste moins rapide, mais peu de trafic, et un temps « en banque » si la pluie ou un drapeau rouge arrive ;
-- sortir **tard** : piste plus rapide (gomme, température), mais plus de trafic, et le risque de ne pas avoir de second essai ;
-- faire **un ou deux** tours lancés ; **rappeler** un pilote dont le tour est gâché par le trafic.
+- Durées réelles : Q1 18 min, Q2 15 min, Q3 12 min ; le temps avance par pas de **10 secondes** de séance (pas du moteur, déterministe).
+- Un **essai** = tour de sortie (temps réel d'un tour × `facteurSortie`), tour lancé, tour de rentrée ; un pilote peut enchaîner deux
+  tours lancés sur le même train si ses pneus le permettent (le second est plus lent : usure).
+- Un tour lancé **commencé** avant le drapeau à damier compte (règle réelle).
+- Vitesses comme en course (x1 = temps réel, … Max) ; retour en x1 aux moments importants (pluie, drapeau rouge, pilote sous la limite
+  d'élimination dans les 3 dernières minutes).
 
-Inspiration : les jeux de gestion du genre (mécaniques seulement).
+## 3. Temps d'un tour lancé (formule)
 
-## 2. Modèle proposé
+temps = rythme de qualification (comme aujourd'hui : voiture, pilote, forme, réglage, essais libres)
+  − **évolution de la piste** : `evolutionParMinute` × minutes écoulées depuis le début de Q1 (la gomme se dépose ; remplace l'évolution
+    par séance d'aujourd'hui, même total sur les trois séances)
+  + aléa de tour (comme aujourd'hui) + erreur possible (régularité, comme aujourd'hui)
+  + **trafic** : probabilité `traficBase` × (voitures en tour lancé ou de sortie dans la même minute − 1), bornée à `traficMax` ; s'il y
+    a trafic, perte tirée entre `perteTraficMin` et `perteTraficMax` % du tour
+  + **humidité** : la pénalité des pneus selon l'humidité de la piste au moment du tour (même modèle que la course, lot 10).
 
-### Le temps de la séance
+## 4. Météo des qualifications
 
-Chaque séance est découpée en **créneaux** (proposé : 6 créneaux par séance, soit environ 3 min chacun pour Q1). À chaque créneau, chaque
-pilote est soit au garage, soit en piste (un **essai** = un tour de sortie, un tour lancé, un tour de rentrée ≈ 2 créneaux).
+- Même journée que la course ? Non : les qualifications ont lieu la veille. Leur météo est tirée **à part**, avec le **climat du mois**
+  (même probabilité de pluie que la course), dans un flux de hasard séparé `qualifs.meteo`. Une averse peut commencer ou finir pendant
+  une séance (même modèle d'averses et d'humidité que la course, à l'échelle des minutes).
+- Le radar de l'écurie (un seul par écurie, comme en course) annonce l'humidité des 10 prochaines minutes, avec son erreur.
 
-### Temps d'un tour lancé
+## 5. Événements
 
-temps = rythme du pilote et de la voiture (comme aujourd'hui) − **évolution de la piste** (croît avec le créneau, pas seulement avec la
-séance) + aléa de tour + erreur possible (régularité, comme aujourd'hui) + **trafic** (si le tour lancé tombe dans un créneau chargé,
-probabilité de perdre 0,2 à 1 % selon le nombre de voitures en piste) + **humidité** (la météo de la séance, même modèle d'humidité que la
-course : lot 10).
+- **Drapeau rouge** : probabilité `rougeParSeance` (≈ 5 %) × risque d'accident du circuit / référence. Les tours lancés en cours sont
+  perdus, le chronomètre s'arrête, la séance reprend avec tout le monde en piste (trafic maximal).
+- Pluie : voir § 4.
 
-### Événements
+## 6. Ce que décide le joueur (commande commune `qualif.plan`, modifiable en direct)
 
-- **Drapeau rouge** (rare, proposé 5 % par séance, plus sur les circuits à risque) : les tours en cours sont perdus, le chronomètre
-  s'arrête, tout le monde ressort ensemble (trafic maximal).
-- **Pluie** : si une averse arrive, les premiers temps deviennent impossibles à battre. C'est le pari du « sortir tôt ».
+Pour chaque pilote et chaque séance : l'heure de sortie de chaque essai (1 à 3 essais), le nombre de tours lancés par essai (1 ou 2),
+pneus (tendres sur le sec, intermédiaires ou pluie selon l'humidité). En direct : **Envoyer** maintenant, **Rappeler** (le tour lancé en
+cours est abandonné). Pas de nombre limité de trains de pneus (D-209).
 
-### Ce que décide le joueur (commande commune `qualif.plan`, modifiable pendant la séance)
+## 7. L'IA
 
-Pour chaque pilote et chaque séance : les créneaux où il sort (1 ou 2 essais), et pendant la séance : **envoyer** maintenant, **rappeler**
-(le tour en cours est abandonné). Pneus : tendres en qualification (pas d'allocation de trains, voir les questions).
+Même commande, plan du stratège selon des règles lisibles : deux essais (milieu et fin de séance) ; un seul en fin de Q1 pour une
+voiture nettement au-dessus de la limite d'élimination ; sortie avancée si le radar annonce la pluie ; style (prudent, équilibré, offensif)
+qui avance ou retarde les sorties.
 
-### L'IA
+## 8. Regarder ou simuler
 
-Même commande. Plan de son stratège selon des règles lisibles : les écuries de tête ne font qu'un essai en fin de séance en Q1 si elles
-sont nettement au-dessus de la limite d'élimination ; les autres font deux essais (milieu et fin) ; si le radar annonce de la pluie,
-sortie anticipée. Compétence du stratège : il lit plus ou moins bien le radar (comme en course).
+« Simuler » : le stratège décide pour le joueur, avec le même modèle. « Regarder » : écran comme la course en direct (chronomètre de la
+séance, classement avec la limite d'élimination, piste 2D, Envoyer / Rappeler par pilote, radar). Proposé **en option** à chaque Grand
+Prix (comme la course), pas imposé.
 
-### Regarder ou simuler
+## 9. Mesures et critères (D-076)
 
-- **Simuler** : l'IA du stratège décide pour le joueur (comme aujourd'hui, mais avec le nouveau modèle).
-- **Regarder** : écran semblable à la course en direct : chronomètre de la séance, classement avec la limite d'élimination, piste 2D,
-  boutons « Envoyer » / « Rappeler » par pilote, vitesses x1 à Max, retour en x1 aux moments importants (pluie, drapeau rouge, pilote menacé
-  d'élimination).
+- **Non-domination** (audit externe) : aucun plan simple (« toujours sortir à la dernière minute », « toujours tôt », « un seul essai »)
+  ne doit gagner presque toujours face au plan du stratège : on mesure chaque plan contre les autres sur les mêmes qualifications.
+- **Hiérarchie respectée** : part des poles du plus rapide, écart moyen grille ↔ rythme, éliminés surprises en Q1, avant / après.
+- Saisons complètes 20 × 30 avant / après ; temps de calcul (une séance chronométrée coûte plus que le calcul d'aujourd'hui).
+- Déterminisme : même grille en regardant et en simulant.
 
-## 3. Points à surveiller
+## 10. Coefficients nouveaux (dans `src/engine/balance/`)
 
-- **Ne pas changer la hiérarchie** : le pilote le plus rapide doit rester le plus souvent devant. Mesure avant/après sur les mêmes
-  graines : part des poles du plus rapide, écart moyen grille ↔ rythme, éliminés surprises en Q1, effets sur les saisons (D-076).
-- **Coût de calcul** : faible (une vingtaine de tours lancés par séance), aucun souci.
-- **Déterminisme** : tout passe par le générateur à graine, flux séparé « qualifications » ; l'aperçu (regarder) donne le même résultat
-  que la simulation.
+`facteurSortie`, `evolutionParMinute`, `traficBase`, `traficMax`, `perteTraficMin`, `perteTraficMax`, `rougeParSeance`, durées des
+séances, pas du chronomètre, horizon du radar de qualification. Tous PROVISOIRES.
 
-## 4. Format de sauvegarde, tests
+## 11. Questions au porteur
 
-- Plan de qualification du joueur dans `GrandPrix.direct` (déjà sauvegardé) ; sinon numéro de version, migration et test.
-- Tests : même grille en regardant et en simulant ; un tour lancé en fin de séance est en moyenne plus rapide ; trafic plus fréquent dans
-  les créneaux chargés ; drapeau rouge qui annule les tours en cours ; pluie qui fige les temps ; l'IA passe par la même commande.
-
-## 5. Questions au porteur
-
-1. **Nombre de créneaux** par séance : 6 (simple) te convient-il, ou veux-tu un vrai chronomètre seconde par seconde (plus long à faire,
-   plus long à jouer) ?
-2. **Allocation de pneus** (nombre de trains tendres limité, à garder pour la course) : je recommande de **ne pas** l'ajouter maintenant
-   (chantier à part, il toucherait aussi la course).
-3. **Drapeau rouge en qualification** : on le garde (proposé 5 % par séance) ?
-4. Regarder les qualifications : faut-il le **proposer à chaque Grand Prix** (comme la course), ou seulement en option ?
+1. Durées réelles des séances (18 / 15 / 12 min) : d'accord ?
+2. Jusqu'à **3 essais** par séance et 1 ou 2 tours lancés par essai : d'accord, ou plus simple (2 essais, 1 tour lancé) ?
+3. Météo des qualifications **tirée à part** (veille de la course, même climat du mois) : d'accord ?
