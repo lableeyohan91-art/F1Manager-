@@ -298,3 +298,35 @@ graines. Les plus nets :
 | Constructeurs : positions déjà acquises — bas | 0 % | 0 % | — | — → — |
 | Constructeurs : positions stables mais disputées (voisin à moins d’une victoire) | 49 % | 46 % | — | — → — |
 | Constructeurs : positions isolées (voisins à plus de 3 victoires) | 3 % | 3 % | — | — → — |
+
+## 10. Après la correction du radar météo du stratège (D-204, point 1, validé le 29/11)
+
+Le stratège imagine désormais 4 météos possibles (lectures de son radar selon sa fiabilité) et retient la moyenne, au lieu de prendre
+une seule lecture pour certaine. Mêmes graines, mêmes mécaniques qu'aux sections 4 et 5 (seul ce changement diffère).
+
+| Indicateur | Avant | Après |
+|---|---|---|
+| Paris météo conseillés : gain moyen | −0,82 place (49 cas) | **+0,43 place** (35 cas) |
+| Paris météo conseillés : réussis / ratés | 35 % / 43 % | 37 % / **26 %** |
+| Paris météo déconseillés : gain moyen | −3,53 (141 cas) | −3,51 (152 cas) |
+| Estimations « +3 places ou plus » : gain réel moyen | +0,28 (68 cas) | +0,54 (57 cas) |
+| Corrélation estimation ↔ résultat | 0,43 | **0,50** |
+| Undercut / neutralisation / couverture conseillés | +0,87 / +0,63 / +0,52 | +0,84 / +0,68 / +0,44 |
+| Overcut conseillé | −0,44 (9 cas) | −0,38 (8 cas) — **toujours perdant** |
+| Profil B (conseils) : sous la pluie | −0,81 place, 15 % de pertes ≥ 5 places | **+0,49 place, 3 %** |
+| Profil C (attentif) : sous la pluie | −0,60 place, 14 % | **+0,58 place, 4 %** |
+| Profils B et C : courses sèches | +0,43 / +0,77 | inchangé |
+
+Profils de joueur, toutes courses (comparer à la section 5) :
+
+| Profil | Points/course | Écart vs A | Place moy. | Abandons | Mieux que A | Pire que A | Gain max (places) | Perte max | Gains ≥ +5 places |
+|---|---|---|---|---|---|---|---|---|---|
+| A | 0.58 | +0.00 (+0 %) | 13.4 | 10 % | 0 % | 0 % | +0 | +0 | 0.0 % |
+| B | 0.71 | +0.12 (+21 %) | 13.0 | 10 % | 29 % | 14 % | +13 | -14 | 5.0 % |
+| C | 0.80 | +0.22 (+38 %) | 12.7 | 10 % | 42 % | 15 % | +13 | -14 | 6.2 % |
+| D | 0.32 | -0.26 (-44 %) | 15.4 | 13 % | 23 % | 60 % | +12 | -16 | 3.8 % |
+| E | 0.15 | -0.44 (-75 %) | 16.0 | 10 % | 18 % | 71 % | +11 | -17 | 2.9 % |
+
+Lecture : suivre les conseils rapporte maintenant **+21 %** de points (contre +13 %), le joueur attentif **+38 %** (contre +31 %). Sous la
+pluie, les conseils sont devenus gagnants. Le stratège reste **trop confiant** sur ses grosses estimations (+3 places annoncées, +0,5
+réelle), mais nettement moins. Toujours à traiter : l'overcut (D-204, point 2), Suzuka, Montréal et Silverstone (point 3).
