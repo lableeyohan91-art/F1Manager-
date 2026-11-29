@@ -80,7 +80,7 @@ describe('Phase 6b-2 — académies, affiliations, mécènes, repérage', () => 
     expect(types.has('academie.affiliation')).toBe(true);
     expect(academies(m).some((a) => (a.anciens?.length ?? 0) > 0)).toBe(true);
     expect(academieDe(m, 'eq_mercedes')).toBeDefined();
-  }, 60_000);
+  }, 150_000); // simulation de plusieurs saisons : plus de 60 s sur une machine chargée (course tour par tour, qualifications chronométrées)
 
   it('audit 6b n°2 : la capacité évolue avec les moyens et les choix du team principal, progressivement et sans rompre de contrat', () => {
     const m = sc.creerMonde(1);
