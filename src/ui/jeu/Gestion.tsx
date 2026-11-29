@@ -14,6 +14,7 @@ import type { Navigation } from './Jeu';
 import { sauvegarderPartie } from './emplacements';
 import { Sponsors } from './Sponsors';
 import { CarteVoiture } from './Voiture';
+import { Garage } from './Garage';
 import { CartePersonnalisation } from './Livree';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -132,6 +133,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
   return (
     <>
       {msg && <div class="carte retour" role="status">{msg}</div>}
+      <Garage partie={partie} />
       <CarteVoiture partie={partie} nav={nav} />
       <CartePersonnalisation ecurie={e} envoyer={(prm) => { const r = commander(partie, 'ecurie.personnaliser', prm); nav.rafraichir(); return r; }} />
       <CarteCapacites partie={partie} nav={nav} />

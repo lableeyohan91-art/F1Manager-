@@ -96,15 +96,7 @@ export function CarteVoiture({ partie, nav }: { partie: Partie; nav: Navigation 
             Points faibles : {tries.slice(-3).reverse().map((x) => `${x.c.nom} (${x.r}e)`).join(', ')}</p>
         )}
       </div>
-      <div class="carte">
-        <h3>Pièces montées</h3>
-        <ul class="liste-faits">
-          {TYPES_PIECES.map((t) => {
-            const p = pieces.find((x) => x.type === t);
-            return <li key={t}><strong>{PIECES[t].libelle}</strong> : version {p?.version ?? '—'}, {p ? libConcept(t, p.concept) : '—'}</li>;
-          })}
-        </ul>
-      </div>
+      {/* Pièces montées : affichées dans le garage, en tête de l'écran (29/11). */}
       {futur && familles.length > 0 && (
         <div class="carte">
           <h3>Architecture du prochain règlement ({futur.debut})</h3>

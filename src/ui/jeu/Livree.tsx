@@ -85,14 +85,14 @@ function motif(vue: 'cote' | 'dessus', m: MotifLivree, S: string, T: string) {
 }
 
 /** La monoplace : `vue` côté ou dessus ; `numero` : numéro affiché (le premier de la livrée par défaut). */
-export function VoitureLivree({ livree, vue = 'cote', numero, largeur = 640 }: { livree: Livree; vue?: 'cote' | 'dessus'; numero?: number; largeur?: number }) {
+export function VoitureLivree({ livree, vue = 'cote', numero, largeur = 640, imbrique }: { livree: Livree; vue?: 'cote' | 'dessus'; numero?: number; largeur?: number; /** Dans un autre dessin : position et taille dans ses coordonnées. */ imbrique?: { x: number; y: number; l: number; h: number } }) {
   const id = `l${(compteur = (compteur + 1) % 1e6)}`;
   const n = numero ?? livree.numeros?.[0];
   const I = IMAGES[vue];
   const { principale: P, secondaire: S, ailerons: G } = livree;
   const T = livree.tertiaire ?? S;
   return (
-    <svg viewBox={`0 0 ${I.l} ${I.h}`} width={largeur} role="img" aria-label={vue === 'cote' ? 'Voiture vue de côté' : 'Voiture vue de dessus'} class={`voiture-livree vue-${vue}`}>
+    <svg viewBox={`0 0 ${I.l} ${I.h}`} {...(imbrique ? { x: imbrique.x, y: imbrique.y, width: imbrique.l, height: imbrique.h } : { width: largeur })} role="img" aria-label={vue === 'cote' ? 'Voiture vue de côté' : 'Voiture vue de dessus'} class={`voiture-livree vue-${vue}`}>
       <defs>
         <mask id={`m-${id}`} maskUnits="userSpaceOnUse" x={0} y={0} width={I.l} height={I.h}><image href={url(`${I.base}-masque.png`)} width={I.l} height={I.h} /></mask>
         <mask id={`g-${id}`} maskUnits="userSpaceOnUse" x={0} y={0} width={I.l} height={I.h}><image href={url(`${I.base}-garniture.png`)} width={I.l} height={I.h} /></mask>
