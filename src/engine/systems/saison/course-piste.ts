@@ -385,7 +385,7 @@ export function seuilDecision(style: StyleStrategie, position: number): number {
  * future, météo connue jusqu'au tour en cours, vie des pneus nominale (la vie réelle de chaque train est inconnue), petites erreurs et
  * accidents retirés, hasard propre à la projection. `ordres` : décisions supposées.
  */
-export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, ordres: OrdreCourse[], graine: string, horizon = EVALUATION.horizonTours): EtatCourse {
+export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, ordres: OrdreCourse[], graine: string, horizon = EVALUATION.horizonTours, meteo: { bruit: number; cle: string } = { bruit: 1, cle: graine }): EtatCourse {
   // Copie légère (l'état d'une course est fait d'objets simples et de tableaux de nombres ou de textes).
   const c: EtatCourse = { ...e, ordre: [...e.ordre], neutralisations: [...e.neutralisations], voitures: {} };
   if (e.neutralisation) c.neutralisation = { ...e.neutralisation };
@@ -396,7 +396,7 @@ export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit:
   if (c.changementsMeteo) c.changementsMeteo = c.changementsMeteo.filter((x) => x <= e.tour + 1);
   // Humidité future : ce que montre le radar (quelques tours, avec erreur), puis persistance ; jamais la vraie météo lointaine.
   if (c.humidites) {
-    const r = radar(e, e.tour + 1, METEO_PISTE.horizonRadar, 1, graine);
+    const r = radar(e, e.tour + 1, METEO_PISTE.horizonRadar, meteo.bruit, meteo.cle);
     const h = c.humidites.slice(0, e.tour + 2);
     for (let j = 0; h.length < c.humidites.length; j++) h.push(r[Math.min(j, r.length - 1)]!);
     c.humidites = h;
@@ -424,10 +424,19 @@ export function estimerDecision(e: EtatCourse, partants: Map<string, Partant>, c
     const f = x.ordre.filter((k) => x.voitures[k]!.enCourse).sort((a, b) => virtuel(x, a) - virtuel(x, b));
     const p = f.indexOf(id); return p >= 0 ? p + 1 : f.length + 1;
   };
-  const sans = projeter(e, partants, circuit, d1MasseS, [], graine);
-  const avec = projeter(e, partants, circuit, d1MasseS, [{ tour: t, pilote: id, ...decision } as OrdreCourse], graine);
-  const dt = (virtuel(sans, id) - virtuel(avec, id)) / Math.max(1, e.tempsS / 30); // ~3 s ≈ 1 place pour départager
-  return place(sans) - place(avec) + Math.max(-0.5, Math.min(0.5, dt * 0.1));
+  // D-204 : course incertaine (averses) : plusieurs météos possibles, lues sur le radar selon la fiabilité du stratège ; on retient la
+  // moyenne. Avant, une seule lecture du radar était prise pour certaine et le stratège conseillait des paris trop confiants.
+  const fiab = (partants.get(id)?.bruitEstimation ?? EVALUATION.bruitBase) / EVALUATION.bruitBase;
+  const n = e.humidites ? METEO_PISTE.scenariosRadar : 1;
+  let total = 0;
+  for (let s = 0; s < n; s++) {
+    const meteo = { bruit: fiab, cle: `${graine}|s${s}` };
+    const sans = projeter(e, partants, circuit, d1MasseS, [], graine, EVALUATION.horizonTours, meteo);
+    const avec = projeter(e, partants, circuit, d1MasseS, [{ tour: t, pilote: id, ...decision } as OrdreCourse], graine, EVALUATION.horizonTours, meteo);
+    const dt = (virtuel(sans, id) - virtuel(avec, id)) / Math.max(1, e.tempsS / 30); // ~3 s ≈ 1 place pour départager
+    total += place(sans) - place(avec) + Math.max(-0.5, Math.min(0.5, dt * 0.1));
+  }
+  return total / n;
 }
 
 /**

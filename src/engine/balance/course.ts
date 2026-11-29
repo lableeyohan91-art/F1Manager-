@@ -303,12 +303,13 @@ export const EVALUATION = {
  * `interPluie` × (h − `interPluieSeuil`) sur piste trop mouillée ; pluie : `pluieSec` × (`pluieSecSeuil` − h) / `pluieSecSeuil`.
  * Pneus de pluie usés × `usureMauvais` sur piste trop sèche (surchauffe). Réaction : changer si le meilleur pneu gagne au moins
  * `seuilChangement` (% du tour). Radar : prévision de l'humidité sur `horizon` tours, erreur d'écart type `sigmaBase` + `sigmaParTour` ×
- * tour, × erreur du stratège. Averses : intensité tirée dans `intensite` ; seconde averse avec `secondeAverse`. Valeurs PROVISOIRES (D-120).
+ * tour, × erreur du stratège. D-204 : avant une décision, le stratège imagine `scenariosRadar` météos possibles (autant de lectures du
+ * radar, selon sa fiabilité) et retient la moyenne de ce que la décision rapporterait (sans unité). Averses : intensité tirée dans `intensite` ; seconde averse avec `secondeAverse`. Valeurs PROVISOIRES (D-120).
  */
 export const METEO_PISTE = {
   seuilMouille: 0.45, montee: 0.35, sechage: 0.07,
   slickSeuil: 0.1, slickPente: 20, interSec: 3.5, interSecSeuil: 0.25, interPluie: 10, interPluieSeuil: 0.65, pluieSec: 6, pluieSecSeuil: 0.6,
   usureMauvais: { intermediaire: 2, pluie: 3 } as Record<string, number>, seuilSecPourUsure: { intermediaire: 0.12, pluie: 0.3 } as Record<string, number>,
-  seuilChangement: 1.5, horizonRadar: 6, sigmaBase: 0.05, sigmaParTour: 0.04,
+  seuilChangement: 1.5, horizonRadar: 6, sigmaBase: 0.05, sigmaParTour: 0.04, scenariosRadar: 4,
   intensite: [0.3, 1] as const, secondeAverse: 0.25, intervalleSeconde: [3, 10] as const, dureeSeconde: [4, 12] as const, intensiteDefaut: 0.8,
 };
