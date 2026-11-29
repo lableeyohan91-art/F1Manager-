@@ -873,5 +873,8 @@ Aucun code à ce stade.
 - Double arrêt : la seconde voiture d'une écurie attend la fin de l'arrêt de la première (D-211).
 - Usure des pneus et consommation de carburant suivies tour par tour selon la consigne du tour ; risque d'erreur et d'accident selon l'humidité du tour ; règle des deux composés levée seulement après des pneus de pluie ; alertes hors du budget de propositions ; style de l'écurie pris en compte par les propositions ; avis du stratège stable d'un tour à l'autre (audit externe).
 
+- Budget de développement : un budget plus haut ne donne plus moins de pièces ; l'écran Finances dit quelle part du budget peut vraiment être dépensée sous le plafond (D-212).
+- Vie des pneus et calcul des stratégies alignés sur la même règle d'usure (la conduite agressive ne fait plus tomber l'équipe dans la falaise par surprise).
+
 ### Mesures
 - Rapport `docs/rapports/gameplay-course/rapport.md` : banc des décisions, cinq profils de joueur, circuits, 20 situations reproductibles, saisons complètes.

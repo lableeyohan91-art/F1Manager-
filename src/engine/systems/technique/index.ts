@@ -15,6 +15,7 @@
  * La conversion du savoir en performance est PROVISOIRE et isolée dans `conception.ts` (remplacée par la phase 12).
  */
 
+import { budgetDeveloppementUtile } from '../monoplaces/depenses';
 import { causesConnues } from '../humain/causes';
 import {
   CALENDRIER_REGLEMENT, CHOIX_DOMAINE_IA, DECOUVERTES, DECOUVERTES_FACTEURS, DOMAINES, FACTEURS_RECHERCHE, EVOLUTIONS_MINEURES, CONCEPTION_PROVISOIRE, HISTORIQUE_RECHERCHE, ANTI_DOMINATION, MALUS_DOMINANT, DIFFUSION, DIFFUSION_RETARD, IA_RECHERCHE, LECTURE_REGLEMENT, LISTE_DOMAINES, ORIENTATIONS, PISTE_CONCURRENT, PNEUS_REFORME, PROGRAMMES, RECHERCHE_MONTANT, REFORME, SAVOIR, VOTE_IA,
@@ -424,7 +425,7 @@ function facteurMoyens(monde: Monde, idEcurie: string, part: number): number {
   const personnel = alpha > 0 ? (Object.values(table(monde, TABLES.departements)) as unknown as { ecurie: string; type: string; effectif: number; niveauMoyen: number }[])
     .filter((d) => d.ecurie === idEcurie && (d.type === 'aero' || d.type === 'conception'))
     .reduce((a, d) => a + d.effectif * (COUT_EMPLOYE.base + COUT_EMPLOYE.parPointNiveau * d.niveauMoyen), 0) : 0;
-  const montant = ((fi?.budget.developpementMEUR ?? 0) + alpha * personnel) * part;
+  const montant = ((fi ? budgetDeveloppementUtile(monde, idEcurie) : 0) + alpha * personnel) * part; // argent réellement utilisable
   return (Math.max(0, montant) / parametre(monde, 'recherche.reference', RECHERCHE_MONTANT.referenceMEUR)) ** RECHERCHE_MONTANT.exposant;
 }
 

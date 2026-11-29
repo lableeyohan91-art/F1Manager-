@@ -6,7 +6,7 @@
 import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, NEUTRALISATIONS, PNEUS_COURSE, PNEUS_VARIABLES, RESSOURCES, UNDERCUT } from '../../balance/course';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
-import { estimerDecision, estimerDecisionDetail, humidite, seuilDecision, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
+import { estimerDecision, estimerDecisionDetail, facteurConsigneUsure, humidite, seuilDecision, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
 import { METEO_PISTE } from '../../balance/course';
 import { arretEquipe, coutRelais, meilleureStrategie, motifStrategie, type Compose } from './course-tours';
 export { motifStrategie };
@@ -175,7 +175,7 @@ export function tableauPilote(a: ApercuCourse, id: string): TableauPilote | null
   if (!v || !p) return null;
   const compose = v.composes[v.relais] as Compose;
   // Vie connue de l'équipe : nominale, avec SON estimation de l'usure de la voiture (lot 2).
-  const vie = COMPOSES[compose].vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * (p.fBase ?? p.fReel) / p.fReel));
+  const vie = (COMPOSES[compose].vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * (p.fBase ?? p.fReel) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes));
   const eq = v.usureEq ?? v.tourRelais;
   const charge = CARBURANT.charge[p.consignes.charge ?? 'neutre'];
   // Audit externe (M2) : carburant déjà consommé, puis la consigne en cours jusqu'à l'arrivée.

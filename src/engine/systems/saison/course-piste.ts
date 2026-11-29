@@ -237,7 +237,7 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
   const n = v.tourRelais + 1; // tour du relais (1 = pneus neufs)
   // D-203, lot 2 : usure accumulée (tours équivalents) et vie réelle cachée du train ; mise en température selon la chaleur.
   // Audit externe (M1) : `usureEq` cumule déjà la consigne de chaque tour ; la perte se calcule sur l'usure hors consignes.
-  const eq = v.usureEq ?? n - 1, vie = v.vieTrain ?? k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)));
+  const eq = v.usureEq ?? n - 1, vie = v.vieTrain ?? (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)))) * Math.sqrt(facteurConsigneUsure(p.consignes));
   let pneus = k.ecart + k.usure * usureBase(p) * eq + ((k.chauffe as readonly number[])[n - 1] ?? 0) * facteurChauffe(e);
   if (eq + 1 > vie) pneus += PNEUS_COURSE.falaise * (eq + 1 - vie);
   // Carburant : masse réelle de ce tour (charge de départ, consommation), écart à la masse moyenne de course déjà dans les sensibilités.
@@ -503,7 +503,7 @@ export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit:
     ps.set(id, { ...p, consignes: { ...p.consignes }, abandonTour: p.abandonTour !== null && p.abandonTour <= e.tour ? p.abandonTour : null, pErreur: 0, pIncidentTour: 0,
       ordres: [...(p.ordres ?? []).filter((o) => o.tour > e.tour), ...ordres.filter((o) => o.pilote === id)] });
     const v = c.voitures[id];
-    if (v) { const k = COMPOSES[v.composes[v.relais] as Compose]; v.vieTrain = k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * usureBase(p) / p.fReel)); }
+    if (v) { const k = COMPOSES[v.composes[v.relais] as Compose]; v.vieTrain = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * usureBase(p) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes)); }
   }
   const tir = (cle: string) => new Flux(etatInitialFlux(0, `projection|${graine}|${cle}`));
   const fin = Math.min(c.tours, e.tour + horizon);
@@ -596,7 +596,9 @@ function usureBase(p: Partant): number {
 /** Nouveau train de pneus monté : usure à zéro, vie réelle tirée autour de la vie nominale (inconnue de l'équipe). */
 function nouveauTrain(v: EtatVoiture, p: Partant, tirage: (cle: string) => Flux): void {
   const k = COMPOSES[v.composes[v.relais] as Compose];
-  const nominale = k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)));
+  // Vie en tours-équivalents d'usure (`usureEq` cumule la consigne de chaque tour) : à consigne constante, la falaise tombe au même tour
+  // que dans le calcul des stratégies (vie ÷ √(usure de base × consigne)) ; une consigne plus dure ensuite la rapproche.
+  const nominale = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)))) * Math.sqrt(facteurConsigneUsure(p.consignes));
   v.usureEq = 0;
   v.vieTrain = nominale * Math.max(PNEUS_VARIABLES.vieMin, 1 + tirage(`${v.id}|vie${v.relais}`).normale(0, PNEUS_VARIABLES.aleaVie));
 }

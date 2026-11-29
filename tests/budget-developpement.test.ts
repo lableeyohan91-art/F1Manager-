@@ -1,0 +1,38 @@
+/**
+ * Rapport de joueur externe (29/11) — un budget de développement plus haut ne doit pas donner MOINS de pièces ni une voiture moins bonne
+ * (avant : réserve et recherche calculées sur le budget fixé, même au-delà de la place sous le plafond).
+ */
+import { describe, expect, it } from 'vitest';
+import { budgetDeveloppementUtile, creerScenarioGrille2026, teamPrincipal, type Evenement } from '../src/engine';
+import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
+
+const sc = creerScenarioGrille2026(lireDonneesGrille2026());
+const EC = 'eq_alpine';
+
+/** Trois saisons d'Alpyne avec un budget de développement imposé chaque mois de janvier ; pièces terminées comptées au fil des semaines. */
+function saisons(montant: number) {
+  const m = sc.creerMonde(1), mo = sc.creerMoteur();
+  const vues = new Set<string>();
+  let utile = 0;
+  for (let an = 0; an < 3; an++) {
+    mo.avancer(m, 1);
+    const tp = teamPrincipal(m, EC)!;
+    expect(mo.commandes.executer(m, { type: 'budget.developpement', auteur: tp.id, source: 'exterieur', parametres: { ecurie: EC, montant } }).ok).toBe(true);
+    utile = budgetDeveloppementUtile(m, EC);
+    for (let k = 0; k < 51; k += 4) {
+      mo.avancer(m, Math.min(4, 51 - k));
+      for (const ev of Object.values(m.evenements) as Evenement[]) if (ev.type === 'conception.terminee' && ev.acteurs.some((x) => x.id === EC)) vues.add(ev.id);
+    }
+  }
+  return { utile, pieces: vues.size };
+}
+
+describe('Rapport de joueur externe — budget de développement', () => {
+  it('le budget utilisable ne dépasse jamais le budget fixé, et un budget plus haut ne donne pas moins de pièces', () => {
+    const bas = saisons(110), haut = saisons(185);
+    expect(bas.utile).toBeLessThanOrEqual(110 + 1e-9);
+    expect(haut.utile).toBeLessThanOrEqual(185 + 1e-9);
+    expect(haut.utile).toBeGreaterThanOrEqual(bas.utile - 1e-9);
+    expect(haut.pieces).toBeGreaterThanOrEqual(bas.pieces);
+  }, 900_000); // mesuré le 29/11 : ancien code 52 pièces à 110 M€ contre 26 à 185 M€ ; corrigé 53 contre 57
+});

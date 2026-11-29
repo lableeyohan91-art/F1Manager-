@@ -13,6 +13,7 @@
  * Pas de triche (D-081) : l'IA ne lit que ses propres comptes et des informations publiques (classements).
  */
 
+import { budgetDeveloppementUtile } from '../monoplaces/depenses';
 import {
   ALEA_APPORT, BUDGET_IA, OBJECTIF_PROPRIETAIRE, DIVIDENDES, DIVIDENDES_RESULTATS, PART_DIVIDENDES, CADRES_HORS_PLAFOND, COMMERCIAL, CONSEIL, CONSEIL_CONTRE_OFFRE, COUPE_EN_COURS, COUT_EMPLOYE, DEPASSEMENT_VOLONTAIRE,
   DEVELOPPEMENT_MINIMUM, EFFORT_TECHNIQUE_REFERENCE, MARGE_SECURITE_PLAFOND, FACTEUR_BUDGET_DEV, OPERATIONS_PAR_GP, PART_MARKETING,
@@ -363,7 +364,7 @@ function passerPeriode(monde: Monde, e: Ecurie, fi: Finances): void {
     personnelPlafonne: fixes.personnelPlafonne / n, departements: fixes.departements / n, operations: fixes.operations / n,
     // Phase 12a : le développement payé = la part des programmes de recherche (au fil de l'année) + les projets de conception et de
     // fabrication réellement engagés depuis la dernière écriture (coûts de F1 Manager 2024) ; le budget n'est plus qu'un plafond de dépense.
-    entretien: fixes.entretien / n, developpement: fi.budget.developpementMEUR * partRecherche(monde, e.id) / n + (fi.depensesTechniques?.aPayerMEUR ?? 0),
+    entretien: fixes.entretien / n, developpement: budgetDeveloppementUtile(monde, e.id) * partRecherche(monde, e.id) / n + (fi.depensesTechniques?.aPayerMEUR ?? 0),
     salairesHorsPlafond: fixes.salairesHorsPlafond / n, marketing: fixes.marketing / n, entretienHorsPlafond: fixes.entretienHorsPlafond / n,
     // Phase 6b-2 : financement des affiliés de l'académie (hors plafond).
     academie: coutAnnuelAcademie(monde, e.id) / n,

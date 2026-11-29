@@ -1,7 +1,7 @@
 /** Phase 10 — écrans Technique, Finances, Championnat, Direction et Réglages. */
 import { useState } from 'preact/hooks';
 import {
-  budgetMaxJoueur, candidatsPresidence, previsionFinances, coutChantier, economieReduction, coutImmediat, coutParPersonne, departementDe, DEPARTEMENTS_REGLABLES, niveauRecrues, type Installation, copierMonde, ecuriesActives, profilTechnique, DOMAINES_DELEGATION, equipeStands, estDelegue, federation, financesDe, plafond, programmes,
+  budgetMaxJoueur, budgetDeveloppementUtile, candidatsPresidence, previsionFinances, coutChantier, economieReduction, coutImmediat, coutParPersonne, departementDe, DEPARTEMENTS_REGLABLES, niveauRecrues, type Installation, copierMonde, ecuriesActives, profilTechnique, DOMAINES_DELEGATION, equipeStands, estDelegue, federation, financesDe, plafond, programmes,
   propositions, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
 } from '../../engine';
 import { DOMAINES, LISTE_DOMAINES, ORIENTATIONS, PROGRAMMES } from '../../engine/balance/technique';
@@ -249,6 +249,10 @@ export function EcranFinances({ partie, nav }: { partie: Partie; nav: Navigation
       <div class="carte">
         <h3>Budget de développement {m.date.annee}</h3>
         <p>Actuel : <strong>{meur(fi.budget.developpementMEUR)}</strong> ({fi.budget.strategie === 'choix_du_team_principal' ? 'fixé par vous' : 'proposé par la direction financière'})</p>
+        {/* Rapport de joueur externe : ce qui dépasse la place sous le plafond ne peut pas être dépensé ; on le dit. */}
+        {(() => { const utile = budgetDeveloppementUtile(m, e.id); return utile < fi.budget.developpementMEUR - 0.05
+          ? <p class="attention">Seuls <strong>{meur(utile)}</strong> peuvent être dépensés cette année sous le plafond, une fois les frais fixes payés : le reste ({meur(fi.budget.developpementMEUR - utile)}) ne fait rien. Pour développer plus, il faut réduire les frais plafonnés (personnel, départements) ou viser un dépassement du plafond.</p>
+          : <p class="muted petit">Entièrement dépensable sous le plafond.</p>; })()}
         <label class="champ">Nouveau montant (M€/an, {DEVELOPPEMENT_MINIMUM} à {budgetMaxJoueur(m)})
           <input class="num" inputMode="decimal" value={montant} onInput={(v) => setMontant((v.target as HTMLInputElement).value)} />
         </label>

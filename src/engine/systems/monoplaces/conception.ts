@@ -24,7 +24,7 @@ import {
 } from '../../model/types';
 import { partRecherche, programmes, reglementAnnonce, reglementEnVigueur, savoir, savoirApplicable, savoirExistant } from '../technique/acces';
 import { repartirSoufflerie } from './soufflerie';
-import { depenser, enveloppeRestante } from './depenses';
+import { budgetDeveloppementUtile, depenser, enveloppeRestante } from './depenses';
 import { chargePole, departementPole, evoluerFatigue, facteurProductivite, fatiguePole, fraicheur, partIngenieurs, probaIncident, rythmeDe, type Pole } from './fatigue';
 import { COPIE_PIECES, DIFFUSION_RETARD } from '../../balance/technique';
 import { COHESION_DEPARTEMENT, ESSAIS_RENFORCES, FIABILITE_DEPARTEMENT, INGENIEURS, PRODUCTION, PROJETS_PAR_POLE } from '../../balance/capacites';
@@ -702,7 +702,7 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
     // L'IA garde de quoi payer ses programmes de recherche quand ils ne sont pas encore lancés (début de partie) : sinon les projets
     // du début d'année consomment l'argent de la recherche et le plafond est dépassé.
     const fiIA = (Object.values(table(monde, TABLES.finances)) as unknown as Finances[]).find((x) => x.ecurie === e.id);
-    const reserve = Math.max(0, 2 * (IA_RECHERCHE.partDefaut + IA_RECHERCHE.partAudace / 2) - partRecherche(monde, e.id)) * (fiIA?.budget.developpementMEUR ?? 0);
+    const reserve = Math.max(0, 2 * (IA_RECHERCHE.partDefaut + IA_RECHERCHE.partAudace / 2) - partRecherche(monde, e.id)) * (fiIA ? budgetDeveloppementUtile(monde, e.id) : 0); // réserve sur l'argent réellement utilisable (rapport de joueur externe)
     const disponible = () => enveloppeRestante(monde, e.id) - reserve;
     if (!libres.length || disponible() < Math.min(...TYPES_PIECES.map(coutTotal))) continue;
     const enCours = new Set(enCoursListe.map((p) => p.type));
