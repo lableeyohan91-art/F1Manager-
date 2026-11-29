@@ -122,3 +122,31 @@ Un plan simple remplace celui du stratège pour une voiture ; gain en places sur
 - 3) Nouveau plan du stratège : une sortie sur un train usé (temps assuré), puis la dernière sur un train neuf avec deux tours lancés
   (`planSorties` [0,3 ; 0,75], `toursDerniereSortie` 2). **Plus aucun plan simple ne domine** ; « deux tours lancés » garde un petit
   avantage (+0,7 place), à surveiller.
+
+## 8. Complément : plan par écurie et réglages resserrés (D-213 bis, À VALIDER)
+
+Le porteur vise **3 à 5 stratégies différentes par course** (29/11). Les réglages seuls plafonnent vers 5,5 : la variété vient surtout des
+trains eux-mêmes (essais libres, éliminés en Q1 qui gardent leurs tendres neufs) et de stratégies presque aussi rapides les unes que les
+autres. Mesures (graine 1, 19 courses sèches) :
+
+| Essai | Stratégies par course |
+|---|---|
+| Réglages du § 7 (marge 8 s, erreur 3 s) | 8,4 |
+| Marge 2–4 s, erreur 1–1,5 s | 6,6 – 7,4 |
+| Aucune préférence (marge 0, erreur 0) | 5,5 |
+| Idem, sans erreur d'estimation de l'usure | 5,4 |
+| Idem, essais libres sans effet sur les pneus | 4,6 |
+| Usure des essais ÷ 2, marge 1–2 s, erreur 0,5 s | 5,7 – 5,8 |
+| **Proposition : plan par écurie + réglages resserrés** | **4,7** (graine 2 : 4,9 ; graine 3 : 4,8) |
+
+Proposition (choix du porteur : « les deux ») :
+
+1. **Plan par écurie** : la voiture la mieux placée sur la grille choisit la stratégie de base de l'écurie (règles du § 4) ; la seconde
+   reprend la même suite de pneus, relais recalculés avec ses propres trains, **sauf** si cette base lui coûte plus de `separationS` (6 s)
+   de plus que sa meilleure stratégie : elle choisit alors la sienne (« on sépare les stratégies »).
+2. **Réglages resserrés** : `toleranceS` 8 → 1 s, `bruitParCompetence` 3 → 0,5 s, usure des trains par les essais libres divisée par deux
+   (réglages 4 tours, longs relais 8, simulation de qualification 2, apprentissage 4, essai de pièce 3, jeune pilote 4).
+3. Paramètre de banc `strategie.planEcurie` (1 par défaut ; 0 = chaque voiture choisit seule).
+
+Points d'attention (mesure indicative) : les départs en durs sont fréquents (40 à 49 % des voitures selon la graine), ce qui est plus
+qu'en F1 réelle ; à surveiller dans la grande mesure 20 × 30.
