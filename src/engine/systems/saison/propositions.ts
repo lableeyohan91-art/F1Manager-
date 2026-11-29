@@ -8,7 +8,8 @@ import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
 import { estimerDecision, estimerDecisionDetail, humidite, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
 import { METEO_PISTE } from '../../balance/course';
-import { arretEquipe, coutRelais, type Compose } from './course-tours';
+import { arretEquipe, coutRelais, meilleureStrategie, motifStrategie, type Compose } from './course-tours';
+export { motifStrategie };
 import type { ApercuCourse } from './index';
 
 export type TypeProposition = 'undercut' | 'couverture' | 'neutralisation' | 'meteo' | 'overcut' | 'rouge';
@@ -218,4 +219,26 @@ export function siArretMaintenant(a: ApercuCourse, id: string): SiArret | null {
   const immo = arretEquipe(p.equipe).immobilisationS, voie = a.etat.perteVoieS ?? ARRETS.perteVoieS;
   return { perteS: r1(perteS), perteNormaleS: r1(voie + immo), perteScS: r1(voie * NEUTRALISATIONS.sc.facteurStand + immo), place: (i < 0 ? autres.length : i) + 1, devant: devant?.k ?? null, ecartDevantS: devant ? r1(sortie - devant.t) : null,
     derriere: derriere?.k ?? null, ecartDerriereS: derriere ? r1(derriere.t - sortie) : null };
+}
+
+/* ===================================================================== D-208 : stratégie d'avant-course */
+
+/** Stratégie proposée au joueur avant le départ : nom, composés, relais, et coût estimé par l'équipe en secondes par rapport à la meilleure. */
+export interface StrategieProposee { nom: string; composes: string[]; relais: number[]; ecartS: number }
+
+/**
+ * Cartes du stratège avant le départ : sa recommandation (stratégie de l'équipe), la meilleure à 1 arrêt et la meilleure à 2 arrêts,
+ * toutes estimées avec SON estimation de l'usure (imparfaite). Sous la pluie au départ : seulement la stratégie de l'équipe.
+ */
+export function strategiesProposees(a: ApercuCourse, id: string): StrategieProposee[] {
+  const p = a.partants.find((x) => x.id === id);
+  if (!p) return [];
+  const f = p.fEstime ?? p.fReel;
+  const perte = (((a.etat.perteVoieS ?? ARRETS.perteVoieS) + arretEquipe(p.equipe).immobilisationS) / a.tempsS) * 100;
+  const equipe = meilleureStrategie(a.tours, f, perte, a.pluie);
+  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => s.relais.reduce((x, l, i) => x + coutRelais(s.composes[i] as Compose, l, f), 0) + perte * (s.relais.length - 1);
+  const liste: { nom: string; composes: string[]; relais: number[] }[] = [{ nom: 'Recommandée par le stratège', composes: [...equipe.composes], relais: [...equipe.relais] }];
+  if (!a.pluie) liste.push({ nom: '1 arrêt', ...meilleureStrategieN(a.tours, f, perte, 1) }, { nom: '2 arrêts', ...meilleureStrategieN(a.tours, f, perte, 2) });
+  const best = Math.min(...liste.map(cout));
+  return liste.map((s) => ({ nom: s.nom, composes: s.composes, relais: s.relais, ecartS: Math.round(((cout(s) - best) / 100) * a.tempsS * 10) / 10 }));
 }

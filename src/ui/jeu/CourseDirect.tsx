@@ -8,6 +8,7 @@ import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, siArretMaintenan
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
+import { StrategieDepart } from './StrategieDepart';
 
 const PNEU: Record<string, string> = { tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' };
 const TYPE_NZ: Record<string, string> = { sc: 'Voiture de sécurité', vsc: 'VSC', rouge: 'Drapeau rouge' };
@@ -37,6 +38,9 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     if (a.enCourse && !b.enCourse) { f.push({ tour: t, texte: `${court(id)} abandonne`, alerte: true }); continue; }
     const pa = avant.etat.ordre.indexOf(id) + 1, pb = apres.etat.ordre.indexOf(id) + 1;
     if (b.relais > a.relais) f.push({ tour: t, texte: `${court(id)} s'arrête : pneus ${b.composes[b.relais]} (${pb}e)` });
+    // D-208 : consigne d'équipe.
+    if ((b.consigne?.cede ?? 0) > (a.consigne?.cede ?? 0)) f.push({ tour: t, texte: `${court(id)} laisse passer son coéquipier (consigne d'équipe)` });
+    if (b.consigne?.desobeit && !a.consigne?.desobeit) f.push({ tour: t, alerte: true, texte: `${court(id)} refuse la consigne d'équipe (${b.consigne.desobeit.situation === 'attaque' ? 'il attaque son coéquipier' : b.consigne.desobeit.situation === 'ceder' ? 'il ne le laisse pas passer' : 'il ne décale pas son arrêt'}) !` });
     if (b.depassements > a.depassements) f.push({ tour: t, texte: `${court(id)} dépasse ${court(apres.etat.ordre[pb] ?? '')} (${pb}e)` });
     else if (pb > pa && b.relais === a.relais) f.push({ tour: t, texte: `${court(id)} perd ${pb - pa} place${pb - pa > 1 ? 's' : ''} (${pb}e)` + (b.erreurs > a.erreurs ? ' après une erreur' : '') });
     else if (b.erreurs > a.erreurs) f.push({ tour: t, texte: `${court(id)} commet une petite erreur` });
@@ -205,6 +209,17 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
             ))}
           </span>
           <span class="muted petit">{lecture ? `${Math.round(dureeTour(vitesse) / 100) / 10} s par tour` : 'en pause'}</span>
+          {nosPilotes.length === 2 && !fini && (() => {
+            const ces = gp.direct?.consignesEquipe?.filter((x) => x.ecurie === e.id) ?? [];
+            const actuelle = ces.filter((x) => x.tour <= Math.max(1, a.tour + 1)).pop()?.priorite ?? null;
+            return (
+              <label class="champ" title="Le coéquipier n'attaque pas le pilote prioritaire, le laisse passer s'il est juste devant et plus lent, et s'arrête après lui. Il peut refuser selon son caractère, et il s'en souviendra.">Consigne d’équipe <select value={actuelle ?? ''} onChange={(x) => {
+                const v = (x.target as HTMLSelectElement).value || null;
+                const r = commander(partie, 'course.consigneEquipe', { grandPrix: gpId, ecurie: e.id, priorite: v, tour: a.tour === 0 ? 1 : ordreSuivant });
+                setFaits((f) => [{ tour: a.tour, texte: r.ok ? (v ? `Consigne d'équipe : priorité à ${court(v)}` : 'Consigne d’équipe : même statut') : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1);
+              }}><option value="">même statut</option>{nosPilotes.map((id) => <option key={id} value={id}>priorité à {court(id)}</option>)}</select></label>
+            );
+          })()}
           <label class="champ">Moments importants <select value={reaction} onChange={(v) => setReaction((v.target as HTMLSelectElement).value as ReactionMoment)}><option value="x1">repasser en x1</option><option value="pause">mettre en pause</option><option value="rien">ne rien changer</option></select></label>
           {fini && <button class="btn principal" onClick={terminer}>Terminer le Grand Prix ▸</button>}
         </div>
@@ -290,6 +305,12 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                     </div>
                   );
                 })()}
+                {a.tour === 0 && (
+                  <StrategieDepart a={a} id={id} choisie={gp.direct?.strategies?.[id]} choisir={(st) => {
+                    const r = commander(partie, 'course.strategie', { grandPrix: gpId, ecurie: e.id, pilote: id, composes: st ? st.composes : null, relais: st ? st.relais : null });
+                    setFaits((f) => [{ tour: 0, texte: r.ok ? (st ? `${court(id)} : stratégie de départ choisie` : `${court(id)} : stratégie de l'équipe`) : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1);
+                  }} />
+                )}
                 {(() => {
                   // D-206 : de quoi décider seul (aucune connaissance de l'avenir).
                   const sa = siArretMaintenant(a, id);

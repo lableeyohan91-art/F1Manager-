@@ -59,13 +59,30 @@ export function meilleureStrategie(tours: number, f: number, perteArret: number,
     const cout = relais.reduce((a, l, i) => a + coutRelais(composes[i]!, l, f), 0) + perteArret * (relais.length - 1);
     if (!best || cout < best.cout - 1e-9) best = { composes: [...composes], relais: [...relais], cout };
   };
-  const min = 5, pas = 3;
+  const min = ARRETS.relaisMin, pas = 3;
   for (const a of secs) for (const b of secs) {
     for (let l1 = min; l1 <= tours - min; l1++) essayer([a, b], [l1, tours - l1]);
     if (ARRETS.arretsMax < 2) continue;
     for (const c of secs) for (let l1 = min; l1 <= tours - 2 * min; l1 += pas) for (let l2 = min; l1 + l2 <= tours - min; l2 += pas) essayer([a, b, c], [l1, l2, tours - l1 - l2]);
   }
   return best!;
+}
+
+/**
+ * D-208 — validation d'une stratégie d'avant-course (même règle pour le joueur et pour l'équipe) : 1 à `arretsMax` + 1 relais, chacun
+ * d'au moins `relaisMin` tours, somme = nombre de tours ; sur le sec, pneus secs seulement et au moins deux composés différents ; départ
+ * sous la pluie : composés libres. Renvoie le motif du refus, ou null.
+ */
+export function motifStrategie(tours: number, composes: readonly string[], relais: readonly number[], pluie: boolean): string | null {
+  const tous = ['tendre', 'moyen', 'dur', 'pluie', 'intermediaire'], secs = ['tendre', 'moyen', 'dur'];
+  if (!composes.length || composes.length !== relais.length) return 'Autant de composés que de relais.';
+  if (composes.length > ARRETS.arretsMax + 1) return `Au plus ${ARRETS.arretsMax} arrêts.`;
+  if (composes.some((c) => !tous.includes(c))) return 'Pneus : tendre, moyen, dur, intermédiaire ou pluie.';
+  if (relais.some((l) => !Number.isInteger(l) || l < ARRETS.relaisMin)) return `Chaque relais dure au moins ${ARRETS.relaisMin} tours.`;
+  if (relais.reduce((a, b) => a + b, 0) !== tours) return `Les relais doivent faire ${tours} tours au total.`;
+  if (!pluie && composes.some((c) => !secs.includes(c))) return 'Piste sèche au départ : pneus secs seulement (le changement pour la pluie se fait en course).';
+  if (!pluie && new Set(composes).size < 2) return 'Sur le sec, au moins deux composés différents.';
+  return null;
 }
 
 export interface EquipeArret { rapidite: number; precision: number; fatigue: number }

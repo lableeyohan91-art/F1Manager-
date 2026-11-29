@@ -171,3 +171,11 @@ button.lien:hover { text-decoration: underline; }
 .pneu.p-intermediaire { border-color: var(--green); } .pneu.p-pluie { border-color: #4a90d9; }
 .meteo-direct { margin: 0; } .meteo-direct svg { width: 100%; max-height: 160px; display: block; }
 .situation { margin: 8px 0; } .situation table { margin: 4px 0; }
+/* D-208 : stratégie de départ */
+.strategie-depart { margin: 8px 0; }
+.cartes-strategie { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: 6px; margin: 6px 0; }
+.carte-strategie { display: grid; gap: 2px; text-align: left; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--text); cursor: pointer; }
+.carte-strategie:hover { border-color: var(--accent); }
+.editeur-strategie { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.editeur-strategie .relais { display: inline-flex; gap: 4px; align-items: center; }
+.editeur-strategie input.num { width: 4em; }

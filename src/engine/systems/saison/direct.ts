@@ -5,8 +5,8 @@
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
 import { table, type Monde } from '../../core/monde';
-import { TABLES, type Circuit, type Ecurie, type GrandPrix, type ModeCourse, type OrdreCourse, type Personne } from '../../model/types';
-import { toursCourse } from './course-tours';
+import { TABLES, type Circuit, type ConsigneEquipe, type Ecurie, type GrandPrix, type ModeCourse, type OrdreCourse, type Personne } from '../../model/types';
+import { motifStrategie, toursCourse } from './course-tours';
 
 const COMPOSES_ORDRE = ['tendre', 'moyen', 'dur', 'pluie', 'intermediaire'];
 const NIVEAUX = ['agressive', 'neutre', 'conservatrice'];
@@ -48,6 +48,78 @@ export const commandeOrdreCourse: DefinitionCommande = {
       type: 'course.ordre', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: o.pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }],
       importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, tour: o.tour, ...(o.arret ? { arret: o.arret } : {}), ...(o.prolonger ? { prolonger: o.prolonger } : {}), ...(o.consignes ?? {}) },
     });
+  },
+};
+
+/** D-208 : la course a-t-elle commencé (un ordre au-delà du premier tour) ? Les choix d'avant-course sont alors figés. */
+const courseCommencee = (gp: GrandPrix) => (gp.direct?.ordres ?? []).some((o) => o.tour > 1);
+
+/** Commun aux commandes de la direction de course : Grand Prix à venir, écurie active, auteur habilité. */
+function motifDirection(monde: Monde, auteur: string, prm: Record<string, unknown>): { motif: string } | { gp: GrandPrix; e: Ecurie } {
+  const gp = table(monde, TABLES.grandsPrix)[String(prm['grandPrix'] ?? '')] as unknown as GrandPrix | undefined;
+  if (!gp || gp.termine) return { motif: 'Grand Prix inconnu ou déjà couru.' };
+  const e = table(monde, TABLES.ecuries)[String(prm['ecurie'] ?? '')] as unknown as Ecurie | undefined;
+  if (!e || e.statut !== 'active') return { motif: 'Écurie inconnue.' };
+  const a = table(monde, TABLES.personnes)[auteur] as unknown as Personne | undefined;
+  if (!a || a.statut !== 'actif' || a.ecurie !== e.id || !['team_principal', 'directeur_sportif'].includes(a.poste ?? '')) return { motif: 'Seuls le team principal et le directeur sportif dirigent la course.' };
+  return { gp, e };
+}
+const titulaire = (monde: Monde, e: Ecurie, id: unknown) => { const p = table(monde, TABLES.personnes)[String(id ?? '')] as unknown as Personne | undefined; return !!p && p.ecurie === e.id && p.poste === 'pilote_titulaire'; };
+
+/**
+ * D-208 — stratégie d'avant-course d'un pilote (composés et longueur de chaque relais), jusqu'au départ. Même validation que la stratégie
+ * de l'équipe (`motifStrategie`). Sans choix : la stratégie calculée par l'équipe.
+ */
+export const commandeStrategieCourse: DefinitionCommande = {
+  type: 'course.strategie',
+  valider(monde, c) {
+    const r = motifDirection(monde, c.auteur, c.parametres);
+    if ('motif' in r) return r.motif;
+    if (!titulaire(monde, r.e, c.parametres['pilote'])) return 'Pilote titulaire inconnu dans cette écurie.';
+    if (courseCommencee(r.gp)) return 'La course a commencé : la stratégie de départ ne change plus (ordres d’arrêt en course).';
+    if (c.parametres['composes'] === null) return null; // retour à la stratégie de l'équipe
+    const composes = c.parametres['composes'], relais = c.parametres['relais'];
+    if (!Array.isArray(composes) || !Array.isArray(relais)) return 'Stratégie incomplète.';
+    const tours = toursCourse(table(monde, TABLES.circuits)[r.gp.circuit] as unknown as Circuit);
+    return motifStrategie(tours, composes.map(String), relais.map(Number), r.gp.pluie);
+  },
+  appliquer({ monde }, c) {
+    const gp = table(monde, TABLES.grandsPrix)[String(c.parametres['grandPrix'])] as unknown as GrandPrix;
+    const pilote = String(c.parametres['pilote']);
+    gp.direct ??= { ordres: [] };
+    const s = { ...(gp.direct.strategies ?? {}) };
+    if (c.parametres['composes'] === null) delete s[pilote];
+    else s[pilote] = { composes: (c.parametres['composes'] as unknown[]).map(String), relais: (c.parametres['relais'] as unknown[]).map(Number) };
+    if (Object.keys(s).length) gp.direct.strategies = s; else delete gp.direct.strategies;
+    ajouterEvenement(monde, { type: 'course.strategie', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive',
+      contexte: { grandPrix: gp.id, strategie: s[pilote] ? s[pilote]!.composes.map((x, i) => `${x}:${s[pilote]!.relais[i]}`).join(' ') : 'equipe' } });
+  },
+};
+
+/** D-208 — validation d'une consigne d'équipe (même règle pour le joueur et pour l'IA). */
+export function motifConsigneEquipe(monde: Monde, e: Ecurie, priorite: unknown, tour: number, tours: number): string | null {
+  if (priorite !== null && !titulaire(monde, e, priorite)) return 'Le pilote prioritaire doit être un titulaire de l’écurie (ou aucun : même statut).';
+  if (!Number.isInteger(tour) || tour < 1 || tour > tours) return `Tour entre 1 et ${tours}.`;
+  return null;
+}
+
+/** D-208 — consigne d'équipe « prioriser un pilote » (ou même statut), à partir d'un tour (avant le départ : tour 1). */
+export const commandeConsigneEquipe: DefinitionCommande = {
+  type: 'course.consigneEquipe',
+  valider(monde, c) {
+    const r = motifDirection(monde, c.auteur, c.parametres);
+    if ('motif' in r) return r.motif;
+    const tours = toursCourse(table(monde, TABLES.circuits)[r.gp.circuit] as unknown as Circuit);
+    return motifConsigneEquipe(monde, r.e, c.parametres['priorite'] ?? null, Number(c.parametres['tour'] ?? 1), tours);
+  },
+  appliquer({ monde }, c) {
+    const gp = table(monde, TABLES.grandsPrix)[String(c.parametres['grandPrix'])] as unknown as GrandPrix;
+    const ce: ConsigneEquipe = { tour: Number(c.parametres['tour'] ?? 1), ecurie: String(c.parametres['ecurie']), priorite: c.parametres['priorite'] === null || c.parametres['priorite'] === undefined ? null : String(c.parametres['priorite']) };
+    gp.direct ??= { ordres: [] };
+    // Une seule consigne par tour et par écurie : la dernière donnée l'emporte.
+    gp.direct.consignesEquipe = [...(gp.direct.consignesEquipe ?? []).filter((x) => !(x.ecurie === ce.ecurie && x.tour === ce.tour)), ce].sort((a, b) => a.tour - b.tour);
+    ajouterEvenement(monde, { type: 'course.consigneEquipe', acteurs: [{ id: ce.ecurie, role: 'ecurie' }, ...(ce.priorite ? [{ id: ce.priorite, role: 'pilote' }] : []), { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive',
+      contexte: { grandPrix: gp.id, tour: ce.tour, priorite: ce.priorite ?? 'meme_statut' } });
   },
 };
 

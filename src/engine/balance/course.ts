@@ -136,7 +136,7 @@ export const CARBURANT = { charge: { reduite: -0.05, neutre: 0, reserve: 0.03 },
  * du tracé) + `perteEntreeSortieS` (s : freinage d'entrée et relance de sortie, que le calcul de la fiche ne compte pas ; 6 s ramène la
  * moyenne des 30 circuits à ≈ 20,7 s, proche des `perteVoieS` = 21 s utilisés jusque-là, en gardant les écarts entre circuits).
  */
-export const ARRETS = { perteVoieS: 21, perteEntreeSortieS: 6, immobilisationMinS: 2, parPointRapidite: 0.015, parPointFatigue: 0.005, erreurParPoint: 0.002, perteErreurS: 4, defaut: 70, arretsMax: 3, erreurEstimation: 0.1 };
+export const ARRETS = { perteVoieS: 21, perteEntreeSortieS: 6, immobilisationMinS: 2, parPointRapidite: 0.015, parPointFatigue: 0.005, erreurParPoint: 0.002, perteErreurS: 4, defaut: 70, arretsMax: 3, erreurEstimation: 0.1, /** D-208 : longueur minimale d'un relais (tours), pour l'équipe comme pour le joueur */ relaisMin: 5 };
 
 /* ===================================================================== Phase 13b — la piste (D-194, D-195) */
 
@@ -258,6 +258,23 @@ export const STYLES_STRATEGIE = {
 };
 /** Undercut seulement si le pilote est bloqué : au moins `toursBloque` tours de suite à moins de `ecartBloqueS` s de la voiture devant. */
 export const UNDERCUT = { toursBloque: 3, ecartBloqueS: 1.5 };
+
+/**
+ * D-208 — consigne d'équipe « prioriser un pilote ». Le coéquipier n'attaque pas le prioritaire ; il lui cède sa place s'il est juste
+ * devant (à moins de `ecartCederS` s au tour précédent) et plus lent sur le tour, en perdant `perteCederS` s ; il s'arrête un tour après
+ * lui si les deux devaient s'arrêter au même tour. Désobéissance (une fois par situation et par course, puis il ignore la consigne jusqu'à
+ * l'arrivée) : probabilité `desobeissanceBase` + par point au-dessus de 10 d'ambition et de tempérament, − par point de loyauté et de
+ * professionnalisme, − `parConfiance` × confiance envers le directeur (−1 à 1), × `enjeuPodium` si la place cédée est sur le podium et
+ * `enjeuVictoire` si c'est la victoire ; bornée à [0, `max`]. IA : à partir de `partSaisonIA` de la saison, priorité au pilote qui a au
+ * moins `ecartPointsIA` points d'avance sur son coéquipier, seuil × (1 + `loyauteDirecteurIA` × (loyauté du directeur − 10)) (un
+ * directeur attaché à l'équité attend plus). Valeurs PROVISOIRES (D-120).
+ */
+export const CONSIGNE_EQUIPE = {
+  ecartCederS: 1, perteCederS: 0.4,
+  desobeissanceBase: 0.04, parPointAmbition: 0.008, parPointTemperament: 0.006, parPointLoyaute: 0.008, parPointProfessionnalisme: 0.005,
+  parConfiance: 0.05, enjeuPodium: 2, enjeuVictoire: 3, max: 0.5,
+  partSaisonIA: 0.5, ecartPointsIA: 25, loyauteDirecteurIA: 0.05,
+};
 /**
  * Qualité du stratège (compétence « stratégie » du directeur sportif, 0–20) : chance par tour de voir une occasion = lectureBase +
  * lectureParPoint × (stratégie − reference), bornée [lectureMin, lectureMax] ; erreur d'estimation de l'usure × (1 − estimationParPoint ×

@@ -369,6 +369,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // v36 → v37 (phases 13b et 13b+) : programmes d'essais libres facultatifs (absents = plan par défaut), place de grille, dépassements
   // et réglage facultatifs dans le détail des résultats. Rien à transformer.
   36: (m) => ({ ...m, versionFormat: 37 }),
+  // v37 → v38 (D-208) : stratégies d'avant-course et consignes d'équipe facultatives dans la course regardée (absentes = stratégie de
+  // l'équipe, même statut) ; nouvelle étiquette de souvenir. Rien à transformer.
+  37: (m) => ({ ...m, versionFormat: 38 }),
 };
 
 export function serialiser(monde: Monde): string {

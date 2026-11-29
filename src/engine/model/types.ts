@@ -649,6 +649,9 @@ export interface Neutralisation { type: 'sc' | 'vsc' | 'rouge'; tour: number; to
  */
 export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie' | 'intermediaire'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant'>> }
 
+/** D-208 : consigne d'équipe à partir d'un tour : pilote prioritaire, ou null (même statut). */
+export interface ConsigneEquipe { tour: number; ecurie: string; priorite: string | null }
+
 /** D-203 : implication du joueur pendant la course regardée : le personnel gère, propose, ou laisse tout au joueur. */
 export type ModeCourse = 'automatique' | 'assiste' | 'manuel';
 
@@ -719,7 +722,7 @@ export interface GrandPrix {
   /** D-203, lot 10 : averses de la course (tours, intensité 0 à 1). */
   averses?: { debut: number; fin: number; intensite: number }[];
   /** Phase 13e : ordres donnés par le joueur pendant la course regardée en direct (commande `course.ordre`). */
-  direct?: { ordres: OrdreCourse[]; /** D-203 : écuries du joueur en mode manuel (rien d'automatique) et en mode assisté (le stratège propose ses décisions au lieu de les prendre ; la réaction à la météo reste automatique). */ pilotees?: string[]; assistees?: string[] };
+  direct?: { ordres: OrdreCourse[]; /** D-208 : stratégie choisie avant le départ (composés et longueur des relais), par pilote. */ strategies?: Record<string, { composes: string[]; relais: number[] }>; /** D-208 : consignes d'équipe données par le joueur (tour d'effet, prioritaire ou null = même statut). */ consignesEquipe?: ConsigneEquipe[]; /** D-203 : écuries du joueur en mode manuel (rien d'automatique) et en mode assisté (le stratège propose ses décisions au lieu de les prendre ; la réaction à la météo reste automatique). */ pilotees?: string[]; assistees?: string[] };
 }
 
 export interface LigneClassementPilote {
