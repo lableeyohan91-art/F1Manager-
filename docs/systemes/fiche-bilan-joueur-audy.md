@@ -1,6 +1,6 @@
 # Fiche de conception — suites du bilan de joueur « 10 saisons avec Audy » (D-216)
 
-> Statut : **À VALIDER par le porteur.** Aucun code avant validation. Valeurs PROVISOIRES (D-120).
+> Statut : **VALIDÉE** le 29/11 (D-216), sauf E1 (relance automatique de la meilleure pièce : refusée, « trop facile »). B1 précisé par le porteur : un contrat en cours ne se rompt jamais seul ; l'écurie intéressée fait une offre financière à l'écurie employeuse, qui accepte ou refuse. Valeurs PROVISOIRES (D-120).
 > Source : bilan de joueur du 29/11 (doc « APEX Manager : 10 saisons avec Audy »). Le porteur a écarté une proposition : des décisions
 > demandées pendant les courses **simulées** (ligne 6 des priorités du bilan) — elle n'est pas reprise ici.
 > Les bugs et textes du bilan sont déjà corrigés (CHANGELOG, « Corrigé (bilan de joueur) »).
