@@ -95,3 +95,28 @@ describe('D-216 (B1) — rachat d’un contrat : accord de l’employeur', () =>
     expect(migre.versionFormat).toBe(VERSION_FORMAT);
   });
 });
+
+describe('D-216 (B2) — délégation du personnel : l’équipe propose, le joueur décide', () => {
+  it('sur une saison, aucun remplacement du personnel du joueur n’est signé sans lui ; une proposition s’accepte ou se refuse', () => {
+    const m = sc.creerMonde(6), moteur = sc.creerMoteur();
+    executerCommandeJoueur(moteur, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: ID, prenom: 'Camille', nom: 'Essai' } });
+    moteur.avancer(m, 52);
+    const signesSansLui = contrats(m).filter((c) => c.organisation === ID && c.remplace && !c.choixJoueur);
+    expect(signesSansLui).toEqual([]);
+    // Une proposition (créée à la main) : refuser l'écarte ; accepter envoie l'offre, marquée comme celle du joueur.
+    const e = table(m, TABLES.ecuries)[ID] as unknown as { propositionsPersonnel?: unknown[] };
+    const enPlace = contrats(m).find((c) => c.organisation === ID && c.statut === 'actif' && c.poste === 'directeur_financier')!;
+    const candidat = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'libre' && p.poste === 'directeur_financier')!;
+    const prop = { poste: 'directeur_financier', personne: candidat.id, remplace: enPlace.personne, salaireMEUR: 1, dureeAnnees: 2, debut: m.date.annee + 1, annee: m.date.annee, semaine: m.date.semaine };
+    const manager = teamPrincipal(m, ID)!.id;
+    const repondre = (accepter: boolean) => executerCommandeJoueur(moteur, m, { type: 'personnel.proposition', auteur: manager, parametres: { ecurie: ID, poste: 'directeur_financier', accepter } });
+    e.propositionsPersonnel = [prop];
+    expect(decisionsEnAttente(m).some((d) => d.type === 'proposition_personnel')).toBe(true);
+    expect(repondre(false)).toEqual({ ok: true });
+    expect(e.propositionsPersonnel).toEqual([]);
+    e.propositionsPersonnel = [prop];
+    const r = repondre(true);
+    if (r.ok) expect(offresMarche(m).find((o) => o.personne === candidat.id && o.ecurie === ID)?.parJoueur).toBe(true);
+    else expect((r as { motif: string }).motif.length).toBeGreaterThan(0);
+  }, 300_000);
+});

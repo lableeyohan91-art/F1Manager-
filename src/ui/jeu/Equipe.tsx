@@ -342,6 +342,18 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
           </div>
         );
       })}
+      {(e.propositionsPersonnel ?? []).map((pp) => (
+        <div key={pp.poste} class="carte">
+          <h3>Votre équipe propose un remplacement</h3>
+          <p>Remplacer <strong>{nom(personne(m, pp.remplace))}</strong> ({poste(pp.poste)}) par <strong>{nom(personne(m, pp.personne))}</strong> pour {pp.debut} : {pp.salaireMEUR} M€ par an sur {pp.dureeAnnees} an(s).</p>
+          <p class="muted petit">Le personnel est délégué : votre équipe ne remplace plus personne sans votre accord, et jamais une recrue que vous avez choisie vous-même.</p>
+          <div class="actions">
+            <button class="btn principal" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: true }), 'Offre envoyée.'); nav.rafraichir(); }}>Faire l’offre</button>
+            <button class="btn" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: false }), 'Proposition écartée.'); nav.rafraichir(); }}>Garder la personne en place</button>
+            <button class="btn" onClick={() => nav.ouvrirPersonne(pp.personne)}>Voir le candidat</button>
+          </div>
+        </div>
+      ))}
       {msg && <div class="carte"><p class="retour">{msg}</p></div>}
       {mesOffres.length > 0 && (
         <div class="carte">

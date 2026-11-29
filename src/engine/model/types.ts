@@ -128,6 +128,11 @@ export interface Ecurie {
   pilotee?: boolean;
   /** D-215 : avertissement du conseil pour la saison `annee` (objectif : finir `objectif`e ou mieux), adressé au team principal `personne`. */
   avertissementConseil?: { annee: number; objectif: number; personne: string };
+  /**
+   * D-216 (B2) : personnel délégué de l'écurie du joueur : remplacements que l'équipe propose au lieu de les décider (le joueur accepte ou
+   * refuse). Effacés à la fin de la saison.
+   */
+  propositionsPersonnel?: PropositionPersonnel[];
   /** D-215 : dernier rang de la voiture relevé (suivi du recul). */
   suiviVoiture?: { rang: number; annee: number; semaine: number };
   /** D-214 : livrée (couleurs de la voiture) ; donnée d'AFFICHAGE, lue par aucune formule du moteur (exception assumée, porteur 29/11). */
@@ -377,6 +382,8 @@ export interface Contrat {
   motifFin?: MotifFinContrat;
   /** L'organisation a décidé de ne pas prolonger : le contrat prendra fin à son échéance. */
   nonProlonge?: boolean;
+  /** D-216 (B2) : recrue choisie par le joueur lui-même (offre faite par lui) : la délégation du personnel ne la remplace jamais. */
+  choixJoueur?: boolean;
   /** Demande d'augmentation en attente de réponse (salaire demandé, M€). */
   demandeAugmentation?: number;
   /** Audit 4.5 : date de la demande d'augmentation (délai de réponse). */
@@ -1083,7 +1090,12 @@ export interface OffreMarche {
    * tant que son employeur n'a pas accepté l'indemnité. Absent : pas d'employeur à consulter (ou offre d'une ancienne sauvegarde).
    */
   accordEmployeur?: 'en_attente' | 'accepte';
+  /** D-216 (B2) : offre faite par le joueur lui-même (commande extérieure), pas par son équipe déléguée. */
+  parJoueur?: boolean;
 }
+
+/** D-216 (B2) : remplacement proposé par l'équipe déléguée du joueur (personnel). */
+export interface PropositionPersonnel { poste: Poste; personne: string; remplace: string; salaireMEUR: number; dureeAnnees: number; debut: number; annee: number; semaine: number }
 
 /** Phase 7b : candidature spontanée d'une personne ambitieuse ou lassée (bornée ; effacée chaque fin de saison). */
 export interface Candidature {

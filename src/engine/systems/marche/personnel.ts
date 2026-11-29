@@ -95,6 +95,9 @@ export function planPersonnel(monde: Monde, commander: Commander): void {
       } else if (enPlace) {
         // Remplacement : décision coût/bénéfice (balance/marche.ts, REMPLACEMENT) — pas forcément quelqu'un de meilleur,
         // pas de nombre fixe : chaque remplacement déjà décidé cette saison alourdit le coût du suivant.
+        // D-216 (B2) : l'équipe déléguée du joueur ne remplace jamais une recrue qu'il a choisie lui-même.
+        if (e.pilotee && contratEmploi(monde, enPlace.id)?.choixJoueur) continue;
+        if (e.pilotee && (e.propositionsPersonnel ?? []).some((x) => x.poste === poste)) continue;
         const evalues = notes.slice(0, 3).map((x) => ({ x, bilan: bilanRemplacement(monde, e, tp, enPlace, x) })).sort((a, b) => b.bilan.decision - a.bilan.decision);
         const meilleur = evalues[0];
         if (!meilleur || meilleur.bilan.decision <= 0) continue;
@@ -104,6 +107,16 @@ export function planPersonnel(monde: Monde, commander: Commander): void {
           type: 'marche.remplacement_envisage', acteurs: [{ id: tp.id, role: 'auteur' }, { id: enPlace.id, role: 'en_place' }, { id: choix.p.id, role: 'cible' }, { id: e.id, role: 'organisation' }],
           importance: 1, visibilite: 'prive', contexte: { poste, ...bilan },
         });
+        // D-216 (B2) : pour les autres, l'équipe du joueur propose le remplacement (décision à valider) au lieu de le faire.
+        if (e.pilotee) {
+          (e.propositionsPersonnel ??= []).push({ poste, personne: choix.p.id, remplace: enPlace.id, salaireMEUR: arrondi(choix.salaire), dureeAnnees: choix.duree, debut, annee: monde.date.annee, semaine: monde.date.semaine });
+          ajouterEvenement(monde, {
+            type: 'personnel.proposition', acteurs: [{ id: tp.id, role: 'auteur' }, { id: enPlace.id, role: 'en_place' }, { id: choix.p.id, role: 'cible' }, { id: e.id, role: 'organisation' }],
+            importance: 3, visibilite: 'prive', contexte: { poste, ...bilan },
+            texte: `Votre équipe propose de remplacer ${enPlace.prenom} ${enPlace.nom} (${poste.replace(/_/g, ' ')}) par ${choix.p.prenom} ${choix.p.nom} pour ${debut} (${arrondi(choix.salaire)} M€ par an).`,
+          });
+          continue;
+        }
         commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: choix.p.id, poste, salaire: arrondi(choix.salaire), duree: choix.duree, debut, remplace: enPlace.id } });
       }
     }

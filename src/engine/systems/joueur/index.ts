@@ -263,7 +263,7 @@ export const commandeIgnorerDemande: DefinitionCommande = {
 /* ------------------------------------------------------------------ Décisions en attente (consultation) */
 
 export interface DecisionEnAttente {
-  type: 'rachat' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique';
+  type: 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique';
   /** Phase 11c : offre de contrat ou opération exceptionnelle d'un sponsor. */
   offreSponsor?: string;
   /** D-216 (B1) : offre de rachat d'un de nos contrats, en attente de notre accord. */
@@ -345,6 +345,12 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     if (!p || !acheteur) continue;
     const ech = ajouterSemaines({ annee: o.annee, semaine: o.semaine }, MERCATO.delaiOffreSemaines);
     res.push({ type: 'rachat', titre: `${acheteur.nom} veut racheter ${nomDe(p)}`, detail: `Indemnité proposée : ${o.indemniteMEUR} M€. Contrat offert : ${o.salaireMEUR} M€ par an sur ${o.dureeAnnees} an(s), à partir de ${o.debut}.`, consequence: 'Sans réponse, l’offre expire et la personne reste.', echeance: ech, urgente: urgente(ech), bloquante: true, personne: p.id, offreMarche: o.id, poste: o.poste });
+  }
+  // D-216 (B2) : remplacements proposés par l'équipe déléguée (personnel).
+  for (const pp of e.propositionsPersonnel ?? []) {
+    const c = personneDe(monde, pp.personne), r = personneDe(monde, pp.remplace);
+    if (!c || !r) continue;
+    res.push({ type: 'proposition_personnel', titre: `Votre équipe propose de remplacer ${nomDe(r)}`, detail: `Par ${nomDe(c)} (${pp.poste.replace(/_/g, ' ')}) pour ${pp.debut}, ${pp.salaireMEUR} M€ par an.`, consequence: 'Sans réponse, rien ne change.', urgente: false, bloquante: false, personne: c.id, poste: pp.poste });
   }
   // Offres du marché : contre-propositions reçues.
   for (const o of Object.values(table(monde, TABLES.offres)) as unknown as { id: string; ecurie: string; personne: string; statut: string; salaireMEUR: number; contreOffreMEUR?: number }[]) {

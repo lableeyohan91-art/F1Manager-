@@ -394,7 +394,42 @@ export const commandeOffre: DefinitionCommande = {
   type: 'marche.offre',
   valider: (monde, c) => motifRefusOffre(monde, c.auteur, c.parametres),
   appliquer({ monde }, c) {
-    enregistrerOffre(monde, c.auteur, c.parametres);
+    const o = enregistrerOffre(monde, c.auteur, c.parametres);
+    // D-216 (B2) : une offre faite par le joueur lui-même (et non par son équipe déléguée) : sa recrue ne sera pas remplacée par la délégation.
+    if (c.source === 'exterieur') o.parJoueur = true;
+  },
+};
+
+/**
+ * D-216 (B2) — réponse du joueur à un remplacement proposé par son équipe déléguée (personnel) : accepter envoie l'offre (mêmes règles
+ * que toute offre) ; refuser l'écarte pour la saison.
+ */
+export const commandePropositionPersonnel: DefinitionCommande = {
+  type: 'personnel.proposition',
+  valider(monde, c) {
+    const e = ecurie(monde, String(c.parametres['ecurie'] ?? ''));
+    if (!e) return 'Écurie inconnue.';
+    const tp = teamPrincipal(monde, e.id);
+    if (!tp || tp.id !== c.auteur) return 'Seul le team principal répond à son équipe.';
+    const p = (e.propositionsPersonnel ?? []).find((x) => x.poste === c.parametres['poste']);
+    if (!p) return 'Aucune proposition pour ce poste.';
+    if (typeof c.parametres['accepter'] !== 'boolean') return 'Réponse attendue : accepter (vrai) ou refuser (faux).';
+    if (c.parametres['accepter']) return motifRefusOffre(monde, c.auteur, { ecurie: e.id, personne: p.personne, poste: p.poste, salaire: p.salaireMEUR, duree: p.dureeAnnees, debut: p.debut, remplace: p.remplace });
+    return null;
+  },
+  appliquer({ monde }, c) {
+    const e = ecurie(monde, String(c.parametres['ecurie'])) as Ecurie;
+    const p = e.propositionsPersonnel!.find((x) => x.poste === c.parametres['poste'])!;
+    e.propositionsPersonnel = e.propositionsPersonnel!.filter((x) => x !== p);
+    if (c.parametres['accepter'] === true) {
+      const o = enregistrerOffre(monde, c.auteur, { ecurie: e.id, personne: p.personne, poste: p.poste, salaire: p.salaireMEUR, duree: p.dureeAnnees, debut: p.debut, remplace: p.remplace });
+      o.parJoueur = true;
+    }
+    ajouterEvenement(monde, {
+      type: 'personnel.proposition_reponse', acteurs: [{ id: c.auteur, role: 'auteur' }, { id: p.personne, role: 'cible' }, { id: p.remplace, role: 'en_place' }, { id: e.id, role: 'organisation' }],
+      importance: 1, visibilite: 'prive', contexte: { poste: p.poste, accepte: c.parametres['accepter'] === true },
+      texte: c.parametres['accepter'] === true ? `Proposition de l'équipe acceptée : offre envoyée à ${nom(monde, p.personne)} pour remplacer ${nom(monde, p.remplace)}.` : `Proposition de l'équipe écartée : ${nom(monde, p.remplace)} reste ${p.poste.replace(/_/g, ' ')}.`,
+    });
   },
 };
 
@@ -435,6 +470,7 @@ function signer(monde: Monde, o: OffreMarche, p: Personne, raisons: string[], nb
   const c: Contrat = {
     id: nouvelIdentifiant(monde, 'ctr'), personne: p.id, organisation: e.id, type: 'emploi', poste: o.poste, debut: o.debut, fin: o.debut + o.dureeAnnees - 1,
     salaireMEUR: o.salaireMEUR, clauses: { ...(o.statutN1 ? { statutN1: true } : {}) },
+    ...(o.parJoueur ? { choixJoueur: true } : {}),
     statut: 'signe', verification: 'contrat simulé (marché 7)',
     ...(o.remplace ? { remplace: o.remplace } : {}),
     // Phase 7b (D-117) : un membre du personnel débauché sert une période de non-concurrence au début de son nouveau contrat.
@@ -812,7 +848,7 @@ function departEnGroupe(monde: Monde, p: Personne, ancienne: string, nouvelle: s
  * personnel (offres de rachat), réponses des employeurs (y compris celles de l'équipe quand le domaine est délégué), rachats conclus,
  * contrats signés qui tombent. `apres` : numéro d'événement (seuls les faits plus récents sont rendus).
  */
-export const TYPES_MESSAGES_MARCHE = ['marche.signature', 'marche.offre_refusee', 'marche.offre_expiree', 'marche.offre_rachat', 'marche.rachat_accepte', 'marche.rachat_refuse', 'marche.contrat_signe_annule', 'marche.contre_attaque'] as const;
+export const TYPES_MESSAGES_MARCHE = ['marche.signature', 'marche.offre_refusee', 'marche.offre_expiree', 'marche.offre_rachat', 'marche.rachat_accepte', 'marche.rachat_refuse', 'marche.contrat_signe_annule', 'marche.contre_attaque', 'personnel.proposition'] as const;
 export const numeroEvenement = (id: string) => Number(id.slice(id.lastIndexOf('_') + 1)) || 0;
 export function messagesMarche(monde: Monde, idEcurie: string, apres = 0): Evenement[] {
   const nous = (ev: Evenement, role: string) => ev.acteurs.some((a) => a.id === idEcurie && a.role === role);
@@ -827,7 +863,7 @@ export function messagesMarche(monde: Monde, idEcurie: string, apres = 0): Evene
       case 'marche.offre_rachat': garde = nous(ev, 'cedant'); break;
       case 'marche.rachat_accepte': case 'marche.rachat_refuse': garde = nous(ev, 'organisation') || nous(ev, 'cedant'); break;
       case 'marche.contrat_signe_annule': garde = nous(ev, 'organisation'); break;
-      case 'marche.contre_attaque': garde = nous(ev, 'organisation'); break;
+      case 'marche.contre_attaque': case 'personnel.proposition': garde = nous(ev, 'organisation'); break;
     }
     if (garde) res.push(ev);
   }
@@ -840,7 +876,10 @@ export function clotureMarche(monde: Monde): void {
   for (const id of Object.keys(t)) delete t[id];
   const tc = table(monde, TABLES.candidatures);
   for (const id of Object.keys(tc)) delete tc[id];
-  for (const e of ecuriesActives(monde)) if (e.reputationPredateur) e.reputationPredateur = Math.round(e.reputationPredateur * PREDATEUR.inertie * 1000) / 1000 || undefined;
+  for (const e of ecuriesActives(monde)) {
+    if (e.reputationPredateur) e.reputationPredateur = Math.round(e.reputationPredateur * PREDATEUR.inertie * 1000) / 1000 || undefined;
+    delete e.propositionsPersonnel; // D-216 (B2) : propositions de la saison effacées
+  }
 }
 
 /** Clôture de la fenêtre : réponses définitives aux offres en attente, puis expiration notifiée de celles qui restent. */
@@ -896,5 +935,6 @@ export function installerMarche<M extends { ajouterSysteme(s: Systeme): M; comma
   moteur.commandes.enregistrer(commandeCandidature);
   moteur.commandes.enregistrer(commandeRetirerOffre);
   moteur.commandes.enregistrer(commandeReponseRachat);
+  moteur.commandes.enregistrer(commandePropositionPersonnel);
   return moteur;
 }
