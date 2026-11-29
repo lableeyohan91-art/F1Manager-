@@ -855,3 +855,9 @@ Aucun code à ce stade.
 ### Corrigé
 - Un arrêt avancé recalcule la fin de course au lieu de faire tomber la voiture dans la falaise.
 - Un ordre du joueur n'est plus écrasé, pendant son tour, par une règle automatique ; la stratégie recalculée ne lit plus la météo du tour suivant.
+- Une voiture ne reste plus bloquée derrière une deuxième voiture qui s'arrête au même tour (elle perdait un arrêt entier sans s'arrêter).
+- La projection du stratège compte les arrêts restant à faire après son horizon.
+- Sous la pluie, les arrêts sont prévus selon la vie des pneus pluie et intermédiaires (avant : un seul relais jusqu'à l'arrivée).
+
+### Mesures
+- Rapport `docs/rapports/gameplay-course/rapport.md` : banc des décisions, cinq profils de joueur, circuits, 20 situations reproductibles, saisons complètes.
