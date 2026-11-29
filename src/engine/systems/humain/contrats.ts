@@ -246,6 +246,31 @@ export function deciderProlongation(monde: Monde, c: Contrat, tp: Personne, remp
   }
 }
 
+/**
+ * D-216 (E2) — avis de l'équipe sur une fin de contrat (écran des prolongations) : même calcul que la décision de l'IA
+ * (`deciderProlongation`), sans l'aléa ni la négociation : garder ou non, et l'offre qu'elle ferait.
+ */
+export function avisProlongation(monde: Monde, c: Contrat): { garder: boolean; salaire: number; duree: number; raison: string } {
+  const p = personneDe(monde, c.personne) as Personne;
+  const e = ecurie(monde, c.organisation) as Ecurie;
+  const tp = teamPrincipal(monde, e.id);
+  const r = tp ? relation(monde, tp.id, p.id) : { affinite: 0, respect: 0 };
+  const loyaute = tp ? ((tp.traits['loyaute'] ?? 10) - 10) / 10 : 0;
+  const declin = Math.max(0, age(monde, p) - 34) * (p.poste.startsWith('pilote') ? 0.25 : 0.05);
+  const continuite = p.poste.startsWith('pilote') ? PRIME_CONTINUITE.pilote : PRIME_CONTINUITE.personnel;
+  const remplacant = meilleurLibre(monde, c.poste, e);
+  const interet = niveauMetier(p) - remplacant + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin;
+  const audace = tp ? (tp.traits['risque'] ?? 10) / 20 : 0.5;
+  const budget = Math.min(1, e.budgetMEUR / 400);
+  const salaire = arrondi(valeurMarche(monde, p) * (OFFRE_SALAIRE.min + (OFFRE_SALAIRE.max - OFFRE_SALAIRE.min) * (0.5 * audace + 0.5 * budget)));
+  const duree = Math.min(BORNES_CONTRAT.dureeMax, dureeContrat(monde, p));
+  const garder = interet >= SEUIL_PROLONGATION;
+  const raison = garder
+    ? `meilleur que ce qu'on trouverait libre (niveau ${Math.round(niveauMetier(p))} contre ${Math.round(remplacant)})${declin > 0.5 ? ', malgré l’âge' : ''}`
+    : `un remplaçant libre ferait aussi bien${declin > 0.5 ? ', et l’âge pèse' : ''} (niveau ${Math.round(niveauMetier(p))} contre ${Math.round(remplacant)})`;
+  return { garder, salaire, duree, raison };
+}
+
 /** Conseil d'administration (provisoire avant la phase 5) : prolonge le team principal sauf mauvais résultats et conseil impatient. */
 function decisionConseil(monde: Monde, c: Contrat): void {
   const p = personneDe(monde, c.personne) as Personne;

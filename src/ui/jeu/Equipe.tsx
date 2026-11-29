@@ -1,8 +1,8 @@
 /** Phase 10 — écrans Équipe, fiche d'une personne, Marché. Toutes les actions passent par les commandes du moteur. */
 import { useState } from 'preact/hooks';
 import {
-  contratSigne, disponibilite, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
-  type NegociationEnCours, type OffreMarche, type Personne, type Poste,
+  avisProlongation, contratSigne, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
+  type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
 import { commander, ecurieJoueur, meur, nom, nomEcurie, personne, verifier, type Partie } from './partie';
@@ -61,6 +61,8 @@ export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }
   const ordre = Object.keys(LIBELLES_POSTES);
   gens.sort((a, b) => ordre.indexOf(a.poste) - ordre.indexOf(b.poste) || (a.nom < b.nom ? -1 : 1));
   return (
+    <>
+    <CarteProlongations partie={partie} nav={nav} />
     <div class="carte">
       <h3>Effectif de {e.nom}</h3>
       <ul class="liste-personnes">
@@ -82,6 +84,7 @@ export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }
         })}
       </ul>
     </div>
+    </>
   );
 }
 
@@ -247,6 +250,49 @@ function ActionsEmploye({ partie, x, agir }: { partie: Partie; x: Personne; agir
         <p class="muted petit">Chacun s’en souviendra, à sa façon : sa personnalité, que vous ne voyez pas, décide de sa réaction.</p>
       </div>
     </>
+  );
+}
+
+/* ------------------------------------------------------------------ D-216 (E2) : prolongations de la saison */
+
+/**
+ * Une seule page pour toutes les fins de contrat de la saison (personnel et pilotes que vous gérez) : l'avis de l'équipe (même calcul que
+ * la décision de l'IA, sans aléa), et un bouton pour le suivre, ou tous les suivre d'un coup. Les réponses viennent de la négociation.
+ */
+function CarteProlongations({ partie, nav }: { partie: Partie; nav: Navigation }) {
+  const m = partie.monde;
+  const e = ecurieJoueur(m)!;
+  const [msg, noter] = useRetour();
+  const negos = table(m, TABLE_NEGOCIATIONS) as unknown as Record<string, NegociationEnCours>;
+  const fins = (Object.values(table(m, TABLES.contrats)) as unknown as Contrat[])
+    .filter((c) => c.organisation === e.id && c.type === 'emploi' && c.statut === 'actif' && c.fin === m.date.annee && !c.nonProlonge && !negos[c.id] && !personne(m, c.personne)?.joueur && !iaDecide(e, domainePoste(c.poste)))
+    .sort((a, b) => (a.poste < b.poste ? -1 : 1));
+  if (!fins.length) return null;
+  const suivre = (c: Contrat) => {
+    const a = avisProlongation(m, c);
+    return a.garder ? commander(partie, 'contrat.proposer_prolongation', { personne: c.personne, salaire: a.salaire, duree: a.duree, tour: 0 }) : commander(partie, 'contrat.ne_pas_prolonger', { personne: c.personne, motif: 'avis de l’équipe suivi' });
+  };
+  return (
+    <div class="carte pleine">
+      <h3>Fins de contrat {m.date.annee} : {fins.length} à décider</h3>
+      <p class="muted petit">L’avis de l’équipe compare chacun au meilleur remplaçant libre (niveau, continuité, relation, âge). Suivre un avis envoie l’offre proposée ; la personne peut accepter, refuser ou faire une contre-proposition.</p>
+      <ul class="liste-personnes">
+        {fins.map((c) => {
+          const p = personne(m, c.personne)!, a = avisProlongation(m, c);
+          return (
+            <li key={c.id}>
+              <div onClick={() => nav.ouvrirPersonne(p.id)} style={{ cursor: 'pointer' }}>
+                <strong>{nom(p)}</strong> <span class="muted petit">{poste(c.poste)} · {c.salaireMEUR} M€</span>
+                <div class={`petit ${a.garder ? '' : 'alerte'}`}>{a.garder ? `Prolonger : ${a.salaire} M€ × ${a.duree} an(s)` : 'Laisser partir'} — {a.raison}</div>
+              </div>
+              <button class="btn" onClick={() => { noter(suivre(c), a.garder ? `Offre de prolongation envoyée à ${nom(p)}.` : `${nom(p)} ne sera pas prolongé.`); nav.rafraichir(); }}>Suivre l’avis</button>
+            </li>
+          );
+        })}
+      </ul>
+      <div class="actions"><button class="btn principal" onClick={() => { let ok = 0; for (const c of fins) if (suivre(c).ok) ok++; noter({ ok: true }, `${ok} avis suivis sur ${fins.length}.`); nav.rafraichir(); }}>Suivre tous les avis</button></div>
+      {msg && <p class="retour">{msg}</p>}
+    </div>
   );
 }
 
