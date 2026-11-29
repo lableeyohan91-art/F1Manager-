@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, formaterDate, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Scenario } from '../../engine';
 import { fichiersGrille2026 } from '../donnees';
+import { MANAGER_JOUEUR } from '../../engine/balance/joueur';
 import { chargerAvecSecours, demanderStockagePersistant } from '../../platform/navigateur/stockage';
 import { EMPLACEMENTS, lireEmplacements, reprendreAnciennesSauvegardes, sauvegarderPartie, supprimerEmplacement, type Emplacement, type InfosEmplacement } from './emplacements';
 import { EditeurLivree, livreeDefaut, VoitureLivree } from './Livree';
@@ -130,6 +131,16 @@ export function Jeu() {
 
 /* ------------------------------------------------------------------ Accueil (D-214 : écran titre, nouvelle partie en 4 étapes) */
 
+/** Nationalités proposées au manager : code du jeu, code du drapeau, nom. */
+const NATIONS: [string, string, string][] = [
+  ['FRA', 'FR', 'France'], ['BEL', 'BE', 'Belgique'], ['SUI', 'CH', 'Suisse'], ['MON', 'MC', 'Monaco'], ['GBR', 'GB', 'Royaume-Uni'], ['GER', 'DE', 'Allemagne'],
+  ['ITA', 'IT', 'Italie'], ['ESP', 'ES', 'Espagne'], ['NED', 'NL', 'Pays-Bas'], ['AUT', 'AT', 'Autriche'], ['FIN', 'FI', 'Finlande'], ['DEN', 'DK', 'Danemark'],
+  ['SWE', 'SE', 'Suède'], ['POL', 'PL', 'Pologne'], ['POR', 'PT', 'Portugal'], ['USA', 'US', 'États-Unis'], ['CAN', 'CA', 'Canada'], ['MEX', 'MX', 'Mexique'],
+  ['BRA', 'BR', 'Brésil'], ['ARG', 'AR', 'Argentine'], ['AUS', 'AU', 'Australie'], ['NZL', 'NZ', 'Nouvelle-Zélande'], ['JPN', 'JP', 'Japon'], ['CHN', 'CN', 'Chine'],
+  ['THA', 'TH', 'Thaïlande'], ['MAR', 'MA', 'Maroc'], ['ALG', 'DZ', 'Algérie'], ['SEN', 'SN', 'Sénégal'], ['RSA', 'ZA', 'Afrique du Sud'],
+];
+const drapeau = (code: string) => { const iso = NATIONS.find((x) => x[0] === code)?.[1]; return iso ? String.fromCodePoint(...[...iso].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65)) : ''; };
+
 type EtapeAccueil = 'titre' | 'charger' | 'preparation' | 'manager' | 'depart' | 'ecurie' | 'voiture' | 'recap';
 const ETAPES_CREATION: EtapeAccueil[] = ['manager', 'depart', 'ecurie', 'voiture', 'recap'];
 const LIB_ETAPE: Partial<Record<EtapeAccueil, string>> = { manager: 'Votre manager', depart: 'Votre départ', ecurie: 'Votre écurie', voiture: 'Votre voiture', recap: 'C’est parti' };
@@ -139,6 +150,8 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
   const [graine, setGraine] = useState(String(1 + Math.floor(Math.random() * 99999)));
   const [prenom, setPrenom] = useState('');
   const [nomManager, setNomManager] = useState('');
+  const [nationalite, setNationalite] = useState('FRA');
+  const [age, setAge] = useState(MANAGER_JOUEUR.age);
   const [choix, setChoix] = useState<string | null>(null);
   const [nomEcurieSaisi, setNomEcurieSaisi] = useState('');
   const [nomCourtSaisi, setNomCourtSaisi] = useState('');
@@ -197,7 +210,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
   const motifEcurie = m && choix ? motifPersonnalisation(Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[], choix, { nom: nomEcurieSaisi, nomCourt: nomCourtSaisi }) : 'Choisissez un départ.';
   const motifVoiture = livree ? motifLivree(livree) : 'Livrée manquante.';
   const peutAvancer: Partial<Record<EtapeAccueil, string | null>> = {
-    manager: !prenom.trim() || !nomManager.trim() ? 'Indiquez votre prénom et votre nom.' : null,
+    manager: !prenom.trim() || !nomManager.trim() ? 'Indiquez votre prénom et votre nom.' : age < MANAGER_JOUEUR.ageMin || age > MANAGER_JOUEUR.ageMax ? `Âge : de ${MANAGER_JOUEUR.ageMin} à ${MANAGER_JOUEUR.ageMax} ans.` : null,
     depart: choix ? null : 'Choisissez un départ.',
     ecurie: motifEcurie, voiture: motifVoiture,
     recap: !emplacement ? 'Choisissez un emplacement de sauvegarde.' : null,
@@ -210,7 +223,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
     const p = apercu.current;
     if (!p || !choix || !livree || !emplacement) return;
     if (!confirme && slots?.[emplacement]) { setEcraser(true); return; }
-    const r = commander(p, 'joueur.prendre_ecurie', { ecurie: choix, prenom, nom: nomManager });
+    const r = commander(p, 'joueur.prendre_ecurie', { ecurie: choix, prenom, nom: nomManager, nationalite, age });
     if (!r.ok) { setErreur(r.motif); return; }
     const e = ecurieJoueur(p.monde)!;
     const prm: Record<string, unknown> = { ecurie: choix, livree };
@@ -289,11 +302,27 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
           <>
             <ol class="etapes-creation">{ETAPES_CREATION.map((x, k) => <li key={x} class={k === i ? 'actif' : k < i ? 'fait' : ''}>{LIB_ETAPE[x]}</li>)}</ol>
             {etape === 'manager' && (
-              <div class="carte">
-                <h2 style={{ marginTop: 0 }}>Votre manager</h2>
-                <div class="ligne-champs">
-                  <label class="champ">Prénom <input value={prenom} maxLength={30} onInput={(x) => setPrenom((x.target as HTMLInputElement).value)} /></label>
-                  <label class="champ">Nom <input value={nomManager} maxLength={30} onInput={(x) => setNomManager((x.target as HTMLInputElement).value)} /></label>
+              <div class="creation-manager">
+                {/* Refonte du 29/11 (porteur) : carte du manager à gauche, réglages à droite, sans portrait. */}
+                <div class="carte-manager">
+                  <span class="poste-manager">Team principal</span>
+                  <strong class="nom-manager">{prenom.trim() || 'Prénom'} {nomManager.trim() || 'Nom'}</strong>
+                  <span class="drapeau-manager">{drapeau(nationalite)} {NATIONS.find((x) => x[0] === nationalite)?.[2] ?? nationalite}</span>
+                  <span class="muted">Âge : {age}</span>
+                </div>
+                <div class="reglages-manager">
+                  <div class="bloc-manager">
+                    <h3>Nom</h3>
+                    <div class="ligne-champs">
+                      <label class="champ">Prénom <input value={prenom} maxLength={30} placeholder="Prénom…" onInput={(x) => setPrenom((x.target as HTMLInputElement).value)} /></label>
+                      <label class="champ">Nom <input value={nomManager} maxLength={30} placeholder="Nom…" onInput={(x) => setNomManager((x.target as HTMLInputElement).value)} /></label>
+                    </div>
+                  </div>
+                  <div class="bloc-manager ligne-champs">
+                    <label class="champ">Nationalité <select value={nationalite} onChange={(x) => setNationalite((x.target as HTMLSelectElement).value)}>{NATIONS.map(([c, , n]) => <option key={c} value={c}>{drapeau(c)} {n}</option>)}</select></label>
+                    <label class="champ">Âge <input class="num" type="number" min={MANAGER_JOUEUR.ageMin} max={MANAGER_JOUEUR.ageMax} value={age} onInput={(x) => setAge(Math.round(Number((x.target as HTMLInputElement).value) || MANAGER_JOUEUR.age))} />
+                      <span class="muted petit">de {MANAGER_JOUEUR.ageMin} à {MANAGER_JOUEUR.ageMax} ans</span></label>
+                  </div>
                 </div>
               </div>
             )}
@@ -315,7 +344,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
               </div>
             )}
             {etape === 'ecurie' && ecurieChoisie && (
-              <div class="carte">
+              <div class="carte pleine">
                 <h2 style={{ marginTop: 0 }}>Votre écurie</h2>
                 <p class="muted petit">Vous reprenez {ecurieChoisie.nom}, avec son usine, son budget et son personnel. Donnez-lui le nom de votre choix.</p>
                 <div class="ligne-champs">
@@ -326,14 +355,14 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
               </div>
             )}
             {etape === 'voiture' && livree && (
-              <div class="carte">
+              <div class="carte pleine">
                 <h2 style={{ marginTop: 0 }}>Votre voiture</h2>
                 <EditeurLivree livree={livree} changer={setLivree} vue={vue} changerVue={setVue} />
                 {motifVoiture && <p class="erreur petit">{motifVoiture}</p>}
               </div>
             )}
             {etape === 'recap' && livree && ecurieChoisie && (
-              <div class="carte">
+              <div class="carte pleine">
                 <h2 style={{ marginTop: 0 }}>{nomEcurieSaisi}</h2>
                 <VoitureLivree livree={livree} vue="cote" />
                 <p>Manager : <strong>{prenom} {nomManager}</strong> · départ : {sc().departs?.find((d) => d.ecurie === choix)?.libelle ?? ecurieChoisie.nom}</p>

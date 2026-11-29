@@ -198,12 +198,39 @@ button.lien:hover { text-decoration: underline; }
 .emplacement.actif { box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
 .emplacement-texte { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .pastille-ecurie { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
-.editeur-livree { display: flex; gap: 16px; flex-wrap: wrap; }
-.apercu-livree { flex: 1 1 320px; min-width: 0; }
-.apercu-livree svg, .voiture-livree { max-width: 100%; height: auto; display: block; }
-.reglages-livree { flex: 1 1 300px; display: flex; flex-direction: column; gap: 10px; }
-.choix-couleur { display: flex; flex-direction: column; gap: 4px; }
-.pastilles { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.pastille { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); padding: 0; cursor: pointer; }
+.editeur-livree { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+.colonne-studio { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 640px) { .editeur-livree { grid-template-columns: 1fr; } }
+.studio .btn { color: #1b1f24; background: #fff; border-color: #c3cad2; }
+.studio .btn.principal { color: #10302b; background: #6fd3c0; border-color: #6fd3c0; }
+.studio { background: radial-gradient(ellipse at 50% 35%, #f4f6f8 0%, #d9dee4 70%, #c9cfd6 100%); border-radius: var(--radius); padding: 8px 12px 10px; color: #1b1f24; }
+.studio .voiture-livree { width: 100%; max-height: 46vh; display: block; margin: 0 auto; }
+.barre-studio { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; background: rgba(255,255,255,.55); border-radius: 12px; padding: 6px 10px; }
+.defileur { display: flex; align-items: center; gap: 8px; }
+.defileur .rond { width: 32px; height: 32px; border-radius: 50%; border: none; background: #6fd3c0; color: #10302b; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+.defileur strong { min-width: 120px; text-align: center; }
+.studio .muted { color: #5b6470; }
+.avertissement-studio { margin: 6px 0 0; color: #8a4b00; }
+.prereglages { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.prereglage { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; padding: 0; cursor: pointer; background: none; }
+.prereglage span { width: 16px; height: 26px; display: block; }
+.couleurs-livree { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.carte-couleur { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.grande-pastille { position: relative; height: 30px; border-radius: 999px; border: 1px solid rgba(0,0,0,.35); display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; cursor: pointer; overflow: hidden; }
+.grande-pastille input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.grande-pastille span { color: #fff; text-shadow: 0 0 3px #000; }
+.pastilles { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.pastille { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); padding: 0; cursor: pointer; }
 .pastille.actif { outline: 2px solid var(--accent); outline-offset: 1px; }
-.pastilles input[type=color] { width: 30px; height: 24px; padding: 0; border: 1px solid var(--line); background: none; cursor: pointer; }
+.numeros { display: flex; gap: 6px; }
+.numeros input { width: 100%; }
+
+/* Refonte du 29/11 : création du manager (carte à gauche, réglages à droite). */
+.creation-manager { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 12px; }
+.carte-manager { background: linear-gradient(160deg, #2a3340, #161b22); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 220px; }
+.poste-manager { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: var(--muted); }
+.nom-manager { font-size: 1.5rem; }
+.drapeau-manager { font-size: 1.05rem; }
+.reglages-manager { display: flex; flex-direction: column; gap: 10px; }
+.bloc-manager { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.bloc-manager h3 { margin: 0 0 8px; text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; }

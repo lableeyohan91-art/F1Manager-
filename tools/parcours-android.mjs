@@ -32,7 +32,7 @@ for (const nomAppareil of APPAREILS) {
     await page.getByText(/semaines en/).waitFor({ timeout: 90_000 });
     console.log(`✔ ${nomAppareil} : mesure depuis l'accueil — ${await page.locator('[role=status]').first().textContent()}`);
     await page.getByRole('button', { name: 'Nouvelle partie' }).click();
-    await page.getByRole('heading', { name: 'Votre manager' }).waitFor({ timeout: 60_000 });
+    await page.getByRole('heading', { name: 'Nom', exact: true }).waitFor({ timeout: 60_000 });
     await page.getByLabel('Prénom').fill('Android');
     await page.getByLabel('Nom', { exact: true }).fill('Test');
     await page.getByRole('button', { name: 'Suivant ▸' }).click();

@@ -92,10 +92,12 @@ export interface Motoriste {
 }
 
 /** D-214 : motif de la livrée. */
-export type MotifLivree = 'aucun' | 'centrale' | 'laterales' | 'chevron' | 'deuxTons';
+export type MotifLivree = 'aucun' | 'centrale' | 'laterales' | 'chevron' | 'deuxTons' | 'vague' | 'diagonale' | 'pointe';
 /** D-214 : livrée d'une écurie (couleurs « #rrggbb ») ; affichage seulement. */
 export interface Livree {
   principale: string; secondaire: string; ailerons: string; motif: MotifLivree; casque: string;
+  /** Couleur tertiaire (filets et détails du style ; absente = secondaire). */
+  tertiaire?: string;
   /** Numéros des deux voitures (2 à 99, différents) ; absents pour les écuries de l'IA. */
   numeros?: [number, number];
 }

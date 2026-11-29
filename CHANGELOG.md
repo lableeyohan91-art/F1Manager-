@@ -901,3 +901,4 @@ Aucun code à ce stade.
 - Licenciement : coût affiché avant de confirmer.
 - Un pilote qui refuse de prolonger dit pourquoi, et ne réclame plus d'augmentation dans les 26 semaines qui suivent.
 - Conception : l'avis du responsable donne le réglage de concept conseillé (bouton pour le prendre) et explique le recul d'efficacité d'un changement de concept.
+- Création du manager refaite (carte du manager, nom, nationalité avec drapeau, âge de 28 à 70 ans) ; éditeur de livrée en « studio » : 8 styles à faire défiler, 4 couleurs (primaire, secondaire, tertiaire, garniture), casque, numéros, préréglages, peinture aléatoire ; format de sauvegarde 41 (couleur tertiaire facultative). Dessin de la voiture provisoire : à remplacer par un rendu d'image (porteur : « beaucoup trop moche »).

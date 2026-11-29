@@ -23,7 +23,8 @@ export const DELEGATION_STANDS_DEFAUT = true;
  * - âge (ans) : sans effet sur la retraite (le joueur ne prend jamais sa retraite à sa place) ;
  * - durée du premier contrat (saisons).
  */
-export const MANAGER_JOUEUR = { trait: 10, valeur: 10, competence: 12, age: 45, dureeContratAnnees: 3 };
+/** Manager du joueur : couches cachées neutres, âge par défaut et bornes de l'âge choisi à la création (ans). */
+export const MANAGER_JOUEUR = { trait: 10, valeur: 10, competence: 12, age: 45, ageMin: 28, ageMax: 70, dureeContratAnnees: 3 };
 
 /** Budget de développement fixé par le joueur (commande `budget.developpement`) : borne haute en multiple du plafond budgétaire. */
 export const BUDGET_JOUEUR = { maxEnPartDuPlafond: 1 };

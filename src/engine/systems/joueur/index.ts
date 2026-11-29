@@ -79,6 +79,8 @@ export const commandePrendreEcurie: DefinitionCommande = {
     const prenom = texte(c.parametres['prenom']), nom = texte(c.parametres['nom']);
     if (!prenom || !nom) return 'Indiquer le prénom et le nom du manager.';
     if (prenom.length > 30 || nom.length > 30) return 'Prénom et nom : 30 caractères au plus.';
+    const age = c.parametres['age'];
+    if (age !== undefined && (!Number.isInteger(age) || (age as number) < MANAGER_JOUEUR.ageMin || (age as number) > MANAGER_JOUEUR.ageMax)) return `Âge : de ${MANAGER_JOUEUR.ageMin} à ${MANAGER_JOUEUR.ageMax} ans.`;
     return null;
   },
   appliquer({ monde }, c) {
@@ -93,7 +95,7 @@ export const commandePrendreEcurie: DefinitionCommande = {
     p.nom = texte(c.parametres['nom']);
     const nat = texte(c.parametres['nationalite']);
     if (nat) p.nationalite = nat.slice(0, 3).toUpperCase();
-    p.anneeNaissance = annee - MANAGER_JOUEUR.age;
+    p.anneeNaissance = annee - (typeof c.parametres['age'] === 'number' ? (c.parametres['age'] as number) : MANAGER_JOUEUR.age);
     p.dateNaissance = String(p.anneeNaissance);
     for (const k of Object.keys(p.traits)) p.traits[k] = MANAGER_JOUEUR.trait;
     for (const k of Object.keys(p.valeurs)) p.valeurs[k] = MANAGER_JOUEUR.valeur;

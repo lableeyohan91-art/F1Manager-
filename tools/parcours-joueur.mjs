@@ -34,7 +34,7 @@ async function parcours(nomAppareil, contexteOptions) {
   // D-214 : nouvelle partie en 4 étapes (manager, départ, écurie, voiture), puis emplacement de sauvegarde.
   const creerPartie = async (prenom, nomM, depart, { emplacement, captures = false } = {}) => {
     await page.getByRole('button', { name: 'Nouvelle partie' }).click();
-    await page.getByRole('heading', { name: 'Votre manager' }).waitFor({ timeout: 60_000 });
+    await page.getByRole('heading', { name: 'Nom', exact: true }).waitFor({ timeout: 60_000 });
     await page.getByLabel('Prénom').fill(prenom);
     await page.getByLabel('Nom', { exact: true }).fill(nomM);
     await page.getByRole('button', { name: 'Suivant ▸' }).click();
@@ -43,7 +43,7 @@ async function parcours(nomAppareil, contexteOptions) {
     await page.getByRole('button', { name: 'Suivant ▸' }).click();
     await page.getByLabel('Nom de l’écurie').fill(`${nomM} Racing`);
     await page.getByRole('button', { name: 'Suivant ▸' }).click();
-    await page.getByRole('button', { name: 'Bande centrale' }).click();
+    await page.getByRole('button', { name: 'Style suivant' }).click();
     if (captures) await capture('02b-voiture');
     await page.getByRole('button', { name: 'Suivant ▸' }).click();
     if (emplacement !== undefined) await page.locator('.emplacement').nth(emplacement).getByRole('button').click();
