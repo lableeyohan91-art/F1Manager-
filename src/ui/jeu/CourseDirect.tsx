@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { Portrait } from './Portrait';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
@@ -274,7 +275,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
           return (
             <section key={id} class={`ce-carte ${v.enCourse ? '' : 'out'}`} style={{ '--ecurie': couleurDe(id) } as Record<string, string>}>
               <div class="ce-carte-tete">
-                <span class="ce-casque" aria-hidden="true">⛑</span>
+                <Portrait p={personne(m, id)} couleur="#fff" taille={36} />
                 <div><span class="ce-place">{v.enCourse ? `${place}${place === 1 ? 'er' : 'e'}` : 'Abandon'}</span><span class="ce-pilote">{court(id)}</span></div>
                 {v.enCourse && tb && (
                   <div class="ce-resume">

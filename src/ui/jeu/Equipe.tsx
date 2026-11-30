@@ -22,6 +22,7 @@ function situation(m: Partie['monde'], x: Personne): string {
 }
 import type { Navigation } from './Jeu';
 import { Image } from './Medias';
+import { Portrait } from './Portrait';
 
 const LIB_COMPETENCES: Record<string, string> = {
   freinage: 'Freinage', viragesLents: 'Virages lents', viragesRapides: 'Virages rapides', motricite: 'Motricité', depassement: 'Dépassement', defense: 'Défense',
@@ -109,7 +110,7 @@ export function FichePersonne({ partie, id, nav, retour }: { partie: Partie; id:
       <button class="btn" onClick={retour}>← Retour</button>
       {msg && <div class="carte retour" role="status">{msg}</div>}
       <div class="carte">
-        <h2 style={{ margin: '0 0 4px' }}>{nom(x)}</h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}><Portrait p={x} taille={64} couleur={(table(m, TABLES.ecuries)[x.ecurie] as unknown as { livree?: { principale: string } } | undefined)?.livree?.principale} /><h2 style={{ margin: '0 0 4px' }}>{nom(x)}</h2></div>
         <p class="muted">{poste(x.poste)} · {age(partie, x)} ans · {x.nationalite} · {situation(m, x)}</p>
         {c && <p>Contrat : {c.salaireMEUR} M€ par an, jusqu’en {c.fin}{c.clauses.statutN1 ? ' · pilote n°1' : ''}{c.nonProlonge ? ' · ne sera pas prolongé' : ''}</p>}
         {!x.joueur && <p>Niveau actuel <strong>{Math.round(niveauMetier(x))}</strong>/20 · potentiel estimé par votre écurie : <strong>{Math.round(est.centre)}</strong> ± {Math.round(est.demiLargeur)}</p>}

@@ -108,3 +108,6 @@
 .objectif-option span { font-weight: 700; } .objectif-option small { font-size: .72rem; }
 .objectif-option.actif { border-color: var(--yellow); }
 @media (max-height: 430px) { .objectif-option { padding: 3px 6px; } .choix-mode { padding: 8px 20px; } .cartes-mode { margin-top: 6px; } .carte-mode { padding: 8px 10px; } }
+
+/* Portraits (visages génériques, ou casque en attendant). */
+.portrait { border-radius: 50%; border: 2px solid; object-fit: cover; background: #222934; flex: none; display: inline-flex; align-items: center; justify-content: center; }

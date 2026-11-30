@@ -7,6 +7,7 @@ import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { apercuQualifications, debutSeanceS, motHumidite, table, TABLES, type Ecurie, type GrandPrix } from '../../engine';
 import { QUALIF_CHRONO, QUALIFS } from '../../engine/balance/course';
+import { Portrait } from './Portrait';
 import { commander, ecurieJoueur, nomCircuit, personne, type Partie } from './partie';
 import { TraceStatique } from './PisteDirect';
 
@@ -162,7 +163,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
           return (
             <section key={id} class="ce-carte" style={{ '--ecurie': couleurs[e.id] ?? '#888' } as Record<string, string>}>
               <div class="ce-carte-tete">
-                <span class="ce-casque" aria-hidden="true">⛑</span>
+                <Portrait p={personne(m, id)} couleur="#fff" taille={36} />
                 <div><span class="ce-place">{dedans ? `${rang}${rang === 1 ? 'er' : 'e'}` : 'Éliminé'}</span><span class="ce-pilote">{court(id)}</span></div>
                 <div class="ce-resume"><span>{dedans ? (s < 2 && rang > limite ? (enPause ? 'éliminé' : 'zone rouge') : enPause && s < 2 ? 'qualifié' : '') : ''}</span></div>
               </div>
