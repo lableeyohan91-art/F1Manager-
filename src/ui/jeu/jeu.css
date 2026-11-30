@@ -1,5 +1,5 @@
 /* Phase 10 — interface du joueur : mobile d'abord (barre de navigation en bas), barre latérale sur ordinateur. */
-.jeu { min-height: 100vh; padding-bottom: 72px; }
+.jeu { min-height: calc(100 * var(--vh)); padding-bottom: 72px; }
 .jeu-entete { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 20; }
 .jeu-titre { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1; }
 .jeu-titre strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -135,7 +135,7 @@ button.lien:hover { text-decoration: underline; }
   .jeu-nav button { min-height: 36px; padding: 2px; }
   .jeu-nav button .ic { font-size: 1rem; }
   .jeu-nav button .lib { font-size: .6rem; }
-  .carte-circuit { max-height: 62vh; }
+  .carte-circuit { max-height: calc(62 * var(--vh)); }
   .jeu-page { padding: 6px 10px 10px; }
   /* Les 11 écrans ne tiennent pas en hauteur : 4 principaux + « Plus », qui déplie la barre sur deux colonnes, par-dessus le contenu. */
   .jeu-nav button { min-height: 44px; }
@@ -150,7 +150,10 @@ button.lien:hover { text-decoration: underline; }
  * aussi le plein écran verrouillé en paysage (main.tsx). Avant : un écran « Tournez votre appareil ».
  */
 .tourner { display: none; }
+/* Tailles relatives à l'écran : échangées quand le jeu est affiché tourné (src/ui/paysage.ts). */
+:root { --vh: 1vh; --vw: 1vw; }
 @media (orientation: portrait) and (max-width: 1099px) {
+  :root { --vh: 1vw; --vw: 1vh; }
   #app { position: fixed; top: 0; left: 0; width: 100vh; height: 100vw; transform-origin: top left; transform: rotate(90deg) translateY(-100%);
     overflow: auto; background: var(--bg); }
 }
@@ -160,7 +163,7 @@ button.lien:hover { text-decoration: underline; }
 .course-haut { display: flex; gap: 12px; align-items: center; }
 .course-commandes { flex: 1 1 55%; min-width: 0; }
 .piste-carte { flex: 1 1 45%; min-width: 0; }
-.piste-direct { width: 100%; max-height: 60vh; display: block; }
+.piste-direct { width: 100%; max-height: calc(60 * var(--vh)); display: block; }
 .vitesses { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 /* D-206 : jauges du pilote, historique des pneus, graphique météo de la course en direct */
 .jauges { display: grid; gap: 6px; margin: 8px 0; }
@@ -185,7 +188,7 @@ button.lien:hover { text-decoration: underline; }
 .ligne-elimination { text-align: center; color: var(--accent); font-size: .75rem; padding: 2px 0; }
 
 /* D-214 : écran titre, création de partie, emplacements, livrée */
-.fond-titre { background-size: cover; background-position: right center; border-radius: var(--radius); min-height: 70vh; display: flex; align-items: center; padding: 24px 5vw; }
+.fond-titre { background-size: cover; background-position: right center; border-radius: var(--radius); min-height: calc(70 * var(--vh)); display: flex; align-items: center; padding: 24px calc(5 * var(--vw)); }
 .ecran-titre { max-width: min(440px, 50%); min-width: 260px; text-align: left; }
 .ecran-titre h1 { text-shadow: 0 2px 12px rgba(0,0,0,.6); }
 .ecran-titre h1 { font-size: 2.2rem; letter-spacing: .04em; margin: 0 0 8px; }
@@ -207,8 +210,8 @@ button.lien:hover { text-decoration: underline; }
 .studio .btn { color: #1b1f24; background: #fff; border-color: #c3cad2; }
 .studio .btn.principal { color: #10302b; background: #6fd3c0; border-color: #6fd3c0; }
 .studio { background: radial-gradient(ellipse at 50% 35%, #f4f6f8 0%, #d9dee4 70%, #c9cfd6 100%); border-radius: var(--radius); padding: 8px 12px 10px; color: #1b1f24; }
-.studio .voiture-livree { width: 100%; max-height: 46vh; display: block; margin: 0 auto 10px; }
-.studio .voiture-livree.vue-dessus { width: auto; height: 46vh; }
+.studio .voiture-livree { width: 100%; max-height: calc(46 * var(--vh)); display: block; margin: 0 auto 10px; }
+.studio .voiture-livree.vue-dessus { width: auto; height: calc(46 * var(--vh)); }
 .barre-studio { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; background: rgba(255,255,255,.55); border-radius: 12px; padding: 6px 10px; }
 .defileur { display: flex; align-items: center; gap: 8px; }
 .defileur .rond { width: 32px; height: 32px; border-radius: 50%; border: none; background: #6fd3c0; color: #10302b; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
@@ -466,3 +469,21 @@ button.lien:hover { text-decoration: underline; }
 .ce-pilotes .ce-carte-qualif { flex: 0 0 auto; overflow: visible; }
 .ce-choix-gommes { flex-wrap: wrap; }
 .ce-choix-gommes .ce-envoyer { padding: 4px 12px; min-height: 0; }
+/* Porteur (30/11) : menu dépliant par pilote en qualifications. */
+.ce-tete-bouton { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ce-tete-bouton:disabled { cursor: default; }
+.ce-fleche { margin-left: auto; font-size: 1.1rem; }
+.ce-menu { padding: 2px 8px 8px; display: flex; flex-direction: column; gap: 6px; }
+.ce-menu-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ce-menu-titre { font-size: .7rem; text-transform: uppercase; color: var(--muted); min-width: 52px; }
+.ce-menu-aide { font-size: .68rem; color: var(--muted); margin: 0; }
+.ce-menu .ce-gomme { width: 30px; height: 30px; cursor: pointer; flex-direction: column; line-height: 1; font-size: .72rem; }
+.ce-menu .ce-gomme small { font-size: .55rem; font-weight: 600; }
+.ce-menu .ce-gomme.choisie { background: var(--g); color: #111; }
+.ce-menu .ce-train { margin-left: 0; }
+.ce-puce { font-size: .72rem; border: 1px solid var(--line); background: #10131a; color: var(--text); border-radius: 999px; padding: 4px 9px; cursor: pointer; }
+.ce-puce.choisie { background: var(--yellow); border-color: var(--yellow); color: #111; }
+.ce-menu .ce-envoyer { padding: 5px 12px; min-height: 0; }
+.ce-prevus { margin: 0; padding-left: 16px; font-size: .72rem; color: var(--yellow); }
+.jeu .ce-menu .btn.ce-envoyer { font-size: .78rem; letter-spacing: 0; padding: 6px 10px; width: auto; }
+.ce-menu .ce-puce { padding: 3px 7px; font-size: .68rem; }

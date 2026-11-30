@@ -63,7 +63,7 @@
 
 /* Actualités : boîte de messages (liste à gauche, article à droite). */
 .boite-messages { display: grid; grid-template-columns: minmax(220px, 40%) 1fr; gap: 12px; min-height: 360px; }
-.boite-liste { list-style: none; margin: 0; padding: 0; max-height: 70vh; overflow-y: auto; border-right: 1px solid var(--line); padding-right: 6px; }
+.boite-liste { list-style: none; margin: 0; padding: 0; max-height: calc(70 * var(--vh)); overflow-y: auto; border-right: 1px solid var(--line); padding-right: 6px; }
 .boite-liste li { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 10px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.04); }
 .boite-liste li:hover { background: rgba(255,255,255,.04); }
 .boite-liste li.actif { background: rgba(225,6,0,.18); box-shadow: inset 3px 0 0 var(--accent); }
@@ -78,14 +78,14 @@
 .boite-source { display: flex; align-items: center; gap: 12px; border-radius: 12px; overflow: hidden; background: #1b2029; grid-template-columns: none; min-height: 0; box-shadow: none; animation: none; }
 .boite-source .depeche-source { padding: 10px 14px; align-self: stretch; }
 .boite-source .depeche-logo { font-size: 1.2rem; padding: 6px 10px; }
-@media (max-height: 500px) { .boite-messages { min-height: 0; } .boite-liste { max-height: 62vh; } .boite-detail h3 { font-size: 1.25rem; } }
+@media (max-height: 500px) { .boite-messages { min-height: 0; } .boite-liste { max-height: calc(62 * var(--vh)); } .boite-detail h3 { font-size: 1.25rem; } }
 .mini-trace { position: relative; height: 110px; border-radius: 10px; overflow: hidden; margin: 6px 0; border: 1px solid var(--line); }
 .mini-trace .piste-direct { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
 @media (max-height: 500px) { .mini-trace { height: 80px; } }
 
 /* Réactions des supporters (dépêche « réseaux sociaux »). */
 .depeche.social .depeche-source { background: linear-gradient(160deg, #10324a, #1d8ac9); }
-.posts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
+.posts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: calc(46 * var(--vh)); overflow-y: auto; }
 .posts li { background: #1f252f; border-radius: 10px; padding: 7px 10px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
 .posts strong { color: #5ec8e5; font-size: .82rem; grid-column: 1 / -1; }
 .posts span { font-size: .9rem; color: #e3e7ec; }

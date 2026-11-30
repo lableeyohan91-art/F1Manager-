@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { App } from './App';
 import { Jeu } from './jeu/Jeu';
 import './style.css';
+import { adapterAuPaysage } from './paysage';
 
 /** Phase 10 : l'écran de jeu par défaut ; le diagnostic (outil de conception) à l'adresse #diagnostic. */
 function Racine() {
@@ -20,6 +21,8 @@ function Racine() {
   );
 }
 
+adapterAuPaysage();
+addEventListener('load', adapterAuPaysage); // feuilles de style chargées après le script
 render(<Racine />, document.getElementById('app') as HTMLElement);
 
 // Porteur (30/11) : application installable depuis Chrome (« Ajouter à l'écran d'accueil ») : service hors ligne, réseau d'abord.

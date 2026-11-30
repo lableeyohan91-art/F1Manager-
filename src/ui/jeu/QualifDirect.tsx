@@ -18,6 +18,8 @@ const VITESSE_DEFAUT = 8;
 const VITESSE_MAX = 0;
 const PAS_MAX_MS = 60;
 const PNEU: Record<string, string> = { tendre: 'T', moyen: 'M', dur: 'D', intermediaire: 'I', pluie: 'P' };
+/** Délais proposés avant une sortie (minutes). */
+const DELAIS_MIN = [0, 1, 2, 3, 5, 8] as const;
 const NOM_PNEU: Record<string, string> = { tendre: 'tendres', moyen: 'moyens', dur: 'durs', intermediaire: 'intermédiaires', pluie: 'pluie' };
 type ChoixPneus = { compose: string; train: string };
 const SEANCES = ['Q1', 'Q2', 'Q3'];
@@ -37,6 +39,10 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [, setVersion] = useState(0);
   // D-213 : pneus de la prochaine sortie, par pilote ('' : choix du stratège).
   const [pneus, setPneus] = useState<Record<string, ChoixPneus>>({});
+  // Porteur (30/11) : un menu dépliant par pilote (pneus, quand l'envoyer, quand le rappeler) ; un seul ouvert à la fois.
+  const [ouvert, setOuvert] = useState<string | null>(null);
+  const [delai, setDelai] = useState<Record<string, number>>({}); // minutes avant la sortie (0 : maintenant)
+  const [nbTours, setNbTours] = useState<Record<string, 1 | 2>>({});
   const dernier = useRef({ rouge: -1, pluie: false, zone: new Set<string>() });
   const a = apercuQualifications(m, gpId, t);
   const court = (id: string) => personne(m, id)?.nom ?? id;
@@ -95,11 +101,13 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     } });
     return r;
   };
-  const ordre = (id: string, action: 'envoyer' | 'rappeler', tours: 1 | 2 = 1) => {
-    const tempsS = Math.min(C.dureesMin[s]! * 60 - 1, Math.ceil((rel + 1) / C.pasS) * C.pasS);
+  const maintenantS = () => Math.min(C.dureesMin[s]! * 60 - 1, Math.ceil((rel + 1) / C.pasS) * C.pasS);
+  const ordre = (id: string, action: 'envoyer' | 'rappeler', tours: 1 | 2 = 1, instantS?: number) => {
+    const tempsS = instantS ?? maintenantS();
+    const plusTard = tempsS > maintenantS();
     const ch = pneus[id];
     const r = commander(partie, 'qualif.ordre', { grandPrix: gpId, ecurie: e.id, pilote: id, seance: s + 1, tempsS, action, ...(tours === 2 ? { tours: 2 } : {}), ...(action === 'envoyer' && ch?.compose ? { compose: ch.compose } : {}), ...(action === 'envoyer' && ch?.train ? { train: ch.train } : {}) });
-    setJournal((j) => [`${SEANCES[s]} ${mmss(rel)} — ${r.ok ? `${court(id)} : ${action === 'envoyer' ? `en piste (${tours} tour${tours > 1 ? 's' : ''} lancé${tours > 1 ? 's' : ''})` : 'rappelé au garage'}` : `refusé : ${r.motif}`}`, ...j]);
+    setJournal((j) => [`${SEANCES[s]} ${mmss(rel)} — ${r.ok ? `${court(id)} : ${action === 'envoyer' ? `${plusTard ? `sortie prévue à ${mmss(duree - tempsS)} de la fin` : 'en piste'} (${tours} tour${tours > 1 ? 's' : ''} lancé${tours > 1 ? 's' : ''})` : plusTard ? `rentrera au stand à ${mmss(duree - tempsS)} de la fin` : 'rappelé au garage'}` : `refusé : ${r.motif}`}`, ...j]);
     setVersion((v) => v + 1);
   };
   const meilleur = seance.classement[0]?.meilleur ?? null;
@@ -173,28 +181,50 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
           const dedans = seance.participants.includes(id);
           const st = statut(id), rang = seance.classement.findIndex((c) => c.pilote === id) + 1;
           const tr = trainsRestants(id), choix = pneus[id];
+          const deplie = ouvert === id && dedans && !fini && !enPause;
+          const d = delai[id] ?? 0, n = nbTours[id] ?? 1;
+          const departS = Math.min(C.dureesMin[s]! * 60 - 1, maintenantS() + d * 60);
+          // Les tours tiennent-ils avant le damier ? (sortie + tours lancés)
+          const tient = departS + a.tempsTourS * (C.facteurSortie + n) <= C.dureesMin[s]! * 60;
+          const so = seance.sorties.find((x) => x.pilote === id && x.departS <= rel && rel < x.finS);
+          const lance = so?.tours.find((l) => l.debutS <= rel && rel < l.finS);
+          const encoreUn = lance && so && so.tours.indexOf(lance) < so.tours.length - 1;
+          const prevus = (gp.direct?.qualif?.ordres ?? []).filter((o) => o.pilote === id && o.seance === s + 1 && o.tempsS > rel);
           return (
-            <section key={id} class="ce-carte ce-carte-qualif" style={{ '--ecurie': couleurs[e.id] ?? '#888' } as Record<string, string>}>
-              <div class="ce-carte-tete">
+            <section key={id} class={`ce-carte ce-carte-qualif ${deplie ? 'deplie' : ''}`} style={{ '--ecurie': couleurs[e.id] ?? '#888' } as Record<string, string>}>
+              <button class="ce-carte-tete ce-tete-bouton" disabled={!dedans || fini || enPause} onClick={() => setOuvert(ouvert === id ? null : id)} aria-expanded={deplie}>
                 <Portrait p={personne(m, id)} couleur="#fff" taille={36} />
                 <div><span class="ce-place">{dedans ? `${rang}${rang === 1 ? 'er' : 'e'}` : 'Éliminé'}</span><span class="ce-pilote">{court(id)}</span></div>
                 <div class="ce-resume"><span>{dedans ? (s < 2 && rang > limite ? (enPause ? 'éliminé' : 'zone rouge') : enPause && s < 2 ? 'qualifié' : '') : ''}</span></div>
-              </div>
-              {dedans && !fini && !enPause && <>
-                <p class="ce-statut">{st.texte}</p>
-                {!st.enPiste && (
-                  <div class="ce-choix-gommes">
+                {dedans && !fini && !enPause && <span class="ce-fleche">{deplie ? '▾' : '▸'}</span>}
+              </button>
+              {dedans && !fini && !enPause && <p class="ce-statut">{st.texte}{choix?.compose ? ` · prochains pneus : ${NOM_PNEU[choix.compose]}${choix.train === 'use' ? ' (usés)' : ''}` : ''}</p>}
+              {deplie && <div class="ce-menu">
+                {!st.enPiste && <>
+                  <div class="ce-menu-ligne"><span class="ce-menu-titre">Pneus</span>
                     {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((g) => (
-                      <button key={g} class={`ce-gomme g-${g} ${choix?.compose === g ? 'choisie' : ''}`} title={`${NOM_PNEU[g]}${tr[g] ? ` : ${tr[g]!.neufs} neuf(s), ${tr[g]!.uses} usé(s)` : ''}`} onClick={() => setPneus({ ...pneus, [id]: { compose: choix?.compose === g ? '' : g, train: choix?.train ?? '' } })}>{PNEU[g]}</button>
+                      <button key={g} class={`ce-gomme g-${g} ${choix?.compose === g ? 'choisie' : ''}`} title={NOM_PNEU[g]} onClick={() => setPneus({ ...pneus, [id]: { compose: choix?.compose === g ? '' : g, train: choix?.train ?? '' } })}>{PNEU[g]}<small>{tr[g] ? tr[g]!.neufs : 0}</small></button>
                     ))}
                     <button class={`ce-train ${choix?.train === 'use' ? 'choisie' : ''}`} title="Train déjà utilisé : garde un train neuf pour la course" onClick={() => setPneus({ ...pneus, [id]: { compose: choix?.compose ?? '', train: choix?.train === 'use' ? '' : 'use' } })}>usé</button>
-                    {/* Porteur (30/11, téléphone) : boutons d'envoi sur la même ligne que les pneus (avant : sous eux, coupés par la hauteur de la carte). */}
-                    <button class="btn principal ce-envoyer" onClick={() => ordre(id, 'envoyer', 1)}>Envoyer</button>
-                    <button class="btn ce-envoyer" onClick={() => ordre(id, 'envoyer', 2)} title="Deux tours lancés">×2</button>
                   </div>
-                )}
-                {st.enPiste && <div class="ce-actions"><button class="btn principal" onClick={() => ordre(id, 'rappeler')}>Rappeler au stand</button></div>}
-              </>}
+                  <p class="ce-menu-aide">Chiffre : trains neufs restants. Sans choix : le stratège décide.</p>
+                  <div class="ce-menu-ligne"><span class="ce-menu-titre">Quand</span>
+                    {DELAIS_MIN.map((x) => <button key={x} class={`ce-puce ${d === x ? 'choisie' : ''}`} onClick={() => setDelai({ ...delai, [id]: x })}>{x === 0 ? 'Maintenant' : `+${x} min`}</button>)}
+                  </div>
+                  <div class="ce-menu-ligne"><span class="ce-menu-titre">Tours</span>
+                    {([1, 2] as const).map((x) => <button key={x} class={`ce-puce ${n === x ? 'choisie' : ''}`} onClick={() => setNbTours({ ...nbTours, [id]: x })}>{x} tour{x > 1 ? 's' : ''} lancé{x > 1 ? 's' : ''}</button>)}
+                  </div>
+                  <div class="ce-menu-ligne">
+                    <button class="btn principal ce-envoyer" disabled={!tient} onClick={() => { ordre(id, 'envoyer', n, departS); setDelai({ ...delai, [id]: 0 }); }}>{d === 0 ? 'Envoyer maintenant' : `Programmer la sortie (à ${mmss(duree - departS)} de la fin)`}</button>
+                    {!tient && <span class="ce-menu-aide">Trop tard : les tours ne tiendraient pas avant le drapeau à damier.</span>}
+                  </div>
+                </>}
+                {st.enPiste && <div class="ce-menu-ligne"><span class="ce-menu-titre">Rappeler</span>
+                  <button class="btn principal ce-envoyer" onClick={() => ordre(id, 'rappeler')}>Maintenant</button>
+                  {encoreUn && <button class="btn ce-envoyer" onClick={() => ordre(id, 'rappeler', 1, Math.min(C.dureesMin[s]! * 60 - 1, Math.ceil(lance!.finS / C.pasS) * C.pasS))} title="Termine le tour lancé en cours, puis rentre au lieu d'en faire un autre">Après ce tour</button>}
+                </div>}
+                {prevus.length > 0 && <ul class="ce-prevus">{prevus.map((o, k) => <li key={k}>Prévu : {o.action === 'envoyer' ? `sortie à ${mmss(duree - o.tempsS)} de la fin${o.compose ? `, ${NOM_PNEU[o.compose]}` : ''}, ${o.tours ?? 1} tour${(o.tours ?? 1) > 1 ? 's' : ''}` : `retour au stand à ${mmss(duree - o.tempsS)} de la fin`}</li>)}</ul>}
+              </div>}
             </section>
           );
         })}
