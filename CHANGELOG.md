@@ -1022,3 +1022,4 @@ Aucun code à ce stade.
 - **Application installable** depuis Chrome (« Installer l'application » / « Ajouter à l'écran d'accueil ») : icône APEX, plein écran en paysage, service hors ligne qui charge toujours la dernière version publiée.
 - Dépêches : un même fait repris par plusieurs journaux ne s'affiche qu'une fois. Scandale : le texte dit ce que la presse révèle et ce que cela coûte à l'écurie.
 - **Grille plus stable** : une écurie garde plus volontiers un titulaire qui fait le travail (prime de maintien, progression attendue comptée). Changements de pilote par saison : 6,3 → 4,0 en moyenne (cible 1 à 3 non atteinte).
+- **Téléphone tenu droit** : le jeu s'affiche directement tourné en paysage (plus d'écran « Tournez votre appareil ») ; au premier toucher, il demande le plein écran verrouillé en paysage quand le navigateur l'accepte.

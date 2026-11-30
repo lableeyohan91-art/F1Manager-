@@ -12,14 +12,9 @@ function Racine() {
     addEventListener('hashchange', f);
     return () => removeEventListener('hashchange', f);
   }, []);
-  // D-177 : le jeu se joue exclusivement en paysage ; en portrait, une invitation à tourner l'appareil couvre l'écran (CSS).
+  // D-177 : le jeu se joue exclusivement en paysage ; en portrait, il est affiché tourné (jeu.css, porteur 30/11).
   return (
     <>
-      <div class="tourner" role="alert">
-        <span class="tourner-icone" aria-hidden="true">⟲</span>
-        <strong>Tournez votre appareil</strong>
-        <span class="muted">Le jeu se joue en mode paysage.</span>
-      </div>
       {hash.startsWith('#diagnostic') ? <App /> : <Jeu />}
     </>
   );
@@ -31,3 +26,13 @@ render(<Racine />, document.getElementById('app') as HTMLElement);
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   addEventListener('load', () => { void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined); });
 }
+
+// Porteur (30/11) : au premier toucher sur téléphone, plein écran verrouillé en paysage (si le navigateur l'accepte ; sinon le jeu reste
+// affiché tourné, voir jeu.css).
+const paysage = () => {
+  removeEventListener('pointerdown', paysage);
+  if (matchMedia('(max-width: 1099px), (max-height: 1099px)').matches && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+    void document.documentElement.requestFullscreen().then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => undefined);
+  }
+};
+addEventListener('pointerdown', paysage);

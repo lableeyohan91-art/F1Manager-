@@ -144,12 +144,15 @@ button.lien:hover { text-decoration: underline; }
   .jeu-nav.ouvert { display: grid; grid-template-columns: repeat(2, var(--rail)); grid-auto-rows: 44px; align-content: start; width: calc(2 * var(--rail) + env(safe-area-inset-left)); box-shadow: 6px 0 16px rgba(0,0,0,.5); }
   .jeu-nav.ouvert button.secondaire { display: flex; }
 }
-/* Portrait : invitation à tourner l'appareil (téléphones et tablettes). */
+/*
+ * Portrait (porteur, 30/11 : « au lieu d'afficher ça, ça s'allume direct en paysage ») : le jeu est affiché tourné d'un quart de tour,
+ * dans un cadre aux dimensions d'un écran paysage (les fenêtres en position fixe tournent avec lui) ; au premier toucher, le jeu demande
+ * aussi le plein écran verrouillé en paysage (main.tsx). Avant : un écran « Tournez votre appareil ».
+ */
 .tourner { display: none; }
 @media (orientation: portrait) and (max-width: 1099px) {
-  .tourner { display: flex; position: fixed; inset: 0; z-index: 1000; background: var(--bg); color: var(--text); flex-direction: column;
-    align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px; }
-  .tourner-icone { font-size: 3rem; line-height: 1; }
+  #app { position: fixed; top: 0; left: 0; width: 100vh; height: 100vw; transform-origin: top left; transform: rotate(90deg) translateY(-100%);
+    overflow: auto; background: var(--bg); }
 }
 /* Phase 13e : course en direct */
 .course-direct tr.nous td { color: var(--accent); font-weight: 600; }
