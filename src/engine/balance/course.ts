@@ -159,8 +159,8 @@ export const QUALIFS = { partFormeWeekend: 0.6, aleaQualifPct: 0.2, q3: 10, tent
  * pauses entre elles `pausesMin` ; pas du chronomètre `pasS` (s, affichage et ordres). Une sortie = tour de sortie (temps du tour ×
  * `facteurSortie`), 1 ou 2 tours lancés (le second plus lent : usure du train, D-213), tour de rentrée (× `facteurRentree`) ; au plus
  * `sortiesMax` sorties par séance, `garageMinS` s au garage entre deux sorties. Piste qui s'améliore de `evolutionParMinute` % par minute
- * * depuis le début de Q1 (≈ 0,3 % sur une Q1, ≈ 1 % de Q1 à Q3, ordre de grandeur réel). Trafic : probabilité `traficBase` × (voitures en piste au même moment
- * − 1), bornée à `traficMax`, perte entre `perteTraficMin` et `perteTraficMax` % du tour. Drapeau rouge : probabilité `rougeParSeance` ×
+ * * depuis le début de Q1 (≈ 0,3 % sur une Q1, ≈ 1 % de Q1 à Q3, ordre de grandeur réel). Trafic : voir D-225 plus bas (gêne par la proximité en piste),
+ * perte entre `perteTraficMin` et `perteTraficMax` % du tour. Drapeau rouge : probabilité `rougeParSeance` ×
  * risque du circuit / `risqueReference`, à un moment entre `rougeEntre` de la séance ; les tours en cours sont perdus, la sortie interrompue
  * est rendue ; reprise `repriseS` s plus tard (chronomètre arrêté). Météo à part de la course (veille, même climat du mois) : départ sous la
  * pluie avec la probabilité du mois × `partPluieDebut`, averse en cours avec × `partAverse` ; humidité qui monte et sèche comme en course,
@@ -205,17 +205,26 @@ export const STRATEGIES_VARIEES = {
 export const QUALIF_CHRONO = {
   dureesMin: [18, 15, 12] as const, pausesMin: [7, 8] as const, pasS: 10,
   facteurSortie: 1.3, facteurRentree: 1.2, sortiesMax: 3, garageMinS: 60,
-  evolutionParMinute: 0.015, traficBase: 0.06, traficMax: 0.45, perteTraficMin: 0.2, perteTraficMax: 1,
+  evolutionParMinute: 0.015, perteTraficMin: 0.2, perteTraficMax: 1,
+  /**
+   * D-225 (porteur, 30/11 : « choisir le moment où partir comme en vrai, pour être le moins gêné possible, en tenant compte de la piste
+   * qui s'améliore ») — gêne par la PROXIMITÉ en piste, et non plus par le nombre de voitures en piste (avant : `traficBase` 0,06 par
+   * voiture, plafond 0,45). Un tour lancé est suivi en `echantillons` points ; une voiture juste devant (à moins de `proximite` tour)
+   * gêne : lente (tour de sortie ou de rentrée) avec la probabilité `geneLente` (perte entre `perteTraficMin` et `perteTraficMax` %),
+   * rapide (tour lancé) avec `geneRapide` (perte jusqu'à `perteRapideMax` %, air perturbé). Le stratège estime la gêne de chaque moment
+   * possible face aux sorties déjà annoncées des autres, avec une erreur `erreurAffluence` (% du tour, écart type). Valeurs PROVISOIRES (D-120).
+   */
+  proximite: 0.02, echantillons: 12, geneLente: 0.75, geneRapide: 0.25, perteRapideMax: 0.3,
   rougeParSeance: 0.05, risqueReference: 3, rougeEntre: [0.1, 0.9] as const, repriseS: 300,
   partPluieDebut: 0.5, partAverse: 0.5, averseDureeMin: [10, 40] as const,
   planSorties: [0.3, 0.75] as const, toursDerniereSortie: 2 as const, planUneSeule: 0.72, margeUneSortie: 3, horizonRadarMin: 10,
   /**
    * D-225 (A) : le stratège décale chaque sortie de son plan parmi `decalages` (part de la séance) pour éviter les voitures déjà
-   * annoncées en piste ; il estime l'affluence avec une erreur de `erreurAffluence` voiture(s) (écart type). (B) : un tour lancé gêné
+   * annoncées en piste (voir la gêne par proximité ci-dessus). (B) : un tour lancé gêné
    * (trafic ou erreur), le dernier d'une sortie, est refait aussitôt s'il reste le temps de le boucler avant le damier (au plus
    * `toursRefaitsMax` par sortie). Valeurs PROVISOIRES (D-120).
    */
-  decalages: [-0.12, -0.06, 0, 0.06, 0.1] as const, erreurAffluence: 1.5, toursRefaitsMax: 1,
+  decalages: [-0.12, -0.06, 0, 0.06, 0.1] as const, erreurAffluence: 0.15, toursRefaitsMax: 1,
 };
 
 /**
