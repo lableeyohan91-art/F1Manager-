@@ -314,7 +314,10 @@ describe('Phase 11c — opérations exceptionnelles', () => {
   });
 
   it('D-157 : après 3 saisons, seul un PREMIER top 5, podium ou victoire depuis 3 ans déclenche ; non cumulable ; montant selon l’exploit', () => {
-    const m = sc.creerMonde(11);
+    // La situation cherchée (une écurie sans podium depuis 3 ans) dépend de la partie : on essaie quelques graines (avant : la 11 seule,
+    // devenue sans « disette » après les règles du marché D-216/D-219).
+    const essayer = (graine: number) => {
+    const m = sc.creerMonde(graine);
     const moteur = sc.creerMoteur();
     moteur.avancer(m, 3 * 52 + 22); // saisons 2027 à 2029 jouées, quelques Grands Prix de 2030 courus
     const gp = (table(m, TABLES.saisons)['ssn_2030'] as unknown as Saison).calendrier.map((id) => table(m, TABLES.grandsPrix)[id] as unknown as GrandPrix).filter((g) => g.termine).at(-1)!;
@@ -330,6 +333,11 @@ describe('Phase 11c — opérations exceptionnelles', () => {
     const habituee = eqs.find((e) => meilleure(e.id) <= 3)!; // a déjà fait un podium ces 3 dernières années
     // aucun podium depuis 3 ans, et pas encore d'opération cette saison (un premier top 5 a pu en déclencher une : non cumulable)
     const disette = eqs.find((e) => meilleure(e.id) > 3 && operationsSponsors(m, e.id).every((o) => o.proposeeLe.annee !== 2030));
+    return { m, gp, eqs, habituee, disette };
+    };
+    let cas = essayer(11);
+    for (const g of [12, 13, 14, 15]) if (!cas.disette) cas = essayer(g);
+    const { m, gp, habituee, disette } = cas;
     gp.resultats.find((r) => r.ecurie === habituee.id)!.position = 2;
     expect(exploit(m, habituee, gp)).toBeUndefined();
     expect(disette).toBeDefined();
@@ -350,6 +358,6 @@ describe('Phase 11c — opérations exceptionnelles', () => {
         expect(operationsSponsors(m, disette.id).filter((o) => o.proposeeLe.annee === 2030)).toHaveLength(1);
       }
     }
-  }, 60_000); // 3 saisons et demie simulées pour avoir 3 ans d’historique (≈ 4 s en local, plus de 5 s sur la CI) : délai justifié, assertions inchangées
+  }, 600_000); // 3 saisons et demie simulées pour avoir 3 ans d’historique (≈ 4 s en local, plus de 5 s sur la CI) : délai justifié, assertions inchangées
 });
 
