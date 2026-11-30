@@ -1,5 +1,7 @@
-# Intégration continue : à chaque envoi, vérification des types, pureté du moteur, tests, construction.
-# Sur la branche main, publication du site sur GitHub Pages.
+# Intégration continue (D-229) : la publication n'attend plus les contrôles.
+# - « publier » : sur main, construit le site et le met en ligne tout de suite (environ 1 minute).
+# - « verifier » : en parallèle, vérification des types, pureté du moteur, tests, simulation, équilibrage.
+#   Un échec est signalé (croix rouge sur GitHub) mais ne bloque plus la mise en ligne.
 name: Vérification et publication
 
 on:
@@ -10,16 +12,42 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
+  publier:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # Un nouvel envoi remplace la publication en cours.
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploiement
+        uses: actions/deploy-pages@v4
+
   verifier:
     runs-on: ubuntu-latest
+    # Un nouvel envoi remplace la vérification en cours (seul le dernier état compte).
+    concurrency:
+      group: verification-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,18 +61,3 @@ jobs:
       - run: npm run simuler -- --graine 42 --saisons 50
       - run: npm run equilibrage -- --graines 10 --saisons 10 > /dev/null
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: dist
-
-  publier:
-    if: github.ref == 'refs/heads/main'
-    needs: verifier
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
-    steps:
-      - id: deploiement
-        uses: actions/deploy-pages@v4

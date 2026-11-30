@@ -1025,3 +1025,4 @@ Aucun code à ce stade.
 - **Téléphone tenu droit** : le jeu s'affiche directement tourné en paysage (plus d'écran « Tournez votre appareil ») ; au premier toucher, il demande le plein écran verrouillé en paysage quand le navigateur l'accepte.
 - Application installée : mode d'affichage « application » standard (plus compatible ; plein écran quand le téléphone l'accepte), icônes séparées « normale » et « masquable ».
 - Application installée : fiche d'application alignée sur celle de Paddock, qui s'installe bien sur le même site (orientation libre, mode standard, sans identifiant ni plein écran imposés) ; le paysage est géré par le jeu (affichage tourné, plein écran au premier toucher).
+- **Mise en ligne en environ 1 minute** (D-229) : le site est publié dès sa construction ; les tests et la mesure d'équilibrage (environ 24 minutes) tournent à côté sans bloquer.
