@@ -38,3 +38,14 @@ Nouveaux titulaires apparus en pleine saison (semaines 4 à 48) : 0.00 par saiso
 1. Accepter ~4 comme réaliste.
 2. Retarder un peu les retraites et reconversions des titulaires (âge, niveau) : environ −0,5 à −1 changement par saison.
 3. Contrats plus longs pour les pilotes établis (2 à 3 ans au lieu de 1 à 2) : moins de fins de contrat chaque année.
+
+## Durée des contrats (porteur : « les contrats d'un an, on en a beaucoup ? »)
+
+| Contrats | Nombre | 1 an | 2 ans | 3 ans | 4 ans et + |
+|---|---|---|---|---|---|
+| Tous | 431 | 16 % | 33 % | 46 % | 2 % |
+| Prolongations (même écurie) | 258 | 28 % | 32 % | 36 % | 0 % |
+| Nouvelles signatures | 173 | 0 % | 35 % | 61 % | 5 % |
+| Pilotes établis (niveau ≥ 15) | 335 | 19 % | 39 % | 39 % | 1 % |
+| Pilotes de 30 ans et plus | 164 | 43 % | 49 % | 0 % | 0 % |
+| Jeunes (25 ans et moins) | 154 | 0 % | 0 % | 97 % | 3 % |
