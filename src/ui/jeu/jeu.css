@@ -550,3 +550,18 @@ button.lien:hover { text-decoration: underline; }
 .tel-accueil .liste-decisions .muted { font-size: .74rem; }
 .tel-accueil .liste-decisions .etiquette { font-size: .58rem; }
 .telephone .tel-detail p, .telephone .tel-liste p { font-size: .82rem; margin: 4px 0; }
+.tel-liste .tel-onglets { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; scrollbar-width: none; }
+.tel-liste .tel-onglets .btn { flex: 0 0 auto; padding: 5px 10px; font-size: .78rem; min-height: 0; }
+.tel-deux-colonnes .liste-personnes li { padding: 6px 8px; }
+.tel-deux-colonnes .liste-personnes li strong { font-size: .86rem; }
+.tel-deux-colonnes .liste-personnes li.choisi { background: rgba(225,6,0,.14); box-shadow: inset 3px 0 0 var(--accent); }
+.tel-marche .case { display: block; margin: 4px 0; }
+/* D-232 : actualités sur téléphone (déjà en liste / article) : onglets sur une ligne, boîte à la hauteur de l'écran. */
+.telephone .onglets { flex-wrap: nowrap; overflow-x: auto; margin: 4px 0 6px; scrollbar-width: none; }
+.telephone .onglets .btn { flex: 0 0 auto; padding: 5px 10px; font-size: .78rem; min-height: 0; }
+.telephone .boite-messages { height: calc(100 * var(--vh) - var(--entete) - 74px); min-height: 0; grid-template-columns: minmax(0, 42%) 1fr; gap: 8px; }
+.telephone .boite-liste { max-height: none; height: 100%; }
+.telephone .boite-liste li { padding: 6px 8px; }
+.telephone .boite-detail { overflow-y: auto; min-height: 0; }
+.telephone .boite-detail h3 { font-size: 1.1rem; margin: 8px 0 6px; }
+.telephone .boite-detail p { font-size: .84rem; }

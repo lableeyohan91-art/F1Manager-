@@ -1043,3 +1043,4 @@ Aucun code à ce stade.
 - **v1.13** : le plein écran se déclenche au relâchement du doigt ou au clic (sur écran tactile, le simple appui n'autorise pas le plein écran : il ne s'activait qu'au hasard).
 - **v1.14** : échelle des potentiels (D-231) : Verstapen 19, meilleurs jeunes à 18, très bons à 17 ; pilotes générés au départ beaucoup moins souvent à 19–20. Nouvelles parties seulement.
 - **v1.15** : affichage téléphone (D-232), étape 1 : détecté automatiquement selon la hauteur de l'écran ; en-tête plus fin, plus de photo en haut des écrans ; accueil en deux colonnes (décisions et messages à gauche, prochain Grand Prix, championnat et finances à droite) qui tient dans l'écran.
+- **v1.16** : affichage téléphone (D-232), étape 2 : marché (postes en onglets, candidats à gauche, fiche et offre à droite), équipe (effectif à gauche, pilotes en tête ; fiche ou fins de contrat à droite), actualités à la hauteur de l'écran.

@@ -1,4 +1,5 @@
 /** Phase 10 — écrans Équipe, fiche d'une personne, Marché. Toutes les actions passent par les commandes du moteur. */
+import { useTelephone } from '../affichage';
 import { useState } from 'preact/hooks';
 import {
   avisProlongation, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
@@ -61,6 +62,41 @@ export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }
   const gens = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((x) => x.statut === 'actif' && x.ecurie === e.id);
   const ordre = Object.keys(LIBELLES_POSTES);
   gens.sort((a, b) => ordre.indexOf(a.poste) - ordre.indexOf(b.poste) || (a.nom < b.nom ? -1 : 1));
+  const telephone = useTelephone();
+  const [choisi, setChoisi] = useState<string | null>(null);
+  // D-232 : sur téléphone, effectif à gauche (fins de contrat en tête), fiche à droite ; sans sélection, la droite montre les fins de contrat.
+  if (telephone) return (
+    <div class="tel-deux-colonnes tel-equipe">
+      <div class="tel-liste">
+        <ul class="liste-personnes">
+          {[...gens].sort((a, b) => Number(!a.poste.startsWith('pilote')) - Number(!b.poste.startsWith('pilote'))).map((x) => {
+            const c = contratEmploi(m, x.id);
+            const alerte = c && (c.demandeAugmentation !== undefined || (c.demandeDepart && !c.demandeDepart.refusee) || c.fin === m.date.annee);
+            return (
+              <li key={x.id} class={choisi === x.id ? 'choisi' : ''} onClick={() => setChoisi(x.id)}>
+                <div>
+                  <strong>{nom(x)}</strong>{x.joueur && <span class="badge">vous</span>}
+                  <div class="muted petit">{poste(x.poste)} · {age(partie, x)} ans{c ? ` · jusqu’en ${c.fin}` : ''}</div>
+                </div>
+                <div class="droite">
+                  {!x.joueur && <span class="num">{Math.round(niveauMetier(x))}</span>}
+                  {alerte && <span class="point-alerte" title="Une décision vous attend" />}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div class="tel-detail">
+        {choisi ? <FichePersonne partie={partie} id={choisi} nav={nav} retour={() => setChoisi(null)} /> : (
+          <>
+            <CarteProlongations partie={partie} nav={nav} />
+            <p class="muted petit">Touchez une personne à gauche pour voir sa fiche, son contrat et ses demandes.</p>
+          </>
+        )}
+      </div>
+    </div>
+  );
   return (
     <>
     <CarteProlongations partie={partie} nav={nav} />
@@ -386,6 +422,8 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
   const e = ecurieJoueur(m)!;
   const [filtre, setFiltre] = useState<string>('pilote_titulaire');
   const [masquerSignes, setMasquerSignes] = useState(true);
+  const [choisi, setChoisi] = useState<string | null>(null);
+  const telephone = useTelephone();
   const [msg, noter] = useRetour();
   const offres = Object.values(table(m, TABLES.offres)) as unknown as OffreMarche[];
   const mesOffres = offres.filter((o) => o.ecurie === e.id);
@@ -402,6 +440,86 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
     .map((x) => ({ x, n: niveauMetier(x) }))
     .sort((a, b) => b.n - a.n)
     .slice(0, 40);
+  // D-232 : sur téléphone, liste des cibles à gauche (postes en onglets), fiche et offre à droite ; sans sélection, la droite montre
+  // ce qui attend une réponse (rachats, propositions de l'équipe), mes offres et la boîte de réception.
+  if (telephone) {
+    const blocRachats = rachats.map((o) => {
+      const p = personne(m, o.personne);
+      return (
+        <div key={o.id} class="carte alerte-carte">
+          <h3>❗ {nomEcurie(m, o.ecurie)} veut racheter {nom(p)}</h3>
+          <p>Indemnité proposée : <strong>{meur(o.indemniteMEUR)}</strong>. Contrat offert : {o.salaireMEUR} M€ par an sur {o.dureeAnnees} an(s), à partir de {o.debut}.</p>
+          <div class="actions">
+            <button class="btn principal" onClick={() => repondre(o, true)}>Accepter l’indemnité</button>
+            <button class="btn" onClick={() => repondre(o, false)}>Refuser</button>
+          </div>
+        </div>
+      );
+    });
+    return (
+      <div class="tel-deux-colonnes tel-marche">
+        <div class="tel-liste">
+          <div class="onglets tel-onglets">
+            {POSTES_MARCHE.map((q) => <button key={q} class={`btn ${filtre === q ? 'actif' : ''}`} onClick={() => { setFiltre(q); setChoisi(null); }}>{poste(q)}</button>)}
+          </div>
+          <label class="case petit"><input type="checkbox" checked={masquerSignes} onChange={() => setMasquerSignes(!masquerSignes)} /> Masquer ceux qui ont signé ailleurs</label>
+          <ul class="liste-personnes">
+            {candidats.map(({ x, n }) => {
+              const est = potentielEstime(m, e.id, x);
+              return (
+                <li key={x.id} class={choisi === x.id ? 'choisi' : ''} onClick={() => setChoisi(x.id)}>
+                  <div>
+                    <strong>{nom(x)}</strong>
+                    <div class="muted petit">{m.date.annee - x.anneeNaissance} ans · {situation(m, x)}</div>
+                    {pilotes && rangStar(m, x) > 0 && <div class={`petit ${motifRefusStar(m, x, e.id) ? 'alerte' : ''}`}>★ Star n°{rangStar(m, x)}{motifRefusStar(m, x, e.id) ? ' : ne négocie pas avec vous' : ''}</div>}
+                  </div>
+                  <div class="droite"><span class="num">{Math.round(n)}</span><span class="muted petit">pot. {Math.round(est.centre)}±{Math.round(est.demiLargeur)}</span></div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div class="tel-detail">
+          {choisi ? <FichePersonne partie={partie} id={choisi} nav={nav} retour={() => setChoisi(null)} /> : (
+            <>
+              {blocRachats}
+              {(e.propositionsPersonnel ?? []).map((pp) => (
+                <div key={pp.poste} class="carte">
+                  <h3>Votre équipe propose un remplacement</h3>
+                  <p>Remplacer <strong>{nom(personne(m, pp.remplace))}</strong> par <strong>{nom(personne(m, pp.personne))}</strong> ({poste(pp.poste)}) : {pp.salaireMEUR} M€ × {pp.dureeAnnees} an(s).</p>
+                  <div class="actions">
+                    <button class="btn principal" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: true }), 'Offre envoyée.'); nav.rafraichir(); }}>Faire l’offre</button>
+                    <button class="btn" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: false }), 'Proposition écartée.'); nav.rafraichir(); }}>Garder</button>
+                  </div>
+                </div>
+              ))}
+              {msg && <div class="carte"><p class="retour">{msg}</p></div>}
+              <div class="carte">
+                <h3>Mes offres</h3>
+                {mesOffres.length ? (
+                  <ul class="liste-personnes">
+                    {mesOffres.map((o) => (
+                      <li key={o.id} onClick={() => setChoisi(o.personne)}>
+                        <div><strong>{nom(personne(m, o.personne))}</strong><div class="muted petit">{poste(o.poste)} · {o.salaireMEUR} M€ × {o.dureeAnnees} an(s)</div></div>
+                        <span class={`etat-offre ${o.statut}`}>{o.statut === 'en_attente' && o.accordEmployeur === 'en_attente' ? 'attend l’accord de son écurie' : LIB_STATUT[o.statut]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p class="muted">Aucune offre en cours. Touchez un nom à gauche pour voir sa fiche et lui faire une offre.</p>}
+              </div>
+              {messages.length > 0 && (
+                <div class="carte">
+                  <h3>📨 Boîte de réception</h3>
+                  <ul class="liste-faits">{messages.slice(0, 20).map((f) => <li key={f.id}><span class="muted petit">sem. {f.date.semaine}</span> {f.texte}</li>)}</ul>
+                </div>
+              )}
+              <p class="muted petit">{enFenetre(m) ? 'Marché ouvert : les contrats signés prennent effet la saison suivante.' : 'Marché fermé (ouverture en semaine 26) : vous pouvez déjà repérer des cibles.'}</p>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
   return (
     <>
       <div class="carte">
