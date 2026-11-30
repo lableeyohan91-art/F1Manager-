@@ -1038,3 +1038,4 @@ Aucun code à ce stade.
 - **v1.8** : plus de bandeau en haut de l'accueil ; le numéro de version est à côté du grand titre « APEX MANAGER ».
 - **v1.9** : nouveau fond de l'accueil (voiture fictive au garage, coucher de soleil, plus lumineux et plus net) ; voile sombre à gauche allégé.
 - **v1.10** : image d'accueil choisie par le porteur (sponsors inventés) ; plein écran demandé au toucher et gardé dans toutes les positions du téléphone (plus de barre d'état), le jeu remesurant l'écran à l'entrée en plein écran.
+- **v1.11** : fiche d'application remise comme celle de Paddock (l'icône installée ne s'ouvrait plus avec « plein écran + paysage », comme lors du premier essai) ; le plein écran est obtenu au premier toucher.

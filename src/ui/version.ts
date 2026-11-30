@@ -3,4 +3,4 @@
  * Numérotation : 1.1, 1.2 … 1.99, puis 1.99.1, 1.99.2 … Augmenté d'un cran à chaque mise en ligne ; chaque version est notée
  * dans docs/versions.md avec son commit, pour pouvoir revenir en arrière.
  */
-export const VERSION = '1.10';
+export const VERSION = '1.11';
