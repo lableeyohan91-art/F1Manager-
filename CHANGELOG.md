@@ -1041,3 +1041,4 @@ Aucun code à ce stade.
 - **v1.11** : fiche d'application remise comme celle de Paddock (l'icône installée ne s'ouvrait plus avec « plein écran + paysage », comme lors du premier essai) ; le plein écran est obtenu au premier toucher.
 - **v1.12** : l'image d'accueil occupe tout l'écran, bord à bord ; seul le texte garde une marge pour l'encoche de la caméra.
 - **v1.13** : le plein écran se déclenche au relâchement du doigt ou au clic (sur écran tactile, le simple appui n'autorise pas le plein écran : il ne s'activait qu'au hasard).
+- **v1.14** : échelle des potentiels (D-231) : Verstapen 19, meilleurs jeunes à 18, très bons à 17 ; pilotes générés au départ beaucoup moins souvent à 19–20. Nouvelles parties seulement.

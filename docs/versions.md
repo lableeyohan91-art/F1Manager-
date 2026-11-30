@@ -21,3 +21,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.11 | 30/11/2026 | `21ef336` | Fiche d'application remise comme celle de Paddock (mode standard, orientation libre) : avec « plein écran + paysage », l'icône ne s'ouvrait plus. Le plein écran passe par le premier toucher |
 | 1.12 | 30/11/2026 | `099a950` | Image d'accueil bord à bord (plus de marges noires ni de coins arrondis) |
 | 1.13 | 30/11/2026 | `024041c` | Plein écran déclenché au relâchement du doigt (le toucher seul ne compte pas pour Android : activation au hasard) |
+| 1.14 | 30/11/2026 | (voir ci-dessous) | Échelle des potentiels (D-231) pour les nouvelles parties ; 674 tests passés |
