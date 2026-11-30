@@ -1,0 +1,12 @@
+# Versions publiées
+
+Numérotation décidée par le porteur (30/11) : 1.1, 1.2 … 1.99, puis 1.99.1, 1.99.2… Le numéro s'affiche en haut de l'écran
+(`src/ui/version.ts`). Pour revenir à une version, on republie le code du commit indiqué (les étiquettes git ne peuvent pas être
+envoyées depuis l'environnement de travail : ce tableau les remplace).
+
+Attention : une version ancienne ne lit pas une sauvegarde faite avec une version dont le format de sauvegarde est plus récent.
+
+| Version | Date | Commit | Contenu |
+|---|---|---|---|
+| 1.1 | 30/11/2026 | `7d7c548` | Numéro de version affiché ; jeu tourné (téléphone tenu droit) affiché en entier ; menu dépliant des qualifications |
+| 1.2 | 30/11/2026 | `0932024` | La page est toujours redemandée au site (nouvelle version visible tout de suite) ; numéro plus visible |
