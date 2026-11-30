@@ -15,7 +15,7 @@ import type { Personne } from '../../engine';
  */
 const VISAGES = {
   pilote: { h: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29], f: [1, 2, 3, 4, 5] },
-  personnel: { h: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], f: [1, 2] },
+  personnel: { h: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], f: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
 };
 const PRENOMS_FEMININS = new Set(('Aino Ana Anna Ashley Ava Beatriz Brooke Camila Carmen Chiara Chloe Chloé Claire Clara Céline Elena Elise Ella '
   + 'Emilia Emily Emma Fernanda Fleur Freja Giulia Hannah Hina Ida Isla Jessica Julia Katharina Larissa Laura Lea Lena Lotte Louise Lucy '
