@@ -79,3 +79,24 @@ Vérifié contrat par contrat (3 parties × 9 saisons) : ce n'est pas un défaut
 presque toujours leurs podiums (5 à 17 sur la période jugée) ; les rares contrats sans podium ont été annulés avant de commencer (retraite
 du pilote) ou se terminaient la saison jugée (pas de clause utile). La clause reste un filet rare : la règle qui compte vraiment est le
 refus de négocier.
+
+## Remontée d'une petite écurie (30/11) : 6 parties × 12 saisons
+
+Les 3 dernières écuries de la 1re saison, suivies ensuite ; mêmes graines, règle active ou neutralisée (`nombreStars` 0 ; D-216 C reste).
+Outil `tools/diagnostic-remontee.mts` ; fichiers `docs/rapports/d-216/remontee-*.md`. Mesures INDICATIVES (D-120), 18 écuries suivies.
+
+| Indicateur | Sans la règle | Avec la règle |
+|---|---|---|
+| Écuries passées au moins une fois dans le top 5 | 14 sur 18 | 14 sur 18 |
+| Meilleur rang atteint ensuite (moyenne) | 3,50 | 3,28 |
+| Part des saisons dans le top 5 | 31,3 % | 27,8 % |
+| Rang à la dernière saison (moyenne) | 6,39 | 5,50 |
+| Places gagnées, 1re → dernière saison | 3,61 | 4,50 |
+| Saisons avec une star chez elles (par écurie) | 2,61 | **1,89** |
+
+- **La règle n'empêche pas une petite écurie de remonter** : autant d'écuries atteignent le top 5 ; les écarts restants (rang final,
+  part du top 5) vont dans les deux sens et sont du niveau du bruit sur 18 écuries.
+- Effet voulu visible : environ 28 % de saisons avec une star en moins chez ces écuries (2,61 → 1,89). Les stars y arrivent encore, une
+  fois l'écurie remontée.
+- **Défavorable, déjà connu** : 14 des 3 dernières écuries sur 18 passent par le top 5 en 12 saisons. Une petite écurie remonte trop
+  facilement : c'est l'écart de performance trop faible entre voitures (objectif non atteint, grande campagne d'équilibrage), pas cette règle.

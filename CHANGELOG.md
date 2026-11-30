@@ -984,3 +984,4 @@ Aucun code à ce stade.
 
 ### Corrigé
 - Mesure du conseil : les avertissements levés étaient sous-comptés (fait archivé avant la fin de la simulation) ; vrai taux 22 %, et non 4 %.
+- Mesure de la remontée des petites écuries avec la règle des stars (D-219) : aucun frein mesuré (14 des 18 dernières écuries passent par le top 5 en 12 saisons, avec ou sans la règle) ; 28 % de saisons avec une star en moins chez elles. Fiche `fiche-stars-negociation.md`, outil `tools/diagnostic-remontee.mts`.
