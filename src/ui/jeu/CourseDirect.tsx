@@ -4,7 +4,7 @@
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
@@ -174,6 +174,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         <p class="sur-titre">Manche {gp.manche} · {a.tours} tours</p>
         <h1>{nomCircuit(m, gp.circuit)}</h1>
         <p class="muted">Comment voulez-vous gérer la course ?</p>
+        <ObjectifSponsor partie={partie} gpId={gpId} />
         <div class="cartes-mode">
           {([['assiste', 'Assisté', 'conseillé', 'Le stratège gère, réagit seul à la météo et vous propose les décisions importantes (au plus 4).'], ['automatique', 'Automatique', '', 'Le stratège gère tout : vous regardez.'], ['manuel', 'Manuel', '', 'Rien n’est automatique : arrêts, pneus et consignes sont à vous.']] as const).map(([k, lib, badge, texte]) => (
             <button key={k} class={`carte-mode ${k}`} onClick={() => { const r = commander(partie, 'course.regarder', { grandPrix: gpId, ecurie: e.id, mode: k }); if (r.ok) setMode(k); }}>
@@ -457,6 +458,29 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Objectif du sponsor titre pour ce Grand Prix (D-155), à choisir avant le départ ; même commande que l'écran Finances. */
+function ObjectifSponsor({ partie, gpId }: { partie: Partie; gpId: string }) {
+  const m = partie.monde, e = ecurieJoueur(m)!;
+  const [, setV] = useState(0);
+  const o = objectifsGP(m, e.id).find((x) => x.gp === gpId);
+  if (!o) return null;
+  const choisir = (choix: string) => { commander(partie, 'sponsor.objectif_gp', { objectif: o.id, choix }); setV((v) => v + 1); };
+  const lib: Record<string, string> = { prudent: 'Prudent', intermediaire: 'Intermédiaire', audacieux: 'Audacieux' };
+  return (
+    <div class="objectif-sponsor">
+      <strong>Objectif du sponsor titre</strong>
+      <div class="objectif-options">
+        {o.options.map((x) => (
+          <button key={x.niveau} class={`objectif-option ${o.choix === x.niveau ? 'actif' : ''}`} onClick={() => choisir(x.niveau)}>
+            <span>{lib[x.niveau]}</span><small>{x.seuil === 1 ? 'victoire' : `top ${x.seuil}`} · {Math.round(x.primeMEUR * 10) / 10} M€</small><small class="muted">{Math.round(x.estimation[0] * 100)}–{Math.round(x.estimation[1] * 100)} %</small>
+          </button>
+        ))}
+        <button class={`objectif-option ${o.choix === 'aucun' ? 'actif' : ''}`} onClick={() => choisir('aucun')}><span>Aucun</span><small>{Math.round(montantSansObjectif(o) * 10) / 10} M€ garantis</small></button>
+      </div>
     </div>
   );
 }

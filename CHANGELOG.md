@@ -968,3 +968,4 @@ Aucun code à ce stade.
 - **Les 30 circuits ont leur décor vu de dessus** (images du porteur), chacun vérifié en superposant notre vrai tracé : course, qualifications et accueil.
 - **Réactions des supporters** après chaque Grand Prix simulé (dépêche « réseaux sociaux ») : un message par pilote de l'écurie selon son résultat (victoire, podium, points, course ratée, abandon). Pseudos et textes fictifs.
 - Téléphone en paysage : bandeaux d'écran et titres de cartes plus compacts.
+- Avant la course, l'**objectif du sponsor titre** pour ce Grand Prix (prudent, intermédiaire, audacieux ou aucun, avec la prime et les chances estimées) se choisit directement sur l'écran du choix du mode.
