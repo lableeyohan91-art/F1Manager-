@@ -148,3 +148,11 @@ export const RETOUR_APRES_DEPART = { saisons: 1 };
  * salaire au-dessus de sa valeur compense déjà par ailleurs. PROVISOIRE (D-120), mesuré avant / après (D-076).
  */
 export const STAR_EXIGEANTE = { niveauMin: 15.5, forceMax: 0.5, malus: 0.8, partN1: 0.35 };
+
+/**
+ * D-219 (fiche docs/systemes/fiche-stars-negociation.md) — une star ne négocie pas avec n'importe qui. Les `nombreStars` meilleurs
+ * pilotes ; `seuils[i]` : rang constructeurs (dernière saison terminée) au-delà duquel la star n°i+1 refuse toute offre. Une clause de sortie
+ * sur résultats retire `partClausePodium1` (un podium la 1re saison) ou `partClausePodiums2` (deux podiums en deux saisons) de son exigence
+ * (STAR_EXIGEANTE). PROVISOIRE (D-120).
+ */
+export const STAR_NEGOCIATION = { nombreStars: 5, seuils: [3, 5, 5, 7, 7], partClausePodium1: 0.5, partClausePodiums2: 0.3, podiumsPodium1: 1, podiumsPodiums2: 2 };

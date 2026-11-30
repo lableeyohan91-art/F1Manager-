@@ -402,6 +402,8 @@ const MIGRATIONS: Record<number, Migration> = {
   },
   // v43 → v44 (D-216, B2) : propositions de la délégation du personnel, recrues du joueur, offres du joueur : champs facultatifs. Rien à transformer.
   43: (m) => ({ ...m, versionFormat: 44 }),
+  // v44 → v45 (D-219) : clause de sortie sur résultats (contrats, offres) : champs facultatifs. Rien à transformer.
+  44: (m) => ({ ...m, versionFormat: 45 }),
 };
 
 export function serialiser(monde: Monde): string {

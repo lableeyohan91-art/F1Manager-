@@ -15,7 +15,7 @@
 
 import { causesConnues, dernierFait, noterFaitDepart } from '../humain/causes';
 import { AGE_MINIMAL_F1 } from '../../balance/carriere';
-import { PRIME_CONTINUITE, SEMAINE_FIN_CONTRATS } from '../../balance/contrats';
+import { PRIME_CONTINUITE, SEMAINE_FIN_CONTRATS, STAR_NEGOCIATION } from '../../balance/contrats';
 import { SOUVENIRS_DEPARTS } from '../../balance/departs';
 import { CANDIDATURES, DEPART_GROUPE, PERSONNEL_MARCHE, RACHAT, RACHAT_EMPLOYEUR, CONTRE_ATTAQUE, FENETRE, HORIZON, INERTIE_CONTRAT, MERCATO, OFFRE_MARCHE, PLAN_MARCHE, PREDATEUR, TOURS_MARCHE } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -23,7 +23,7 @@ import { ajouterEvenement, type Evenement } from '../../core/evenements';
 import { nouvelIdentifiant } from '../../core/identifiants';
 import { idsTries, parametre, table, type Entite, type Monde } from '../../core/monde';
 import { tirageLocal, type Systeme } from '../../core/moteur';
-import { TABLES, type Contrat, type Departement, type Ecurie, type Finances, type OffreMarche, type Personne, type Poste } from '../../model/types';
+import { TABLES, type ClauseSortie, type Contrat, type GrandPrix, type Saison, type Departement, type Ecurie, type Finances, type OffreMarche, type Personne, type Poste } from '../../model/types';
 import { potentielEstime } from '../carriere/estimation';
 import { changerMetier } from '../carriere/profil';
 import { lireEvenement } from '../memoire';
@@ -31,7 +31,7 @@ import { ecuriesActives } from '../saison/performance';
 import { affiliationDe } from '../juniors/academies';
 import { TABLE_PROMESSES, type Promesse } from '../humain/promesses';
 import {
-  age, contexteScore, ecurie, evaluerOffre, type ContexteScore, niveauMetier, repondre, scoreCandidat, teamPrincipal, texteRaisons, valeurMarche, type Offre,
+  age, contexteScore, ecurie, evaluerOffre, forceEcurie, type ContexteScore, niveauMetier, repondre, scoreCandidat, teamPrincipal, texteRaisons, valeurMarche, type Offre,
 } from '../humain/decision';
 import { dureeMaxEffectif, lireConditions, motifRefusConseil, nombrePlaces, occupantsPour } from '../humain/effectifs';
 import { candidatPour, contratEmploi, deciderProlongation, dureeContrat, liberer, nePasProlonger, proposerProlongation } from '../humain/contrats';
@@ -135,6 +135,73 @@ export function indemniteExigee(monde: Monde, c: Contrat, acheteur: Ecurie, debu
   return arrondi(Math.max(RACHAT.minimumMEUR, c.salaireMEUR * restant * RACHAT.multipleIndemnite * majoration));
 }
 
+/* ===================================================================== D-219 : stars et clause de sortie */
+
+/** Rang de la star (1 à STAR_NEGOCIATION.nombreStars) parmi les pilotes en activité, ou 0 si ce n'est pas une star. */
+export function rangStar(monde: Monde, p: Personne): number {
+  if (!p.poste.startsWith('pilote') || p.statut === 'retraite') return 0;
+  const tri = personnes(monde).filter((x) => x.statut === 'actif' && x.poste.startsWith('pilote') && !x.joueur)
+    .map((x) => ({ id: x.id, n: niveauMetier(x) })).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1));
+  const i = tri.slice(0, STAR_NEGOCIATION.nombreStars).findIndex((x) => x.id === p.id);
+  return i + 1;
+}
+
+/** Rang de référence d'une écurie pour une star : classement constructeurs de la dernière saison terminée (sinon, rang de la voiture). */
+export function rangReference(monde: Monde, idEcurie: string): number {
+  const s = (Object.values(table(monde, TABLES.saisons)) as unknown as Saison[]).filter((x) => x.termine).sort((a, b) => b.annee - a.annee)[0];
+  const r = s ? s.constructeurs.findIndex((c) => c.ecurie === idEcurie) + 1 : 0;
+  if (r > 0) return r;
+  const n = ecuriesActives(monde).length;
+  return Math.round(1 + (1 - forceEcurie(monde, idEcurie)) * (n - 1));
+}
+
+/** D-219 : « X ne souhaite pas négocier avec votre écurie » (null : il écoute). Pas pour son écurie actuelle. */
+export function motifRefusStar(monde: Monde, p: Personne, idEcurie: string): string | null {
+  const r = rangStar(monde, p);
+  if (!r || p.ecurie === idEcurie) return null;
+  const seuil = STAR_NEGOCIATION.seuils[r - 1] ?? STAR_NEGOCIATION.seuils.at(-1)!;
+  const rang = rangReference(monde, idEcurie);
+  return rang > seuil ? `${p.prenom} ${p.nom} ne souhaite pas négocier avec votre écurie (${rang}e : il ne parle qu’aux ${seuil} premières).` : null;
+}
+
+/** D-219 : la clause de sortie d'un contrat est-elle ouverte (de la fin de la saison jugée jusqu'au premier Grand Prix suivant) ? */
+export function sortieLibre(monde: Monde, c: Contrat): boolean {
+  const j = c.clauses.sortieLibreJusqua;
+  if (!j) return false;
+  if (monde.date.annee < j.annee) return true;
+  if (monde.date.annee > j.annee) return false;
+  return !(Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[]).some((g) => g.saison === j.annee && g.termine);
+}
+
+const podiumsDe = (monde: Monde, idPilote: string, annees: number[]) => (Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[])
+  .filter((g) => annees.includes(g.saison) && g.termine).reduce((n, g) => n + g.resultats.filter((r) => r.pilote === idPilote && r.position !== null && r.position <= 3).length, 0);
+
+/** D-219 : jugement des clauses de sortie à la fin de la saison ; fermeture des fenêtres passées. */
+export const systemeClausesSortie: Systeme = {
+  nom: 'marche.clauses_sortie',
+  executer({ monde }) {
+    const s = table(monde, TABLES.saisons)[`ssn_${monde.date.annee}`] as unknown as Saison | undefined;
+    for (const c of contrats(monde)) {
+      if (c.type !== 'emploi' || c.statut !== 'actif') continue;
+      if (c.clauses.sortieLibreJusqua && !sortieLibre(monde, c)) delete c.clauses.sortieLibreJusqua;
+      const cl = c.clauses.sortieResultats;
+      if (!cl || !s?.termine) continue;
+      const derniere = cl.type === 'podium_1' ? cl.debut : cl.debut + 1;
+      if (monde.date.annee !== derniere) continue;
+      const annees = cl.type === 'podium_1' ? [cl.debut] : [cl.debut, cl.debut + 1];
+      const podiums = podiumsDe(monde, c.personne, annees), requis = cl.type === 'podium_1' ? STAR_NEGOCIATION.podiumsPodium1 : STAR_NEGOCIATION.podiumsPodiums2;
+      delete c.clauses.sortieResultats;
+      if (podiums >= requis || c.fin <= monde.date.annee) continue;
+      c.clauses.sortieLibreJusqua = { annee: monde.date.annee + 1, semaine: 0 };
+      ajouterEvenement(monde, {
+        type: 'marche.clause_sortie', acteurs: [{ id: c.personne, role: 'personne' }, { id: c.organisation, role: 'organisation' }], importance: 3, visibilite: 'public',
+        contexte: { contrat: c.id, podiums, requis, type: cl.type },
+        texte: `${nom(monde, c.personne)} n'a pas eu ses podiums avec ${nom(monde, c.organisation)} (${podiums} sur ${requis}) : sa clause de sortie lui permet de partir librement d'ici le premier Grand Prix de ${monde.date.annee + 1}.`,
+      });
+    }
+  },
+};
+
 export interface Disponibilite {
   indemniteMEUR: number;
   beneficiaire?: string;
@@ -170,6 +237,8 @@ export function disponibilite(monde: Monde, p: Personne, e: Ecurie, debut: numbe
   const c = idx ? idx.emploi.get(p.id) : contratEmploi(monde, p.id);
   if (c && c.organisation === e.id && p.poste === poste) return 'Déjà à ce poste dans l’écurie : passer par une prolongation.';
   if (c && c.organisation === e.id) return { indemniteMEUR: 0, debauchage: false }; // promotion interne
+  // D-219 : clause de sortie ouverte : il part sans indemnité ni accord (seulement à l'intersaison).
+  if (c && c.organisation !== e.id && c.fin >= debut && sortieLibre(monde, c)) return { indemniteMEUR: 0, debauchage: false };
   if (c && c.organisation !== e.id && c.fin >= debut) {
     // D-216 (B1) : plus de clause de rachat qui s'impose ; l'indemnité exigée est offerte à l'employeur, qui accepte ou refuse
     // (commande marche.reponse_rachat, mêmes règles pour le joueur et l'IA).
@@ -215,12 +284,18 @@ export function motifRefusOffre(monde: Monde, auteur: string, prm: Record<string
   const debut = prm['debut'];
   // D-216 (F) : une personne sans aucun contrat (ni emploi, ni affiliation, ni contrat signé) peut rejoindre l'écurie tout de suite.
   const immediat = debut === monde.date.annee;
-  if (immediat && (contratEmploi(monde, p.id) || affiliationDe(monde, p.id) || contratSigne(monde, p.id) || p.statut !== 'libre')) return 'Seule une personne sans contrat peut rejoindre l’écurie tout de suite.';
+  // D-219 : un pilote dont la clause de sortie est ouverte peut aussi arriver tout de suite (avant le premier Grand Prix).
+  const ce = contratEmploi(monde, p.id);
+  const libreParClause = !!ce && sortieLibre(monde, ce) && ce.organisation !== prm['ecurie'];
+  if (immediat && !libreParClause && (ce || affiliationDe(monde, p.id) || contratSigne(monde, p.id) || p.statut !== 'libre')) return 'Seule une personne sans contrat peut rejoindre l’écurie tout de suite.';
   if (!immediat && debut !== monde.date.annee + 1 && debut !== monde.date.annee + 2) return 'Un contrat commence cette saison (personne sans contrat), la suivante, ou celle d’après (pré-accord).';
   if (prm['statutN1'] !== undefined && typeof prm['statutN1'] !== 'boolean') return 'Statut de n°1 : vrai ou faux.';
   const poste = (prm['poste'] ?? POSTE_MARCHE) as Poste;
   if (!POSTES_MARCHE.includes(poste)) return 'Poste non ouvert au marché.';
   if (prm['statutN1'] === true && !estPilote(poste)) return 'Le statut de n°1 ne concerne que les pilotes.';
+  // D-219 : clause de sortie sur résultats (pilotes) ; une star ne négocie pas avec une écurie trop mal classée.
+  if (prm['clauseSortie'] !== undefined && (!estPilote(poste) || (prm['clauseSortie'] !== 'podium_1' && prm['clauseSortie'] !== 'podiums_2'))) return 'Clause de sortie : podium_1 ou podiums_2, pour un pilote.';
+  if (estPilote(poste)) { const refusStar = motifRefusStar(monde, p, e.id); if (refusStar) return refusStar; }
   const remplace = prm['remplace'] === undefined ? undefined : String(prm['remplace']);
   if (remplace !== undefined) {
     if (estPilote(poste)) return 'Le remplacement d’un titulaire en place ne concerne que le personnel.';
@@ -255,6 +330,7 @@ function enregistrerOffre(monde: Monde, auteur: string, prm: Record<string, unkn
   o.dureeAnnees = cond.duree;
   o.debut = debut;
   o.statutN1 = prm['statutN1'] === true;
+  if (prm['clauseSortie'] === 'podium_1' || prm['clauseSortie'] === 'podiums_2') o.clauseSortie = prm['clauseSortie'] as ClauseSortie; else delete o.clauseSortie;
   if (prm['remplace'] !== undefined) o.remplace = String(prm['remplace']);
   o.indemniteMEUR = d.indemniteMEUR;
   if (d.beneficiaire) o.beneficiaireIndemnite = d.beneficiaire;
@@ -472,7 +548,7 @@ function signer(monde: Monde, o: OffreMarche, p: Personne, raisons: string[], nb
   if (debauche) e.reputationPredateur = (e.reputationPredateur ?? 0) + PREDATEUR.parDebauchage;
   const c: Contrat = {
     id: nouvelIdentifiant(monde, 'ctr'), personne: p.id, organisation: e.id, type: 'emploi', poste: o.poste, debut: o.debut, fin: o.debut + o.dureeAnnees - 1,
-    salaireMEUR: o.salaireMEUR, clauses: { ...(o.statutN1 ? { statutN1: true } : {}) },
+    salaireMEUR: o.salaireMEUR, clauses: { ...(o.statutN1 ? { statutN1: true } : {}), ...(o.clauseSortie ? { sortieResultats: { type: o.clauseSortie, debut: o.debut } } : {}) },
     ...(o.parJoueur ? { choixJoueur: true } : {}),
     statut: 'signe', verification: 'contrat simulé (marché 7)',
     ...(o.remplace ? { remplace: o.remplace } : {}),
@@ -482,7 +558,8 @@ function signer(monde: Monde, o: OffreMarche, p: Personne, raisons: string[], nb
   table(monde, TABLES.contrats)[c.id] = c as unknown as Entite;
   o.statut = 'acceptee';
   // D-216 (F) : recrue sans contrat engagée pour la saison en cours : elle rejoint l'écurie tout de suite.
-  const immediate = o.debut === monde.date.annee;
+  // D-219 : signé à l'intersaison (après la semaine des fins de contrat) pour la saison suivante : il rejoint aussi sa nouvelle écurie tout de suite.
+  const immediate = o.debut === monde.date.annee || (o.debut === monde.date.annee + 1 && monde.date.semaine > SEMAINE_FIN_CONTRATS);
   o.raisons = raisons;
   const evt = ajouterEvenement(monde, {
     type: 'marche.signature', acteurs: [{ id: p.id, role: 'personne' }, { id: o.decideur, role: 'auteur' }, { id: e.id, role: 'organisation' }, ...(o.beneficiaireIndemnite ? [{ id: o.beneficiaireIndemnite, role: 'cedant' }] : [])],
@@ -525,7 +602,7 @@ function refuserOffre(monde: Monde, o: OffreMarche, raisons: string[]): void {
 }
 
 function versOffre(o: OffreMarche): Offre {
-  return { organisation: o.ecurie, decideur: o.decideur, poste: o.poste, salaireMEUR: o.salaireMEUR, dureeAnnees: o.dureeAnnees, promesses: o.statutN1 ? ['statut_n1'] : [], prolongation: false };
+  return { organisation: o.ecurie, decideur: o.decideur, poste: o.poste, salaireMEUR: o.salaireMEUR, dureeAnnees: o.dureeAnnees, promesses: o.statutN1 ? ['statut_n1'] : [], prolongation: false, ...(o.clauseSortie ? { clauseSortie: o.clauseSortie } : {}) };
 }
 
 /** Utilité de rester (pilote sous contrat à la date de début) : son contrat actuel, vu comme une prolongation aux mêmes conditions. */
@@ -862,7 +939,7 @@ function departEnGroupe(monde: Monde, p: Personne, ancienne: string, nouvelle: s
  * personnel (offres de rachat), réponses des employeurs (y compris celles de l'équipe quand le domaine est délégué), rachats conclus,
  * contrats signés qui tombent. `apres` : numéro d'événement (seuls les faits plus récents sont rendus).
  */
-export const TYPES_MESSAGES_MARCHE = ['marche.signature', 'marche.offre_refusee', 'marche.offre_expiree', 'marche.offre_rachat', 'marche.rachat_accepte', 'marche.rachat_refuse', 'marche.contrat_signe_annule', 'marche.contre_attaque', 'personnel.proposition'] as const;
+export const TYPES_MESSAGES_MARCHE = ['marche.signature', 'marche.offre_refusee', 'marche.offre_expiree', 'marche.offre_rachat', 'marche.rachat_accepte', 'marche.rachat_refuse', 'marche.contrat_signe_annule', 'marche.contre_attaque', 'personnel.proposition', 'marche.clause_sortie'] as const;
 export const numeroEvenement = (id: string) => Number(id.slice(id.lastIndexOf('_') + 1)) || 0;
 export function messagesMarche(monde: Monde, idEcurie: string, apres = 0): Evenement[] {
   const nous = (ev: Evenement, role: string) => ev.acteurs.some((a) => a.id === idEcurie && a.role === role);
@@ -877,7 +954,7 @@ export function messagesMarche(monde: Monde, idEcurie: string, apres = 0): Evene
       case 'marche.offre_rachat': garde = nous(ev, 'cedant'); break;
       case 'marche.rachat_accepte': case 'marche.rachat_refuse': garde = nous(ev, 'organisation') || nous(ev, 'cedant'); break;
       case 'marche.contrat_signe_annule': garde = nous(ev, 'organisation'); break;
-      case 'marche.contre_attaque': case 'personnel.proposition': garde = nous(ev, 'organisation'); break;
+      case 'marche.contre_attaque': case 'personnel.proposition': case 'marche.clause_sortie': garde = nous(ev, 'organisation'); break;
     }
     if (garde) res.push(ev);
   }
@@ -944,6 +1021,7 @@ export const systemeMarche: Systeme = {
 
 export function installerMarche<M extends { ajouterSysteme(s: Systeme): M; commandes: { enregistrer(d: DefinitionCommande): unknown } }>(moteur: M): M {
   moteur.ajouterSysteme(systemeMarche);
+  moteur.ajouterSysteme(systemeClausesSortie); // D-219
   moteur.ajouterSysteme(systemeCommercial); // phase 7c
   moteur.commandes.enregistrer(commandeOffre);
   moteur.commandes.enregistrer(commandeCandidature);

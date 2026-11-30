@@ -952,3 +952,11 @@ Aucun code à ce stade.
 - Une star exige plus d'une petite écurie : à son prix normal, elle n'accepte plus qu'environ une fois sur cinq (au lieu de deux sur trois) ; il faut payer plus et promettre le statut de n°1.
 - Mode « Assisté » vérifié : 2,2 propositions par course en moyenne, ce n'était pas une panne.
 - Format de sauvegarde 44 (champs facultatifs, migration sans transformation).
+
+## D-219 — stars et clause de sortie (30/11/2026)
+
+### Ajouté
+- Les 5 meilleurs pilotes **refusent de négocier** avec une écurie trop mal classée (« ne souhaite pas négocier avec votre écurie ») : la star n°1 ne parle qu'aux 3 premières écuries, les n°2 et 3 aux 5 premières, les n°4 et 5 aux 7 premières. Une écurie qui remonte devient fréquentable ; un grand qui chute perd les meilleurs. Signalé dans la liste des cibles du marché.
+- **Clause de sortie** dans une offre de pilote : « un podium la 1re saison » ou « deux podiums en deux saisons ». Elle rassure une star ; si la condition n'est pas remplie, le pilote peut partir sans indemnité ni accord, entre la fin de la saison et le premier Grand Prix suivant (message dans la boîte de réception).
+- Une signature faite à l'intersaison (après la semaine des fins de contrat) pour la saison suivante prend effet tout de suite.
+- Format de sauvegarde 45.

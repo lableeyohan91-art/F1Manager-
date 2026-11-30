@@ -455,3 +455,6 @@ button.lien:hover { text-decoration: underline; }
 .ce-grille-finale ol { columns: 2; margin: 0; padding-left: 22px; font-size: .85rem; }
 .ce-grille-finale li.nous { color: var(--accent); font-weight: 700; }
 @media (max-height: 500px) { .ce-chrono strong { font-size: 1.3rem; } .ce-grille-finale { inset: 4% 6%; } .ce-grille-finale ol { font-size: .75rem; } }
+.ce-ligne.nous { grid-template-columns: 22px 4px minmax(0, 1fr) 20px auto auto; }
+.ce-ligne .ce-usure { font-size: .65rem; }
+@media (max-height: 500px) { .ce-ligne.nous .ce-ecart { display: none; } }

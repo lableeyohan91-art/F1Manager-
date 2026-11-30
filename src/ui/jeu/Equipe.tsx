@@ -1,7 +1,7 @@
 /** Phase 10 — écrans Équipe, fiche d'une personne, Marché. Toutes les actions passent par les commandes du moteur. */
 import { useState } from 'preact/hooks';
 import {
-  avisProlongation, contratSigne, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
+  avisProlongation, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
   type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
@@ -309,12 +309,14 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
   // D-216 (F) : une personne sans contrat peut arriver tout de suite (remplaçant d'urgence).
   const sansContrat = x.statut === 'libre' && !contratEmploi(m, x.id) && !contratSigne(m, x.id);
   const [maintenant, setMaintenant] = useState(false);
+  const [clause, setClause] = useState('');
+  const refusStar = postesPossibles[0] === 'pilote_titulaire' ? motifRefusStar(m, x, e.id) : null;
   const occupants = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((q) => q.statut === 'actif' && q.ecurie === e.id && q.poste === postesPossibles[0]);
   const [remplace, setRemplace] = useState('');
   if (!postesPossibles.length) return <div class="carte"><p class="muted">Ce poste n’est pas ouvert au marché.</p></div>;
   const prm = () => ({
     ecurie: e.id, personne: x.id, poste: postesPossibles[0], salaire: Number(salaire.replace(',', '.')), duree: Number(duree), debut: m.date.annee + (sansContrat && maintenant ? 0 : 1),
-    ...(postesPossibles[0] === 'pilote_titulaire' ? { statutN1: n1 } : {}), ...(remplace ? { remplace } : {}),
+    ...(postesPossibles[0] === 'pilote_titulaire' ? { statutN1: n1 } : {}), ...(remplace ? { remplace } : {}), ...(clause ? { clauseSortie: clause } : {}),
   });
   const v = verifier(partie, 'marche.offre', prm());
   const d = disponibilite(m, x, e, m.date.annee + 1, undefined, postesPossibles[0] as Poste);
@@ -329,7 +331,16 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
         <label class="champ">Salaire (M€/an) <input class="num" inputMode="decimal" value={salaire} onInput={(z) => setSalaire((z.target as HTMLInputElement).value)} /></label>
         <label class="champ">Durée (ans) <select value={duree} onChange={(z) => setDuree((z.target as HTMLSelectElement).value)}>{[1, 2, 3, 4, 5].map((d) => <option key={d}>{d}</option>)}</select></label>
       </div>
+      {refusStar && <p class="alerte">⛔ {refusStar} Faites progresser l’écurie au championnat pour qu’il vous écoute.</p>}
       {postesPossibles[0] === 'pilote_titulaire' && <label class="case"><input type="checkbox" checked={n1} onChange={() => setN1(!n1)} /> Promettre le statut de pilote n°1</label>}
+      {postesPossibles[0] === 'pilote_titulaire' && (
+        <label class="champ">Clause de sortie <select value={clause} onChange={(z) => setClause((z.target as HTMLSelectElement).value)}>
+          <option value="">aucune</option>
+          <option value="podium_1">s’il n’a pas un podium la 1re saison, il peut partir</option>
+          <option value="podiums_2">s’il n’a pas 2 podiums en 2 saisons, il peut partir</option>
+        </select></label>
+      )}
+      {clause && <p class="muted petit">Rassure une star qui doute de votre voiture. Si la condition n’est pas remplie, il pourra partir librement, sans indemnité, entre la fin de la saison et le premier Grand Prix suivant.</p>}
       {postesPossibles[0] !== 'pilote_titulaire' && occupants.length > 0 && (
         <label class="champ">Remplacer <select value={remplace} onChange={(z) => setRemplace((z.target as HTMLSelectElement).value)}>
           <option value="">— (place libre)</option>{occupants.map((o) => <option key={o.id} value={o.id}>{nom(o)}</option>)}
@@ -437,6 +448,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
                 <div>
                   <strong>{nom(x)}</strong>
                   <div class="muted petit">{poste(x.poste)} · {m.date.annee - x.anneeNaissance} ans · {situation(m, x)}</div>
+                  {pilotes && rangStar(m, x) > 0 && <div class={`petit ${motifRefusStar(m, x, e.id) ? 'alerte' : ''}`}>★ Star n°{rangStar(m, x)}{motifRefusStar(m, x, e.id) ? ' : ne négocie pas avec votre écurie' : ' : prête à vous écouter'}</div>}
                 </div>
                 <div class="droite"><span class="num">{Math.round(n)}</span><span class="muted petit">pot. {Math.round(est.centre)}±{Math.round(est.demiLargeur)}</span></div>
               </li>

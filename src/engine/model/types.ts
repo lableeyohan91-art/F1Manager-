@@ -343,10 +343,17 @@ export interface ExperiencePilote {
  */
 export type TypeContrat = 'emploi' | 'affiliation' | 'financement' | 'placement';
 
+/** D-219 : « au moins un podium la 1re saison », ou « au moins deux podiums sur les deux premières saisons ». */
+export type ClauseSortie = 'podium_1' | 'podiums_2';
+
 /** Clauses structurées (les champs « réservés » ne sont lus qu'à partir de la phase 6 ou 7). */
 export interface Clauses {
   /** Statut de pilote n°1. */
   statutN1?: boolean;
+  /** D-219 : clause de sortie sur résultats (podiums), première saison du contrat. */
+  sortieResultats?: { type: ClauseSortie; debut: number };
+  /** D-219 : clause déclenchée : libre de partir (sans indemnité ni accord) jusqu'à cette date (premier Grand Prix suivant). */
+  sortieLibreJusqua?: { annee: number; semaine: number };
   /** Indemnité due en cas de licenciement, en M€. */
   indemniteRuptureMEUR?: number;
   /** Prime par victoire, en M€. */
@@ -1072,6 +1079,8 @@ export interface OffreMarche {
   /** Première saison du contrat (année suivante, ou celle d'après pour un pré-accord). */
   debut: number;
   statutN1: boolean;
+  /** D-219 : clause de sortie sur résultats proposée dans l'offre (pilotes). */
+  clauseSortie?: ClauseSortie;
   /** Montant à verser à l'employeur actuel (clause de rachat ou indemnité convenue), 0 si la personne est libre à cette date. */
   indemniteMEUR: number;
   /** Organisation qui reçoit l'indemnité (écurie employeuse, ou académie de l'affilié). */

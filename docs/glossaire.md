@@ -149,6 +149,8 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Contrat signé** | Statut d'un contrat conclu mais pas encore commencé (« signe ») ; il devient actif en semaine 50 de l'année qui précède son début (phase 7a). |
 | **Débauchage** | Recrutement d'une personne encore sous contrat (ou affiliée à une académie) à la date de début du nouveau contrat, contre une indemnité versée à son employeur (phase 7a). |
 | **Clause de rachat** | Montant inscrit au contrat qui permettait à une autre écurie de libérer la personne sans l'accord de son employeur (phase 7a). **Supprimée pour les contrats d'emploi (D-216)** ; ne subsiste que pour l'affiliation d'académie. |
+| **Star** | Un des 5 meilleurs pilotes en activité (niveau). Il refuse de négocier avec une écurie trop mal classée (D-219). |
+| **Clause de sortie (sur résultats)** | Clause d'un contrat de pilote : sans le nombre de podiums promis (1 la 1re saison, ou 2 en 2 saisons), il peut partir librement entre la fin de la saison et le premier Grand Prix suivant (D-219). |
 | **Offre de rachat** | Offre d'une écurie pour une personne encore sous contrat ailleurs : l'indemnité exigée est proposée à l'employeur, qui l'accepte ou la refuse avant que la personne réponde (D-216). |
 | **Pilier** | Pour la règle de l'IA face à une offre de rachat : le meilleur pilote de l'écurie (ou presque aussi bon), ou un membre du personnel de niveau 15 ou plus. L'IA ne le cède pas, sauf crise financière (D-216). |
 | **Boîte de réception du marché** | Liste des faits du marché qui concernent l'écurie du joueur (offres acceptées, refusées, expirées, approches de ses gens, rachats, contrats signés qui tombent) ; un nouveau message arrête « Continuer » (D-216). |
