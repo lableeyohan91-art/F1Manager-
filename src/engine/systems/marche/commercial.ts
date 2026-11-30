@@ -12,7 +12,7 @@
 
 import { budgetFamille } from '../juniors';
 import {
-  AGENTS, ATTRAIT_PILOTES, ENGAGEMENT_JUNIOR, ENTREPRISES_LIEES, PILOTES_PAYANTS, REMPLACEMENT_SPONSOR, POPULARITE, SPONSORS_PERSONNELS, TAILLE_MARCHE, TAILLE_MARCHE_DEFAUT, VALEUR_COMMERCIALE,
+  AGENTS, ATTRAIT_PILOTES, DEMARCHAGE_ANTICIPE, ENGAGEMENT_JUNIOR, ENTREPRISES_LIEES, PILOTES_PAYANTS, REMPLACEMENT_SPONSOR, POPULARITE, SPONSORS_PERSONNELS, TAILLE_MARCHE, TAILLE_MARCHE_DEFAUT, VALEUR_COMMERCIALE,
 } from '../../balance/commercial';
 import { SEUILS_RANG_SPONSOR } from '../../balance/finances';
 import { ajouterEvenement } from '../../core/evenements';
@@ -24,7 +24,7 @@ import { tirageLocal, type Systeme } from '../../core/moteur';
 const SEMAINE_POPULARITE = 49;
 import { TABLES, type Agent, type Candidature, type ContratSponsoring, type Ecurie, type Palmares, type Personne, type Saison, type Sponsor } from '../../model/types';
 import { ecuriesActives } from '../saison/performance';
-import { niveauMetier, valeurMarche } from '../humain/decision';
+import { lassitude, niveauMetier, valeurMarche } from '../humain/decision';
 import { placesLibres } from '../humain/effectifs';
 import { emplacementsLibres, signerSponsor, sponsorsEngages } from '../economie/sponsors';
 import { EXPOSITION } from '../../balance/medias';
@@ -495,6 +495,51 @@ export function demarchageAgents(monde: Monde): void {
         type: 'agent.demarchage', acteurs: [{ id: p.id, role: 'client' }, { id: e.id, role: 'organisation' }], importance: 1, visibilite: 'prive',
         contexte: { agent: a.id, poste }, texte: `L'agent ${a.prenom} ${a.nom} propose ${p.prenom} ${p.nom} à ${e.nom}.`,
       });
+      faits++;
+    }
+  }
+  demarchageAnticipe(monde);
+}
+
+/**
+ * D-228 — démarchage anticipé : un an avant la fin du contrat de son client titulaire, l'agent le propose aux écuries qui auront un
+ * baquet libre l'année suivante (pré-accord), si le pilote a une raison de partir. Candidature lue par le plan de l'IA (même bonus) ;
+ * l'écurie visée et l'écurie qui emploie le pilote en sont informées (message dans la boîte de réception du joueur).
+ */
+function demarchageAnticipe(monde: Monde): void {
+  const D = DEMARCHAGE_ANTICIPE;
+  const annee = monde.date.annee, debut = annee + 2;
+  const tc = table(monde, TABLES.candidatures);
+  const contrats = Object.values(table(monde, TABLES.contrats)) as unknown as { personne: string; organisation: string; statut: string; type: string; poste: string; fin: number; salaireMEUR: number }[];
+  const prec = table(monde, TABLES.saisons)[`ssn_${annee - 1}`] as unknown as Saison | undefined;
+  const rang = (id: string) => (prec ? prec.constructeurs.findIndex((c) => c.ecurie === id) + 1 : 0);
+  const cache = new Map<string, boolean>();
+  const libre = (idEcurie: string) => { if (!cache.has(idEcurie)) cache.set(idEcurie, placesLibres(monde, idEcurie, 'pilote_titulaire', debut) > 0); return cache.get(idEcurie)!; };
+  for (const a of agents(monde)) {
+    const n = Math.max(1, Math.round(a.reseau * D.parReseau));
+    let faits = 0;
+    for (const p of personnes(monde).filter((x) => x.agent === a.id && x.statut === 'actif' && x.poste === 'pilote_titulaire').sort((x, y) => (x.id < y.id ? -1 : 1))) {
+      if (faits >= n) break;
+      const c = contrats.find((x) => x.personne === p.id && x.type === 'emploi' && x.statut === 'actif' && x.poste === 'pilote_titulaire');
+      if (!c || c.fin !== annee + 1) continue;
+      const lasse = lassitude(monde, p).niveau >= D.lassitudeMin;
+      const sousPaye = c.salaireMEUR < D.sousPaye * valeurMarche(monde, p);
+      const ambition = niveauMetier(p) >= D.niveauHaut && rang(c.organisation) >= D.rangFaible;
+      if (!lasse && !sousPaye && !ambition) continue;
+      const raison = ambition ? 'veut une écurie plus compétitive' : sousPaye ? 'estime être sous-payé' : 'a envie d’un nouveau défi';
+      const visees = ecuriesActives(monde).filter((e) => e.id !== c.organisation && libre(e.id) && !Object.values(tc).some((x) => (x as unknown as Candidature).personne === p.id && (x as unknown as Candidature).ecurie === e.id))
+        .sort((x, y) => (rang(x.id) || 99) - (rang(y.id) || 99) || (x.id < y.id ? -1 : 1)).slice(0, D.parClient);
+      if (!visees.length) continue;
+      const employeur = table(monde, TABLES.ecuries)[c.organisation] as unknown as Ecurie | undefined;
+      for (const e of visees) {
+        const cand: Candidature = { id: nouvelIdentifiant(monde, 'cnd'), personne: p.id, ecurie: e.id, poste: 'pilote_titulaire', annee, semaine: monde.date.semaine };
+        tc[cand.id] = cand as unknown as Entite;
+        ajouterEvenement(monde, {
+          type: 'agent.demarchage', acteurs: [{ id: p.id, role: 'client' }, { id: e.id, role: 'organisation' }, ...(employeur ? [{ id: employeur.id, role: 'employeur' }] : [])], importance: 2, visibilite: 'prive',
+          contexte: { agent: a.id, poste: 'pilote_titulaire', debut, raison },
+          texte: `L'agent ${a.prenom} ${a.nom} propose ${p.prenom} ${p.nom} à ${e.nom} pour ${debut} (son contrat avec ${employeur?.nom ?? 'son écurie'} se termine en ${annee + 1} ; il ${raison}).`,
+        });
+      }
       faits++;
     }
   }

@@ -5,9 +5,10 @@
 
 import { causesConnues, dernierFait, noterFaitDepart } from './causes';
 import {
-  BORNES_CONTRAT, INDEMNITE_RUPTURE, OFFRE_SALAIRE, PRIME_CONTINUITE, RESERVOIR_MINIMUM, SEUIL_PROLONGATION, SEMAINE_FIN_CONTRATS, SEMAINE_NEGOCIATIONS, TOURS_RECRUTEMENT,
+  BORNES_CONTRAT, FORME_PROLONGATION, INDEMNITE_RUPTURE, OFFRE_SALAIRE, PRIME_CONTINUITE, RESERVOIR_MINIMUM, SEUIL_PROLONGATION, SEMAINE_FIN_CONTRATS, SEMAINE_NEGOCIATIONS, TOURS_RECRUTEMENT,
 } from '../../balance/contrats';
 import { assezAgePourLaF1, changerMetier } from '../carriere/profil';
+import { potentielEstime } from '../carriere/estimation';
 import { engageablePar } from '../juniors/academies';
 import { TABLE_PROMESSES, type Promesse } from './promesses';
 import { POSTES_INDIVIDUALISES } from '../../balance/monde';
@@ -187,6 +188,33 @@ export function nePasProlonger(monde: Monde, c: Contrat, auteur: string, motif: 
 /* ===================================================================== IA du team principal : fins de contrat */
 
 /** Meilleur niveau disponible parmi les personnes libres pour un poste (abordables par l'écurie). */
+/** D-228 : (part des points face au coéquipier − ½) × 2 × poidsPoints ; 0 sans coéquipier ni points. */
+function formeFaceAuCoequipier(monde: Monde, p: Personne, e: Ecurie): number {
+  const saisons = table(monde, TABLES.saisons) as unknown as Record<string, { pilotes: { pilote: string; points: number }[] } | undefined>;
+  const coeq = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((x) => x.id !== p.id && x.statut === 'actif' && x.ecurie === e.id && x.poste === 'pilote_titulaire');
+  if (!coeq) return 0;
+  for (const annee of [monde.date.annee, monde.date.annee - 1]) {
+    const s = saisons[`ssn_${annee}`];
+    const pts = (id: string) => s?.pilotes.find((x) => x.pilote === id)?.points ?? 0;
+    const total = pts(p.id) + pts(coeq.id);
+    if (total > 0) return FORME_PROLONGATION.poidsPoints * 2 * (pts(p.id) / total - 0.5);
+  }
+  return 0;
+}
+
+/** D-228 : attrait du meilleur jeune disponible (potentiel estimé par l'écurie au-dessus du niveau du pilote en place). */
+function attraitJeune(monde: Monde, p: Personne, e: Ecurie): number {
+  const niveau = niveauMetier(p);
+  let ecart = 0;
+  for (const x of Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]) {
+    if (x.joueur || !x.poste.startsWith('pilote') || monde.date.annee - x.anneeNaissance > FORME_PROLONGATION.ageJeuneMax) continue;
+    const dispo = x.statut === 'libre' || (x.statut === 'actif' && x.ecurie === e.id && (x.poste === 'pilote_reserve' || x.poste === 'pilote_junior'));
+    if (!dispo) continue;
+    ecart = Math.max(ecart, potentielEstime(monde, e.id, x).centre - niveau);
+  }
+  return FORME_PROLONGATION.poidsJeune * Math.min(1, Math.max(0, ecart) / FORME_PROLONGATION.ecartJeune);
+}
+
 function meilleurLibre(monde: Monde, poste: Poste, e: Ecurie): number {
   const libres = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).filter((p) => p.statut === 'libre' && !p.joueur && candidatPour(p, poste));
   const abordables = libres.filter((p) => valeurMarche(monde, p) <= e.budgetMEUR * (poste.startsWith('pilote') ? 0.06 : 0.02));
@@ -224,7 +252,10 @@ export function deciderProlongation(monde: Monde, c: Contrat, tp: Personne, remp
   const loyaute = ((tp.traits['loyaute'] ?? 10) - 10) / 10;
   const declin = Math.max(0, age(monde, p) - 34) * (p.poste.startsWith('pilote') ? 0.25 : 0.05);
   const continuite = p.poste.startsWith('pilote') ? PRIME_CONTINUITE.pilote : PRIME_CONTINUITE.personnel;
-  const interet = niveauMetier(p) - (remplacant ?? meilleurLibre(monde, c.poste, e)) + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + f.normale(0, 0.6);
+  // D-228 : résultats de la saison et jeunes prometteurs disponibles (pilotes titulaires seulement).
+  const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) : 0;
+  const jeune = c.poste === 'pilote_titulaire' ? attraitJeune(monde, p, e) : 0;
+  const interet = niveauMetier(p) - (remplacant ?? meilleurLibre(monde, c.poste, e)) + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + resultats - jeune + f.normale(0, 0.6);
   if (interet < SEUIL_PROLONGATION) {
     nePasProlonger(monde, c, tp.id, 'remplaçant jugé meilleur ou moins cher');
     return;
@@ -259,15 +290,17 @@ export function avisProlongation(monde: Monde, c: Contrat): { garder: boolean; s
   const declin = Math.max(0, age(monde, p) - 34) * (p.poste.startsWith('pilote') ? 0.25 : 0.05);
   const continuite = p.poste.startsWith('pilote') ? PRIME_CONTINUITE.pilote : PRIME_CONTINUITE.personnel;
   const remplacant = meilleurLibre(monde, c.poste, e);
-  const interet = niveauMetier(p) - remplacant + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin;
+  const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) : 0;
+  const jeune = c.poste === 'pilote_titulaire' ? attraitJeune(monde, p, e) : 0;
+  const interet = niveauMetier(p) - remplacant + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + resultats - jeune;
   const audace = tp ? (tp.traits['risque'] ?? 10) / 20 : 0.5;
   const budget = Math.min(1, e.budgetMEUR / 400);
   const salaire = arrondi(valeurMarche(monde, p) * (OFFRE_SALAIRE.min + (OFFRE_SALAIRE.max - OFFRE_SALAIRE.min) * (0.5 * audace + 0.5 * budget)));
   const duree = Math.min(BORNES_CONTRAT.dureeMax, dureeContrat(monde, p));
   const garder = interet >= SEUIL_PROLONGATION;
   const raison = garder
-    ? `meilleur que ce qu'on trouverait libre (niveau ${Math.round(niveauMetier(p))} contre ${Math.round(remplacant)})${declin > 0.5 ? ', malgré l’âge' : ''}`
-    : `un remplaçant libre ferait aussi bien${declin > 0.5 ? ', et l’âge pèse' : ''} (niveau ${Math.round(niveauMetier(p))} contre ${Math.round(remplacant)})`;
+    ? `meilleur que ce qu'on trouverait libre (niveau ${Math.round(niveauMetier(p))} contre ${Math.round(remplacant)})${declin > 0.5 ? ', malgré l’âge' : ''}${resultats > 0.5 ? ', et il domine son coéquipier' : resultats < -0.5 ? ', malgré une saison derrière son coéquipier' : ''}`
+    : `un remplaçant ferait aussi bien${declin > 0.5 ? ', et l’âge pèse' : ''}${resultats < -0.5 ? ', il est battu par son coéquipier' : ''}${jeune > 0.5 ? ', et un jeune prometteur est disponible' : ''} (niveau ${Math.round(niveauMetier(p))} contre ${Math.round(remplacant)})`;
   return { garder, salaire, duree, raison };
 }
 

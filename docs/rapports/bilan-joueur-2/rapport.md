@@ -113,3 +113,34 @@ Courbes (niveau de métier en fin de saison, moyenne des graines où le pilote e
 Hadjard progresse d'environ 0,3 à 0,5 point par an : 15,7 (2027) → 17,4 (2033, 29 ans), puis palier. Les deux courbes se croisent
 vers 2033, quand Verstapen a 36 ans : en pratique, il est presque toujours retraité avant. Règles en jeu : progression jusqu'à
 28 ans, déclin après 34 (`COURBES_AGE.pilote`), modulées par le profil de carrière tiré pour chacun (précoce, tardif, longévité…).
+
+## 7. Prolongations selon les performances et agents qui démarchent (D-228)
+
+Porteur (30/11) : « 1 oui ; 2 oui, ça dépend des saisons et de qui cherche un baquet ; 3 on nous le dit, ou alors il ne veut pas
+renouveler ». Fiche : `docs/systemes/fiche-prolongations-agents.md`.
+
+- **Prolongation** (IA, et avis donné au joueur) : part des points face au coéquipier (± 1,5 point de niveau) ; un jeune (≤ 23 ans,
+  libre ou réserviste/junior de l'écurie) dont le potentiel estimé dépasse le niveau du pilote rend le remplacement plus tentant
+  (jusqu'à 0,5 ; première version à 1, trop forte : voir ci-dessous). `FORME_PROLONGATION`.
+- **Démarchage anticipé** : un an avant la fin du contrat d'un titulaire qui a une raison de partir (lassitude, sous-payé, pilote de haut
+  niveau dans une écurie classée 6e ou plus loin), son agent le propose à deux écuries au plus qui auront un baquet libre (pré-accord).
+  Message dans la boîte de réception de l'écurie visée et de celle qui l'emploie. `DEMARCHAGE_ANTICIPE`.
+
+Fins de contrat des titulaires, 6 graines × 12 saisons (`renouvellements-avant-d228.md`, `renouvellements-apres-d228.md`) :
+
+| Titulaire en fin de contrat | Avant | Version 1 (jeunes × 1) | Retenue (jeunes × 0,5) |
+|---|---|---|---|
+| Tous gardés | 36 % | 23 % | 31 % |
+| Moins de points que son coéquipier | 29 % | 13 % | 18 % |
+| … au moins 30 points de moins | 30 % | 12 % | 18 % |
+| Plus de points que son coéquipier | 43 % | 31 % | 43 % |
+| 33 ans ou plus | 33 % | 23 % | 28 % |
+| Remplaçants de 23 ans ou moins | 137 sur 372 | 150 sur 436 | 144 sur 393 |
+
+Marché (6 graines × 8 saisons, version 1, `marche-avant-d228.md`, `marche-apres-d228.md`) : signatures de titulaires 6,19 → 7,23 par
+saison, indemnités 0,60 → 1,31 M€, contre-attaques 1,33 → 1,63, stars dans une écurie 7e ou plus loin 0,02 → 0,04.
+
+- **Effet voulu** : la performance compte ; l'écart de maintien entre un pilote qui domine et un pilote dominé passe de 14 à 25 points.
+- **Défavorable / objectif non atteint** : un pilote qui domine son coéquipier n'est gardé que 43 % du temps (cible de la fiche : vers
+  55 %) ; la part totale de pilotes gardés baisse (36 → 31 %) : plus de mouvements. Une partie vient des agents (de bons pilotes partent
+  pour mieux), ce qui est voulu.

@@ -1016,7 +1016,7 @@ function departEnGroupe(monde: Monde, p: Personne, ancienne: string, nouvelle: s
  * personnel (offres de rachat), réponses des employeurs (y compris celles de l'équipe quand le domaine est délégué), rachats conclus,
  * contrats signés qui tombent. `apres` : numéro d'événement (seuls les faits plus récents sont rendus).
  */
-export const TYPES_MESSAGES_MARCHE = ['marche.signature', 'marche.offre_refusee', 'marche.offre_expiree', 'marche.offre_rachat', 'marche.rachat_accepte', 'marche.rachat_refuse', 'marche.contrat_signe_annule', 'marche.contre_attaque', 'personnel.proposition', 'marche.clause_sortie'] as const;
+export const TYPES_MESSAGES_MARCHE = ['marche.signature', 'marche.offre_refusee', 'marche.offre_expiree', 'marche.offre_rachat', 'marche.rachat_accepte', 'marche.rachat_refuse', 'marche.contrat_signe_annule', 'marche.contre_attaque', 'personnel.proposition', 'marche.clause_sortie', 'agent.demarchage'] as const;
 export const numeroEvenement = (id: string) => Number(id.slice(id.lastIndexOf('_') + 1)) || 0;
 export function messagesMarche(monde: Monde, idEcurie: string, apres = 0): Evenement[] {
   const nous = (ev: Evenement, role: string) => ev.acteurs.some((a) => a.id === idEcurie && a.role === role);
@@ -1032,6 +1032,8 @@ export function messagesMarche(monde: Monde, idEcurie: string, apres = 0): Evene
       case 'marche.rachat_accepte': case 'marche.rachat_refuse': garde = nous(ev, 'organisation') || nous(ev, 'cedant'); break;
       case 'marche.contrat_signe_annule': garde = nous(ev, 'organisation'); break;
       case 'marche.contre_attaque': case 'personnel.proposition': case 'marche.clause_sortie': garde = nous(ev, 'organisation'); break;
+      // D-228 : un agent nous propose un pilote, ou démarche ailleurs le pilote que nous employons.
+      case 'agent.demarchage': garde = nous(ev, 'organisation') || nous(ev, 'employeur'); break;
     }
     if (garde) res.push(ev);
   }

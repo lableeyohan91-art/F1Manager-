@@ -1,6 +1,6 @@
 # Fiche — prolongations selon les performances, agents qui démarchent (à valider)
 
-> Statut : **À VALIDER** par le porteur. Demande du 30/11 : « est-ce que l'IA renouvelle toujours ? Ocon ne performe pas, Haas ne
+> Statut : **VALIDÉE** le 30/11 (D-228) et mise en œuvre ; mesures dans `docs/rapports/bilan-joueur-2/rapport.md` § 7. Statut initial : à valider par le porteur. Demande du 30/11 : « est-ce que l'IA renouvelle toujours ? Ocon ne performe pas, Haas ne
 > renouvelle pas et prend un jeune » ; « l'important c'est les propositions un an avant… on pourrait même avoir des agents de pilotes qui
 > démarchent d'autres écuries avant le terme du contrat ». Aucune ligne de code avant validation.
 

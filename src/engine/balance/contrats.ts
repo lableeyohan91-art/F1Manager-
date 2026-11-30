@@ -81,6 +81,15 @@ export const PRIME_CONTINUITE = { pilote: 0.8, personnel: 1.5 };
 /** Seuil d'intérêt (en points de niveau) en dessous duquel l'écurie ne propose pas de prolongation. */
 export const SEUIL_PROLONGATION = -0.5;
 
+/**
+ * D-228 (porteur, 30/11 : « oui » à la fiche docs/systemes/fiche-prolongations-agents.md) — prolongation d'un pilote titulaire selon
+ * ses résultats : part des points marqués face au coéquipier (saison en cours, ou la précédente si elle n'a pas encore de points) :
+ * ± `poidsPoints` (points de niveau) entre « aucun point » et « tous les points ». Un jeune (au plus `ageJeuneMax` ans, libre ou
+ * réserviste/junior de l'écurie) dont le potentiel ESTIMÉ par l'écurie dépasse le niveau du pilote rend le remplacement plus tentant,
+ * jusqu'à `poidsJeune` pour un écart de `ecartJeune` points ou plus. Valeurs PROVISOIRES (D-120).
+ */
+export const FORME_PROLONGATION = { poidsPoints: 1.5, ageJeuneMax: 23, poidsJeune: 0.5, ecartJeune: 2 };
+
 /** Pénalité de recrutement par année au-delà de l'âge de déclin du métier (en points de score). */
 export const PENALITE_AGE_RECRUTEMENT = 0.04;
 

@@ -69,6 +69,15 @@ export const AGENTS = {
 };
 
 /**
+ * D-228 (porteur, 30/11 : « oui, ça dépend des saisons et de qui cherche un baquet ») — démarchage anticipé : un an avant la fin du
+ * contrat d'un pilote titulaire (contrat qui finit la saison suivante), son agent le propose à au plus `parClient` écuries qui auront
+ * un baquet libre l'année d'après (pré-accord), s'il a une raison de partir : lassitude ≥ `lassitudeMin`, salaire sous `sousPaye` × sa
+ * valeur, ou pilote de haut niveau (≥ `niveauHaut`) dans une écurie classée `rangFaible`e ou plus loin. Nombre de clients par agent :
+ * réseau × `parReseau`. Le joueur est prévenu quand son pilote est démarché. Valeurs PROVISOIRES (D-120).
+ */
+export const DEMARCHAGE_ANTICIPE = { parClient: 2, parReseau: 0.15, lassitudeMin: 0.06, sousPaye: 0.7, niveauHaut: 16, rangFaible: 6 };
+
+/**
  * Audit de la phase 7 (priorité 3) — entreprises créées pour un pilote (familiale ou nationale) :
  * au plus `maximum` actives en même temps dans le monde ; budget = valeur commerciale (ou budget familial) × multipleBudget ;
  * le montant engagé ne dépasse jamais partMaxBudget de leur budget ; elles cessent quand leur pilote n'est plus titulaire depuis

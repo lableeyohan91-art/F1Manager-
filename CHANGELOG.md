@@ -1012,3 +1012,7 @@ Aucun code à ce stade.
 - **Qualifications moins « loterie »** : un tour gêné par le trafic ou une erreur est refait s'il reste le temps de le boucler ; chaque stratège décale ses sorties vers les moments les moins encombrés. Mesure : Verstapen devant Hadjard 78 → 71 %, défaites dues au seul trafic 46 → 20 (rapport `docs/rapports/qualifs-trafic/rapport.md`).
 - Fiche à valider : `docs/systemes/fiche-prolongations-agents.md` (prolongations selon les performances, agents qui démarchent un an avant).
 - **Qualifications, version 2** : la gêne dépend de la proximité réelle en piste (voiture lente juste devant) ; choisir son moment de sortie compte, comme en vrai. Tours gênés 42,8 → 8,6 %.
+
+### Ajouté (D-228)
+- **Prolongations selon les résultats** : un pilote battu par son coéquipier est moins souvent gardé ; un jeune prometteur disponible peut prendre sa place. L'avis de votre équipe sur une fin de contrat le dit.
+- **Agents qui démarchent un an avant la fin du contrat** : vous recevez des propositions de pilotes pour la saison d'après, et vous êtes prévenu quand votre pilote est proposé ailleurs.
