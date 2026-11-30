@@ -10,3 +10,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 |---|---|---|---|
 | 1.1 | 30/11/2026 | `7d7c548` | Numéro de version affiché ; jeu tourné (téléphone tenu droit) affiché en entier ; menu dépliant des qualifications |
 | 1.2 | 30/11/2026 | `0932024` | La page est toujours redemandée au site (nouvelle version visible tout de suite) ; numéro plus visible |
+| 1.3 | 30/11/2026 | (voir ci-dessous) | Application installée ouverte en paysage ; plein écran abandonné si le paysage ne peut pas être verrouillé (moitié d'écran noire sur Android) |

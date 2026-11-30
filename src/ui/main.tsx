@@ -35,7 +35,11 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 const paysage = () => {
   removeEventListener('pointerdown', paysage);
   if (matchMedia('(max-width: 1099px), (max-height: 1099px)').matches && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-    void document.documentElement.requestFullscreen().then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => undefined);
+    // Si le verrouillage en paysage échoue, on quitte le plein écran : Chrome sur Android n'affichait alors que la moitié du jeu tourné
+    // (porteur, 30/11, v1.2).
+    void document.documentElement.requestFullscreen()
+      .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape') ?? Promise.reject(new Error('verrouillage absent')))
+      .catch(() => { if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); });
   }
 };
 addEventListener('pointerdown', paysage);

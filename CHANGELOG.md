@@ -1030,3 +1030,4 @@ Aucun code à ce stade.
 - **Qualifications : menu dépliant par pilote** (toucher le pilote) : pneus (avec les trains neufs restants), quand l'envoyer (maintenant ou dans 1 à 8 minutes), 1 ou 2 tours lancés, quand le rappeler (maintenant ou après le tour en cours), sorties programmées affichées.
 - **Numéro de version affiché** en haut de l'écran (titre et en-tête de la partie) : **v1.1** pour cette mise en ligne ; +0,01 à chaque mise en ligne (1.99 puis 1.99.1…), étiquette git par version pour revenir en arrière.
 - **v1.2** : la page est toujours redemandée au site (le navigateur gardait une copie jusqu'à 10 minutes : la nouvelle version tardait à apparaître) ; numéro de version plus visible.
+- **v1.3** : l'application installée s'ouvre en paysage (fiche d'application) ; au premier toucher, si le téléphone refuse de passer en paysage, le jeu quitte le plein écran (Chrome sur Android n'affichait que la moitié du jeu tourné).
