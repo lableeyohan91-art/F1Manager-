@@ -525,3 +525,28 @@ button.lien:hover { text-decoration: underline; }
 .jeu.accueil .jeu-page { max-width: none; margin: 0; padding: 0; }
 .jeu.accueil .fond-titre { border-radius: 0; border: 0; min-height: calc(100 * var(--vh)); box-sizing: border-box;
   padding: 24px calc(5 * var(--vw) + env(safe-area-inset-right)) 24px calc(5 * var(--vw) + env(safe-area-inset-left)); }
+/* ------------------------------------------------------------------------------------------------------------------------------
+   D-232 — affichage « téléphone » (classe posée sur la racine par src/ui/affichage.ts) : en-tête fin, pas de photo d'écran,
+   écrans clés en deux colonnes (liste à gauche, détail à droite) qui tiennent dans la hauteur de l'écran. */
+.telephone { --entete: 38px; }
+.telephone .jeu-entete { padding: 2px 10px; gap: 6px; }
+.telephone .jeu-titre strong { font-size: .9rem; }
+.telephone .jeu-titre .muted { font-size: .68rem; }
+.telephone .jeu-avance .btn { padding: 5px 12px; min-height: 0; font-size: .85rem; }
+.telephone .indicateur { padding: 2px 8px; }
+.telephone .bandeau-ecran { display: none; }
+.telephone .jeu-page { padding: 6px 8px 0; }
+.telephone .carte { padding: 8px 10px; margin-bottom: 8px; }
+.telephone .carte h3 { margin: 0 0 6px; font-size: .82rem; }
+.tel-deux-colonnes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px;
+  height: calc(100 * var(--vh) - var(--entete) - 8px); box-sizing: border-box; }
+.tel-liste, .tel-detail { overflow-y: auto; min-height: 0; overscroll-behavior: contain; padding-bottom: 8px; }
+.tel-deux-colonnes .carte { margin: 0 0 8px; }
+.tel-accueil .liste-decisions li { padding: 6px 8px; }
+.tel-accueil .tel-detail .actions { display: flex; flex-direction: column; gap: 6px; }
+.tel-accueil .tel-detail .actions .btn { width: 100%; min-height: 44px; }
+.tel-accueil .mini-trace { height: 80px; }
+.tel-accueil .liste-decisions strong { font-size: .84rem; }
+.tel-accueil .liste-decisions .muted { font-size: .74rem; }
+.tel-accueil .liste-decisions .etiquette { font-size: .58rem; }
+.telephone .tel-detail p, .telephone .tel-liste p { font-size: .82rem; margin: 4px 0; }

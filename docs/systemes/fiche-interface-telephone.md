@@ -1,6 +1,6 @@
 # Fiche — interface téléphone : écrans dédiés pour les écrans clés (D-232, option B)
 
-> Statut : **à valider par le porteur**. Aucune ligne de code avant validation. Demande du 30/11 : « sur PC ça a l'air vraiment top,
+> Statut : **VALIDÉE** le 30/11 (porteur : « 1 oui, 2 oui, 3 on la supprime ») : ordre accueil, marché, équipe, messages ; liste à gauche et détail à droite ; pas de photo sur téléphone. Demande du 30/11 : « sur PC ça a l'air vraiment top,
 > beaucoup moins sur mobile » ; « pour l'instant on fait B, à terme peut-être deux écrans ». Le moteur ne change pas.
 
 ## Constat (captures sur un téléphone simulé en paysage, 860 × 360 points, version 1.11)

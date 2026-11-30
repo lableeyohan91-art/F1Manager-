@@ -3,6 +3,7 @@
  * Le diagnostic reste accessible à l'adresse #diagnostic.
  */
 import { VERSION } from '../version';
+import { useTelephone } from '../affichage';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, formaterDate, messagesMarche, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Monde, type Scenario } from '../../engine';
 import { fichiersGrille2026 } from '../donnees';
@@ -461,19 +462,18 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
   // Habillage : un de nos pilotes sur le podium du dernier Grand Prix (pendant les 2 semaines qui suivent).
   const podium = derniers && m.date.annee === derniers.saison && m.date.semaine - derniers.semaine <= 2 ? derniers.resultats.filter((r) => r.ecurie === e.id && r.position && r.position <= 3).sort((a, b) => a.position! - b.position!)[0] : undefined;
   // D-215 : bilan de la saison écoulée affiché en tête de l'accueil pendant les premières semaines de la nouvelle saison.
+  const telephone = useTelephone();
   const saisonFinie = (table(m, TABLES.saisons)[`ssn_${m.date.annee}`] as unknown as { termine?: boolean } | undefined)?.termine ? m.date.annee
     : m.date.semaine <= SEMAINES_BILAN ? m.date.annee - 1 : null;
-  return (
-    <>
-      {podium && (
+  const blocPodium = (
+      podium && (
         <div class="carte pleine vignette-podium" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,10,14,.85), rgba(8,10,14,.2) 60%), url(${imageFond(podium.position === 1 ? 'podium' : 'podium-dos')})` }}>
           <h2>{podium.position === 1 ? '🏆 Victoire !' : `🍾 Podium : ${podium.position}e place`}</h2>
           <p>{nom(personne(m, podium.pilote))} · {nomCircuit(m, derniers!.circuit)}</p>
         </div>
-      )}
-      <CarteOffresManager partie={partie} rafraichir={nav.rafraichir} />
-      {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
-      <div class="grille">
+      )
+  );
+  const blocChampionnat = (
         <div class="carte">
           <h3>Championnat {m.date.annee}</h3>
           {s && courue ? (
@@ -489,6 +489,8 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
             </>
           )}
         </div>
+  );
+  const blocGP = (
         <div class="carte">
           <h3>Prochain Grand Prix</h3>
           {gp && gp.semaine === m.date.semaine && !coursesDecidees.has(gp.id) && (
@@ -512,13 +514,16 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
           ))}
           <button class="btn" disabled={occupe || !gp} onClick={() => lancer('grand_prix')}>Jusqu’au Grand Prix ▸</button>
         </div>
+  );
+  const blocFinances = (
         <div class="carte" onClick={() => nav.aller('finances')} style={{ cursor: 'pointer' }}>
           <h3>Finances</h3>
           {fi && <p>Trésorerie <strong>{meur(fi.tresorerieMEUR)}</strong></p>}
           {fi && <p class="muted">Développement {meur(fi.budget.developpementMEUR)} · plafond {meur(plafond(m))}{fi.detteMEUR > 0 ? ` · dette ${meur(fi.detteMEUR)}` : ''}</p>}
           <p class="muted petit">Image publique : <Image v={e.image} /></p>
         </div>
-      </div>
+  );
+  const blocDecisions = (
       <div class="carte">
         <h3>Décisions en attente {decisions.length > 0 && <span class="badge">{decisions.length}</span>}</h3>
         {decisions.length === 0 ? <p class="muted">Rien ne vous attend. Les domaines délégués sont gérés par votre équipe.</p> : (
@@ -536,12 +541,46 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
           </ul>
         )}
       </div>
-      <BoiteMarche m={m} idEcurie={e.id} semaines={8} max={6} />
+  );
+  const blocNouvelles = (
       <div class="carte">
         <h3>Dernières nouvelles de l’écurie</h3>
         <ListeFaits faits={faitsVisibles(m, 'ecurie', 6)} />
         <button class="btn" onClick={() => nav.aller('actualites')}>Actualités</button>
       </div>
+  );
+  // D-232 : sur téléphone, l'accueil tient dans la hauteur de l'écran : décisions et messages à gauche (la liste défile), prochain
+  // Grand Prix, championnat et finances à droite.
+  if (telephone) return (
+    <div class="tel-deux-colonnes tel-accueil">
+      <div class="tel-liste">
+        {blocPodium}
+        <CarteOffresManager partie={partie} rafraichir={nav.rafraichir} />
+        {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
+        {blocDecisions}
+        <BoiteMarche m={m} idEcurie={e.id} semaines={8} max={6} />
+        {blocNouvelles}
+      </div>
+      <div class="tel-detail">
+        {blocGP}
+        {blocChampionnat}
+        {blocFinances}
+      </div>
+    </div>
+  );
+  return (
+    <>
+      {blocPodium}
+      <CarteOffresManager partie={partie} rafraichir={nav.rafraichir} />
+      {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
+      <div class="grille">
+        {blocChampionnat}
+        {blocGP}
+        {blocFinances}
+      </div>
+      {blocDecisions}
+      <BoiteMarche m={m} idEcurie={e.id} semaines={8} max={6} />
+      {blocNouvelles}
     </>
   );
 }

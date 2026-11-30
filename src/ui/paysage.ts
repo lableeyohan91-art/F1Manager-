@@ -6,6 +6,8 @@
  *  - écran tourné : la même règle, largeur et hauteur échangées (la largeur du jeu = la hauteur de l'écran).
  * Les tailles en vh / vw passent par les variables --vh / --vw, échangées elles aussi (jeu.css).
  */
+import { noterHauteurJeu } from './affichage';
+
 const TOURNE = '(orientation: portrait) and (max-width: 1099px)';
 const NON_TOURNE = ['(orientation: landscape)', '(min-width: 1100px)'];
 const faits = new WeakSet<CSSRule>();
@@ -47,6 +49,7 @@ export function suivreTailleEcran() {
     const tourne = matchMedia(TOURNE).matches;
     racine.setProperty('--vw', `${(tourne ? h : l) / 100}px`);
     racine.setProperty('--vh', `${(tourne ? l : h) / 100}px`);
+    noterHauteurJeu(tourne ? l : h); // D-232 : affichage « téléphone » selon la hauteur du jeu
   };
   mesurer();
   addEventListener('resize', mesurer);
