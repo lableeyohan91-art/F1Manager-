@@ -130,6 +130,24 @@ export function courbeAge(poste: string) {
  * de catégorie inférieure, pas celui d'un ingénieur générique.
  */
 export const NIVEAU_PILOTE_TITULAIRE_GENERE = { moyenne: 14.2, ecartType: 1.1 };
+/**
+ * Pilotes générés au départ hors cohortes (catégories juniors, réserves, titulaires inventés). Potentiel = niveau + marge d'âge +
+ * |N(0, bonus)| (points). Échelle du porteur (30/11, D-231) : 19–20 talent générationnel, 18 champion possible, 17 très bon,
+ * 15–16 bon, 13–14 moyen. L'ancien bonus des jeunes (écart type 2,5) donnait 2 à 4 pilotes générés à 19–20 dès le départ.
+ */
+export const GENERATION_PILOTES = {
+  niveauJunior: { moyenne: 10.5, ecartType: 1.5 },
+  niveauReserve: 13,
+  /** Écart type du bonus de potentiel d'un junior ou d'un réserviste (points). */
+  bonusPotentielJeune: 1.2,
+  /**
+   * Part de la marge d'âge retenue pour un junior ou un réserviste (sans unité). Avec la marge entière, un réserviste de 20 ans au
+   * niveau 13 visait déjà 17,8 avant le bonus : la moitié des réservistes générés finissaient à 19–20 (mesure du 30/11).
+   */
+  partMargeJeune: 0.6,
+  /** Écart type du bonus de potentiel d'un titulaire ou d'un membre du personnel générés (points). */
+  bonusPotentielAutre: 1,
+};
 
 /** Âges tirés pour les personnes générées, par poste (années). */
 export const AGES_PAR_POSTE: Record<string, { min: number; max: number }> = {

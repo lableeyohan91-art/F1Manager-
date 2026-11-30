@@ -23,6 +23,7 @@ import {
   courbeAge,
   NIVEAU_PERSONNEL_GENERE,
   NIVEAU_PILOTE_TITULAIRE_GENERE,
+  GENERATION_PILOTES,
   TIRAGE_TRAITS,
   TIRAGE_VALEURS,
   TRAITS,
@@ -229,17 +230,17 @@ function personneGeneree(ctx: Contexte, poste: Poste, ecurie: Ecurie | null, sta
   let potentiel: number;
   if (poste === 'pilote_titulaire') {
     competences = tirerCompetences(f, poste, f.normale(NIVEAU_PILOTE_TITULAIRE_GENERE.moyenne, NIVEAU_PILOTE_TITULAIRE_GENERE.ecartType));
-    potentiel = note(moyenneMetier(competences) + margePotentiel(age, poste) + Math.abs(f.normale(0, 1)));
+    potentiel = note(moyenneMetier(competences) + margePotentiel(age, poste) + Math.abs(f.normale(0, GENERATION_PILOTES.bonusPotentielAutre)));
   } else if (poste === 'pilote_junior' || poste === 'pilote_reserve') {
-    const niveau = poste === 'pilote_reserve' ? 13 : f.normale(10.5, 1.5);
+    const niveau = poste === 'pilote_reserve' ? GENERATION_PILOTES.niveauReserve : f.normale(GENERATION_PILOTES.niveauJunior.moyenne, GENERATION_PILOTES.niveauJunior.ecartType);
     competences = tirerCompetences(f, poste, niveau);
     // Quelques pépites : le potentiel des jeunes varie beaucoup.
-    potentiel = note(moyenneMetier(competences) + margePotentiel(age, poste) + Math.abs(f.normale(0, 2.5)));
+    potentiel = note(moyenneMetier(competences) + GENERATION_PILOTES.partMargeJeune * margePotentiel(age, poste) + Math.abs(f.normale(0, GENERATION_PILOTES.bonusPotentielJeune)));
   } else {
     const prestige = ecurie?.prestige ?? 9;
     const niveau = NIVEAU_PERSONNEL_GENERE.base + NIVEAU_PERSONNEL_GENERE.facteurPrestige * (prestige - 10);
     competences = tirerCompetences(f, poste, niveau);
-    potentiel = note(moyenneMetier(competences) + margePotentiel(age, poste) + Math.abs(f.normale(0, 1)));
+    potentiel = note(moyenneMetier(competences) + margePotentiel(age, poste) + Math.abs(f.normale(0, GENERATION_PILOTES.bonusPotentielAutre)));
   }
   const res: Personne = {
     id,
