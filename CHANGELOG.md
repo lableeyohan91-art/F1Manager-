@@ -969,3 +969,5 @@ Aucun code à ce stade.
 - **Réactions des supporters** après chaque Grand Prix simulé (dépêche « réseaux sociaux ») : un message par pilote de l'écurie selon son résultat (victoire, podium, points, course ratée, abandon). Pseudos et textes fictifs.
 - Téléphone en paysage : bandeaux d'écran et titres de cartes plus compacts.
 - Avant la course, l'**objectif du sponsor titre** pour ce Grand Prix (prudent, intermédiaire, audacieux ou aucun, avec la prime et les chances estimées) se choisit directement sur l'écran du choix du mode.
+- Rapport des mesures D-213 (trains de pneus), D-208 (consignes d'équipe de l'IA) et D-215 (conseil) : `docs/rapports/d-213-215/rapport.md`. Constat défavorable : un avertissement du conseil n'est presque jamais levé (objectif souvent hors d'atteinte).
+- Portraits génériques prêts (visages à fournir), y compris pour les pilotes et le personnel créés au fil des saisons.
