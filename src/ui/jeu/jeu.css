@@ -490,4 +490,4 @@ button.lien:hover { text-decoration: underline; }
 .ce-prevus { margin: 0; padding-left: 16px; font-size: .72rem; color: var(--yellow); }
 .jeu .ce-menu .btn.ce-envoyer { font-size: .78rem; letter-spacing: 0; padding: 6px 10px; width: auto; }
 .ce-menu .ce-puce { padding: 3px 7px; font-size: .68rem; }
-.version { font-size: .7em; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.version { font-size: .8em; font-weight: 700; color: var(--yellow); letter-spacing: 0; margin-left: 4px; }
