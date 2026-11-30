@@ -28,9 +28,9 @@ export const FONDS: Record<string, string[]> = {
 
 /**
  * Décors de circuit vus de dessus (porteur, ChatGPT), peints sur les plans de docs/echanges/traces-circuits : public/images/circuits/<id>.webp.
- * Seuls les circuits dont le décor a été vérifié (tracé superposé) sont listés.
+ * Les 30 décors ont été vérifiés (tracé superposé) le 30/11 ; un circuit ajouté plus tard garde le dessin par défaut tant qu'il n'est pas listé.
  */
-const DECORS = new Set(['cir_spa', 'cir_albert', 'cir_austin', 'cir_bakou', 'cir_barcelone', 'cir_hungaroring', 'cir_imola', 'cir_interlagos', 'cir_istanbul', 'cir_jeddah', 'cir_kyalami', 'cir_lasvegas', 'cir_lusail', 'cir_madrid', 'cir_mexico', 'cir_miami', 'cir_monaco', 'cir_montreal', 'cir_monza', 'cir_paulricard', 'cir_portimao', 'cir_sakhir', 'cir_sepang', 'cir_shanghai', 'cir_silverstone', 'cir_singapour', 'cir_spielberg', 'cir_suzuka']);
+const DECORS = new Set(['cir_spa', 'cir_albert', 'cir_austin', 'cir_bakou', 'cir_barcelone', 'cir_hungaroring', 'cir_imola', 'cir_interlagos', 'cir_istanbul', 'cir_jeddah', 'cir_kyalami', 'cir_lasvegas', 'cir_lusail', 'cir_madrid', 'cir_mexico', 'cir_miami', 'cir_monaco', 'cir_montreal', 'cir_monza', 'cir_paulricard', 'cir_portimao', 'cir_sakhir', 'cir_sepang', 'cir_shanghai', 'cir_silverstone', 'cir_singapour', 'cir_spielberg', 'cir_suzuka', 'cir_yasmarina', 'cir_zandvoort']);
 export const imageDecor = (circuit: string) => (DECORS.has(circuit) ? `${import.meta.env.BASE_URL}images/circuits/${circuit}.webp` : null);
 
 /** Images de l'écran de chargement (action et piste). */
