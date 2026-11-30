@@ -268,9 +268,10 @@ export function deciderProlongation(monde: Monde, c: Contrat, tp: Personne, remp
   const declin = Math.max(0, age(monde, p) - 34) * (p.poste.startsWith('pilote') ? 0.25 : 0.05);
   const continuite = p.poste.startsWith('pilote') ? PRIME_CONTINUITE.pilote : PRIME_CONTINUITE.personnel;
   // D-228 : résultats de la saison et jeunes prometteurs disponibles (pilotes titulaires seulement).
-  const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) + stabiliteTitulaire(monde, p, e) : 0;
+  const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) : 0;
+  const stabilite = c.poste === 'pilote_titulaire' ? stabiliteTitulaire(monde, p, e) : 0;
   const jeune = c.poste === 'pilote_titulaire' ? attraitJeune(monde, p, e) - bonusEspoir(monde, p, e) : 0;
-  const interet = niveauMetier(p) - (remplacant ?? meilleurLibre(monde, c.poste, e)) + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + resultats - jeune + f.normale(0, 0.6);
+  const interet = niveauMetier(p) - (remplacant ?? meilleurLibre(monde, c.poste, e)) + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + resultats + stabilite - jeune + f.normale(0, 0.6);
   if (interet < SEUIL_PROLONGATION) {
     nePasProlonger(monde, c, tp.id, 'remplaçant jugé meilleur ou moins cher');
     return;
@@ -305,9 +306,10 @@ export function avisProlongation(monde: Monde, c: Contrat): { garder: boolean; s
   const declin = Math.max(0, age(monde, p) - 34) * (p.poste.startsWith('pilote') ? 0.25 : 0.05);
   const continuite = p.poste.startsWith('pilote') ? PRIME_CONTINUITE.pilote : PRIME_CONTINUITE.personnel;
   const remplacant = meilleurLibre(monde, c.poste, e);
-  const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) + stabiliteTitulaire(monde, p, e) : 0;
+  const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) : 0;
+  const stabilite = c.poste === 'pilote_titulaire' ? stabiliteTitulaire(monde, p, e) : 0;
   const jeune = c.poste === 'pilote_titulaire' ? attraitJeune(monde, p, e) - bonusEspoir(monde, p, e) : 0;
-  const interet = niveauMetier(p) - remplacant + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + resultats - jeune;
+  const interet = niveauMetier(p) - remplacant + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + resultats + stabilite - jeune;
   const audace = tp ? (tp.traits['risque'] ?? 10) / 20 : 0.5;
   const budget = Math.min(1, e.budgetMEUR / 400);
   const salaire = arrondi(valeurMarche(monde, p) * (OFFRE_SALAIRE.min + (OFFRE_SALAIRE.max - OFFRE_SALAIRE.min) * (0.5 * audace + 0.5 * budget)));
