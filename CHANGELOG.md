@@ -960,3 +960,4 @@ Aucun code à ce stade.
 - **Clause de sortie** dans une offre de pilote : « un podium la 1re saison » ou « deux podiums en deux saisons ». Elle rassure une star ; si la condition n'est pas remplie, le pilote peut partir sans indemnité ni accord, entre la fin de la saison et le premier Grand Prix suivant (message dans la boîte de réception).
 - Une signature faite à l'intersaison (après la semaine des fins de contrat) pour la saison suivante prend effet tout de suite.
 - Format de sauvegarde 45.
+- D-219 bis : à la limite de son seuil, **c'est la star qui impose la clause de sortie** (au seuil même : un podium la 1re saison ; un rang au-dessus : deux podiums en deux saisons). L'IA ajoute d'elle-même la clause exigée à ses offres.

@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  contratEmploi, creerScenarioGrille2026, deserialiser, disponibilite, ecuriesActives, evaluerOffre, motifRefusStar, rangReference, rangStar, serialiser,
+  clauseExigee, contratEmploi, creerScenarioGrille2026, deserialiser, disponibilite, ecuriesActives, evaluerOffre, motifRefusStar, rangReference, rangStar, serialiser,
   sortieLibre, table, TABLES, teamPrincipal, valeurTitulaire, VERSION_FORMAT, type Ecurie, type Personne,
 } from '../src/engine';
 import { STAR_NEGOCIATION } from '../src/engine/balance/contrats';
@@ -27,6 +27,26 @@ describe('D-219 — stars et clause de sortie', () => {
     if (proche) expect(motifRefusStar(m, star, proche.id)).toBeNull();
     const normal = pilotes(m).find((p) => rangStar(m, p) === 0)!;
     expect(motifRefusStar(m, normal, loin.id)).toBeNull();
+  });
+
+  it('à la limite, la star impose sa clause : sans elle, pas de négociation ; avec elle, l’offre passe (IA comprise)', () => {
+    const m = sc.creerMonde(2), moteur = sc.creerMoteur();
+    m.date.semaine = 30;
+    let cas: { p: Personne; e: Ecurie; ex: string } | undefined;
+    for (const p of pilotes(m).filter((x) => rangStar(m, x) > 0)) for (const e of ecuriesActives(m)) {
+      const ex = clauseExigee(m, p, e.id);
+      if (ex === 'podium_1' && !cas) cas = { p, e, ex };
+    }
+    expect(cas).toBeDefined();
+    const { p, e } = cas!;
+    expect(rangReference(m, e.id)).toBe(STAR_NEGOCIATION.seuils[rangStar(m, p) - 1]);
+    const offre = (clause?: string) => moteur.commandes.verifier(m, { type: 'marche.offre', auteur: teamPrincipal(m, e.id)!.id, source: 'ia', parametres: { ecurie: e.id, personne: p.id, salaire: valeurTitulaire(m, p) * 2, duree: 2, debut: m.date.annee + 1, ...(clause ? { clauseSortie: clause } : {}) } });
+    const sans = offre();
+    if (!sans.ok) expect((sans as { motif: string }).motif).toMatch(/qu’avec une clause de sortie/);
+    expect(offre('podiums_2').ok).toBe(false); // trop souple : il exige un podium la 1re saison
+    const avec = offre('podium_1');
+    if (!avec.ok) expect((avec as { motif: string }).motif).not.toMatch(/clause de sortie|ne souhaite pas/);
+    expect(sans.ok).toBe(false);
   });
 
   it('une clause de sortie rassure la star (utilité plus haute), la clause courte davantage', () => {

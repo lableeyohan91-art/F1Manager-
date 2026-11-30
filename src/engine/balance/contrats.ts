@@ -155,4 +155,6 @@ export const STAR_EXIGEANTE = { niveauMin: 15.5, forceMax: 0.5, malus: 0.8, part
  * sur résultats retire `partClausePodium1` (un podium la 1re saison) ou `partClausePodiums2` (deux podiums en deux saisons) de son exigence
  * (STAR_EXIGEANTE). PROVISOIRE (D-120).
  */
-export const STAR_NEGOCIATION = { nombreStars: 5, seuils: [3, 5, 5, 7, 7], partClausePodium1: 0.5, partClausePodiums2: 0.3, podiumsPodium1: 1, podiumsPodiums2: 2 };
+// D-219 bis : au seuil même, la star impose la clause la plus stricte pour l'écurie (un podium la 1re saison) ; un rang au-dessus
+// (`zoneClause` rangs en tout), au moins la clause de deux podiums en deux saisons.
+export const STAR_NEGOCIATION = { nombreStars: 5, seuils: [3, 5, 5, 7, 7], zoneClause: 2, partClausePodium1: 0.5, partClausePodiums2: 0.3, podiumsPodium1: 1, podiumsPodiums2: 2 };

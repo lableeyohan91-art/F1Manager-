@@ -164,6 +164,25 @@ export function motifRefusStar(monde: Monde, p: Personne, idEcurie: string): str
   return rang > seuil ? `${p.prenom} ${p.nom} ne souhaite pas négocier avec votre écurie (${rang}e : il ne parle qu’aux ${seuil} premières).` : null;
 }
 
+/**
+ * D-219 bis (porteur : « que ce soit le pilote qui impose ça ») — clause exigée par une star d'une écurie juste à la limite de son seuil :
+ * au seuil même, « un podium la 1re saison » ; dans la zone au-dessus (STAR_NEGOCIATION.zoneClause), au moins « deux podiums en deux
+ * saisons ». null : pas d'exigence (écurie bien classée, pilote non star, ou son écurie actuelle).
+ */
+export function clauseExigee(monde: Monde, p: Personne, idEcurie: string): ClauseSortie | null {
+  const r = rangStar(monde, p);
+  if (!r || p.ecurie === idEcurie) return null;
+  const seuil = STAR_NEGOCIATION.seuils[r - 1] ?? STAR_NEGOCIATION.seuils.at(-1)!;
+  const rang = rangReference(monde, idEcurie);
+  if (rang === seuil) return 'podium_1';
+  if (rang < seuil && rang > seuil - STAR_NEGOCIATION.zoneClause) return 'podiums_2';
+  return null;
+}
+
+/** Une clause offerte satisfait-elle l'exigence ? « Un podium la 1re saison » protège plus le pilote : elle vaut aussi pour l'autre. */
+const clauseSuffit = (exigee: ClauseSortie, offerte: unknown) => offerte === 'podium_1' || (exigee === 'podiums_2' && offerte === 'podiums_2');
+const LIBELLE_CLAUSE: Record<ClauseSortie, string> = { podium_1: 'un podium la 1re saison', podiums_2: 'deux podiums sur les deux premières saisons' };
+
 /** D-219 : la clause de sortie d'un contrat est-elle ouverte (de la fin de la saison jugée jusqu'au premier Grand Prix suivant) ? */
 export function sortieLibre(monde: Monde, c: Contrat): boolean {
   const j = c.clauses.sortieLibreJusqua;
@@ -295,7 +314,12 @@ export function motifRefusOffre(monde: Monde, auteur: string, prm: Record<string
   if (prm['statutN1'] === true && !estPilote(poste)) return 'Le statut de n°1 ne concerne que les pilotes.';
   // D-219 : clause de sortie sur résultats (pilotes) ; une star ne négocie pas avec une écurie trop mal classée.
   if (prm['clauseSortie'] !== undefined && (!estPilote(poste) || (prm['clauseSortie'] !== 'podium_1' && prm['clauseSortie'] !== 'podiums_2'))) return 'Clause de sortie : podium_1 ou podiums_2, pour un pilote.';
-  if (estPilote(poste)) { const refusStar = motifRefusStar(monde, p, e.id); if (refusStar) return refusStar; }
+  if (estPilote(poste)) {
+    const refusStar = motifRefusStar(monde, p, e.id);
+    if (refusStar) return refusStar;
+    const ex = clauseExigee(monde, p, e.id);
+    if (ex && !clauseSuffit(ex, prm['clauseSortie'])) return `${p.prenom} ${p.nom} n’accepte de négocier qu’avec une clause de sortie : s’il n’a pas ${LIBELLE_CLAUSE[ex]}, il pourra partir.`;
+  }
   const remplace = prm['remplace'] === undefined ? undefined : String(prm['remplace']);
   if (remplace !== undefined) {
     if (estPilote(poste)) return 'Le remplacement d’un titulaire en place ne concerne que le personnel.';
@@ -782,7 +806,7 @@ function planIA(monde: Monde, liste: Personne[], commander: Commander): void {
       const p = table(monde, TABLES.personnes)[o.personne] as unknown as Personne;
       const plafond = valeurTitulaire(monde, p) * (OFFRE_MARCHE.plafondBase + OFFRE_MARCHE.plafondAudace * audace);
       const ok = o.salaireDemande !== undefined && o.salaireDemande <= plafond
-        && commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: o.personne, salaire: o.salaireDemande, duree: o.dureeAnnees, debut: o.debut, statutN1: o.statutN1 } }).ok;
+        && commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: o.personne, salaire: o.salaireDemande, duree: o.dureeAnnees, debut: o.debut, statutN1: o.statutN1, ...(o.clauseSortie ? { clauseSortie: o.clauseSortie } : {}) } }).ok;
       if (!ok) commander({ type: 'marche.retirer_offre', auteur: tp.id, parametres: { offre: o.id } });
     }
     // 2. Nouvelles offres, pour la saison suivante puis (pré-accords d'exception) celle d'après.
@@ -814,7 +838,9 @@ function planIA(monde: Monde, liste: Personne[], commander: Commander): void {
           if (rang < 0 || rang >= PLAN_MARCHE.preAccordRang || dejaFaits >= PLAN_MARCHE.preAccordsParSaison) continue;
         }
         if (offresMarche(monde).some((o) => o.ecurie === e.id && o.personne === c.p.id && o.statut !== 'expiree' && o.statut !== 'retiree')) continue;
-        const r = commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: c.p.id, salaire: arrondi(c.salaire), duree: c.duree, debut } });
+        // D-219 bis : l'IA accepte la clause qu'impose une star (mêmes règles que le joueur).
+        const ex = clauseExigee(monde, c.p, e.id);
+        const r = commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: c.p.id, salaire: arrondi(c.salaire), duree: c.duree, debut, ...(ex ? { clauseSortie: ex } : {}) } });
         if (!r.ok && /capacité/.test(r.motif)) break;
       }
     }

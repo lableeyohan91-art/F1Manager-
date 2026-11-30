@@ -1,7 +1,7 @@
 /** Phase 10 — écrans Équipe, fiche d'une personne, Marché. Toutes les actions passent par les commandes du moteur. */
 import { useState } from 'preact/hooks';
 import {
-  avisProlongation, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
+  avisProlongation, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
   type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
@@ -309,8 +309,10 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
   // D-216 (F) : une personne sans contrat peut arriver tout de suite (remplaçant d'urgence).
   const sansContrat = x.statut === 'libre' && !contratEmploi(m, x.id) && !contratSigne(m, x.id);
   const [maintenant, setMaintenant] = useState(false);
-  const [clause, setClause] = useState('');
   const refusStar = postesPossibles[0] === 'pilote_titulaire' ? motifRefusStar(m, x, e.id) : null;
+  // D-219 bis : une star à la limite impose sa clause de sortie (présélectionnée ; on ne peut pas l'assouplir).
+  const imposee = postesPossibles[0] === 'pilote_titulaire' ? clauseExigee(m, x, e.id) : null;
+  const [clause, setClause] = useState<string>(imposee ?? '');
   const occupants = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((q) => q.statut === 'actif' && q.ecurie === e.id && q.poste === postesPossibles[0]);
   const [remplace, setRemplace] = useState('');
   if (!postesPossibles.length) return <div class="carte"><p class="muted">Ce poste n’est pas ouvert au marché.</p></div>;
@@ -332,12 +334,13 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
         <label class="champ">Durée (ans) <select value={duree} onChange={(z) => setDuree((z.target as HTMLSelectElement).value)}>{[1, 2, 3, 4, 5].map((d) => <option key={d}>{d}</option>)}</select></label>
       </div>
       {refusStar && <p class="alerte">⛔ {refusStar} Faites progresser l’écurie au championnat pour qu’il vous écoute.</p>}
+      {imposee && <p class="alerte">★ {x.prenom} {x.nom} veut bien vous écouter, mais il impose une clause de sortie : s’il n’a pas {imposee === 'podium_1' ? 'un podium la 1re saison' : 'deux podiums sur les deux premières saisons'}, il pourra partir.</p>}
       {postesPossibles[0] === 'pilote_titulaire' && <label class="case"><input type="checkbox" checked={n1} onChange={() => setN1(!n1)} /> Promettre le statut de pilote n°1</label>}
       {postesPossibles[0] === 'pilote_titulaire' && (
         <label class="champ">Clause de sortie <select value={clause} onChange={(z) => setClause((z.target as HTMLSelectElement).value)}>
-          <option value="">aucune</option>
+          {!imposee && <option value="">aucune</option>}
           <option value="podium_1">s’il n’a pas un podium la 1re saison, il peut partir</option>
-          <option value="podiums_2">s’il n’a pas 2 podiums en 2 saisons, il peut partir</option>
+          {imposee !== 'podium_1' && <option value="podiums_2">s’il n’a pas 2 podiums en 2 saisons, il peut partir</option>}
         </select></label>
       )}
       {clause && <p class="muted petit">Rassure une star qui doute de votre voiture. Si la condition n’est pas remplie, il pourra partir librement, sans indemnité, entre la fin de la saison et le premier Grand Prix suivant.</p>}
@@ -448,7 +451,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
                 <div>
                   <strong>{nom(x)}</strong>
                   <div class="muted petit">{poste(x.poste)} · {m.date.annee - x.anneeNaissance} ans · {situation(m, x)}</div>
-                  {pilotes && rangStar(m, x) > 0 && <div class={`petit ${motifRefusStar(m, x, e.id) ? 'alerte' : ''}`}>★ Star n°{rangStar(m, x)}{motifRefusStar(m, x, e.id) ? ' : ne négocie pas avec votre écurie' : ' : prête à vous écouter'}</div>}
+                  {pilotes && rangStar(m, x) > 0 && <div class={`petit ${motifRefusStar(m, x, e.id) ? 'alerte' : ''}`}>★ Star n°{rangStar(m, x)}{motifRefusStar(m, x, e.id) ? ' : ne négocie pas avec votre écurie' : clauseExigee(m, x, e.id) ? ' : négocie seulement avec une clause de sortie' : ' : prête à vous écouter'}</div>}
                 </div>
                 <div class="droite"><span class="num">{Math.round(n)}</span><span class="muted petit">pot. {Math.round(est.centre)}±{Math.round(est.demiLargeur)}</span></div>
               </li>

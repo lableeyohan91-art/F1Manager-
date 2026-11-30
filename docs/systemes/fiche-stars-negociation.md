@@ -58,5 +58,16 @@ Marché de l'IA, 6 graines × 8 saisons, avant (D-216 C seule) → après (D-219
 
 - Effet voulu : plus aucune star ne rejoint le fond de grille.
 - **À surveiller** : un peu moins de signatures de pilotes (6,75 → 6,44) et un salaire moyen plus bas : les stars bougent moins.
-- L'IA n'utilise pas encore la clause de sortie dans ses offres (seul le joueur la propose) : à décider (mêmes armes pour l'IA ?).
+- Remplacé par D-219 bis (ci-dessous) : la clause est imposée par la star, pour le joueur comme pour l'IA.
 - Non mesuré : la remontée d'une petite écurie du joueur ; à vérifier en jouant.
+
+## D-219 bis — c'est la star qui impose la clause (30/11)
+
+Porteur : « le but, ce serait que le pilote impose sa règle : si l'écurie est 7e, il négocie seulement avec cette clause ».
+- Écurie classée **au seuil même** de la star (ex. la star n°5 et une écurie 7e) : il n'accepte de négocier qu'avec la clause
+  « un podium la 1re saison ».
+- Un rang au-dessus (zone `zoneClause` = 2 rangs) : il exige au moins « deux podiums en deux saisons » (la clause d'un podium la 1re saison
+  convient aussi, elle le protège davantage).
+- Mieux classée : pas d'exigence ; au-delà du seuil : refus de négocier (inchangé).
+- Mêmes règles pour l'IA : elle ajoute d'elle-même la clause exigée à ses offres. Affichage : « négocie seulement avec une clause de
+  sortie » dans les cibles ; clause présélectionnée et non assouplissable dans le formulaire.
