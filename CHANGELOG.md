@@ -975,7 +975,7 @@ Aucun code à ce stade.
 ## Portraits et conseil (30/11/2026)
 
 ### Ajouté
-- **Portraits des pilotes** (visages inventés fournis par le porteur) sur l'écran de course, les qualifications et la fiche d'une personne ; chaque pilote, y compris ceux créés au fil des saisons, garde toujours le même visage. Seuls les 12 visages d'hommes sont utilisés : le jeu ne connaît pas encore le sexe des personnes. Le personnel garde le casque en attendant ses images.
+- **Portraits des pilotes** (visages inventés fournis par le porteur) sur l'écran de course, les qualifications et la fiche d'une personne ; chaque pilote, y compris ceux créés au fil des saisons, garde toujours le même visage. Seuls les 12 visages d'hommes sont utilisés : le jeu ne connaît pas encore le sexe des personnes. **Portraits du personnel** (ingénieurs, directeurs) : 7 visages, même principe.
 - Outil `tools/diagnostic-avertissements.mts`.
 
 ### Modifié
