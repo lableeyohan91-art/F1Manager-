@@ -208,6 +208,17 @@ export function courirTours(tours: number, strategie: Strategie, fReel: number, 
 
 const NIVEAUX: readonly NiveauConsigne[] = ['agressive', 'neutre', 'conservatrice'];
 const LEVIERS = ['conduite', 'batterie', 'carburant', 'pneus'] as const;
+/** D-234 : valeurs permises de chaque consigne de course (mêmes règles pour la saison et pour les ordres en direct). */
+export const VALEURS_CONSIGNES: Record<string, readonly unknown[]> = {
+  conduite: NIVEAUX, pneus: NIVEAUX, carburant: NIVEAUX, batterie: [...NIVEAUX, 'deploiement', 'recuperation'],
+  duel: [true, false], attaque: ['forte', 'moyenne', 'basse'], defense: ['toujours', 'neutre', 'rythme'],
+};
+/** D-234 : motif de refus d'une consigne (clé et valeur), ou null. */
+export function motifConsigne(k: string, v: unknown): string | null {
+  const ok = VALEURS_CONSIGNES[k];
+  if (!ok) return `Consigne inconnue : ${k}.`;
+  return ok.includes(v) ? null : `Consigne ${k} : ${ok.map(String).join(', ')}.`;
+}
 
 export function motifRefusConsignes(monde: Monde, auteur: string, prm: Record<string, unknown>): string | null {
   const e = table(monde, TABLES.ecuries)[String(prm['ecurie'] ?? '')] as unknown as Ecurie | undefined;
@@ -216,7 +227,7 @@ export function motifRefusConsignes(monde: Monde, auteur: string, prm: Record<st
   if (!a || a.statut !== 'actif' || a.ecurie !== e.id || !['team_principal', 'directeur_sportif'].includes(a.poste ?? '')) return 'Seuls le team principal et le directeur sportif donnent les consignes de course.';
   const p = table(monde, TABLES.personnes)[String(prm['pilote'] ?? '')] as unknown as Personne | undefined;
   if (!p || p.ecurie !== e.id || p.poste !== 'pilote_titulaire') return 'Pilote titulaire inconnu dans cette écurie.';
-  for (const l of LEVIERS) if (prm[l] !== undefined && !NIVEAUX.includes(prm[l] as NiveauConsigne)) return `Consigne ${l} : agressive, neutre ou conservatrice.`;
+  for (const l of [...LEVIERS, 'duel', 'attaque', 'defense']) { const m = prm[l] !== undefined ? motifConsigne(l, prm[l]) : null; if (m) return m; }
   if (prm['charge'] !== undefined && !['reduite', 'neutre', 'reserve'].includes(String(prm['charge']))) return 'Charge de carburant : réduite, neutre ou réserve.';
   return null;
 }
@@ -230,7 +241,7 @@ export const commandeConsignes: DefinitionCommande = {
     const pilote = String(c.parametres['pilote']);
     const avant = e.consignesCourse?.[pilote] ?? CONSIGNES_NEUTRES;
     const apres = { ...avant };
-    for (const l of LEVIERS) if (c.parametres[l] !== undefined) apres[l] = c.parametres[l] as NiveauConsigne;
+    for (const l of [...LEVIERS, 'duel', 'attaque', 'defense'] as const) if (c.parametres[l] !== undefined) (apres as Record<string, unknown>)[l] = c.parametres[l];
     if (c.parametres['charge'] !== undefined) apres.charge = c.parametres['charge'] as ConsignesCourse['charge'];
     (e.consignesCourse ??= {})[pilote] = apres;
     ajouterEvenement(monde, {

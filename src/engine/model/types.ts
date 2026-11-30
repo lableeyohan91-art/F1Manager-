@@ -685,7 +685,10 @@ export interface Neutralisation { type: 'sc' | 'vsc' | 'rouge'; tour: number; to
  * Phase 13e : ordre donné en direct pour un pilote, appliqué au début du tour `tour` : rentrer au stand à la fin de ce tour pour chausser
  * `arret`, ou changer des consignes.
  */
-export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie' | 'intermediaire'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant'>> }
+export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie' | 'intermediaire'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant' | 'duel' | 'attaque' | 'defense'>>;
+  /** D-234 : nouvelle fin de course : `arretDans` tours encore sur les pneus actuels (0 : pas d'autre arrêt, jusqu'à l'arrivée), puis les
+   * relais `composes` / `relais` (somme = tours restants). */
+  planRestant?: { arretDans: number; composes: string[]; relais: number[] } }
 
 /** D-209 : sortie prévue en qualification (départ du garage en s depuis le début de la séance, 1 ou 2 tours lancés). */
 export interface SortieQualifPrevue { departS: number; tours: 1 | 2; /** D-213 : composé (absent : choix du stratège selon la piste) et train neuf ou déjà utilisé (absent : choix du stratège). */ compose?: 'tendre' | 'moyen' | 'dur' | 'intermediaire' | 'pluie'; train?: 'neuf' | 'use' }
@@ -708,8 +711,19 @@ export const PROGRAMMES_ESSAIS: readonly ProgrammeEssais[] = ['reglages', 'longs
 /** Phase 13a : niveau d'une consigne de course. */
 export type NiveauConsigne = 'agressive' | 'neutre' | 'conservatrice';
 /** Phase 13a : les quatre consignes d'un pilote (fiche d'intention §4). */
+/** Nuit du 30/11 (D-234) : modes de la batterie : les trois niveaux d'origine (« agressive » = neutre et batterie gardée pour les duels ;
+ * « conservatrice » = recharge douce, dite « top-up »), plus déploiement continu et récupération forte. */
+export type ModeBatterie = NiveauConsigne | 'deploiement' | 'recuperation';
+export type TactiqueAttaque = 'forte' | 'moyenne' | 'basse';
+export type TactiqueDefense = 'toujours' | 'neutre' | 'rythme';
 export interface ConsignesCourse {
-  conduite: NiveauConsigne; batterie: NiveauConsigne; carburant: NiveauConsigne; pneus: NiveauConsigne;
+  conduite: NiveauConsigne; batterie: ModeBatterie; carburant: NiveauConsigne; pneus: NiveauConsigne;
+  /** D-234 : batterie dépensée dans les duels (attaque et défense), quel que soit le mode (absent = oui ; false = batterie gardée). */
+  duel?: boolean;
+  /** D-234 : agressivité en dépassement (absente = moyenne). */
+  attaque?: TactiqueAttaque;
+  /** D-234 : approche défensive (absente = neutre). */
+  defense?: TactiqueDefense;
   /** 13a bis : charge de carburant au départ (absente = neutre). */
   charge?: ChargeCarburant;
 }
@@ -765,7 +779,7 @@ export interface GrandPrix {
   /** D-203, lot 10 : averses de la course (tours, intensité 0 à 1). */
   averses?: { debut: number; fin: number; intensite: number }[];
   /** Phase 13e : ordres donnés par le joueur pendant la course regardée en direct (commande `course.ordre`). */
-  direct?: { ordres: OrdreCourse[]; /** D-209 : plans du joueur par pilote et par séance (index 0 = Q1 ; absent = plan du stratège) et ordres en direct. */ qualif?: { plans?: Record<string, (SortieQualifPrevue[] | null)[]>; ordres?: OrdreQualif[] }; /** D-208 : stratégie choisie avant le départ (composés et longueur des relais), par pilote. */ strategies?: Record<string, { composes: string[]; relais: number[] }>; /** D-208 : consignes d'équipe données par le joueur (tour d'effet, prioritaire ou null = même statut). */ consignesEquipe?: ConsigneEquipe[]; /** D-203 : écuries du joueur en mode manuel (rien d'automatique) et en mode assisté (le stratège propose ses décisions au lieu de les prendre ; la réaction à la météo reste automatique). */ pilotees?: string[]; assistees?: string[] };
+  direct?: { ordres: OrdreCourse[]; /** D-209 : plans du joueur par pilote et par séance (index 0 = Q1 ; absent = plan du stratège) et ordres en direct. */ qualif?: { plans?: Record<string, (SortieQualifPrevue[] | null)[]>; ordres?: OrdreQualif[] }; /** D-208 : stratégie choisie avant le départ (composés et longueur des relais), par pilote. */ strategies?: Record<string, { composes: string[]; relais: number[] }>; /** D-234 : plans de stratégie préparés par le joueur (A à D), par pilote. */ plans?: Record<string, { nom: string; composes: string[]; relais: number[] }[]>; /** D-208 : consignes d'équipe données par le joueur (tour d'effet, prioritaire ou null = même statut). */ consignesEquipe?: ConsigneEquipe[]; /** D-203 : écuries du joueur en mode manuel (rien d'automatique) et en mode assisté (le stratège propose ses décisions au lieu de les prendre ; la réaction à la météo reste automatique). */ pilotees?: string[]; assistees?: string[] };
 }
 
 export interface LigneClassementPilote {

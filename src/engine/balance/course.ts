@@ -114,7 +114,27 @@ export const CONSIGNES = {
   conduite: { agressive: { rythme: -0.22, usure: 1.25, incident: 1.5 }, neutre: { rythme: 0, usure: 1, incident: 1 }, conservatrice: { rythme: 0.16, usure: 0.85, incident: 0.7 } },
   pneus: { agressive: { rythme: -0.27, usure: 1.3 }, neutre: { rythme: 0, usure: 1 }, conservatrice: { rythme: 0.25, usure: 0.78 } },
   carburant: { agressive: { rythme: -0.12, conso: 1.04 }, neutre: { rythme: 0, conso: 1 }, conservatrice: { rythme: 0.1, conso: 0.97 } },
-  batterie: { agressive: { rythme: -0.1, energie: 1 }, neutre: { rythme: 0, energie: 0 }, conservatrice: { rythme: 0.03, energie: -0.5 } },
+  batterie: {
+    agressive: { rythme: -0.1, energie: 1 }, neutre: { rythme: 0, energie: 0 }, conservatrice: { rythme: 0.03, energie: -0.5 },
+    // D-234 (nuit du 30/11, PROVISOIRE) : déploiement continu : rythme gagné à chaque tour tant que la réserve couvre la dépense du tour
+    // (énergie, unités de réserve par tour, avant recharge) ; récupération : on lève le pied pour recharger vite (recharge × (1 − énergie)).
+    // Calés pour qu'un cycle « vider puis remplir » soit à peu près neutre : l'intérêt est de CHOISIR le moment (attaque, fin de course).
+    // 1er banc (nuit du 30/11) : déploiement toute la course gagnant (place moyenne 12,59 contre 12,90 au neutre) : le mode déploiement ne
+    // recharge plus (il vide la réserve, puis ne rapporte plus rien) ; rythme −0,15 % sur 2 tours par réserve pleine.
+    deploiement: { rythme: -0.15, energie: 1.5 }, recuperation: { rythme: 0.14, energie: -2 },
+  },
+} as const;
+
+/**
+ * D-234 (nuit du 30/11, PROVISOIRE) — tactiques en piste. `bonus` : ajouté à la probabilité de dépasser (attaque) ou retranché (défense) ;
+ * `accrochage` : probabilité d'accrochage après un dépassement raté (attaque) ; `plusRapideSeulement` : n'attaque que s'il est plus rapide
+ * sur le tour ; défense : `perteS` (s) perdues par le défenseur à chaque attaque repoussée, `usure` (tours-équivalents d'usure des pneus).
+ */
+export const TACTIQUES = {
+  attaque: { forte: { bonus: 0.06, accrochage: 0.04, plusRapideSeulement: false }, moyenne: { bonus: 0, accrochage: 0, plusRapideSeulement: false }, basse: { bonus: -0.04, accrochage: 0, plusRapideSeulement: true } },
+  // 1er banc (nuit du 30/11) : « toujours défendre » coûtait trop (13,67 contre 12,90) et « rythme » rapportait (12,76) : défense moins
+  // coûteuse, plus efficace ; se concentrer sur le rythme laisse passer plus facilement.
+  defense: { toujours: { bonus: 0.1, perteS: 0.12, usure: 0.12 }, neutre: { bonus: 0, perteS: 0, usure: 0 }, rythme: { bonus: -0.08, perteS: 0, usure: 0 } },
 } as const;
 
 /**

@@ -15,7 +15,12 @@ const variantes: Record<string, Record<string, string>> = {
   batterieAgressive: { batterie: 'agressive' }, chargeReduite: { charge: 'reduite' }, chargeReserve: { charge: 'reserve' },
   chargeReduiteCarburantConservateur: { charge: 'reduite', carburant: 'conservatrice' }, toutAgressif: { conduite: 'agressive', pneus: 'agressive', carburant: 'agressive', batterie: 'agressive' },
   toutConservateur: { conduite: 'conservatrice', pneus: 'conservatrice', carburant: 'conservatrice', batterie: 'conservatrice' },
+  // D-234 (nuit du 30/11) : nouveaux modes de batterie et tactiques.
+  batterieDeploiement: { batterie: 'deploiement' }, batterieRecuperation: { batterie: 'recuperation' }, sansDuel: { duel: false as unknown as string },
+  attaqueForte: { attaque: 'forte' }, attaqueBasse: { attaque: 'basse' }, defenseToujours: { defense: 'toujours' }, defenseRythme: { defense: 'rythme' },
 };
+const filtre = process.env.VARIANTES?.split(',');
+if (filtre) for (const k of Object.keys(variantes)) if (!filtre.includes(k)) delete variantes[k];
 const res: Record<string, { pts: number[]; pos: number[]; ab: number[] }> = {};
 for (let g = 1; g <= ng; g++) {
   for (const [nom, v] of Object.entries(variantes)) {

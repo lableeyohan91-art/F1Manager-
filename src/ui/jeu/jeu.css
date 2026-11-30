@@ -615,3 +615,72 @@ button.lien:hover { text-decoration: underline; }
 .telephone .tech-trois > .carte:nth-child(2) { display: none; }
 .telephone .tech-etape { padding: 5px; font-size: .78rem; min-width: 0; }
 .carte.retour.erreur { color: var(--accent); border-color: var(--accent); }
+/* ------------------------------------------------------------------------------------------------------------------------------
+   D-234 : stratégie en plans A à D (frise) et commandes de course (allure, carburant, batterie, tactiques). */
+.frise { width: 100%; height: 120px; display: block; }
+.frise.compacte { height: 26px; }
+.frise-fenetre { fill: rgba(56, 220, 230, .16); }
+.frise-falaise { fill: rgba(225, 6, 0, .18); }
+.frise-usure { opacity: .55; }
+.frise-usure.g-tendre, .frise-barre.g-tendre, .frise-pastille.g-tendre { fill: #e10600; }
+.frise-usure.g-moyen, .frise-barre.g-moyen, .frise-pastille.g-moyen { fill: #ffd21f; }
+.frise-usure.g-dur, .frise-barre.g-dur, .frise-pastille.g-dur { fill: #e8eaee; }
+.frise-usure.g-intermediaire, .frise-barre.g-intermediaire, .frise-pastille.g-intermediaire { fill: #2fbf4a; }
+.frise-usure.g-pluie, .frise-barre.g-pluie, .frise-pastille.g-pluie { fill: #2f7bff; }
+.frise-pastille { stroke: #0b0d12; stroke-width: 3; }
+.frise-lettre { font-size: 11px; font-weight: 800; text-anchor: middle; fill: #111; }
+.frise-tour { font-size: 11px; fill: #7b8594; text-anchor: middle; }
+.frise-maintenant { stroke: #fff; stroke-width: 3; }
+.legende { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted); margin: 4px 0; }
+.legende span { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-left: 6px; }
+.legende .l-usure { background: linear-gradient(90deg, #ffd21f, #e10600); opacity: .6; }
+.legende .l-fenetre { background: rgba(56, 220, 230, .35); }
+.legende .l-falaise { background: rgba(225, 6, 0, .35); }
+.strategie-plans { display: flex; flex-direction: column; gap: 10px; }
+.sp-actif { background: rgba(255,255,255,.03); border-radius: 10px; padding: 8px 10px; }
+.sp-entete { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+.sp-plans { display: flex; flex-direction: column; gap: 6px; }
+.sp-plan { background: rgba(255,255,255,.03); border: 1px solid transparent; border-radius: 10px; padding: 6px 10px; }
+.sp-plan.actif { border-color: var(--accent); background: rgba(225,6,0,.08); }
+.sp-plan-tete { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sp-lettre { font-family: var(--titre); font-weight: 700; font-size: 1.1rem; width: 24px; height: 24px; border-radius: 6px; background: #222833; display: inline-flex; align-items: center; justify-content: center; }
+.sp-boutons { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+.sp-boutons .btn, .editeur-plan .btn, .sp-fin .btn { padding: 4px 10px; min-height: 0; font-size: .8rem; }
+.sp-ajout { align-self: flex-start; }
+.editeur-relais { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.editeur-relais .relais { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; background: #151922; border-left: 4px solid var(--g, #888); font-size: .8rem; }
+.editeur-relais .relais.g-tendre { --g: #e10600; } .editeur-relais .relais.g-moyen { --g: #ffd21f; } .editeur-relais .relais.g-dur { --g: #e8eaee; }
+.editeur-relais .relais.g-intermediaire { --g: #2fbf4a; } .editeur-relais .relais.g-pluie { --g: #2f7bff; }
+.editeur-relais input.num { width: 52px; }
+.sp-fin { border-top: 1px solid var(--line); padding-top: 8px; }
+.sp-regles p { margin: 2px 0; }
+.commandes-course { display: flex; flex-direction: column; gap: 6px; }
+.cc-onglets { display: flex; gap: 6px; flex-wrap: wrap; }
+.cc-onglets .btn { padding: 5px 12px; min-height: 0; }
+.cc-onglets .btn.actif { border-color: var(--accent); background: rgba(225,6,0,.16); }
+.cc-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.cc-liste li { display: grid; grid-template-columns: 70px minmax(110px, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid transparent; cursor: pointer; font-size: .85rem; }
+.cc-liste li:hover { border-color: var(--line); }
+.cc-liste li.actif { border-color: var(--accent); background: rgba(225,6,0,.12); }
+.cc-liste li small { grid-column: 1 / -1; }
+.cc-points, .ce-points { letter-spacing: 1px; color: var(--yellow); font-size: .8rem; }
+.cc-points .vide, .ce-points .vide { color: #3a4150; }
+.eff { font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.eff.bon { color: #38dce6; } .eff.cout { color: #ff6b5e; } .eff.neutre { color: var(--muted); }
+.cc-batterie { display: flex; align-items: center; gap: 10px; }
+.cc-jauge { flex: 1; height: 12px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; border: 1px solid var(--line); }
+.cc-jauge > span { display: block; height: 100%; background: var(--yellow); }
+.ce-mini { font-size: .85rem; font-weight: 700; }
+.ce-mini.ok { color: var(--green); } .ce-mini.ko { color: var(--accent); }
+.fc-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 8px 0; }
+.fc-chiffres > div { background: rgba(255,255,255,.04); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
+.fc-chiffres small { color: var(--muted); font-size: .7rem; }
+.telephone .cc-liste li { grid-template-columns: 56px minmax(80px, 1fr) auto auto; padding: 5px 8px; }
+.telephone .cc-liste li > :nth-child(5) { display: none; }
+.cc-liste.sans-points li { grid-template-columns: minmax(130px, 1fr) auto auto; }
+/* D-234 : cartes pilotes en course : 5 tuiles compactes (pneus, allure, carburant, batterie, tactiques). */
+.ce-carte .ce-jauges { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.ce-carte .ce-jauge { padding: 4px 2px; min-height: 0; }
+.ce-carte .ce-jauge small { font-size: .62rem; }
+.ce-carte .ce-jauge .ce-anneau { width: 30px; height: 30px; }
+.ce-carte .ce-jauge .ce-anneau > span { width: 22px; height: 22px; font-size: .7rem; }

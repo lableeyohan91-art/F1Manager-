@@ -25,3 +25,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.15 | 30/11/2026 | `3ba11d9` | Affichage téléphone (D-232) : en-tête fin, plus de photo d'écran, accueil en deux colonnes qui tient dans l'écran |
 | 1.16 | 30/11/2026 | `11dfbe6` | Téléphone : marché, équipe et actualités en liste à gauche, détail à droite |
 | 1.17 | 30/11/2026 | `27fc143` | Onglet Technique refait (D-233) : 4 sous-onglets, voiture classée sur la grille, nouveau projet en 3 étapes avec effet prévu |
+| 1.18 | 01/12/2026 | (voir ci-dessous) | Course : commandes (allure, carburant, batterie, tactiques), plans de stratégie A–D, fin de course modifiable, fiche du circuit (D-234) |

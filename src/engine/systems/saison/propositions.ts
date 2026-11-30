@@ -276,3 +276,62 @@ export function motHumidite(h: number): 'sèche' | 'humide' | 'mouillée' | 'dé
   const M = METEO_PISTE;
   return h >= M.seuilDetrempe ? 'détrempée' : h >= M.seuilMouille ? 'mouillée' : h > M.seuilHumide ? 'humide' : 'sèche';
 }
+
+/* ===================================================================== D-234 : plans de stratégie A à D */
+
+/**
+ * Vie estimée par l'équipe d'un train neuf du composé, pour ce pilote, avec les consignes en cours (tours avant la falaise) : même formule
+ * que le tableau du pilote, avec l'estimation (imparfaite) de l'usure. Sert à la frise d'usure et aux fenêtres d'arrêt.
+ */
+export function vieEstimee(a: ApercuCourse, id: string, compose: string): number {
+  const p = a.partants.find((x) => x.id === id);
+  const k = COMPOSES[compose as Compose];
+  if (!p || !k) return 0;
+  return (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * (p.fBase ?? p.fReel) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes));
+}
+
+/** Plan évalué : temps de course estimé (s, sans trafic ni incident), écart à la meilleure option connue (s), nombre d'arrêts, refus éventuel. */
+export interface PlanEvalue { nom: string; composes: string[]; relais: number[]; tempsS: number; ecartS: number; arrets: number; motif: string | null }
+
+/**
+ * Évalue des plans complets (depuis le départ) avec l'estimation de l'usure de l'équipe : temps de course estimé et écart à la meilleure
+ * des options (plans et recommandation du stratège). Lecture seule, sans hasard.
+ */
+export function evaluerPlans(a: ApercuCourse, id: string, plans: { nom: string; composes: string[]; relais: number[] }[]): PlanEvalue[] {
+  const p = a.partants.find((x) => x.id === id);
+  if (!p) return [];
+  const f = p.fEstime ?? p.fReel;
+  const perte = (((a.etat.perteVoieS ?? ARRETS.perteVoieS) + arretEquipe(p.equipe).immobilisationS) / a.tempsS) * 100;
+  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => coutStrategie(s, f, perte, p.trains);
+  const ref = strategiesProposees(a, id).map((s) => cout(s));
+  const couts = plans.map((s) => (motifStrategie(a.tours, s.composes, s.relais, a.pluie) ? Infinity : cout(s)));
+  const best = Math.min(...ref, ...couts.filter(Number.isFinite));
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  return plans.map((s, i) => {
+    const c = couts[i]!;
+    return { ...s, motif: motifStrategie(a.tours, s.composes, s.relais, a.pluie), arrets: s.relais.length - 1,
+      tempsS: Number.isFinite(c) ? r1(a.tours * a.tempsS * (1 + p.base / 100) + (c / 100) * a.tempsS) : 0, ecartS: Number.isFinite(c) ? r1(((c - best) / 100) * a.tempsS) : 0 };
+  });
+}
+
+/**
+ * En course : un plan complet (modèle A à D) adapté aux tours restants d'un pilote : composés des relais du modèle qui suivent ceux déjà
+ * faits, longueurs ramenées aux tours restants en gardant les proportions. Résultat au format de l'ordre `planRestant`.
+ */
+export function adapterPlan(a: ApercuCourse, id: string, modele: { composes: string[]; relais: number[] }): { arretDans: number; composes: string[]; relais: number[] } | null {
+  const v = a.etat.voitures[id];
+  if (!v || !v.enCourse) return null;
+  const reste = a.tours - a.tour; // tours restants à partir du prochain tour (ordre appliqué au tour suivant)
+  if (reste < 1) return null;
+  const k = v.relais + 1; // nombre de relais déjà commencés
+  const futurs = modele.composes.slice(k);
+  if (!futurs.length) return { arretDans: 0, composes: [], relais: [] };
+  // Proportions : le reste du relais en cours (part restante dans le modèle) et les relais suivants.
+  const enCoursModele = Math.max(1, (modele.relais.slice(0, k).reduce((s, x) => s + x, 0)) - a.tour);
+  const poids = [enCoursModele, ...modele.relais.slice(k)];
+  const total = poids.reduce((s, x) => s + x, 0);
+  const longueurs = poids.map((x) => Math.max(1, Math.round((x / total) * reste)));
+  let ecart = reste - longueurs.reduce((s, x) => s + x, 0);
+  for (let i = longueurs.length - 1; ecart !== 0 && i >= 0; i--) { const d = ecart > 0 ? ecart : Math.max(ecart, 1 - longueurs[i]!); longueurs[i]! += d; ecart -= d; }
+  return { arretDans: longueurs[0]!, composes: futurs, relais: longueurs.slice(1) };
+}

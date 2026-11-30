@@ -5,7 +5,7 @@
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
-import { ARRETS, CARBURANT, CONSIGNE_EQUIPE, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
@@ -125,6 +125,8 @@ export interface EtatVoiture {
   carburantUtilise?: number;
   /** Audit externe (H1) : dernier tour où la réaction à la météo attend, après un arrêt choisi par le joueur. */
   pariJusqua?: number;
+  /** D-234 : la voiture déploie sa batterie sur ce tour (mode « déploiement » et réserve suffisante). */
+  deploie?: boolean;
   /** D-208 : consigne d'équipe vécue par cette voiture : places cédées au coéquipier prioritaire, situations déjà tirées (une fois par
    * course), désobéissance (elle ignore alors la consigne jusqu'à l'arrivée). */
   consigne?: { cede: number; tirees: string[]; desobeit?: { tour: number; situation: SituationConsigne } };
@@ -161,6 +163,7 @@ export interface EtatCourse {
  * recharge plus vite), normale sinon.
  */
 function recharge(p: Partant): number {
+  if (p.consignes.batterie === 'deploiement') return 0; // D-234 : en déploiement continu, la batterie ne se recharge pas
   const en = CONSIGNES.batterie[p.consignes.batterie].energie;
   return PISTE.rechargeParTour * (en < 0 ? 1 - en : 1);
 }
@@ -262,8 +265,11 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
   if (t > e.tours * (1 - RESSOURCES.partFinEconomie)) carburant += (manque * RESSOURCES.economieParTourManquant) / (e.tours * RESSOURCES.partFinEconomie);
   // Audit externe (H3) : batterie « conservatrice » = on lève un peu le pied pour recharger (rythme de la consigne) ; « agressive » se paie
   // par la réserve dépensée aux dépassements (bonus de dépassement et de défense), pas par le rythme.
-  const rythme = CONSIGNES.conduite[p.consignes.conduite].rythme + CONSIGNES.pneus[p.consignes.pneus].rythme + CONSIGNES.carburant[p.consignes.carburant].rythme
-    + (p.consignes.batterie === 'conservatrice' ? CONSIGNES.batterie.conservatrice.rythme : 0);
+  // D-234 : déploiement continu tant que la réserve couvre la dépense du tour ; récupération : on lève le pied pour recharger.
+  const mb = p.consignes.batterie, kb = CONSIGNES.batterie[mb];
+  v.deploie = mb === 'deploiement' && v.reserve >= kb.energie;
+  const rythmeBatterie = mb === 'conservatrice' || mb === 'recuperation' ? kb.rythme : v.deploie ? kb.rythme : 0;
+  const rythme = CONSIGNES.conduite[p.consignes.conduite].rythme + CONSIGNES.pneus[p.consignes.pneus].rythme + CONSIGNES.carburant[p.consignes.carburant].rythme + rythmeBatterie;
   // D-203, lot 10 : humidité de la piste à ce tour ; ralentissement commun, compétence pluie (écart à l'état du départ), pneus.
   const h = humidite(e, t);
   const meteo = METEO.lentPluiePct * h + (p.ecartMeteo ?? 0) * (h - (e.departPluie ? 1 : 0)) + penaliteHumidite(compose, h);
@@ -343,24 +349,35 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
         // dépend alors surtout du talent, de l'aspiration et de la batterie (avance négative ou nulle).
         // D-208 : sauf si la voiture devant est le coéquipier prioritaire (elle n'attaque pas, sauf désobéissance).
         const respecte = prio === devant && obeit(e, v, p, 'attaque', nouvel.length, tirage);
-        const veutPasser = respecte ? false : PISTE.tenterCollee ? true : fin < finDevant;
+        // D-234 : agressivité « basse » : il n'attaque que s'il est plus rapide sur ce tour.
+        const prudent = TACTIQUES.attaque[p.consignes.attaque ?? 'moyenne'].plusRapideSeulement;
+        const veutPasser = respecte ? false : PISTE.tenterCollee && !prudent ? true : fin < finDevant;
         let passe = false;
         if (veutPasser && devantAuxStands) passe = true;
         else if (veutPasser && !propre.get(id)!.arret) {
           const pd = partants.get(devant)!;
           const avance = finDevant - fin; // secondes gagnées sur ce tour
           const aspiration = (ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PISTE.bonusAspiration : 0;
-          const batterie = p.consignes.batterie === 'agressive' && v.reserve >= 1 ? PISTE.bonusBatterie : 0;
-          const defenseBatterie = pd.consignes.batterie === 'agressive' && e.voitures[devant]!.reserve >= 1 ? PISTE.bonusBatterie : 0;
+          // 2e banc (nuit du 30/11) : l'assistance aux duels seule gagnait sans contrepartie (12,73 contre 13,17) : elle est active par
+          // défaut pour toutes les voitures (absente = oui) ; la couper garde la batterie pour le déploiement.
+          const duel = (x: Partant) => x.consignes.batterie === 'agressive' || x.consignes.duel !== false;
+          const batterie = duel(p) && v.reserve >= 1 ? PISTE.bonusBatterie : 0;
+          const defenseBatterie = duel(pd) && e.voitures[devant]!.reserve >= 1 ? PISTE.bonusBatterie : 0;
           const agressif = p.consignes.conduite === 'agressive' ? PISTE.bonusAgressif : 0;
+          // D-234 : tactiques : agressivité en dépassement de l'attaquant, approche défensive de la voiture devant.
+          const ta = TACTIQUES.attaque[p.consignes.attaque ?? 'moyenne'], td = TACTIQUES.defense[pd.consignes.defense ?? 'neutre'];
           // La facilité du circuit multiplie toute la probabilité (Monaco ≪ Monza, même pour un très bon dépasseur).
           const proba = Math.max(0, Math.min(PISTE.probaMax, circuit.facilite * (PISTE.probaBase + PISTE.probaParSeconde * avance
-            + PISTE.parPointCompetence * (p.depassement - pd.defense) + aspiration + batterie - defenseBatterie + agressif)));
+            + PISTE.parPointCompetence * (p.depassement - pd.defense) + aspiration + batterie - defenseBatterie + agressif + ta.bonus - td.bonus)));
           const f = tirage(`${id}|d${t}`);
           passe = f.chance(proba);
           if (batterie) v.reserve -= 1;
           if (defenseBatterie) e.voitures[devant]!.reserve -= 1;
-          if (passe) { v.depassements++; } else if (agressif && f.chance(PISTE.accrochage)) { fin += PISTE.perteAccrochageS; }
+          if (passe) { v.depassements++; } else {
+            if ((agressif || ta.accrochage > 0) && f.chance(Math.min(1, (agressif ? PISTE.accrochage : 0) + ta.accrochage))) fin += PISTE.perteAccrochageS;
+            // D-234 : défendre coûte : le défenseur perd du temps et use ses pneus à chaque attaque repoussée.
+            if (td.perteS > 0) { e.voitures[devant]!.temps += td.perteS; e.voitures[devant]!.usureEq = (e.voitures[devant]!.usureEq ?? 0) + td.usure; }
+          }
         }
         if (passe) {
           // Passe la voiture devant, puis celles, juste devant, qui sont aussi dans la voie des stands et en ressortent derrière elle
@@ -393,7 +410,8 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
       const mauvais = hh < (METEO_PISTE.seuilSecPourUsure[c] ?? -1) ? (METEO_PISTE.usureMauvais[c] ?? 1) : 1;
       v.usureEq = (v.usureEq ?? 0) + mauvais * facteurConsigneUsure(p.consignes) * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
     }
-    v.reserve = Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p));
+    if (v.deploie) v.reserve -= CONSIGNES.batterie.deploiement.energie;
+    v.reserve = Math.max(0, Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p)));
     v.carburantUtilise = (v.carburantUtilise ?? 0) + CONSIGNES.carburant[p.consignes.carburant].conso;
     v.tour = t;
     if (p.abandonTour !== null && t >= p.abandonTour) v.enCourse = false;
@@ -437,6 +455,18 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     if (o.prolonger && v.relais < v.plan.length - 1) {
       const n = Math.min(o.prolonger, v.plan[v.relais + 1]! - 1);
       if (n > 0) { v.plan = [...v.plan]; v.plan[v.relais] = v.plan[v.relais]! + n; v.plan[v.relais + 1] = v.plan[v.relais + 1]! - n; }
+    }
+    // D-234 : nouvelle fin de course choisie par le joueur : pneus actuels encore `arretDans` tours, puis les relais donnés.
+    if (o.planRestant && e.tours - t >= 0) {
+      const pr = o.planRestant;
+      if (pr.composes.length) {
+        v.plan = [...v.plan.slice(0, v.relais), v.tourRelais + pr.arretDans, ...pr.relais];
+        v.composes = [...v.composes.slice(0, v.relais + 1), ...(pr.composes as Compose[])];
+      } else {
+        v.plan = [...v.plan.slice(0, v.relais), v.tourRelais + (e.tours - t + 1)];
+        v.composes = v.composes.slice(0, v.relais + 1);
+      }
+      v.ordreTour = t; v.pariJusqua = t + METEO_PISTE.toursPari; delete v.changementPrevu;
     }
     if (o.arret) v.ordreTour = t;
     if (o.arret && e.tours - t > 0) {
@@ -847,8 +877,11 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
     const f = tirage(`${id}|t${t}`);
     const { arret, perteArretS } = tempsDuTour(e, v, p, d1MasseS, circuit.perteVoieS, (x) => f.chance(x), facteurStand);
     arrets.set(id, arret ? perteArretS : 0);
-    if (arret) { v.relais++; v.tourRelais = 0; v.dernierArret = t; delete v.devantAuArret; delete v.derriereAuArret; nouveauTrain(v, p, tirage); } // audit externe (B2) else { v.tourRelais++; v.usureEq = (v.usureEq ?? 0) + PNEUS_VARIABLES.neutralisationUsure; }
-    v.reserve = Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p));
+    // Audit externe (B2). Nuit du 30/11 : le « sinon » était resté dans le commentaire (le relais ne vieillissait pas sous neutralisation).
+    if (arret) { v.relais++; v.tourRelais = 0; v.dernierArret = t; delete v.devantAuArret; delete v.derriereAuArret; nouveauTrain(v, p, tirage); }
+    else { v.tourRelais++; v.usureEq = (v.usureEq ?? 0) + PNEUS_VARIABLES.neutralisationUsure; }
+    v.deploie = false; // D-234 : pas de déploiement derrière la voiture de sécurité (rien à gagner)
+    v.reserve = Math.max(0, Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p)));
     v.carburantUtilise = (v.carburantUtilise ?? 0) + CONSIGNES.carburant[p.consignes.carburant].conso;
     v.tour = t;
   }

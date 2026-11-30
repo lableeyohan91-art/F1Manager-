@@ -213,7 +213,7 @@ function ActionsEmploye({ partie, x, agir }: { partie: Partie; x: Personne; agir
           <p class="muted petit">Valables jusqu’à nouvel ordre. Agressive : plus rapide, mais pneus, carburant ou batterie s’épuisent plus vite (et plus d’incidents en conduite) ; conservatrice : l’inverse.</p>
           <div class="ligne-champs">
             {LEVIERS.map(([k, lib]) => (
-              <label key={k} class="champ">{lib} <select value={consignes[k]} onChange={(v) => agir('course.consignes', { ecurie: ecurieJoueur(m)!.id, pilote: x.id, [k]: (v.target as HTMLSelectElement).value }, 'Consigne enregistrée.')}>
+              <label key={k} class="champ">{lib} <select value={String(consignes[k] ?? "neutre")} onChange={(v) => agir('course.consignes', { ecurie: ecurieJoueur(m)!.id, pilote: x.id, [k]: (v.target as HTMLSelectElement).value }, 'Consigne enregistrée.')}>
                 <option value="agressive">agressive</option><option value="neutre">neutre</option><option value="conservatrice">conservatrice</option>
               </select></label>
             ))}

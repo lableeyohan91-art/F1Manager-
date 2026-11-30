@@ -10,7 +10,8 @@ import { Portrait } from './Portrait';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
-import { StrategieDepart } from './StrategieDepart';
+import { StrategiePlans } from './StrategiePlans';
+import { allureDe, CommandesCourse, type OngletCommandes } from './CommandesCourse';
 import { imageDecor, imageFond } from './Fonds';
 
 const PNEU: Record<string, string> = { tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' };
@@ -208,7 +209,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   };
   const consigneActuelle = (gp.direct?.consignesEquipe?.filter((x) => x.ecurie === e.id) ?? []).filter((x) => x.tour <= Math.max(1, a.tour + 1)).pop()?.priorite ?? null;
   const fermer = () => setFenetre(null);
-  const ouvrir = (type: Fenetre['type'], pilote?: string) => { setLecture(false); setFenetre({ type, ...(pilote ? { pilote } : {}) }); };
+  const ouvrir = (type: Fenetre['type'], pilote?: string, onglet?: OngletCommandes) => { setLecture(false); setFenetre({ type, ...(pilote ? { pilote } : {}), ...(onglet ? { onglet } : {}) }); };
   const vitesseSuivante = () => { const l = [...VITESSES, VITESSE_MAX] as number[]; setVitesse(l[(l.indexOf(vitesse) + 1) % l.length]!); };
   const consignesDe = (id: string) => a.partants.find((x) => x.id === id)?.consignes;
 
@@ -218,6 +219,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
       <header class="ce-haut">
         <button class="btn ce-btn" onClick={() => ouvrir('briefing')} title="Briefing du stratège">📋 Briefing</button>
         <button class="btn ce-btn" onClick={() => ouvrir('journal')} title="Tout ce qui s'est passé">📰 Journal</button>
+        <button class="btn ce-btn" onClick={() => ouvrir('circuit')} title="Le circuit, la météo prévue, l'historique">🏁 Circuit</button>
         <div class="ce-titre">
           <strong>{nomCircuit(m, gp.circuit)}</strong>
           <span>{a.tour === 0 ? 'Grille de départ' : fini ? 'Arrivée' : `Tour ${a.tour} / ${a.tours}`}{nz ? ` · ${TYPE_NZ[nz.type]}` : ''}</span>
@@ -290,15 +292,29 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                     <span class={`ce-anneau g-${comp}`} style={{ '--p': `${usure * 100}` } as Record<string, string>}><span>{PNEU[comp]}</span></span>
                     <small>{Math.round(usure * 100)} % · {tb.pneus.tours} t.</small>
                   </button>
-                  <button class="ce-jauge" onClick={() => ouvrir('conduite', id)} title="Style de conduite">
-                    <span class={`ce-compteur ${c?.conduite ?? 'neutre'}`}>⏲</span>
-                    <small>{c?.conduite === 'agressive' ? 'Attaque' : c?.conduite === 'conservatrice' ? 'Conserve' : 'Neutre'}</small>
+                  {/* D-234 : allure, carburant, batterie, tactiques : un toucher ouvre l'onglet correspondant. */}
+                  <button class="ce-jauge" onClick={() => ouvrir('conduite', id, 'allure')} title="Allure">
+                    <span class="ce-points">{'●'.repeat(allureDe(c)?.points ?? 3)}<span class="vide">{'●'.repeat(5 - (allureDe(c)?.points ?? 3))}</span></span>
+                    <small>{allureDe(c)?.lib ?? 'Personnalisée'}</small>
+                  </button>
+                  <button class="ce-jauge" onClick={() => ouvrir('conduite', id, 'carburant')} title="Carburant">
+                    <span class={`ce-mini ${tb.carburantMargeTours >= 0 ? 'ok' : 'ko'}`}>⛽ {tb.carburantMargeTours >= 0 ? '+' : ''}{tb.carburantMargeTours.toLocaleString('fr-FR')}</span>
+                    <small>{c?.carburant === 'agressive' ? 'Pousser' : c?.carburant === 'conservatrice' ? 'Économiser' : 'Équilibrer'}</small>
+                  </button>
+                  <button class="ce-jauge" onClick={() => ouvrir('conduite', id, 'batterie')} title="Batterie">
+                    <span class="ce-mini">⚡ {Math.round((100 * tb.batterie.reserve) / tb.batterie.max)} %</span>
+                    <small>{({ deploiement: 'Déploie', recuperation: 'Récupère', conservatrice: 'Recharge', agressive: 'Duels', neutre: 'Neutre' } as Record<string, string>)[c?.batterie ?? 'neutre']}{c?.duel === false ? ' · sans duels' : ''}</small>
+                  </button>
+                  <button class="ce-jauge" onClick={() => ouvrir('conduite', id, 'tactiques')} title="Tactiques">
+                    <span class="ce-mini">🛡</span>
+                    <small>{({ forte: 'Attaque +', moyenne: '', basse: 'Attaque −' } as Record<string, string>)[c?.attaque ?? 'moyenne']}{({ toujours: ' Défend', neutre: '', rythme: ' Rythme' } as Record<string, string>)[c?.defense ?? 'neutre'] || ((c?.attaque ?? 'moyenne') === 'moyenne' ? 'Équilibré' : '')}</small>
                   </button>
                 </div>
               )}
               {v.enCourse && !fini && (
                 <div class="ce-actions">
-                  {a.tour === 0 ? <button class="btn principal" onClick={() => ouvrir('strategie', id)}>Stratégie</button> : <button class="btn principal" onClick={() => ouvrir('stand', id)}>Stand</button>}
+                  <button class={`btn ${a.tour === 0 ? 'principal' : ''}`} onClick={() => ouvrir('strategie', id)}>Stratégie</button>
+                  {a.tour > 0 && <button class="btn principal" onClick={() => ouvrir('stand', id)}>Stand</button>}
                   <button class="btn" onClick={() => ouvrir('situation', id)}>Écarts</button>
                 </div>
               )}
@@ -354,26 +370,13 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                 </>
               );
             })()}
-            {fenetre.type === 'conduite' && fenetre.pilote && (() => {
-              const id = fenetre.pilote, c = consignesDe(id);
-              return (
-                <>
-                  <h2>Style — {court(id)}</h2>
-                  {([['conduite', 'Conduite'], ['pneus', 'Pneus'], ['batterie', 'Batterie']] as const).map(([k, lib]) => (
-                    <div key={k} class="ce-styles">
-                      <span class="ce-styles-lib">{lib}</span>
-                      {(['agressive', 'neutre', 'conservatrice'] as const).map((val) => (
-                        <button key={val} class={`ce-style ${val} ${(c as Record<string, string> | undefined)?.[k] === val ? 'actif' : ''}`} onClick={() => ordonner(id, { consignes: { [k]: val } }, `${court(id)} : ${lib.toLowerCase()} ${val}`)}>
-                          <strong>{val === 'agressive' ? 'Attaquer' : val === 'neutre' ? 'Neutre' : 'Conserver'}</strong>
-                          <small>{STYLE_EFFET[k]?.[val]}</small>
-                        </button>
-                      ))}
-                    </div>
-                  ))}
-                  <p class="muted petit">Prend effet au tour {ordreSuivant}.</p>
-                </>
-              );
-            })()}
+            {fenetre.type === 'conduite' && fenetre.pilote && (
+              <>
+                <h2>Commandes — {court(fenetre.pilote)}</h2>
+                <CommandesCourse a={a} id={fenetre.pilote} onglet={fenetre.onglet ?? 'allure'} changerOnglet={(o) => setFenetre({ ...fenetre, onglet: o })} tourEffet={ordreSuivant}
+                  ordonner={(cs, texte) => { ordonner(fenetre.pilote!, { consignes: cs }, `${court(fenetre.pilote!)} : ${texte}`); }} />
+              </>
+            )}
             {fenetre.type === 'consigne' && (
               <>
                 <h2>Consigne d’équipe</h2>
@@ -412,12 +415,17 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
             )}
             {fenetre.type === 'strategie' && fenetre.pilote && (
               <>
-                <h2>Stratégie de départ — {court(fenetre.pilote)}</h2>
-                <StrategieDepart a={a} id={fenetre.pilote} choisie={gp.direct?.strategies?.[fenetre.pilote]} choisir={(st) => {
-                  const id = fenetre.pilote!;
-                  const r = commander(partie, 'course.strategie', { grandPrix: gpId, ecurie: e.id, pilote: id, composes: st ? st.composes : null, relais: st ? st.relais : null });
-                  setFaits((f) => [{ tour: 0, texte: r.ok ? (st ? `${court(id)} : stratégie de départ choisie` : `${court(id)} : stratégie de l'équipe`) : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1);
-                }} />
+                <h2>Stratégie — {court(fenetre.pilote)}</h2>
+                {/* D-234 : plans A à D, frise d'usure et fenêtres d'arrêt ; en course, nouvelle fin de course. */}
+                <StrategiePlans a={a} id={fenetre.pilote} plans={gp.direct?.plans?.[fenetre.pilote] ?? []} active={gp.direct?.strategies?.[fenetre.pilote]}
+                  enregistrer={(pl) => { const id = fenetre.pilote!; const r = commander(partie, 'course.plans', { grandPrix: gpId, ecurie: e.id, pilote: id, plans: pl }); setFaits((f) => [{ tour: a.tour, texte: r.ok ? `${court(id)} : plans enregistrés` : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1); return r.ok; }}
+                  choisir={(st) => {
+                    const id = fenetre.pilote!;
+                    const r = commander(partie, 'course.strategie', { grandPrix: gpId, ecurie: e.id, pilote: id, composes: st ? st.composes : null, relais: st ? st.relais : null });
+                    setFaits((f) => [{ tour: 0, texte: r.ok ? (st ? `${court(id)} : stratégie de départ choisie` : `${court(id)} : stratégie de l'équipe`) : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1);
+                    return r.ok;
+                  }}
+                  ordonner={(pr, texte) => ordonner(fenetre.pilote!, { planRestant: pr }, `${court(fenetre.pilote!)} : ${texte}`)} />
               </>
             )}
             {fenetre.type === 'situation' && fenetre.pilote && (() => {
@@ -443,6 +451,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                 </>
               );
             })()}
+            {fenetre.type === 'circuit' && <FicheCircuitCourse partie={partie} gp={gp} a={a} />}
             {fenetre.type === 'reglages' && (
               <>
                 <h2>Avance et réglages</h2>
@@ -460,6 +469,47 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * D-234 : présentation du circuit avant (et pendant) la course : caractère, chiffres utiles à la stratégie (tours, perte au stand,
+ * dépassement, usure, risque), météo attendue du mois (climat) et historique des éditions courues dans la partie.
+ */
+function FicheCircuitCourse({ partie, gp, a }: { partie: Partie; gp: GrandPrix; a: ApercuCourse }) {
+  const m = partie.monde;
+  const c = table(m, TABLES.circuits)[gp.circuit] as unknown as import('../../engine').Circuit;
+  const mois = moisDeSemaine(gp.semaine);
+  const x = c.exigences;
+  const niveau = (n: number) => ['très faible', 'faible', 'moyen', 'élevé', 'très élevé'][Math.max(0, Math.min(4, Math.round(n) - 1))];
+  const passees = (Object.values(table(m, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => g.circuit === gp.circuit && g.termine).sort((p, q) => q.saison - p.saison).slice(0, 5);
+  const pluie = c.pluieMensuelle?.[mois - 1], temp = c.temperatureMensuelle?.[mois - 1];
+  return (
+    <>
+      <h2>{c.nom}</h2>
+      <p class="muted">{c.ville}, {c.pays} · circuit {c.type}{c.altitudeM > 500 ? ` · altitude ${c.altitudeM} m` : ''}</p>
+      <div class="fc-chiffres">
+        <div><small>Tours</small><strong>{a.tours}</strong></div>
+        <div><small>Tour de référence</small><strong>{Math.floor(a.tempsS / 60)}:{String(Math.round(a.tempsS % 60)).padStart(2, '0')}</strong></div>
+        <div><small>Perte au stand</small><strong>≈ {Math.round(a.etat.perteVoieS ?? c.course?.perteVoieS ?? 21)} s</strong></div>
+        <div><small>Dépassements</small><strong>{c.course ? ['faciles', 'assez faciles', 'moyens', 'difficiles', 'très difficiles'][c.course.difficulteDepassement - 1] : '—'}</strong></div>
+        <div><small>Usure des pneus</small><strong>{niveau(x.degradationPneus)}</strong></div>
+        <div><small>Risque d’accident</small><strong>{niveau(x.risqueAccident)}</strong></div>
+      </div>
+      <h4>Météo attendue (climat du mois)</h4>
+      <p>{temp !== undefined ? `${Math.round(temp)} °C` : '—'} · risque de pluie : <strong>{pluie !== undefined ? `${Math.round(pluie * 100)} %` : c.climatPluie}</strong>. Le radar de votre stratège précise la prévision pendant la course.</p>
+      <h4>Ce qui compte ici</h4>
+      <p class="petit">Virages lents {niveau(x.lents)} · rapides {niveau(x.rapides)} · lignes droites {niveau(x.lignesDroites)} · freinages {niveau(x.freinage)} · motricité {niveau(x.motricite)} · effort physique {niveau(x.exigencePhysique)}.</p>
+      <h4>Éditions précédentes</h4>
+      {passees.length ? (
+        <ul class="liste-faits">
+          {passees.map((g) => {
+            const v = g.resultats.find((r) => r.position === 1);
+            return <li key={g.id}><strong>{g.saison}</strong> : {v ? nom(personne(m, v.pilote)) : '—'}{v?.explication?.strategie ? ` · ${v.explication.strategie.split('-').length - 1} arrêt${v.explication.strategie.split('-').length > 2 ? 's' : ''} (${v.explication.strategie})` : ''}{g.pluie ? ' · pluie' : ''}{g.neutralisations?.length ? ` · ${g.neutralisations.length} neutralisation${g.neutralisations.length > 1 ? 's' : ''}` : ''}</li>;
+          })}
+        </ul>
+      ) : <p class="muted petit">Première édition dans votre partie.</p>}
+    </>
   );
 }
 
@@ -494,4 +544,4 @@ const STYLE_EFFET: Record<string, Record<string, string>> = {
   pneus: { agressive: 'pousse sur les pneus', neutre: 'usure normale', conservatrice: 'préserve les pneus' },
   batterie: { agressive: 'déploie plus (attaque, défense)', neutre: 'gestion normale', conservatrice: 'recharge, garde de la réserve' },
 };
-interface Fenetre { type: 'stand' | 'conduite' | 'consigne' | 'meteo' | 'briefing' | 'journal' | 'strategie' | 'situation' | 'reglages'; pilote?: string }
+interface Fenetre { type: 'stand' | 'conduite' | 'consigne' | 'meteo' | 'briefing' | 'journal' | 'strategie' | 'situation' | 'reglages' | 'circuit'; pilote?: string; onglet?: OngletCommandes }

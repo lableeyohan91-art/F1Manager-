@@ -7,10 +7,9 @@ import { ajouterEvenement } from '../../core/evenements';
 import { table, type Monde } from '../../core/monde';
 import { QUALIF_CHRONO } from '../../balance/course';
 import { TABLES, type Circuit, type ConsigneEquipe, type Ecurie, type OrdreQualif, type SortieQualifPrevue, type GrandPrix, type ModeCourse, type OrdreCourse, type Personne } from '../../model/types';
-import { motifStrategie, toursCourse } from './course-tours';
+import { motifConsigne, motifStrategie, toursCourse } from './course-tours';
 
 const COMPOSES_ORDRE = ['tendre', 'moyen', 'dur', 'pluie', 'intermediaire'];
-const NIVEAUX = ['agressive', 'neutre', 'conservatrice'];
 
 export function motifRefusOrdre(monde: Monde, auteur: string, prm: Record<string, unknown>): string | null {
   const gp = table(monde, TABLES.grandsPrix)[String(prm['grandPrix'] ?? '')] as unknown as GrandPrix | undefined;
@@ -27,8 +26,20 @@ export function motifRefusOrdre(monde: Monde, auteur: string, prm: Record<string
   if (prm['arret'] !== undefined && !COMPOSES_ORDRE.includes(String(prm['arret']))) return 'Pneus : tendre, moyen, dur, intermédiaire ou pluie.';
   if (prm['prolonger'] !== undefined && (!Number.isInteger(Number(prm['prolonger'])) || Number(prm['prolonger']) < 1 || Number(prm['prolonger']) > 20)) return 'Rester dehors : de 1 à 20 tours.';
   const consignes = (prm['consignes'] ?? {}) as Record<string, unknown>;
-  for (const [k, v] of Object.entries(consignes)) if (!['conduite', 'pneus', 'batterie', 'carburant'].includes(k) || !NIVEAUX.includes(String(v))) return 'Consigne inconnue.';
-  if (prm['arret'] === undefined && prm['prolonger'] === undefined && prm['garderPneus'] === undefined && !Object.keys(consignes).length) return 'Ordre vide.';
+  for (const [k, v] of Object.entries(consignes)) { const m = motifConsigne(k, v); if (m) return m; }
+  // D-234 : nouvelle fin de course (plan restant) : tours sur les pneus actuels, puis relais ; somme = tours restants à partir de ce tour.
+  const pr = prm['planRestant'] as { arretDans?: unknown; composes?: unknown; relais?: unknown } | undefined;
+  if (pr !== undefined) {
+    if (!pr || !Array.isArray(pr.composes) || !Array.isArray(pr.relais) || pr.composes.length !== pr.relais.length) return 'Plan incomplet.';
+    if (pr.composes.length > 3) return 'Au plus 3 arrêts de plus.';
+    const n = Number(pr.arretDans), rel = pr.relais.map(Number);
+    if (!Number.isInteger(n) || n < 0 || rel.some((x) => !Number.isInteger(x) || x < 1)) return 'Longueurs de relais : nombres entiers de tours.';
+    if (pr.composes.some((x) => !COMPOSES_ORDRE.includes(String(x)))) return 'Pneus : tendre, moyen, dur, intermédiaire ou pluie.';
+    if (pr.composes.length && n < 1) return 'Au moins un tour avant le prochain arrêt.';
+    const reste = tours - tour + 1;
+    if ((pr.composes.length ? n : 0) + rel.reduce((a, b) => a + b, 0) !== (pr.composes.length ? reste : 0)) return `Le plan doit couvrir les ${reste} tours restants.`;
+  }
+  if (prm['arret'] === undefined && prm['prolonger'] === undefined && prm['garderPneus'] === undefined && pr === undefined && !Object.keys(consignes).length) return 'Ordre vide.';
   return null;
 }
 
@@ -44,6 +55,8 @@ export const commandeOrdreCourse: DefinitionCommande = {
     if (c.parametres['garderPneus']) o.garderPneus = true;
     const consignes = c.parametres['consignes'] as OrdreCourse['consignes'] | undefined;
     if (consignes && Object.keys(consignes).length) o.consignes = consignes;
+    const pr = c.parametres['planRestant'] as OrdreCourse['planRestant'] | undefined;
+    if (pr) o.planRestant = { arretDans: Number(pr.arretDans), composes: pr.composes.map(String), relais: pr.relais.map(Number) };
     (gp.direct ??= { ordres: [] }).ordres.push(o);
     ajouterEvenement(monde, {
       type: 'course.ordre', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: o.pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }],
@@ -66,6 +79,39 @@ function motifDirection(monde: Monde, auteur: string, prm: Record<string, unknow
   return { gp, e };
 }
 const titulaire = (monde: Monde, e: Ecurie, id: unknown) => { const p = table(monde, TABLES.personnes)[String(id ?? '')] as unknown as Personne | undefined; return !!p && p.ecurie === e.id && p.poste === 'pilote_titulaire'; };
+
+/**
+ * D-234 — plans de stratégie préparés avant la course (A à D) pour un pilote : chacun validé comme une stratégie de départ. Le plan actif
+ * reste celui de `course.strategie` ; en course, un plan sert de modèle à une nouvelle fin de course (`course.ordre`, `planRestant`).
+ */
+export const PLANS_MAX = 4;
+export const commandePlansCourse: DefinitionCommande = {
+  type: 'course.plans',
+  valider(monde, c) {
+    const r = motifDirection(monde, c.auteur, c.parametres);
+    if ('motif' in r) return r.motif;
+    if (!titulaire(monde, r.e, c.parametres['pilote'])) return 'Pilote titulaire inconnu dans cette écurie.';
+    const plans = c.parametres['plans'];
+    if (!Array.isArray(plans) || plans.length > PLANS_MAX) return `De 0 à ${PLANS_MAX} plans.`;
+    const tours = toursCourse(table(monde, TABLES.circuits)[r.gp.circuit] as unknown as Circuit);
+    for (const x of plans as { nom?: unknown; composes?: unknown; relais?: unknown }[]) {
+      if (!x || typeof x.nom !== 'string' || !Array.isArray(x.composes) || !Array.isArray(x.relais)) return 'Plan incomplet.';
+      const m = motifStrategie(tours, x.composes.map(String), x.relais.map(Number), r.gp.pluie);
+      if (m) return `Plan ${x.nom} : ${m}`;
+    }
+    return null;
+  },
+  appliquer({ monde }, c) {
+    const gp = table(monde, TABLES.grandsPrix)[String(c.parametres['grandPrix'])] as unknown as GrandPrix;
+    const pilote = String(c.parametres['pilote']);
+    gp.direct ??= { ordres: [] };
+    const plans = { ...(gp.direct.plans ?? {}) };
+    const liste = (c.parametres['plans'] as { nom: string; composes: unknown[]; relais: unknown[] }[]).map((x) => ({ nom: x.nom.slice(0, 12), composes: x.composes.map(String), relais: x.relais.map(Number) }));
+    if (liste.length) plans[pilote] = liste; else delete plans[pilote];
+    if (Object.keys(plans).length) gp.direct.plans = plans; else delete gp.direct.plans;
+    ajouterEvenement(monde, { type: 'course.plans', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }], importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, plans: liste.length } });
+  },
+};
 
 /**
  * D-208 — stratégie d'avant-course d'un pilote (composés et longueur de chaque relais), jusqu'au départ. Même validation que la stratégie

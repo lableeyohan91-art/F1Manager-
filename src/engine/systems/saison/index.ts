@@ -48,7 +48,7 @@ import { apresEssais, choisirStrategie, dotation, objectifChampionnat, philosoph
 import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
 import { commandeStyleStrategie, stratege } from './stratege';
-import { commandeConsigneEquipe, commandeOrdreCourse, commandeOrdreQualif, commandePlanQualif, commandeRegarderCourse, commandeStrategieCourse, motifConsigneEquipe } from './direct';
+import { commandeConsigneEquipe, commandeOrdreCourse, commandePlansCourse, commandeOrdreQualif, commandePlanQualif, commandeRegarderCourse, commandeStrategieCourse, motifConsigneEquipe } from './direct';
 import { fiabiliteVoiture } from '../monoplaces/physique';
 import { ADUO, MOTORISTE_PUISSANCE } from '../../balance/monoplaces';
 
@@ -755,6 +755,7 @@ export function installerSaison(moteur: Moteur): Moteur {
   moteur.commandes.enregistrer(commandeStyleStrategie);
   moteur.commandes.enregistrer(commandeOrdreCourse);
   moteur.commandes.enregistrer(commandeStrategieCourse);
+  moteur.commandes.enregistrer(commandePlansCourse);
   moteur.commandes.enregistrer(commandeConsigneEquipe);
   moteur.commandes.enregistrer(commandePlanQualif);
   moteur.commandes.enregistrer(commandeOrdreQualif);
