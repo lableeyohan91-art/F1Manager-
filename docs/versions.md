@@ -15,4 +15,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.5 | 30/11/2026 | `1751a6e` | Écran titre en pleine page et centré ; application installée en plein écran et en paysage (fiche d'application réellement modifiée) |
 | 1.6 | 30/11/2026 | `80785cb` | Paysage : plein écran gardé (barre d'état et bande noire masquées) et redemandé au toucher s'il est perdu |
 | 1.7 | 30/11/2026 | `be528cb` | Écran titre affiné (titre fin et espacé, boutons plus bas à trait fin, texte plus léger, image en pleine hauteur) |
-| 1.8 | 30/11/2026 | (voir ci-dessous) | Accueil sans bandeau en haut ; version à côté du grand titre |
+| 1.8 | 30/11/2026 | `38fde03` | Accueil sans bandeau en haut ; version à côté du grand titre |
