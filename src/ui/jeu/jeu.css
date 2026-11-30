@@ -458,3 +458,8 @@ button.lien:hover { text-decoration: underline; }
 .ce-ligne.nous { grid-template-columns: 22px 4px minmax(0, 1fr) 20px auto auto; }
 .ce-ligne .ce-usure { font-size: .65rem; }
 @media (max-height: 500px) { .ce-ligne.nous .ce-ecart { display: none; } }
+
+/* Qualifications (porteur, 30/11) : la carte d'un pilote garde sa hauteur naturelle (la colonne défile) ; boutons d'envoi à côté des pneus. */
+.ce-pilotes .ce-carte-qualif { flex: 0 0 auto; overflow: visible; }
+.ce-choix-gommes { flex-wrap: wrap; }
+.ce-choix-gommes .ce-envoyer { padding: 4px 12px; min-height: 0; }

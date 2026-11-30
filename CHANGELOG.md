@@ -1016,3 +1016,5 @@ Aucun code à ce stade.
 ### Ajouté (D-228)
 - **Prolongations selon les résultats** : un pilote battu par son coéquipier est moins souvent gardé ; un jeune prometteur disponible peut prendre sa place. L'avis de votre équipe sur une fin de contrat le dit.
 - **Agents qui démarchent un an avant la fin du contrat** : vous recevez des propositions de pilotes pour la saison d'après, et vous êtes prévenu quand votre pilote est proposé ailleurs.
+- Qualifications sur téléphone : les boutons « Envoyer » et « ×2 » étaient coupés sous le choix des pneus ; ils sont sur la même ligne, et la colonne des pilotes défile.
+- Outil `tools/diagnostic-grille.mts` : changements de pilotes par saison, plus gros potentiels, déclin des anciens.

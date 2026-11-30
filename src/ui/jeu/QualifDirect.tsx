@@ -164,7 +164,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
           const st = statut(id), rang = seance.classement.findIndex((c) => c.pilote === id) + 1;
           const tr = trainsRestants(id), choix = pneus[id];
           return (
-            <section key={id} class="ce-carte" style={{ '--ecurie': couleurs[e.id] ?? '#888' } as Record<string, string>}>
+            <section key={id} class="ce-carte ce-carte-qualif" style={{ '--ecurie': couleurs[e.id] ?? '#888' } as Record<string, string>}>
               <div class="ce-carte-tete">
                 <Portrait p={personne(m, id)} couleur="#fff" taille={36} />
                 <div><span class="ce-place">{dedans ? `${rang}${rang === 1 ? 'er' : 'e'}` : 'Éliminé'}</span><span class="ce-pilote">{court(id)}</span></div>
@@ -178,13 +178,12 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                       <button key={g} class={`ce-gomme g-${g} ${choix?.compose === g ? 'choisie' : ''}`} title={`${NOM_PNEU[g]}${tr[g] ? ` : ${tr[g]!.neufs} neuf(s), ${tr[g]!.uses} usé(s)` : ''}`} onClick={() => setPneus({ ...pneus, [id]: { compose: choix?.compose === g ? '' : g, train: choix?.train ?? '' } })}>{PNEU[g]}</button>
                     ))}
                     <button class={`ce-train ${choix?.train === 'use' ? 'choisie' : ''}`} title="Train déjà utilisé : garde un train neuf pour la course" onClick={() => setPneus({ ...pneus, [id]: { compose: choix?.compose ?? '', train: choix?.train === 'use' ? '' : 'use' } })}>usé</button>
+                    {/* Porteur (30/11, téléphone) : boutons d'envoi sur la même ligne que les pneus (avant : sous eux, coupés par la hauteur de la carte). */}
+                    <button class="btn principal ce-envoyer" onClick={() => ordre(id, 'envoyer', 1)}>Envoyer</button>
+                    <button class="btn ce-envoyer" onClick={() => ordre(id, 'envoyer', 2)} title="Deux tours lancés">×2</button>
                   </div>
                 )}
-                <div class="ce-actions">
-                  {!st.enPiste && <button class="btn principal" onClick={() => ordre(id, 'envoyer', 1)}>Envoyer</button>}
-                  {!st.enPiste && <button class="btn" onClick={() => ordre(id, 'envoyer', 2)} title="Deux tours lancés">×2</button>}
-                  {st.enPiste && <button class="btn principal" onClick={() => ordre(id, 'rappeler')}>Rappeler au stand</button>}
-                </div>
+                {st.enPiste && <div class="ce-actions"><button class="btn principal" onClick={() => ordre(id, 'rappeler')}>Rappeler au stand</button></div>}
               </>}
             </section>
           );
