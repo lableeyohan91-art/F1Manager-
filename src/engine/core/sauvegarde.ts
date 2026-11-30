@@ -413,6 +413,8 @@ const MIGRATIONS: Record<number, Migration> = {
     for (const e of Object.values(noms ?? {})) e.prenomsPilotes ??= [...e.prenoms];
     return { ...m, versionFormat: 46 };
   },
+  // v46 → v47 (D-222) : héritage du team principal (`Ecurie.heritage`) : champ facultatif, relevé au prochain passage de la comptabilité.
+  46: (m) => ({ ...m, versionFormat: 47 }),
 };
 
 export function serialiser(monde: Monde): string {

@@ -12,13 +12,15 @@ import {
   CRISE_MOTIVATION, INVESTISSEUR, LASSITUDE, LIMITE_DETTE_RECETTES, PERIODES_CRISE_AVANT_ADMINISTRATION, PERIODES_PAR_AN, RACHAT, REMBOURSEMENT, REPRENEURS,
   RESERVE_MINIMALE_PERIODES, SAUVETAGE, TAUX_DETTE, CONSEIL,
 } from '../../balance/finances';
-import { ecuriesActives } from '../saison/performance';
+import { ecuriesActives, indiceMoyen } from '../saison/performance';
+import { ATTENDU } from '../../balance/finances';
+import { plafond } from './index';
 import { ajouterEvenement } from '../../core/evenements';
 import { nouvelIdentifiant } from '../../core/identifiants';
 import { tirageLocal } from '../../core/moteur';
 import { idsTries, parametre, table, type Entite, type Monde } from '../../core/monde';
 import { totalDepenses, totalRecettes } from '../../model/finances';
-import { TABLES, type Contrat, type Ecurie, type Finances, type Personne, type Proprietaire, type Saison, type TypeProprietaire } from '../../model/types';
+import { TABLES, type Contrat, type Ecurie, type Finances, type Installation, type Personne, type Proprietaire, type Saison, type TypeProprietaire } from '../../model/types';
 import { liberer, pourvoirPostes } from '../humain/contrats';
 import { teamPrincipal } from '../humain/decision';
 
@@ -173,11 +175,42 @@ export function racheter(monde: Monde, e: Ecurie, fi: Finances, motif: 'administ
   }
 }
 
-/** D-215 : rang des moyens non contrôlés par le manager (apport de base du propriétaire + droits commerciaux de base). */
+/**
+ * D-222 : score de ce qu'une écurie offre à son team principal : indice de la voiture, installations, argent compté jusqu'au plafond.
+ * (D-215 avant : apport du propriétaire + droits commerciaux, sans plafond.)
+ */
+function scoreHeritage(monde: Monde, e: Ecurie): number {
+  const inst = (Object.values(table(monde, TABLES.installations)) as unknown as Installation[]).filter((i) => i.ecurie === e.id);
+  const niveau = inst.length ? inst.reduce((s, i) => s + i.niveau, 0) / inst.length : ATTENDU.installationsReference;
+  const moyens = (proprietaireActif(monde, e.id)?.apportBaseMEUR ?? 0) + ((Object.values(table(monde, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === e.id)?.revenusCommerciauxBaseMEUR ?? 0);
+  const p = plafond(monde);
+  return indiceMoyen(monde, e) + ATTENDU.parNiveauInstallations * (niveau - ATTENDU.installationsReference) + ATTENDU.argentAuPlafond * Math.min(1, p > 0 ? moyens / p : 1);
+}
+
+/** D-222 : rang actuel de l'écurie selon ce qu'elle offre (1 = la mieux pourvue). */
+function rangHeritageActuel(monde: Monde, idEcurie: string): number {
+  const l = ecuriesActives(monde).map((x) => [x.id, scoreHeritage(monde, x)] as const).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  return l.findIndex(([id]) => id === idEcurie) + 1;
+}
+
+/**
+ * Classement attendu par le conseil (D-222) : rang hérité par le team principal en place, relevé à son arrivée (`Ecurie.heritage`) ;
+ * à défaut (arrivée pas encore relevée), le rang actuel. Mêmes règles pour le joueur et l'IA.
+ */
 export function rangAttenduMoyens(monde: Monde, idEcurie: string): number {
-  const moyens = ecuriesActives(monde).map((x) => [x.id, (proprietaireActif(monde, x.id)?.apportBaseMEUR ?? 0) + ((Object.values(table(monde, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === x.id)?.revenusCommerciauxBaseMEUR ?? 0)] as const)
-    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
-  return moyens.findIndex(([id]) => id === idEcurie) + 1;
+  const e = table(monde, TABLES.ecuries)[idEcurie] as unknown as Ecurie | undefined;
+  const tp = teamPrincipal(monde, idEcurie);
+  if (e?.heritage && tp && e.heritage.personne === tp.id) return e.heritage.rang;
+  return rangHeritageActuel(monde, idEcurie);
+}
+
+/** D-222 : relève l'héritage d'un nouveau team principal (ou le renouvelle après `ATTENDU.renouvellementAnnees` saisons en poste). */
+export function noterHeritage(monde: Monde, e: Ecurie): void {
+  const tp = teamPrincipal(monde, e.id);
+  if (!tp) return;
+  const h = e.heritage;
+  if (h && h.personne === tp.id && monde.date.annee - h.annee < ATTENDU.renouvellementAnnees) return;
+  e.heritage = { personne: tp.id, annee: monde.date.annee, rang: rangHeritageActuel(monde, e.id) };
 }
 
 /** Lassitude (bilan annuel) : déficits répétés + mauvais résultats + propriétaire impatient → vente possible. */

@@ -57,6 +57,13 @@ export const INERTIE_CONTRAT = 0.12;
  */
 export const RACHAT_EMPLOYEUR = { niveauPilierPersonnel: 15 };
 
+/**
+ * Bilan joueur n°2 (porteur, 30/11 : « on veut recruter le réserviste aussi ») : une offre peut proposer le poste de pilote de réserve
+ * (une place par écurie, comme avant). Un pilote titulaire ne redescend pas volontiers réserviste : malus d'utilité `malusTitulaire`
+ * (sans unité, même échelle que les aspirations). Valeur PROVISOIRE (D-120).
+ */
+export const OFFRE_RESERVE = { malusTitulaire: 0.6 };
+
 /** Contre-attaque de l'employeur : il prolonge et augmente un pilote courtisé qu'il veut garder, jusqu'à ce multiple de la meilleure offre extérieure. */
 export const CONTRE_ATTAQUE = { surenchere: 1.05, plafondValeur: 1.4 };
 

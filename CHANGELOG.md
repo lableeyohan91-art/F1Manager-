@@ -991,3 +991,11 @@ Aucun code à ce stade.
 ### Corrigé
 - **Sauvegarde automatique** après chaque Grand Prix couru et au moins toutes les 4 semaines de jeu, en plus de la fin de saison (avant : une fois par an ; 41 semaines perdues à la fermeture du navigateur).
 - **Vitesse de lecture** : le choix « moments importants » (repasser en x1, pause, ne rien changer) est retenu d'une séance à l'autre et vaut aussi pour les qualifications (avant : toujours x1 en qualifications, sans choix ; en course, le choix revenait à x1 à chaque Grand Prix).
+
+### Modifié (bilan joueur n°2, suite)
+- **D-222 : le conseil juge le team principal sur ce qu'il a hérité** (voiture, installations, argent compté jusqu'au plafond), et non plus sur l'argent du propriétaire sans plafond. Audy n'est plus « attendue » 1re. Format de sauvegarde 47.
+
+### Ajouté
+- **File d'attente des projets de pièces** (D-223) dans l'écran Voiture : jusqu'à 6 projets, lancés seuls dans l'ordre dès que possible.
+- **Recruter un pilote de réserve** (D-224) : choix « titulaire / réserve » dans une offre.
+- Rapport `docs/rapports/bilan-joueur-2/rapport.md`.

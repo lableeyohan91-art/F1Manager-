@@ -45,7 +45,8 @@ const arrondi = (x: number) => Math.round(x * 10) / 10;
 const POSTE_MARCHE: Poste = 'pilote_titulaire';
 const NOMBRE_TITULAIRES = 2;
 /** Phase 7b : postes ouverts au marché (pilotes titulaires et personnel technique et dirigeant). */
-export const POSTES_MARCHE: readonly Poste[] = [POSTE_MARCHE, ...PERSONNEL_MARCHE.postes];
+/** Bilan joueur n°2 (porteur, 30/11) : le poste de pilote de réserve s'ouvre aussi aux offres (une place par écurie). */
+export const POSTES_MARCHE: readonly Poste[] = [POSTE_MARCHE, 'pilote_reserve', ...PERSONNEL_MARCHE.postes];
 const estPilote = (poste: Poste) => poste === POSTE_MARCHE;
 
 const personnes = (m: Monde) => Object.values(table(m, TABLES.personnes)) as unknown as Personne[];

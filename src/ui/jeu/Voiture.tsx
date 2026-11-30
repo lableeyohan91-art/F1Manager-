@@ -8,7 +8,7 @@ import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
   piecesInstallees, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
-import { PIECES, SOUFFLERIE, TYPES_PIECES, type TypePiece } from '../../engine/balance/monoplaces';
+import { FILE_PROJETS, PIECES, SOUFFLERIE, TYPES_PIECES, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -146,7 +146,17 @@ export function CarteVoiture({ partie, nav }: { partie: Partie; nav: Navigation 
               {' '}Avec le concept choisi, l’efficacité de la pièce {efficaciteAttendue(m, e, type, Number(concept)) >= (pieces.find((x) => x.type === type)?.efficacite ?? 0) ? 'progresse' : 'recule un peu au départ, parce que le concept s’éloigne de celui de la pièce actuelle : c’est le prix du changement, que le gain sur les circuits doit compenser (l’avis du responsable en tient compte)'}.
               {estime.gain > 0.005 && Number(concept) !== estime.concept && <> <button class="btn petit" onClick={() => setConcept(String(estime.concept))}>Prendre le concept conseillé</button></>}
             </p>
-            <div class="actions"><button class="btn principal" onClick={() => agir('conception.lancer', { ecurie: e.id, type, concept: Number(concept), essais }, 'Projet lancé.')}>Lancer le projet</button></div>
+            <div class="actions">
+              <button class="btn principal" onClick={() => agir('conception.lancer', { ecurie: e.id, type, concept: Number(concept), essais }, 'Projet lancé.')}>Lancer le projet</button>
+              <button class="btn" onClick={() => agir('conception.file', { ecurie: e.id, action: 'ajouter', type, concept: Number(concept), essais }, 'Projet ajouté à la file d’attente.')}>Mettre en file d’attente</button>
+            </div>
+            {/* Bilan joueur n°2 : file d'attente choisie par le joueur, lancée dans l'ordre dès qu'une équipe et le budget le permettent. */}
+            <h4>File d’attente ({(e.fileProjets ?? []).length}/{FILE_PROJETS.tailleMax})</h4>
+            {(e.fileProjets ?? []).length === 0 ? <p class="muted petit">Vide. Un projet mis en file démarre seul, dans l’ordre, dès que son pôle a une équipe libre, qu’aucun projet ne tourne sur la même pièce et que le budget le couvre.</p> : (
+              <ol class="liste-faits">
+                {(e.fileProjets ?? []).map((x, i) => <li key={`${x.type}-${i}`}><strong>{PIECES[x.type as TypePiece].libelle}</strong> ({libConcept(x.type as TypePiece, x.concept)}{x.essais ? ', essais renforcés' : ''}) <button class="btn petit" onClick={() => agir('conception.file', { ecurie: e.id, action: 'retirer', rang: i }, 'Retiré de la file d’attente.')}>Retirer</button></li>)}
+              </ol>
+            )}
           </>
         )}
       </div>

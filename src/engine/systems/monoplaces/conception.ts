@@ -10,7 +10,7 @@
  */
 
 import {
-  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, TYPES_PIECES, type TypePiece,
+  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, TYPES_PIECES, type TypePiece,
 } from '../../balance/monoplaces';
 import { USURE_SUCCES } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -731,4 +731,67 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
 /** Règlement visé par le choix d'architecture : annoncé, sinon le premier proposé. */
 export function reglementAChoisir(monde: Monde): Reglement | undefined {
   return reglementAnnonce(monde);
+}
+
+/* ===================================================================== File d'attente des projets (bilan joueur n°2) */
+
+/** Validation d'une modification de la file d'attente : ajouter (pièce, concept, essais), retirer (rang), vider. */
+export function motifRefusFile(monde: Monde, auteur: string, prm: Record<string, unknown>): string | null {
+  const e = ecurieDe(monde, String(prm['ecurie'] ?? ''));
+  if (!e || e.statut !== 'active') return 'Écurie inconnue.';
+  if (!auteurAutorise(monde, auteur, e.id)) return 'Seuls le team principal et le directeur technique décident des projets.';
+  const file = e.fileProjets ?? [];
+  const action = prm['action'];
+  if (action === 'vider') return null;
+  if (action === 'retirer') {
+    const i = prm['rang'];
+    return typeof i === 'number' && Number.isInteger(i) && i >= 0 && i < file.length ? null : 'Projet de la file inconnu.';
+  }
+  if (action !== 'ajouter') return 'Action : ajouter, retirer ou vider.';
+  if (file.length >= FILE_PROJETS.tailleMax) return `La file d’attente est pleine (${FILE_PROJETS.tailleMax} projets).`;
+  const type = String(prm['type'] ?? '');
+  if (!(TYPES_PIECES as readonly string[]).includes(type)) return 'Pièce inconnue.';
+  if (file.some((x) => x.type === type)) return 'Cette pièce est déjà dans la file.';
+  const concept = prm['concept'];
+  if (typeof concept !== 'number' || !Number.isFinite(concept) || concept < -1 || concept > 1) return 'Concept entre −1 et +1.';
+  const essais = prm['essais'];
+  if (essais !== undefined && essais !== 'normaux' && essais !== 'renforces') return 'Essais : normaux ou renforcés.';
+  return null;
+}
+
+export const commandeFileProjets: DefinitionCommande = {
+  type: 'conception.file',
+  valider: (monde, c) => motifRefusFile(monde, c.auteur, c.parametres),
+  appliquer({ monde }, c) {
+    const e = ecurieDe(monde, String(c.parametres['ecurie']))!;
+    const file = (e.fileProjets ??= []);
+    const action = c.parametres['action'];
+    if (action === 'vider') file.length = 0;
+    else if (action === 'retirer') file.splice(Number(c.parametres['rang']), 1);
+    else file.push({ type: String(c.parametres['type']), concept: r2(Number(c.parametres['concept'])), ...(c.parametres['essais'] === 'renforces' ? { essais: 'renforces' as const } : {}) });
+    if (!file.length) delete e.fileProjets;
+  },
+};
+
+/**
+ * Chaque semaine : lance, dans l'ordre, les projets de la file d'attente que la validation ordinaire accepte (mêmes règles qu'un lancement
+ * à la main, au nom du team principal). Un projet encore refusé (équipe occupée, pièce déjà en cours, budget) attend son tour.
+ */
+export function lancerFileProjets(monde: Monde): void {
+  for (const id of idsTries(table(monde, TABLES.ecuries))) {
+    const e = ecurieDe(monde, id)!;
+    if (e.statut !== 'active' || !e.fileProjets?.length) continue;
+    const tp = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && p.poste === 'team_principal');
+    if (!tp) continue;
+    for (let i = 0; i < e.fileProjets.length;) {
+      const x = e.fileProjets[i]!;
+      const prm = { ecurie: e.id, type: x.type, concept: x.concept, ...(x.essais ? { essais: x.essais } : {}) };
+      if (motifRefusProjet(monde, tp.id, prm)) { i++; continue; }
+      const projet = lancerProjet(monde, tp.id, prm);
+      const ev = projet.evenement ? monde.evenements[projet.evenement] : undefined;
+      if (ev) ev.contexte = { ...ev.contexte, fileAttente: true };
+      e.fileProjets.splice(i, 1);
+    }
+    if (!e.fileProjets.length) delete e.fileProjets;
+  }
 }

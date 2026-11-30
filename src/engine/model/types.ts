@@ -128,6 +128,8 @@ export interface Ecurie {
   pilotee?: boolean;
   /** D-215 : avertissement du conseil pour la saison `annee` (objectif : finir `objectif`e ou mieux), adressé au team principal `personne`. */
   avertissementConseil?: { annee: number; objectif: number; personne: string };
+  /** D-222 : ce que le team principal `personne` a hérité à son arrivée (année `annee`) : rang de l'écurie (voiture, installations, argent plafonné). */
+  heritage?: { personne: string; annee: number; rang: number };
   /**
    * D-216 (B2) : personnel délégué de l'écurie du joueur : remplacements que l'équipe propose au lieu de les décider (le joueur accepte ou
    * refuse). Effacés à la fin de la saison.
@@ -163,6 +165,8 @@ export interface Ecurie {
   souffleriePartRecherche?: number;
   /** Phase 12b : heures effectives de soufflerie consacrées à la recherche depuis le dernier avancement des programmes. */
   heuresRecherche?: number;
+  /** File d'attente des projets choisis par le joueur (FILE_PROJETS) : lancés dans l'ordre dès que possible. */
+  fileProjets?: { type: string; concept: number; essais?: 'renforces' }[];
 }
 
 /** Couche 1 — personnalité : traits cachés (liste provisoire, D-025). */

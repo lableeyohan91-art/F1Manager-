@@ -1,0 +1,12 @@
+# Conseil et team principals (IA) — 6 graines × 10 saisons
+
+| Indicateur (par saison, 11 écuries) | Valeur |
+|---|---|
+| Avertissements du conseil | 0.82 |
+| Avertissements levés (objectif tenu) | 0.15 |
+| Renvois de team principal | 0.42 |
+| … sans avertissement la saison précédente | 0 au total |
+| Dividendes pris sur l'argent dormant (nombre) | 6.27 |
+| Reculs de voiture expliqués (faits, toutes écuries) | 1.48 |
+
+Renvois selon le classement de l'écurie la saison du renvoi : 9e+ : 18 · 5e–8e : 7

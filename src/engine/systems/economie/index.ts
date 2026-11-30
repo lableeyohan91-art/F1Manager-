@@ -34,7 +34,7 @@ import { ecuriesActives, indiceMoyen } from '../saison/performance';
 import { liberer, nePasProlonger, pourvoirPostes, proposerProlongation } from '../humain/contrats';
 import { forceEcurie, teamPrincipal, valeurMarche } from '../humain/decision';
 import { evaluerSponsors, initialiserSponsors, marcheSponsors, revenusSponsors } from './sponsors';
-import { capaciteEmprunt, gererTresorerie, proprietaireActif, rangAttenduMoyens, tauxDette, verifierInvestisseur, verifierLassitude } from './crises';
+import { capaciteEmprunt, gererTresorerie, proprietaireActif, noterHeritage, rangAttenduMoyens, tauxDette, verifierInvestisseur, verifierLassitude } from './crises';
 import { avancerProjets, commandeChantier, commandeReduction, deciderProjet, deciderReductions, enveloppeInvestissement, negligerEntretien, vieillirInstallations } from './infrastructures';
 import { commandeEffectif, systemeCapacites } from './capacites';
 import { coutAnnuelAcademie } from '../juniors/academies';
@@ -438,7 +438,7 @@ function objectifProprietaire(monde: Monde, e: Ecurie, fi: Finances): void {
 }
 
 /**
- * Classement attendu par le conseil : rang des moyens de l'écurie parmi les écuries. D-215 : moyens que le manager ne contrôle pas
+ * Classement attendu par le conseil — D-222 : ce que le team principal a hérité (voir `rangAttenduMoyens`). Historique D-215 : moyens que le manager ne contrôle pas
  * (apport de base du propriétaire et droits commerciaux de base), et non plus les recettes de l'an dernier (refuser les sponsors
  * baissait l'exigence).
  */
@@ -551,6 +551,7 @@ export const systemeEconomieAnnuelle: Systeme = {
       cloturer(monde, e, fi);
       if (!cloture) continue;
       vieillirInstallations(monde, e, fi);
+      noterHeritage(monde, e);
       evaluerTeamPrincipal(monde, e);
       verifierLassitude(monde, e, fi, rangAttendu(monde, e.id));
       objectifProprietaire(monde, e, fi);
@@ -579,6 +580,8 @@ export const systemeComptabilite: Systeme = {
       const e = table(monde, TABLES.ecuries)[fi.ecurie] as unknown as Ecurie | undefined;
       if (e && e.statut === 'active' && fi.budget.annee === date.annee) passerPeriode(monde, e, fi);
     }
+    // D-222 : héritage d'un team principal arrivé depuis le dernier relevé (voiture, installations, argent plafonné à son arrivée).
+    for (const e of ecuriesActives(monde)) noterHeritage(monde, e);
   },
 };
 

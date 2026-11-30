@@ -113,6 +113,15 @@ export const CONSEIL = { ecartGrave: 5, ecartRepete: 3, patienceMaxGrave: 8, pat
    * places de mieux que le dernier classement (avant : une écurie riche finie 10e devait finir 3e : renvoi différé, pas une seconde chance).
    */
   progressionMaxAvertissement: 2 };
+/**
+ * D-222 (bilan joueur n°2, porteur 30/11 : « ok vas-y ») — classement attendu par le conseil : rang de ce que le team principal a HÉRITÉ,
+ * relevé à son arrivée : indice de la voiture (points, l'essentiel), installations (`parNiveauInstallations` points d'indice par niveau
+ * moyen au-dessus de `installationsReference`, échelle 1–10) et argent compté seulement jusqu'au plafond de dépenses (`argentAuPlafond`
+ * points d'indice pour des moyens au plafond, proportionnellement en dessous ; au-delà, l'argent ne rend pas la voiture plus rapide).
+ * Avant (D-215) : l'argent seul, sans plafond (Audy « attendue » 1re avec une voiture parmi les plus lentes). Au bout de
+ * `renouvellementAnnees` saisons en poste, l'héritage est relevé à nouveau : la voiture est devenue la sienne. Valeurs PROVISOIRES (D-120).
+ */
+export const ATTENDU = { parNiveauInstallations: 0.3, installationsReference: 5, argentAuPlafond: 2, renouvellementAnnees: 4 };
 /** Audit 4.1 : contre-offre d'un team principal au conseil — le conseil suit jusqu'à ce multiple de la valeur de marché (H). */
 export const CONSEIL_CONTRE_OFFRE = { plafondValeur: 1.2 };
 

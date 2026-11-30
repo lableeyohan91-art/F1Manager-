@@ -302,7 +302,9 @@ function CarteProlongations({ partie, nav }: { partie: Partie; nav: Navigation }
 function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
-  const postesPossibles = x.poste.startsWith('pilote') ? ['pilote_titulaire'] : POSTES_MARCHE.filter((q) => q === x.poste);
+  // Bilan joueur n°2 : pour un pilote, le joueur choisit le poste offert (titulaire ou réserve).
+  const [postePilote, setPostePilote] = useState<'pilote_titulaire' | 'pilote_reserve'>('pilote_titulaire');
+  const postesPossibles = x.poste.startsWith('pilote') ? [postePilote] : POSTES_MARCHE.filter((q) => q === x.poste);
   const [msg, noter] = useRetour();
   const [salaire, setSalaire] = useState(String(Math.round(valeurMarche(m, x) * 10) / 10));
   const [duree, setDuree] = useState('2');
@@ -326,6 +328,12 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
   return (
     <div class="carte">
       <h3>Faire une offre pour {sansContrat && maintenant ? `tout de suite (${m.date.annee})` : m.date.annee + 1}</h3>
+      {x.poste.startsWith('pilote') && (
+        <label class="champ">Poste offert <select value={postePilote} onChange={(v) => { const q = (v.target as HTMLSelectElement).value as 'pilote_titulaire' | 'pilote_reserve'; setPostePilote(q); if (q === 'pilote_reserve') { setClause(''); setN1(false); } else setClause(clauseExigee(m, x, e.id) ?? ''); }}>
+          <option value="pilote_titulaire">pilote titulaire (baquet de course)</option>
+          <option value="pilote_reserve">pilote de réserve (une place par écurie)</option>
+        </select></label>
+      )}
       {sansContrat && <label class="case"><input type="checkbox" checked={maintenant} onChange={() => setMaintenant(!maintenant)} /> Sans contrat : le faire venir tout de suite (s’il accepte, il rejoint l’écurie dès la signature ; il faut une place libre cette saison)</label>}
       {typeof d !== 'string' && d.beneficiaire && <p class="petit">Sous contrat avec {nomEcurie(m, d.beneficiaire)} : votre offre propose à son écurie une indemnité de <strong>{d.indemniteMEUR} M€</strong>. Elle accepte ou refuse de le libérer ; {x.prenom} {x.nom} ne répond qu’après son accord. L’indemnité n’est versée qu’à la signature.</p>}
       {!enFenetre(m) && <p class="muted">Le marché est fermé : il ouvre en semaine 26 et ferme en semaine 48.</p>}

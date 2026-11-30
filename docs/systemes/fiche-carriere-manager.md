@@ -99,3 +99,11 @@ complètes 20 × 30 (renvois de l'IA, stabilité des directeurs).
 - Format de sauvegarde 40 (migration sans transformation). Tests : `tests/carriere-manager.test.ts`.
 - Constat à mesurer : une écurie nouvelle mais riche (propriétaire très généreux) est jugée sur ses moyens, donc sévèrement dès ses débuts
   (exemple : « finir 4e ou mieux » pour une écurie récente).
+
+## D-222 (30/11) — classement attendu : ce que le team principal a hérité
+
+Bilan joueur n°2 : avec l'argent sans plafond, Audy était « attendue » 1re et McLarren 8e. **Remise en cause signalée** du point (1) :
+le classement attendu est désormais le rang de l'écurie à l'arrivée du team principal selon l'indice de la voiture, les installations et
+l'argent compté jusqu'au plafond (`ATTENDU`, `src/engine/balance/finances.ts`), relevé à son arrivée (`Ecurie.heritage`) et renouvelé
+après 4 saisons en poste. Lu par : avertissement et renvoi du conseil, objectif du propriétaire, non-prolongation, lassitude du
+propriétaire, nouveau propriétaire, offres au manager (phase 14). Mesure : `docs/rapports/bilan-joueur-2/rapport.md`.

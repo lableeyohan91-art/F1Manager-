@@ -17,7 +17,7 @@ import { PROMOTION_AFFILIE, REPUTATION_RECRUTEMENT_F1 } from '../../balance/juni
 import { potentielEstime } from '../carriere/estimation';
 import { AGENTS } from '../../balance/commercial';
 import { agentDe } from '../marche/commercial';
-import { ATTRAIT_POSTE_SUPERIEUR, LASSITUDE_PERSONNEL, LASSITUDE_PILOTE, PREDATEUR, RANG_POSTE, USURE_SUCCES, USURE_SUCCES_RENFORCEE } from '../../balance/marche';
+import { ATTRAIT_POSTE_SUPERIEUR, OFFRE_RESERVE, LASSITUDE_PERSONNEL, LASSITUDE_PILOTE, PREDATEUR, RANG_POSTE, USURE_SUCCES, USURE_SUCCES_RENFORCEE } from '../../balance/marche';
 import { utiliteImage } from '../medias/acces';
 
 const borner = (x: number, min = -1, max = 1) => Math.min(max, Math.max(min, x));
@@ -216,6 +216,8 @@ export function evaluerOffre(monde: Monde, p: Personne, o: Offre): Evaluation {
     if (asp.type === 'ecurie_prestigieuse' && eq) u += ajouter('veut une écurie prestigieuse', (UTILITE.aspiration * (eq.prestige - 10)) / 10);
     if (asp.type === 'devenir_titulaire' && o.poste === 'pilote_titulaire') u += ajouter('veut devenir titulaire', UTILITE.aspiration * 1.5);
   }
+  // Bilan joueur n°2 : un titulaire en place ne redescend pas volontiers réserviste.
+  if (o.poste === 'pilote_reserve' && p.poste === 'pilote_titulaire' && p.statut === 'actif') u += ajouter('ne veut pas redevenir réserviste', -OFFRE_RESERVE.malusTitulaire);
   // Promesses : valeur pondérée par leur crédibilité (confiance envers celui qui promet).
   const credibilite = 0.5 + 0.5 * rd.confiance;
   if (o.promesses.includes('statut_n1')) u += ajouter('statut de n°1 promis', 0.4 * ((p.traits['ambition'] ?? 10) / 20) * credibilite);

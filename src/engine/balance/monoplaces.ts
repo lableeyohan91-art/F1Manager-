@@ -166,6 +166,13 @@ export const FRONTIERE = { min: 5, etendue: 14, echelleSavoir: 12, margeDepart: 
  * - exemplaires : pièces fabriquées à la fin de la conception (2 voitures et une de rechange), au coût unitaire de F1M ;
  * - ecartEstimation : erreur d'estimation de l'efficacité (points) par le responsable, réduite par la corrélation (sur 20).
  */
+/**
+ * File d'attente des projets de l'écurie du joueur (bilan joueur n°2, porteur 30/11 : « ok pour la file d'attente ») : au plus `tailleMax`
+ * projets choisis par le joueur (pièce, concept, essais), lancés dans l'ordre dès que la validation ordinaire l'accepte (équipe du pôle
+ * libre, pas de projet sur la même pièce, budget). Ce n'est pas une relance automatique (refusée en D-216 E) : le joueur choisit tout.
+ */
+export const FILE_PROJETS = { tailleMax: 6 };
+
 export const PROJETS = {
   tailleEquipe: 45, emplacementsMin: 1, emplacementsMax: 3,
   productiviteBase: 0.7, productiviteNiveau: 0.3, installationBase: 0.8, installationParNiveau: 0.04,
