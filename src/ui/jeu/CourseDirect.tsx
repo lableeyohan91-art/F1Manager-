@@ -3,6 +3,7 @@
  * il demande au moteur l'aperçu de la course à la fin d'un tour (`apercuGrandPrix`, sans rien modifier) et envoie les ordres du joueur
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
+import { ChoixReaction, lireReaction, type ReactionMoment } from './lecture';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { Portrait } from './Portrait';
@@ -26,7 +27,6 @@ const VITESSE_DEFAUT = 8;
 const VITESSE_MAX = 0; // code de « maximum »
 const TOUR_MIN_MS = 125; // durée d'un tour à la vitesse maximale (8 tours par seconde)
 /** Réaction aux moments importants (neutralisation, météo, arrêt d'un voisin, proposition du stratège). */
-type ReactionMoment = 'x1' | 'pause' | 'rien';
 
 /** Ce qui s'est passé entre deux aperçus, vu du joueur (ses pilotes, les neutralisations, la météo, les arrêts de ses adversaires directs). */
 function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: string[], court: (id: string) => string): Fait[] {
@@ -62,7 +62,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [tour, setTour] = useState(0);
   const [lecture, setLecture] = useState(false);
   const [vitesse, setVitesse] = useState<number>(VITESSE_DEFAUT);
-  const [reaction, setReaction] = useState<ReactionMoment>('x1');
+  const [reaction, setReaction] = useState<ReactionMoment>(lireReaction);
   // Avancement du tour en cours (0 à 1) : un changement de vitesse ou une pause ne fait pas recommencer le tour.
   const avance = useRef({ tour: -1, fraction: 0, debut: 0, duree: 1 });
   const [glisse, setGlisse] = useState({ depart: 0, duree: 1 });
@@ -452,7 +452,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                 </div>
                 <h4>Vitesse</h4>
                 <div class="actions">{[...VITESSES, VITESSE_MAX].map((x) => <button key={x} class={`btn petit ${vitesse === x ? 'principal' : ''}`} onClick={() => setVitesse(x)}>{x === VITESSE_MAX ? 'Max' : `x${x}`}</button>)}</div>
-                <label class="champ">Moments importants <select value={reaction} onChange={(v) => setReaction((v.target as HTMLSelectElement).value as ReactionMoment)}><option value="x1">repasser en x1</option><option value="pause">mettre en pause</option><option value="rien">ne rien changer</option></select></label>
+                <ChoixReaction valeur={reaction} changer={setReaction} />
                 <p class="muted petit">Ce que vous voyez est la vraie course : vos ordres comptent pour le résultat.</p>
               </>
             )}

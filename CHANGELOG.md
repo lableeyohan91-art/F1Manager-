@@ -985,3 +985,9 @@ Aucun code à ce stade.
 ### Corrigé
 - Mesure du conseil : les avertissements levés étaient sous-comptés (fait archivé avant la fin de la simulation) ; vrai taux 22 %, et non 4 %.
 - Mesure de la remontée des petites écuries avec la règle des stars (D-219) : aucun frein mesuré (14 des 18 dernières écuries passent par le top 5 en 12 saisons, avec ou sans la règle) ; 28 % de saisons avec une star en moins chez elles. Fiche `fiche-stars-negociation.md`, outil `tools/diagnostic-remontee.mts`.
+
+## Bilan joueur n°2 — premières corrections (30/11/2026)
+
+### Corrigé
+- **Sauvegarde automatique** après chaque Grand Prix couru et au moins toutes les 4 semaines de jeu, en plus de la fin de saison (avant : une fois par an ; 41 semaines perdues à la fermeture du navigateur).
+- **Vitesse de lecture** : le choix « moments importants » (repasser en x1, pause, ne rien changer) est retenu d'une séance à l'autre et vaut aussi pour les qualifications (avant : toujours x1 en qualifications, sans choix ; en course, le choix revenait à x1 à chaque Grand Prix).

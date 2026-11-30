@@ -5,6 +5,7 @@
  */
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { ecrireReaction, lireReaction, type ReactionMoment } from './lecture';
 import { apercuQualifications, debutSeanceS, motHumidite, table, TABLES, type Ecurie, type GrandPrix } from '../../engine';
 import { QUALIF_CHRONO, QUALIFS } from '../../engine/balance/course';
 import { Portrait } from './Portrait';
@@ -31,6 +32,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [t, setT] = useState(0);
   const [lecture, setLecture] = useState(false);
   const [vitesse, setVitesse] = useState<number>(VITESSE_DEFAUT);
+  const [reaction, setReaction] = useState<ReactionMoment>(lireReaction);
   const [journal, setJournal] = useState<string[]>([]);
   const [, setVersion] = useState(0);
   // D-213 : pneus de la prochaine sortie, par pilote ('' : choix du stratège).
@@ -69,7 +71,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
       const rang = seance.classement.findIndex((c) => c.pilote === id) + 1;
       if (rang > limite && !d.zone.has(`${s}|${id}`)) { d.zone.add(`${s}|${id}`); msgs.push(`${court(id)} est ${rang}e, dans la zone d'élimination, à ${mmss(duree - rel)} de la fin.`); }
     }
-    if (msgs.length) { setJournal((j) => [...msgs.map((x) => `${SEANCES[s]} ${mmss(rel)} — ${x}`), ...j].slice(0, 40)); if (lecture) setVitesse(1); }
+    if (msgs.length) { setJournal((j) => [...msgs.map((x) => `${SEANCES[s]} ${mmss(rel)} — ${x}`), ...j].slice(0, 40)); if (lecture) { if (reaction === 'x1') setVitesse(1); else if (reaction === 'pause') setLecture(false); } }
   }, [t]);
 
   if (!a || !seance) return <div class="carte"><p>Ces qualifications ne peuvent pas être regardées.</p><button class="btn" onClick={terminer}>Retour</button></div>;
@@ -119,6 +121,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         {!fini && <>
           <button class="btn principal ce-btn ce-lecture" onClick={() => setLecture(!lecture)}>{lecture ? '⏸' : '▶'}</button>
           <button class="btn ce-btn" onClick={vitesseSuivante} title="Vitesse (x1 = temps réel)">{vitesse === VITESSE_MAX ? 'Max' : `x${vitesse}`} ⏩</button>
+          <button class="btn ce-btn" title="Moments importants : que faire de la lecture (retenu pour les séances suivantes)" onClick={() => { const r: ReactionMoment = reaction === 'x1' ? 'pause' : reaction === 'pause' ? 'rien' : 'x1'; ecrireReaction(r); setReaction(r); }}>{({ x1: 'Alerte : x1', pause: 'Alerte : pause', rien: 'Alerte : rien' } as const)[reaction]}</button>
           <button class="btn ce-btn" onClick={allerFin}>{enPause && s < 2 ? `Aller à ${SEANCES[s + 1]} ⏭` : 'Fin de séance ⏭'}</button>
         </>}
         {fini && <button class="btn principal ce-btn" onClick={terminer}>Passer à la course ▸</button>}

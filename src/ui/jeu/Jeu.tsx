@@ -45,6 +45,7 @@ export interface Navigation {
 
 export function Jeu() {
   const partie = useRef<Partie | null>(null);
+  const derniereSauvegarde = useRef<number | null>(null);
   const [, setVersion] = useState(0);
   const [ecran, setEcran] = useState<Ecran>('tableau');
   const [fiche, setFiche] = useState<string | null>(null);
@@ -85,7 +86,11 @@ export function Jeu() {
     };
     setMessage(textes[r.arret] || null);
     // Audit 10.10 : un échec de la sauvegarde automatique est signalé (avant : ignoré en silence).
-    if (r.arret === 'fin_de_saison' || r.arret === 'fin_de_partie') void sauvegarderPartie(p).catch((x) => setMessage(`Sauvegarde automatique impossible : ${x instanceof Error ? x.message : String(x)}. Libérez de l’espace puis sauvegardez dans Réglages.`));
+    // Bilan joueur n°2 (30/11 : « 41 semaines perdues à la fermeture du navigateur ») : sauvegarde automatique après chaque Grand Prix
+    // couru et au moins toutes les AUTOSAUVEGARDE_SEMAINES semaines, en plus de la fin de saison (avant : seulement une fois par an).
+    const gpCouru = (Object.values(table(p.monde, TABLES.grandsPrix)) as unknown as { id: string; termine?: boolean }[]).some((g) => g.termine && !gpAvant.has(g.id));
+    const depuis = derniereSauvegarde.current === null ? Infinity : rangDate(p.monde.date) - derniereSauvegarde.current;
+    if (r.arret === 'fin_de_saison' || r.arret === 'fin_de_partie' || gpCouru || depuis >= AUTOSAUVEGARDE_SEMAINES) void sauvegarderPartie(p).then(() => { derniereSauvegarde.current = rangDate(p.monde.date); }).catch((x) => setMessage(`Sauvegarde automatique impossible : ${x instanceof Error ? x.message : String(x)}. Libérez de l’espace puis sauvegardez dans Réglages.`));
     rafraichir();
   };
 
@@ -594,3 +599,8 @@ function FinDePartie({ partie, recommencer }: { partie: Partie; recommencer: () 
     </div>
   );
 }
+
+/** Sauvegarde automatique au moins toutes les N semaines de jeu (interface ; le moteur n'en sait rien). */
+const AUTOSAUVEGARDE_SEMAINES = 4;
+/** Rang d'une semaine de jeu (52 par an), pour compter les semaines écoulées depuis la dernière sauvegarde. */
+const rangDate = (d: { annee: number; semaine: number }) => d.annee * 52 + d.semaine;
