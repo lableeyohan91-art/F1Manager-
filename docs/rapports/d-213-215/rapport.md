@@ -63,6 +63,29 @@ Renvois selon le classement de l'écurie : 20 classées 9e ou plus loin, 8 class
   quelques places de progression (par exemple 3 places au mieux que le rang actuel).
 - Pour le joueur, c'est le même conseil : averti en fond de grille avec une écurie riche, il a très peu de chances de se sauver.
 
+### 3 bis. Correction de la mesure et plafond de l'objectif (D-220, 30/11)
+
+**Erreur de mesure, corrigée.** Le chiffre « 0,02 avertissement levé par saison » était faux : le message « avertissement levé » est
+peu important, il est effacé par l'archivage avant la fin de la simulation et l'outil ne le voyait plus. Nouvel outil
+`tools/diagnostic-avertissements.mts` (lit l'objectif directement sur l'écurie, chaque semaine) ; `tools/diagnostic-conseil.mts` relève
+maintenant les faits chaque semaine.
+
+Mesure, 4 graines × 8 saisons, mêmes graines, IA seule (23 avertissements jugés) :
+
+| Indicateur | Avant (sans plafond) | Après (plafond 3 places) |
+|---|---|---|
+| Avertissements tenus | 5 sur 23 (22 %) | 5 sur 23 (22 %) |
+| Places à gagner exigées | 1 à 8 (8 écuries sur 23 : 5 places) | 1 à 3 (18 écuries sur 23 : 3 places) |
+| Places réellement gagnées | 0 : 5 · 1 : 8 · 2 : 4 · 4 et plus : 5 · recul : 2 | 0 : 6 · 1 : 7 · 2 : 4 · 4 et plus : 4 · recul : 2 |
+| Rang au moment de l'avertissement | 9e à 11e : 18 sur 23 | identique |
+| Écart moyen avec le rang attendu | 6,65 places | identique |
+
+- **Défavorable : le plafond à 3 places ne change rien.** Une écurie avertie remonte en général de 0 à 2 places ; celles qui en gagnent 4 ou
+  plus réussissaient déjà. Exiger 3 places au lieu de 5 ou 8 ne sauve donc personne.
+- Calcul sur les mêmes saisons (non simulé : l'objectif ne change pas la course de l'écurie) : plafond à **2 places** → environ 9 sur 23
+  tenus (≈ 40 %) ; à **1 place** → environ 17 sur 23 (≈ 75 %).
+- Plafond laissé à 3 (choix du porteur) ; décision à reprendre par le porteur (D-220).
+
 ## Objectifs non atteints (rappel, tous antérieurs à ces changements)
 
 - Trop de vainqueurs et d'écuries victorieuses par saison.

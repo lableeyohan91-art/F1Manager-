@@ -971,3 +971,15 @@ Aucun code à ce stade.
 - Avant la course, l'**objectif du sponsor titre** pour ce Grand Prix (prudent, intermédiaire, audacieux ou aucun, avec la prime et les chances estimées) se choisit directement sur l'écran du choix du mode.
 - Rapport des mesures D-213 (trains de pneus), D-208 (consignes d'équipe de l'IA) et D-215 (conseil) : `docs/rapports/d-213-215/rapport.md`. Constat défavorable : un avertissement du conseil n'est presque jamais levé (objectif souvent hors d'atteinte).
 - Portraits génériques prêts (visages à fournir), y compris pour les pilotes et le personnel créés au fil des saisons.
+
+## Portraits et conseil (30/11/2026)
+
+### Ajouté
+- **Portraits des pilotes** (visages inventés fournis par le porteur) sur l'écran de course, les qualifications et la fiche d'une personne ; chaque pilote, y compris ceux créés au fil des saisons, garde toujours le même visage. Seuls les 12 visages d'hommes sont utilisés : le jeu ne connaît pas encore le sexe des personnes. Le personnel garde le casque en attendant ses images.
+- Outil `tools/diagnostic-avertissements.mts`.
+
+### Modifié
+- D-220 : l'objectif fixé par le conseil lors d'un avertissement demande au plus 3 places de mieux que le rang actuel. Mesure : sans effet (5 avertissements tenus sur 23, avant comme après).
+
+### Corrigé
+- Mesure du conseil : les avertissements levés étaient sous-comptés (fait archivé avant la fin de la simulation) ; vrai taux 22 %, et non 4 %.

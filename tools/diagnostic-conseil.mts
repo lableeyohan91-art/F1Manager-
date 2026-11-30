@@ -10,8 +10,10 @@ const t: Record<string, number> = { avert: 0, leve: 0, renvoi: 0, renvoiSansAver
 const parRang: Record<string, number> = {};
 for (let g = 1; g <= N; g++) {
   const m = sc.creerMonde(g), mo = sc.creerMoteur();
-  mo.avancer(m, 52 * S);
-  const ev = Object.values(m.evenements) as any[];
+  // Événements relevés chaque semaine : ceux de faible importance (avertissement levé…) sont archivés en cours de route (D-220).
+  const vus = new Map<string, any>();
+  for (let k = 0; k < 52 * S; k++) { mo.avancerUneSemaine(m); for (const e of Object.values(m.evenements) as any[]) if (!vus.has(e.id)) vus.set(e.id, e); }
+  const ev = [...vus.values()];
   const avert = ev.filter((e) => e.type === 'conseil.avertissement');
   for (const e of ev) {
     if (e.type === 'conseil.avertissement') t.avert++;

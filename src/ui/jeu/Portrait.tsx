@@ -5,8 +5,12 @@
  */
 import type { Personne } from '../../engine';
 
-/** Numéros des visages disponibles dans public/images/portraits/ (pilote-01.webp…, personnel-01.webp…). Vides : casque. */
-const PILOTES: number[] = [];
+/**
+ * Numéros des visages disponibles dans public/images/portraits/ (pilote-01.webp…, personnel-01.webp…). Vides : casque.
+ * Pilotes : 01 à 05 sont des visages de femmes, 06 à 17 d'hommes (porteur, 30/11). Le jeu n'a pas encore de sexe des personnes et les
+ * prénoms de la grille sont masculins : seuls les visages d'hommes sont utilisés tant que ce n'est pas décidé.
+ */
+const PILOTES: number[] = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 const PERSONNEL: number[] = [];
 
 const hache = (x: string) => { let h = 11; for (const c of x) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };

@@ -484,7 +484,7 @@ function evaluerTeamPrincipal(monde: Monde, e: Ecurie): void {
   // D-215 : une écurie qui remonte nettement (places gagnées entre les deux dernières saisons) n'est pas avertie.
   if (rangs.length === 2 && rangs[1]! - rangs[0]! >= CONSEIL.progressionPlaces) return;
   if (!tirageLocal(monde, 'conseil.evaluation', e.id, monde.date.annee).chance(CONSEIL.probabilite)) return;
-  const objectif = Math.max(1, Math.min((rangs[0] ?? attendu) - 1, attendu + CONSEIL.margeAvertissement));
+  const objectif = Math.max(1, Math.min((rangs[0] ?? attendu) - 1, attendu + CONSEIL.margeAvertissement), (rangs[0] ?? attendu) - CONSEIL.progressionMaxAvertissement);
   e.avertissementConseil = { annee: monde.date.annee, objectif, personne: tp.id };
   ajouterEvenement(monde, {
     type: 'conseil.avertissement', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }], importance: joueur ? 5 : 3, visibilite: 'public',

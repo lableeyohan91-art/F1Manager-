@@ -107,7 +107,12 @@ export const CONSEIL = { ecartGrave: 5, ecartRepete: 3, patienceMaxGrave: 8, pat
   /** D-215 : progression (places gagnées entre les deux dernières saisons) qui suffit à éviter l'avertissement. */
   progressionPlaces: 2,
   /** D-215 : objectif de la saison d'avertissement : classement attendu + `margeAvertissement` places, et au moins une place de mieux. */
-  margeAvertissement: 2 };
+  margeAvertissement: 2,
+  /**
+   * D-220 (porteur, 30/11 : « oui pour le conseil ») : l'objectif d'avertissement ne demande jamais plus de `progressionMaxAvertissement`
+   * places de mieux que le dernier classement (avant : une écurie riche finie 10e devait finir 3e : renvoi différé, pas une seconde chance).
+   */
+  progressionMaxAvertissement: 3 };
 /** Audit 4.1 : contre-offre d'un team principal au conseil — le conseil suit jusqu'à ce multiple de la valeur de marché (H). */
 export const CONSEIL_CONTRE_OFFRE = { plafondValeur: 1.2 };
 

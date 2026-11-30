@@ -158,7 +158,10 @@ export function racheter(monde: Monde, e: Ecurie, fi: Finances, motif: 'administ
   const tp = teamPrincipal(monde, e.id);
   if (tp && f.chance(RACHAT.probabiliteChangementTP) && !e.avertissementConseil) {
     const attendu = rangAttenduMoyens(monde, e.id);
-    const objectif = Math.max(1, attendu + CONSEIL.margeAvertissement);
+    // D-220 : au plus CONSEIL.progressionMaxAvertissement places de mieux que le dernier classement.
+    const derniere = (Object.values(table(monde, TABLES.saisons)) as unknown as { annee: number; termine?: boolean; constructeurs: { ecurie: string }[] }[]).filter((s) => s.termine).sort((a, b) => b.annee - a.annee)[0];
+    const rangActuel = derniere ? derniere.constructeurs.findIndex((c) => c.ecurie === e.id) + 1 : 0;
+    const objectif = Math.max(1, attendu + CONSEIL.margeAvertissement, rangActuel ? rangActuel - CONSEIL.progressionMaxAvertissement : 1);
     const annee = monde.date.semaine <= 1 ? monde.date.annee : monde.date.annee + 1;
     e.avertissementConseil = { annee, objectif, personne: tp.id };
     ajouterEvenement(monde, {
