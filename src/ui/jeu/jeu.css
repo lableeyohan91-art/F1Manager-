@@ -519,3 +519,9 @@ button.lien:hover { text-decoration: underline; }
 .jeu.accueil .fond-titre { min-height: calc(100 * var(--vh) - 16px); }
 .version-titre { font-size: .42em; letter-spacing: .08em; color: var(--yellow); vertical-align: super; margin-left: 6px; font-weight: 600; }
 .jeu.accueil .fond-titre { background-position: 70% center; } .jeu.accueil .ecran-titre h1, .jeu.accueil .ecran-titre > p { text-shadow: 0 1px 10px rgba(0,0,0,.55); } .jeu.accueil .ecran-titre > p { color: rgba(240,242,246,.82); }
+/* Porteur (30/11, v1.11) : l'image d'accueil occupe tout l'écran, bord à bord (plus de marges noires ni de coins arrondis) ; seul le
+   texte garde une marge pour l'encoche de la caméra. */
+.jeu.accueil { padding: 0; }
+.jeu.accueil .jeu-page { max-width: none; margin: 0; padding: 0; }
+.jeu.accueil .fond-titre { border-radius: 0; border: 0; min-height: calc(100 * var(--vh)); box-sizing: border-box;
+  padding: 24px calc(5 * var(--vw) + env(safe-area-inset-right)) 24px calc(5 * var(--vw) + env(safe-area-inset-left)); }

@@ -19,3 +19,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.9 | 30/11/2026 | `037357b` | Nouveau fond d'écran d'accueil (garage au coucher du soleil, 1916 × 821), voile sombre allégé |
 | 1.10 | 30/11/2026 | `95ccfdb` | Deuxième image d'accueil (choisie par le porteur) ; plein écran gardé aussi téléphone tenu droit (plus de barre d'état) |
 | 1.11 | 30/11/2026 | `21ef336` | Fiche d'application remise comme celle de Paddock (mode standard, orientation libre) : avec « plein écran + paysage », l'icône ne s'ouvrait plus. Le plein écran passe par le premier toucher |
+| 1.12 | 30/11/2026 | (voir ci-dessous) | Image d'accueil bord à bord (plus de marges noires ni de coins arrondis) |
