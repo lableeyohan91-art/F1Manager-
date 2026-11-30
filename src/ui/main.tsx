@@ -33,14 +33,20 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 // Porteur (30/11) : au premier toucher sur téléphone, plein écran verrouillé en paysage (si le navigateur l'accepte ; sinon le jeu reste
 // affiché tourné, voir jeu.css).
+// En paysage, le plein écran est redemandé à chaque toucher s'il a été perdu (retour d'une autre application) ; tenu droit, un seul essai.
+let essaiTenuDroit = false;
 const paysage = () => {
-  removeEventListener('pointerdown', paysage);
+  const droit = matchMedia('(orientation: portrait) and (max-width: 1099px)').matches;
+  if (droit && essaiTenuDroit) return;
+  if (droit) essaiTenuDroit = true;
   if (matchMedia('(max-width: 1099px), (max-height: 1099px)').matches && document.documentElement.requestFullscreen && !document.fullscreenElement) {
     // Si le verrouillage en paysage échoue, on quitte le plein écran : Chrome sur Android n'affichait alors que la moitié du jeu tourné
     // (porteur, 30/11, v1.2).
     void document.documentElement.requestFullscreen()
       .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape') ?? Promise.reject(new Error('verrouillage absent')))
-      .catch(() => { if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); });
+      // Seulement si le téléphone est resté tenu droit (jeu tourné) : tenu en paysage, on garde le plein écran même si le verrouillage
+      // est refusé (porteur, v1.5 : barre d'état et bande noire restaient visibles en paysage).
+      .catch(() => { if (document.fullscreenElement && matchMedia('(orientation: portrait) and (max-width: 1099px)').matches) void document.exitFullscreen().catch(() => undefined); });
   }
 };
 addEventListener('pointerdown', paysage);

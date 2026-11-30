@@ -1033,3 +1033,4 @@ Aucun code à ce stade.
 - **v1.3** : l'application installée s'ouvre en paysage (fiche d'application) ; au premier toucher, si le téléphone refuse de passer en paysage, le jeu quitte le plein écran (Chrome sur Android n'affichait que la moitié du jeu tourné).
 - **v1.4** : le jeu mesure lui-même la taille de l'écran au lancement puis à chaque changement : sur Android, l'écran tourné n'était plus coupé qu'à l'ouverture (un rafraîchissement le corrigeait).
 - **v1.5** : écran titre en pleine page et centré (plus de marge réservée à gauche) ; application installée en plein écran, ouverte en paysage (la modification annoncée en 1.3 n'avait pas été appliquée).
+- **v1.6** : en paysage, le plein écran est gardé même si le téléphone refuse le verrouillage (la 1.3 le quittait : barre d'état et bande noire restaient visibles), et redemandé au toucher s'il a été perdu.
