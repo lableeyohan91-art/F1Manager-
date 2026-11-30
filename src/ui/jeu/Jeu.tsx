@@ -293,7 +293,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
       {/* Porteur (30/11) : pas de bandeau en haut de l'accueil ; la version est à côté du grand titre. */}
       <main class="jeu-page">
         {etape === 'titre' && (
-          <div class="fond-titre" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,10,14,.95) 0%, rgba(8,10,14,.75) 40%, rgba(8,10,14,0) 70%), url(${import.meta.env.BASE_URL}images/titre.webp)` }}>
+          <div class="fond-titre" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,10,14,.78) 0%, rgba(8,10,14,.5) 32%, rgba(8,10,14,0) 58%), url(${import.meta.env.BASE_URL}images/titre.webp)` }}>
           <div class="ecran-titre">
             <h1>APEX Manager <span class="version-titre">v{VERSION}</span></h1>
             <p class="muted">Prenez la tête d’une écurie de Formule 1. Départ en 2027, avec une grille inspirée de 2026. Noms altérés, personnalités fictives.</p>

@@ -518,3 +518,4 @@ button.lien:hover { text-decoration: underline; }
 .jeu.accueil .jeu-page { padding-top: 8px; }
 .jeu.accueil .fond-titre { min-height: calc(100 * var(--vh) - 16px); }
 .version-titre { font-size: .42em; letter-spacing: .08em; color: var(--yellow); vertical-align: super; margin-left: 6px; font-weight: 600; }
+.jeu.accueil .fond-titre { background-position: 70% center; } .jeu.accueil .ecran-titre h1, .jeu.accueil .ecran-titre > p { text-shadow: 0 1px 10px rgba(0,0,0,.55); } .jeu.accueil .ecran-titre > p { color: rgba(240,242,246,.82); }
