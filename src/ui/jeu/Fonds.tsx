@@ -30,7 +30,7 @@ export const FONDS: Record<string, string[]> = {
  * Décors de circuit vus de dessus (porteur, ChatGPT), peints sur les plans de docs/echanges/traces-circuits : public/images/circuits/<id>.webp.
  * Seuls les circuits dont le décor a été vérifié (tracé superposé) sont listés.
  */
-const DECORS = new Set(['cir_spa', 'cir_albert', 'cir_austin', 'cir_bakou', 'cir_barcelone', 'cir_hungaroring']);
+const DECORS = new Set(['cir_spa', 'cir_albert', 'cir_austin', 'cir_bakou', 'cir_barcelone', 'cir_hungaroring', 'cir_imola', 'cir_interlagos', 'cir_istanbul']);
 export const imageDecor = (circuit: string) => (DECORS.has(circuit) ? `${import.meta.env.BASE_URL}images/circuits/${circuit}.webp` : null);
 
 /** Images de l'écran de chargement (action et piste). */
