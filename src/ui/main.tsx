@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { App } from './App';
 import { Jeu } from './jeu/Jeu';
 import './style.css';
-import { adapterAuPaysage } from './paysage';
+import { adapterAuPaysage, suivreTailleEcran } from './paysage';
 
 /** Phase 10 : l'écran de jeu par défaut ; le diagnostic (outil de conception) à l'adresse #diagnostic. */
 function Racine() {
@@ -22,6 +22,7 @@ function Racine() {
 }
 
 adapterAuPaysage();
+suivreTailleEcran();
 addEventListener('load', adapterAuPaysage); // feuilles de style chargées après le script
 render(<Racine />, document.getElementById('app') as HTMLElement);
 

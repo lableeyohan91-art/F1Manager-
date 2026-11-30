@@ -1031,3 +1031,4 @@ Aucun code à ce stade.
 - **Numéro de version affiché** en haut de l'écran (titre et en-tête de la partie) : **v1.1** pour cette mise en ligne ; +0,01 à chaque mise en ligne (1.99 puis 1.99.1…), étiquette git par version pour revenir en arrière.
 - **v1.2** : la page est toujours redemandée au site (le navigateur gardait une copie jusqu'à 10 minutes : la nouvelle version tardait à apparaître) ; numéro de version plus visible.
 - **v1.3** : l'application installée s'ouvre en paysage (fiche d'application) ; au premier toucher, si le téléphone refuse de passer en paysage, le jeu quitte le plein écran (Chrome sur Android n'affichait que la moitié du jeu tourné).
+- **v1.4** : le jeu mesure lui-même la taille de l'écran au lancement puis à chaque changement : sur Android, l'écran tourné n'était plus coupé qu'à l'ouverture (un rafraîchissement le corrigeait).

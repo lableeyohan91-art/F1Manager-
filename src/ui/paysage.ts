@@ -34,3 +34,25 @@ export function adapterAuPaysage() {
     try { traiter(f.cssRules, f); } catch { /* feuille d'un autre site : ignorée */ }
   }
 }
+
+/**
+ * Porteur (30/11, v1.3) : au lancement sur Android, l'écran tourné était coupé à moitié ; un simple rafraîchissement le corrigeait. Le
+ * navigateur garde au démarrage des dimensions d'écran provisoires. Le jeu mesure donc lui-même l'écran (en pixels) au lancement, puis à
+ * chaque changement de taille, et en déduit la taille du jeu tourné (--vw / --vh : 1 % de la largeur / hauteur du jeu).
+ */
+export function suivreTailleEcran() {
+  const racine = document.documentElement.style;
+  const mesurer = () => {
+    const l = window.innerWidth, h = window.innerHeight;
+    const tourne = matchMedia(TOURNE).matches;
+    racine.setProperty('--vw', `${(tourne ? h : l) / 100}px`);
+    racine.setProperty('--vh', `${(tourne ? l : h) / 100}px`);
+  };
+  mesurer();
+  addEventListener('resize', mesurer);
+  addEventListener('orientationchange', mesurer);
+  addEventListener('pageshow', mesurer);
+  window.visualViewport?.addEventListener('resize', mesurer);
+  // Les premières dimensions données au lancement peuvent être fausses : on remesure quelques fois.
+  for (const ms of [50, 250, 600, 1200, 2500]) setTimeout(mesurer, ms);
+}
