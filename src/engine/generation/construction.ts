@@ -152,10 +152,12 @@ function tirerNationalite(ctx: Contexte, f: Flux, preference?: string): string {
   return f.choisirPondere(nats.map((n) => n.code), nats.map((n) => n.poids));
 }
 
-function tirerNom(ctx: Contexte, f: Flux, nat: string): { prenom: string; nom: string } {
-  const liste = ctx.d.noms[nat] as { prenoms: string[]; noms: string[] };
+/** Nom d'une personne générée ; un pilote ne reçoit jamais de prénom féminin (porteur, 30/11). */
+function tirerNom(ctx: Contexte, f: Flux, nat: string, pilote: boolean): { prenom: string; nom: string } {
+  const liste = ctx.d.noms[nat] as DonneesInitiales['noms'][string];
+  const prenoms = pilote ? liste.prenomsPilotes : liste.prenoms;
   for (let essai = 0; essai < 50; essai++) {
-    const prenom = f.choisir(liste.prenoms);
+    const prenom = f.choisir(prenoms);
     const nom = f.choisir(liste.noms);
     const cle = `${prenom} ${nom}`;
     if (!ctx.nomsPris.has(cle)) {
@@ -163,7 +165,7 @@ function tirerNom(ctx: Contexte, f: Flux, nat: string): { prenom: string; nom: s
       return { prenom, nom };
     }
   }
-  const prenom = f.choisir(liste.prenoms);
+  const prenom = f.choisir(prenoms);
   const nom = `${f.choisir(liste.noms)}-${f.choisir(liste.noms)}`;
   ctx.nomsPris.add(`${prenom} ${nom}`);
   return { prenom, nom };
@@ -219,7 +221,7 @@ function personneGeneree(ctx: Contexte, poste: Poste, ecurie: Ecurie | null, sta
   const id = nouvelIdentifiant(ctx.monde, 'per');
   const f = fluxDe(ctx.graine, id);
   const nat = tirerNationalite(ctx, f, ecurie?.nationalite);
-  const { prenom, nom } = tirerNom(ctx, f, nat);
+  const { prenom, nom } = tirerNom(ctx, f, nat, poste.startsWith('pilote'));
   const ages = AGES_PAR_POSTE[poste] ?? { min: 25, max: 55 };
   const age = f.entier(ages.min, ages.max);
   const anneeNaissance = ctx.monde.date.annee - age;
@@ -271,7 +273,7 @@ function jeunePilote(ctx: Contexte, age: number): Personne {
   const id = nouvelIdentifiant(ctx.monde, 'per');
   const f = fluxDe(ctx.graine, id);
   const nat = tirerNationalite(ctx, f);
-  const { prenom, nom } = tirerNom(ctx, f, nat);
+  const { prenom, nom } = tirerNom(ctx, f, nat, true);
   const anneeNaissance = ctx.monde.date.annee - age;
   let potentiel = f.normale(COHORTE.potentielPilotes.moyenne, COHORTE.potentielPilotes.ecartType);
   if (f.chance(COHORTE.pepite.probabilite)) potentiel += f.suivant() * COHORTE.pepite.bonusMax; // rares pépites
@@ -294,7 +296,7 @@ function jeuneIngenieur(ctx: Contexte): Personne {
   const id = nouvelIdentifiant(ctx.monde, 'per');
   const f = fluxDe(ctx.graine, id);
   const nat = tirerNationalite(ctx, f);
-  const { prenom, nom } = tirerNom(ctx, f, nat);
+  const { prenom, nom } = tirerNom(ctx, f, nat, false);
   const age = f.entier(COHORTE.agePersonnel.min, COHORTE.agePersonnel.max);
   const anneeNaissance = ctx.monde.date.annee - age;
   const p: Personne = {

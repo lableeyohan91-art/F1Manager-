@@ -18,7 +18,7 @@ tous les pilotes et tout le personnel, y compris ceux créés au fil des saisons
 > anthracite sans logo, éventuellement casque audio autour du cou ou lunettes. Fond uni gris très foncé. Varier origines, âges,
 > cheveux gris ou non ; hommes et femmes (porteur, 30/11 : des femmes ingénieures oui). Aucun texte.
 
-## C. Visages de pilotes en plus (30/11) — pilote_homme_13.png à pilote_homme_24.png
+## C. Visages de pilotes en plus (30/11) — pilote_homme_13.png à pilote_homme_24.png (prompt complet donné au porteur le 30/11)
 
 12 visages déjà reçus (pilote_homme_01 à 12). Pour éviter que deux pilotes aient le même visage, 12 de plus, même prompt que A
 (hommes seulement), en variant davantage : plus de blonds et de roux, cheveux longs attachés, crâne rasé, lunettes de soleil sur la

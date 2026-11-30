@@ -404,6 +404,15 @@ const MIGRATIONS: Record<number, Migration> = {
   43: (m) => ({ ...m, versionFormat: 44 }),
   // v44 → v45 (D-219) : clause de sortie sur résultats (contrats, offres) : champs facultatifs. Rien à transformer.
   44: (m) => ({ ...m, versionFormat: 45 }),
+  // v45 → v46 (porteur, 30/11 : pas de pilote femme pour l'instant) : référentiel des noms avec une liste de prénoms réservée aux pilotes.
+  // Une partie déjà commencée ne sait pas quels prénoms sont féminins (le sexe n'est que dans noms.csv) : elle garde son ancien
+  // comportement (tous les prénoms) ; seules les nouvelles parties appliquent la règle.
+  45: (m) => {
+    const ref = ((m as { tables: Record<string, Record<string, Record<string, unknown>>> }).tables['referentiel'] ?? {})['referentiel'];
+    const noms = ref?.['noms'] as Record<string, { prenoms: string[]; prenomsPilotes?: string[] }> | undefined;
+    for (const e of Object.values(noms ?? {})) e.prenomsPilotes ??= [...e.prenoms];
+    return { ...m, versionFormat: 46 };
+  },
 };
 
 export function serialiser(monde: Monde): string {

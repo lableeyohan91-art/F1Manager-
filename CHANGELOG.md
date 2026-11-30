@@ -975,8 +975,9 @@ Aucun code à ce stade.
 ## Portraits et conseil (30/11/2026)
 
 ### Ajouté
-- **Portraits des pilotes** (visages inventés fournis par le porteur) sur l'écran de course, les qualifications et la fiche d'une personne ; chaque pilote, y compris ceux créés au fil des saisons, garde toujours le même visage. Le visage suit le prénom : un prénom féminin (le générateur de noms en crée déjà : au départ, 4 pilotes et 15 membres du personnel) reçoit un visage de femme. **Portraits du personnel** (ingénieurs, directeurs) : 7 visages d'hommes et 1 de femme, même principe.
+- **Portraits des pilotes** (visages inventés fournis par le porteur) sur l'écran de course, les qualifications et la fiche d'une personne ; chaque pilote, y compris ceux créés au fil des saisons, garde toujours le même visage. Le visage suit le prénom : un prénom féminin reçoit un visage de femme. **Portraits du personnel** (ingénieurs, directeurs) : 17 visages d'hommes et 1 de femme, même principe.
 - Outil `tools/diagnostic-avertissements.mts`.
+- **Pas de pilote femme pour l'instant** (porteur) : les prénoms féminins sont marqués `prenom_f` dans `data/commun/noms.csv` ; un pilote généré n'en reçoit plus, le personnel oui. Format de sauvegarde 46 : une partie déjà commencée garde l'ancien tirage (elle ne sait pas quels prénoms sont féminins). Test `tests/prenoms-pilotes.test.ts`.
 
 ### Modifié
 - D-220 : l'objectif fixé par le conseil lors d'un avertissement demande au plus **2 places** de mieux que le rang actuel (porteur). Mesure : 9 avertissements tenus sur 25 (36 %) ; avec 3 places, aucun effet (5 sur 23, comme sans plafond).

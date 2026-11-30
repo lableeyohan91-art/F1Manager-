@@ -9,12 +9,13 @@ import type { Personne } from '../../engine';
  * Visages disponibles dans public/images/portraits/ : pilote-NN / pilote-fNN, personnel-NN / personnel-fNN (f : visages de femmes).
  * Le jeu n'enregistre pas le sexe des personnes : le visage suit le prénom. Le générateur de noms (data/commun/noms.csv) mêle prénoms
  * masculins et féminins ; un prénom de la liste ci-dessous reçoit un visage de femme (porteur, 30/11 : des femmes ingénieures oui ; pas de
- * pilote femme dans la grille actuelle, mais un pilote créé avec un prénom féminin ne doit pas avoir un visage d'homme).
+ * pilote femme : depuis le format 46, le générateur ne donne plus de prénom féminin à un pilote ; les visages pilote-fNN ne servent qu'aux
+ * parties commencées avant).
  * Prénoms ambigus (Camille, Charlie, Jordan, Taylor, Riley, Bo, Yu, Lin, Xin, Aoi…) : visage d'homme.
  */
 const VISAGES = {
   pilote: { h: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], f: [1, 2, 3, 4, 5] },
-  personnel: { h: [1, 2, 3, 4, 5, 6, 7], f: [1] },
+  personnel: { h: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], f: [1] },
 };
 const PRENOMS_FEMININS = new Set(('Aino Ana Anna Ashley Ava Beatriz Brooke Camila Carmen Chiara Chloe Chloé Claire Clara Céline Elena Elise Ella '
   + 'Emilia Emily Emma Fernanda Fleur Freja Giulia Hannah Hina Ida Isla Jessica Julia Katharina Larissa Laura Lea Lena Lotte Louise Lucy '

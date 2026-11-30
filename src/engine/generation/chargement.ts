@@ -77,8 +77,11 @@ export interface DonneesInitiales {
   voitures: VoitureDonnees[];
   finances: { ecurie: string; tresorerieMEUR: number; typeProprietaire: TypeProprietaire; apportAnnuelMEUR: number; revenusCommerciauxMEUR: number; verification: string }[];
   nationalites: Nationalite[];
-  /** Prénoms et noms par code de nationalité. */
-  noms: Record<string, { prenoms: string[]; noms: string[] }>;
+  /**
+   * Prénoms et noms par code de nationalité. `prenoms` : tous (ordre du fichier) ; `prenomsPilotes` : sans les prénoms féminins
+   * (type `prenom_f` de noms.csv) — porteur, 30/11 : pas de pilote femme pour l'instant, des femmes dans le personnel oui.
+   */
+  noms: Record<string, { prenoms: string[]; prenomsPilotes: string[]; noms: string[] }>;
   /** Phase 5b : secteurs d'activité des sponsors fictifs, et racines de noms d'entreprises inventées. */
   secteurs: Secteur[];
   racinesEntreprises: string[];
@@ -147,15 +150,19 @@ export function chargerDonnees(f: FichiersDonnees): DonneesInitiales {
   const noms: DonneesInitiales['noms'] = {};
   for (const l of lnoms) {
     const nat = rno.reference(l, 'nationalite', codesNat);
-    const type = rno.parmi(l, 'type', ['prenom', 'nom'] as const);
+    const type = rno.parmi(l, 'type', ['prenom', 'prenom_f', 'nom'] as const);
     const v = rno.texte(l, 'valeur');
-    const entree = (noms[nat] ??= { prenoms: [], noms: [] });
-    (type === 'prenom' ? entree.prenoms : entree.noms).push(v);
+    const entree = (noms[nat] ??= { prenoms: [], prenomsPilotes: [], noms: [] });
+    if (type === 'nom') entree.noms.push(v);
+    else {
+      entree.prenoms.push(v);
+      if (type === 'prenom') entree.prenomsPilotes.push(v);
+    }
   }
   for (const n of nationalites) {
     const e = noms[n.code];
-    if (n.poids > 0 && (!e || e.prenoms.length === 0 || e.noms.length === 0)) {
-      problemes.push(`noms.csv : aucun prénom ou aucun nom pour la nationalité ${n.code}, qui a un poids non nul`);
+    if (n.poids > 0 && (!e || e.prenomsPilotes.length === 0 || e.noms.length === 0)) {
+      problemes.push(`noms.csv : aucun prénom masculin ou aucun nom pour la nationalité ${n.code}, qui a un poids non nul`);
     }
   }
 
