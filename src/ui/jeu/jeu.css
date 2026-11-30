@@ -154,7 +154,10 @@ button.lien:hover { text-decoration: underline; }
 :root { --vh: 1vh; --vw: 1vw; }
 @media (orientation: portrait) and (max-width: 1099px) {
   :root { --vh: 1vw; --vw: 1vh; }
-  #app { position: fixed; top: 0; left: 0; width: 100vh; height: 100vw; transform-origin: top left; transform: rotate(90deg) translateY(-100%);
+  /* Positionné « absolu » et non « fixé » : Chrome sur Android découpe un élément fixé à la taille de l'écran AVANT de le tourner
+     (moitié du jeu invisible, porteur 30/11). La page elle-même ne défile pas : c'est le jeu tourné qui défile. */
+  html, body { overflow: hidden; height: 100%; }
+  #app { position: absolute; top: 0; left: 0; width: 100vh; height: 100vw; transform-origin: top left; transform: rotate(90deg) translateY(-100%);
     overflow: auto; background: var(--bg); }
 }
 /* Phase 13e : course en direct */
