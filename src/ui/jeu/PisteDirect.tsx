@@ -9,7 +9,7 @@ import { chargerFiches, type Fiche } from './Circuits';
 import { imageDecor } from './Fonds';
 
 // Couleurs d'écurie : palette neutre attribuée dans l'ordre des identifiants (pas de couleurs de marques réelles).
-const PALETTE = ['#e6194b', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', '#46f0f0', '#f032e6', '#bcf60c', '#fabebe', '#008080', '#e6beff'];
+export const PALETTE = ['#e6194b', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', '#46f0f0', '#f032e6', '#bcf60c', '#fabebe', '#008080', '#e6beff'];
 
 /** Avancement de chaque voiture en tours, au moment où le leader boucle le tour de l'aperçu. */
 export function avancements(a: ApercuCourse): Map<string, number> {
@@ -113,7 +113,10 @@ function clair(c: string): boolean {
 }
 
 /** Qualifications (refonte du 29/11) : le tracé seul, au même cadrage que la course (décor du circuit s'il existe), sans voitures. */
-export function TraceStatique({ circuit, mouille }: { circuit: string; mouille?: boolean }) {
+/** Voiture à dessiner en qualifications : part du tour parcourue (0 à 1), lente (tour de sortie ou de rentrée), à nous ou non. */
+export interface VoitureQualif { id: string; x: number; lente: boolean; couleur: string; nous: boolean; nom: string }
+
+export function TraceStatique({ circuit, mouille, voitures = [] }: { circuit: string; mouille?: boolean; /** Porteur (30/11) : « je veux voir les voitures tourner sur la piste » */ voitures?: VoitureQualif[] }) {
   const [fiche, setFiche] = useState<Fiche | null>(null);
   useEffect(() => { void chargerFiches().then((f) => setFiche(f[circuit] ?? null)); }, [circuit]);
   if (!fiche) return null;
@@ -124,6 +127,16 @@ export function TraceStatique({ circuit, mouille }: { circuit: string; mouille?:
   const lw = 1600 / k, lh = 900 / k, vx = (x0 + x1) / 2 - lw / 2, vy = (y0 + y1) / 2 - lh / 2, e = lh / 100;
   const trace = pts.map((p) => `${p[0]},${p[1]}`).join(' ');
   const decor = imageDecor(circuit);
+  const cum = [0];
+  for (let i = 1; i <= pts.length; i++) { const p = pts[i - 1]!, q = pts[i % pts.length]!; cum.push(cum[i - 1]! + Math.hypot(q[0] - p[0], q[1] - p[1])); }
+  const total = cum[cum.length - 1]!;
+  const point = (f: number): [number, number] => {
+    const d = (((f % 1) + 1) % 1) * total;
+    let i = 1; while (i < cum.length - 1 && cum[i]! < d) i++;
+    const p = pts[i - 1]!, q = pts[i % pts.length]!, k = (d - cum[i - 1]!) / Math.max(1e-9, cum[i]! - cum[i - 1]!);
+    return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+  };
+  const dessin = [...voitures].sort((u, v) => Number(u.nous) - Number(v.nous)); // les nôtres au-dessus
   return (
     <svg class="piste-direct" viewBox={`${vx} ${vy} ${lw} ${lh}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Le circuit">
       {decor ? <image href={decor} x={vx} y={vy} width={lw} height={lh} preserveAspectRatio="none" /> : (
@@ -136,6 +149,20 @@ export function TraceStatique({ circuit, mouille }: { circuit: string; mouille?:
       )}
       {mouille && <polygon points={trace} fill="none" stroke="#4a90d9" stroke-opacity={0.5} stroke-width={e * 2.4} stroke-linejoin="round" />}
       <line x1={pts[0]![0]} y1={pts[0]![1] - e * 2.2} x2={pts[0]![0]} y2={pts[0]![1] + e * 2.2} stroke="#fff" stroke-width={e * 0.9} stroke-dasharray={`${e * 0.6} ${e * 0.6}`} />
+      {dessin.map((v) => {
+        const [x, y] = point(v.x), r = e * (v.nous ? 2.4 : 1.8);
+        return (
+          <g key={v.id} opacity={v.lente ? 0.55 : 1}>
+            <circle cx={x} cy={y} r={r} fill={v.couleur} stroke={v.nous ? '#fff' : '#111'} stroke-width={e * (v.nous ? 0.6 : 0.3)}><title>{v.nom}{v.lente ? ' (tour lent)' : ' (tour lancé)'}</title></circle>
+            {v.nous && (
+              <g transform={`translate(${x + r * 1.4} ${y - r * 2.4})`}>
+                <rect width={e * (v.nom.length * 2.3 + 4)} height={e * 4.4} rx={e} fill="rgba(10,12,16,.85)" stroke="#fff" stroke-opacity=".25" stroke-width={e * 0.2} />
+                <text x={e * 1.5} y={e * 3.1} font-size={e * 3} fill="#fff" font-weight="700">{v.nom}</text>
+              </g>
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 }

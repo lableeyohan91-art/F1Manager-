@@ -26,3 +26,8 @@ function Racine() {
 }
 
 render(<Racine />, document.getElementById('app') as HTMLElement);
+
+// Porteur (30/11) : application installable depuis Chrome (« Ajouter à l'écran d'accueil ») : service hors ligne, réseau d'abord.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  addEventListener('load', () => { void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined); });
+}

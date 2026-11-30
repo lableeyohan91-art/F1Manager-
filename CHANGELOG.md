@@ -1018,3 +1018,5 @@ Aucun code à ce stade.
 - **Agents qui démarchent un an avant la fin du contrat** : vous recevez des propositions de pilotes pour la saison d'après, et vous êtes prévenu quand votre pilote est proposé ailleurs.
 - Qualifications sur téléphone : les boutons « Envoyer » et « ×2 » étaient coupés sous le choix des pneus ; ils sont sur la même ligne, et la colonne des pilotes défile.
 - Outil `tools/diagnostic-grille.mts` : changements de pilotes par saison, plus gros potentiels, déclin des anciens.
+- **Qualifications : les voitures en piste sont dessinées sur le tracé** (tour de sortie et de rentrée en transparence, vos pilotes plus gros avec leur nom).
+- **Application installable** depuis Chrome (« Installer l'application » / « Ajouter à l'écran d'accueil ») : icône APEX, plein écran en paysage, service hors ligne qui charge toujours la dernière version publiée.

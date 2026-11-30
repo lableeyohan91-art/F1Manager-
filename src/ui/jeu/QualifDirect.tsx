@@ -10,7 +10,7 @@ import { apercuQualifications, debutSeanceS, motHumidite, table, TABLES, type Ec
 import { QUALIF_CHRONO, QUALIFS } from '../../engine/balance/course';
 import { Portrait } from './Portrait';
 import { commander, ecurieJoueur, nomCircuit, personne, type Partie } from './partie';
-import { TraceStatique } from './PisteDirect';
+import { PALETTE, TraceStatique, type VoitureQualif } from './PisteDirect';
 
 /** Vitesses : x1 = temps réel (une seconde de séance par seconde), puis plus vite ; Max = un pas du chronomètre toutes les `PAS_MAX_MS`. */
 const VITESSES = [1, 2, 4, 8, 16, 32, 64] as const;
@@ -107,6 +107,16 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const h = a.resultat.humidites[Math.floor(t / 60)] ?? 0;
 
   const couleurs = Object.fromEntries((Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]).filter((x) => x.livree).map((x) => [x.id, x.livree!.principale]));
+  // Porteur (30/11) : les voitures en piste, à leur place sur le tracé (tour de sortie, tours lancés, tour de rentrée).
+  const ecuriesQ = [...new Set(Object.values(a.ecuries))].sort();
+  const voitures: VoitureQualif[] = enPause ? [] : seance.sorties.filter((so) => so.departS <= rel && rel < so.finS).map((so) => {
+    const premier = so.tours[0]?.debutS ?? so.finS, dernier = so.tours.at(-1)?.finS ?? premier;
+    const lance = so.tours.find((l) => l.debutS <= rel && rel < l.finS);
+    const x = lance ? (rel - lance.debutS) / Math.max(1, lance.finS - lance.debutS)
+      : rel < premier ? (rel - so.departS) / Math.max(1, premier - so.departS) : (rel - dernier) / Math.max(1, so.finS - dernier);
+    const ec = a.ecuries[so.pilote]!;
+    return { id: so.pilote, x, lente: !lance, couleur: couleurs[ec] ?? PALETTE[ecuriesQ.indexOf(ec) % PALETTE.length]!, nous: ec === e.id, nom: court(so.pilote) };
+  });
   const rouge = seance.rougeS !== null && rel >= seance.rougeS && rel < seance.rougeS + C.repriseS;
   const vitesseSuivante = () => { const l = [...VITESSES, VITESSE_MAX] as number[]; setVitesse(l[(l.indexOf(vitesse) + 1) % l.length]!); };
   const allerFin = () => { setLecture(false); setT(() => Math.min(finQualif, (enPause && s < 2 ? debutSeanceS(s + 1) : debutSeanceS(s) + duree + (s < 2 ? 0 : a.tempsTourS * 3)))); };
@@ -146,7 +156,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
       </aside>
 
       <main class="ce-piste">
-        <TraceStatique circuit={gp.circuit} mouille={motHumidite(h) !== 'sèche'} />
+        <TraceStatique circuit={gp.circuit} mouille={motHumidite(h) !== 'sèche'} voitures={voitures} />
         <div class="ce-chrono"><span>{SEANCES[s]}</span><strong>{enPause ? '0:00' : mmss(duree - rel)}</strong></div>
         {!lecture && !fini && <div class="ce-pause">EN PAUSE</div>}
         {journal[0] && <div key={journal.length} class="ce-fait">{journal[0]}</div>}
