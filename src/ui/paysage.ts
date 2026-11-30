@@ -52,6 +52,7 @@ export function suivreTailleEcran() {
   addEventListener('resize', mesurer);
   addEventListener('orientationchange', mesurer);
   addEventListener('pageshow', mesurer);
+  document.addEventListener('fullscreenchange', () => { mesurer(); for (const ms of [100, 400, 1000]) setTimeout(mesurer, ms); });
   window.visualViewport?.addEventListener('resize', mesurer);
   // Les premières dimensions données au lancement peuvent être fausses : on remesure quelques fois.
   for (const ms of [50, 250, 600, 1200, 2500]) setTimeout(mesurer, ms);

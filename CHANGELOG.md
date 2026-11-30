@@ -1037,3 +1037,4 @@ Aucun code à ce stade.
 - **v1.7** : écran titre plus élégant (titre en lettres fines espacées avec un trait rouge, boutons rectangulaires plus bas à bordure fine, texte plus léger, en-tête plus discret, image sur toute la hauteur).
 - **v1.8** : plus de bandeau en haut de l'accueil ; le numéro de version est à côté du grand titre « APEX MANAGER ».
 - **v1.9** : nouveau fond de l'accueil (voiture fictive au garage, coucher de soleil, plus lumineux et plus net) ; voile sombre à gauche allégé.
+- **v1.10** : image d'accueil choisie par le porteur (sponsors inventés) ; plein écran demandé au toucher et gardé dans toutes les positions du téléphone (plus de barre d'état), le jeu remesurant l'écran à l'entrée en plein écran.
