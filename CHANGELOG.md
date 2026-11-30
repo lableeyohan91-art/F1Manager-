@@ -979,7 +979,7 @@ Aucun code à ce stade.
 - Outil `tools/diagnostic-avertissements.mts`.
 
 ### Modifié
-- D-220 : l'objectif fixé par le conseil lors d'un avertissement demande au plus 3 places de mieux que le rang actuel. Mesure : sans effet (5 avertissements tenus sur 23, avant comme après).
+- D-220 : l'objectif fixé par le conseil lors d'un avertissement demande au plus **2 places** de mieux que le rang actuel (porteur). Mesure : 9 avertissements tenus sur 25 (36 %) ; avec 3 places, aucun effet (5 sur 23, comme sans plafond).
 
 ### Corrigé
 - Mesure du conseil : les avertissements levés étaient sous-comptés (fait archivé avant la fin de la simulation) ; vrai taux 22 %, et non 4 %.

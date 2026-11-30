@@ -85,6 +85,10 @@ Mesure, 4 graines × 8 saisons, mêmes graines, IA seule (23 avertissements jug�
 - Calcul sur les mêmes saisons (non simulé : l'objectif ne change pas la course de l'écurie) : plafond à **2 places** → environ 9 sur 23
   tenus (≈ 40 %) ; à **1 place** → environ 17 sur 23 (≈ 75 %).
 - Plafond laissé à 3 (choix du porteur) ; décision à reprendre par le porteur (D-220).
+- **Porteur, 30/11 : « on met 2 ».** Remesuré (mêmes graines) : **9 avertissements tenus sur 25 (36 %)**, contre 5 sur 23 avec 3 places.
+  Places exigées : 1 (4 écuries) ou 2 (21) ; places gagnées : 0 : 6 · 1 : 8 · 2 : 5 · 4 et plus : 4 · recul : 2. Le nombre d'avertissements
+  change un peu (25 au lieu de 23) : un team principal gardé peut être averti de nouveau plus tard. Défavorable à surveiller : 14 écuries
+  sur 25 ne gagnent aucune ou une seule place et sont toujours renvoyées.
 
 ## Objectifs non atteints (rappel, tous antérieurs à ces changements)
 
