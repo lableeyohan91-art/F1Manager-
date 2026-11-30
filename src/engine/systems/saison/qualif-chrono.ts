@@ -68,12 +68,30 @@ const hA = (h: number[], tS: number) => h[Math.max(0, Math.min(h.length - 1, Mat
  * lancés (D-213 : les trains sont comptés, une sortie de plus n'est plus gratuite) ; une seule, tardive, en Q1 pour une voiture nettement au-dessus de la
  * limite d'élimination ; première sortie avancée si son radar (avec erreur) annonce la pluie dans les `horizonRadarMin` minutes.
  */
-export function planStratege(p: PiloteQualif, s: number, rangRythme: number, limite: number, h: number[], tirage: Flux): SortiePrevue[] {
+export function planStratege(p: PiloteQualif, s: number, rangRythme: number, limite: number, h: number[], tirage: Flux, occupation?: (departS: number, tours: number) => number): SortiePrevue[] {
   const C = QUALIF_CHRONO, D = dureeS(s), t0 = debutSeanceS(s);
   const radar = (m: number) => hA(h, t0 + m * 60) + tirage.normale(0, METEO_PISTE.sigmaBase * (p.bruitRadar ?? 1) * (1 + m / C.horizonRadarMin));
   const pluieAnnoncee = radar(C.horizonRadarMin) - hA(h, t0) >= METEO_PISTE.seuilHumide;
-  if (s === 0 && rangRythme <= limite - C.margeUneSortie && !pluieAnnoncee) return [{ departS: Math.round(C.planUneSeule * D), tours: C.toursDerniereSortie }];
-  return C.planSorties.map((x, i) => ({ departS: i === 0 && pluieAnnoncee ? 0 : Math.round(x * D), tours: i === C.planSorties.length - 1 ? C.toursDerniereSortie : 1 }));
+  // D-225 (A) : chaque sortie décalée vers le moment le moins encombré (voitures déjà annoncées, estimées avec erreur), en pesant la
+  // piste qui s'améliore (sortir plus tôt coûte un peu de temps au tour).
+  const placer = (x: number, tours: number): number => {
+    if (!occupation) return Math.round(x * D);
+    let best = Math.round(x * D), cout = Infinity;
+    for (const dx of C.decalages) {
+      const depart = Math.round(Math.min(0.95, Math.max(0, x + dx)) * D);
+      const o = occupation(depart, tours);
+      if (!Number.isFinite(o)) continue; // les tours ne tiendraient pas avant le damier
+      const n = Math.max(0, o + tirage.normale(0, C.erreurAffluence));
+      const c = Math.min(C.traficMax, C.traficBase * n) * ((C.perteTraficMin + C.perteTraficMax) / 2) * tours - C.evolutionParMinute * (depart / 60);
+      if (c < cout) { cout = c; best = depart; }
+    }
+    return best;
+  };
+  if (s === 0 && rangRythme <= limite - C.margeUneSortie && !pluieAnnoncee) return [{ departS: placer(C.planUneSeule, C.toursDerniereSortie), tours: C.toursDerniereSortie }];
+  return C.planSorties.map((x, i) => {
+    const tours = i === C.planSorties.length - 1 ? C.toursDerniereSortie : 1;
+    return { departS: i === 0 && pluieAnnoncee ? 0 : placer(x, tours), tours };
+  });
 }
 
 /**
@@ -113,10 +131,12 @@ export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: 
     const limite = s < 2 ? tailles[s + 1]! : q3;
     const rangs = [...restants].sort((a, b) => parId.get(b)!.rythme - parId.get(a)!.rythme || (a < b ? -1 : 1));
     // 1. Fenêtres en piste (elles ne dépendent que des plans et des ordres, pas des temps) : traffic calculable ensuite.
-    const fenetres: { pilote: string; departS: number; finS: number; lances: { debutS: number; finS: number }[]; tours: 1 | 2; interrompue?: 'rouge' | 'rappel'; compose: Compose; usure: number; neuf: boolean }[] = [];
+    const fenetres: { pilote: string; departS: number; finS: number; lances: { debutS: number; finS: number }[]; tours: 1 | 2; interrompue?: 'rouge' | 'rappel'; compose: Compose; usure: number; neuf: boolean; indice: number }[] = [];
     for (const id of restants) {
       const p = parId.get(id)!;
-      const prevues = (plans[id]?.[s] ?? planStratege(p, s, rangs.indexOf(id) + 1, limite, h, tirage(`plan|${id}|q${s + 1}`))).slice().sort((a, b) => a.departS - b.departS);
+      // D-225 (A) : affluence d'après les sorties déjà annoncées des autres pilotes (fenêtres calculées avant celle-ci).
+      const occupation = (departS: number, tours: number) => { const fin = departS + tempsTourS * (C.facteurSortie + tours + C.facteurRentree); if (departS + tempsTourS * (C.facteurSortie + tours) > D) return Infinity; return fenetres.filter((f) => f.departS < fin && f.finS > departS).length; };
+      const prevues = (plans[id]?.[s] ?? planStratege(p, s, rangs.indexOf(id) + 1, limite, h, tirage(`plan|${id}|q${s + 1}`), occupation)).slice().sort((a, b) => a.departS - b.departS);
       const mesOrdres = ordres.filter((o) => o.pilote === id && o.seance === s + 1).sort((a, b) => a.tempsS - b.tempsS);
       // Ordres « envoyer » : une sortie de plus à cet instant (les sorties prévues après restent).
       for (const o of mesOrdres) if (o.action === 'envoyer') prevues.push({ departS: o.tempsS, tours: o.tours ?? 1, ...(o.compose ? { compose: o.compose } : {}), ...(o.train ? { train: o.train } : {}) });
@@ -152,7 +172,7 @@ export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: 
         const suivante = queue[0], derniere = !suivante || faites + 1 >= C.sortiesMax || Math.max(suivante.departS, fin + C.garageMinS) >= finSeance;
         const tr = monter(id, t0 + depart, sp, derniere);
         if (tr.indice >= 0) trains.get(id)![tr.indice]!.usure += (2 + lances.length) * TRAINS.usureParTourQualif;
-        fenetres.push({ pilote: id, departS: depart, finS: fin, lances, tours: sp.tours, ...(interrompue ? { interrompue } : {}), compose: tr.compose, usure: tr.usure, neuf: tr.neuf });
+        fenetres.push({ pilote: id, departS: depart, finS: fin, lances, tours: sp.tours, ...(interrompue ? { interrompue } : {}), compose: tr.compose, usure: tr.usure, neuf: tr.neuf, indice: tr.indice });
         faites++;
         libre = fin + C.garageMinS;
       }
@@ -163,7 +183,7 @@ export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: 
     fenetres.forEach((f, i) => {
       const p = parId.get(f.pilote)!;
       const ff = tirage(`${f.pilote}|q${s + 1}|s${i}`);
-      const tours: TourLance[] = f.lances.map((l, k) => {
+      const tourLance = (l: { debutS: number; finS: number }, k: number): TourLance => {
         const debutAbs = t0 + l.debutS, humide = hA(h, debutAbs);
         // D-213 : composé et usure du train monté (tour de sortie, puis chaque tour lancé déjà fait) ; un train usé est plus lent.
         const compose = f.compose, usureTour = f.usure + TRAINS.usureParTourQualif * (1 + k), kc = COMPOSES[compose];
@@ -173,7 +193,20 @@ export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: 
         const temps = -p.rythme + ff.normale(0, sigma * (1 + (MULTIPLICATEUR_ALEA_PLUIE - 1) * humide)) + (erreur ? QUALIFS.perteErreur : 0) + perte
           - C.evolutionParMinute * (debutAbs / 60) + penaliteHumidite(compose, humide) + kc.ecart + kc.usure * usureTour;
         return { pilote: f.pilote, seance: s + 1, sortie: i, debutS: l.debutS, finS: l.finS, tempsPct: t0 + l.finS <= jusqua ? temps : null, trafic, erreur, compose, usureTrain: usureTour };
-      });
+      };
+      const tours: TourLance[] = f.lances.map((l, k) => tourLance(l, k));
+      // D-225 (B) : dernier tour gêné (trafic ou erreur) : le pilote le refait aussitôt s'il peut le boucler avant le damier (et sans
+      // drapeau rouge pendant ce tour) ; un tour de plus sur le train.
+      const finSeanceRel = D + (rougeS !== null ? C.repriseS : 0);
+      for (let r = 0; r < C.toursRefaitsMax && !f.interrompue; r++) {
+        const dernier = tours.at(-1);
+        if (!dernier || !(dernier.trafic || dernier.erreur)) break;
+        const l = { debutS: dernier.finS, finS: dernier.finS + tempsTourS };
+        if (l.finS > finSeanceRel || (rougeS !== null && l.debutS < rougeS && l.finS > rougeS)) break;
+        tours.push(tourLance(l, tours.length));
+        f.finS = l.finS + tempsTourS * C.facteurRentree;
+        if (f.indice >= 0) trains.get(f.pilote)![f.indice]!.usure += TRAINS.usureParTourQualif;
+      }
       sorties.push({ pilote: f.pilote, seance: s + 1, departS: f.departS, finS: f.finS, tours, ...(f.interrompue ? { interrompue: f.interrompue } : {}), compose: f.compose, neuf: f.neuf });
     });
     const meilleur = (id: string) => { const t = sorties.filter((x) => x.pilote === id).flatMap((x) => x.tours).map((x) => x.tempsPct).filter((x): x is number => x !== null); return t.length ? Math.min(...t) : null; };

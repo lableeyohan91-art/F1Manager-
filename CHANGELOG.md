@@ -1007,3 +1007,7 @@ Aucun code à ce stade.
 
 ### Corrigé
 - Renommer son écurie changeait la simulation (D-214 : la livrée est un affichage) : la diffusion des fuites et les révélations de presse tiraient leur hasard d'après le numéro de l'événement, décalé par l'événement « écurie renommée » ; clé stable (contenu du fait). Le renommage ne fait plus d'article. Les tirages de ces deux mécaniques changent pour toutes les parties (même loi, autres valeurs).
+
+### Modifié (D-225)
+- **Qualifications moins « loterie »** : un tour gêné par le trafic ou une erreur est refait s'il reste le temps de le boucler ; chaque stratège décale ses sorties vers les moments les moins encombrés. Mesure : Verstapen devant Hadjard 78 → 71 %, défaites dues au seul trafic 46 → 20 (rapport `docs/rapports/qualifs-trafic/rapport.md`).
+- Fiche à valider : `docs/systemes/fiche-prolongations-agents.md` (prolongations selon les performances, agents qui démarchent un an avant).

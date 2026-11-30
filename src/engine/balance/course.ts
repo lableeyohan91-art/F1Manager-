@@ -209,6 +209,13 @@ export const QUALIF_CHRONO = {
   rougeParSeance: 0.05, risqueReference: 3, rougeEntre: [0.1, 0.9] as const, repriseS: 300,
   partPluieDebut: 0.5, partAverse: 0.5, averseDureeMin: [10, 40] as const,
   planSorties: [0.3, 0.75] as const, toursDerniereSortie: 2 as const, planUneSeule: 0.72, margeUneSortie: 3, horizonRadarMin: 10,
+  /**
+   * D-225 (A) : le stratège décale chaque sortie de son plan parmi `decalages` (part de la séance) pour éviter les voitures déjà
+   * annoncées en piste ; il estime l'affluence avec une erreur de `erreurAffluence` voiture(s) (écart type). (B) : un tour lancé gêné
+   * (trafic ou erreur), le dernier d'une sortie, est refait aussitôt s'il reste le temps de le boucler avant le damier (au plus
+   * `toursRefaitsMax` par sortie). Valeurs PROVISOIRES (D-120).
+   */
+  decalages: [-0.12, -0.06, 0, 0.06, 0.1] as const, erreurAffluence: 1.5, toursRefaitsMax: 1,
 };
 
 /**
