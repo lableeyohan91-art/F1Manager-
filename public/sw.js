@@ -3,7 +3,7 @@
  * dernière version publiée ; la copie gardée ne sert que hors connexion. Aucune donnée de partie ici (les sauvegardes restent dans le
  * stockage du navigateur).
  */
-const CACHE = 'apex-v2';
+const CACHE = 'apex-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {

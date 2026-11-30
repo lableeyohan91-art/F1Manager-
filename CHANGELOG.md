@@ -1024,3 +1024,4 @@ Aucun code à ce stade.
 - **Grille plus stable** : une écurie garde plus volontiers un titulaire qui fait le travail (prime de maintien, progression attendue comptée). Changements de pilote par saison : 6,3 → 4,0 en moyenne (cible 1 à 3 non atteinte).
 - **Téléphone tenu droit** : le jeu s'affiche directement tourné en paysage (plus d'écran « Tournez votre appareil ») ; au premier toucher, il demande le plein écran verrouillé en paysage quand le navigateur l'accepte.
 - Application installée : mode d'affichage « application » standard (plus compatible ; plein écran quand le téléphone l'accepte), icônes séparées « normale » et « masquable ».
+- Application installée : fiche d'application alignée sur celle de Paddock, qui s'installe bien sur le même site (orientation libre, mode standard, sans identifiant ni plein écran imposés) ; le paysage est géré par le jeu (affichage tourné, plein écran au premier toucher).
