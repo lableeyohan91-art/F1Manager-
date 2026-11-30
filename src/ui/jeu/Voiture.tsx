@@ -7,9 +7,9 @@
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  effetPrevuProjet, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
-import { FILE_PROJETS, PIECES, SOUFFLERIE, TYPES_PIECES, type TypePiece } from '../../engine/balance/monoplaces';
+import { FILE_PROJETS, PIECES, QUALITES_VOITURE, RYTHMES, SOUFFLERIE, TYPES_PIECES, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -145,18 +145,31 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
 }
 
 const CONCEPTS = [-1, -0.5, -0.25, 0, 0.25, 0.5, 1];
+type EtapeProjet = 1 | 2 | 3 | 4;
+const ETAPES: [EtapeProjet, string][] = [[1, 'Pièce'], [2, 'Essais'], [3, 'Priorités'], [4, 'Équipe et lancement']];
+/** Unité affichée d'une qualité (les paramètres sont des écarts à la voiture de référence, en %, sauf le refroidissement, en points). */
+const unite = (id: string) => (id === 'refroidissement' ? ' pt' : ' %');
+const signe = (x: number, n = 2) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toLocaleString('fr-FR', { maximumFractionDigits: n })}`;
 
-/** Sous-onglet « Nouveau projet » : 1. la pièce, 2. l'orientation (effet prévu en direct), 3. essais et récapitulatif. */
+/**
+ * Nuit du 30/11 (2) — refonte de l'assistant de conception sur le modèle de référence du porteur (F1 Manager : « choisir la pièce, tests,
+ * priorités de conception, équipe et approche, résumé, confirmer »), adapté à notre moteur : 4 étapes à gauche, l'explication au centre,
+ * l'effet prévu sur la voiture à droite (classement sur la grille ou valeurs), toujours visible. Mêmes commandes qu'avant.
+ */
 export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Partie; nav: Navigation; pieceInitiale?: TypePiece; fini: () => void }) {
   const m = partie.monde, e = ecurieJoueur(m)!;
   const [msg, agir] = useAgir(partie, nav);
-  const [etape, setEtape] = useState<1 | 2 | 3>(pieceInitiale ? 2 : 1);
+  const [etape, setEtape] = useState<EtapeProjet>(pieceInitiale ? 2 : 1);
   const [type, setType] = useState<TypePiece>(pieceInitiale ?? 'aileron_arriere');
   const circuits = circuitsAVenir(m);
   const conseils = Object.fromEntries(TYPES_PIECES.map((t) => [t, meilleurProjet(m, e, t, circuits)])) as Record<TypePiece, { concept: number; gain: number }>;
   const meilleure = TYPES_PIECES.reduce((a, b) => (conseils[b].gain / coutTotal(b) > conseils[a].gain / coutTotal(a) ? b : a));
   const [concept, setConcept] = useState<number>(conseils[pieceInitiale ?? 'aileron_arriere'].concept);
   const [essais, setEssais] = useState<'normaux' | 'renforces'>('normaux');
+  const [rythme, setRythme] = useState<'allege' | 'normal' | 'intensif'>('normal');
+  const [prioritaire, setPrioritaire] = useState(false);
+  const [vueEffet, setVueEffet] = useState<'rang' | 'valeur'>('rang');
+  const [confirmer, setConfirmer] = useState(false);
   const tempsMoyen = circuits.length ? circuits.reduce((a, c) => a + (c.sensibilites?.tempsS ?? 85), 0) / circuits.length : 85;
   const secondes = (pct: number) => `${(Math.round((pct / 100) * tempsMoyen * 1000) / 1000).toLocaleString('fr-FR')} s`;
   const enCours = projets(m, e.id);
@@ -170,16 +183,33 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
     </div>
   );
   const effet = effetPrevuProjet(m, e, type, concept);
-  const cout = coutTotal(type) * (essais === 'renforces' ? 1 + ESSAIS_RENFORCES.surcout * PIECES[type].coutProjetMEUR / coutTotal(type) : 1);
+  const def = PIECES[type];
+  const coutConception = def.coutProjetMEUR * (essais === 'renforces' ? 1 + ESSAIS_RENFORCES.surcout : 1);
+  const cout = coutTotal(type) - def.coutProjetMEUR + coutConception;
   const reste = enveloppeRestante(m, e.id);
   const actuelle = piecesInstallees(m, e.id).find((x) => x.type === type);
+  const souff = allocationPeriode(m, e.id);
+  const pole = def.pole as 'aero' | 'conception';
+  const fatigue = fatiguePole(m, e.id, pole), ingenieurs = departementDe(m, e.id, pole)?.effectif ?? 0;
+  const occupes = enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length;
+  const joursConception = Math.round(def.conceptionJours / RYTHMES.vitesse[rythme]);
+  const deja = enCours.some((p) => p.type === type);
+  const plein = occupes >= emplacements(m, e.id, pole);
+  const lancer = () => {
+    if (!agir('conception.lancer', { ecurie: e.id, type, concept, essais }, `Projet lancé : ${def.libelle}.`)) { setConfirmer(false); return; }
+    const p = projets(m, e.id).filter((x) => x.type === type).pop();
+    if (p && rythme !== 'normal') agir('conception.rythme', { projet: p.id, rythme }, `Projet lancé : ${def.libelle}, rythme ${LIB_RYTHME[rythme]}.`);
+    if (p && prioritaire) agir('conception.priorite', { projet: p.id, prioritaire: true }, `Projet lancé : ${def.libelle}, prioritaire.`);
+    setConfirmer(false); fini();
+  };
   return (
     <div class="tech-assistant">
       {msg && <div class={`carte retour ${msg.startsWith('⛔') ? 'erreur' : ''}`} role="status">{msg}</div>}
       <div class="tech-etapes">
-        {(['La pièce', 'L’orientation', 'Essais et lancement'] as const).map((l, i) => <button key={l} class={`tech-etape ${etape === i + 1 ? 'actif' : ''} ${etape > i + 1 ? 'faite' : ''}`} onClick={() => setEtape((i + 1) as 1 | 2 | 3)}>{i + 1}. {l}</button>)}
+        {ETAPES.map(([n, l]) => <button key={n} class={`tech-etape ${etape === n ? 'actif' : ''} ${etape > n ? 'faite' : ''}`} onClick={() => setEtape(n)}>{n}. {l}</button>)}
       </div>
       <div class="tech-trois">
+        {/* Gauche : ce que je règle. */}
         <div class="carte">
           {etape === 1 && (
             <>
@@ -189,7 +219,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
                   const pos = positionPiece(m, e.id, t), occupe = enCours.some((p) => p.type === t);
                   return (
                     <li key={t} class={`${t === type ? 'choisi' : ''}`} onClick={() => choisirPiece(t)}>
-                      <strong>{PIECES[t].libelle}</strong>
+                      <strong>{PIECES[t].libelle}{occupe ? ' ❗' : ''}</strong>
                       <span class="petit muted">{pos ? `${pos.rang}e sur ${pos.nombre} · ${pos.mot}` : ''}{occupe ? ' · projet déjà en cours' : ''}</span>
                       <span class="petit">{conseils[t].gain > 0.005 ? `≈ ${secondes(conseils[t].gain)} par tour à gagner` : 'peu à gagner'}{t === meilleure && conseils[t].gain > 0.005 ? <span class="badge">conseillé</span> : null}</span>
                     </li>
@@ -200,56 +230,124 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
           )}
           {etape === 2 && (
             <>
-              <h3>{PIECES[type].libelle} : orientation</h3>
-              <p class="petit muted">Vers quoi pousser la nouvelle version ? Votre responsable conseille la position marquée ●.</p>
-              <div class="tech-curseur">
-                <span class="petit">{PIECES[type].conceptMoins}</span>
-                <div class="tech-crans">{CONCEPTS.map((c) => <button key={c} class={`cran ${c === concept ? 'actif' : ''}`} title={String(c)} onClick={() => setConcept(c)}>{c === conseils[type].concept ? '●' : ''}</button>)}</div>
-                <span class="petit">{PIECES[type].conceptPlus}</span>
+              <h3>{def.libelle} : essais</h3>
+              <ul class="tech-recap">
+                <li><span>Soufflerie (cette période)</span><strong>{Math.round(souff.heures)} h</strong></li>
+                <li><span>Simulations (CFD)</span><strong>{Math.round(souff.cfd)}</strong></li>
+                <li><span>Barème selon votre classement</span><strong>{Math.round(souff.bareme * 100)} %</strong></li>
+              </ul>
+              <p class="petit muted">Ces heures sont partagées entre vos projets aéro en cours ({occupes} sur ce pôle) ; la part réservée à l’avenir se règle dans « Recherche et avenir ».</p>
+              <div class="tech-choix">
+                <button class={`tech-option ${essais === 'normaux' ? 'actif' : ''}`} onClick={() => setEssais('normaux')}><strong>Essais normaux</strong><small>coût de conception {meur(def.coutProjetMEUR)}</small></button>
+                <button class={`tech-option ${essais === 'renforces' ? 'actif' : ''}`} onClick={() => setEssais('renforces')}><strong>Essais renforcés</strong><small>+{Math.round(100 * ESSAIS_RENFORCES.surcout)} % ({meur(def.coutProjetMEUR * (1 + ESSAIS_RENFORCES.surcout))}) · résultat {Math.round(100 * (1 - ESSAIS_RENFORCES.facteurIncertitude))} % moins incertain</small></button>
               </div>
-              <p class="petit">Choix : <strong>{libConcept(type, concept)}</strong>{actuelle && Math.abs(concept - actuelle.concept) > 0.01 ? ' · s’éloigner de la pièce actuelle coûte un peu d’efficacité au départ' : ''}.</p>
               <button class="btn principal" onClick={() => setEtape(3)}>Suivant ›</button>
             </>
           )}
           {etape === 3 && (
             <>
-              <h3>Récapitulatif</h3>
-              <div class="actions">
-                <button class={`btn ${essais === 'normaux' ? 'actif' : ''}`} onClick={() => setEssais('normaux')}>Essais normaux</button>
-                <button class={`btn ${essais === 'renforces' ? 'actif' : ''}`} onClick={() => setEssais('renforces')}>Essais renforcés (+{Math.round(100 * ESSAIS_RENFORCES.surcout)} % du coût de conception, résultat plus sûr)</button>
+              <h3>{def.libelle} : priorités</h3>
+              <p class="petit muted">Vers quoi pousser la nouvelle version ? Votre responsable conseille la position marquée ●.</p>
+              <div class="tech-curseur">
+                <span class="petit">{def.conceptMoins}</span>
+                <div class="tech-crans">{CONCEPTS.map((c) => <button key={c} class={`cran ${c === concept ? 'actif' : ''}`} title={String(c)} onClick={() => setConcept(c)}>{c === conseils[type].concept ? '●' : ''}</button>)}</div>
+                <span class="petit">{def.conceptPlus}</span>
               </div>
+              <table class="compact tech-priorites">
+                <thead><tr><th>Ce que la pièce change</th><th>Actuel</th><th>Nouveau</th></tr></thead>
+                <tbody>
+                  {effet.apres.map((q, i) => {
+                    const sens = QUALITES_VOITURE.find((x) => x.id === q.id)?.sens ?? 1, av = effet.avant[i]!, d = sens * (q.valeur - av.valeur);
+                    if (Math.abs(d) < 0.005) return null;
+                    return <tr key={q.id}><td>{q.libelle}{q.importance ? <span class="q-etoiles">{q.importance === 2 ? ' ★★' : ' ★'}</span> : null}</td><td>{signe(sens * av.valeur)}{unite(q.id)}</td><td class={d > 0 ? 'ok' : 'ko'}>{signe(d)}{unite(q.id)}</td></tr>;
+                  })}
+                </tbody>
+              </table>
+              <p class="petit">Choix : <strong>{libConcept(type, concept)}</strong>{actuelle && Math.abs(concept - actuelle.concept) > 0.01 ? ' · s’éloigner de la pièce actuelle coûte un peu d’efficacité au départ' : ''}.</p>
+              <button class="btn principal" onClick={() => setEtape(4)}>Suivant ›</button>
+            </>
+          )}
+          {etape === 4 && (
+            <>
+              <h3>Équipe et lancement</h3>
+              <div class="tech-choix trois">
+                {(['allege', 'normal', 'intensif'] as const).map((r) => (
+                  <button key={r} class={`tech-option ${rythme === r ? 'actif' : ''}`} onClick={() => setRythme(r)}>
+                    <strong>Rythme {LIB_RYTHME[r]}</strong>
+                    <small>vitesse × {RYTHMES.vitesse[r].toLocaleString('fr-FR')} · fatigue × {RYTHMES.charge[r].toLocaleString('fr-FR')}</small>
+                  </button>
+                ))}
+              </div>
+              <label class="case"><input type="checkbox" checked={prioritaire} onChange={() => setPrioritaire(!prioritaire)} /> Projet prioritaire : il reçoit deux parts des ingénieurs du pôle (les autres projets ralentissent).</label>
               <ul class="tech-recap">
-                <li><span>Pièce</span><strong>{PIECES[type].libelle} · {libConcept(type, concept)}</strong></li>
-                <li><span>Conception</span><strong>{PIECES[type].conceptionJours} jours</strong></li>
-                <li><span>Fabrication</span><strong>{PIECES[type].fabricationJours} jours</strong></li>
+                <li><span>Pièce</span><strong>{def.libelle} · {libConcept(type, concept)}</strong></li>
+                <li><span>Ingénieurs du pôle</span><strong>{ingenieurs} · {fatigue < 30 ? 'frais' : fatigue < 55 ? 'fatigués' : 'épuisés'} · {occupes} projet{occupes > 1 ? 's' : ''} en cours</strong></li>
+                <li><span>Conception (estimation)</span><strong>≈ {joursConception} jours{occupes ? ', plus si le pôle est chargé' : ''}</strong></li>
+                <li><span>Fabrication</span><strong>{def.fabricationJours} jours</strong></li>
                 <li><span>Coût</span><strong>{meur(cout)}</strong></li>
                 <li><span>Budget pièces disponible</span><strong class={reste < cout ? 'ko' : ''}>{meur(Math.max(0, reste))}</strong></li>
                 <li><span>Gain estimé</span><strong>{conseils[type].concept === concept && conseils[type].gain > 0 ? `≈ ${secondes(conseils[type].gain)} par tour` : 'voir l’effet à droite'}</strong></li>
               </ul>
-              {reste < cout && <p class="alerte petit">Le budget de pièces de l’année ne couvre pas ce projet{m.date.semaine <= 2 ? ' (il est fixé après la première semaine)' : ''} : mettez-le en file d’attente, il partira dès que le budget le permettra, ou augmentez le budget de développement dans Finances.</p>}
+              {deja && <p class="alerte petit">Un projet est déjà en cours sur cette pièce : mettez celui-ci en file d’attente.</p>}
+              {plein && !deja && <p class="alerte petit">Le pôle {pole === 'aero' ? 'aérodynamique' : 'conception'} a déjà {occupes} projets (le maximum) : mettez celui-ci en file d’attente, il partira dès qu’une équipe se libère.</p>}
+              {reste < cout && <p class="alerte petit">Le budget de pièces de l’année ne couvre pas ce projet{m.date.semaine <= 2 ? ' (il est fixé après la première semaine)' : ''} : mettez-le en file d’attente, ou augmentez le budget de développement dans Finances.</p>}
               <div class="actions">
-                <button class="btn principal" onClick={() => { if (agir('conception.lancer', { ecurie: e.id, type, concept, essais }, 'Projet lancé.')) fini(); }}>🚀 Lancer le projet</button>
+                <button class="btn principal" disabled={deja || plein} onClick={() => setConfirmer(true)}>✔ Confirmer · {meur(cout)}</button>
                 <button class="btn" onClick={() => { if (agir('conception.file', { ecurie: e.id, action: 'ajouter', type, concept, essais }, 'Projet ajouté à la file d’attente.')) fini(); }}>Mettre en file d’attente</button>
               </div>
             </>
           )}
         </div>
+        {/* Centre : l'explication de ce que je touche. */}
         <div class="carte">
-          <h3>{PIECES[type].libelle}</h3>
-          <p class="petit">{AIDE_PIECE[type]}</p>
-          <p class="petit muted">Les deux orientations : <strong>{PIECES[type].conceptMoins}</strong> ou <strong>{PIECES[type].conceptPlus}</strong>. Un projet ne crée pas une meilleure pièce à coup sûr : le résultat réel dépend de vos ingénieurs, de leur fatigue et de la chance.</p>
+          <h3>{etape === 2 ? 'Soufflerie et simulations' : etape === 4 ? 'Rythme et priorité' : def.libelle}</h3>
+          {etape === 2 ? <p class="petit">Les essais en soufflerie et les simulations numériques améliorent la pièce et le savoir de votre équipe. Des essais renforcés coûtent plus cher mais rendent le résultat plus sûr : une pièce moins bonne que prévu arrive moins souvent.</p>
+            : etape === 4 ? <p class="petit">Un rythme intensif va plus vite mais fatigue vos ingénieurs : au-delà d’un seuil, les erreurs et les défauts cachés deviennent plus probables. Allégé : plus lent, l’équipe récupère.</p>
+              : <p class="petit">{AIDE_PIECE[type]}</p>}
+          <ul class="tech-recap">
+            <li><span>Version actuelle</span><strong>{actuelle ? `v${actuelle.version} · ${libConcept(type, actuelle.concept)}` : '—'}</strong></li>
+            <li><span>Sur la grille</span><strong>{positionPiece(m, e.id, type) ? `${positionPiece(m, e.id, type)!.rang}e · ${positionPiece(m, e.id, type)!.mot}` : '—'}</strong></li>
+            <li><span>Conception</span><strong>{deja ? 'en cours' : 'libre'}</strong></li>
+          </ul>
+          <p class="petit muted">Un projet ne crée pas une meilleure pièce à coup sûr : le résultat réel dépend de vos ingénieurs, de leur fatigue et de la chance.</p>
         </div>
+        {/* Droite : l'effet sur la voiture. */}
         <div class="carte">
-          <h3>Effet prévu sur la voiture</h3>
+          <div class="tech-effet-tete">
+            <h3>Effet prévu</h3>
+            <span class="onglets-mini">
+              <button class={`btn petit ${vueEffet === 'rang' ? 'actif' : ''}`} onClick={() => setVueEffet('rang')}>Sur la grille</button>
+              <button class={`btn petit ${vueEffet === 'valeur' ? 'actif' : ''}`} onClick={() => setVueEffet('valeur')}>Valeurs</button>
+            </span>
+          </div>
           <ul class="qualites-liste effet">
             {effet.apres.map((q, i) => {
-              const avant = effet.avant[i]!, d = avant.rang - q.rang;
-              return <li key={q.id} title={q.aide}><span class="q-nom">{q.libelle}{q.importance ? <span class="q-etoiles">{q.importance === 2 ? ' ★★' : ' ★'}</span> : null}</span><span class="q-rang">{avant.rang}e</span><span class={`q-delta ${d > 0 ? 'ok' : d < 0 ? 'ko' : ''}`}>{d > 0 ? `▲ ${q.rang}e` : d < 0 ? `▼ ${q.rang}e` : '='}</span></li>;
+              const sens = QUALITES_VOITURE.find((x) => x.id === q.id)?.sens ?? 1;
+              const avant = effet.avant[i]!, d = avant.rang - q.rang, dv = sens * (q.valeur - avant.valeur);
+              const mieux = dv > 0;
+              return vueEffet === 'rang'
+                ? <li key={q.id} title={q.aide}><span class="q-nom">{q.libelle}{q.importance ? <span class="q-etoiles">{q.importance === 2 ? ' ★★' : ' ★'}</span> : null}</span><span class="q-rang">{avant.rang}e</span><span class={`q-delta ${d > 0 ? 'ok' : d < 0 ? 'ko' : ''}`}>{d > 0 ? `▲ ${q.rang}e` : d < 0 ? `▼ ${q.rang}e` : '='}</span></li>
+                : <li key={q.id} title={q.aide}><span class="q-nom">{q.libelle}{q.importance ? <span class="q-etoiles">{q.importance === 2 ? ' ★★' : ' ★'}</span> : null}</span><span class="q-rang">{signe(sens * avant.valeur, 1)}</span><span class={`q-delta ${Math.abs(dv) < 0.005 ? '' : mieux ? 'ok' : 'ko'}`}>{Math.abs(dv) < 0.005 ? '=' : `${signe(dv)}${unite(q.id)}`}</span></li>;
             })}
           </ul>
-          <p class="petit muted">Estimation de votre responsable (classement sur la grille si la pièce sortait aujourd’hui). ★ : compte au prochain circuit.</p>
+          <p class="petit muted">Estimation de votre responsable, si la pièce sortait aujourd’hui. Valeurs : écart à une voiture de référence (en %), « + » = mieux. ★ : compte au prochain circuit.</p>
         </div>
       </div>
+      {confirmer && (
+        <div class="ce-voile" onClick={() => setConfirmer(false)}>
+          <div class="ce-fenetre tech-confirmer" onClick={(x) => x.stopPropagation()}>
+            <h2>Commencer le projet</h2>
+            <p class="muted">{def.libelle} · {libConcept(type, concept)} · essais {essais === 'renforces' ? 'renforcés' : 'normaux'} · rythme {LIB_RYTHME[rythme]}{prioritaire ? ' · prioritaire' : ''}</p>
+            <div class="tech-cout">{meur(cout)}</div>
+            <ul class="tech-recap">
+              <li><span>Délai avant la pièce</span><strong>≈ {joursConception + def.fabricationJours} jours</strong></li>
+              <li><span>Budget pièces restant ensuite</span><strong class={reste - cout < 0 ? 'ko' : ''}>{meur(reste - cout)}</strong></li>
+            </ul>
+            <p class="petit muted">La dépense compte dans le plafond budgétaire. Abandonner le projet ne rembourse pas la conception.</p>
+            <div class="actions"><button class="btn principal" onClick={lancer}>Lancer</button><button class="btn" onClick={() => setConfirmer(false)}>Annuler</button></div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -684,3 +684,18 @@ button.lien:hover { text-decoration: underline; }
 .ce-carte .ce-jauge small { font-size: .62rem; }
 .ce-carte .ce-jauge .ce-anneau { width: 30px; height: 30px; }
 .ce-carte .ce-jauge .ce-anneau > span { width: 22px; height: 22px; font-size: .7rem; }
+/* Nuit du 30/11 (2) : assistant de conception en 4 étapes. */
+.tech-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.tech-choix.trois { grid-template-columns: repeat(3, 1fr); }
+.tech-option { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--text); cursor: pointer; }
+.tech-option small { color: var(--muted); font-size: .72rem; }
+.tech-option.actif { border-color: var(--accent); background: rgba(225,6,0,.12); }
+.tech-priorites td.ok { color: #38dce6; } .tech-priorites td.ko { color: #ff6b5e; }
+.tech-effet-tete { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.onglets-mini { display: inline-flex; gap: 4px; }
+.onglets-mini .btn { padding: 3px 8px; min-height: 0; font-size: .72rem; }
+.onglets-mini .btn.actif { border-color: var(--accent); }
+.tech-confirmer { max-width: 460px; text-align: center; }
+.tech-cout { font-family: var(--titre); font-size: 2rem; font-weight: 700; margin: 10px 0; }
+.telephone .tech-choix.trois { grid-template-columns: 1fr; }
+.tech-assistant .ce-voile { z-index: 500; position: fixed; }
