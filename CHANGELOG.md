@@ -1035,3 +1035,4 @@ Aucun code à ce stade.
 - **v1.5** : écran titre en pleine page et centré (plus de marge réservée à gauche) ; application installée en plein écran, ouverte en paysage (la modification annoncée en 1.3 n'avait pas été appliquée).
 - **v1.6** : en paysage, le plein écran est gardé même si le téléphone refuse le verrouillage (la 1.3 le quittait : barre d'état et bande noire restaient visibles), et redemandé au toucher s'il a été perdu.
 - **v1.7** : écran titre plus élégant (titre en lettres fines espacées avec un trait rouge, boutons rectangulaires plus bas à bordure fine, texte plus léger, en-tête plus discret, image sur toute la hauteur).
+- **v1.8** : plus de bandeau en haut de l'accueil ; le numéro de version est à côté du grand titre « APEX MANAGER ».

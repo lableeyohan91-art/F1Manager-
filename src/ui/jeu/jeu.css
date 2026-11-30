@@ -514,3 +514,7 @@ button.lien:hover { text-decoration: underline; }
 .jeu.accueil .menu-titre .btn .petit { display: block; margin-top: 2px; font-family: var(--font); font-size: .68rem; font-weight: 400; text-transform: none; letter-spacing: .02em; opacity: .8; }
 .jeu.accueil details summary { font-size: .72rem; letter-spacing: .06em; opacity: .6; }
 .jeu.accueil .jeu-page { padding-bottom: 8px; } .jeu.accueil .fond-titre { min-height: calc(100 * var(--vh) - 64px); box-sizing: border-box; }
+/* Accueil sans bandeau (porteur, 30/11) : l'image commence en haut ; version à côté du grand titre. */
+.jeu.accueil .jeu-page { padding-top: 8px; }
+.jeu.accueil .fond-titre { min-height: calc(100 * var(--vh) - 16px); }
+.version-titre { font-size: .42em; letter-spacing: .08em; color: var(--yellow); vertical-align: super; margin-left: 6px; font-weight: 600; }

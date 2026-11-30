@@ -290,12 +290,12 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
 
   return (
     <div class="jeu accueil">
-      <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>APEX Manager <span class="version">v{VERSION}</span></strong><span class="muted">nom de travail</span></div></header>
+      {/* Porteur (30/11) : pas de bandeau en haut de l'accueil ; la version est à côté du grand titre. */}
       <main class="jeu-page">
         {etape === 'titre' && (
           <div class="fond-titre" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,10,14,.95) 0%, rgba(8,10,14,.75) 40%, rgba(8,10,14,0) 70%), url(${import.meta.env.BASE_URL}images/titre.webp)` }}>
           <div class="ecran-titre">
-            <h1>APEX Manager</h1>
+            <h1>APEX Manager <span class="version-titre">v{VERSION}</span></h1>
             <p class="muted">Prenez la tête d’une écurie de Formule 1. Départ en 2027, avec une grille inspirée de 2026. Noms altérés, personnalités fictives.</p>
             <div class="menu-titre">
               {derniere && <button class="btn principal" onClick={() => void charger(derniere)}>Continuer <span class="petit">({slots![derniere]!.ecurie}, {slots![derniere]!.date})</span></button>}
