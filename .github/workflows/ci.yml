@@ -1,5 +1,5 @@
 # Intégration continue (D-229) : la publication n'attend plus les contrôles.
-# - « publier » : sur main, construit le site et le met en ligne tout de suite (environ 1 minute).
+# - « construire » puis « publier » : sur main, construit le site et le met en ligne tout de suite (environ 1 minute).
 # - « verifier » : en parallèle, vérification des types, pureté du moteur, tests, simulation ;
 #   la mesure d'équilibrage seulement quand on la demande.
 #   Un échec est signalé (croix rouge sur GitHub) mais ne bloque plus la mise en ligne.
@@ -15,8 +15,28 @@ permissions:
   contents: read
 
 jobs:
+  construire:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-construire
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  # Publication dans une étape séparée : le site construit doit être enregistré par GitHub avant d'être publié.
   publier:
     if: github.ref == 'refs/heads/main'
+    needs: construire
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -30,16 +50,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
       - id: deploiement
         uses: actions/deploy-pages@v4
 
