@@ -1,6 +1,6 @@
 # Fiche — refonte de l'onglet Technique (interface seulement)
 
-> Statut : **à valider par le porteur**. Aucune ligne de code avant validation. Demande du 30/11 : « honnêtement, je ne comprends rien
+> Statut : **VALIDÉE** le 30/11 (porteur : « oui » aux 4 questions ; « on a déjà tout, maintenant il faut le mettre en œuvre sur ce modèle ») et mise en œuvre (v1.17). Demande du 30/11 : « honnêtement, je ne comprends rien
 > à notre onglet Technique » ; captures de F1 Manager envoyées comme référence de **clarté** (on s'inspire de l'organisation, pas de
 > l'apparence ni des termes) ; « j'aime bien notre dessin de la voiture, mais si tu penses que c'est mieux autrement, je veux bien ».
 > **Les règles du jeu ne changent pas** : mêmes commandes, mêmes calculs ; seule la présentation change (et quelques lectures du moteur

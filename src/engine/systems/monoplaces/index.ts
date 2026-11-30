@@ -11,6 +11,7 @@ export * from './fatigue';
 export * from './dilemmes';
 export * from './evenements';
 export * from './depenses';
+export * from './qualites';
 
 /** Chaque semaine : avancement des projets (conception, fabrication, installation), puis décisions de l'IA et des DT délégués. */
 export const systemeMonoplaces: Systeme = {

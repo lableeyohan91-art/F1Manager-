@@ -1,4 +1,5 @@
 /** Phase 10 — écrans Équipe, fiche d'une personne, Marché. Toutes les actions passent par les commandes du moteur. */
+import { CarteStands } from './Gestion';
 import { useTelephone } from '../affichage';
 import { useState } from 'preact/hooks';
 import {
@@ -92,6 +93,7 @@ export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }
           <>
             <CarteProlongations partie={partie} nav={nav} />
             <p class="muted petit">Touchez une personne à gauche pour voir sa fiche, son contrat et ses demandes.</p>
+            <CarteStands partie={partie} nav={nav} />
           </>
         )}
       </div>
@@ -121,6 +123,7 @@ export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }
         })}
       </ul>
     </div>
+    <CarteStands partie={partie} nav={nav} />
     </>
   );
 }

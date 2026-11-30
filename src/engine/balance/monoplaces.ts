@@ -372,3 +372,23 @@ export const ADUO = { actif: true, seuil1Pct: 2, seuil2Pct: 4, evolutions1: 1, e
  * réellement dépensable inférieur au budget fixé d'au moins `ecartBudgetPart` (part du budget fixé).
  */
 export const RECUL_VOITURE = { periodeSemaines: 4, placesMin: 2, ecartBudgetPart: 0.1 };
+
+/**
+ * Refonte de l'onglet Technique (fiche docs/systemes/fiche-onglet-technique.md) : qualités de la voiture présentées au joueur, classées sur
+ * la grille. Lecture seule : aucun calcul de course ne lit ces valeurs. `sens` : +1 si une valeur plus grande est meilleure (appui,
+ * adhérence…), −1 si plus petite (traînée, masse).
+ */
+export const QUALITES_VOITURE = [
+  { id: 'appui', parametre: 'cla', sens: 1, libelle: 'Appui', aide: 'Colle la voiture au sol : virages rapides et moyens.' },
+  { id: 'trainee', parametre: 'cda', sens: -1, libelle: 'Vitesse de pointe', aide: 'Faible traînée : vitesse en ligne droite.' },
+  { id: 'adherence', parametre: 'muMeca', sens: 1, libelle: 'Virages lents', aide: 'Adhérence mécanique (suspensions, châssis).' },
+  { id: 'motricite', parametre: 'muMotricite', sens: 1, libelle: 'Motricité', aide: 'Sorties de virage : passer la puissance au sol.' },
+  { id: 'freinage', parametre: 'muFreinage', sens: 1, libelle: 'Freinage', aide: 'Freiner plus tard et plus fort.' },
+  { id: 'masse', parametre: 'masseKg', sens: -1, libelle: 'Légèreté', aide: 'Chaque kilo en trop coûte partout.' },
+  { id: 'puissance', parametre: 'puissance', sens: 1, libelle: 'Puissance moteur', aide: 'Fournie par le motoriste.' },
+  { id: 'refroidissement', parametre: 'refroidissement', sens: 1, libelle: 'Refroidissement', aide: 'Évite de perdre de la puissance par forte chaleur ou en altitude.' },
+] as const;
+/** Qualités les plus déterminantes au prochain circuit : nombre marqué « crucial », puis nombre marqué « important ». */
+export const QUALITES_IMPORTANCE = { cruciales: 2, importantes: 2 };
+/** Pièce « en avance » / « en retard » quand son efficacité est dans le premier / dernier tiers de la grille (part de la grille). */
+export const POSITION_PIECE = { tiers: 1 / 3 };

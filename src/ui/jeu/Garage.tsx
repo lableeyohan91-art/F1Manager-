@@ -4,7 +4,7 @@
  * l'écurie sait (D-170) : le niveau de ses propres pièces (mesuré en essais), le projet en cours, le rang de la voiture sur les circuits
  * à venir (temps au tour observés) — jamais le niveau exact des pièces adverses.
  */
-import { circuitsAVenir, ecuriesActives, enveloppeRestante, fatiguePole, indiceSurCircuit, piecesInstallees, projets, voitureDe, type Circuit, type Ecurie, type Monde } from '../../engine';
+import { circuitsAVenir, ecuriesActives, enveloppeRestante, fatiguePole, indiceSurCircuit, piecesInstallees, positionPiece, prochainCircuit, projets, qualitesVoiture, voitureDe, type Circuit, type Ecurie, type Monde } from '../../engine';
 import { EFFICACITE_REFERENCE, PIECES, type TypePiece } from '../../engine/balance/monoplaces';
 import { ecurieJoueur, meur, type Partie } from './partie';
 import { livreeDefaut, VoitureLivree } from './Livree';
@@ -27,7 +27,31 @@ function rangSur(m: Monde, e: Ecurie, c: Circuit): number {
   return indices.findIndex((x) => x.id === e.id) + 1;
 }
 
-export function Garage({ partie }: { partie: Partie }) {
+/** Couleur d'un rang sur la grille (vert : premier tiers ; jaune : milieu ; rouge : dernier tiers). */
+export const couleurRang = (r: number, n: number) => (r <= Math.ceil(n / 3) ? 'var(--green)' : r > n - Math.ceil(n / 3) ? 'var(--accent)' : 'var(--yellow)');
+const COULEUR_MOT: Record<string, string> = { 'en avance': 'var(--green)', 'dans la moyenne': 'var(--yellow)', 'en retard': 'var(--accent)' };
+
+/** Refonte Technique (fiche-onglet-technique.md) : qualités de la voiture classées sur la grille, ★ pour le prochain circuit. */
+export function QualitesVoiture({ m, idEcurie }: { m: Monde; idEcurie: string }) {
+  const q = qualitesVoiture(m, idEcurie);
+  const c = prochainCircuit(m);
+  return (
+    <div class="qualites">
+      <p class="petit muted">Classement de votre voiture sur la grille{c ? <> · ★ compte à <strong>{c.nom}</strong>, ★★ y est crucial</> : ''}</p>
+      <ul class="qualites-liste">
+        {q.map((x) => (
+          <li key={x.id} title={x.aide}>
+            <span class="q-nom">{x.libelle}{x.importance ? <span class="q-etoiles">{x.importance === 2 ? ' ★★' : ' ★'}</span> : null}</span>
+            <span class="barre"><span style={{ width: `${Math.round((100 * (x.nombre - x.rang + 1)) / x.nombre)}%`, background: couleurRang(x.rang, x.nombre) }} /></span>
+            <span class="q-rang" style={{ color: couleurRang(x.rang, x.nombre) }}>{x.rang}<sup>{x.rang === 1 ? 'er' : 'e'}</sup></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function Garage({ partie, choisir }: { partie: Partie; choisir?: (t: TypePiece) => void }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
   const pieces = piecesInstallees(m, e.id);
@@ -46,13 +70,16 @@ export function Garage({ partie }: { partie: Partie }) {
             {PLAN.filter((x) => x.cote === cote).map(({ type }) => {
               const p = pieces.find((x) => x.type === type), nv = p ? niveau(p.efficacite) : 0;
               const projet = enCours.find((x) => x.type === type);
+              const pos = positionPiece(m, e.id, type);
+              const coul = pos ? COULEUR_MOT[pos.mot]! : couleurNiveau(nv);
               return (
-                <div key={type} class="carte-piece">
-                  <div class="titre-piece" style={{ background: couleurNiveau(nv) }}>{PIECES[type].libelle}</div>
+                <div key={type} class={`carte-piece ${choisir ? 'cliquable' : ''}`} onClick={choisir ? () => choisir(type) : undefined} role={choisir ? 'button' : undefined}>
+                  <div class="titre-piece" style={{ background: coul }}>{PIECES[type].libelle}{choisir ? ' ›' : ''}</div>
                   <div class="corps-piece">
-                    <div><span class="petit muted">Niveau</span><strong style={{ color: couleurNiveau(nv) }}>{nv || '—'}</strong></div>
+                    <div><span class="petit muted">Sur la grille</span><strong style={{ color: coul }}>{pos ? `${pos.rang}e / ${pos.nombre}` : '—'}</strong></div>
                     <div><span class="petit muted">Version</span><strong>{p?.version ?? '—'}</strong></div>
                   </div>
+                  {pos && <div class="mot-piece" style={{ color: coul }}>{pos.mot}</div>}
                   <div class="pied-piece petit">{projet ? (projet.fabricationJoursRestants !== undefined ? `Nouvelle version en fabrication (${Math.max(0, Math.ceil(projet.fabricationJoursRestants))} j)` : `Nouvelle version : conception ${Math.round(100 * (1 - projet.joursRestants / projet.joursTotal))} %`) : <span class="muted">Aucun projet en cours</span>}</div>
                 </div>
               );
@@ -68,12 +95,7 @@ export function Garage({ partie }: { partie: Partie }) {
           <div><span class="petit muted">Fiabilité</span><strong>{Math.round((v.fiabilite / 20) * 100)} %</strong></div>
         </div>
         <p class="petit">Rang moyen sur les {circuits.length} prochains circuits : <strong>{rangMoyen ? `${rangMoyen.toFixed(1)}e` : '—'}</strong> sur {n}</p>
-        <ul class="garage-barres">
-          {PLAN.map(({ type }) => {
-            const p = pieces.find((x) => x.type === type), nv = p ? niveau(p.efficacite) : 0;
-            return <li key={type}><span class="petit">{PIECES[type].libelle}</span><span class="barre"><span style={{ width: `${Math.min(100, (nv / 120) * 100)}%`, background: couleurNiveau(nv) }} /></span><span class="num petit">{nv || '—'}</span></li>;
-          })}
-        </ul>
+        <QualitesVoiture m={m} idEcurie={e.id} />
         <p class="petit muted">Pôle aéro : fatigue {Math.round(fatiguePole(m, e.id, 'aero'))}/100 · pôle conception : {Math.round(fatiguePole(m, e.id, 'conception'))}/100</p>
         <p class="petit muted">Budget pièces encore disponible cette année : {meur(Math.max(0, enveloppeRestante(m, e.id)))}</p>
       </div>

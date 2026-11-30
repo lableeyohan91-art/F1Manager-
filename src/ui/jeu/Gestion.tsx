@@ -1,6 +1,7 @@
 /** Phase 10 — écrans Technique, Finances, Championnat, Direction et Réglages. */
 import { useState } from 'preact/hooks';
 import {
+  projets,
   budgetMaxJoueur, budgetDeveloppementUtile, candidatsPresidence, previsionFinances, coutChantier, economieReduction, coutImmediat, coutParPersonne, departementDe, DEPARTEMENTS_REGLABLES, niveauRecrues, type Installation, copierMonde, ecuriesActives, profilTechnique, DOMAINES_DELEGATION, equipeStands, estDelegue, federation, financesDe, plafond, programmes,
   propositions, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
 } from '../../engine';
@@ -13,7 +14,8 @@ import { commander, ecurieJoueur, mesurerAppareil, grandsPrix, meur, nom, nomCir
 import type { Navigation } from './Jeu';
 import { sauvegarderPartie } from './emplacements';
 import { Sponsors } from './Sponsors';
-import { CarteVoiture } from './Voiture';
+import { AvenirVoiture, CarteCircuits, DilemmesTechniques, NouveauProjet, ProjetsEnCours } from './Voiture';
+import type { TypePiece } from '../../engine/balance/monoplaces';
 import { Garage } from './Garage';
 import { CartePersonnalisation } from './Livree';
 
@@ -128,16 +130,35 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
   const [domaine, setDomaine] = useState<string>(LISTE_DOMAINES[0]!);
   const [horizon, setHorizon] = useState('actuelle');
   const [part, setPart] = useState('0.2');
+  const [vue, setVue] = useState<'voiture' | 'projets' | 'nouveau' | 'avenir'>('voiture');
+  const [piece, setPiece] = useState<TypePiece | undefined>(undefined);
   const futurs = (Object.values(table(m, TABLES.reglements)) as unknown as { id: string; statut: string; orientation: string; debut: number; connuPar?: string[] }[])
     .filter((r) => r.statut === 'propose' || r.statut === 'annonce' || (r.statut === 'brouillon' && (r.connuPar ?? []).includes(e.id)));
+  // Refonte du 30/11 (fiche-onglet-technique.md) : 4 sous-onglets ; la livrée passe dans Réglages, l'équipe des stands dans Équipe,
+  // les installations et effectifs dans Finances.
+  const ouvrirPiece = (t: TypePiece) => { setPiece(t); setVue('nouveau'); };
   return (
     <>
       {msg && <div class="carte retour" role="status">{msg}</div>}
-      <Garage partie={partie} />
-      <CarteVoiture partie={partie} nav={nav} />
-      <CartePersonnalisation ecurie={e} envoyer={(prm) => { const r = commander(partie, 'ecurie.personnaliser', prm); nav.rafraichir(); return r; }} />
-      <CarteCapacites partie={partie} nav={nav} />
-      <div class="carte">
+      <DilemmesTechniques partie={partie} nav={nav} />
+      <div class="onglets tech-onglets">
+        {([['voiture', '🏎️ Voiture'], ['projets', `🔧 Projets en cours (${projets(m, e.id).length})`], ['nouveau', '＋ Nouveau projet'], ['avenir', '🔬 Recherche et avenir']] as const).map(([v, l]) => (
+          <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => { setVue(v); if (v === 'nouveau') setPiece(undefined); }}>{l}</button>
+        ))}
+      </div>
+      {vue === 'voiture' && (
+        <>
+          <Garage partie={partie} choisir={ouvrirPiece} />
+          <p class="muted petit">Touchez une pièce pour lancer une nouvelle version.</p>
+          <CarteCircuits partie={partie} />
+        </>
+      )}
+      {vue === 'projets' && <ProjetsEnCours partie={partie} nav={nav} nouveau={() => { setPiece(undefined); setVue('nouveau'); }} />}
+      {vue === 'nouveau' && <NouveauProjet key={piece ?? 'aucune'} partie={partie} nav={nav} pieceInitiale={piece} fini={() => setVue('projets')} />}
+      {vue === 'avenir' && (
+        <>
+          <AvenirVoiture partie={partie} nav={nav} />
+          <div class="carte">
         <h3>Savoir technique</h3>
         <p class="muted petit">Règlement en vigueur : {actuel ? `${ORIENTATIONS[actuel.orientation as keyof typeof ORIENTATIONS]?.libelle ?? 'règlement de départ'}, jusqu’en ${actuel.fin}` : '—'}.</p>
         <p class="muted petit">Votre rang parmi les {nbEcuries} écuries, domaine par domaine (savoir utile au règlement en vigueur ou annoncé).</p>
@@ -145,7 +166,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
           {profil.map((d) => <li key={d.domaine} class="ligne-rang"><span>{d.libelle}</span><span class={`num rang ${d.rang <= 3 ? 'bon' : d.rang > nbEcuries - 3 ? 'faible' : ''}`}>{d.rang}<sup>{d.rang === 1 ? 'er' : 'e'}</sup></span></li>)}
         </ul>
       </div>
-      <div class="carte">
+          <div class="carte">
         <h3>Programmes de recherche</h3>
         <Delegation partie={partie} domaine="recherche" nav={nav} />
         {progs.length === 0 && <p class="muted">Aucun programme.</p>}
@@ -171,6 +192,21 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
           </>
         )}
       </div>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Équipe des stands (déplacée de l'onglet Technique vers Équipe le 30/11). */
+export function CarteStands({ partie, nav }: { partie: Partie; nav: Navigation }) {
+  const m = partie.monde;
+  const e = ecurieJoueur(m)!;
+  const [msg, noter] = useRetour();
+  const eq = equipeStands(m, e.id);
+  return (
+    <>
+      {msg && <div class="carte retour" role="status">{msg}</div>}
       <div class="carte">
         <h3>Équipe des stands</h3>
         <Delegation partie={partie} domaine="stands" nav={nav} />
@@ -236,6 +272,8 @@ export function EcranFinances({ partie, nav }: { partie: Partie; nav: Navigation
   return (
     <>
       {msg && <div class="carte retour" role="status">{msg}</div>}
+      {/* 30/11 : installations et effectifs déplacés de l'onglet Technique (ce sont des investissements). */}
+      <CarteCapacites partie={partie} nav={nav} />
       <div class="carte">
         <h3>Situation</h3>
         <p>Trésorerie <strong>{meur(fi.tresorerieMEUR)}</strong>{fi.detteMEUR > 0 ? ` · dette ${meur(fi.detteMEUR)}` : ''} · état : {fi.etatCrise === 'sain' ? 'sain' : fi.etatCrise}</p>
@@ -415,6 +453,8 @@ export function EcranReglages({ partie, nav, quitter, remplacer }: { partie: Par
   const mesurer = async (semaines: number) => { setMesure('Mesure en cours…'); setMesure(await mesurerAppareil(partie, semaines)); };
   return (
     <>
+      {/* 30/11 : la livrée passe de l'onglet Technique aux Réglages (elle ne touche pas à la performance). */}
+      <CartePersonnalisation ecurie={ecurieJoueur(partie.monde)!} envoyer={(prm) => { const r = commander(partie, 'ecurie.personnaliser', prm); nav.rafraichir(); return r; }} />
       <div class="carte">
         <h3>Partie</h3>
         <p class="muted petit">Sauvegarde automatique à chaque fin de saison. Graine {partie.monde.graine}.</p>
