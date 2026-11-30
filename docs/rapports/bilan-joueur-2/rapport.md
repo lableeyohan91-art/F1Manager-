@@ -144,3 +144,26 @@ saison, indemnités 0,60 → 1,31 M€, contre-attaques 1,33 → 1,63, stars dan
 - **Défavorable / objectif non atteint** : un pilote qui domine son coéquipier n'est gardé que 43 % du temps (cible de la fiche : vers
   55 %) ; la part totale de pilotes gardés baisse (36 → 31 %) : plus de mouvements. Une partie vient des agents (de bons pilotes partent
   pour mieux), ce qui est voulu.
+
+### 7 bis. Correction « espoir » (porteur, 30/11 : « ne pas garder Hadjar parce qu'il est un peu moins bon que Verstapen alors qu'il est un gros espoir, c'est illogique »)
+
+- La part des points est jugée face à la part **attendue** selon l'écart de niveau avec le coéquipier (perdre nettement contre
+  Verstapen est normal) ; un jeune en place (≤ 23 ans) dont le potentiel estimé dépasse son niveau est gardé plus volontiers
+  (`FORME_PROLONGATION.echelleNiveau`, `poidsEspoir`).
+- Mesure détaillée par motif de départ (6 graines × 12 saisons, fichiers `renouvellements-avant-d228.md` / `-apres-d228.md`) :
+
+| Titulaire en fin de contrat | Avant D-228 | Après (retenue) |
+|---|---|---|
+| Tous gardés | 36 % | 31 % |
+| … dont l'écurie ne prolonge pas | 267 sur 589 (45 %) | 289 sur 577 (50 %) |
+| Plus de points que son coéquipier | 43 % | 37 % |
+| Moins de points que son coéquipier | 29 % | 25 % |
+| 24 ans ou moins, battu par un coéquipier ≥ 2 points meilleur | 11 % | 19 % |
+| 33 ans ou plus et battu | 23 % | 19 % |
+| Hadjard en fin de contrat | 45 % | 50 % |
+
+- **Constat principal, défavorable et antérieur à D-228** : l'écurie elle-même ne prolonge pas **la moitié** de ses titulaires, même
+  ceux qui battent leur coéquipier (38 %). La règle de base compare le pilote au meilleur pilote libre abordable : il en existe presque
+  toujours un « aussi bon », et la prime de continuité ne suffit pas. Trop de mouvements ; un espoir battu par une star reste remplacé
+  4 fois sur 5. Proposition au porteur : renforcer la stabilité (prime de continuité, potentiel du pilote en place compté comme celui d'un
+  remplaçant) — c'est un réglage d'équilibrage à mesurer (D-095).

@@ -88,7 +88,14 @@ export const SEUIL_PROLONGATION = -0.5;
  * réserviste/junior de l'écurie) dont le potentiel ESTIMÉ par l'écurie dépasse le niveau du pilote rend le remplacement plus tentant,
  * jusqu'à `poidsJeune` pour un écart de `ecartJeune` points ou plus. Valeurs PROVISOIRES (D-120).
  */
-export const FORME_PROLONGATION = { poidsPoints: 1.5, ageJeuneMax: 23, poidsJeune: 0.5, ecartJeune: 2 };
+export const FORME_PROLONGATION = { poidsPoints: 1.5, ageJeuneMax: 23, poidsJeune: 0.5, ecartJeune: 2,
+  /**
+   * Porteur (30/11 : « on ne garde pas Hadjar parce qu'il est un peu moins bon que Verstapen alors qu'il est un gros espoir : illogique »).
+   * La part des points est jugée face à la part ATTENDUE selon l'écart de niveau avec le coéquipier : attendue = 1 / (1 + e^(−écart /
+   * `echelleNiveau`)). Un jeune en place (≤ ageJeuneMax) dont le potentiel estimé dépasse son niveau est gardé plus volontiers, jusqu'à
+   * `poidsEspoir` pour un écart de `ecartJeune` points.
+   */
+  echelleNiveau: 1.5, poidsEspoir: 1 };
 
 /** Pénalité de recrutement par année au-delà de l'âge de déclin du métier (en points de score). */
 export const PENALITE_AGE_RECRUTEMENT = 0.04;

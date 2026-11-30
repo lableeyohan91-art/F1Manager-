@@ -188,7 +188,7 @@ export function nePasProlonger(monde: Monde, c: Contrat, auteur: string, motif: 
 /* ===================================================================== IA du team principal : fins de contrat */
 
 /** Meilleur niveau disponible parmi les personnes libres pour un poste (abordables par l'écurie). */
-/** D-228 : (part des points face au coéquipier − ½) × 2 × poidsPoints ; 0 sans coéquipier ni points. */
+/** D-228 : (part des points face au coéquipier − part attendue selon l'écart de niveau) × 2 × poidsPoints ; 0 sans coéquipier ni points. */
 function formeFaceAuCoequipier(monde: Monde, p: Personne, e: Ecurie): number {
   const saisons = table(monde, TABLES.saisons) as unknown as Record<string, { pilotes: { pilote: string; points: number }[] } | undefined>;
   const coeq = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((x) => x.id !== p.id && x.statut === 'actif' && x.ecurie === e.id && x.poste === 'pilote_titulaire');
@@ -197,7 +197,9 @@ function formeFaceAuCoequipier(monde: Monde, p: Personne, e: Ecurie): number {
     const s = saisons[`ssn_${annee}`];
     const pts = (id: string) => s?.pilotes.find((x) => x.pilote === id)?.points ?? 0;
     const total = pts(p.id) + pts(coeq.id);
-    if (total > 0) return FORME_PROLONGATION.poidsPoints * 2 * (pts(p.id) / total - 0.5);
+    if (total <= 0) continue;
+    const attendue = 1 / (1 + Math.exp(-(niveauMetier(p) - niveauMetier(coeq)) / FORME_PROLONGATION.echelleNiveau));
+    return FORME_PROLONGATION.poidsPoints * 2 * (pts(p.id) / total - attendue);
   }
   return 0;
 }
@@ -213,6 +215,13 @@ function attraitJeune(monde: Monde, p: Personne, e: Ecurie): number {
     ecart = Math.max(ecart, potentielEstime(monde, e.id, x).centre - niveau);
   }
   return FORME_PROLONGATION.poidsJeune * Math.min(1, Math.max(0, ecart) / FORME_PROLONGATION.ecartJeune);
+}
+
+/** D-228 : un jeune en place dont le potentiel estimé par son écurie dépasse son niveau actuel (un espoir) est gardé plus volontiers. */
+function bonusEspoir(monde: Monde, p: Personne, e: Ecurie): number {
+  if (monde.date.annee - p.anneeNaissance > FORME_PROLONGATION.ageJeuneMax) return 0;
+  const ecart = potentielEstime(monde, e.id, p).centre - niveauMetier(p);
+  return FORME_PROLONGATION.poidsEspoir * Math.min(1, Math.max(0, ecart) / FORME_PROLONGATION.ecartJeune);
 }
 
 function meilleurLibre(monde: Monde, poste: Poste, e: Ecurie): number {
@@ -254,7 +263,7 @@ export function deciderProlongation(monde: Monde, c: Contrat, tp: Personne, remp
   const continuite = p.poste.startsWith('pilote') ? PRIME_CONTINUITE.pilote : PRIME_CONTINUITE.personnel;
   // D-228 : résultats de la saison et jeunes prometteurs disponibles (pilotes titulaires seulement).
   const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) : 0;
-  const jeune = c.poste === 'pilote_titulaire' ? attraitJeune(monde, p, e) : 0;
+  const jeune = c.poste === 'pilote_titulaire' ? attraitJeune(monde, p, e) - bonusEspoir(monde, p, e) : 0;
   const interet = niveauMetier(p) - (remplacant ?? meilleurLibre(monde, c.poste, e)) + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + resultats - jeune + f.normale(0, 0.6);
   if (interet < SEUIL_PROLONGATION) {
     nePasProlonger(monde, c, tp.id, 'remplaçant jugé meilleur ou moins cher');
@@ -291,7 +300,7 @@ export function avisProlongation(monde: Monde, c: Contrat): { garder: boolean; s
   const continuite = p.poste.startsWith('pilote') ? PRIME_CONTINUITE.pilote : PRIME_CONTINUITE.personnel;
   const remplacant = meilleurLibre(monde, c.poste, e);
   const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) : 0;
-  const jeune = c.poste === 'pilote_titulaire' ? attraitJeune(monde, p, e) : 0;
+  const jeune = c.poste === 'pilote_titulaire' ? attraitJeune(monde, p, e) - bonusEspoir(monde, p, e) : 0;
   const interet = niveauMetier(p) - remplacant + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + resultats - jeune;
   const audace = tp ? (tp.traits['risque'] ?? 10) / 20 : 0.5;
   const budget = Math.min(1, e.budgetMEUR / 400);

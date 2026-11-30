@@ -2,11 +2,14 @@
 
 | Cas | Résultat |
 |---|---|
-| Tous | 36 % gardés (589) |
-| Moins de points que son coéquipier | 29 % gardés (277) |
-| … nettement (au moins 30 points de moins) | 30 % gardés (177) |
-| Plus de points que son coéquipier | 43 % gardés (312) |
-| 33 ans ou plus | 33 % gardés (127) |
+| Tous | 36 % gardés (589) — écurie : 267, pilote parti : 57, retraite : 52 |
+| Moins de points que son coéquipier | 29 % gardés (277) — écurie : 159, pilote parti : 16, retraite : 22 |
+| … nettement (au moins 30 points de moins) | 30 % gardés (177) — écurie : 101, pilote parti : 10, retraite : 13 |
+| Plus de points que son coéquipier | 43 % gardés (312) — écurie : 108, pilote parti : 41, retraite : 30 |
+| 33 ans ou plus | 33 % gardés (127) — écurie : 30, pilote parti : 15, retraite : 40 |
+| 33 ans ou plus et moins de points que son coéquipier | 23 % gardés (48) — écurie : 15, pilote parti : 8, retraite : 14 |
+| 24 ans ou moins, battu par un coéquipier d'au moins 2 points de niveau de plus | 11 % gardés (28) — écurie : 25, pilote parti : 0, retraite : 0 |
+| Hadjard en fin de contrat | 45 % gardés (22) — écurie : 9, pilote parti : 2, retraite : 1 |
 | Âge moyen du remplaçant (non gardés) | 26.0 ans (372) |
 | Remplaçant de 23 ans ou moins | 137 sur 372 |
 
