@@ -9,7 +9,7 @@ const N = Number(process.argv[3] ?? 6), S = Number(process.argv[4] ?? 8);
 const eng = await import(`${racine}/src/engine/index.ts`);
 const { lireDonneesGrille2026 } = await import(`${racine}/src/platform/node/donnees.ts`);
 const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
-const t = { saisons: 0, signPilotes: 0, signPersonnel: 0, debPilotes: 0, debPersonnel: 0, indemnites: 0, refusEmployeur: 0, accordEmployeur: 0, contreAttaques: 0, stars: 0, starsFond: 0, starsMoinsPaye: 0, salaireMoyen: 0 };
+const t = { saisons: 0, signPilotes: 0, signPersonnel: 0, debPilotes: 0, debPersonnel: 0, indemnites: 0, refusEmployeur: 0, accordEmployeur: 0, contreAttaques: 0, stars: 0, starsFond: 0, starsMoinsPaye: 0, salaireMoyen: 0, avecClause: 0, clausesDeclenchees: 0, departsClause: 0 };
 for (let g = 1; g <= N; g++) {
   const m = sc.creerMonde(g);
   const mo = sc.creerMoteur();
@@ -32,6 +32,12 @@ for (let g = 1; g <= N; g++) {
         const org = e.acteurs.find((a: any) => a.role === 'organisation')?.id;
         if (pilote) { t.signPilotes++; t.salaireMoyen += Number(e.contexte.salaire ?? 0); } else t.signPersonnel++;
         if (e.contexte.debauchage) { if (pilote) t.debPilotes++; else t.debPersonnel++; t.indemnites += Number(e.contexte.indemnite ?? 0); }
+        const ct = (eng.table(m, eng.TABLES.contrats) as any)[e.contexte.contrat];
+        if (pilote && ct?.clauses?.sortieResultats) t.avecClause++;
+        if (pilote && e.contexte.indemnite === 0) {
+          const ancien = (Object.values(eng.table(m, eng.TABLES.contrats)) as any[]).find((x) => x.personne === pers && x.type === 'emploi' && x.statut === 'actif' && x.organisation !== org && x.clauses?.sortieLibreJusqua);
+          if (ancien) t.departsClause++;
+        }
         if (pilote && top5.has(pers)) {
           t.stars++;
           if (rangPrec(org) >= 7) t.starsFond++;
@@ -42,6 +48,7 @@ for (let g = 1; g <= N; g++) {
       if (e.type === 'marche.rachat_refuse') t.refusEmployeur++;
       if (e.type === 'marche.rachat_accepte') t.accordEmployeur++;
       if (e.type === 'marche.contre_attaque') t.contreAttaques++;
+      if (e.type === 'marche.clause_sortie') t.clausesDeclenchees++;
     }
   }
   t.saisons += S;
@@ -61,4 +68,7 @@ console.log(`| Contre-attaques (prolongation + augmentation) par saison | ${parS
 console.log(`| Signatures d'une star (top 5 en niveau) par saison | ${parS(t.stars)} |`);
 console.log(`| … dont avec une écurie classée 7e ou plus loin | ${parS(t.starsFond)} |`);
 console.log(`| … dont pour un salaire inférieur à l'actuel | ${parS(t.starsMoinsPaye)} |`);
+console.log(`| Signatures avec clause de sortie imposée | ${parS(t.avecClause)} |`);
+console.log(`| Clauses déclenchées (pas les podiums) | ${parS(t.clausesDeclenchees)} |`);
+console.log(`| Départs grâce à une clause | ${parS(t.departsClause)} |`);
 console.log(`| Salaire moyen signé, pilotes (M€) | ${t.signPilotes ? (t.salaireMoyen / t.signPilotes).toFixed(1) : '—'} |`);
