@@ -82,3 +82,20 @@
 .mini-trace { position: relative; height: 110px; border-radius: 10px; overflow: hidden; margin: 6px 0; border: 1px solid var(--line); }
 .mini-trace .piste-direct { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
 @media (max-height: 500px) { .mini-trace { height: 80px; } }
+
+/* Réactions des supporters (dépêche « réseaux sociaux »). */
+.depeche.social .depeche-source { background: linear-gradient(160deg, #10324a, #1d8ac9); }
+.posts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
+.posts li { background: #1f252f; border-radius: 10px; padding: 7px 10px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.posts strong { color: #5ec8e5; font-size: .82rem; grid-column: 1 / -1; }
+.posts span { font-size: .9rem; color: #e3e7ec; }
+.posts small { color: #ff7a8a; align-self: end; font-size: .75rem; }
+
+/* Téléphone en paysage : bandeaux d'écran et vignette plus compacts. */
+@media (max-height: 430px) {
+  .bandeau-ecran { min-height: 44px; padding: 5px 12px; margin: 4px 0 0; }
+  .bandeau-ecran h2 { font-size: 1rem; }
+  .bandeau-ecran p { display: none; }
+  .vignette-podium { min-height: 56px; }
+  .jeu .carte > h3:first-child { padding: 6px 12px; font-size: .95rem; }
+}

@@ -3,9 +3,44 @@
  * joueur, ou les grands titres) s'affichent un à un, comme un fil d'actualité. Affichage seulement : les articles viennent du moteur.
  */
 import { useState } from 'preact/hooks';
-import { articles, ecurieDuJoueur, medias, table, TABLES, texteArticle, type Article, type Media, type Monde, type Personne } from '../../engine';
+import { articles, ecurieDuJoueur, medias, table, TABLES, texteArticle, type Article, type Ecurie, type GrandPrix, type Media, type Monde, type Personne } from '../../engine';
 
-export interface Depeche { titre: string; texte: string; media: string; type: string; date: string }
+export interface Post { pseudo: string; texte: string; jaime: number }
+export interface Depeche { titre: string; texte: string; media: string; type: string; date: string; posts?: Post[] }
+
+/*
+ * Réactions des supporters (30/11) : après un Grand Prix couru pendant la simulation, quelques messages façon réseau social, tirés du
+ * résultat de nos pilotes. Affichage seulement ; pseudos et textes fictifs ; choix stable (dérivé de l'identifiant du Grand Prix).
+ */
+const PSEUDOS = ['@TifosiDuDimanche', '@PneusTendres', '@LeMuretDesStands', '@VirageUn', '@DRSouvert', '@FanDeLaPremiereHeure', '@ChronoMaison', '@DrapeauADamier', '@AspirationMax', '@TribuneNord', '@GommeUsee', '@PitWallFR'];
+const MODELES: Record<string, string[]> = {
+  victoire: ['QUELLE COURSE !!! {p} vainqueur, je n’y crois pas 🏆', '{p} qui gagne avec {e}, c’est historique 😭', 'J’ai hurlé dans mon salon. Bravo {p} 🔥'],
+  podium: ['Podium pour {p} ! {e} est de retour 🍾', '{p} sur la boîte, quelle fierté', 'On voulait du spectacle, {p} nous l’a donné 👏'],
+  points: ['Des points pour {p}, on prend 💪', '{p} {r}e, solide. On construit.', 'Pas spectaculaire mais efficace, {p} dans les points.'],
+  rien: ['{p} {r}e… il va falloir trouver de la vitesse 😬', 'Dimanche compliqué pour {e}. On y croit quand même.', 'Le stratège de {e} doit nous expliquer quelque chose 🤔'],
+  abandon: ['Abandon de {p}… le cœur brisé 💔', 'Encore un abandon pour {e}, la fiabilité doit suivre 😤', 'Rien ne va ce week-end pour {p}.'],
+};
+const hache = (x: string) => { let h = 7; for (const c of x) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+
+/** Réactions au dernier Grand Prix couru (s'il est nouveau : absent de `gpAvant`). */
+export function reactionsSupporters(m: Monde, gpAvant: Set<string>): Depeche | null {
+  const e = ecurieDuJoueur(m);
+  if (!e) return null;
+  const ec = table(m, TABLES.ecuries)[e] as unknown as Ecurie;
+  const gp = (Object.values(table(m, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => g.termine && !gpAvant.has(g.id)).sort((a, b) => b.saison - a.saison || b.manche - a.manche)[0];
+  if (!gp) return null;
+  const nom = (id: string) => (table(m, TABLES.personnes)[id] as unknown as Personne | undefined)?.nom ?? id;
+  const nos = gp.resultats.filter((r) => r.ecurie === e);
+  if (!nos.length) return null;
+  const posts: Post[] = nos.map((r, i) => {
+    const cle = r.position === 1 ? 'victoire' : r.position && r.position <= 3 ? 'podium' : r.position && r.points > 0 ? 'points' : r.position ? 'rien' : 'abandon';
+    const h = hache(`${gp.id}|${r.pilote}`);
+    const modele = MODELES[cle]![h % MODELES[cle]!.length]!;
+    return { pseudo: PSEUDOS[(h >>> 3) % PSEUDOS.length]!, texte: modele.replace('{p}', nom(r.pilote)).replace('{e}', ec.nom).replace('{r}', String(r.position ?? '')), jaime: 40 + ((h >>> 5) % 900) * (cle === 'victoire' ? 9 : cle === 'podium' ? 4 : 1) + i };
+  });
+  const meilleur = nos.filter((r) => r.position).sort((a, b) => a.position! - b.position!)[0];
+  return { titre: meilleur ? `${nom(meilleur.pilote)} ${meilleur.position}${meilleur.position === 1 ? 'er' : 'e'} : les supporters réagissent` : 'Les supporters réagissent', texte: '', media: 'Réseaux sociaux', type: 'social', date: `${gp.saison} · manche ${gp.manche}`, posts };
+}
 
 /** Les dépêches à montrer : articles parus depuis `avant` (identifiants déjà vus), au plus 3, les plus importants d'abord. */
 export function nouvellesDepeches(m: Monde, avant: Set<string>): Depeche[] {
@@ -38,6 +73,7 @@ export function Depeches({ liste, fermer }: { liste: Depeche[]; fermer: () => vo
         <div class="depeche-corps">
           <h3>{d.titre}</h3>
           {d.texte && <p>{d.texte}</p>}
+          {d.posts && <ul class="posts">{d.posts.map((x, j) => <li key={j}><strong>{x.pseudo}</strong><span>{x.texte}</span><small>♥ {x.jaime.toLocaleString('fr-FR')}</small></li>)}</ul>}
           <div class="depeche-pied">
             <span class="muted petit">{i + 1} / {liste.length}</span>
             <span class="actions">

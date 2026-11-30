@@ -24,7 +24,7 @@ import { TraceStatique } from './PisteDirect';
 import { QualifDirect } from './QualifDirect';
 import './jeu.css';
 import './theme.css';
-import { Depeches, nouvellesDepeches, type Depeche } from './Depeches';
+import { Depeches, nouvellesDepeches, reactionsSupporters, type Depeche } from './Depeches';
 
 export type Ecran = 'tableau' | 'actualites' | 'equipe' | 'marche' | 'technique' | 'finances' | 'championnat' | 'circuits' | 'archives' | 'direction' | 'reglages';
 /** Sur téléphone, les 4 premiers écrans sont dans la barre du bas ; les autres derrière « Plus ». */
@@ -71,10 +71,12 @@ export function Jeu() {
     setMessage(null);
     setCalcul('Simulation…');
     const articlesAvant = new Set(Object.keys(table(p.monde, TABLES.articles)));
+    const gpAvant = new Set((Object.values(table(p.monde, TABLES.grandsPrix)) as unknown as { id: string; termine?: boolean }[]).filter((g) => g.termine).map((g) => g.id));
     const r = await avancer(p, mode, (n) => setCalcul(`Simulation… ${n} semaine(s)`));
     setCalcul(null);
     // Habillage : les dépêches marquantes de la période s'affichent une à une (comme un fil d'actualité).
-    setDepeches(nouvellesDepeches(p.monde, articlesAvant));
+    const reactions = reactionsSupporters(p.monde, gpAvant);
+    setDepeches([...nouvellesDepeches(p.monde, articlesAvant), ...(reactions ? [reactions] : [])]);
     const textes: Record<ArretAvance, string> = {
       course: '🏁 C’est la semaine du Grand Prix : regardez la course en direct ou laissez-la se simuler (tableau de bord).',
       bloquante: '❗ Une demande attend votre réponse : répondez-y (ou choisissez « ne pas répondre ») pour continuer.', decision: 'Arrêt : une décision vous attend.', urgence: 'Arrêt : l’échéance d’une décision approche.', derniere_chance: 'Arrêt : dernière semaine pour répondre à une décision.', marche: 'Le marché des transferts est ouvert.', message_marche: '📨 Nouveau message du marché des transferts (voir la boîte de réception).',

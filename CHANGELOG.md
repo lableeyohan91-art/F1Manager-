@@ -961,3 +961,10 @@ Aucun code à ce stade.
 - Une signature faite à l'intersaison (après la semaine des fins de contrat) pour la saison suivante prend effet tout de suite.
 - Format de sauvegarde 45.
 - D-219 bis : à la limite de son seuil, **c'est la star qui impose la clause de sortie** (au seuil même : un podium la 1re saison ; un rang au-dessus : deux podiums en deux saisons). L'IA ajoute d'elle-même la clause exigée à ses offres.
+
+## Décors et réactions (30/11/2026)
+
+### Ajouté
+- **Les 30 circuits ont leur décor vu de dessus** (images du porteur), chacun vérifié en superposant notre vrai tracé : course, qualifications et accueil.
+- **Réactions des supporters** après chaque Grand Prix simulé (dépêche « réseaux sociaux ») : un message par pilote de l'écurie selon son résultat (victoire, podium, points, course ratée, abandon). Pseudos et textes fictifs.
+- Téléphone en paysage : bandeaux d'écran et titres de cartes plus compacts.
