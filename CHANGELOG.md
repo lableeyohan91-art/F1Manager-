@@ -999,3 +999,6 @@ Aucun code à ce stade.
 - **File d'attente des projets de pièces** (D-223) dans l'écran Voiture : jusqu'à 6 projets, lancés seuls dans l'ordre dès que possible.
 - **Recruter un pilote de réserve** (D-224) : choix « titulaire / réserve » dans une offre.
 - Rapport `docs/rapports/bilan-joueur-2/rapport.md`.
+- **D-226 : acheter un pilote sous contrat dépend du prix** : vous fixez l'indemnité (jusqu'à 5 fois la base) ; après un refus, l'écurie annonce son prix et vous pouvez revenir avec plus.
+- **Résultat du Grand Prix** en tête des dépêches après chaque course : places, places gagnées depuis la grille, points, duel des coéquipiers, championnat et objectif du propriétaire (audit externe, idée 2).
+- Le message d'avertissement du conseil explique d'où vient l'objectif et ce qui évite un nouvel avertissement (audit externe, idée 3a).

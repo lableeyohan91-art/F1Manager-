@@ -490,7 +490,7 @@ function evaluerTeamPrincipal(monde: Monde, e: Ecurie): void {
     type: 'conseil.avertissement', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }], importance: joueur ? 5 : 3, visibilite: 'public',
     contexte: { ecarts, attendu, objectif, rang: rangs[0] ?? null },
     texte: joueur
-      ? `Le conseil de ${e.nom} vous adresse un avertissement : les résultats sont loin de ce que permettent les moyens de l'écurie (${attendu}e attendu). Objectif de la saison : finir ${objectif}e ou mieux, sinon vous serez remplacé.`
+      ? `Le conseil de ${e.nom} vous adresse un avertissement : les résultats sont loin de ce que permet ce que vous avez trouvé en arrivant (voiture, installations et budget utilisable : ${attendu}e attendu ; ${rangs.length ? `vos dernières saisons : ${rangs.map((r) => `${r}e`).join(', ')}` : 'pas encore de saison complète'}). Objectif de la saison : finir ${objectif}e ou mieux, sinon vous serez remplacé. Une progression d'au moins ${CONSEIL.progressionPlaces} places en une saison suffit à éviter un nouvel avertissement.`
       : `Le conseil de ${e.nom} avertit son team principal, ${tp.prenom} ${tp.nom} : finir ${objectif}e ou mieux cette saison.`,
   });
 }

@@ -47,11 +47,40 @@ Avertissements suivis sur l'état des écuries (4 graines × 8 saisons, `tools/d
   titulaire en place juge moins bien une offre de réserviste (`OFFRE_RESERVE.malusTitulaire`). L'IA ne change pas sa façon de recruter
   (elle pourvoit toujours sa réserve comme avant). Test `tests/offre-reserve.test.ts`.
 
-## 4. Transferts payants refusés (4 sur 5) — diagnostic, pas encore de changement
+## 4. Vente d'une personne sous contrat (D-226)
 
-La règle d'une écurie de l'IA pour vendre un pilote sous contrat (`iaCede`) **ne regarde jamais l'indemnité proposée** : elle vend
-seulement si le pilote est nettement moins bon que son coéquipier, ou si elle est en crise. Payer plus ne change donc rien : ce n'est
-pas réaliste. Proposition soumise au porteur (fiche à suivre).
+**Diagnostic** : la règle d'une écurie de l'IA pour vendre (`iaCede`) **ne regardait jamais l'indemnité proposée** : elle vendait
+seulement un pilote nettement moins bon que son coéquipier, ou en crise. Payer plus ne changeait rien.
+
+**Nouvelle règle** (porteur : « oui ok ») : l'écurie vend si l'indemnité offerte atteint son prix = indemnité de base × un facteur :
+meilleur pilote × 2,5, autre pilote × 1, pilote nettement moins bon × 0,6 ; personnel pilier × 2,5 ; remplaçant libre disponible × 0,85,
+sinon × 1,3 ; besoin d'argent (trésorerie < 20 M€) × 0,7 ; crise : elle vend toujours. L'acheteur peut offrir jusqu'à 5 fois
+l'indemnité de base. Après un refus, l'employeur annonce son prix (arrondi à 5 M€ au-dessus) ou dit « pas à vendre » ; on peut revenir
+deux fois dans la saison, avec plus. Tests : `tests/rachat-employeur.test.ts`.
+
+Mesure, marché de l'IA, 6 graines × 8 saisons, mêmes graines (`marche-avant-d226.md`, `marche-apres-d226.md`) :
+
+| Indicateur (par saison) | Avant | Après |
+|---|---|---|
+| Signatures de pilotes titulaires | 6,23 | 6,50 |
+| Signatures de personnel | 15,98 | 15,25 |
+| Pilotes rachetés sous contrat | 0,08 | 0,04 |
+| Personnel racheté sous contrat | 0,23 | 0,08 |
+| Indemnités versées (M€) | 0,65 | 0,30 |
+| Rachats refusés / acceptés par l'employeur | 1,38 / 0,88 | 1,90 / 0,58 |
+| Contre-attaques | 0,94 | 1,44 |
+| Signatures d'une star | 1,48 | 1,50 |
+| … avec une écurie 7e ou plus loin | 0,04 | 0,02 |
+| Signatures avec clause imposée | 0,56 | 0,63 |
+| Salaire moyen signé, pilotes (M€) | 15,7 | 15,5 |
+
+- **Défavorable** : l'IA rachète **moins** qu'avant (personnel 0,23 → 0,08, pilotes 0,08 → 0,04). Cause : l'IA acheteuse offre
+  toujours l'indemnité de base ; sans remplaçant libre, le prix est au-dessus (× 1,3), et le personnel non pilier, cédé d'office avant,
+  ne l'est plus. Le joueur, lui, peut maintenant payer plus. Piste (non appliquée, D-095) : l'IA acheteuse surenchérit jusqu'au prix
+  annoncé quand la cible vaut l'effort.
+- **À signaler** : l'indemnité de base d'un pilier sous long contrat est très élevée (exemple mesuré : 303 M€ pour le meilleur pilote
+  de McLarren après sa prolongation), multipliée ensuite par 2,5 : en pratique, un pilier n'est pas à vendre. C'est réaliste pour une
+  star, peut-être trop pour un bon pilote ; formule `RACHAT.multipleIndemnite` (salaire × années restantes × 2) à revoir avec le porteur.
 
 ## 5. Non reproduit
 

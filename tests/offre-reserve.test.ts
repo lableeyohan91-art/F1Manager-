@@ -29,7 +29,7 @@ describe('Offre pour un poste de réserviste', () => {
     const m = sc.creerMonde(5);
     const ps = Object.values(table(m, TABLES.personnes)) as unknown as Personne[];
     const t = ps.find((p) => p.statut === 'actif' && p.poste === 'pilote_titulaire' && p.ecurie !== 'eq_haas')!;
-    const base = { organisation: 'eq_haas', decideur: 'eq_haas', salaireMEUR: 5, dureeAnnees: 2, promesses: [] as string[], prolongation: false };
+    const base = { organisation: 'eq_haas', decideur: 'eq_haas', salaireMEUR: 5, dureeAnnees: 2, promesses: [] as never[], prolongation: false };
     const uT = evaluerOffre(m, t, { ...base, poste: 'pilote_titulaire' }).utilite;
     const uR = evaluerOffre(m, t, { ...base, poste: 'pilote_reserve' }).utilite;
     expect(uR).toBeLessThan(uT);

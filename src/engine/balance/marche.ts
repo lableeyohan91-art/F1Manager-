@@ -58,6 +58,25 @@ export const INERTIE_CONTRAT = 0.12;
 export const RACHAT_EMPLOYEUR = { niveauPilierPersonnel: 15 };
 
 /**
+ * D-226 (bilan joueur n°2, porteur 30/11 : « oui ok ») — vente d'une personne sous contrat par une écurie de l'IA : elle accepte si
+ * l'indemnité offerte atteint son prix, soit l'indemnité de base (`indemniteExigee`) × un facteur selon :
+ * - la valeur de la personne pour elle : meilleur pilote `meilleur`, autre pilote `second`, pilote nettement moins bon que son coéquipier
+ *   (ancienne règle) `moinsBon` ; personnel : pilier (niveau ≥ RACHAT_EMPLOYEUR.niveauPilierPersonnel) `pilier`, autre `second` ;
+ * - un remplaçant disponible (personne libre, même métier, à `margeRemplacant` point de niveau au plus) : × `avecRemplacant`, sinon
+ *   × `sansRemplacant` ;
+ * - un besoin d'argent (trésorerie sous `tresorerieBesoinMEUR` M€) : × `besoinArgent` ; une écurie en crise vend toujours (inchangé).
+ * L'acheteur peut offrir plus que l'indemnité de base, jusqu'à `multipleMaxOffre` fois. Valeurs PROVISOIRES (D-120).
+ * Avant (D-216 B1) : l'indemnité offerte n'était jamais regardée.
+ */
+export const VENTE_SOUS_CONTRAT = {
+  meilleur: 2.5, second: 1, moinsBon: 0.6, pilier: 2.5,
+  avecRemplacant: 0.85, sansRemplacant: 1.3, margeRemplacant: 1,
+  besoinArgent: 0.7, tresorerieBesoinMEUR: 20, multipleMaxOffre: 5,
+  /** Après un refus, l'employeur dit son prix, arrondi au-dessus à `arrondiPrixMEUR` M€ ; l'acheteur peut revenir `relancesMax` fois dans la saison avec plus. */
+  arrondiPrixMEUR: 5, relancesMax: 2,
+};
+
+/**
  * Bilan joueur n°2 (porteur, 30/11 : « on veut recruter le réserviste aussi ») : une offre peut proposer le poste de pilote de réserve
  * (une place par écurie, comme avant). Un pilote titulaire ne redescend pas volontiers réserviste : malus d'utilité `malusTitulaire`
  * (sans unité, même échelle que les aspirations). Valeur PROVISOIRE (D-120).

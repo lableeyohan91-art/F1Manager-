@@ -3,10 +3,10 @@
  * joueur, ou les grands titres) s'affichent un à un, comme un fil d'actualité. Affichage seulement : les articles viennent du moteur.
  */
 import { useState } from 'preact/hooks';
-import { articles, ecurieDuJoueur, medias, table, TABLES, texteArticle, type Article, type Ecurie, type GrandPrix, type Media, type Monde, type Personne } from '../../engine';
+import { articles, ecurieDuJoueur, medias, table, TABLES, texteArticle, type Article, type Ecurie, type Finances, type GrandPrix, type Media, type Monde, type Personne, type Saison } from '../../engine';
 
 export interface Post { pseudo: string; texte: string; jaime: number }
-export interface Depeche { titre: string; texte: string; media: string; type: string; date: string; posts?: Post[] }
+export interface Depeche { titre: string; texte: string; media: string; type: string; date: string; posts?: Post[]; lignes?: string[] }
 
 /*
  * Réactions des supporters (30/11) : après un Grand Prix couru pendant la simulation, quelques messages façon réseau social, tirés du
@@ -42,6 +42,62 @@ export function reactionsSupporters(m: Monde, gpAvant: Set<string>): Depeche | n
   return { titre: meilleur ? `${nom(meilleur.pilote)} ${meilleur.position}${meilleur.position === 1 ? 'er' : 'e'} : les supporters réagissent` : 'Les supporters réagissent', texte: '', media: 'Réseaux sociaux', type: 'social', date: `${gp.saison} · manche ${gp.manche}`, posts };
 }
 
+/**
+ * Audit externe du 30/11, idée 2 — carte « Résultat du Grand Prix » après une course simulée ou regardée : place de nos pilotes et
+ * places gagnées depuis la grille, points, duel des coéquipiers sur la saison, position au championnat et écart avec l'objectif du
+ * propriétaire. Affichage seulement : tout vient des résultats gardés par le moteur.
+ */
+export function resultatGrandPrix(m: Monde, gpAvant: Set<string>): Depeche | null {
+  const e = ecurieDuJoueur(m);
+  if (!e) return null;
+  const gps = (Object.values(table(m, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => g.termine);
+  const gp = gps.filter((g) => !gpAvant.has(g.id)).sort((a, b) => b.saison - a.saison || b.manche - a.manche)[0];
+  if (!gp) return null;
+  const nom = (id: string) => { const p = table(m, TABLES.personnes)[id] as unknown as Personne | undefined; return p ? `${p.prenom} ${p.nom}` : id; };
+  const nos = gp.resultats.filter((r) => r.ecurie === e);
+  if (!nos.length) return null;
+  const lignes: string[] = nos.map((r) => {
+    const grille = (r.explication as { grille?: number } | undefined)?.grille;
+    const gain = r.position && grille ? grille - r.position : 0;
+    const depuis = grille ? ` (parti ${grille}e${gain ? `, ${gain > 0 ? '+' : ''}${gain} place${Math.abs(gain) > 1 ? 's' : ''}` : ''})` : '';
+    return r.position ? `${nom(r.pilote)} : ${r.position}e${depuis}, ${r.points} point${r.points > 1 ? 's' : ''}` : `${nom(r.pilote)} : abandon${depuis}`;
+  });
+  // Duel des coéquipiers sur la saison (courses où les deux étaient au départ).
+  if (nos.length === 2) {
+    const [a, b] = nos.map((r) => r.pilote) as [string, string];
+    let va = 0, vb = 0, qa = 0, qb = 0;
+    for (const g of gps.filter((x) => x.saison === gp.saison)) {
+      const ra = g.resultats.find((r) => r.pilote === a), rb = g.resultats.find((r) => r.pilote === b);
+      if (!ra || !rb) continue;
+      const pa = ra.position ?? 99, pb = rb.position ?? 99;
+      if (pa < pb) va++; else if (pb < pa) vb++;
+      const ga = (ra.explication as { grille?: number } | undefined)?.grille, gb = (rb.explication as { grille?: number } | undefined)?.grille;
+      if (ga && gb) { if (ga < gb) qa++; else qb++; }
+    }
+    const nomCourt = (id: string) => (table(m, TABLES.personnes)[id] as unknown as Personne | undefined)?.nom ?? id;
+    lignes.push(`Duel de la saison : ${nomCourt(a)} ${va} – ${vb} ${nomCourt(b)} en course${qa + qb ? `, ${qa} – ${qb} en qualifications` : ''}`);
+  }
+  // Championnat et objectif du propriétaire.
+  const s = table(m, TABLES.saisons)[`ssn_${gp.saison}`] as unknown as Saison | undefined;
+  if (s) {
+    const cl = [...s.constructeurs].sort((x, y) => y.points - x.points);
+    const i = cl.findIndex((c) => c.ecurie === e);
+    if (i >= 0) {
+      const restantes = s.calendrier.length - gp.manche;
+      const devant = i > 0 ? `, ${cl[i - 1]!.points - cl[i]!.points} points derrière l'écurie ${i}e` : '';
+      lignes.push(`Championnat : ${i + 1}e avec ${cl[i]!.points} points${devant} ; ${restantes} course${restantes > 1 ? 's' : ''} restante${restantes > 1 ? 's' : ''}`);
+      const fi = (Object.values(table(m, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === e);
+      const obj = fi?.objectifProprietaire;
+      if (obj && obj.annee === gp.saison) {
+        const cible = cl[obj.place - 1];
+        lignes.push(i + 1 <= obj.place ? `Objectif du propriétaire (${obj.place}e ou mieux) : tenu pour l'instant` : `Objectif du propriétaire (${obj.place}e ou mieux) : il manque ${cible ? cible.points - cl[i]!.points + 1 : '?'} points`);
+      }
+    }
+  }
+  const meilleur = nos.filter((r) => r.position).sort((a, b) => a.position! - b.position!)[0];
+  return { titre: meilleur ? `Résultat : ${nom(meilleur.pilote)} ${meilleur.position}${meilleur.position === 1 ? 'er' : 'e'}` : 'Résultat : week-end sans arrivée', texte: '', media: 'Votre équipe', type: 'resultat', date: `${gp.saison} · manche ${gp.manche}`, lignes };
+}
+
 /** Les dépêches à montrer : articles parus depuis `avant` (identifiants déjà vus), au plus 3, les plus importants d'abord. */
 export function nouvellesDepeches(m: Monde, avant: Set<string>): Depeche[] {
   const e = ecurieDuJoueur(m);
@@ -73,6 +129,7 @@ export function Depeches({ liste, fermer }: { liste: Depeche[]; fermer: () => vo
         <div class="depeche-corps">
           <h3>{d.titre}</h3>
           {d.texte && <p>{d.texte}</p>}
+          {d.lignes && <ul class="liste-faits">{d.lignes.map((x, j) => <li key={j}>{x}</li>)}</ul>}
           {d.posts && <ul class="posts">{d.posts.map((x, j) => <li key={j}><strong>{x.pseudo}</strong><span>{x.texte}</span><small>♥ {x.jaime.toLocaleString('fr-FR')}</small></li>)}</ul>}
           <div class="depeche-pied">
             <span class="muted petit">{i + 1} / {liste.length}</span>

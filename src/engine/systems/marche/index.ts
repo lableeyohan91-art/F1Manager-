@@ -17,7 +17,7 @@ import { causesConnues, dernierFait, noterFaitDepart } from '../humain/causes';
 import { AGE_MINIMAL_F1 } from '../../balance/carriere';
 import { PRIME_CONTINUITE, SEMAINE_FIN_CONTRATS, STAR_NEGOCIATION } from '../../balance/contrats';
 import { SOUVENIRS_DEPARTS } from '../../balance/departs';
-import { CANDIDATURES, DEPART_GROUPE, PERSONNEL_MARCHE, RACHAT, RACHAT_EMPLOYEUR, CONTRE_ATTAQUE, FENETRE, HORIZON, INERTIE_CONTRAT, MERCATO, OFFRE_MARCHE, PLAN_MARCHE, PREDATEUR, TOURS_MARCHE } from '../../balance/marche';
+import { CANDIDATURES, DEPART_GROUPE, PERSONNEL_MARCHE, RACHAT, RACHAT_EMPLOYEUR, VENTE_SOUS_CONTRAT, CONTRE_ATTAQUE, FENETRE, HORIZON, INERTIE_CONTRAT, MERCATO, OFFRE_MARCHE, PLAN_MARCHE, PREDATEUR, TOURS_MARCHE } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement, type Evenement } from '../../core/evenements';
 import { nouvelIdentifiant } from '../../core/identifiants';
@@ -329,12 +329,30 @@ export function motifRefusOffre(monde: Monde, auteur: string, prm: Record<string
   }
   const refus = motifRefusEngagement(monde, e, p, prm['salaire'], prm['duree'], debut, poste, remplace);
   if (refus) return refus;
+  // D-226 : l'acheteur peut proposer plus que l'indemnité de base, pour convaincre l'employeur.
+  if (prm['indemnite'] !== undefined) {
+    const d = disponibilite(monde, p, e, Number(debut), undefined, poste);
+    const v = prm['indemnite'];
+    if (typeof d === 'string' || !d.beneficiaire) return 'Indemnité : seulement pour une personne sous contrat.';
+    if (typeof v !== 'number' || !Number.isFinite(v)) return 'Indemnité : un montant en M€.';
+    if (v < d.indemniteMEUR) return `Indemnité : au moins ${d.indemniteMEUR} M€ (indemnité de base).`;
+    if (v > d.indemniteMEUR * VENTE_SOUS_CONTRAT.multipleMaxOffre) return `Indemnité : au plus ${arrondi(d.indemniteMEUR * VENTE_SOUS_CONTRAT.multipleMaxOffre)} M€.`;
+    const fi = finances(monde, e.id);
+    if (fi && fi.tresorerieMEUR < v) return `Trésorerie insuffisante pour verser l’indemnité (${v} M€).`;
+  }
   const miennes = offresMarche(monde).filter((o) => o.ecurie === e.id && (o.statut === 'en_attente' || o.statut === 'contre_offre'));
   const existante = miennes.find((o) => o.personne === p.id);
   if (existante && existante.statut === 'en_attente') return 'Une offre est déjà en attente de réponse.';
   if (existante && existante.tour + 1 >= TOURS_MARCHE) return 'Dernier tour de négociation déjà joué.';
   if (!existante && miennes.length >= approchesMax(monde, e.id)) return 'Le département recrutement n’a plus de capacité d’approche disponible.';
-  if (offresMarche(monde).some((o) => o.ecurie === e.id && o.personne === p.id && o.statut === 'refusee')) return 'Cette personne a déjà refusé une offre de l’écurie cette saison.';
+  // D-226 : un refus de l'employeur (pas de la personne) laisse revenir avec une indemnité plus élevée, au plus `relancesMax` fois.
+  const refusees = offresMarche(monde).filter((o) => o.ecurie === e.id && o.personne === p.id && o.statut === 'refusee');
+  if (refusees.some((o) => !o.refusEmployeur)) return 'Cette personne a déjà refusé une offre de l’écurie cette saison.';
+  if (refusees.length) {
+    if (refusees.length > VENTE_SOUS_CONTRAT.relancesMax) return 'Son écurie a déjà refusé plusieurs offres cette saison.';
+    const derniere = Math.max(...refusees.map((o) => o.refusEmployeur!.indemniteMEUR));
+    if (typeof prm['indemnite'] !== 'number' || prm['indemnite'] <= derniere) return `Son écurie a refusé ${derniere} M€ : proposez une indemnité plus élevée.`;
+  }
   return null;
 }
 
@@ -357,7 +375,7 @@ function enregistrerOffre(monde: Monde, auteur: string, prm: Record<string, unkn
   o.statutN1 = prm['statutN1'] === true;
   if (prm['clauseSortie'] === 'podium_1' || prm['clauseSortie'] === 'podiums_2') o.clauseSortie = prm['clauseSortie'] as ClauseSortie; else delete o.clauseSortie;
   if (prm['remplace'] !== undefined) o.remplace = String(prm['remplace']);
-  o.indemniteMEUR = d.indemniteMEUR;
+  o.indemniteMEUR = d.beneficiaire && typeof prm['indemnite'] === 'number' ? Math.max(d.indemniteMEUR, arrondi(prm['indemnite'])) : d.indemniteMEUR;
   if (d.beneficiaire) o.beneficiaireIndemnite = d.beneficiaire;
   // D-216 (B1) : un rachat attend l'accord de l'employeur (déjà donné lors d'un tour précédent de la négociation : il reste acquis).
   const nouvelleDemande = !!d.beneficiaire && o.accordEmployeur !== 'accepte';
@@ -435,10 +453,15 @@ export const commandeReponseRachat: DefinitionCommande = {
     }
     o.statut = 'refusee';
     o.raisons = ['− son écurie refuse de le libérer'];
+    // D-226 : l'employeur décidé par l'IA annonce son prix (arrondi au-dessus), ou dit qu'il n'est pas à vendre.
+    const cedant = ecurie(monde, o.beneficiaireIndemnite ?? '');
+    const prix = !cedant || iaDecide(cedant, domainePoste(o.poste)) ? prixDeVente(monde, o) : null;
+    const annonce = prix !== null && prix <= indemniteBase(monde, o) * VENTE_SOUS_CONTRAT.multipleMaxOffre ? Math.ceil(prix / VENTE_SOUS_CONTRAT.arrondiPrixMEUR) * VENTE_SOUS_CONTRAT.arrondiPrixMEUR : null;
+    o.refusEmployeur = { indemniteMEUR: o.indemniteMEUR, prixAnnonceMEUR: annonce };
     const evt = ajouterEvenement(monde, {
       type: 'marche.rachat_refuse', acteurs, importance: 2, visibilite: 'prive', causes: causesConnues(monde, o.evenement),
-      contexte: { offre: o.id, indemnite: o.indemniteMEUR },
-      texte: `${nom(monde, o.beneficiaireIndemnite!)} refuse de libérer ${nom(monde, p.id)} : l'offre de ${nom(monde, o.ecurie)} (${o.indemniteMEUR} M€) est rejetée.`,
+      contexte: { offre: o.id, indemnite: o.indemniteMEUR, prixAnnonce: annonce },
+      texte: `${nom(monde, o.beneficiaireIndemnite!)} refuse de libérer ${nom(monde, p.id)} : l'offre de ${nom(monde, o.ecurie)} (${o.indemniteMEUR} M€) est rejetée. ${annonce !== null ? `Son prix : environ ${annonce} M€.` : 'Il n’est pas à vendre.'}`,
     });
     // « Selon son envie de partir » : l'offre le séduisait plus que rester (même seuil que sa propre réponse).
     const ce = contratEmploi(monde, p.id);
@@ -451,15 +474,42 @@ export const commandeReponseRachat: DefinitionCommande = {
 
 /** Règle de l'IA (RACHAT_EMPLOYEUR) : céder, sauf un pilier ; un pilier se cède quand même si les finances sont en crise. */
 export function iaCede(monde: Monde, o: OffreMarche): boolean {
+  const prix = prixDeVente(monde, o);
+  return prix !== null && o.indemniteMEUR >= prix;
+}
+
+/**
+ * D-226 : prix auquel l'employeur (IA) accepte de libérer la personne visée par l'offre (M€) ; 0 pour une écurie en crise ; null si
+ * l'offre ne vise pas un contrat d'emploi. Même règle pour toutes les écuries décidées par l'IA.
+ */
+/** Indemnité de base (D-216) du contrat visé par une offre, pour son acheteur et sa date de début. */
+function indemniteBase(monde: Monde, o: OffreMarche): number {
   const c = contratCede(monde, o);
-  if (!c || c.type !== 'emploi') return true;
+  const acheteur = ecurie(monde, o.ecurie);
+  return c && acheteur ? indemniteExigee(monde, c, acheteur, o.debut) : o.indemniteMEUR;
+}
+
+export function prixDeVente(monde: Monde, o: OffreMarche): number | null {
+  const c = contratCede(monde, o);
+  if (!c || c.type !== 'emploi') return 0;
   const fi = finances(monde, c.organisation);
-  if (fi && (fi.etatCrise === 'crise' || fi.etatCrise === 'administration')) return true;
+  if (fi && (fi.etatCrise === 'crise' || fi.etatCrise === 'administration')) return 0;
+  const acheteur = ecurie(monde, o.ecurie);
+  if (!acheteur) return null;
+  const V = VENTE_SOUS_CONTRAT;
   const p = table(monde, TABLES.personnes)[o.personne] as unknown as Personne;
-  if (!estPilote(c.poste)) return niveauMetier(p) < RACHAT_EMPLOYEUR.niveauPilierPersonnel;
-  const coequipier = contrats(monde).find((x) => x.type === 'emploi' && x.statut === 'actif' && x.organisation === c.organisation && x.poste === POSTE_MARCHE && x.personne !== p.id);
-  const niveauCoequipier = coequipier ? niveauMetier(table(monde, TABLES.personnes)[coequipier.personne] as unknown as Personne) : 0;
-  return niveauMetier(p) + PRIME_CONTINUITE.pilote < niveauCoequipier;
+  const niveau = niveauMetier(p);
+  let facteur: number;
+  if (estPilote(c.poste)) {
+    const coequipier = contrats(monde).find((x) => x.type === 'emploi' && x.statut === 'actif' && x.organisation === c.organisation && x.poste === POSTE_MARCHE && x.personne !== p.id);
+    const nc = coequipier ? niveauMetier(table(monde, TABLES.personnes)[coequipier.personne] as unknown as Personne) : 0;
+    facteur = niveau >= nc ? V.meilleur : niveau + PRIME_CONTINUITE.pilote < nc ? V.moinsBon : V.second;
+  } else facteur = niveau >= RACHAT_EMPLOYEUR.niveauPilierPersonnel ? V.pilier : V.second;
+  const remplacant = personnes(monde).some((x) => x.id !== p.id && x.statut === 'libre' && !x.joueur && (x.poste === c.poste || (estPilote(c.poste) && x.poste.startsWith('pilote')))
+    && niveauMetier(x) >= niveau - V.margeRemplacant && !contratSigne(monde, x.id));
+  facteur *= remplacant ? V.avecRemplacant : V.sansRemplacant;
+  if (fi && fi.tresorerieMEUR < V.tresorerieBesoinMEUR) facteur *= V.besoinArgent;
+  return arrondi(indemniteExigee(monde, c, acheteur, o.debut) * facteur);
 }
 
 /** Les employeurs décidés par l'IA (écuries de l'IA, domaine délégué du joueur, académies) répondent aux offres de rachat reçues. */

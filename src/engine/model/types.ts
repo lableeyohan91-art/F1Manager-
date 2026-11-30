@@ -1103,6 +1103,8 @@ export interface OffreMarche {
    * tant que son employeur n'a pas accepté l'indemnité. Absent : pas d'employeur à consulter (ou offre d'une ancienne sauvegarde).
    */
   accordEmployeur?: 'en_attente' | 'accepte';
+  /** D-226 : refusée par l'employeur pour cette indemnité (M€) ; prix qu'il a annoncé (null : pas à vendre). */
+  refusEmployeur?: { indemniteMEUR: number; prixAnnonceMEUR: number | null };
   /** D-216 (B2) : offre faite par le joueur lui-même (commande extérieure), pas par son équipe déléguée. */
   parJoueur?: boolean;
 }

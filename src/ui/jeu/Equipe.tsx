@@ -318,10 +318,15 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
   const [clause, setClause] = useState<string>(imposee ?? '');
   const occupants = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((q) => q.statut === 'actif' && q.ecurie === e.id && q.poste === postesPossibles[0]);
   const [remplace, setRemplace] = useState('');
+  const [indemnite, setIndemnite] = useState('');
+  // D-226 : dernier refus de son employeur cette saison (prix annoncé).
+  const refusPrec = (Object.values(table(m, TABLES.offres)) as unknown as { ecurie: string; personne: string; statut: string; refusEmployeur?: { indemniteMEUR: number; prixAnnonceMEUR: number | null } }[])
+    .filter((o) => o.ecurie === e.id && o.personne === x.id && o.statut === 'refusee' && o.refusEmployeur).map((o) => o.refusEmployeur!).sort((a, b) => b.indemniteMEUR - a.indemniteMEUR)[0];
   if (!postesPossibles.length) return <div class="carte"><p class="muted">Ce poste n’est pas ouvert au marché.</p></div>;
   const prm = () => ({
     ecurie: e.id, personne: x.id, poste: postesPossibles[0], salaire: Number(salaire.replace(',', '.')), duree: Number(duree), debut: m.date.annee + (sansContrat && maintenant ? 0 : 1),
     ...(postesPossibles[0] === 'pilote_titulaire' ? { statutN1: n1 } : {}), ...(remplace ? { remplace } : {}), ...(clause ? { clauseSortie: clause } : {}),
+    ...(indemnite && Number(indemnite.replace(',', '.')) > 0 ? { indemnite: Number(indemnite.replace(',', '.')) } : {}),
   });
   const v = verifier(partie, 'marche.offre', prm());
   const d = disponibilite(m, x, e, m.date.annee + 1, undefined, postesPossibles[0] as Poste);
@@ -335,7 +340,12 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
         </select></label>
       )}
       {sansContrat && <label class="case"><input type="checkbox" checked={maintenant} onChange={() => setMaintenant(!maintenant)} /> Sans contrat : le faire venir tout de suite (s’il accepte, il rejoint l’écurie dès la signature ; il faut une place libre cette saison)</label>}
-      {typeof d !== 'string' && d.beneficiaire && <p class="petit">Sous contrat avec {nomEcurie(m, d.beneficiaire)} : votre offre propose à son écurie une indemnité de <strong>{d.indemniteMEUR} M€</strong>. Elle accepte ou refuse de le libérer ; {x.prenom} {x.nom} ne répond qu’après son accord. L’indemnité n’est versée qu’à la signature.</p>}
+      {typeof d !== 'string' && d.beneficiaire && <>
+        <p class="petit">Sous contrat avec {nomEcurie(m, d.beneficiaire)} : votre offre propose une indemnité à son écurie (au moins <strong>{d.indemniteMEUR} M€</strong>). Elle accepte ou refuse de le libérer selon la somme, la valeur qu’il a pour elle, un remplaçant possible et ses besoins d’argent ; {x.prenom} {x.nom} ne répond qu’après son accord. L’indemnité n’est versée qu’à la signature.</p>
+        {/* D-226 : prix annoncé par l'employeur après un refus. */}
+        {refusPrec && <p class="alerte">Son écurie a refusé {refusPrec.indemniteMEUR} M€ : {refusPrec.prixAnnonceMEUR !== null ? <>elle en veut environ <strong>{refusPrec.prixAnnonceMEUR} M€</strong>.</> : 'il n’est pas à vendre.'}</p>}
+        <label class="champ">Indemnité proposée (M€) <input type="number" min={d.indemniteMEUR} step="0.5" value={indemnite || String(d.indemniteMEUR)} onInput={(v) => setIndemnite((v.target as HTMLInputElement).value)} /></label>
+      </>}
       {!enFenetre(m) && <p class="muted">Le marché est fermé : il ouvre en semaine 26 et ferme en semaine 48.</p>}
       {enFenetre(m) && <p class="muted petit">Le marché est ouvert toute l’année ; les autres écuries sont surtout actives de fin juin à fin novembre. Une offre sans réponse expire au bout de 8 semaines.</p>}
       <div class="ligne-champs">

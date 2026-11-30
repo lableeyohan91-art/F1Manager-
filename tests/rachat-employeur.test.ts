@@ -4,10 +4,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  contratEmploi, creerScenarioGrille2026, decisionsEnAttente, deserialiser, executerCommandeJoueur, financesDe, iaCede, messagesMarche, niveauMetier, offresMarche,
-  serialiser, table, TABLES, teamPrincipal, valeurTitulaire, VERSION_FORMAT, type Contrat, type Finances, type Monde, type OffreMarche, type Personne,
+  contratEmploi, creerScenarioGrille2026, indemniteExigee, prixDeVente, decisionsEnAttente, deserialiser, executerCommandeJoueur, financesDe, iaCede, messagesMarche, niveauMetier, offresMarche,
+  serialiser, table, TABLES, teamPrincipal, valeurTitulaire, VERSION_FORMAT, type Contrat, type Ecurie, type Finances, type Monde, type OffreMarche, type Personne,
 } from '../src/engine';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
+import { VENTE_SOUS_CONTRAT } from '../src/engine/balance/marche';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
 const ID = 'eq_williams';
@@ -73,21 +74,45 @@ describe('D-216 (B1) — rachat d’un contrat : accord de l’employeur', () =>
     for (const c of contrats(m).filter((x) => x.statut === 'signe')) expect(c.clauses.rachatMEUR).toBeUndefined();
   }, 60_000);
 
-  it('règle de l’IA : elle garde son meilleur pilote et son personnel de haut niveau, cède les autres (sauf crise financière)', () => {
+  it('D-226 — règle de l’IA : le prix dépend de la valeur du pilote ; payer assez convainc ; une écurie en crise vend', () => {
     const m = sc.creerMonde(5);
-    const e = 'eq_mclaren';
+    const e = 'eq_mclaren', acheteur = table(m, TABLES.ecuries)['eq_ferrari'] as unknown as Ecurie;
     const titulaires = contrats(m).filter((x) => x.organisation === e && x.poste === 'pilote_titulaire' && x.statut === 'actif')
       .map((c) => ({ c, p: table(m, TABLES.personnes)[c.personne] as unknown as Personne }))
       .sort((a, b) => niveauMetier(b.p) - niveauMetier(a.p));
-    const offre = (p: Personne, poste: string) => ({ personne: p.id, beneficiaireIndemnite: e, poste } as unknown as OffreMarche);
-    expect(iaCede(m, offre(titulaires[0]!.p, 'pilote_titulaire'))).toBe(false);
-    // Le second pilote : cédé seulement s'il est nettement moins bon que le premier.
-    const ecart = niveauMetier(titulaires[0]!.p) - niveauMetier(titulaires[1]!.p);
-    expect(iaCede(m, offre(titulaires[1]!.p, 'pilote_titulaire'))).toBe(ecart > 0.5);
-    // Crise financière : même le meilleur se vend.
+    const debut = m.date.annee + 1;
+    const base = (i: number) => indemniteExigee(m, titulaires[i]!.c, acheteur, debut);
+    const offre = (i: number, indemnite: number) => ({ personne: titulaires[i]!.p.id, beneficiaireIndemnite: e, poste: 'pilote_titulaire', ecurie: acheteur.id, debut, indemniteMEUR: indemnite } as unknown as OffreMarche);
+    // Le meilleur pilote : refusé à l'indemnité de base, cédé contre une très grosse somme.
+    expect(iaCede(m, offre(0, base(0)))).toBe(false);
+    expect(iaCede(m, offre(0, base(0) * VENTE_SOUS_CONTRAT.multipleMaxOffre))).toBe(true);
+    // Il coûte plus cher (par rapport à sa base) que le second.
+    expect(prixDeVente(m, offre(0, 0))! / base(0)).toBeGreaterThan(prixDeVente(m, offre(1, 0))! / base(1));
+    // Crise financière : même le meilleur se vend à l'indemnité de base.
     (financesDe(m, e) as Finances).etatCrise = 'crise';
-    expect(iaCede(m, offre(titulaires[0]!.p, 'pilote_titulaire'))).toBe(true);
+    expect(iaCede(m, offre(0, base(0)))).toBe(true);
   });
+
+  it('D-226 — après un refus, l’employeur annonce son prix ; on peut revenir avec plus, pas avec autant', () => {
+    const m = sc.creerMonde(5), moteur = sc.creerMoteur();
+    const e = 'eq_mclaren', acheteur = 'eq_ferrari';
+    (financesDe(m, acheteur) as Finances).tresorerieMEUR = 500;
+    const cA = contrats(m).find((x) => x.organisation === acheteur && x.poste === 'pilote_titulaire' && x.statut === 'actif')!;
+    cA.fin = m.date.annee; cA.nonProlonge = true;
+    const meilleur = contrats(m).filter((x) => x.organisation === e && x.poste === 'pilote_titulaire' && x.statut === 'actif')
+      .map((c) => table(m, TABLES.personnes)[c.personne] as unknown as Personne).sort((a, b) => niveauMetier(b) - niveauMetier(a))[0]!;
+    const tpA = teamPrincipal(m, acheteur)!.id;
+    const prm = { ecurie: acheteur, personne: meilleur.id, salaire: Math.round(valeurTitulaire(m, meilleur) * 3), duree: 3, debut: m.date.annee + 1 };
+    expect(moteur.commandes.executer(m, { type: 'marche.offre', auteur: tpA, source: 'ia', parametres: prm })).toEqual({ ok: true });
+    for (let i = 0; i < 3 && !offresMarche(m).some((o) => o.personne === meilleur.id && o.statut === 'refusee'); i++) moteur.avancer(m, 1);
+    const refusee = offresMarche(m).find((o) => o.personne === meilleur.id && o.ecurie === acheteur && o.statut === 'refusee')!;
+    expect(refusee.refusEmployeur).toBeDefined();
+    expect(refusee.refusEmployeur!.prixAnnonceMEUR).toBeGreaterThan(refusee.indemniteMEUR);
+    const r1 = moteur.commandes.verifier(m, { type: 'marche.offre', auteur: tpA, source: 'ia', parametres: prm });
+    expect(r1.ok ? '' : r1.motif).toContain('plus élevée');
+    const r2 = moteur.commandes.verifier(m, { type: 'marche.offre', auteur: tpA, source: 'ia', parametres: { ...prm, indemnite: Math.max(refusee.refusEmployeur!.prixAnnonceMEUR!, indemniteExigee(m, contratEmploi(m, meilleur.id)!, table(m, TABLES.ecuries)[acheteur] as unknown as Ecurie, prm.debut)) } });
+    expect(r2.ok ? '' : r2.motif).not.toContain('refusé');
+  }, 120_000);
 
   it('une sauvegarde au format 41 est migrée', () => {
     const m = sc.creerMonde(2);
