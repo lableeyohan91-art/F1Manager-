@@ -2,6 +2,7 @@
  * Phase 10 — interface du joueur (docs/systemes/phase-10-joueur.md) : mobile d'abord, utilisable sur ordinateur.
  * Le diagnostic reste accessible à l'adresse #diagnostic.
  */
+import { VERSION } from '../version';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, formaterDate, messagesMarche, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Monde, type Scenario } from '../../engine';
 import { fichiersGrille2026 } from '../donnees';
@@ -119,7 +120,7 @@ export function Jeu() {
         <span class="marque" />
         <div class="jeu-titre">
           <strong>{e.nom}</strong>
-          <span class="muted">{formaterDate(p.monde.date)}</span>
+          <span class="muted">{formaterDate(p.monde.date)} · v{VERSION}</span>
         </div>
         <Indicateurs partie={p} />
         <div class="jeu-avance">
@@ -289,7 +290,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
 
   return (
     <div class="jeu accueil">
-      <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>APEX Manager</strong><span class="muted">nom de travail</span></div></header>
+      <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>APEX Manager <span class="version">v{VERSION}</span></strong><span class="muted">nom de travail</span></div></header>
       <main class="jeu-page">
         {etape === 'titre' && (
           <div class="fond-titre" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,10,14,.95) 0%, rgba(8,10,14,.75) 40%, rgba(8,10,14,0) 70%), url(${import.meta.env.BASE_URL}images/titre.webp)` }}>
