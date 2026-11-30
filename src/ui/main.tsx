@@ -44,4 +44,6 @@ const paysage = () => {
       .catch(() => undefined);
   }
 };
-addEventListener('pointerdown', paysage);
+// Porteur (30/11, v1.12) : le plein écran ne s'activait qu'au hasard. Sur un écran tactile, « pointerdown » ne compte pas comme un
+// geste qui autorise le plein écran : il faut le relâcher du doigt (pointerup / touchend) ou un « click ».
+for (const ev of ['pointerup', 'touchend', 'click'] as const) addEventListener(ev, paysage, { passive: true });
