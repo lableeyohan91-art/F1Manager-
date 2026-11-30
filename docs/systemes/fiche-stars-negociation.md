@@ -71,3 +71,11 @@ Porteur : « le but, ce serait que le pilote impose sa règle : si l'écurie est
 - Mieux classée : pas d'exigence ; au-delà du seuil : refus de négocier (inchangé).
 - Mêmes règles pour l'IA : elle ajoute d'elle-même la clause exigée à ses offres. Affichage : « négocie seulement avec une clause de
   sortie » dans les cibles ; clause présélectionnée et non assouplissable dans le formulaire.
+
+## Mesure longue (30/11) : 4 parties × 15 saisons
+
+`docs/rapports/d-216/marche-longue-15-saisons.md`. Environ 0,5 signature par saison avec une clause imposée, **aucune clause déclenchée**.
+Vérifié contrat par contrat (3 parties × 9 saisons) : ce n'est pas un défaut. Les stars qui acceptent une écurie classée 5e à 7e y font
+presque toujours leurs podiums (5 à 17 sur la période jugée) ; les rares contrats sans podium ont été annulés avant de commencer (retraite
+du pilote) ou se terminaient la saison jugée (pas de clause utile). La clause reste un filet rare : la règle qui compte vraiment est le
+refus de négocier.
