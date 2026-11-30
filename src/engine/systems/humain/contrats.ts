@@ -217,6 +217,12 @@ function attraitJeune(monde: Monde, p: Personne, e: Ecurie): number {
   return FORME_PROLONGATION.poidsJeune * Math.min(1, Math.max(0, ecart) / FORME_PROLONGATION.ecartJeune);
 }
 
+/** Stabilité : prime de maintien d'un titulaire et sa progression attendue (potentiel estimé par son écurie au-dessus de son niveau). */
+function stabiliteTitulaire(monde: Monde, p: Personne, e: Ecurie): number {
+  const progression = Math.max(0, potentielEstime(monde, e.id, p).centre - niveauMetier(p));
+  return FORME_PROLONGATION.stabilite + Math.min(FORME_PROLONGATION.progressionMax, FORME_PROLONGATION.partProgression * progression);
+}
+
 /** D-228 : un jeune en place dont le potentiel estimé par son écurie dépasse son niveau actuel (un espoir) est gardé plus volontiers. */
 function bonusEspoir(monde: Monde, p: Personne, e: Ecurie): number {
   if (monde.date.annee - p.anneeNaissance > FORME_PROLONGATION.ageJeuneMax) return 0;
@@ -262,7 +268,7 @@ export function deciderProlongation(monde: Monde, c: Contrat, tp: Personne, remp
   const declin = Math.max(0, age(monde, p) - 34) * (p.poste.startsWith('pilote') ? 0.25 : 0.05);
   const continuite = p.poste.startsWith('pilote') ? PRIME_CONTINUITE.pilote : PRIME_CONTINUITE.personnel;
   // D-228 : résultats de la saison et jeunes prometteurs disponibles (pilotes titulaires seulement).
-  const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) : 0;
+  const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) + stabiliteTitulaire(monde, p, e) : 0;
   const jeune = c.poste === 'pilote_titulaire' ? attraitJeune(monde, p, e) - bonusEspoir(monde, p, e) : 0;
   const interet = niveauMetier(p) - (remplacant ?? meilleurLibre(monde, c.poste, e)) + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + resultats - jeune + f.normale(0, 0.6);
   if (interet < SEUIL_PROLONGATION) {
@@ -299,7 +305,7 @@ export function avisProlongation(monde: Monde, c: Contrat): { garder: boolean; s
   const declin = Math.max(0, age(monde, p) - 34) * (p.poste.startsWith('pilote') ? 0.25 : 0.05);
   const continuite = p.poste.startsWith('pilote') ? PRIME_CONTINUITE.pilote : PRIME_CONTINUITE.personnel;
   const remplacant = meilleurLibre(monde, c.poste, e);
-  const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) : 0;
+  const resultats = c.poste === 'pilote_titulaire' ? formeFaceAuCoequipier(monde, p, e) + stabiliteTitulaire(monde, p, e) : 0;
   const jeune = c.poste === 'pilote_titulaire' ? attraitJeune(monde, p, e) - bonusEspoir(monde, p, e) : 0;
   const interet = niveauMetier(p) - remplacant + continuite + 0.8 * loyaute + 1.5 * (r.affinite + r.respect) / 2 - declin + resultats - jeune;
   const audace = tp ? (tp.traits['risque'] ?? 10) / 20 : 0.5;

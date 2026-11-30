@@ -95,7 +95,13 @@ export const FORME_PROLONGATION = { poidsPoints: 1.5, ageJeuneMax: 23, poidsJeun
    * `echelleNiveau`)). Un jeune en place (≤ ageJeuneMax) dont le potentiel estimé dépasse son niveau est gardé plus volontiers, jusqu'à
    * `poidsEspoir` pour un écart de `ecartJeune` points.
    */
-  echelleNiveau: 1.5, poidsEspoir: 1 };
+  echelleNiveau: 1.5, poidsEspoir: 1,
+  /**
+   * Stabilité (porteur, 30/11 : « 1 à 3 changements de pilote par saison, 4 voire 5 exceptionnellement ») : une écurie ne remplace pas un
+   * titulaire par un équivalent : prime `stabilite` (points de niveau) ; la progression attendue du pilote en place compte aussi
+   * (`partProgression` × l'écart entre son potentiel estimé et son niveau, au plus `progressionMax`).
+   */
+  stabilite: 3, partProgression: 0.5, progressionMax: 1.5 };
 
 /** Pénalité de recrutement par année au-delà de l'âge de déclin du métier (en points de score). */
 export const PENALITE_AGE_RECRUTEMENT = 0.04;

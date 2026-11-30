@@ -167,3 +167,21 @@ saison, indemnités 0,60 → 1,31 M€, contre-attaques 1,33 → 1,63, stars dan
   toujours un « aussi bon », et la prime de continuité ne suffit pas. Trop de mouvements ; un espoir battu par une star reste remplacé
   4 fois sur 5. Proposition au porteur : renforcer la stabilité (prime de continuité, potentiel du pilote en place compté comme celui d'un
   remplaçant) — c'est un réglage d'équilibrage à mesurer (D-095).
+
+### 7 ter. Stabilité de la grille (porteur, 30/11 : « 1 à 3 changements par saison, 4 voire 5 exceptionnellement »)
+
+Prime de maintien d'un titulaire (`FORME_PROLONGATION.stabilite`, points de niveau) et progression attendue du pilote en place comptée
+(`partProgression`, `progressionMax`). Outil `tools/diagnostic-grille.mts` (baquets de titulaire occupés par un autre pilote qu'un an
+plus tôt), 6 graines × 12 saisons :
+
+| Version | Changements par saison (moyenne) | Minimum | Maximum |
+|---|---|---|---|
+| Avant (D-228 seul) | 6,3 | 1 | 12 |
+| Prime 1 | 5,0 | 0 | 10 |
+| Prime 2 | 4,4 | 0 | 9 |
+| **Prime 3 (retenue)** | **4,0** | 0 | 7 |
+
+- **Objectif non atteint** : 4 en moyenne et jusqu'à 7 (cible 1 à 3, 5 au plus). La prime agit de moins en moins : le reste vient des
+  retraites, des pilotes qui partent d'eux-mêmes (agents, pré-accords) et des écuries rachetées ; à analyser par motif avant d'aller plus
+  loin.
+- Potentiels (porteur : « 19, c'est un crack générationnel ; un très bon pilote, c'est 17 ») : échelle à revoir, proposition à valider.
