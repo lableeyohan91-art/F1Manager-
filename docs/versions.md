@@ -10,5 +10,6 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 |---|---|---|---|
 | 1.1 | 30/11/2026 | `7d7c548` | Numéro de version affiché ; jeu tourné (téléphone tenu droit) affiché en entier ; menu dépliant des qualifications |
 | 1.2 | 30/11/2026 | `0932024` | La page est toujours redemandée au site (nouvelle version visible tout de suite) ; numéro plus visible |
-| 1.3 | 30/11/2026 | `0e5097b` | Application installée ouverte en paysage ; plein écran abandonné si le paysage ne peut pas être verrouillé (moitié d'écran noire sur Android) |
+| 1.3 | 30/11/2026 | `0e5097b` | (prévu : application installée ouverte en paysage — en fait non appliqué, corrigé en 1.5) ; plein écran abandonné si le paysage ne peut pas être verrouillé (moitié d'écran noire sur Android) |
 | 1.4 | 30/11/2026 | `663c03b` | Le jeu mesure lui-même l'écran au lancement et à chaque changement (écran coupé à l'ouverture sur Android, corrigé par un rafraîchissement) |
+| 1.5 | 30/11/2026 | (voir ci-dessous) | Écran titre en pleine page et centré ; application installée en plein écran et en paysage (fiche d'application réellement modifiée) |

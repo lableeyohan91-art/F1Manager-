@@ -491,3 +491,7 @@ button.lien:hover { text-decoration: underline; }
 .jeu .ce-menu .btn.ce-envoyer { font-size: .78rem; letter-spacing: 0; padding: 6px 10px; width: auto; }
 .ce-menu .ce-puce { padding: 3px 7px; font-size: .68rem; }
 .version { font-size: .8em; font-weight: 700; color: var(--yellow); letter-spacing: 0; margin-left: 4px; }
+/* Porteur (30/11, v1.4) : écran titre en pleine page et centré (pas de barre latérale ici : pas de marge réservée à gauche) ; marge
+   égale des deux côtés pour l'encoche de la caméra. */
+.jeu.accueil { --bord: max(env(safe-area-inset-left), env(safe-area-inset-right)); padding-left: var(--bord); padding-right: var(--bord); }
+.jeu.accueil .jeu-page { margin: 0 auto; }
