@@ -6,26 +6,36 @@
 import type { Personne } from '../../engine';
 
 /**
- * Numéros des visages disponibles dans public/images/portraits/ (pilote-01.webp…, personnel-01.webp…). Vides : casque.
- * Pilotes : 01 à 05 sont des visages de femmes, 06 à 17 d'hommes (porteur, 30/11). Le jeu n'a pas encore de sexe des personnes et les
- * prénoms de la grille sont masculins : seuls les visages d'hommes sont utilisés (porteur : pas de femmes pour l'instant).
- * Personnel : 7 visages d'hommes, ingénieurs et directeurs (porteur, 30/11).
+ * Visages disponibles dans public/images/portraits/ : pilote-NN / pilote-fNN, personnel-NN / personnel-fNN (f : visages de femmes).
+ * Le jeu n'enregistre pas le sexe des personnes : le visage suit le prénom. Le générateur de noms (data/commun/noms.csv) mêle prénoms
+ * masculins et féminins ; un prénom de la liste ci-dessous reçoit un visage de femme (porteur, 30/11 : des femmes ingénieures oui ; pas de
+ * pilote femme dans la grille actuelle, mais un pilote créé avec un prénom féminin ne doit pas avoir un visage d'homme).
+ * Prénoms ambigus (Camille, Charlie, Jordan, Taylor, Riley, Bo, Yu, Lin, Xin, Aoi…) : visage d'homme.
  */
-const PILOTES: number[] = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
-const PERSONNEL: number[] = [1, 2, 3, 4, 5, 6, 7];
+const VISAGES = {
+  pilote: { h: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], f: [1, 2, 3, 4, 5] },
+  personnel: { h: [1, 2, 3, 4, 5, 6, 7], f: [1] },
+};
+const PRENOMS_FEMININS = new Set(('Aino Ana Anna Ashley Ava Beatriz Brooke Camila Carmen Chiara Chloe Chloé Claire Clara Céline Elena Elise Ella '
+  + 'Emilia Emily Emma Fernanda Fleur Freja Giulia Hannah Hina Ida Isla Jessica Julia Katharina Larissa Laura Lea Lena Lotte Louise Lucy '
+  + 'Lucía Madison Magdalena Manon Marie Martina María Matilda Maëlle Mei Mia Noemi Olivia Paula Regina Ruby Sakura Sanne Sanni Sara Sofie '
+  + 'Sofía Sophie Valentina Valeria Veera Ximena Yui Élodie').split(' '));
 
 const hache = (x: string) => { let h = 11; for (const c of x) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
-export function imagePortrait(p: Pick<Personne, 'id' | 'poste'>): string | null {
-  const pilote = p.poste.startsWith('pilote');
-  const l = pilote ? PILOTES : PERSONNEL;
+type Visage = Pick<Personne, 'id' | 'poste'> & { prenom?: string };
+
+export function imagePortrait(p: Visage): string | null {
+  const metier = p.poste.startsWith('pilote') ? 'pilote' : 'personnel';
+  const femme = !!p.prenom && PRENOMS_FEMININS.has(p.prenom);
+  const l = VISAGES[metier][femme ? 'f' : 'h'];
   if (!l.length) return null;
   const n = l[hache(p.id) % l.length]!;
-  return `${import.meta.env.BASE_URL}images/portraits/${pilote ? 'pilote' : 'personnel'}-${String(n).padStart(2, '0')}.webp`;
+  return `${import.meta.env.BASE_URL}images/portraits/${metier}-${femme ? 'f' : ''}${String(n).padStart(2, '0')}.webp`;
 }
 
 /** Portrait rond (ou casque), à la couleur de l'écurie. */
-export function Portrait({ p, couleur, taille = 40 }: { p: Pick<Personne, 'id' | 'poste'> | undefined; couleur?: string; taille?: number }) {
+export function Portrait({ p, couleur, taille = 40 }: { p: Visage | undefined; couleur?: string; taille?: number }) {
   const img = p ? imagePortrait(p) : null;
   const style = { width: `${taille}px`, height: `${taille}px`, borderColor: couleur ?? 'var(--line)' };
   return img ? <img class="portrait" src={img} alt="" style={style} loading="lazy" /> : <span class="portrait casque" style={{ ...style, fontSize: `${taille * 0.55}px` }} aria-hidden="true">⛑</span>;

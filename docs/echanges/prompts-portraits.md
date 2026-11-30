@@ -16,7 +16,7 @@ tous les pilotes et tout le personnel, y compris ceux créés au fil des saisons
 
 > Même style et même cadrage. Personnage inventé de 40 à 65 ans, ingénieur ou directeur d'écurie : polo ou chemise d'équipe unie gris
 > anthracite sans logo, éventuellement casque audio autour du cou ou lunettes. Fond uni gris très foncé. Varier origines, âges,
-> cheveux gris ou non ; uniquement des hommes. Aucun texte.
+> cheveux gris ou non ; hommes et femmes (porteur, 30/11 : des femmes ingénieures oui). Aucun texte.
 
 ## C. Visages de pilotes en plus (30/11) — pilote_homme_13.png à pilote_homme_24.png
 
@@ -25,3 +25,8 @@ tous les pilotes et tout le personnel, y compris ceux créés au fil des saisons
 tête, taches de rousseur, visages plus jeunes (18–22 ans) et quelques plus âgés (35–40 ans).
 
 Envoyez-les avec leur nom de fichier : je les recadre, les compresse et les branche.
+
+## D. Visages de femmes pour le personnel (30/11) — personnel_femme_02.png à personnel_femme_08.png
+
+Le visage suit le prénom ; au départ d'une partie, 15 membres du personnel ont un prénom féminin et un seul visage de femme existe.
+Même prompt que B, femmes de 30 à 65 ans, origines variées, avec ou sans lunettes ou casque audio.
