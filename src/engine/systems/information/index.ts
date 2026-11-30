@@ -115,8 +115,20 @@ function destinataire(monde: Monde, ctx: Contexte, p: Personne, dejaInformes: Se
   return candidats[candidats.length - 1]!.id;
 }
 
+/**
+ * Clé stable d'un fait pour ses tirages : son contenu (type, date, acteurs) et non son numéro, qui se décale dès qu'un événement sans
+ * conséquence s'insère avant lui (ex. renommer l'écurie, D-214 : la livrée ne doit rien changer à la simulation).
+ */
+function cleFait(monde: Monde, e: Evenement): string {
+  const base = (x: Evenement) => `${x.type}|${x.date.annee}-${x.date.semaine}|${x.acteurs.map((a) => a.id).join(',')}`;
+  const b = base(e);
+  // Plusieurs faits identiques la même semaine : départagés par leur rang parmi les faits suivis (ordre de création, insensible au décalage).
+  const rang = idsTries(faitsSuivis(monde)).filter((id) => id < e.id && monde.evenements[id] && base(monde.evenements[id]!) === b).length;
+  return `${b}#${rang}`;
+}
+
 function diffuser(monde: Monde, e: Evenement, f: FaitSuivi, ctx: Contexte): void {
-  const flux = tirageLocal(monde, 'information.fuite', e.id, monde.date.annee, monde.date.semaine);
+  const flux = tirageLocal(monde, 'information.fuite', cleFait(monde, e), monde.date.annee, monde.date.semaine);
   const informes = new Set(e.connuPar);
   for (const id of [...e.connuPar]) {
     if (informes.size >= DIFFUSION.connaisseursMax) break;
@@ -166,7 +178,7 @@ function avancerFaits(monde: Monde): void {
     // archivée ne fait plus circuler le fait.
     const actifs = e.connuPar.filter((x) => (table(monde, TABLES.personnes)[x] as unknown as { statut?: string } | undefined)?.statut === 'actif').length;
     if (actifs >= DIFFUSION.connaisseursMax) reveler(monde, e, f, 'trop_de_monde');
-    else if (tirageLocal(monde, 'information.presse', id, monde.date.annee, monde.date.semaine).chance(REVELATION.base * f.interet * (actifs / DIFFUSION.connaisseursMax))) reveler(monde, e, f, 'presse');
+    else if (tirageLocal(monde, 'information.presse', cleFait(monde, e), monde.date.annee, monde.date.semaine).chance(REVELATION.base * f.interet * (actifs / DIFFUSION.connaisseursMax))) reveler(monde, e, f, 'presse');
   }
   // Volume borné : les plus anciens faits suivis sont oubliés.
   const ids = idsTries(t);

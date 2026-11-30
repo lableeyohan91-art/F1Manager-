@@ -161,7 +161,7 @@ describe('Audit P9 — invariant de la grille 2027', () => {
     }
     for (const mo of d.motoristes) expect((table(m, TABLES.motoristes)[mo.id] as unknown as { niveau: number }).niveau).toBe(mo.niveau);
     for (const f of d.finances) expect((Object.values(table(m, TABLES.finances)) as unknown as { ecurie: string; tresorerieMEUR: number }[]).find((x) => x.ecurie === f.ecurie)!.tresorerieMEUR).toBe(f.tresorerieMEUR);
-    for (const p of d.personnes) if (p.competences) {
+    for (const p of d.personnes) if (p.competences && p.statut === 'actif') { // D-227 : un pilote libre (sans contrat) évolue avant le départ
       const x = table(m, TABLES.personnes)[p.id] as unknown as Personne;
       for (const [k, v] of Object.entries(p.competences)) expect(x.competences[k], `${p.id}.${k}`).toBe(v);
     }

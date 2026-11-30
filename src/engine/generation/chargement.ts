@@ -35,7 +35,8 @@ export interface PersonneDonnees {
   anneeNaissance: number;
   poste: Poste;
   ecurie: string;
-  statut: 'actif' | 'retraite';
+  /** « libre » : pilote sans contrat au départ (porteur, 30/11), sur le marché dès la première saison. */
+  statut: 'actif' | 'retraite' | 'libre';
   competences: Record<string, number> | null;
   potentiel: number | null;
   /** Archétype de carrière imposé (colonne facultative, phase 6a §3.4), vide sinon. */
@@ -214,7 +215,7 @@ export function chargerDonnees(f: FichiersDonnees): DonneesInitiales {
   const rp = new Lecteur('personnes.csv');
   const personnes: PersonneDonnees[] = lper.map((l) => {
     const poste = rp.parmi(l, 'poste', POSTES_DONNEES);
-    const statut = rp.parmi(l, 'statut', ['actif', 'retraite'] as const);
+    const statut = rp.parmi(l, 'statut', ['actif', 'retraite', 'libre'] as const);
     const naissance = rp.texte(l, 'dateNaissance');
     const mDate = /^(\d{4})(-(\d{2})-(\d{2}))?$/.exec(naissance);
     if (!mDate) rp.signaler(l, `date de naissance « ${naissance} » invalide (AAAA-MM-JJ ou AAAA)`);

@@ -200,7 +200,8 @@ function choisirArticles(m: Monde, faits: Evenement[]): void {
   for (const media of medias(m)) {
     const candidats: { e: Evenement; score: number; sujets: string[] }[] = [];
     for (const e of faits) {
-      if (e.visibilite !== 'public' || !e.texte || e.type === 'media.rumeur') continue;
+      // D-214 : renommer son écurie est un habillage : pas d'article (il déplacerait l'exposition d'autres personnes).
+      if (e.visibilite !== 'public' || !e.texte || e.type === 'media.rumeur' || e.type === 'ecurie.renommee') continue;
       const sujets = e.acteurs.map((a) => a.id).filter((id) => personneDe(m, id) || ecurieDe(m, id));
       if (media.type === 'national') {
         const compatriote = sujets.some((id) => (personneDe(m, id)?.nationalite ?? ecurieDe(m, id)?.nationalite) === media.nationalite);

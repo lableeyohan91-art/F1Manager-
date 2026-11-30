@@ -86,3 +86,30 @@ Mesure, marché de l'IA, 6 graines × 8 saisons, mêmes graines (`marche-avant-d
 
 « Les mêmes décisions techniques reviennent plusieurs fois par saison » : sans exemple, pas reproduit (sur 2 saisons avec Audy pilotée
 sans projets lancés, aucune décision technique). Exemple demandé au porteur.
+
+## 6. Fins de contrat et courbes de carrière (questions du porteur, 30/11)
+
+Mesure, 6 graines × 12 saisons, IA seule (`renouvellements-et-courbes.md`, outil `tools/diagnostic-renouvellements.mts`).
+Première version de l'outil fausse (relevé en semaine 40, après les prolongations : « 0 % gardés ») ; corrigée (relevé en début
+d'année).
+
+| Titulaire en fin de contrat | Gardé par son écurie |
+|---|---|
+| Tous | 34 % (586 cas) |
+| Moins de points que son coéquipier | 31 % |
+| … au moins 30 points de moins | 32 % |
+| Plus de points que son coéquipier | 38 % |
+| 33 ans ou plus | 29 % |
+
+Remplaçant : 26,3 ans en moyenne ; 129 sur 379 ont 23 ans ou moins.
+
+- **Défavorable** : l'IA ne renouvelle pas toujours (34 %), mais **la performance pèse très peu** : un pilote battu nettement par son
+  coéquipier est gardé presque aussi souvent (32 %) qu'un pilote qui le bat (38 %). L'exemple du porteur (un pilote qui déçoit n'est
+  pas renouvelé, l'écurie prend un jeune) se produit, mais pas pour la bonne raison. Piste : règle de prolongation qui lit la
+  performance (points face au coéquipier et à la voiture), l'âge et le potentiel des jeunes disponibles — fiche à soumettre.
+
+Courbes (niveau de métier en fin de saison, moyenne des graines où le pilote est en activité) : Verstapen ≈ 19,3 jusqu'en 2030
+(33 ans), recul ensuite (18,8 en 2031) ; il prend souvent sa retraite entre 2030 et 2033 (6 parties sur 6 en 2029, 1 en 2032).
+Hadjard progresse d'environ 0,3 à 0,5 point par an : 15,7 (2027) → 17,4 (2033, 29 ans), puis palier. Les deux courbes se croisent
+vers 2033, quand Verstapen a 36 ans : en pratique, il est presque toujours retraité avant. Règles en jeu : progression jusqu'à
+28 ans, déclin après 34 (`COURBES_AGE.pilote`), modulées par le profil de carrière tiré pour chacun (précoce, tardif, longévité…).

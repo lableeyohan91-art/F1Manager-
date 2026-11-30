@@ -1002,3 +1002,8 @@ Aucun code à ce stade.
 - **D-226 : acheter un pilote sous contrat dépend du prix** : vous fixez l'indemnité (jusqu'à 5 fois la base) ; après un refus, l'écurie annonce son prix et vous pouvez revenir avec plus.
 - **Résultat du Grand Prix** en tête des dépêches après chaque course : places, places gagnées depuis la grille, points, duel des coéquipiers, championnat et objectif du propriétaire (audit externe, idée 2).
 - Le message d'avertissement du conseil explique d'où vient l'objectif et ce qui évite un nouvel avertissement (audit externe, idée 3a).
+- Pilote libre au départ (sans contrat) : Théo Pourchère (D-227).
+- Outil `tools/diagnostic-renouvellements.mts` : fins de contrat des titulaires et courbes de carrière ; mesure dans `docs/rapports/bilan-joueur-2/`.
+
+### Corrigé
+- Renommer son écurie changeait la simulation (D-214 : la livrée est un affichage) : la diffusion des fuites et les révélations de presse tiraient leur hasard d'après le numéro de l'événement, décalé par l'événement « écurie renommée » ; clé stable (contenu du fait). Le renommage ne fait plus d'article. Les tirages de ces deux mécaniques changent pour toutes les parties (même loi, autres valeurs).

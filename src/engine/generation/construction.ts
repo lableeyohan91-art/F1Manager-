@@ -207,7 +207,7 @@ function personneDepuisDonnees(ctx: Contexte, p: PersonneDonnees, ecuries: Map<s
     valeurs: tirerValeurs(f),
     competences,
     potentiel,
-    aspirations: p.statut === 'actif' ? tirerAspirations(f, p.poste) : [],
+    aspirations: p.statut !== 'retraite' ? tirerAspirations(f, p.poste) : [],
     etat: tirerEtat(f),
     verification: p.verification,
     apparence: tirerApparence(ctx.graine, p.id),
