@@ -154,7 +154,8 @@ function scandale(m: Monde, revelee: Evenement): Evenement | undefined {
   return ajouterEvenement(m, {
     type: 'media.scandale', acteurs: [...(personne ? [{ id: personne.id, role: 'auteur' }] : []), { id: ecurie.id, role: 'ecurie' }],
     importance: gravite >= 0.6 ? 4 : 3, visibilite: 'public', causes: [revelee.id], contexte: { gravite, fait: fait.id },
-    texte: `Scandale chez ${ecurie.nom}${personne ? ` : ${nomDe(personne)} mis en cause` : ''}. ${phraseFait(m, fait)}.`,
+    // Porteur (30/11 : « je ne comprends pas le scandale ») : on dit ce qui a été révélé, qui est visé et ce que cela coûte.
+    texte: `Scandale chez ${ecurie.nom}${personne ? ` : ${nomDe(personne)} mis en cause` : ''}. La presse révèle une affaire qui devait rester secrète : « ${phraseFait(m, fait)} ». L'image de l'écurie en souffre, et ses sponsors les plus sensibles à leur réputation s'inquiètent.`,
   });
 }
 

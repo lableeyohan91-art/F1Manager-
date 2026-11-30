@@ -1020,3 +1020,4 @@ Aucun code à ce stade.
 - Outil `tools/diagnostic-grille.mts` : changements de pilotes par saison, plus gros potentiels, déclin des anciens.
 - **Qualifications : les voitures en piste sont dessinées sur le tracé** (tour de sortie et de rentrée en transparence, vos pilotes plus gros avec leur nom).
 - **Application installable** depuis Chrome (« Installer l'application » / « Ajouter à l'écran d'accueil ») : icône APEX, plein écran en paysage, service hors ligne qui charge toujours la dernière version publiée.
+- Dépêches : un même fait repris par plusieurs journaux ne s'affiche qu'une fois. Scandale : le texte dit ce que la presse révèle et ce que cela coûte à l'écurie.

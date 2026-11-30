@@ -106,6 +106,8 @@ export function nouvellesDepeches(m: Monde, avant: Set<string>): Depeche[] {
   return (articles(m) as Article[])
     .filter((a) => !avant.has(a.id) && (a.importance >= 4 || (a.importance >= 2 && a.sujets.some((x) => nous.has(x)))))
     .sort((a, b) => b.importance - a.importance || (a.id < b.id ? 1 : -1))
+    // Porteur (30/11) : un même fait repris par plusieurs journaux ne s'affiche qu'une fois.
+    .filter((a, i, l) => l.findIndex((x) => x.titre === a.titre) === i)
     .slice(0, 3)
     .map((a) => {
       const md = ms.get(a.media);
