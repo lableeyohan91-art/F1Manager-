@@ -1108,3 +1108,13 @@ Aucun code à ce stade.
 - IA et directeur technique délégué : refabrication des pièces cassées (approche accélérée) et un exemplaire de réserve quand l'enveloppe le permet.
 - La voiture neuve de l'année efface les dégâts. Format de sauvegarde 49 (pas de casse rétroactive), tests.
 - Piste notée (D-239, à discuter) : l'IA des petites écuries pourrait préférer des pilotes réguliers pour limiter le coût des casses.
+
+## [Aileron avant changé à l'arrêt, version 1.25] — 01/12/2026
+
+### Ajouté (D-240)
+- Contacts en course : à chaque tentative de dépassement ratée, risque de contact (2 %, plus en conduite agressive ou en attaque forte) ; un contact abîme l'aileron avant de l'attaquant une fois sur trois (−0,5 % du tour).
+- Fenêtre Stand : case « changer l'aileron avant pendant cet arrêt » (+9 s, une réserve consommée ; impossible sans réserve) ; alerte au tour de l'accrochage ; « ⚠ aileron » sur la carte du pilote. Hors mode manuel, le stratège change le nez au prochain arrêt. L'aileron arrière ne se change pas en course (réaliste).
+- Après la course : réserves consommées ; un aileron encore abîmé à l'arrivée est remplacé par la réserve, sinon réparé en urgence (D-238).
+
+### Modifié
+- Le tirage d'un contact a lieu à chaque dépassement raté pour toutes les voitures : les courses changent légèrement (mêmes graines, autres résultats).

@@ -718,7 +718,7 @@ export interface Neutralisation { type: 'sc' | 'vsc' | 'rouge'; tour: number; to
  * Phase 13e : ordre donné en direct pour un pilote, appliqué au début du tour `tour` : rentrer au stand à la fin de ce tour pour chausser
  * `arret`, ou changer des consignes.
  */
-export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie' | 'intermediaire'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; /** D-236 : rester en piste ce tour (proposition du stratège refusée). */ rester?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant' | 'duel' | 'attaque' | 'defense'>>;
+export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie' | 'intermediaire'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; /** D-236 : rester en piste ce tour (proposition du stratège refusée). */ rester?: boolean; /** D-240 : changer l'aileron avant au prochain arrêt (une réserve est consommée). */ aileron?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant' | 'duel' | 'attaque' | 'defense'>>;
   /** D-234 : nouvelle fin de course : `arretDans` tours encore sur les pneus actuels (0 : pas d'autre arrêt, jusqu'à l'arrivée), puis les
    * relais `composes` / `relais` (somme = tours restants). */
   planRestant?: { arretDans: number; composes: string[]; relais: number[] } }
@@ -783,6 +783,8 @@ export interface ResultatPilote {
     voiture: number; pilote: number; forme: number; alea: number; affinite?: number; nouveaute?: number; pression?: number;
     /** Phase 13a : part des pneus, du carburant, de la batterie, des consignes et des arrêts (en % du tour, moyenne de la course). */
     pneus?: number; carburant?: number; batterie?: number; consignes?: number; arrets?: number;
+    /** D-240 : ailerons avant changés pendant la course ; aileron avant encore abîmé à l'arrivée. */
+    ailerons?: number; aileronAbime?: boolean;
     /** Phase 13a : stratégie suivie, composés dans l'ordre en initiales (T tendre, M moyen, D dur, P pluie ; « M-D »), et nombre de tours. */
     strategie?: string; tours?: number;
     /** Phase 13b : place sur la grille de départ et dépassements réussis en course. */

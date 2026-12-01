@@ -39,7 +39,7 @@ export function motifRefusOrdre(monde: Monde, auteur: string, prm: Record<string
     const reste = tours - tour + 1;
     if ((pr.composes.length ? n : 0) + rel.reduce((a, b) => a + b, 0) !== (pr.composes.length ? reste : 0)) return `Le plan doit couvrir les ${reste} tours restants.`;
   }
-  if (prm['arret'] === undefined && prm['prolonger'] === undefined && prm['garderPneus'] === undefined && prm['rester'] === undefined && pr === undefined && !Object.keys(consignes).length) return 'Ordre vide.';
+  if (prm['arret'] === undefined && prm['prolonger'] === undefined && prm['garderPneus'] === undefined && prm['rester'] === undefined && prm['aileron'] === undefined && pr === undefined && !Object.keys(consignes).length) return 'Ordre vide.';
   return null;
 }
 
@@ -54,6 +54,7 @@ export const commandeOrdreCourse: DefinitionCommande = {
     if (c.parametres['prolonger'] !== undefined) o.prolonger = Number(c.parametres['prolonger']);
     if (c.parametres['garderPneus']) o.garderPneus = true;
     if (c.parametres['rester']) o.rester = true;
+    if (c.parametres['aileron']) o.aileron = true;
     const consignes = c.parametres['consignes'] as OrdreCourse['consignes'] | undefined;
     if (consignes && Object.keys(consignes).length) o.consignes = consignes;
     const pr = c.parametres['planRestant'] as OrdreCourse['planRestant'] | undefined;

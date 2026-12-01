@@ -259,6 +259,17 @@ export const QUALIF_CHRONO = {
  * 0,3 ; 0,12) ; à défaut de fiche :
  * facileBase + facileParPoint × (lignes droites − 1).
  */
+/**
+ * D-240 (porteur, 01/12 : « lors de l'arrêt au stand on doit pouvoir changer l'aileron avant, contre plus de temps d'arrêt ») —
+ * dégâts en course : un accrochage (tentative de dépassement ratée et agressive) abîme l'aileron avant de l'attaquant avec la probabilité
+ * `aileronSurAccrochage` ; aileron abîmé = `perteAileronPct` % du tour jusqu'à son changement ; changer le nez pendant un arrêt ajoute
+ * `changementAileronS` s (ordre de grandeur réel : 8 à 12 s) et consomme un exemplaire de réserve (sans réserve, impossible). L'aileron
+ * arrière ne se change pas en course (en vrai : plusieurs minutes au garage). PROVISOIRE (D-120).
+ */
+export const DEGATS = { aileronSurAccrochage: 0.35, perteAileronPct: 0.5, changementAileronS: 9,
+  /** Probabilité d'un contact à chaque tentative de dépassement ratée, pour tous (en plus de la conduite agressive et de l'attaque forte). */
+  accrochageBase: 0.02 };
+
 export const PISTE = {
   ecartGrilleS: 0.25, departParPoint: 0.05, departReference: 12, departSigmaS: 0.35,
   // D-203, lot 3 : air perturbé 0,25 → 0,4 s ; probaBase 0,05 → 0,02 (une petite avance de rythme ne suffit plus à doubler) ;

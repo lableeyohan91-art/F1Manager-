@@ -12,6 +12,7 @@ import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
 import { StrategiePlans } from './StrategiePlans';
 import { allureDe, CommandesCourse, type OngletCommandes } from './CommandesCourse';
+import { DEGATS } from '../../engine/balance/course';
 import { imageDecor, imageFond } from './Fonds';
 import { PreparationCourse, type OngletPrep } from './PreparationCourse';
 
@@ -42,6 +43,9 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     if (a.enCourse && !b.enCourse) { f.push({ tour: t, texte: `${court(id)} abandonne`, alerte: true }); continue; }
     const pa = avant.etat.ordre.indexOf(id) + 1, pb = apres.etat.ordre.indexOf(id) + 1;
     if (b.relais > a.relais) f.push({ tour: t, texte: `${court(id)} s'arrête : pneus ${b.composes[b.relais]} (${pb}e)` });
+    // D-240 : aileron avant abîmé dans un accrochage ; changé pendant un arrêt.
+    if (b.aileronAbime && !a.aileronAbime) f.push({ tour: t, alerte: true, texte: `${court(id)} abîme son aileron avant dans un accrochage : il perd du temps à chaque tour (changement possible à l'arrêt)` });
+    if ((b.ailerons ?? 0) > (a.ailerons ?? 0)) f.push({ tour: t, texte: `${court(id)} : aileron avant changé pendant l'arrêt` });
     // D-208 : consigne d'équipe.
     if ((b.consigne?.cede ?? 0) > (a.consigne?.cede ?? 0)) f.push({ tour: t, texte: `${court(id)} laisse passer son coéquipier (consigne d'équipe)` });
     if (b.consigne?.desobeit && !a.consigne?.desobeit) f.push({ tour: t, alerte: true, texte: `${court(id)} refuse la consigne d'équipe (${b.consigne.desobeit.situation === 'attaque' ? 'il attaque son coéquipier' : b.consigne.desobeit.situation === 'ceder' ? 'il ne le laisse pas passer' : 'il ne décale pas son arrêt'}) !` });
@@ -76,6 +80,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [enCours, setEnCours] = useState<(PropositionCourse & { tour: number }) | null>(null);
   // Refonte visuelle (29/11) : fenêtre ouverte par-dessus la course (stand, style, consigne, météo…).
   const [fenetre, setFenetre] = useState<Fenetre | null>(null);
+  const [aileronStand, setAileronStand] = useState(true);
   // D-235 : page « Préparation course » avant le départ (sautée si la course a déjà commencé).
   const [prepare, setPrepare] = useState(!(gp.direct?.ordres.some((o) => o.tour > 1)));
   const [ongletPrep, setOngletPrep] = useState<OngletPrep>('preparation');
@@ -248,12 +253,18 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
               return (
                 <>
                   <h2>Stand — {court(id)}</h2>
+                  {v.aileronAbime && (() => {
+                    const reste = (a.partants.find((x) => x.id === id)?.reservesAileron ?? 0) - (v.ailerons ?? 0);
+                    return reste > 0
+                      ? <label class="case alerte"><input type="checkbox" checked={aileronStand} onChange={() => setAileronStand(!aileronStand)} /> Aileron avant abîmé : le changer pendant cet arrêt (+{DEGATS.changementAileronS} s, {reste} en réserve)</label>
+                      : <p class="alerte petit">Aileron avant abîmé, et aucun aileron de réserve : il restera abîmé jusqu'à l'arrivée.</p>;
+                  })()}
                   <p class="muted">Rentrer au tour {ordreSuivant}.{sa ? ` Perte ≈ ${sec(sa.perteS)}, ressort ${sa.place}e.` : ''}</p>
                   <div class="ce-gommes">
                     {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((g) => {
                       const tr = trains?.[g];
                       return (
-                        <button key={g} class={`ce-gomme-carte g-${g}`} onClick={() => { if (ordonner(id, { arret: g }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${LIB_GOMME[g]}`)) fermer(); }}>
+                        <button key={g} class={`ce-gomme-carte g-${g}`} onClick={() => { const nez = v.aileronAbime && aileronStand; if (ordonner(id, { arret: g, ...(nez ? { aileron: true } : {}) }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${LIB_GOMME[g]}${nez ? ' et changer l’aileron avant' : ''}`)) fermer(); }}>
                           <span class="ce-titre-gomme">{LIB_GOMME_CAP[g]}</span>
                           <span class={`ce-anneau grand g-${g}`} style={{ '--p': '100' } as Record<string, string>}><span>{PNEU[g]}</span></span>
                           <small>{g === 'intermediaire' ? 'piste humide' : g === 'pluie' ? 'piste détrempée' : g === 'tendre' ? 'rapide, s’use vite' : g === 'dur' ? 'lent, dure longtemps' : 'compromis'}</small>
@@ -468,7 +479,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
             <section key={id} class={`ce-carte ${v.enCourse ? '' : 'out'}`} style={{ '--ecurie': couleurDe(id) } as Record<string, string>}>
               <div class="ce-carte-tete">
                 <Portrait p={personne(m, id)} couleur="#fff" taille={36} />
-                <div><span class="ce-place">{v.enCourse ? `${place}${place === 1 ? 'er' : 'e'}` : 'Abandon'}</span><span class="ce-pilote">{court(id)}</span></div>
+                <div><span class="ce-place">{v.enCourse ? `${place}${place === 1 ? 'er' : 'e'}` : 'Abandon'}</span><span class="ce-pilote">{court(id)}{v.aileronAbime ? <small class="alerte"> ⚠ aileron</small> : null}</span></div>
                 {v.enCourse && tb && (
                   <div class="ce-resume">
                     <span title="Carburant jusqu'à l'arrivée avec la consigne en cours" class={tb.carburantMargeTours >= 0 ? 'ok' : 'ko'}>⛽ {tb.carburantMargeTours >= 0 ? '+' : ''}{tb.carburantMargeTours.toLocaleString('fr-FR')} t.</span>

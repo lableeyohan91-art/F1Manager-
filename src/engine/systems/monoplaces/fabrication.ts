@@ -129,6 +129,21 @@ export function appliquerCasses(monde: Monde): void {
   const gps = (Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => g.termine && !g.cassesFaites && g.saison === monde.date.annee).sort((a, b) => a.manche - b.manche);
   for (const gp of gps) {
     gp.cassesFaites = true;
+    // D-240 : ailerons avant changés pendant la course (réserves consommées) ou encore abîmés à l'arrivée (accrochage).
+    for (const r of gp.resultats) {
+      const ex = r.explication;
+      if (!ex?.ailerons && !ex?.aileronAbime) continue;
+      const coequipiers = gp.resultats.filter((x) => x.ecurie === r.ecurie).map((x) => x.pilote).sort();
+      const n = Math.max(1, Math.min(2, coequipiers.indexOf(r.pilote) + 1));
+      const aa = piecesInstallees(monde, r.ecurie, n).find((p) => p.type === 'aileron_avant');
+      if (!aa) continue;
+      if (ex.ailerons) aa.stock = Math.max(0, (aa.stock ?? 0) - ex.ailerons);
+      if (ex.aileronAbime && r.abandon !== 'incident') {
+        if ((aa.stock ?? 0) > 0) aa.stock = (aa.stock ?? 0) - 1;
+        else if (!aa.abimeeSur?.includes(n)) aa.abimeeSur = [...(aa.abimeeSur ?? []), n].sort();
+      }
+      invaliderVoitures(monde);
+    }
     for (const r of gp.resultats.filter((x) => x.abandon === 'incident')) {
       const e = ecurieDe(monde, r.ecurie);
       if (!e || e.statut !== 'active') continue;

@@ -111,3 +111,18 @@ describe('D-238 — casses en course et pièces de réserve', () => {
     expect(ev.some((x) => x.type === 'fabrication.lancement')).toBe(true);
   });
 });
+
+describe('D-240 — aileron avant abîmé, changé à l’arrêt', () => {
+  it('l’ordre « aileron » est valide ; sur une saison, des ailerons sont abîmés et certains changés à l’arrêt', async () => {
+    const { motifRefusOrdre } = await import('../src/engine/systems/saison/direct');
+    const { m, tp } = monde();
+    const gp = Object.values(table(m, TABLES.grandsPrix)).map((g) => g as unknown as { id: string; termine: boolean }).find((g) => !g.termine)!;
+    const pilote = (Object.values(table(m, TABLES.personnes)) as unknown as { id: string; ecurie?: string; poste: string; statut: string }[]).find((p) => p.ecurie === 'eq_williams' && p.poste === 'pilote_titulaire' && p.statut === 'actif')!;
+    expect(motifRefusOrdre(m, tp.id, { grandPrix: gp.id, ecurie: 'eq_williams', pilote: pilote.id, tour: 5, aileron: true })).toBeNull();
+    const w = sc.creerMonde(2), mo = sc.creerMoteur();
+    mo.avancer(w, 50);
+    const ex = (Object.values(table(w, TABLES.grandsPrix)) as unknown as { termine: boolean; resultats: { explication?: { ailerons?: number; aileronAbime?: boolean } }[] }[])
+      .filter((g) => g.termine).flatMap((g) => g.resultats.map((r) => r.explication ?? {}));
+    expect(ex.some((x) => x.ailerons || x.aileronAbime)).toBe(true);
+  }, 120_000);
+});

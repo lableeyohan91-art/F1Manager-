@@ -49,7 +49,7 @@ import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, type Ave
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
 import { commandeStyleStrategie, stratege } from './stratege';
 import { commandeConsigneEquipe, commandeOrdreCourse, commandePlansCourse, commandeOrdreQualif, commandePlanQualif, commandeRegarderCourse, commandeStrategieCourse, motifConsigneEquipe } from './direct';
-import { fiabiliteVoiture } from '../monoplaces/physique';
+import { fiabiliteVoiture, piecesInstallees } from '../monoplaces/physique';
 import { ADUO, MOTORISTE_PUISSANCE } from '../../balance/monoplaces';
 
 /** Durée de conservation des explications détaillées des résultats, en saisons. */
@@ -331,7 +331,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
   const surPiste = parTours && parametre(monde, 'course.piste', 1) > 0;
   if (apercu && !surPiste) return null;
   const ecartReel = new Map<string, number>();
-  const detailPiste = new Map<string, { grille: number; depassements?: number; erreurs?: number; decisions?: number; strategie: string }>();
+  const detailPiste = new Map<string, { grille: number; depassements?: number; erreurs?: number; decisions?: number; strategie: string; ailerons?: number; aileronAbime?: boolean }>();
   if (surPiste) {
     const cq = { ...circuit, sensibilites: circuit.sensibilitesQualif ?? circuit.sensibilites };
     const indQ = new Map([...ecuries.values()].map((e) => [e.id, indiceSurCircuit(monde, e, cq, mois)]));
@@ -391,6 +391,8 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       if (ce && !motifConsigneEquipe(monde, e, ce.priorite, ce.tour, tours)) consignesEquipe.push(ce);
     }
     const partantsPiste: Partant[] = calcul.map((c) => ({
+      // D-240 : ailerons avant de réserve de la version montée sur la voiture de ce pilote.
+      reservesAileron: piecesInstallees(monde, c.e.id, numeroVoiture(monde, c.e.id, c.p.id)).find((x) => x.type === 'aileron_avant')?.stock ?? 0,
       id: c.p.id, base: -(c.voiture + c.pilote + c.forme) + c.alea + c.pression + c.reglage, strategie: c.piste!.strategie, fReel: c.piste!.fReel, fEstime: c.piste!.fEstime, consignes: c.consignes, equipe: c.piste!.eq,
       depart: c.p.competences['departs'] ?? NOTE_DEFAUT, depassement: c.p.competences['depassement'] ?? NOTE_DEFAUT, defense: c.p.competences['defense'] ?? NOTE_DEFAUT,
       abandonTour: c.abandon ? 1 + Math.floor(fab.suivant() * tours) : null, ...(c.abandon ? { abandonCause: c.abandon } : {}),
@@ -419,7 +421,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const t0 = etat.voitures[arrives[0]?.p.id ?? '']?.temps ?? 0;
     for (const id of etat.ordre) ecartReel.set(id, Math.round(((etat.voitures[id]!.temps - t0) / (tours * tempsS)) * 100 * 1000) / 1000);
     // Grille et dépassements gardés dans l'explication du résultat (dépassements omis quand nuls, pour borner la sauvegarde).
-    for (const id of grille) detailPiste.set(id, { grille: grille.indexOf(id) + 1, ...(etat.voitures[id]!.depassements ? { depassements: etat.voitures[id]!.depassements } : {}), ...(etat.voitures[id]!.erreurs ? { erreurs: etat.voitures[id]!.erreurs } : {}), ...(etat.voitures[id]!.decisions ? { decisions: etat.voitures[id]!.decisions } : {}),
+    for (const id of grille) detailPiste.set(id, { grille: grille.indexOf(id) + 1, ...(etat.voitures[id]!.depassements ? { depassements: etat.voitures[id]!.depassements } : {}), ...(etat.voitures[id]!.erreurs ? { erreurs: etat.voitures[id]!.erreurs } : {}), ...(etat.voitures[id]!.decisions ? { decisions: etat.voitures[id]!.decisions } : {}), ...(etat.voitures[id]!.ailerons ? { ailerons: etat.voitures[id]!.ailerons } : {}), ...(etat.voitures[id]!.aileronAbime ? { aileronAbime: true } : {}),
       // Pneus réellement utilisés (arrêts sous neutralisation, changements de météo).
       strategie: etat.voitures[id]!.composes.slice(0, etat.voitures[id]!.relais + 1).map((x) => ({ tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' })[x]).join('-') });
     // D-208 : consignes d'équipe vécues : places cédées (souvenir du pilote sacrifié envers son directeur) et désobéissances (souvenir du

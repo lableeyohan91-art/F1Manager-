@@ -5,7 +5,7 @@
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
-import { ARRETS, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, DEGATS, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
@@ -53,6 +53,8 @@ export function qualifier(pilotes: Qualifiable[], sigma: number, tirage: (cle: s
 
 export interface Partant {
   id: string;
+  /** D-240 : ailerons avant de réserve disponibles au départ (exemplaires en stock de la version montée). */
+  reservesAileron?: number;
   /** Rythme de base (% du tour, positif = plus lent) : voiture de course, pilote, forme, aléa de course, pression. */
   base: number;
   strategie: Strategie;
@@ -115,6 +117,8 @@ export interface EtatVoiture {
   toursBloque?: number;
   /** D-203 : tour d'un ordre d'arrêt du joueur (il prime sur les règles automatiques pendant ce tour). */
   ordreTour?: number;
+  /** D-240 : aileron avant abîmé (accrochage), changement demandé au prochain arrêt, ailerons changés pendant la course. */
+  aileronAbime?: boolean; changerAileron?: boolean; ailerons?: number;
   /** D-203, lot 7 : dernier tour où le stratège a évalué une occasion pour cette voiture. */
   evaluationTour?: number;
   /** D-203, lot 2 : usure du train monté (tours équivalents) et sa vie réelle cachée (tours équivalents avant la falaise). */
@@ -273,13 +277,18 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
   // D-203, lot 10 : humidité de la piste à ce tour ; ralentissement commun, compétence pluie (écart à l'état du départ), pneus.
   const h = humidite(e, t);
   const meteo = METEO.lentPluiePct * h + (p.ecartMeteo ?? 0) * (h - (e.departPluie ? 1 : 0)) + penaliteHumidite(compose, h);
-  let s = e.tempsS * (1 + (p.base + pneus + carburant + rythme + meteo + fatigue(e, p, t)) / 100);
+  const degats = v.aileronAbime ? DEGATS.perteAileronPct : 0;
+  let s = e.tempsS * (1 + (p.base + pneus + carburant + rythme + meteo + fatigue(e, p, t) + degats) / 100);
   const arret = v.relais < v.plan.length - 1 && n >= v.plan[v.relais]!;
   let perteArretS = 0;
   if (arret) {
     const { immobilisationS, pErreur } = arretEquipe(p.equipe);
     perteArretS = perteVoieS * facteurStand + immobilisationS;
     if (chance(pErreur)) { perteArretS += ARRETS.perteErreurS; v.erreursArret++; }
+    // D-240 : changement du nez pendant l'arrêt (demandé, ou décidé par le stratège hors mode manuel), s'il reste une réserve.
+    if (v.aileronAbime && (v.changerAileron || !p.manuel) && (v.ailerons ?? 0) < (p.reservesAileron ?? 0)) {
+      perteArretS += DEGATS.changementAileronS; v.aileronAbime = false; v.changerAileron = false; v.ailerons = (v.ailerons ?? 0) + 1;
+    }
     s += perteArretS;
   }
   return { s, arret, perteArretS };
@@ -374,7 +383,11 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
           if (batterie) v.reserve -= 1;
           if (defenseBatterie) e.voitures[devant]!.reserve -= 1;
           if (passe) { v.depassements++; } else {
-            if ((agressif || ta.accrochage > 0) && f.chance(Math.min(1, (agressif ? PISTE.accrochage : 0) + ta.accrochage))) fin += PISTE.perteAccrochageS;
+            if (f.chance(Math.min(1, DEGATS.accrochageBase + (agressif ? PISTE.accrochage : 0) + ta.accrochage))) {
+              fin += PISTE.perteAccrochageS;
+              // D-240 : l'accrochage peut abîmer l'aileron avant de l'attaquant.
+              if (f.chance(DEGATS.aileronSurAccrochage)) v.aileronAbime = true;
+            }
             // D-234 : défendre coûte : le défenseur perd du temps et use ses pneus à chaque attaque repoussée.
             if (td.perteS > 0) { e.voitures[devant]!.temps += td.perteS; e.voitures[devant]!.usureEq = (e.voitures[devant]!.usureEq ?? 0) + td.usure; }
           }
@@ -473,6 +486,7 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     }
     // D-236 : « rester en piste » (proposition refusée) : décision du joueur pour ce tour, le stratège n'agit pas à sa place.
     if (o.arret || o.rester) v.ordreTour = t;
+    if (o.aileron) v.changerAileron = true;
     if (o.arret && e.tours - t > 0) {
       // Un arrêt prévu reste à faire : il est avancé à ce tour, avec les pneus choisis ; les arrêts suivants sont gardés (tours restants
       // répartis comme le stratège le fait). Plus aucun arrêt prévu : arrêt supplémentaire, puis un relais jusqu'à l'arrivée.
