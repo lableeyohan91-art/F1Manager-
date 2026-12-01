@@ -91,6 +91,9 @@ export const COMPETENCES_PAR_POSTE: Record<string, readonly string[]> = {
   responsable_conception: ['conception', 'rigueur', 'innovation', 'correlation'],
   // Phase 8d : lues par l'encadrement de l'équipe des stands (organisation) et l'entraînement à la précision (rigueur).
   chef_stands: ['organisationStands', 'rigueur'],
+  // D-249 : lues par le repérage (vitesse et justesse de la connaissance, missions en plus).
+  recruteur_pilotes: ['detection', 'reseau'],
+  recruteur_staff: ['detection', 'reseau'],
   ingenieur: ['specialite', 'rigueur', 'innovation'],
 };
 
@@ -116,6 +119,8 @@ export const COURBES_AGE: Record<string, { progressionJusqua: number; declinApre
   responsable_aero: { progressionJusqua: 48, declinApres: 62, margeParAnnee: 0.3, margeMax: 4 },
   responsable_conception: { progressionJusqua: 48, declinApres: 62, margeParAnnee: 0.3, margeMax: 4 },
   chef_stands: { progressionJusqua: 45, declinApres: 58, margeParAnnee: 0.3, margeMax: 4 },
+  recruteur_pilotes: { progressionJusqua: 50, declinApres: 64, margeParAnnee: 0.25, margeMax: 4 },
+  recruteur_staff: { progressionJusqua: 50, declinApres: 64, margeParAnnee: 0.25, margeMax: 4 },
   ingenieur: { progressionJusqua: 45, declinApres: 60, margeParAnnee: 0.3, margeMax: 4 },
 };
 
@@ -158,6 +163,8 @@ export const AGES_PAR_POSTE: Record<string, { min: number; max: number }> = {
   responsable_aero: { min: 34, max: 55 },
   responsable_conception: { min: 34, max: 55 },
   chef_stands: { min: 32, max: 55 },
+  recruteur_pilotes: { min: 32, max: 60 },
+  recruteur_staff: { min: 32, max: 60 },
   pilote_titulaire: { min: 21, max: 29 },
   pilote_reserve: { min: 20, max: 28 },
   pilote_junior: { min: 16, max: 22 },

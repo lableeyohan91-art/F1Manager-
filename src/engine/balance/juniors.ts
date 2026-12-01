@@ -96,5 +96,11 @@ export const MECENE = { probabilite: 0.15, reputationMin: 55, potentielMin: 16, 
  * demi-vie de l'oubli hors mission (périodes), seuil d'effacement, nombre maximal de fiches par écurie (volume borné).
  */
 export const CONNAISSANCE = { gainParPeriode: 0.3, demiViePeriodes: 13, seuilEffacement: 0.05, maxParEcurie: 80 };
+/**
+ * D-249 — recruteurs (scouts) : le recruteur pilotes (missions sur des pilotes) ou le recruteur staff (missions sur le personnel) rend la
+ * connaissance plus rapide : gain × (`facteurAbsent` sans recruteur, sinon `facteurBase` + `parPoint` × détection) ; chaque recruteur
+ * ajoute `missionsEnPlus` mission simultanée. Sans unité (facteurs), missions.
+ */
+export const RECRUTEURS = { facteurAbsent: 0.7, facteurBase: 0.6, parPoint: 0.045, missionsEnPlus: 1 };
 export const REPERAGE = { dureeSemaines: 26, coutMEUR: 0.05, facteurLargeur: 0.5, observationAjoutee: 2, missionsMin: 2, niveauParMission: 4, ciblesIA: 3, vivierIA: 12, poidsReputationIA: 0.02, probabiliteIA: 0.6 };
 

@@ -14,6 +14,8 @@ export const SALAIRE_REFERENCE_MEUR: Record<string, number> = {
   responsable_aero: 2,
   responsable_conception: 2,
   chef_stands: 0.6,
+  recruteur_pilotes: 0.4,
+  recruteur_staff: 0.4,
   ingenieur: 0.5,
 };
 
@@ -133,6 +135,8 @@ export const RESERVOIR_MINIMUM: Record<string, number> = {
   responsable_aero: 6,
   responsable_conception: 6,
   chef_stands: 5,
+  recruteur_pilotes: 4,
+  recruteur_staff: 4,
   ingenieur: 30,
 };
 

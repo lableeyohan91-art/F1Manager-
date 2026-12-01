@@ -3,7 +3,7 @@ import { CarteStands } from './Gestion';
 import { useTelephone } from '../affichage';
 import { useState } from 'preact/hooks';
 import {
-  avisProlongation, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
+  avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
   type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
@@ -32,7 +32,7 @@ const LIB_COMPETENCES: Record<string, string> = {
   intelligenceCourse: 'Intelligence de course', leadership: 'Leadership', communication: 'Communication', adaptabilite: 'Adaptabilité', gestionHumaine: 'Gestion humaine',
   negociation: 'Négociation', politique: 'Politique', relationConseil: 'Relation avec le conseil', visionTechnique: 'Vision technique', gestionProjet: 'Gestion de projet',
   organisationStands: 'Organisation des stands', strategie: 'Stratégie', reglement: 'Règlement', gestionPilotes: 'Gestion des pilotes', gestionBudgetaire: 'Gestion budgétaire',
-  maitrisePlafond: 'Maîtrise du plafond', aerodynamique: 'Aérodynamique', rigueur: 'Rigueur', innovation: 'Innovation', correlation: 'Corrélation', conception: 'Conception', specialite: 'Spécialité',
+  maitrisePlafond: 'Maîtrise du plafond', detection: 'Détection', reseau: 'Réseau', aerodynamique: 'Aérodynamique', rigueur: 'Rigueur', innovation: 'Innovation', correlation: 'Corrélation', conception: 'Conception', specialite: 'Spécialité',
 };
 const poste = (x: string) => (x === 'chef_stands' ? 'Chef des stands' : LIBELLES_POSTES[x] ?? x.replace(/_/g, ' '));
 const age = (p: Partie, x: Personne) => p.monde.date.annee - x.anneeNaissance;
@@ -193,6 +193,7 @@ export function FichePersonne({ partie, id, nav, retour }: { partie: Partie; id:
         </div>
       )}
       {chezMoi && !x.joueur && c && <ActionsEmploye partie={partie} x={x} agir={agir} />}
+      {!chezMoi && x.statut !== 'retraite' && !x.joueur && <CarteReperage partie={partie} x={x} />}
       {!chezMoi && x.statut !== 'retraite' && !x.joueur && <FormulaireOffre partie={partie} x={x} />}
     </>
   );
@@ -663,6 +664,8 @@ export const ROLE_POSTE: Record<string, string> = {
   pilote_reserve: 'Roule aux essais libres (programmes de l’écurie) et remplace un titulaire absent ; peut être promu titulaire.',
   pilote_junior: 'Se forme dans les catégories de jeunes ; peut monter en F1.',
   ingenieur: 'Membre du personnel technique ; peut devenir responsable de pôle.',
+  recruteur_pilotes: 'Repère les pilotes : pendant une mission de repérage sur un pilote, sa détection fait connaître plus vite son vrai potentiel (estimation plus juste) ; il ajoute une mission simultanée.',
+  recruteur_staff: 'Repère le personnel : pendant une mission de repérage sur un ingénieur ou un directeur, sa détection fait connaître plus vite son vrai niveau ; il ajoute une mission simultanée.',
 };
 
 /** D-249 : carte de présentation (portrait, poste, rôle, contrat, niveau) ; un toucher ouvre la fiche complète. */
@@ -719,6 +722,30 @@ function Comparaison({ partie, a, b, fermer, nav }: { partie: Partie; a: string;
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/**
+ * D-249 : repérage d'une personne (mission de 26 semaines, commande commune `recrutement.mission`) : le recruteur concerné (pilotes ou
+ * staff) fait connaître plus vite son vrai niveau ; l'estimation du potentiel se resserre.
+ */
+function CarteReperage({ partie, x }: { partie: Partie; x: Personne }) {
+  const m = partie.monde, e = ecurieJoueur(m)!;
+  const [msg, setMsg] = useState('');
+  const prm = { ecurie: e.id, personne: x.id };
+  const motif = verifier(partie, 'recrutement.mission', prm);
+  const k = table(m, TABLES.connaissances)[`${e.id}:${x.id}`] as unknown as { niveau: number } | undefined;
+  const pilote = x.poste.startsWith('pilote');
+  const r = recruteur(m, e.id, pilote ? 'recruteur_pilotes' : 'recruteur_staff');
+  return (
+    <div class="carte">
+      <h3>Repérage</h3>
+      <p class="petit">{enReperage(m, e.id, x.id) ? 'Mission de repérage en cours.' : 'Envoyez votre recruteur l’observer pendant 26 semaines : son vrai niveau sera mieux connu.'} Connaissance actuelle : <strong>{Math.round(100 * (k?.niveau ?? 0))} %</strong>.</p>
+      <p class="muted petit">{r ? `Votre ${pilote ? 'recruteur pilotes' : 'recruteur staff'} : ${nom(r)} (détection ${Math.round(r.competences['detection'] ?? 10)}).` : `Vous n’avez pas de ${pilote ? 'recruteur pilotes' : 'recruteur staff'} : le repérage est plus lent (recrutez-en un dans le Marché).`}</p>
+      <button class="btn" disabled={!motif.ok} title={motif.ok ? '' : (motif as { motif: string }).motif} onClick={() => { const res = commander(partie, 'recrutement.mission', prm); setMsg(res.ok ? 'Mission lancée.' : `Impossible : ${(res as { motif: string }).motif}`); }}>Lancer un repérage</button>
+      {!motif.ok && <p class="muted petit">{(motif as { motif: string }).motif}</p>}
+      {msg && <p class="retour">{msg}</p>}
     </div>
   );
 }

@@ -12,6 +12,9 @@ export const LIBELLES_POSTES: Record<string, string> = {
   pilote_reserve: 'Pilote de réserve',
   pilote_junior: 'Pilote junior',
   ingenieur: 'Ingénieur',
+  chef_stands: 'Chef des stands',
+  recruteur_pilotes: 'Recruteur pilotes',
+  recruteur_staff: 'Recruteur staff',
   ancien_pilote: 'Ancien pilote',
 };
 

@@ -15,6 +15,9 @@ export const POSTES_INDIVIDUALISES: { poste: string; nombre: number }[] = [
   { poste: 'responsable_conception', nombre: 1 },
   // Phase 8d (D-129) : chef d'équipe des stands.
   { poste: 'chef_stands', nombre: 1 },
+  // D-249 : recruteurs (scouts).
+  { poste: 'recruteur_pilotes', nombre: 1 },
+  { poste: 'recruteur_staff', nombre: 1 },
   { poste: 'pilote_titulaire', nombre: 2 },
   { poste: 'pilote_reserve', nombre: 1 },
 ];
@@ -38,6 +41,8 @@ export const SALAIRES_GENERES: Record<string, { min: number; max: number }> = {
   responsable_aero: { min: 0.8, max: 3 },
   responsable_conception: { min: 0.8, max: 3 },
   chef_stands: { min: 0.3, max: 0.9 },
+  recruteur_pilotes: { min: 0.2, max: 0.6 },
+  recruteur_staff: { min: 0.2, max: 0.6 },
   pilote_reserve: { min: 0.3, max: 1.5 },
 };
 

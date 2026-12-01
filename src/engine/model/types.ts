@@ -76,6 +76,9 @@ export type Poste =
   | 'responsable_conception'
   /** Phase 8d (D-129) : chef d'équipe des stands, sous l'autorité du directeur sportif. */
   | 'chef_stands'
+  /** D-249 : recruteurs (scouts) : repérage des pilotes, repérage du personnel. */
+  | 'recruteur_pilotes'
+  | 'recruteur_staff'
   | 'pilote_titulaire'
   | 'pilote_reserve'
   | 'pilote_junior'

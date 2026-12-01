@@ -10,7 +10,7 @@
 
 import { budgetFamille } from './index';
 import {
-  ACADEMIE, AFFILIATION, CATEGORIES_JUNIORS, CONNAISSANCE, MECENE, MEMOIRE_ACADEMIE, PROMESSE_ACADEMIE, RENOUVELLEMENT_AFFILIATION, REPERAGE, REPUTATION_ACADEMIE,
+  ACADEMIE, AFFILIATION, CATEGORIES_JUNIORS, CONNAISSANCE, MECENE, MEMOIRE_ACADEMIE, PROMESSE_ACADEMIE, RENOUVELLEMENT_AFFILIATION, REPERAGE, RECRUTEURS, REPUTATION_ACADEMIE,
 } from '../../balance/juniors';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
@@ -240,7 +240,20 @@ export function enReperage(monde: Monde, idEcurie: string | null, idPersonne: st
 /** Nombre de missions simultanées permises par le département recrutement. */
 export function missionsMax(monde: Monde, idEcurie: string): number {
   const dep = (Object.values(table(monde, TABLES.departements)) as unknown as Departement[]).find((d) => d.ecurie === idEcurie && d.type === 'recrutement');
-  return REPERAGE.missionsMin + Math.floor((dep?.niveauMoyen ?? 10) / REPERAGE.niveauParMission);
+  return REPERAGE.missionsMin + Math.floor((dep?.niveauMoyen ?? 10) / REPERAGE.niveauParMission)
+    + RECRUTEURS.missionsEnPlus * (['recruteur_pilotes', 'recruteur_staff'] as const).filter((poste) => recruteur(monde, idEcurie, poste)).length;
+}
+
+/** D-249 : recruteur de l'écurie pour ce type de cible (pilotes, ou personnel). */
+export function recruteur(monde: Monde, idEcurie: string, poste: 'recruteur_pilotes' | 'recruteur_staff'): Personne | undefined {
+  return personnes(monde).find((p) => p.statut === 'actif' && p.ecurie === idEcurie && p.poste === poste);
+}
+
+/** D-249 : facteur de vitesse du repérage d'une cible selon le recruteur concerné (sa détection), ou sans recruteur. */
+export function facteurRecruteur(monde: Monde, idEcurie: string, idCible: string): number {
+  const cible = table(monde, TABLES.personnes)[idCible] as unknown as Personne | undefined;
+  const r = recruteur(monde, idEcurie, cible?.poste.startsWith('pilote') ? 'recruteur_pilotes' : 'recruteur_staff');
+  return r ? RECRUTEURS.facteurBase + RECRUTEURS.parPoint * (r.competences['detection'] ?? 10) : RECRUTEURS.facteurAbsent;
 }
 
 export function motifRefusMission(monde: Monde, idEcurie: string, idPersonne: string): string | null {
@@ -322,7 +335,8 @@ export function mettreAJourConnaissances(monde: Monde): void {
   for (const id of idsTries(t)) {
     const k = t[id] as unknown as Connaissance;
     const p = table(monde, TABLES.personnes)[k.personne] as unknown as Personne | undefined;
-    k.niveau = enCours.has(id) ? k.niveau + CONNAISSANCE.gainParPeriode * (1 - k.niveau) : k.niveau * oubli;
+    // D-249 : le recruteur concerné accélère la connaissance (détection) ; sans recruteur, elle progresse plus lentement.
+    k.niveau = enCours.has(id) ? k.niveau + Math.min(1, CONNAISSANCE.gainParPeriode * facteurRecruteur(monde, k.ecurie, k.personne)) * (1 - k.niveau) : k.niveau * oubli;
     k.niveau = Math.round(k.niveau * 1000) / 1000;
     if (!p || p.statut === 'retraite' || k.niveau < CONNAISSANCE.seuilEffacement) delete t[id];
   }

@@ -62,6 +62,7 @@ export const NATURE_COMPETENCE: Record<string, string> = {
   regularite: 'experience', gestionPneus: 'experience', retourTechnique: 'experience', intelligenceCourse: 'experience',
   strategie: 'experience', reglement: 'experience', gestionProjet: 'experience', negociation: 'experience', politique: 'experience',
   relationConseil: 'experience', organisationStands: 'experience', gestionPilotes: 'experience', gestionBudgetaire: 'experience', maitrisePlafond: 'experience',
+  detection: 'experience', reseau: 'transversale',
   leadership: 'transversale', communication: 'transversale', adaptabilite: 'transversale', gestionHumaine: 'transversale',
 };
 
