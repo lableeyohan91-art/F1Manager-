@@ -789,3 +789,10 @@ button.lien:hover { text-decoration: underline; }
 .tp-niveaux { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .tp-niveaux .btn.actif { background: #e8eaee; color: #10131a; }
 .tech-choix.quatre { grid-template-columns: repeat(4, 1fr); }
+/* D-245 : usure mécanique */
+.meca { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.meca h4 { margin: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.meca-ligne { display: grid; grid-template-columns: 120px 1fr 44px auto; gap: 4px 8px; align-items: center; font-size: .85rem; }
+.meca-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.meca-barre { height: 6px; }
+.meca-vie { font-weight: 700; text-align: right; }

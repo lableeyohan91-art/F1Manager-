@@ -7,14 +7,15 @@
  * - Voitures : pour chaque pilote, les six pièces montées sur sa voiture (version, niveau estimé, pièce abîmée), les rechanges en
  *   réserve et la fiabilité ;
  * - Circuit et météo : la fiche du circuit et la météo attendue (climat du mois) et la piste au départ.
- * Non affiché, faute d'existence dans le jeu : l'usure du moteur et de la boîte de vitesses (non modélisées).
+ * D-245 : usure du moteur, de l'électrique et de la boîte (jauges, quota, changement) dans l'onglet Voitures.
  */
 import { useMemo, useState } from 'preact/hooks';
 import { apercuGrandPrix, ecuriesActives, fiabiliteVoiture, indiceSurCircuit, moisDeSemaine, motHumidite, numeroVoiture, objectifsGP, piecesInstallees, table, TABLES, voitureDe, type Circuit, type GrandPrix, type PieceVoiture } from '../../engine';
 import { EFFICACITE_REFERENCE, PIECES, TYPES_PIECES, type TypePiece } from '../../engine/balance/monoplaces';
 import { QUALIFS } from '../../engine/balance/course';
 import { Portrait } from './Portrait';
-import { ecurieJoueur, nomCircuit, personne, type Partie } from './partie';
+import { commander, ecurieJoueur, nomCircuit, personne, type Partie } from './partie';
+import { BlocMecanique } from './Mecanique';
 import { FicheCircuitCourse, ObjectifSponsor } from './CourseDirect';
 import { couleurRang } from './Garage';
 
@@ -131,11 +132,12 @@ export function PreparationQualif({ partie, gpId, nosPilotes, humiditeDepart, co
                       })}
                     </tbody>
                   </table>
+                  <BlocMecanique partie={partie} voiture={n} />
                 </section>
               );
             })}
           </div>
-          <p class="muted petit">Niveau : 100 = voiture de référence (estimation de vos ingénieurs). Rechanges : exemplaires de la version montée gardés en réserve ; à 0, une casse en course n'a pas de remplacement (la pièce est réparée en urgence, moins performante). Les exemplaires d'autres versions se montent depuis l'onglet Fabrication. Le moteur et la boîte de vitesses ne s'usent pas dans le jeu pour l'instant.</p>
+          <p class="muted petit">Niveau : 100 = voiture de référence (estimation de vos ingénieurs). Rechanges : exemplaires de la version montée gardés en réserve ; à 0, une casse en course n'a pas de remplacement (la pièce est réparée en urgence, moins performante). Les exemplaires d'autres versions se montent depuis l'onglet Fabrication.</p>
         </div>
       )}
 
