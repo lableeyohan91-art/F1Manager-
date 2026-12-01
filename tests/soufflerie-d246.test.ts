@@ -3,7 +3,7 @@
  * responsable aéro, effet direct des heures sur la pièce (paramètre `soufflerie.bonusPiece`).
  */
 import { describe, expect, it } from 'vitest';
-import { bonusSoufflerie, conseilSoufflerie, creerScenarioGrille2026, projets, table, TABLES, teamPrincipal, type Ecurie, type Monde, type ProjetConception } from '../src/engine';
+import { accelerationSoufflerie, bonusSoufflerie, conseilSoufflerie, creerScenarioGrille2026, projets, table, TABLES, teamPrincipal, type Ecurie, type Monde, type ProjetConception } from '../src/engine';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
@@ -43,10 +43,16 @@ describe('D-246 — soufflerie pilotée', () => {
     moteur.commandes.executer(m, { type: 'conception.lancer', auteur: tp.id, source: 'exterieur', parametres: { ecurie: 'eq_williams', type: 'aileron_arriere', concept: 0 } });
     const p = projets(m, 'eq_williams').find((x) => x.type === 'aileron_arriere')!;
     expect(['beaucoup', 'peu', 'normale']).toContain(conseilSoufflerie(m, p));
+    expect(bonusSoufflerie(m, 0)).toBe(1);
+    m.parametres = { ...(m.parametres ?? {}), 'soufflerie.bonusPiece': 0 };
     expect(bonusSoufflerie(m, 40)).toBe(1);
     m.parametres = { ...(m.parametres ?? {}), 'soufflerie.bonusPiece': 0.5 };
     expect(bonusSoufflerie(m, 10)).toBeGreaterThan(1);
     expect(bonusSoufflerie(m, 40)).toBeGreaterThan(bonusSoufflerie(m, 10));
     expect(bonusSoufflerie(m, 1000)).toBeLessThanOrEqual(1.5);
+    // Les heures de la semaine accélèrent la conception d'une pièce aéro.
+    const q = projets(m, 'eq_williams').find((x) => x.type === 'aileron_arriere')!;
+    q.heuresSemaine = 0; const lent = accelerationSoufflerie(m, q);
+    q.heuresSemaine = 6; expect(accelerationSoufflerie(m, q)).toBeGreaterThan(lent);
   });
 });

@@ -415,7 +415,7 @@ function BlocSoufflerie({ m, p, delegue, agir }: { m: Monde; p: import('../../en
   const x = effetsSoufflerie(m, p), conseil = conseilSoufflerie(m, p), niveau = p.soufflerie ?? 'normale';
   return (
     <div class="tp-soufflerie">
-      <span class="petit">🌬 {Math.round(x.heures)} h de soufflerie · {Math.round(x.cfd)} simulations · {x.variantes}/{x.variantesMax} versions essayées · estimation {Math.round(100 * x.precision)} % plus précise · défauts repérés à {Math.round(100 * x.detection)} %{x.bonus > 0.005 ? ` · pièce améliorée de ${Math.round(100 * x.bonus)} %` : ''}</span>
+      <span class="petit">🌬 {Math.round(x.heures)} h de soufflerie · {Math.round(x.cfd)} simulations · {x.variantes}/{x.variantesMax} versions essayées · estimation {Math.round(100 * x.precision)} % plus précise · défauts repérés à {Math.round(100 * x.detection)} %{x.bonus > 0.005 ? ` · gain de la pièce +${Math.round(100 * x.bonus)} %` : ''}{x.vitesse > 0.005 ? ` · conception +${Math.round(100 * x.vitesse)} % plus rapide` : ''}</span>
       {!delegue ? (
         <span class="tp-niveaux">{NIVEAUX_SOUFFLERIE.map((n) => <button key={n} class={`btn petit ${n === niveau ? 'actif' : ''}`} onClick={() => agir('conception.soufflerie_projet', { projet: p.id, niveau: n }, `Soufflerie : ${LIB_SOUFFLERIE[n].toLowerCase()}.`)}>{LIB_SOUFFLERIE[n]}{n === conseil ? ' ★' : ''}</button>)}<small class="muted"> ★ conseil du responsable aéro</small></span>
       ) : <span class="petit muted">Soufflerie : {LIB_SOUFFLERIE[niveau].toLowerCase()} (décidée par votre directeur technique)</span>}

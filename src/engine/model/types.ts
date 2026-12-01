@@ -698,6 +698,8 @@ export interface ProjetConception {
   prioritaire?: boolean;
   /** D-246 : niveau de soufflerie et de CFD du projet aéro (absent : « normale »). */
   soufflerie?: 'aucune' | 'peu' | 'normale' | 'beaucoup';
+  /** D-246 : heures de vent effectives reçues la dernière semaine (accélèrent la conception). */
+  heuresSemaine?: number;
   /** D-181 : essais renforcés (plus cher, résultat plus sûr). */
   essaisRenforces?: boolean;
   /** Phase 12b : incidents survenus ; défaut caché (inconnu de l'écurie tant qu'il n'est pas découvert) ; projet devenu inutilisable. */

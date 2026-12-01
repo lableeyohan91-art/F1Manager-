@@ -23,7 +23,7 @@ import {
   TABLES, type Circuit, type Departement, type DilemmeTechnique, type Ecurie, type Finances, type GrandPrix, type Installation, type PieceVoiture, type Personne, type ProjetConception, type Reglement,
 } from '../../model/types';
 import { partRecherche, programmes, reglementAnnonce, reglementEnVigueur, savoir, savoirApplicable, savoirExistant } from '../technique/acces';
-import { bonusSoufflerie, projetsAero, repartirSoufflerie } from './soufflerie';
+import { accelerationSoufflerie, bonusSoufflerie, projetsAero, repartirSoufflerie } from './soufflerie';
 import { positionPiece } from './qualites';
 import { usureActive } from './mecanique';
 import { budgetDeveloppementUtile, depenser, enveloppeRestante } from './depenses';
@@ -550,7 +550,7 @@ function avancerProjet(monde: Monde, p: ProjetConception): void {
 /** Vitesse d'un projet (jours de travail par jour de calendrier) : productivité du pôle, ingénieurs affectés, rythme, fatigue. */
 export function vitesseProjet(monde: Monde, p: ProjetConception): number {
   const pole = PIECES[p.type as TypePiece].pole as Pole;
-  return productivite(monde, p.ecurie, pole) * facteurIngenieurs(monde, p) * RYTHMES.vitesse[rythmeDe(p)] * facteurProductivite(fatiguePole(monde, p.ecurie, pole));
+  return productivite(monde, p.ecurie, pole) * facteurIngenieurs(monde, p) * RYTHMES.vitesse[rythmeDe(p)] * facteurProductivite(fatiguePole(monde, p.ecurie, pole)) * accelerationSoufflerie(monde, p);
 }
 
 /** Incidents d'exécution (difficultés normales et erreurs dues à la fatigue) : détectés (retard) ou non (défaut caché). */

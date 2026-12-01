@@ -54,10 +54,11 @@ export function repartirSoufflerie(monde: Monde, e: Ecurie, projetsEcurie: Proje
   const effC = cfd * efficaciteHeure(monde, e.id, 'cfd', fraicheurAero);
   const aero = projetsAero(projetsEcurie);
   const total = aero.reduce((a, p) => a + poidsSoufflerie(p), 0);
-  if (total <= 0) return;
+  if (total <= 0) { for (const p of aero) delete p.heuresSemaine; return; }
   for (const p of aero) {
     const k = poidsSoufflerie(p) / total;
-    if (k <= 0) continue;
+    if (k <= 0) { delete p.heuresSemaine; continue; }
+    p.heuresSemaine = Math.round(effH * k * 100) / 100;
     p.heures = Math.round(((p.heures ?? 0) + effH * k) * 100) / 100;
     p.cfd = Math.round(((p.cfd ?? 0) + effC * k) * 10) / 10;
     if (p.recherche) e.heuresRecherche = Math.round(((e.heuresRecherche ?? 0) + effH * k) * 100) / 100;
@@ -76,7 +77,7 @@ export function facteurRechercheSoufflerie(heures: number): number {
 }
 
 /** D-246 : ce que la soufflerie et la CFD ont apporté à un projet jusqu'ici (affichage, mêmes formules que la fin de conception). */
-export function effetsSoufflerie(monde: Monde, p: ProjetConception): { heures: number; cfd: number; variantes: number; variantesMax: number; precision: number; detection: number; bonus: number } {
+export function effetsSoufflerie(monde: Monde, p: ProjetConception): { heures: number; cfd: number; variantes: number; variantesMax: number; precision: number; detection: number; bonus: number; vitesse: number } {
   const h = p.heures ?? 0, c = p.cfd ?? 0;
   return {
     heures: h, cfd: c,
@@ -84,5 +85,13 @@ export function effetsSoufflerie(monde: Monde, p: ProjetConception): { heures: n
     precision: 1 - 1 / Math.sqrt(1 + h / SOUFFLERIE.heuresValidation),
     detection: 1 - Math.exp(-h / SOUFFLERIE.heuresDetection),
     bonus: bonusSoufflerie(monde, h) - 1,
+    vitesse: accelerationSoufflerie(monde, p) - 1,
   };
+}
+
+/** D-246 (2) : accélération de la conception d'une pièce aéro par les heures de vent de la semaine (paramètre `soufflerie.vitessePiece`). */
+export function accelerationSoufflerie(monde: Monde, p: ProjetConception): number {
+  if (p.recherche || PIECES[p.type as TypePiece]?.pole !== 'aero') return 1;
+  const v = parametre(monde, 'soufflerie.vitessePiece', SOUFFLERIE_PILOTEE.vitesseDefaut);
+  return 1 + v * (1 - Math.exp(-(p.heuresSemaine ?? 0) / SOUFFLERIE_PILOTEE.vitesseReference));
 }

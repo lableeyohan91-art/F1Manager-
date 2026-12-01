@@ -308,6 +308,7 @@ export const SENSIBILITES_MOYENNES = { tempsS: 86.09, niveauAileron: 0, d1: {cla
  * - allocation par période (6 par an) : `heuresParPeriode` heures de vent et `cfdParPeriode` unités de CFD pour 100 % ; barème selon le
  *   classement constructeurs (balance/finances.ts, RESTRICTIONS_AERO : 70 % au champion, +5 % par place, 115 % au plus), recalculé à
  *   la semaine `semaineMiSaison` sur le classement du moment ; `amplification` α (D-169, équilibrage déclaré) : 100 % + α × (barème − 100 %).
+ *   D-246 (porteur, 01/12) : α = 2 (40 % au champion, 130 % au dernier) ; avant : 1.
  *   Les heures sont réparties chaque semaine et perdues si elles ne servent pas (aucun report, aucun transfert) ;
  * - efficacité d'une heure : (`qualiteBase` + `qualiteParNiveau` × niveau de l'installation) × (`competenceBase` + `competenceAmplitude`
  *   × (aérodynamique + corrélation du responsable aéro) / 40) × fraîcheur du pôle ;
@@ -323,7 +324,7 @@ export const SENSIBILITES_MOYENNES = { tempsS: 86.09, niveauAileron: 0, d1: {cla
  * - recherche aéro (phase 8) : gain × (`rechercheMin` + `rechercheAmplitude` × (1 − exp(−H / `rechercheReference`))), H par période de 4 semaines.
  */
 export const SOUFFLERIE = {
-  heuresParPeriode: 80, cfdParPeriode: 2000, periodesParAn: 6, semaineMiSaison: 27, amplification: 1,
+  heuresParPeriode: 80, cfdParPeriode: 2000, periodesParAn: 6, semaineMiSaison: 27, amplification: 2,
   qualiteBase: 0.6, qualiteParNiveau: 0.04, competenceBase: 0.6, competenceAmplitude: 0.4,
   partRechercheDefaut: 0.3, partRecherchePreparation: 0.6,
   expertiseParJour: 0.012, joursParHeure: 4, joursParUniteCfd: 0.16,
@@ -342,7 +343,11 @@ export const SOUFFLERIE = {
  */
 export const SOUFFLERIE_PILOTEE = {
   poids: { aucune: 0, peu: 0.5, normale: 1, beaucoup: 2 },
-  bonusDefaut: 0, bonusReference: 25,
+  // Porteur (01/12, « fais ça ») : effet direct fort (variante V3 mesurée), avec le barème amplifié ×2 (SOUFFLERIE.amplification).
+  bonusDefaut: 1, bonusReference: 25,
+  // D-246 (2) : les heures de vent de la semaine accélèrent aussi la conception d'une pièce aéro : vitesse × (1 + `vitesseDefaut` ×
+  // (1 − exp(−heures de la semaine / `vitesseReference`))) ; paramètre `soufflerie.vitessePiece` (0 = sans effet).
+  vitesseDefaut: 0.5, vitesseReference: 4,
 } as const;
 export type NiveauSoufflerie = keyof typeof SOUFFLERIE_PILOTEE.poids;
 export const NIVEAUX_SOUFFLERIE = Object.keys(SOUFFLERIE_PILOTEE.poids) as NiveauSoufflerie[];

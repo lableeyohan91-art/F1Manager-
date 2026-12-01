@@ -7,7 +7,7 @@ import {
   facteurProductivite, fatigueEquilibre, probaIncident, projets, restrictionAero, serialiser, table, TABLES, teamPrincipal, VERSION_FORMAT,
   type Departement, type Ecurie, type ProjetConception,
 } from '../src/engine';
-import { RYTHMES } from '../src/engine/balance/monoplaces';
+import { RYTHMES, SOUFFLERIE } from '../src/engine/balance/monoplaces';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
@@ -22,7 +22,9 @@ describe('Phase 12b — soufflerie et CFD', () => {
     expect(restrictionAero(m, premier)).toBeCloseTo(0.7);
     expect(restrictionAero(m, deuxieme)).toBeCloseTo(0.75);
     expect(restrictionAero(m, dernier)).toBeCloseTo(1.15);
-    expect(allocationSemaine(m, dernier).heures / allocationSemaine(m, premier).heures).toBeCloseTo(1.15 / 0.7, 5);
+    // D-246 : barème amplifié (α = SOUFFLERIE.amplification, 2) : 100 % + α × (barème − 100 %).
+    const a = SOUFFLERIE.amplification;
+    expect(allocationSemaine(m, dernier).heures / allocationSemaine(m, premier).heures).toBeCloseTo((1 + a * 0.15) / (1 - a * 0.3), 5);
   }, 120_000);
 
   it('les heures vont aux projets aéro et à la recherche ; sans projet aéro, toutes à la recherche', () => {
