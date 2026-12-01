@@ -778,7 +778,11 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
     // L'IA garde de quoi payer ses programmes de recherche quand ils ne sont pas encore lancés (début de partie) : sinon les projets
     // du début d'année consomment l'argent de la recherche et le plafond est dépassé.
     const fiIA = (Object.values(table(monde, TABLES.finances)) as unknown as Finances[]).find((x) => x.ecurie === e.id);
-    const reserve = Math.max(0, 2 * (IA_RECHERCHE.partDefaut + IA_RECHERCHE.partAudace / 2) - partRecherche(monde, e.id)) * (fiIA ? budgetDeveloppementUtile(monde, e.id) : 0); // réserve sur l'argent réellement utilisable (rapport de joueur externe)
+    // Audit v1.26 (3-a) : depuis D-242, la recherche passe par des projets payés à leur lancement ; sans programmes (paramètre
+    // `recherche.programmes` à 0), plus rien à mettre de côté. Avant, l'IA gardait ≈ 45 % de son budget pièces en réserve pour des
+    // programmes qui n'existent plus, et cessait de développer dès que l'enveloppe passait sous ce montant.
+    const avecProgrammes = parametre(monde, 'recherche.programmes', 0) > 0;
+    const reserve = avecProgrammes ? Math.max(0, 2 * (IA_RECHERCHE.partDefaut + IA_RECHERCHE.partAudace / 2) - partRecherche(monde, e.id)) * (fiIA ? budgetDeveloppementUtile(monde, e.id) : 0) : 0; // réserve sur l'argent réellement utilisable (rapport de joueur externe)
     const disponible = () => enveloppeRestante(monde, e.id) - reserve;
     if (!libres.length || disponible() < Math.min(...TYPES_PIECES.map(coutTotal))) continue;
     const enCours = new Set(enCoursListe.map((p) => p.type));
