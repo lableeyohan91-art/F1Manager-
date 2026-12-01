@@ -85,3 +85,12 @@ Rapport complet : `docs/rapports/usure/calibrage-indicatif.txt`. Résultat par p
 Format de sauvegarde + migration + test ; coefficients nommés dans `balance/monoplaces.ts` ; usure appliquée après chaque Grand Prix
 (événement avec ses causes : circuit, conduite, choc) ; pénalités appliquées à la grille ; commandes communes joueur et IA
 (`moteur.monter`) ; mesure avant/après sur les mêmes graines (abandons, pénalités, dépenses, hiérarchie).
+
+## 6. Réponses du porteur (01/12/2026)
+
+1. Élément neuf **sans bonus** : oui.
+2. Coût : la dépense (≈ 15 M€ par écurie et par saison) **s'ajoute au plafond budgétaire** (le plafond est relevé d'autant), pour ne pas
+   serrer les budgets (« on avait l'impression d'avoir un jeu relativement équilibré financièrement »). Point d'attention signalé : le
+   plafond relevé autorise la dépense, mais l'argent sort quand même de la trésorerie ; à mesurer (trésorerie des petites écuries).
+3. Écart entre écuries resserré à **± 8 %** : oui.
+4. Qui valide un changement d'élément : question reposée (joueur, sauf délégation à l'ingénieur, proposé).
