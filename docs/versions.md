@@ -37,3 +37,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.27 | 01/12/2026 | `24b771c` | Recherche dans les emplacements des pôles (D-242) : projets de recherche par pièce (saison suivante ou futur règlement) au lieu des programmes ; il faut choisir entre concevoir et rechercher ; format 50 |
 | 1.28 | 01/12/2026 | `6ce7c82` | Préparation des qualifications à trois onglets (attentes, voitures et pièces, circuit et météo) ; voitures fluides en qualifications (D-243) ; un seul bouton « Week-end de course », simuler ou jouer sur les pages de préparation (D-244) |
 | 1.29 | 01/12/2026 | `0e3d919` | Usure du moteur, de l'électrique et de la boîte (D-245, format 51) ; soufflerie et CFD pilotées par projet (D-246) ; correction de la réserve de l'IA (audit v1.26) |
+| 1.30 | 01/12/2026 | (à noter) | Soufflerie décisive (D-247) : effet direct fort, barème ×2, conception accélérée par les heures de soufflerie |

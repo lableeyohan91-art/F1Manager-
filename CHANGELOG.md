@@ -1155,3 +1155,10 @@ Aucun code à ce stade.
 - L'IA gardait ≈ 45 % de son budget pièces en réserve pour des programmes de recherche qui n'existent plus et arrêtait de développer en cours de saison (audit v1.26, 3-a).
 - 30 % des heures de soufflerie étaient perdues sans projet de recherche aéro.
 - Rapport de la campagne d'équilibrage du 01/12 : `docs/rapports/campagne-2026-12-01/rapport.md`.
+
+## [Soufflerie décisive, version 1.30] — 01/12/2026
+
+### Modifié (D-247, provisoire)
+- Les heures de soufflerie améliorent directement la pièce (effet fort) et accélèrent la conception des pièces aéro (jusqu'à +50 %).
+- Barème de soufflerie amplifié ×2 : 40 % des heures de référence au champion, 130 % au dernier.
+- Mesure (12 graines × 10 saisons) : écart 1re – dernière voiture −21 %, remontées +24 %, sans écrasement des grandes écuries ; la place moyenne des petites écuries ne bouge pas encore (`docs/rapports/soufflerie-d246/rapport.md`).
