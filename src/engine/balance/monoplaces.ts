@@ -250,7 +250,7 @@ export const PAQUETS = { facteur: 1, progressionMax: 0.6 };
  * par rapport au meilleur : les solutions existent et se voient, la voiture en retard a plus à gagner facilement. Équilibrage déclaré
  * (D-169), mêmes règles pour tous. Paramètre `conception.rattrapage` (= `force` ; défaut `forceDefaut`, 0 = sans effet).
  */
-export const RATTRAPAGE_ERE = { forceDefaut: 0, echelle: 3 };
+export const RATTRAPAGE_ERE = { forceDefaut: 2, echelle: 3 }; // porteur (01/12) : force 2 (rapport docs/rapports/rattrapage-d248)
 /** Prototype de mesure (paramètre `conception.progression`, 1 par défaut) : multiplie la part de l'écart à la frontière comblée par un projet, sans changer leur durée ni leur coût. */
 
 /**
