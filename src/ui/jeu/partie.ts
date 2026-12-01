@@ -55,10 +55,14 @@ export function faitsVisibles(m: Monde, portee: 'ecurie' | 'paddock', limite = 8
   const moi = m.joueur?.personne ?? '';
   const nous = membres(m);
   const res: Evenement[] = [];
+  // Porteur (01/12) : rien d'antérieur au début de la partie dans le fil (l'histoire d'avant reste dans les fiches et les archives).
+  const debut = m.joueur?.carriere?.[0]?.debut ?? m.joueur?.depuis.annee ?? 0;
+  const debutSemaine = m.joueur?.carriere?.[0] ? 1 : m.joueur?.depuis.semaine ?? 1;
   const ids = Object.keys(m.evenements);
   for (let i = ids.length - 1; i >= 0 && res.length < limite; i--) {
     const ev = m.evenements[ids[i]!]!;
     if (!ev.texte) continue;
+    if (ev.date.annee < debut || (ev.date.annee === debut && ev.date.semaine < debutSemaine)) continue;
     const concerne = ev.acteurs.some((a) => a.id === e || nous.has(a.id));
     const connu = ev.visibilite === 'public'
       ? true

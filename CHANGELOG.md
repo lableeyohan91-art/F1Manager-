@@ -1073,3 +1073,17 @@ Aucun code à ce stade.
 ### Corrigé
 - Une consigne donnée avant le départ (ou pour le tour suivant) s'affiche tout de suite (avant : l'ancienne restait affichée jusqu'à sa prise d'effet).
 - Carte de la grille : les numéros suivent la grille des qualifications.
+
+## [Options de course, 1re étape, version 1.22] — 01/12/2026
+
+### Ajouté (D-236)
+- Commandes de course : chaque option affiche son effet estimé **jusqu'à l'arrivée** (secondes gagnées ou perdues, places), calculé par le moteur avec l'estimation d'usure de l'équipe (`effetConsigne`).
+- Alerte quand le pilote est à moins d'1 s de la voiture devant : une allure plus rapide ne fait presque rien gagner tant qu'il ne dépasse pas.
+- Mode Assisté : sans réponse à une proposition « voiture de sécurité », le stratège décide seul (comme en Automatique) ; « Refuser » envoie un vrai ordre « rester en piste » (`rester`), respecté par le stratège.
+
+### Modifié
+- Les anticipations du radar que le stratège déconseille ne sont plus proposées (les alertes du moment restent).
+- Fil d'actualité : rien d'antérieur au début de la partie (porteur).
+
+### Corrigé
+- Un ordre sans rapport avec l'usure (carburant, tactique, batterie) pouvait avancer l'arrêt prévu par l'équipe : un arrêt en plus, sans raison. L'arrêt n'est plus avancé que si la nouvelle consigne use davantage les pneus.

@@ -435,10 +435,13 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     if (!v || !v.enCourse) continue;
     // Audit externe (M1) : la nouvelle consigne compte pour l'usure des tours suivants seulement (elle ne réécrit plus le relais déjà fait).
     if (o.consignes) {
+      const usureAvant = facteurConsigneUsure(p.consignes);
       p.consignes = { ...p.consignes, ...o.consignes };
       // Une consigne plus dure use le train plus vite : hors mode manuel, l'équipe avance l'arrêt prévu si, selon SON estimation de
       // l'usure, le train n'irait plus jusque-là (sinon la voiture tombait dans la falaise sans que personne ne réagisse).
-      if (!p.manuel && !o.arret && v.relais < v.plan.length - 1) {
+      // D-236 : seulement si la nouvelle consigne use davantage (avant : tout ordre, même « carburant » ou « attaque forte », pouvait
+      // avancer l'arrêt dès que l'estimation de l'équipe était sous le plan : un arrêt en plus, sans rapport avec l'ordre donné).
+      if (!p.manuel && !o.arret && v.relais < v.plan.length - 1 && facteurConsigneUsure(p.consignes) > usureAvant) {
         const k = COMPOSES[v.composes[v.relais] as Compose];
         const fEstBase = (p.fEstime ?? p.fReel) * usureBase(p) / p.fReel;
         const vieEst = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, fEstBase))) * Math.sqrt(v.consigneTrain ?? facteurConsigneUsure(p.consignes));
@@ -468,7 +471,8 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
       }
       v.ordreTour = t; v.pariJusqua = t + METEO_PISTE.toursPari; delete v.changementPrevu;
     }
-    if (o.arret) v.ordreTour = t;
+    // D-236 : « rester en piste » (proposition refusée) : décision du joueur pour ce tour, le stratège n'agit pas à sa place.
+    if (o.arret || o.rester) v.ordreTour = t;
     if (o.arret && e.tours - t > 0) {
       // Un arrêt prévu reste à faire : il est avancé à ce tour, avec les pneus choisis ; les arrêts suivants sont gardés (tours restants
       // répartis comme le stratège le fait). Plus aucun arrêt prévu : arrêt supplémentaire, puis un relais jusqu'à l'arrivée.
@@ -864,7 +868,8 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
         const impose = v.ordreTour === t ? v.composes[v.relais + 1] as Compose : undefined;
         replanifier(e, v, p, v.tourRelais, e.tours - e.tour, impose); v.relais++; v.tourRelais = 0; nouveauTrain(v, p, tirage);
       }
-    } else if (!p.manuel && !p.assiste && v.ordreTour !== t && restants > 0) {
+    // D-236 (porteur) : en mode assisté aussi, le stratège décide seul sous neutralisation si le joueur n'a pas répondu à sa proposition.
+    } else if (!p.manuel && v.ordreTour !== t && restants > 0) {
       const seuilFait = (p.style ? STYLES_STRATEGIE[p.style].partRelaisSc : N.partRelaisArret) * v.plan[v.relais]!;
       if (e.projection || !p.style) { if (v.tourRelais + 1 >= seuilFait) replanifier(e, v, p, v.tourRelais + 1, e.tours - t); }
       // D-203, lots 7-8 : au premier tour neutralisé, le stratège projette « s'arrêter maintenant » contre « rester en piste ».

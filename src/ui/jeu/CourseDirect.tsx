@@ -161,7 +161,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     if (!a || mode !== 'assiste') return;
     // Une proposition restée sans réponse pendant tout un tour n'est plus d'actualité (le bon moment est passé).
     if (enCours) {
-      if (a.tour > enCours.tour) { setFaits((x) => [{ tour: a.tour, texte: `Proposition non retenue, le moment est passé : ${enCours.texte}` }, ...x]); setEnCours(null); }
+      if (a.tour > enCours.tour) { setFaits((x) => [{ tour: a.tour, texte: enCours.type === 'neutralisation' ? `Sans réponse : le stratège a décidé seul pour ${court(enCours.pilote)} (voiture de sécurité).` : `Proposition non retenue, le moment est passé : ${enCours.texte}` }, ...x]); setEnCours(null); }
       return;
     }
     // Audit externe (I3) : les alertes (météo, neutralisation, drapeau rouge) ne comptent pas dans le budget ; seules les décisions au
@@ -181,7 +181,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         <h1>{nomCircuit(m, gp.circuit)}</h1>
         <p class="muted">Comment voulez-vous gérer la course ?</p>
         <div class="cartes-mode">
-          {([['assiste', 'Assisté', 'conseillé', 'Le stratège gère, réagit seul à la météo et vous propose les décisions importantes (au plus 4).'], ['automatique', 'Automatique', '', 'Le stratège gère tout : vous regardez.'], ['manuel', 'Manuel', '', 'Rien n’est automatique : arrêts, pneus et consignes sont à vous.']] as const).map(([k, lib, badge, texte]) => (
+          {([['assiste', 'Assisté', 'conseillé', 'Le stratège gère, vous propose les décisions importantes (au plus 4) et réagit seul à la météo et aux voitures de sécurité si vous ne répondez pas.'], ['automatique', 'Automatique', '', 'Le stratège gère tout : vous regardez.'], ['manuel', 'Manuel', '', 'Rien n’est automatique : arrêts, pneus et consignes sont à vous.']] as const).map(([k, lib, badge, texte]) => (
             <button key={k} class={`carte-mode ${k}`} onClick={() => { const r = commander(partie, 'course.regarder', { grandPrix: gpId, ecurie: e.id, mode: k }); if (r.ok) setMode(k); }}>
               <strong>{lib}</strong>{badge && <span class="badge">{badge}</span>}<span>{texte}</span>
             </button>
@@ -272,7 +272,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
             {fenetre.type === 'conduite' && fenetre.pilote && (
               <>
                 <h2>Commandes — {court(fenetre.pilote)}</h2>
-                <CommandesCourse a={a} id={fenetre.pilote} consignes={consignesPrevues(fenetre.pilote)} onglet={fenetre.onglet ?? 'allure'} changerOnglet={(o) => setFenetre({ ...fenetre, onglet: o })} tourEffet={ordreSuivant}
+                <CommandesCourse a={a} id={fenetre.pilote} consignes={consignesPrevues(fenetre.pilote)} nom={court} onglet={fenetre.onglet ?? 'allure'} changerOnglet={(o) => setFenetre({ ...fenetre, onglet: o })} tourEffet={ordreSuivant}
                   ordonner={(cs, texte) => { ordonner(fenetre.pilote!, { consignes: cs }, `${court(fenetre.pilote!)} : ${texte}`); }} />
               </>
             )}
@@ -449,9 +449,10 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
           <div class="ce-proposition">
             <strong>💬 Le stratège propose</strong>
             <p>{enCours.texte}</p>
+            {enCours.type === 'neutralisation' && <p class="muted petit">Sans réponse de votre part, le stratège décide seul, comme en mode automatique.</p>}
             <div class="actions">
               <button class="btn principal" onClick={() => { ordonner(enCours.pilote, enCours.ordre as Record<string, unknown>, `Proposition acceptée : ${enCours.texte}`); setEnCours(null); }}>Accepter</button>
-              <button class="btn" onClick={() => { setFaits((x) => [{ tour: a.tour, texte: `Proposition refusée : ${enCours.texte}` }, ...x]); setEnCours(null); }}>Refuser</button>
+              <button class="btn" onClick={() => { if (enCours.type === 'neutralisation') ordonner(enCours.pilote, { rester: true }, `Proposition refusée : ${court(enCours.pilote)} reste en piste`); else setFaits((x) => [{ tour: a.tour, texte: `Proposition refusée : ${enCours.texte}` }, ...x]); setEnCours(null); }}>Refuser</button>
             </div>
           </div>
         )}

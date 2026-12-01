@@ -18,7 +18,7 @@ const STRUCTURE: Record<string, Record<string, [number, string]>> = {
   'src/engine/systems/saison/propositions.ts': {
     '2': [8, 'stratégies à 1 et 2 arrêts (2 relais), voisins sur la grille, deux composés différents'],
     '3': [1, 'stratégie à 2 arrêts avec les trains restants (3 relais, D-213)'],
-    '10': [12, 'arrondi au dixième (affichage ; D-234 : plans évalués)'],
+    '10': [13, 'arrondi au dixième (affichage ; D-234 : plans évalués ; D-236 : effet d’une consigne jusqu’à l’arrivée)'],
     '0.01': [1, 'pas du calcul des plages d’humidité (affichage)'],
     '1e-9': [1, 'tolérance de comparaison de nombres à virgule'],
   },

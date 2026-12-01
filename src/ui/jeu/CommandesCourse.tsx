@@ -7,7 +7,8 @@
 import { CONSIGNES, TACTIQUES } from '../../engine/balance/course';
 import { PISTE, RESSOURCES } from '../../engine/balance/course';
 import type { ApercuCourse, ConsignesCourse } from '../../engine';
-import { tableauPilote } from '../../engine';
+import { effetConsigne, tableauPilote, type EffetConsigne } from '../../engine';
+import { useMemo } from 'preact/hooks';
 
 export type OngletCommandes = 'allure' | 'carburant' | 'batterie' | 'tactiques';
 
@@ -35,6 +36,16 @@ function Chrono({ pct, tempsS }: { pct: number; tempsS: number }) {
   if (Math.abs(s) < 0.005) return <span class="eff neutre">=</span>;
   return <span class={`eff ${s < 0 ? 'bon' : 'cout'}`}>{s < 0 ? '▲' : '▼'} {s > 0 ? '+' : '−'}{Math.abs(s).toLocaleString('fr-FR')} s/t.</span>;
 }
+/**
+ * D-236 (A) : effet estimé de l'option gardée jusqu'à l'arrivée (projection du moteur avec l'estimation d'usure de l'équipe, sans
+ * incident) : ce que l'option rapporte vraiment, pas seulement au premier tour.
+ */
+function Arrivee({ x }: { x: EffetConsigne | null | undefined }) {
+  if (!x) return null;
+  const s = Math.abs(x.secondes) < 0.3 ? 0 : x.secondes;
+  const cls = s > 0 || x.places > 0 ? 'bon' : s < 0 || x.places < 0 ? 'cout' : 'neutre';
+  return <span class={`eff arrivee ${cls}`} title="Estimation de l'équipe jusqu'à l'arrivée, sans incident">→ arrivée : {s === 0 ? '≈ 0 s' : `${Math.abs(s).toLocaleString('fr-FR')} s ${s > 0 ? 'gagnées' : 'perdues'}`}{x.places ? `, ${x.places > 0 ? '+' : '−'}${Math.abs(x.places)} place${Math.abs(x.places) > 1 ? 's' : ''}` : ''}</span>;
+}
 /** Multiplicateur (usure, consommation, risque) en pourcentage, coloré : plus = coût (rouge), moins = gain (vert). */
 function Mult({ x, lib }: { x: number; lib: string }) {
   const p = Math.round((x - 1) * 100);
@@ -42,8 +53,8 @@ function Mult({ x, lib }: { x: number; lib: string }) {
   return <span class={`eff ${p > 0 ? 'cout' : 'bon'}`}>{lib} {p > 0 ? '+' : ''}{p} %</span>;
 }
 
-export function CommandesCourse({ a, id, consignes, onglet, changerOnglet, ordonner, tourEffet }: {
-  a: ApercuCourse; id: string; /** Consignes à afficher (ordres déjà donnés compris) ; par défaut celles du tour en cours. */ consignes?: ConsignesCourse; onglet: OngletCommandes; changerOnglet: (o: OngletCommandes) => void;
+export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, ordonner, tourEffet }: {
+  a: ApercuCourse; id: string; /** Consignes à afficher (ordres déjà donnés compris) ; par défaut celles du tour en cours. */ consignes?: ConsignesCourse; nom?: (id: string) => string; onglet: OngletCommandes; changerOnglet: (o: OngletCommandes) => void;
   ordonner: (consignes: Partial<ConsignesCourse>, texte: string) => void; tourEffet: number;
 }) {
   const p = a.partants.find((x) => x.id === id);
@@ -52,6 +63,17 @@ export function CommandesCourse({ a, id, consignes, onglet, changerOnglet, ordon
   const c = consignes ?? p.consignes, tb = tableauPilote(a, id);
   const al = allureDe(c);
   const batterie = Math.round((100 * v.reserve) / RESSOURCES.reserveBatterie);
+  // D-236 (A) : effets jusqu'à l'arrivée des options de l'onglet affiché (une projection par option, calculée à l'ouverture).
+  const effets = useMemo(() => {
+    const r: Record<string, EffetConsigne | null> = {};
+    if (onglet === 'allure') for (const x of ALLURES) r[x.id] = effetConsigne(a, id, { conduite: x.conduite, pneus: x.pneus });
+    if (onglet === 'carburant') for (const x of CARBURANTS) r[x.id] = effetConsigne(a, id, { carburant: x.id });
+    if (onglet === 'batterie') for (const x of BATTERIES) r[x.id] = effetConsigne(a, id, { batterie: x.id });
+    if (onglet === 'tactiques') { for (const k of ['forte', 'moyenne', 'basse'] as const) r[`a-${k}`] = effetConsigne(a, id, { attaque: k }); for (const k of ['toujours', 'neutre', 'rythme'] as const) r[`d-${k}`] = effetConsigne(a, id, { defense: k }); }
+    return r;
+  }, [a.tour, id, onglet, a]);
+  const ordreV = a.etat.ordre.filter((k) => a.etat.voitures[k]!.enCourse), iv = ordreV.indexOf(id), devant = iv > 0 ? ordreV[iv - 1] : undefined;
+  const ecartDevant = devant && a.tour > 0 ? v.temps - a.etat.voitures[devant]!.temps : Infinity;
   return (
     <div class="commandes-course">
       <div class="cc-onglets">
@@ -62,6 +84,7 @@ export function CommandesCourse({ a, id, consignes, onglet, changerOnglet, ordon
       {onglet === 'allure' && (
         <>
           <p class="muted petit">L’allure règle le rythme du pilote : plus vite, c’est plus d’usure des pneus et plus de risque d’erreur.</p>
+          {ecartDevant < 1 && devant && <p class="alerte petit">À {ecartDevant.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} s de {nom ? nom(devant) : devant} : tant qu’il ne le dépasse pas, une allure plus rapide ne fait presque rien gagner (il reste bloqué derrière) mais use quand même ses pneus.</p>}
           <ul class="cc-liste">
             {ALLURES.map((x) => {
               const kc = CONSIGNES.conduite[x.conduite], kp = CONSIGNES.pneus[x.pneus];
@@ -72,6 +95,7 @@ export function CommandesCourse({ a, id, consignes, onglet, changerOnglet, ordon
                   <Chrono pct={kc.rythme + kp.rythme} tempsS={a.tempsS} />
                   <Mult x={kc.usure * kp.usure} lib="usure" />
                   <Mult x={kc.incident} lib="erreurs" />
+                  <Arrivee x={effets[x.id]} />
                 </li>
               );
             })}
@@ -91,6 +115,7 @@ export function CommandesCourse({ a, id, consignes, onglet, changerOnglet, ordon
                   <strong>{x.lib}</strong>
                   <Chrono pct={k.rythme} tempsS={a.tempsS} />
                   <Mult x={k.conso} lib="consommation" />
+                  <Arrivee x={effets[x.id]} />
                 </li>
               );
             })}
@@ -110,6 +135,7 @@ export function CommandesCourse({ a, id, consignes, onglet, changerOnglet, ordon
                   <strong>{x.lib}</strong>
                   <Chrono pct={k.rythme} tempsS={a.tempsS} />
                   <span class={`eff ${recharge < 0 ? 'cout' : 'bon'}`}>{recharge < 0 ? '−' : '+'}{Math.round((100 * Math.abs(recharge)) / RESSOURCES.reserveBatterie)} %/t.</span>
+                  <Arrivee x={effets[x.id]} />
                   <small class="muted">{x.aide}</small>
                 </li>
               );
@@ -129,6 +155,7 @@ export function CommandesCourse({ a, id, consignes, onglet, changerOnglet, ordon
                   <strong>{lib}</strong>
                   <span class={`eff ${t.bonus > 0 ? 'bon' : t.bonus < 0 ? 'cout' : 'neutre'}`}>dépassement {t.bonus > 0 ? '+' : t.bonus < 0 ? '−' : '='}{t.bonus ? `${Math.round(Math.abs(t.bonus) * 100)} pts` : ''}</span>
                   <span class={`eff ${t.accrochage > 0 ? 'cout' : 'neutre'}`}>accrochage {t.accrochage ? `+${Math.round(t.accrochage * 100)} %` : '='}</span>
+                  <Arrivee x={effets[`a-${k}`]} />
                   <small class="muted">{aide}</small>
                 </li>
               );
@@ -143,6 +170,7 @@ export function CommandesCourse({ a, id, consignes, onglet, changerOnglet, ordon
                   <strong>{lib}</strong>
                   <span class={`eff ${t.bonus > 0 ? 'bon' : t.bonus < 0 ? 'cout' : 'neutre'}`}>défense {t.bonus > 0 ? '+' : t.bonus < 0 ? '−' : '='}{t.bonus ? `${Math.round(Math.abs(t.bonus) * 100)} pts` : ''}</span>
                   <span class={`eff ${t.perteS > 0 ? 'cout' : 'neutre'}`}>{t.perteS ? `−${t.perteS.toLocaleString('fr-FR')} s par attaque` : 'pas de perte'}</span>
+                  <Arrivee x={effets[`d-${k}`]} />
                   <small class="muted">{aide}</small>
                 </li>
               );
@@ -150,7 +178,7 @@ export function CommandesCourse({ a, id, consignes, onglet, changerOnglet, ordon
           </ul>
         </>
       )}
-      <p class="muted petit">Prend effet au tour {tourEffet}. « pts » : points de probabilité de réussite d’un dépassement.</p>
+      <p class="muted petit">« → arrivée » : estimation de l’équipe si l’option est gardée jusqu’au drapeau à damier (usure, arrêts, trafic ; sans incident). Prend effet au tour {tourEffet}. « pts » : points de probabilité de réussite d’un dépassement.</p>
     </div>
   );
 }

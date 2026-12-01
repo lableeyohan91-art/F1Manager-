@@ -6,7 +6,7 @@
 import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, NEUTRALISATIONS, PNEUS_COURSE, PNEUS_VARIABLES, RESSOURCES, UNDERCUT } from '../../balance/course';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
-import { estimerDecision, estimerDecisionDetail, facteurConsigneUsure, humidite, seuilDecision, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
+import { estimerDecision, estimerDecisionDetail, facteurConsigneUsure, projeter, humidite, seuilDecision, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
 import { METEO_PISTE } from '../../balance/course';
 import { arretEquipe, coutRelais, coutStrategie, meilleureStrategie, motifStrategie, strategiesPossibles, type Compose } from './course-tours';
 export { motifStrategie };
@@ -109,7 +109,10 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
     const signe = (x: number) => `${x > 0 ? '+' : ''}${x}`;
     const conseil = `Avis du stratège : entre ${signe(fourchette[0])} et ${signe(fourchette[1])} places, le plus probable ${signe(est)} (${recommande ? 'il conseille' : 'il déconseille'} ; à vous de décider).`;
     const x = { ...r, estimation: est, recommande, fourchette, texte: `${r.texte} ${conseil}` };
-    if (tous || recommande || r.type === 'meteo' || r.type === 'neutralisation' || r.type === 'rouge') sorties.push(x);
+    // D-236 (D) : une anticipation du radar que le stratège déconseille n'est plus présentée (bilan Audy : 40 sur 60 GP, du bruit) ;
+    // les alertes du moment (piste inadaptée, neutralisation, drapeau rouge) restent toujours présentées.
+    const anticipation = r.cle.startsWith('radar|');
+    if (tous || recommande || (r.type === 'meteo' && !anticipation) || r.type === 'neutralisation' || r.type === 'rouge') sorties.push(x);
   }
   return sorties;
 }
@@ -334,4 +337,35 @@ export function adapterPlan(a: ApercuCourse, id: string, modele: { composes: str
   let ecart = reste - longueurs.reduce((s, x) => s + x, 0);
   for (let i = longueurs.length - 1; ecart !== 0 && i >= 0; i--) { const d = ecart > 0 ? ecart : Math.max(ecart, 1 - longueurs[i]!); longueurs[i]! += d; ecart -= d; }
   return { arretDans: longueurs[0]!, composes: futurs, relais: longueurs.slice(1) };
+}
+
+/**
+ * D-236 (A) — effet estimé d'une consigne gardée jusqu'à l'arrivée (ou jusqu'à `tours` tours, puis retour aux consignes actuelles) :
+ * la course restante est projetée avec et sans elle, avec l'estimation de l'usure de l'équipe (jamais la vraie) et sans incident.
+ * Résultat : secondes gagnées (positives) ou perdues à l'arrivée, et places (arrêts avancés par l'équipe compris, hors mode manuel).
+ */
+/** Arrondi au dixième de seconde (affichage). */
+const DIXIEMES = 10;
+const dixieme = (x: number) => Math.round(x * DIXIEMES) / DIXIEMES;
+export interface EffetConsigne { secondes: number; places: number; tours: number }
+export function effetConsigne(a: ApercuCourse, id: string, consignes: OrdreCourse['consignes'], tours?: number): EffetConsigne | null {
+  const e = a.etat, v = e.voitures[id];
+  if (!v?.enCourse || a.tour >= a.tours || !consignes) return null;
+  const partants = new Map<string, Partant>(a.partants.map((p) => [p.id, p]));
+  const p = partants.get(id);
+  if (!p) return null;
+  const t = a.tour + 1, reste = a.tours - a.tour, n = Math.min(reste, tours ?? reste);
+  const ordres: OrdreCourse[] = [{ tour: t, pilote: id, consignes }];
+  // Retour aux consignes actuelles après `n` tours (fin de course seulement si n = reste).
+  if (n < reste) {
+    const retour: NonNullable<OrdreCourse['consignes']> = {};
+    for (const k of Object.keys(consignes) as (keyof NonNullable<OrdreCourse['consignes']>)[]) (retour as Record<string, unknown>)[k] = p.consignes[k];
+    ordres.push({ tour: t + n, pilote: id, consignes: retour });
+  }
+  const graine = `effet|${id}|${t}`;
+  const sans = projeter(e, partants, a.circuitPiste, a.d1MasseS, [], graine, reste);
+  const avec = projeter(e, partants, a.circuitPiste, a.d1MasseS, ordres, graine, reste);
+  const place = (x: typeof avec) => { const f = x.ordre.filter((k) => x.voitures[k]!.enCourse); const q = f.indexOf(id); return q >= 0 ? q + 1 : f.length + 1; };
+  const tps = (x: typeof avec) => x.voitures[id]!.temps;
+  return { secondes: dixieme(tps(sans) - tps(avec)), places: place(sans) - place(avec), tours: n };
 }

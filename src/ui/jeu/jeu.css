@@ -755,3 +755,5 @@ button.lien:hover { text-decoration: underline; }
 .telephone .prep-corps { padding: 8px 10px 16px; }
 .telephone .prep-frise .frise { height: 60px; }
 .telephone .prep-lignes li { padding: 6px 10px; }
+/* D-236 (A) : effet d'une option jusqu'à l'arrivée. */
+.eff.arrivee { justify-self: start; width: fit-content; font-weight: 700; border: 1px solid currentColor; border-radius: 6px; padding: 0 6px; }
