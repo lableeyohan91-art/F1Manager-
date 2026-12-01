@@ -837,3 +837,14 @@ button.lien:hover { text-decoration: underline; }
 .marche-onglets .alerte-onglet:not(.actif) { border-color: #e10600; color: #ffb4a8; }
 .marche-pleine .tel-liste { max-width: none; width: 100%; }
 .marche-filtres { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 6px 0; }
+/* D-249 : équipe en tuiles, carte de présentation, comparaison, rôle des postes */
+.tuiles-equipe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.tuile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; text-align: left; }
+.tuile.actif { border-color: #e10600; box-shadow: inset 3px 0 0 #e10600; }
+.tuile-ic { font-size: 1.3rem; }
+.carte-presentation .presentation-tete { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; color: var(--text); text-align: left; cursor: pointer; padding: 0; }
+.carte-presentation .presentation-tete h2 { margin: 0 0 2px; font-size: 1.3rem; }
+.presentation-ouvrir { margin-left: auto; color: #ffb4a8; font-size: .85rem; white-space: nowrap; }
+.role-poste { background: rgba(74,163,223,.1); border-left: 3px solid #4aa3df; padding: 6px 10px; border-radius: 6px; font-size: .88rem; }
+.comparaison-table th { vertical-align: top; text-align: left; }
+.comparaison-table td.meilleur { color: var(--green); font-weight: 700; }
