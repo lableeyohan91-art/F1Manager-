@@ -1144,3 +1144,14 @@ Aucun code à ce stade.
 
 ### Corrigé
 - Qualifications : les voitures avancent en continu sur le tracé au lieu de sauter de 10 s en 10 s.
+
+## [Usure mécanique, soufflerie pilotée, version 1.29] — 01/12/2026
+
+### Ajouté
+- **Usure du moteur, de la partie électrique et de la boîte** (D-245) : jauge de vie par voiture, quotas 4 / 3 / 4 par saison, perte de temps sous 40 %, risque de panne sous 20 %, choc en cas d'accident, durée de vie selon le motoriste ou le département fiabilité (± 8 %) ; au-delà du quota, 10 places de pénalité sur la grille (puis 5) et un coût ; un ancien élément se remonte sans pénalité. Forfait de 15,2 M€ par saison, plafond budgétaire relevé d'autant. Le joueur décide (préparation des qualifications → Voitures et pièces), sauf délégation de la technique. Format de sauvegarde 51.
+- **Soufflerie et CFD pilotées projet par projet** (D-246) : niveau aucune / peu / normale / beaucoup sur chaque projet aéro, conseil du responsable aéro (★), effets affichés (heures, simulations, versions essayées, précision, défauts repérés). L'effet direct sur la pièce reste à 0 en attendant le choix du porteur (mesure : `docs/rapports/soufflerie-d246/`).
+
+### Corrigé
+- L'IA gardait ≈ 45 % de son budget pièces en réserve pour des programmes de recherche qui n'existent plus et arrêtait de développer en cours de saison (audit v1.26, 3-a).
+- 30 % des heures de soufflerie étaient perdues sans projet de recherche aéro.
+- Rapport de la campagne d'équilibrage du 01/12 : `docs/rapports/campagne-2026-12-01/rapport.md`.
