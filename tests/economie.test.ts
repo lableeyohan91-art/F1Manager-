@@ -3,7 +3,7 @@ import { PLAFOND_BUDGETAIRE_MEUR } from '../src/engine/balance/reglement';
 import {
   copierMonde, creerScenarioGrille2026, deserialiser, empreinte, facteurBudgetDeveloppement, financesDe, restrictionAero, serialiser,
   contratsActifs, sponsors, table, TABLES, totalPlafonne, type Sponsor, verifierCoherence, VERSION_FORMAT, type Ecurie, type Finances, type Monde,
- depenser } from '../src/engine';
+ depenser, plafond } from '../src/engine';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
@@ -30,7 +30,7 @@ describe('Phase 5a — économie', () => {
       expect(fi.historique).toHaveLength(2);
       expect(fi.budget.annee).toBe(m.date.annee);
       for (const h of fi.historique) {
-        if (fi.budget.strategie !== 'offensif') expect(totalPlafonne(h)).toBeLessThanOrEqual(PLAFOND_BUDGETAIRE_MEUR + 0.01);
+        if (fi.budget.strategie !== 'offensif') expect(totalPlafonne(h)).toBeLessThanOrEqual(plafond(m) + 0.01); // D-245 : plafond relevé du forfait mécanique
         expect(h.primes).toBeGreaterThan(0);
       }
     }

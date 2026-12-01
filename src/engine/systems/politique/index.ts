@@ -21,7 +21,7 @@ import { ajouterEvenement } from '../../core/evenements';
 import { idsTries, table, type Entite, type Monde } from '../../core/monde';
 import { tirageLocal, type Moteur, type Systeme } from '../../core/moteur';
 import { TABLES, type Ecurie, type Personne } from '../../model/types';
-import { financesDe, plafond, rangPrecedent } from '../economie';
+import { financesDe, plafond, plafondReglementaire, rangPrecedent } from '../economie';
 import { age, niveauMetier, teamPrincipal } from '../humain/decision';
 import { lienSocial } from '../humain/groupes';
 import { ecuriesActives } from '../saison/performance';
@@ -216,7 +216,7 @@ function interetSujet(monde: Monde, e: Ecurie, sujet: string, valeur: number): n
     const marge = (x: Ecurie) => (x.budgetMEUR - plafond(monde)) / plafond(monde);
     const actives = ecuriesActives(monde);
     const moyenne = actives.reduce((a, x) => a + marge(x), 0) / Math.max(1, actives.length);
-    return (valeur > plafond(monde) ? 1 : -1) * (marge(e) - moyenne);
+    return (valeur > plafondReglementaire(monde) ? 1 : -1) * (marge(e) - moyenne);
   }
   const { rang, n } = rangPrecedent(monde, e.id);
   const position = n > 1 ? (rang - 1) / (n - 1) : 0.5; // 0 = premier, 1 = dernier
@@ -238,8 +238,8 @@ function proposerVote(monde: Monde, f: Federation): void {
     texte = `calendrier porté à ${valeur} Grands Prix`;
   } else if (sujet === 'plafondMEUR') {
     const sens = f.rigueur > 0 ? -1 : f.rigueur < 0 ? 1 : (alea.chance(AUTRES_VOTES.probaSens) ? -1 : 1);
-    valeur = r2(borner(plafond(monde) * (1 + sens * AUTRES_VOTES.pasPlafond), AUTRES_VOTES.plafondMin * PLAFOND_BUDGETAIRE_MEUR, AUTRES_VOTES.plafondMax * PLAFOND_BUDGETAIRE_MEUR));
-    if (Math.abs(valeur - plafond(monde)) < 0.01) return; // déjà à la borne : rien à soumettre au vote
+    valeur = r2(borner(plafondReglementaire(monde) * (1 + sens * AUTRES_VOTES.pasPlafond), AUTRES_VOTES.plafondMin * PLAFOND_BUDGETAIRE_MEUR, AUTRES_VOTES.plafondMax * PLAFOND_BUDGETAIRE_MEUR));
+    if (Math.abs(valeur - plafondReglementaire(monde)) < 0.01) return; // déjà à la borne : rien à soumettre au vote
     texte = `plafond budgétaire porté à ${valeur} M€`;
   } else {
     const ecart = regleVotee(monde, 'restrictionAeroDernier', RESTRICTIONS_AERO.dernier) - regleVotee(monde, 'restrictionAeroPremier', RESTRICTIONS_AERO.premier);

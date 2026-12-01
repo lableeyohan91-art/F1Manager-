@@ -331,7 +331,8 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
         // Sauvegarde bornée : composantes arrondies au millième de % du tour (bien en dessous de toute différence visible).
         voiture: r3(voiture), pilote: r3(pilote), forme: r3(forme), alea: r3(alea), affinite: r3(mod.affinite * ecartPilote), nouveaute: r3(mod.nouveaute * ecartPilote), pression: r3(pression),
         ...(reglage ? { reglage } : {}),
-        ...(usureMeca ? { usureMeca } : {}), ...(panneElement ? { panneElement } : {}),
+        // Sauvegarde bornée : la perte mécanique n'est écrite qu'au-delà d'un centième de % du tour (en dessous, invisible).
+        ...(usureMeca >= 0.01 ? { usureMeca: Math.round(usureMeca * 100) / 100 } : {}), ...(panneElement ? { panneElement } : {}),
         // Sauvegarde bornée : les composantes nulles (consignes neutres) ne sont pas écrites.
         ...(course ? { pneus: r3(course.pneus), arrets: r3(course.arrets), ...(course.carburant ? { carburant: r3(course.carburant) } : {}), ...(course.batterie ? { batterie: r3(course.batterie) } : {}), ...(course.consignes ? { consignes: r3(course.consignes) } : {}), strategie: course.composes.map((x) => ({ tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' })[x]).join('-'), tours: course.tours } : {}),
       },

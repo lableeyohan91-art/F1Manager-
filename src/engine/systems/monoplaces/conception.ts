@@ -10,7 +10,7 @@
  */
 
 import {
-  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, NIVEAUX_SOUFFLERIE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
+  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
 } from '../../balance/monoplaces';
 import { USURE_SUCCES } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -25,6 +25,7 @@ import {
 import { partRecherche, programmes, reglementAnnonce, reglementEnVigueur, savoir, savoirApplicable, savoirExistant } from '../technique/acces';
 import { bonusSoufflerie, projetsAero, repartirSoufflerie } from './soufflerie';
 import { positionPiece } from './qualites';
+import { usureActive } from './mecanique';
 import { budgetDeveloppementUtile, depenser, enveloppeRestante } from './depenses';
 import { chargePole, departementPole, evoluerFatigue, facteurProductivite, fatiguePole, fraicheur, partIngenieurs, probaIncident, rythmeDe, type Pole } from './fatigue';
 import { COPIE_PIECES, DIFFUSION_RETARD } from '../../balance/technique';
@@ -823,7 +824,8 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
     // programmes qui n'existent plus, et cessait de développer dès que l'enveloppe passait sous ce montant.
     const avecProgrammes = parametre(monde, 'recherche.programmes', 0) > 0;
     const reserve = avecProgrammes ? Math.max(0, 2 * (IA_RECHERCHE.partDefaut + IA_RECHERCHE.partAudace / 2) - partRecherche(monde, e.id)) * (fiIA ? budgetDeveloppementUtile(monde, e.id) : 0) : 0; // réserve sur l'argent réellement utilisable (rapport de joueur externe)
-    const disponible = () => enveloppeRestante(monde, e.id) - reserve;
+    // D-245 : une petite réserve pour les éléments mécaniques hors quota (moteur, électrique, boîte).
+    const disponible = () => enveloppeRestante(monde, e.id) - reserve - (usureActive(monde) ? MECANIQUE.reserveIAMEUR : 0);
     if (!libres.length || disponible() < Math.min(...TYPES_PIECES.map(coutTotal))) continue;
     const enCours = new Set(enCoursListe.map((p) => p.type));
     const f = tirageLocal(monde, 'monoplaces.ia', e.id, monde.date.annee, monde.date.semaine);

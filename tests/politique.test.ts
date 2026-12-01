@@ -1,7 +1,7 @@
 /** Phase 8d-4 — politique : fédération et président élu, lobbying, autres votes, alliances. */
 import { describe, expect, it } from 'vitest';
 import {
-  allies, candidatsPresidence, copierMonde, creerScenarioGrille2026, deserialiser, detecterAlliances, federation, financesDe, initialiserFederation, plafond,
+  allies, candidatsPresidence, copierMonde, creerScenarioGrille2026, deserialiser, detecterAlliances, federation, financesDe, initialiserFederation, plafond, plafondReglementaire,
   poidsOrientation, preparerReformes, avantProjets, reglementEnVigueur, serialiser, table, TABLES, teamPrincipal, VERSION_FORMAT, type Ecurie, type Monde,
 } from '../src/engine';
 import { FEDERATION, INFLUENCE, LOBBYING } from '../src/engine/balance/politique';
@@ -78,12 +78,12 @@ describe('Phase 8d-4 — autres votes et alliances', () => {
     const moteur = sc.creerMoteur();
     moteur.avancer(m, 1);
     const f = initialiserFederation(m);
-    const base = plafond(m);
+    const base = plafondReglementaire(m), forfait = plafond(m) - base; // D-245 : le forfait mécanique s'ajoute au plafond voté
     f.reglesAVenir = { plafondMEUR: base * 0.9 };
-    expect(plafond(m)).toBe(base);
+    expect(plafond(m)).toBe(base + forfait);
     const annee = m.date.annee;
     while (!(m.date.annee === annee + 1 && m.date.semaine === 2)) moteur.avancer(m, 1);
-    expect(plafond(m)).toBeCloseTo(base * 0.9, 9);
+    expect(plafond(m)).toBeCloseTo(base * 0.9 + forfait, 9);
     m.parametres['reglement.plafondMEUR'] = 300;
     expect(plafond(m)).toBe(300);
   }, 60_000);

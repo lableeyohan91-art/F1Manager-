@@ -67,8 +67,16 @@ export function proprietaireDe(monde: Monde, idEcurie: string): Proprietaire | u
 /** Plafond budgétaire en vigueur (paramètre du règlement, modifiable par vote en phase 8). */
 export function plafond(monde: Monde): number {
   // Phase 8d-4 : la valeur votée sert de valeur par défaut ; un réglage d'expérience la remplace.
-  // D-245 (porteur, 01/12) : le forfait des éléments mécaniques du quota s'ajoute au plafond (relevé d'autant).
-  return parametre(monde, 'reglement.plafondMEUR', regleVotee(monde, 'plafondMEUR', PLAFOND_BUDGETAIRE_MEUR)) + forfaitMecanique(monde);
+  // D-245 (porteur, 01/12) : le forfait des éléments mécaniques du quota s'ajoute au plafond (relevé d'autant). Un réglage d'expérience
+  // (`reglement.plafondMEUR`) remplace le plafond entier.
+  const exp = monde.parametres?.['reglement.plafondMEUR'];
+  if (typeof exp === 'number') return exp;
+  return plafondReglementaire(monde) + forfaitMecanique(monde);
+}
+
+/** Plafond voté (règlement), sans le forfait mécanique : c'est lui que les votes font évoluer (phase 8d-4). */
+export function plafondReglementaire(monde: Monde): number {
+  return regleVotee(monde, 'plafondMEUR', PLAFOND_BUDGETAIRE_MEUR);
 }
 
 /** Rang au dernier classement constructeurs terminé (1 = premier) ; à défaut, rang de l'indice voiture. */

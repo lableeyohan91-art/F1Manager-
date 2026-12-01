@@ -472,7 +472,7 @@ export const POSITION_PIECE = { tiers: 1 / 3 };
  * Pénalité au-delà du quota : `penalitePremiere` places, puis `penaliteSuivante`. Coût : le forfait des éléments du quota
  * (Σ quota × prix × 2 voitures) est compté dans les frais d'exploitation et le plafond est relevé d'autant (porteur, 01/12) ;
  * chaque élément au-delà du quota coûte `prixMEUR`. IA (et ingénieur délégué) : change sous `seuilIA`, remonte d'abord un ancien
- * élément ayant plus de `vieRemontable`.
+ * élément ayant plus de `vieRemontable` ; elle garde `reserveIAMEUR` de son budget pièces pour les éléments hors quota.
  */
 export const MECANIQUE = {
   types: {
@@ -483,6 +483,8 @@ export const MECANIQUE = {
   circuitMin: 0.8, circuitParPoint: 0.1, ecartEcurie: 0.08, niveauReference: 15.5, niveauEtendue: 3.5,
   seuilPerte: 0.4, seuilRisque: 0.2, panneBase: 0.004, panneUsure: 0.12, partResiduelle: 0.7,
   penalitePremiere: 10, penaliteSuivante: 5, seuilIA: 0.2, vieRemontable: 0.4, voitures: 2,
+  /** Budget pièces que l'IA garde pour les éléments hors quota (M€), pour ne pas dépasser le plafond en fin de saison. */
+  reserveIAMEUR: 2,
 } as const;
 export type TypeMeca = keyof typeof MECANIQUE.types;
 export const TYPES_MECA = Object.keys(MECANIQUE.types) as TypeMeca[];

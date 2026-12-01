@@ -69,7 +69,9 @@ describe('Phase 3 — saison abstraite', () => {
     // (neutralisations, météo, explications) restent petites : la variation vient du déroulé de la partie. Limite relevée à 5,25 Mo.
     // D-242 : projets de recherche de l'IA (≈ 20 par écurie et par saison, événements bornés comme les autres) : 5,252 Mo mesurés ; limite
     // relevée à 5,3 Mo.
-    expect(serialiser(m).length).toBeLessThan(5_300_000);
+    // Audit v1.26 (3-a) et D-245 : l'IA développe de nouveau toute la saison (deux fois plus de versions et d'événements de conception,
+    // bornés par l'élagage), usure mécanique (état par voiture, pénalités publiques) : 5,358 Mo mesurés ; limite relevée à 5,4 Mo.
+    expect(serialiser(m).length).toBeLessThan(5_400_000);
   }, 90_000); // référence locale ≈ 4 à 7 s
 
   it('tirages locaux : changer la météo d’une course ne change pas l’aléa des autres courses', () => {

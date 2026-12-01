@@ -14,7 +14,7 @@ import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
 import { TABLES, type Circuit, type Ecurie, type EtatMecaVoiture, type GrandPrix, type Motoriste, type Personne } from '../../model/types';
-import { depenser } from './depenses';
+import { depenser, enveloppeRestante } from './depenses';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 const ecurieDe = (m: Monde, id: string) => table(m, TABLES.ecuries)[id] as unknown as Ecurie | undefined;
@@ -107,6 +107,9 @@ function monter(monde: Monde, e: Ecurie, voiture: number, t: TypeMeca, unite: nu
     v.monte[t] = v.elements[t]!.length - 1;
     if (penalite) v.penalite = (v.penalite ?? 0) + penalite;
   } else v.monte[t] = unite;
+  // Sauvegarde bornée : un changement courant de l'IA (sans pénalité, sans casse) n'est pas consigné ; ceux du joueur, les pénalités
+  // et les casses le sont.
+  if (!penalite && cause !== 'casse' && !e.pilotee) return;
   ajouterEvenement(monde, {
     type: 'mecanique.monte', acteurs: [{ id: auteur, role: 'auteur' }, { id: e.id, role: 'ecurie' }], importance: penalite ? 2 : 1, visibilite: penalite ? 'public' : 'prive',
     contexte: { voiture, element: t, unite: unite === 'neuf' ? v.elements[t]!.length : unite + 1, neuf: unite === 'neuf', penalite, coutMEUR: cout, cause },
@@ -203,6 +206,8 @@ export function decisionsMecanique(monde: Monde, delegue: (e: Ecurie) => boolean
           monter(monde, e, n, t, ancien ?? 'neuf', auteur, 'casse');
           continue;
         }
+        // L'IA n'achète un élément hors quota que si son budget pièces le permet (sinon elle roule avec l'usé, sauf casse).
+        if (ancien === null && vie > 0 && v.elements[t]!.length >= MECANIQUE.types[t].quota && enveloppeRestante(monde, e.id) < MECANIQUE.types[t].prixMEUR) continue;
         executer({ type: 'mecanique.monter', auteur, parametres: { ecurie: e.id, voiture: n, element: t, unite: ancien === null ? 'neuf' : ancien + 1 } });
       }
     }
