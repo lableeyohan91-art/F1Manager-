@@ -37,6 +37,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [reaction, setReaction] = useState<ReactionMoment>(lireReaction);
   const [journal, setJournal] = useState<string[]>([]);
   const [, setVersion] = useState(0);
+  const [fraction, setFraction] = useState(0); // part du pas en cours déjà affichée (animation)
   // D-213 : pneus de la prochaine sortie, par pilote ('' : choix du stratège).
   const [pneus, setPneus] = useState<Record<string, ChoixPneus>>({});
   // Porteur (30/11) : un menu dépliant par pilote (pneus, quand l'envoyer, quand le rappeler) ; un seul ouvert à la fois.
@@ -62,7 +63,13 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     if (!lecture || fini) { if (fini) setLecture(false); return; }
     const ms = vitesse === VITESSE_MAX ? PAS_MAX_MS : (C.pasS * 1000) / vitesse;
     const id = setTimeout(() => setT((x) => x + C.pasS), ms);
-    return () => clearTimeout(id);
+    // Porteur (01/12) : « la voiture avance point par point ». Entre deux pas du chronomètre, l'affichage glisse en continu
+    // (fraction du pas écoulée, de 0 à 1) : les voitures roulent au lieu de sauter de 10 s en 10 s. Affichage seulement.
+    const debut = performance.now();
+    let image = 0;
+    const animer = () => { setFraction(Math.min(1, (performance.now() - debut) / ms)); image = requestAnimationFrame(animer); };
+    image = requestAnimationFrame(animer);
+    return () => { clearTimeout(id); cancelAnimationFrame(image); setFraction(0); };
   }, [lecture, t, vitesse, fini]);
 
   // Moments importants : retour en x1 (drapeau rouge, pluie qui arrive, pilote dans la zone d'élimination à moins de 3 minutes de la fin).
@@ -117,11 +124,12 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const couleurs = Object.fromEntries((Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]).filter((x) => x.livree).map((x) => [x.id, x.livree!.principale]));
   // Porteur (30/11) : les voitures en piste, à leur place sur le tracé (tour de sortie, tours lancés, tour de rentrée).
   const ecuriesQ = [...new Set(Object.values(a.ecuries))].sort();
-  const voitures: VoitureQualif[] = enPause ? [] : seance.sorties.filter((so) => so.departS <= rel && rel < so.finS).map((so) => {
+  const relV = rel + (lecture ? fraction * C.pasS : 0); // instant affiché pour les voitures (continu)
+  const voitures: VoitureQualif[] = enPause ? [] : seance.sorties.filter((so) => so.departS <= relV && relV < so.finS).map((so) => {
     const premier = so.tours[0]?.debutS ?? so.finS, dernier = so.tours.at(-1)?.finS ?? premier;
-    const lance = so.tours.find((l) => l.debutS <= rel && rel < l.finS);
-    const x = lance ? (rel - lance.debutS) / Math.max(1, lance.finS - lance.debutS)
-      : rel < premier ? (rel - so.departS) / Math.max(1, premier - so.departS) : (rel - dernier) / Math.max(1, so.finS - dernier);
+    const lance = so.tours.find((l) => l.debutS <= relV && relV < l.finS);
+    const x = lance ? (relV - lance.debutS) / Math.max(1, lance.finS - lance.debutS)
+      : relV < premier ? (relV - so.departS) / Math.max(1, premier - so.departS) : (relV - dernier) / Math.max(1, so.finS - dernier);
     const ec = a.ecuries[so.pilote]!;
     return { id: so.pilote, x, lente: !lance, couleur: couleurs[ec] ?? PALETTE[ecuriesQ.indexOf(ec) % PALETTE.length]!, nous: ec === e.id, nom: court(so.pilote) };
   });
