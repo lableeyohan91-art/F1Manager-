@@ -10,7 +10,7 @@ import { fichiersGrille2026 } from '../donnees';
 import { MANAGER_JOUEUR } from '../../engine/balance/joueur';
 import { chargerAvecSecours, demanderStockagePersistant } from '../../platform/navigateur/stockage';
 import { EMPLACEMENTS, lireEmplacements, reprendreAnciennesSauvegardes, sauvegarderPartie, supprimerEmplacement, type Emplacement, type InfosEmplacement } from './emplacements';
-import { EditeurLivree, livreeDefaut, VoitureLivree } from './Livree';
+import { EditeurLivree, livreeAccueil, VoitureLivree } from './Livree';
 import { CarteBilan } from './Bilan';
 import { BilanCarriere, CarteOffresManager, EcranSansPoste } from './Carriere';
 import { BandeauEcran, Chargement, fondPour, FondEcran, imageFond } from './Fonds';
@@ -246,7 +246,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
   const choisirDepart = (id: string) => {
     setChoix(id);
     const e = table(apercu.current!.monde, TABLES.ecuries)[id] as unknown as Ecurie;
-    setNomEcurieSaisi(e.nom); setNomCourtSaisi(e.nomCourt); setLivree(livreeDefaut(e));
+    setNomEcurieSaisi(e.nom); setNomCourtSaisi(e.nomCourt); setLivree(livreeAccueil(e));
   };
   // Vérification par le moteur (mêmes règles que la commande) : nom, nom court, livrée.
   const motifEcurie = m && choix ? motifPersonnalisation(Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[], choix, { nom: nomEcurieSaisi, nomCourt: nomCourtSaisi }) : 'Choisissez un départ.';

@@ -34,6 +34,14 @@ export function livreeDefaut(e?: Ecurie): Livree {
   return { principale: l?.principale ?? '#1565c0', secondaire: l?.secondaire ?? '#ffffff', tertiaire: l?.tertiaire ?? '#212121', ailerons: l?.ailerons ?? l?.secondaire ?? '#212121', motif: l?.motif ?? 'vague', casque: l?.casque ?? '#f9a825', numeros: l?.numeros ?? [21, 22] };
 }
 
+/**
+ * Porteur (01/12) : par défaut, la voiture créée en début de partie ressemble à celle de l'écran d'accueil (rouge profond, blanc nacré,
+ * noir, ailerons rouges) ; on peut toujours la personnaliser.
+ */
+export function livreeAccueil(e?: Ecurie): Livree {
+  return { principale: '#9b1c1f', secondaire: '#ececee', tertiaire: '#17181b', ailerons: '#9b1c1f', motif: 'vague', casque: '#ececee', numeros: e?.livree?.numeros ?? [21, 22] };
+}
+
 /** Couleur principale d'une écurie (sa livrée, ou une couleur neutre stable). */
 export function couleurEcurie(e: Ecurie, rang = 0): string {
   return e.livree?.principale ?? SECOURS[Math.abs(rang) % SECOURS.length]!;
