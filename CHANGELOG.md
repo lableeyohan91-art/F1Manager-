@@ -1047,3 +1047,20 @@ Aucun code à ce stade.
 - **v1.17** : onglet Technique refait (D-233) : sous-onglets Voiture (dessin cliquable, pièces et qualités classées sur la grille, ★ pour le prochain circuit), Projets en cours (une seule liste, barres d'avancement, prioritaire, abandon confirmé), Nouveau projet (pièce → orientation → récapitulatif, effet prévu sur les classements), Recherche et avenir. Livrée dans Réglages, équipe des stands dans Équipe, installations dans Finances. « Reprendre la main » directement dans l'onglet.
 - **v1.18** (D-234) : en course, fenêtre « Commandes » : allure sur 5 niveaux, carburant, batterie en 4 modes avec jauge et assistance aux duels, tactiques d'attaque et de défense, chaque option avec ses effets réels ; cartes pilotes à 5 tuiles. Stratégie : plans A à D par pilote (frise d'usure, fenêtres d'arrêt, temps estimé), choix du plan de départ, et en course « passer au plan B » ou régler la fin de course. Bouton « Circuit » : chiffres utiles, météo attendue, éditions précédentes. Bug corrigé : sous voiture de sécurité, les pneus ne vieillissaient pas. Document « ce qui reste à étudier » : `docs/rapports/consignes-course/a-etudier.docx`.
 - **v1.19** : assistant de conception refait sur le modèle de référence du porteur : 1. pièce (position sur la grille, gain estimé, conseil), 2. essais (soufflerie, simulations, essais normaux ou renforcés), 3. priorités (curseur d'orientation, tableau « ce que la pièce change », actuel → nouveau), 4. équipe et lancement (rythme, priorité, résumé, budget), fenêtre « Commencer le projet » ; effet prévu toujours visible (sur la grille ou en valeurs, « + » = mieux) ; pôle complet signalé avant de confirmer.
+
+## [Bilan Cadilac, version 1.20] — 01/12/2026
+
+### Corrigé (bilan de partie Cadilac sur 10 saisons)
+- Écran de course : avant le premier tour, « Grille de départ » montre la grille des qualifications (avant : l'ordre après l'envol).
+- Fins de contrat : une personne qui a annoncé sa retraite n'est plus à prolonger (ni avis « prolonger », ni décision en attente).
+- Propositions de remplacement : un même candidat n'est plus proposé (ni visé par une offre) pour deux postes de la même écurie.
+- Sponsors : une offre impossible (même secteur, plus de place) le dit et ne propose plus « Signer » ; signer un contrat décline aussitôt les offres devenues impossibles.
+- Demande d'augmentation : hausse minimale de 0,1 M€ (`DEMANDE_AUGMENTATION.hausseMinimaleMEUR`), plus de « 0,2 à 0,2 M€ ».
+- Avis de prolongation : « un remplaçant ferait mieux » quand il est meilleur.
+- Qualifications en direct : un pilote éliminé à la fin de la séance est annoncé « éliminé », plus « à 0:00 de la fin ».
+- Rumeurs : un fait privé n'est repris que s'il a moins de 12 semaines (`RUMEURS_MEDIAS.ageMaxFaitSemaines`) et si la personne est toujours chez le même employeur.
+- Dépêches : un pilote qui avait re-signé « entame son nouveau contrat » au lieu de « rejoindre » son écurie ; le bilan de saison ne le compte plus comme recrutement.
+- Données : « Mékies » devient « Mekkies » (nom réel insuffisamment altéré ; nouvelles parties).
+- Textes périmés (sauvegarde automatique, « phase 10 », arrêts aux stands « à partir de la phase 13 ») mis à jour.
+- Assistant de conception : « Confirmer » grisé quand le budget de pièces ne couvre pas le projet.
+- Non fait, volontairement : Cadilac comme départ proposé (D-185 ne prévoit qu'Audy et Alpyne ; question posée au porteur).

@@ -223,13 +223,25 @@ function choisirArticles(m: Monde, faits: Evenement[]): void {
 
 /* ------------------------------------------------------------------ Rumeurs */
 
+/**
+ * Bilan Cadilac : un fait privé n'est repris en rumeur que s'il est encore d'actualité : assez récent, et la personne concernée est
+ * toujours chez l'employeur du moment (avant : « X refuse de laisser partir Y » publié alors que Y avait déjà changé d'écurie).
+ */
+function faitDActualite(m: Monde, fs: FaitSuivi): boolean {
+  if (rangSemaine(m.date) - rangSemaine(fs.debut) > RUMEURS_MEDIAS.ageMaxFaitSemaines) return false;
+  const e = m.evenements[fs.id]!;
+  const employeur = e.acteurs.find((a) => a.role === 'employeur')?.id ?? (e.type === 'marche.candidature' ? undefined : e.acteurs.find((a) => a.role === 'organisation')?.id);
+  if (!employeur) return true;
+  return e.acteurs.filter((a) => a.role === 'cible' || a.role === 'personne').every((a) => { const p = personneDe(m, a.id); return !p || p.ecurie === employeur; });
+}
+
 function rumeurs(m: Monde): void {
   const sem = m.date;
   for (const media of medias(m)) {
     const f = tirageLocal(m, 'medias.rumeur', media.id, sem.annee, sem.semaine);
     // 1. Un fait privé qui circule déjà, déformé, dans le paddock (phase 8c).
     if (f.chance(media.appetitRumeurs * RUMEURS_MEDIAS.faitSuivi)) {
-      const suivis = idsTries(faitsSuivis(m)).map((id) => faitsSuivis(m)[id] as unknown as FaitSuivi).filter((x) => x.rumeur.length > 0 && m.evenements[x.id]?.visibilite !== 'public' && m.evenements[x.id]?.texte);
+      const suivis = idsTries(faitsSuivis(m)).map((id) => faitsSuivis(m)[id] as unknown as FaitSuivi).filter((x) => x.rumeur.length > 0 && m.evenements[x.id]?.visibilite !== 'public' && m.evenements[x.id]?.texte && faitDActualite(m, x));
       if (suivis.length) {
         const fs = suivis[f.entier(0, suivis.length - 1)]!;
         const e = m.evenements[fs.id]!;

@@ -292,7 +292,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
               {plein && !deja && <p class="alerte petit">Le pôle {pole === 'aero' ? 'aérodynamique' : 'conception'} a déjà {occupes} projets (le maximum) : mettez celui-ci en file d’attente, il partira dès qu’une équipe se libère.</p>}
               {reste < cout && <p class="alerte petit">Le budget de pièces de l’année ne couvre pas ce projet{m.date.semaine <= 2 ? ' (il est fixé après la première semaine)' : ''} : mettez-le en file d’attente, ou augmentez le budget de développement dans Finances.</p>}
               <div class="actions">
-                <button class="btn principal" disabled={deja || plein} onClick={() => setConfirmer(true)}>✔ Confirmer · {meur(cout)}</button>
+                <button class="btn principal" disabled={deja || plein || reste < cout} onClick={() => setConfirmer(true)}>✔ Confirmer · {meur(cout)}</button>
                 <button class="btn" onClick={() => { if (agir('conception.file', { ecurie: e.id, action: 'ajouter', type, concept, essais }, 'Projet ajouté à la file d’attente.')) fini(); }}>Mettre en file d’attente</button>
               </div>
             </>

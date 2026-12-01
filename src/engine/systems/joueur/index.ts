@@ -321,7 +321,8 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
       const ech = ajouterSemaines(c.demandeDepart.depuis, DEMANDES_DEPART.delaiReponseSemaines);
       res.push({ type: 'depart', titre: `${nomDe(p)} demande à partir`, detail: `Départ à l’amiable contre une indemnité de ${c.demandeDepart.indemnite} M€.`, consequence: `Sans réponse en ${DEMANDES_DEPART.delaiReponseSemaines} semaines, la demande vaut refus.`, echeance: ech, urgente: urgente(ech), bloquante: true, personne: p.id, contrat: c.id, poste: c.poste });
     }
-    if (c.fin === annee && !c.nonProlonge && !n && !delegue && monde.date.semaine < SEMAINE_FIN_CONTRATS) {
+    // Bilan Cadilac : une personne qui a annoncé sa retraite n'est plus à prolonger (avant : décision proposée et laissée en attente).
+    if (c.fin === annee && !c.nonProlonge && !n && !delegue && p.retraiteAnnoncee === undefined && monde.date.semaine < SEMAINE_FIN_CONTRATS) {
       const ech = { annee, semaine: SEMAINE_FIN_CONTRATS };
       res.push({ type: 'fin_contrat', titre: `Contrat de ${nomDe(p)} : fin ${annee}`, detail: `${c.poste.replace(/_/g, ' ')}, ${c.salaireMEUR} M€ par an.`, consequence: 'Sans prolongation, la personne part en fin de saison.', echeance: ech, urgente: urgente(ech), bloquante: false, personne: p.id, contrat: c.id, poste: c.poste });
     }

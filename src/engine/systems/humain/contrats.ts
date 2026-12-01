@@ -314,10 +314,12 @@ export function avisProlongation(monde: Monde, c: Contrat): { garder: boolean; s
   const budget = Math.min(1, e.budgetMEUR / 400);
   const salaire = arrondi(valeurMarche(monde, p) * (OFFRE_SALAIRE.min + (OFFRE_SALAIRE.max - OFFRE_SALAIRE.min) * (0.5 * audace + 0.5 * budget)));
   const duree = Math.min(BORNES_CONTRAT.dureeMax, dureeContrat(monde, p));
+  // Bilan Cadilac : jamais « prolonger » une personne qui a annoncé sa retraite.
+  if (p.retraiteAnnoncee !== undefined) return { garder: false, salaire, duree, raison: 'a annoncé sa retraite en fin de saison' };
   const garder = interet >= SEUIL_PROLONGATION;
   const raison = garder
     ? `meilleur que ce qu'on trouverait libre (niveau ${Math.round(niveauMetier(p))} contre ${Math.round(remplacant)})${declin > 0.5 ? ', malgré l’âge' : ''}${resultats > 0.5 ? ', et il domine son coéquipier' : resultats < -0.5 ? ', malgré une saison derrière son coéquipier' : ''}`
-    : `un remplaçant ferait aussi bien${declin > 0.5 ? ', et l’âge pèse' : ''}${resultats < -0.5 ? ', il est battu par son coéquipier' : ''}${jeune > 0.5 ? ', et un jeune prometteur est disponible' : ''} (niveau ${Math.round(niveauMetier(p))} contre ${Math.round(remplacant)})`;
+    : `${remplacant > niveauMetier(p) + 0.5 ? 'un remplaçant ferait mieux' : 'un remplaçant ferait aussi bien'}${declin > 0.5 ? ', et l’âge pèse' : ''}${resultats < -0.5 ? ', il est battu par son coéquipier' : ''}${jeune > 0.5 ? ', et un jeune prometteur est disponible' : ''} (niveau ${Math.round(niveauMetier(p))} contre ${Math.round(remplacant)})`;
   return { garder, salaire, duree, raison };
 }
 

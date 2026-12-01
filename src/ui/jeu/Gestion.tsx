@@ -18,6 +18,7 @@ import { AvenirVoiture, CarteCircuits, DilemmesTechniques, NouveauProjet, Projet
 import type { TypePiece } from '../../engine/balance/monoplaces';
 import { Garage } from './Garage';
 import { CartePersonnalisation } from './Livree';
+import { VERSION } from '../version';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
@@ -213,7 +214,7 @@ export function CarteStands({ partie, nav }: { partie: Partie; nav: Navigation }
         {eq ? (
           <>
             <p>Rapidité <strong>{Math.round(eq.rapidite)}</strong>/{Math.round(eq.rapiditeMax)} · précision <strong>{Math.round(eq.precision)}</strong>/{Math.round(eq.precisionMax)} · cohésion {Math.round(eq.cohesion)} · fatigue {Math.round(eq.fatigue)}</p>
-            <p class="muted petit">Plan : {eq.plan.orientation}, intensité {eq.plan.intensite}. Les arrêts aux stands compteront en course à partir de la phase 13.</p>
+            <p class="muted petit">Plan : {eq.plan.orientation}, intensité {eq.plan.intensite}. La rapidité et la précision règlent la durée des arrêts en course et le risque d’erreur au changement de pneus.</p>
             {!estDelegue(m, e, 'stands') && (
               <div class="actions">
                 {ORIENTATIONS_STANDS.map((o) => (['legere', 'normale', 'intensive'] as const).map((i) => (
@@ -457,7 +458,7 @@ export function EcranReglages({ partie, nav, quitter, remplacer }: { partie: Par
       <CartePersonnalisation ecurie={ecurieJoueur(partie.monde)!} envoyer={(prm) => { const r = commander(partie, 'ecurie.personnaliser', prm); nav.rafraichir(); return r; }} />
       <div class="carte">
         <h3>Partie</h3>
-        <p class="muted petit">Sauvegarde automatique à chaque fin de saison. Graine {partie.monde.graine}.</p>
+        <p class="muted petit">Sauvegarde automatique après chaque Grand Prix, chaque fin de saison et au moins toutes les 4 semaines de jeu. Graine {partie.monde.graine}.</p>
         <div class="actions">
           <button class="btn principal" onClick={sauver}>Sauvegarder</button>
           <button class="btn" onClick={telecharger}>Télécharger la sauvegarde</button>
@@ -492,7 +493,7 @@ export function EcranReglages({ partie, nav, quitter, remplacer }: { partie: Par
       </div>
       <div class="carte">
         <h3>À propos</h3>
-        <p class="muted petit">Phase 10 : premiers écrans du joueur. Pas encore de course en direct (phase 13), de conception de voiture (phase 12) ni de médias (phase 11). Écurie dirigée : {nomEcurie(partie.monde, partie.monde.joueur!.ecurie)}.</p>
+        <p class="muted petit">APEX Manager, version {VERSION}. Écurie dirigée : {nomEcurie(partie.monde, partie.monde.joueur!.ecurie)}.</p>
         <button class="btn" onClick={() => nav.aller('tableau')}>Retour à l’accueil</button>
       </div>
     </>

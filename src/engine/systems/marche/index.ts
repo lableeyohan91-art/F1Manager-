@@ -984,9 +984,11 @@ function activerContrat(monde: Monde, c: Contrat): void {
     ajouterEvenement(monde, {
       type: 'recrutement', acteurs: [{ id: p.id, role: 'personne' }, { id: e.id, role: 'organisation' }, ...(ancienne ? [{ id: ancienne, role: 'ancienne' }] : [])],
       // Jalon A : l'arrivée s'explique par la signature conclue pendant la fenêtre du marché.
-      importance: 3, visibilite: 'public', causes: causesConnues(monde, dernierFait(monde, (x) => x.type === 'marche.signature' && x.contexte['contrat'] === c.id, 3)),
+      importance: ancienne === e.id ? 2 : 3, visibilite: 'public', causes: causesConnues(monde, dernierFait(monde, (x) => x.type === 'marche.signature' && x.contexte['contrat'] === c.id, 3)),
       contexte: { contrat: c.id, poste: c.poste, salaire: c.salaireMEUR, marche: true, ancienneEcurie: ancienne || null },
-      texte: `${nom(monde, p.id)} rejoint ${e.nom}${ancienne && ancienne !== e.id ? ` (en provenance de ${nom(monde, ancienne)})` : ''}.`,
+      // Bilan Cadilac : une personne qui avait re-signé avec son écurie « reste », elle ne « rejoint » pas l'écurie où elle était déjà.
+      texte: ancienne === e.id ? `${nom(monde, p.id)} entame son nouveau contrat avec ${e.nom} (jusqu’en ${c.fin}).`
+        : `${nom(monde, p.id)} rejoint ${e.nom}${ancienne ? ` (en provenance de ${nom(monde, ancienne)})` : ''}.`,
     });
   }
 }

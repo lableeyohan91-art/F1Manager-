@@ -75,7 +75,9 @@ export function planPersonnel(monde: Monde, commander: Commander): void {
       if (!libre && !amelioration) continue;
       ctx ??= contexteScore(monde, e, tp.id);
       const notes = (viviers.get(poste) ?? [])
-        .filter((p) => p.id !== enPlace?.id)
+        // Bilan Cadilac : un candidat déjà proposé ou visé par cette écurie pour un autre poste n'est pas proposé une seconde fois.
+        .filter((p) => p.id !== enPlace?.id && !(e.propositionsPersonnel ?? []).some((x) => x.personne === p.id)
+          && !offresMarche(monde).some((o) => o.ecurie === e.id && o.personne === p.id && (o.statut === 'en_attente' || o.statut === 'contre_offre' || o.statut === 'acceptee')))
         .map((p) => {
           const d = disponibilite(monde, p, e, debut, idx, poste);
           if (typeof d === 'string') return null;

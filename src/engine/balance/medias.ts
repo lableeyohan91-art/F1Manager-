@@ -92,7 +92,9 @@ export const EXPOSITION = { parArticle: 2, retourMensuel: 0.25, popularite: 8 };
  * - de transfert, pendant la fenêtre du marché : probabilité hebdomadaire = appetit × transfert ; vraie si une offre existe vraiment, sinon fausse ;
  * - effet : exposition des sujets ; une rumeur fausse n'a pas d'autre effet (le joueur ne sait pas laquelle est vraie).
  */
-export const RUMEURS_MEDIAS = { faitSuivi: 0.08, transfert: 0.35, partVraieCible: 0.5 };
+export const RUMEURS_MEDIAS = { faitSuivi: 0.08, transfert: 0.35, partVraieCible: 0.5,
+  /** Bilan Cadilac : âge maximal (semaines) d'un fait privé repris en rumeur ; au-delà, l'information est périmée. */
+  ageMaxFaitSemaines: 12 };
 
 /**
  * Conférences de presse :

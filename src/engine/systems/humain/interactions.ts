@@ -226,7 +226,7 @@ export const systemeVieDuPersonnel: Systeme = {
       // Demande d'augmentation : personne sous-payée, ambitieuse, pas déjà en demande.
       if (c && c.demandeAugmentation === undefined && !refusRecents.has(p.id) && !c.nonProlonge && c.salaireMEUR < DEMANDE_AUGMENTATION.seuilSousPaye * valeurMarche(monde, p)
         && f.chance(DEMANDE_AUGMENTATION.probabiliteMensuelle * ((p.traits['ambition'] ?? 10) / 10))) {
-        c.demandeAugmentation = Math.round(c.salaireMEUR * (1 + DEMANDE_AUGMENTATION.hausseDemandee) * 10) / 10;
+        c.demandeAugmentation = Math.round(Math.max(c.salaireMEUR + DEMANDE_AUGMENTATION.hausseMinimaleMEUR, c.salaireMEUR * (1 + DEMANDE_AUGMENTATION.hausseDemandee)) * 10) / 10;
         c.demandeAugmentationDepuis = { ...date };
         const evt = ajouterEvenement(monde, { type: 'augmentation.demandee', acteurs: [{ id: p.id, role: 'auteur' }, { id: dirigeant.id, role: 'cible' }], importance: 1, visibilite: 'prive', contexte: { demande: c.demandeAugmentation } });
         if (!ecuriePilotee) {

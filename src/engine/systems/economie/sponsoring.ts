@@ -441,7 +441,15 @@ export const commandeSignerSponsor: DefinitionCommande = {
     const o = table(monde, TABLES.offresSponsors)[String(c.parametres['offre'])] as unknown as OffreSponsor;
     const variante = c.parametres['variante'];
     if (variante === null || variante === undefined) declinerOffre(monde, o, 'déclinée par le team principal');
-    else signerOffre(monde, o, String(variante), 'joueur');
+    else {
+      signerOffre(monde, o, String(variante), 'joueur');
+      // Bilan Cadilac : les autres offres devenues impossibles (même secteur, plus de place) sont déclinées tout de suite, au lieu de
+      // rester proposées avec des boutons « Signer » qui ne mènent à rien.
+      for (const x of offresSponsors(monde, o.ecurie)) {
+        if (conflitSecteur(monde, x)) declinerOffre(monde, x, 'secteur déjà représenté');
+        else if (emplacementsLibres(monde, o.ecurie, x.annee)[x.rang] <= 0) declinerOffre(monde, x, 'place prise');
+      }
+    }
   },
 };
 

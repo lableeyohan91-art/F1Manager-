@@ -305,7 +305,7 @@ function CarteProlongations({ partie, nav }: { partie: Partie; nav: Navigation }
   const [msg, noter] = useRetour();
   const negos = table(m, TABLE_NEGOCIATIONS) as unknown as Record<string, NegociationEnCours>;
   const fins = (Object.values(table(m, TABLES.contrats)) as unknown as Contrat[])
-    .filter((c) => c.organisation === e.id && c.type === 'emploi' && c.statut === 'actif' && c.fin === m.date.annee && !c.nonProlonge && !negos[c.id] && !personne(m, c.personne)?.joueur && !iaDecide(e, domainePoste(c.poste)))
+    .filter((c) => c.organisation === e.id && c.type === 'emploi' && c.statut === 'actif' && c.fin === m.date.annee && !c.nonProlonge && !negos[c.id] && !personne(m, c.personne)?.joueur && personne(m, c.personne)?.retraiteAnnoncee === undefined && !iaDecide(e, domainePoste(c.poste)))
     .sort((a, b) => (a.poste < b.poste ? -1 : 1));
   if (!fins.length) return null;
   const suivre = (c: Contrat) => {

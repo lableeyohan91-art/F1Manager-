@@ -188,7 +188,9 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     </div>
   );
   const fini = a.tour >= a.tours;
-  const ordre = a.etat.ordre;
+  // Bilan Cadilac : avant le premier tour, l'écran « Grille de départ » montre la grille issue des qualifications (avant : l'ordre
+  // calculé après l'envol, qui pouvait déjà différer).
+  const ordre = a.tour === 0 ? a.grille : a.etat.ordre;
   const t0 = a.etat.voitures[ordre[0]!]!.temps;
   const nz = a.etat.neutralisation;
   const ordreSuivant = Math.min(a.tours, a.tour + 1);
@@ -245,7 +247,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
               <span class="ce-barre" style={{ background: couleurDe(id) }} />
               <span class="ce-nom">{court(id)}</span>
               <span class={`ce-gomme g-${c}`} title={`${c}, ${v.tourRelais} tours`}>{PNEU[c] ?? '?'}</span>
-              <span class="ce-ecart">{!v.enCourse ? 'abandon' : i === 0 ? 'Leader' : `+${(v.temps - t0).toFixed(1)}`}</span>
+              <span class="ce-ecart">{!v.enCourse ? 'abandon' : i === 0 ? (a.tour === 0 ? 'Pole' : 'Leader') : a.tour === 0 ? `${i + 1}e` : `+${(v.temps - t0).toFixed(1)}`}</span>
               {tb && <span class="ce-usure">{Math.max(0, Math.round((1 - tb.pneus.usure) * 100))} %</span>}
             </div>
           );

@@ -47,7 +47,7 @@ export function bilanSaison(m: Monde, annee: number, id: string): BilanSaison | 
     voiture: s.indiceDebut[id] !== undefined && s.indiceFin[id] !== undefined ? { debut: rangDans(s.indiceDebut, id), fin: rangDans(s.indiceFin, id) } : null,
     pieces: de('conception.terminee').filter((x) => x.contexte['installee']).length, piecesRatees: de('conception.echec').length,
     sponsorsSignes: de('sponsor.offre_signee').length,
-    recrutements: evts.filter((x) => (x.type === 'marche.signature' || x.type === 'recrutement') && x.date.annee === annee && x.acteurs.some((a) => a.id === id && a.role === 'organisation')).length,
+    recrutements: evts.filter((x) => (x.type === 'marche.signature' || (x.type === 'recrutement' && x.contexte['ancienneEcurie'] !== id)) && x.date.annee === annee && x.acteurs.some((a) => a.id === id && a.role === 'organisation')).length,
     finances: c ? { recettes: totalRecettes(c), depenses: totalDepenses(c), dividendes: c.dividendes, tresorerie: hist?.tresorerieFin ?? null } : null,
     conseil, reculs: de('voiture.recul').map((x) => x.texte ?? ''),
   };

@@ -1,7 +1,7 @@
 /** Phase 11c — écran Finances → Sponsors : offres, objectif du prochain Grand Prix, opération exceptionnelle, contrats en cours. */
 import { useState } from 'preact/hooks';
 import {
-  contratsActifs, estDelegue, LIBELLE_EXPLOIT, LIBELLES_FORMATS, LIBELLES_VARIANTES, montantSansObjectif, objectifsGP, offresSponsors, operationEnAttente, table, TABLES,
+  conflitSecteur, contratsActifs, emplacementsLibres, estDelegue, LIBELLE_EXPLOIT, LIBELLES_FORMATS, LIBELLES_VARIANTES, montantSansObjectif, objectifsGP, offresSponsors, operationEnAttente, table, TABLES,
   type ClauseSponsor, type Monde, type Personne, type Sponsor,
 } from '../../engine';
 import { commander, ecurieJoueur, meur, nom, nomCircuit, personne, type Partie } from './partie';
@@ -54,6 +54,8 @@ export function Sponsors({ partie, nav }: { partie: Partie; nav: Navigation }) {
         <div class="carte" key={o.id}>
           <h3>Offre : {nomSponsor(m, o.sponsor)} <span class="badge">{o.rang === 'titre' ? 'titre' : 'principal'}</span></h3>
           <p class="muted">Réponse attendue avant la semaine {o.echeance.semaine}. Sans réponse, votre directeur commercial choisit.</p>
+          {conflitSecteur(m, o) && <p class="alerte">Signature impossible : un sponsor du même secteur est déjà sous contrat (exclusivité).</p>}
+          {!conflitSecteur(m, o) && emplacementsLibres(m, e.id, o.annee)[o.rang] <= 0 && <p class="alerte">Signature impossible : plus de place libre à ce rang.</p>}
           {o.variantes.map((v) => (
             <div class="carte" key={v.variante}>
               <h4>Contrat {LIBELLES_VARIANTES[v.variante]}</h4>
@@ -61,7 +63,7 @@ export function Sponsors({ partie, nav }: { partie: Partie; nav: Navigation }) {
               {v.clauses.map((c, i) => <p key={i}>Prime de {meur(c.primeMEUR)} si {texteClause(c)}</p>)}
               {v.enveloppeGPMEUR ? <p>Primes de course : enveloppe de {meur(v.enveloppeGPMEUR)} sur la saison (un objectif par Grand Prix)</p> : null}
               <p class="muted petit">Au mieux {meur(v.maximumMEUR)} par an.</p>
-              <div class="actions"><button class="btn principal" onClick={() => agir('sponsor.signer', { offre: o.id, variante: v.variante }, `Contrat signé avec ${nomSponsor(m, o.sponsor)}.`)}>Signer ce contrat</button></div>
+              <div class="actions"><button class="btn principal" disabled={conflitSecteur(m, o) || emplacementsLibres(m, e.id, o.annee)[o.rang] <= 0} onClick={() => agir('sponsor.signer', { offre: o.id, variante: v.variante }, `Contrat signé avec ${nomSponsor(m, o.sponsor)}.`)}>Signer ce contrat</button></div>
             </div>
           ))}
           <div class="actions"><button class="btn" onClick={() => agir('sponsor.signer', { offre: o.id, variante: null }, 'Offre déclinée.')}>Décliner l’offre</button></div>

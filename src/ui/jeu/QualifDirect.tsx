@@ -75,7 +75,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     if (pluie !== d.pluie) { d.pluie = pluie; msgs.push(pluie ? 'La piste devient humide : les premiers temps risquent de ne plus être battus.' : 'La piste sèche.'); }
     if (s < 2 && duree - rel <= 180) for (const id of nosPilotes) {
       const rang = seance.classement.findIndex((c) => c.pilote === id) + 1;
-      if (rang > limite && !d.zone.has(`${s}|${id}`)) { d.zone.add(`${s}|${id}`); msgs.push(`${court(id)} est ${rang}e, dans la zone d'élimination, à ${mmss(duree - rel)} de la fin.`); }
+      if (rang > limite && !d.zone.has(`${s}|${id}`)) { d.zone.add(`${s}|${id}`); msgs.push(rel >= duree ? `${court(id)} est éliminé (${rang}e).` : `${court(id)} est ${rang}e, dans la zone d'élimination, à ${mmss(duree - rel)} de la fin.`); }
     }
     if (msgs.length) { setJournal((j) => [...msgs.map((x) => `${SEANCES[s]} ${mmss(rel)} — ${x}`), ...j].slice(0, 40)); if (lecture) { if (reaction === 'x1') setVitesse(1); else if (reaction === 'pause') setLecture(false); } }
   }, [t]);
