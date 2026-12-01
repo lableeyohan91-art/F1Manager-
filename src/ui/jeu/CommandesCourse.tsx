@@ -36,15 +36,20 @@ function Chrono({ pct, tempsS }: { pct: number; tempsS: number }) {
   if (Math.abs(s) < 0.005) return <span class="eff neutre">=</span>;
   return <span class={`eff ${s < 0 ? 'bon' : 'cout'}`}>{s < 0 ? '▲' : '▼'} {s > 0 ? '+' : '−'}{Math.abs(s).toLocaleString('fr-FR')} s/t.</span>;
 }
+/** Seuils d'affichage (s) : en dessous, l'effet est dans le bruit de l'estimation ; places annoncées seulement au-delà du second. */
+const SEUIL_TEMPS_S = 0.5, SEUIL_PLACES_S = 3;
 /**
  * D-236 (A) : effet estimé de l'option gardée jusqu'à l'arrivée (projection du moteur avec l'estimation d'usure de l'équipe, sans
  * incident) : ce que l'option rapporte vraiment, pas seulement au premier tour.
  */
 function Arrivee({ x }: { x: EffetConsigne | null | undefined }) {
   if (!x) return null;
-  const s = Math.abs(x.secondes) < 0.3 ? 0 : x.secondes;
-  const cls = s > 0 || x.places > 0 ? 'bon' : s < 0 || x.places < 0 ? 'cout' : 'neutre';
-  return <span class={`eff arrivee ${cls}`} title="Estimation de l'équipe jusqu'à l'arrivée, sans incident">→ arrivée : {s === 0 ? '≈ 0 s' : `${Math.abs(s).toLocaleString('fr-FR')} s ${s > 0 ? 'gagnées' : 'perdues'}`}{x.places ? `, ${x.places > 0 ? '+' : '−'}${Math.abs(x.places)} place${Math.abs(x.places) > 1 ? 's' : ''}` : ''}</span>;
+  // Bilan Audy v1.22 : sur une petite option, l'écart de places entre deux projections est du bruit (« 2,2 s perdues, +2 places ») :
+  // les places ne sont annoncées que si l'écart de temps est net et va dans le même sens.
+  const s = Math.abs(x.secondes) < SEUIL_TEMPS_S ? 0 : x.secondes;
+  const places = s !== 0 && Math.abs(x.secondes) >= SEUIL_PLACES_S && Math.sign(x.places) === Math.sign(s) ? x.places : 0;
+  const cls = s > 0 ? 'bon' : s < 0 ? 'cout' : 'neutre';
+  return <span class={`eff arrivee ${cls}`} title="Estimation de l'équipe jusqu'à l'arrivée, sans incident">→ arrivée : {s === 0 ? '≈ 0 s' : `${Math.abs(s).toLocaleString('fr-FR')} s ${s > 0 ? 'gagnées' : 'perdues'}`}{places ? `, ${places > 0 ? '+' : '−'}${Math.abs(places)} place${Math.abs(places) > 1 ? 's' : ''}` : s !== 0 ? ', ≈ même place' : ''}</span>;
 }
 /** Multiplicateur (usure, consommation, risque) en pourcentage, coloré : plus = coût (rouge), moins = gain (vert). */
 function Mult({ x, lib }: { x: number; lib: string }) {
@@ -178,7 +183,7 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
           </ul>
         </>
       )}
-      <p class="muted petit">« → arrivée » : estimation de l’équipe si l’option est gardée jusqu’au drapeau à damier (usure, arrêts, trafic ; sans incident). Prend effet au tour {tourEffet}. « pts » : points de probabilité de réussite d’un dépassement.</p>
+      <p class="muted petit">« → arrivée » : estimation de l’équipe si l’option est gardée jusqu’au drapeau à damier (usure, arrêts, trafic ; sans incident). Prend effet au tour {tourEffet}.{onglet === 'tactiques' ? ' « pts » : points de probabilité de réussite d’un dépassement.' : ''}</p>
     </div>
   );
 }

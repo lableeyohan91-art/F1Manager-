@@ -69,7 +69,7 @@ export function installer(monde: Monde, piece: PieceVoiture): void {
   for (const p of liste) { p.installee = p.id === piece.id; delete p.sur; }
   invaliderVoitures(monde);
   const t = table(monde, TABLES.pieces);
-  const aGarder = new Set([piece.id, ...liste.filter((p) => (p.stock ?? 0) > 0 || p.conceptionSeule).map((p) => p.id), ...liste.slice(-VERSIONS_CONSERVEES).map((p) => p.id)]);
+  const aGarder = new Set([piece.id, ...liste.filter((p) => p.conceptionSeule || p.sur?.length).map((p) => p.id), ...liste.slice(-VERSIONS_CONSERVEES).map((p) => p.id)]);
   for (const p of liste) if (!aGarder.has(p.id)) delete t[p.id];
 }
 
@@ -102,7 +102,8 @@ export function monterSur(monde: Monde, piece: PieceVoiture, n: number): void {
 /** D-237 : historique borné : garde les versions montées, en réserve ou à fabriquer, et les `VERSIONS_CONSERVEES` plus récentes. */
 export function elaguer(monde: Monde, idEcurie: string, type: TypePiece, liste = versions(monde, idEcurie, type)): void {
   const t = table(monde, TABLES.pieces);
-  const montees = new Set(liste.filter((p) => p.sur?.length || p.installee || (p.stock ?? 0) > 0 || p.conceptionSeule).map((p) => p.id));
+  // Les réserves d'une version ancienne (ni montée ni parmi les plus récentes) sont abandonnées : volumes bornés.
+  const montees = new Set(liste.filter((p) => p.sur?.length || p.installee || p.conceptionSeule).map((p) => p.id));
   const aGarder = new Set([...montees, ...liste.slice(-VERSIONS_CONSERVEES).map((p) => p.id)]);
   for (const p of liste) if (!aGarder.has(p.id)) delete t[p.id];
 }
