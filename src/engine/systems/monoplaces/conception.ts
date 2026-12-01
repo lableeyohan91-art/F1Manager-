@@ -620,6 +620,7 @@ export function intersaison(monde: Monde, ecuries: Ecurie[]): void {
       const avant = p.efficacite;
       p.efficacite = r2(p.efficacite + q * Math.max(0, frontiere(monde, e, type, r) - p.efficacite));
       gains[type] = r2(p.efficacite - avant);
+      delete p.abimeeSur; // D-238 : la voiture neuve de l'année repart avec des pièces neuves
     }
     invaliderVoitures(monde);
     depenser(monde, e.id, TYPES_PIECES.reduce((a, t) => a + coutTotal(t), 0));

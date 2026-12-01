@@ -6,13 +6,13 @@
  * laquelle il apporte un gain estimé (voiture 1 d'abord), sinon il part en réserve. Mêmes règles pour le joueur et l'IA.
  */
 
-import { FABRICATION, APPROCHES_FABRICATION, PIECES, type ApprocheFabrication, type TypePiece } from '../../balance/monoplaces';
+import { CASSE, FABRICATION, APPROCHES_FABRICATION, PIECES, type ApprocheFabrication, type TypePiece } from '../../balance/monoplaces';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
 import { idsTries, table, type Entite, type Monde } from '../../core/monde';
 import { tirageLocal } from '../../core/moteur';
 import { rangSemaine } from '../../core/calendrier';
-import { TABLES, type Departement, type Ecurie, type Fabrication, type PieceVoiture, type Personne } from '../../model/types';
+import { TABLES, type Departement, type Ecurie, type Fabrication, type GrandPrix, type PieceVoiture, type Personne } from '../../model/types';
 import { depenser, enveloppeRestante } from './depenses';
 import { evoluerFatigue } from './fatigue';
 import { invaliderVoitures, parametresVoiture, piecesInstallees } from './physique';
@@ -99,10 +99,19 @@ export function gainSurVoiture(monde: Monde, e: Ecurie, piece: PieceVoiture, voi
   return ecartMoyen(base, circuits) - ecartMoyen(avecPiece(monde, e, type, piece.estimee ?? piece.efficacite, piece.concept, base, voiture), circuits);
 }
 
-/** Exemplaire sorti : monté sur la première voiture à laquelle il apporte un gain estimé, sinon en réserve. */
+/** D-238 : voitures dont la pièce de ce type est cassée et réparée en urgence. */
+export function voituresAbimees(monde: Monde, idEcurie: string, type: string): number[] {
+  return [1, 2].filter((n) => piecesInstallees(monde, idEcurie, n).some((p) => p.type === type && p.abimeeSur?.includes(n)));
+}
+
+/**
+ * Exemplaire sorti : d'abord une voiture dont la pièce est cassée (même version, ou version estimée meilleure), puis la première voiture
+ * à laquelle il apporte un gain estimé, sinon en réserve.
+ */
 function sortirExemplaire(monde: Monde, f: Fabrication, e: Ecurie, piece: PieceVoiture): void {
   delete piece.conceptionSeule;
-  const voiture = [1, 2].find((n) => gainSurVoiture(monde, e, piece, n) > 0);
+  const abimee = voituresAbimees(monde, e.id, piece.type).find((n) => piecesInstallees(monde, e.id, n).some((p) => p.type === piece.type && p.id === piece.id) || gainSurVoiture(monde, e, piece, n) > 0);
+  const voiture = abimee ?? [1, 2].find((n) => gainSurVoiture(monde, e, piece, n) > 0);
   if (voiture) monterSur(monde, piece, voiture);
   else { piece.stock = (piece.stock ?? 0) + 1; invaliderVoitures(monde); }
   ajouterEvenement(monde, {
@@ -110,6 +119,38 @@ function sortirExemplaire(monde: Monde, f: Fabrication, e: Ecurie, piece: PieceV
     contexte: { fabrication: f.id, piece: f.type, version: piece.version, voiture: voiture ?? null, installee: !!voiture },
     texte: voiture ? `${PIECES[f.type as TypePiece].libelle} v${piece.version} montée sur la voiture ${voiture}.` : `${PIECES[f.type as TypePiece].libelle} v${piece.version} : exemplaire mis en réserve.`,
   });
+}
+
+/**
+ * D-238 — casses des accidents (Grands Prix de la saison courus et pas encore traités) : chaque pièce de la voiture accidentée casse selon
+ * son type ; remplacée par la réserve (même version) s'il y en a, sinon réparée en urgence (efficacité réduite sur cette voiture).
+ */
+export function appliquerCasses(monde: Monde): void {
+  const gps = (Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => g.termine && !g.cassesFaites && g.saison === monde.date.annee).sort((a, b) => a.manche - b.manche);
+  for (const gp of gps) {
+    gp.cassesFaites = true;
+    for (const r of gp.resultats.filter((x) => x.abandon === 'incident')) {
+      const e = ecurieDe(monde, r.ecurie);
+      if (!e || e.statut !== 'active') continue;
+      const coequipiers = gp.resultats.filter((x) => x.ecurie === r.ecurie).map((x) => x.pilote).sort();
+      const n = Math.max(1, Math.min(2, coequipiers.indexOf(r.pilote) + 1));
+      const t = tirageLocal(monde, 'casse', gp.id, r.pilote);
+      const remplacees: string[] = [], reparees: string[] = [];
+      for (const p of piecesInstallees(monde, e.id, n).sort((a, b) => (a.type < b.type ? -1 : 1))) {
+        if (!t.chance(CASSE.probabilites[p.type] ?? 0)) continue;
+        const lib = PIECES[p.type as TypePiece]?.libelle.toLowerCase() ?? p.type;
+        if ((p.stock ?? 0) > 0) { p.stock = (p.stock ?? 0) - 1; remplacees.push(lib); }
+        else if (!p.abimeeSur?.includes(n)) { p.abimeeSur = [...(p.abimeeSur ?? []), n].sort(); reparees.push(lib); }
+      }
+      if (!remplacees.length && !reparees.length) continue;
+      invaliderVoitures(monde);
+      ajouterEvenement(monde, {
+        type: 'fabrication.casse', acteurs: [{ id: e.id, role: 'ecurie' }, { id: r.pilote, role: 'pilote' }], importance: e.pilotee ? 3 : 1, visibilite: 'prive',
+        contexte: { grandPrix: gp.id, voiture: n, remplacees, reparees },
+        texte: `Accident : pièces cassées sur la voiture ${n}${remplacees.length ? ` ; remplacées par la réserve : ${remplacees.join(', ')}` : ''}${reparees.length ? ` ; réparées en urgence, moins performantes jusqu'à une nouvelle pièce : ${reparees.join(', ')}` : ''}.`,
+      });
+    }
+  }
 }
 
 /** Avancement hebdomadaire des fabrications ; fatigue de l'atelier selon l'approche la plus exigeante en cours. */
@@ -184,10 +225,20 @@ export function decisionsFabrication(monde: Monde, commander: (c: { type: string
     const auteur = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && (p.poste === 'directeur_technique' || p.poste === 'team_principal'));
     if (!auteur) continue;
     const enCours = new Set(fabrications(monde, id).map((f) => f.type));
+    const riche = (type: string) => enveloppeRestante(monde, id) > CASSE.reserveSiEnveloppe * (PIECES[type as TypePiece]?.coutUnitaireMEUR ?? 1);
+    // D-238 : pièces cassées sans réserve : un exemplaire par voiture touchée (plus une réserve si l'enveloppe le permet).
+    for (const type of new Set((Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((p) => p.ecurie === id && p.abimeeSur?.length).map((p) => p.type))) {
+      if (enCours.has(type)) continue;
+      const n = voituresAbimees(monde, id, type);
+      const p = n.length ? piecesInstallees(monde, id, n[0]!).find((x) => x.type === type) : undefined;
+      if (!p) continue;
+      const prm = { ecurie: id, piece: p.id, quantite: n.length + (riche(type) ? 1 : 0), approche: 'acceleree' };
+      if (!motifRefusFabrication(monde, auteur.id, prm)) { commander({ type: 'fabrication.lancer', auteur: auteur.id, parametres: prm }); enCours.add(type); }
+    }
     const concues = (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((p) => p.ecurie === id && p.conceptionSeule && !enCours.has(p.type));
     for (const p of concues) {
       if (gainSurVoiture(monde, e, p, 1) <= 0) { delete p.conceptionSeule; elaguer(monde, id, p.type as TypePiece); continue; }
-      const prm = { ecurie: id, piece: p.id, quantite: 2, approche: 'normale' };
+      const prm = { ecurie: id, piece: p.id, quantite: riche(p.type) ? 3 : 2, approche: 'normale' };
       if (!motifRefusFabrication(monde, auteur.id, prm)) commander({ type: 'fabrication.lancer', auteur: auteur.id, parametres: prm });
     }
   }

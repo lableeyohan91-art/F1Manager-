@@ -39,7 +39,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
   const joursGp = gp ? Math.max(0, (gp.saison - m.date.annee) * 364 + (gp.semaine - m.date.semaine) * 7) : null;
   const fab = enCours.find((f) => f.type === type);
   const agir = (t: string, prm: Record<string, unknown>, ok: string) => { const r = commander(partie, t, prm); setMsg(r.ok ? ok : `⛔ Impossible : ${(r as { motif: string }).motif}`); nav.rafraichir(); };
-  const etat = (p: PieceVoiture) => [p.id === v1?.id ? 'voiture 1' : '', p.id === v2?.id ? 'voiture 2' : '', (p.stock ?? 0) > 0 ? `${p.stock} en réserve` : '', p.conceptionSeule ? 'à fabriquer' : ''].filter(Boolean).join(' · ') || 'au garage';
+  const etat = (p: PieceVoiture) => [p.id === v1?.id ? 'voiture 1' : '', p.id === v2?.id ? 'voiture 2' : '', (p.stock ?? 0) > 0 ? `${p.stock} en réserve` : '', p.conceptionSeule ? 'à fabriquer' : '', p.abimeeSur?.length ? `⚠ réparée en urgence (voiture ${p.abimeeSur.join(' et ')})` : ''].filter(Boolean).join(' · ') || 'au garage';
 
   return (
     <div class="fab-ecran">
@@ -49,11 +49,11 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
           <h3>// Choisir une pièce</h3>
           <ul class="fab-liste">
             {TYPES_PIECES.map((t) => {
-              const aFab = versions(m, e.id, t).some((p) => p.conceptionSeule), f = enCours.find((x) => x.type === t);
+              const aFab = versions(m, e.id, t).some((p) => p.conceptionSeule), casse = versions(m, e.id, t).some((p) => p.abimeeSur?.length), f = enCours.find((x) => x.type === t);
               return (
                 <li key={t} class={t === type ? 'actif' : ''} onClick={() => { setType(t); setVersion(null); }}>
                   <span>{PIECES[t].libelle}</span>
-                  {f ? <small class="badge">en fabrication</small> : aFab ? <small class="badge alerte">à fabriquer</small> : null}
+                  {casse && <small class="badge alerte">⚠ cassée</small>}{f ? <small class="badge">en fabrication</small> : aFab ? <small class="badge alerte">à fabriquer</small> : null}
                 </li>
               );
             })}
@@ -63,6 +63,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
 
         <section class="carte fab-versions">
           <h3>{PIECES[type].libelle} : versions</h3>
+          {liste.some((p) => p.abimeeSur?.length) && <p class="alerte petit">Pièce cassée dans un accident et réparée en urgence : la voiture est moins performante. Un exemplaire neuf la remplace dès sa sortie ; une pièce de réserve l’aurait remplacée tout de suite.</p>}
           <p class="muted petit">Fabrication : {PIECES[type].fabricationJours} jours et {meur(PIECES[type].coutUnitaireMEUR)} par exemplaire (approche normale).</p>
           {!liste.length && <p class="muted">Aucune version.</p>}
           <ul class="fab-liste versions">

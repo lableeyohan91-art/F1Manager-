@@ -418,6 +418,12 @@ const MIGRATIONS: Record<number, Migration> = {
   // v47 → v48 (D-237) : fabrication séparée de la conception : table `fabrications` (vide), champs facultatifs des pièces (`sur`, `stock`,
   // `conceptionSeule`, `estimee`). Les projets déjà en fabrication (ancien format) se terminent comme avant (montage sur les deux voitures).
   47: (m) => { const t = (m as { tables: Record<string, unknown> }).tables; t['fabrications'] ??= {}; return { ...m, versionFormat: 48 }; },
+  // v48 → v49 (D-238) : casses des accidents ; les Grands Prix déjà courus sont marqués traités (pas de casse rétroactive).
+  48: (m) => {
+    const gps = ((m as { tables: Record<string, Record<string, { termine?: boolean; cassesFaites?: boolean }>> }).tables['grandsprix'] ?? {});
+    for (const g of Object.values(gps)) if (g.termine) g.cassesFaites = true;
+    return { ...m, versionFormat: 49 };
+  },
 };
 
 export function serialiser(monde: Monde): string {

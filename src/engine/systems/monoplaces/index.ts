@@ -13,13 +13,14 @@ export * from './evenements';
 export * from './depenses';
 export * from './qualites';
 export * from './fabrication';
-import { avancerFabrications, commandeLancerFabrication, commandeMonterPiece, decisionsFabrication } from './fabrication';
+import { appliquerCasses, avancerFabrications, commandeLancerFabrication, commandeMonterPiece, decisionsFabrication } from './fabrication';
 
 /** Chaque semaine : avancement des projets (conception, fabrication, installation), puis décisions de l'IA et des DT délégués. */
 export const systemeMonoplaces: Systeme = {
   nom: 'monoplaces.conception',
   executer({ monde, commanderIA }) {
     avancerProjetsConception(monde);
+    appliquerCasses(monde);
     avancerFabrications(monde);
     lancerFileProjets(monde);
     decisionsConception(monde, (c) => commanderIA(c));

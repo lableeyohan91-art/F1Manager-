@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  ajouterPiece, creerScenarioGrille2026, deserialiser, fabrications, indiceSurCircuit, numeroVoiture, piecesInstallees, serialiser, table, TABLES,
+  ajouterPiece, creerScenarioGrille2026, invaliderVoitures, deserialiser, fabrications, indiceSurCircuit, numeroVoiture, piecesInstallees, serialiser, table, TABLES,
   teamPrincipal, VERSION_FORMAT, versions, type Circuit, type Ecurie, type Monde,
 } from '../src/engine';
 import { FABRICATION, PIECES } from '../src/engine/balance/monoplaces';
@@ -82,5 +82,32 @@ describe('D-237 — conception puis fabrication', () => {
     const migre = deserialiser(texte);
     expect(migre.versionFormat).toBe(VERSION_FORMAT);
     expect(migre.tables['fabrications']).toEqual({});
+  });
+});
+
+describe('D-238 — casses en course et pièces de réserve', () => {
+  it('une pièce cassée est remplacée par la réserve, sinon réparée en urgence (voiture moins rapide) ; format 49 sans casse rétroactive', () => {
+    const { m } = monde();
+    const aa = piecesInstallees(m, 'eq_williams', 2).find((p) => p.type === 'aileron_avant')!;
+    const c = Object.values(table(m, TABLES.circuits))[0] as unknown as Circuit;
+    const avant = indiceSurCircuit(m, ecurie(m, 'eq_williams'), c, undefined, 2);
+    aa.abimeeSur = [2];
+    invaliderVoitures(m);
+    const apres = indiceSurCircuit(m, ecurie(m, 'eq_williams'), c, undefined, 2);
+    expect(apres).toBeLessThan(avant);
+    expect(indiceSurCircuit(m, ecurie(m, 'eq_williams'), c, undefined, 1)).toBeCloseTo(avant, 6); // la voiture 1 n'est pas touchée
+    // Migration 48 → 49 : les Grands Prix courus sont marqués traités.
+    const gp = Object.values(table(m, TABLES.grandsPrix))[0] as unknown as { termine: boolean; cassesFaites?: boolean };
+    gp.termine = true; delete gp.cassesFaites;
+    const migre = deserialiser(serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":48'));
+    expect((Object.values(table(migre, TABLES.grandsPrix))[0] as unknown as { cassesFaites?: boolean }).cassesFaites).toBe(true);
+  });
+
+  it('sur une saison, des accidents cassent des pièces et les écuries les refabriquent', () => {
+    const m = sc.creerMonde(2), mo = sc.creerMoteur();
+    mo.avancer(m, 40);
+    const ev = Object.values(m.evenements);
+    expect(ev.some((x) => x.type === 'fabrication.casse')).toBe(true);
+    expect(ev.some((x) => x.type === 'fabrication.lancement')).toBe(true);
   });
 });

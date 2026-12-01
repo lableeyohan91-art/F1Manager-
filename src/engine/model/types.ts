@@ -620,6 +620,8 @@ export interface PieceVoiture {
   stock?: number;
   /** D-237 : la version est conçue mais aucun exemplaire n'a encore été fabriqué. */
   conceptionSeule?: boolean;
+  /** D-238 : voitures sur lesquelles cette version, cassée dans un accident, est réparée en urgence (efficacité réduite). */
+  abimeeSur?: number[];
   /** D-237 : efficacité estimée par le responsable à la fin de la conception (ce que voient le joueur et l'IA). */
   estimee?: number;
   /** Phase 12b : défaut caché de durabilité (révélé en course) : la fiabilité de la voiture baisse tant qu'elle est montée. */
@@ -796,6 +798,8 @@ export interface ResultatPilote {
 
 export interface GrandPrix {
   id: string;
+  /** D-238 : casses des accidents déjà appliquées aux pièces. */
+  cassesFaites?: boolean;
   saison: number;
   manche: number;
   circuit: string;

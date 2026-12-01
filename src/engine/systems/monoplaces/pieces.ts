@@ -91,6 +91,8 @@ export function monterSur(monde: Monde, piece: PieceVoiture, n: number): void {
     const voitures = [1, 2].filter((k) => surVoiture(p, k) && !(k === n && p.id !== piece.id));
     if (p.id === piece.id && !voitures.includes(n)) voitures.push(n);
     p.sur = voitures.sort();
+    // D-238 : un exemplaire neuf monté sur la voiture `n` remplace la pièce réparée en urgence.
+    if (p.abimeeSur?.includes(n)) { p.abimeeSur = p.abimeeSur.filter((k) => k !== n); if (!p.abimeeSur.length) delete p.abimeeSur; }
     p.installee = voitures.includes(1);
   }
   invaliderVoitures(monde);

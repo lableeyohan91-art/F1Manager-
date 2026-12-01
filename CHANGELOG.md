@@ -1099,3 +1099,12 @@ Aucun code à ce stade.
 - IA et directeur technique délégué : fabrication de deux exemplaires en approche normale quand la version apporte un gain estimé.
 - Format de sauvegarde 48 (table des fabrications), migration et tests (`tests/fabrication-d237.test.ts`).
 - Banc `tools/banc-technique.mts` et rapport `docs/rapports/technique-v2/rapport.md` (développement plus rapide pour toutes les écuries : à reprendre dans la campagne d'équilibrage).
+
+## [Casses et pièces de réserve, version 1.24] — 01/12/2026
+
+### Ajouté (D-238)
+- Après un accident en course, chaque pièce de la voiture peut casser (aileron avant presque toujours, châssis rarement) : remplacée par un exemplaire de réserve de la même version, sinon réparée en urgence (efficacité réduite sur cette voiture) jusqu'à la sortie d'un exemplaire neuf, monté en priorité sur la voiture touchée.
+- Fabrication : badge « ⚠ cassée », état « réparée en urgence » ; décision « réparée en urgence » à l'accueil.
+- IA et directeur technique délégué : refabrication des pièces cassées (approche accélérée) et un exemplaire de réserve quand l'enveloppe le permet.
+- La voiture neuve de l'année efface les dégâts. Format de sauvegarde 49 (pas de casse rétroactive), tests.
+- Piste notée (D-239, à discuter) : l'IA des petites écuries pourrait préférer des pilotes réguliers pour limiter le coût des casses.

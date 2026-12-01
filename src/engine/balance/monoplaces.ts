@@ -200,6 +200,19 @@ export const FABRICATION = {
   },
   risqueFatigue: 0.25, defautMin: 0.5, defautMax: 2, partFragile: 0.3, quantiteMax: 4,
 } as const;
+/**
+ * D-238 (porteur, 01/12 : « évidemment que tout casse en cas d'accident » ; « il nous faut un stock de pièces en cas de casse ») — casses :
+ * - après un accident (abandon « incident »), chaque pièce montée sur la voiture casse avec la probabilité `probabilites` de son type ;
+ * - une pièce cassée est remplacée par un exemplaire de réserve de la même version s'il y en a ; sinon elle est réparée en urgence et
+ *   perd `penaliteEfficacite` points d'efficacité sur cette voiture jusqu'à l'arrivée d'un nouvel exemplaire fabriqué ;
+ * - IA : réserve visée d'un exemplaire par version quand l'enveloppe dépasse `reserveSiEnveloppe` × le coût d'un exemplaire.
+ * PROVISOIRE (D-120) : à mesurer.
+ */
+export const CASSE = {
+  probabilites: { aileron_avant: 0.85, suspensions: 0.5, aileron_arriere: 0.35, fond_plat: 0.35, pontons: 0.2, chassis: 0.1 } as Record<string, number>,
+  penaliteEfficacite: 2.5,
+  reserveSiEnveloppe: 25,
+};
 export type ApprocheFabrication = keyof typeof FABRICATION.approches;
 export const APPROCHES_FABRICATION = Object.keys(FABRICATION.approches) as ApprocheFabrication[];
 

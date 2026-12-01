@@ -7,7 +7,7 @@
  * vitesse sur son tracé réel (tools/circuits/sensibilites-voiture.mts). Module pur de lecture : aucune écriture, aucun hasard.
  */
 
-import { COMPROMIS, EFFICACITE_REFERENCE, FATIGUE, MOTORISTE_PUISSANCE, PARAMETRES_SENSIBILITE, PIECES, REFROIDISSEMENT, SENSIBILITES_MOYENNES, type ParametreVoiture, type TypePiece } from '../../balance/monoplaces';
+import { CASSE, COMPROMIS, EFFICACITE_REFERENCE, FATIGUE, MOTORISTE_PUISSANCE, PARAMETRES_SENSIBILITE, PIECES, REFROIDISSEMENT, SENSIBILITES_MOYENNES, type ParametreVoiture, type TypePiece } from '../../balance/monoplaces';
 import { table, type Monde } from '../../core/monde';
 import { TABLES, type Circuit, type Ecurie, type Motoriste, type PieceVoiture } from '../../model/types';
 
@@ -65,7 +65,9 @@ function calculerParametres(monde: Monde, e: Ecurie, voiture: number): Parametre
   res.refroidissement = REFROIDISSEMENT.margeReference;
   for (const p of piecesInstallees(monde, e.id, voiture)) {
     if (!(p.type in PIECES)) continue;
-    for (const [k, x] of Object.entries(effetPiece(p.type as TypePiece, p.efficacite, p.concept))) (res as Record<string, number>)[k]! += x as number;
+    // D-238 : une pièce cassée et réparée en urgence perd de l'efficacité sur cette voiture.
+    const eff = p.efficacite - (p.abimeeSur?.includes(voiture) ? CASSE.penaliteEfficacite : 0);
+    for (const [k, x] of Object.entries(effetPiece(p.type as TypePiece, eff, p.concept))) (res as Record<string, number>)[k]! += x as number;
   }
   const niveau = (table(monde, TABLES.motoristes)[e.motoriste] as unknown as Motoriste | undefined)?.niveau ?? MOTORISTE_PUISSANCE.niveauReference;
   res.puissance += MOTORISTE_PUISSANCE.pourcentParPoint * (niveau - MOTORISTE_PUISSANCE.niveauReference);
