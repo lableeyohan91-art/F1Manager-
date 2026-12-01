@@ -1,0 +1,60 @@
+
+== motoriste/usine solide (facteur usure 0.87, politique aucune)
+  moteur     éléments 3.15/4  hors quota   0% des saisons  pannes/saison 0.20  places de pénalité  0.0  perte moy 0.049%
+  electrique éléments 3.01/3  hors quota   2% des saisons  pannes/saison 0.19  places de pénalité  0.2  perte moy 0.025%
+  boite      éléments 3.20/4  hors quota   0% des saisons  pannes/saison 0.20  places de pénalité  0.0  perte moy 0.008%
+  TOTAL pannes/saison 0.59  pénalités 0.2 places
+
+== motoriste/usine solide (facteur usure 0.87, politique seuil)
+  moteur     éléments 4.04/4  hors quota   4% des saisons  pannes/saison 0.09  places de pénalité  0.4  perte moy 0.015%
+  electrique éléments 3.06/3  hors quota   6% des saisons  pannes/saison 0.08  places de pénalité  0.6  perte moy 0.006%
+  boite      éléments 4.06/4  hors quota   6% des saisons  pannes/saison 0.09  places de pénalité  0.6  perte moy 0.003%
+  TOTAL pannes/saison 0.25  pénalités 1.6 places
+
+== motoriste/usine solide (facteur usure 0.87, politique prudent)
+  moteur     éléments 4.35/4  hors quota  35% des saisons  pannes/saison 0.09  places de pénalité  3.5  perte moy 0.004%
+  electrique éléments 3.70/3  hors quota  70% des saisons  pannes/saison 0.08  places de pénalité  7.0  perte moy 0.002%
+  boite      éléments 4.45/4  hors quota  44% des saisons  pannes/saison 0.09  places de pénalité  4.5  perte moy 0.001%
+  TOTAL pannes/saison 0.25  pénalités 14.9 places
+
+== moyenne (facteur usure 1.0, politique aucune)
+  moteur     éléments 4.01/4  hors quota   2% des saisons  pannes/saison 0.20  places de pénalité  0.2  perte moy 0.048%
+  electrique éléments 3.04/3  hors quota   4% des saisons  pannes/saison 0.19  places de pénalité  0.4  perte moy 0.022%
+  boite      éléments 4.02/4  hors quota   3% des saisons  pannes/saison 0.19  places de pénalité  0.3  perte moy 0.008%
+  TOTAL pannes/saison 0.58  pénalités 0.9 places
+
+== moyenne (facteur usure 1.0, politique seuil)
+  moteur     éléments 4.33/4  hors quota  33% des saisons  pannes/saison 0.09  places de pénalité  3.3  perte moy 0.016%
+  electrique éléments 3.75/3  hors quota  75% des saisons  pannes/saison 0.08  places de pénalité  7.5  perte moy 0.008%
+  boite      éléments 4.45/4  hors quota  45% des saisons  pannes/saison 0.09  places de pénalité  4.5  perte moy 0.003%
+  TOTAL pannes/saison 0.25  pénalités 15.4 places
+
+== moyenne (facteur usure 1.0, politique prudent)
+  moteur     éléments 5.04/4  hors quota  99% des saisons  pannes/saison 0.09  places de pénalité 10.1  perte moy 0.004%
+  electrique éléments 4.03/3  hors quota 100% des saisons  pannes/saison 0.08  places de pénalité 10.1  perte moy 0.002%
+  boite      éléments 5.07/4  hors quota  99% des saisons  pannes/saison 0.09  places de pénalité 10.3  perte moy 0.001%
+  TOTAL pannes/saison 0.25  pénalités 30.5 places
+
+== motoriste/usine faible (facteur usure 1.13, politique aucune)
+  moteur     éléments 4.06/4  hors quota   6% des saisons  pannes/saison 0.20  places de pénalité  0.6  perte moy 0.045%
+  electrique éléments 3.07/3  hors quota   7% des saisons  pannes/saison 0.18  places de pénalité  0.7  perte moy 0.023%
+  boite      éléments 4.09/4  hors quota   8% des saisons  pannes/saison 0.21  places de pénalité  0.9  perte moy 0.008%
+  TOTAL pannes/saison 0.59  pénalités 2.1 places
+
+== motoriste/usine faible (facteur usure 1.13, politique seuil)
+  moteur     éléments 5.02/4  hors quota  98% des saisons  pannes/saison 0.09  places de pénalité 10.0  perte moy 0.014%
+  electrique éléments 4.02/3  hors quota 100% des saisons  pannes/saison 0.08  places de pénalité 10.1  perte moy 0.008%
+  boite      éléments 5.03/4  hors quota  98% des saisons  pannes/saison 0.09  places de pénalité 10.0  perte moy 0.002%
+  TOTAL pannes/saison 0.25  pénalités 30.1 places
+
+== motoriste/usine faible (facteur usure 1.13, politique prudent)
+  moteur     éléments 5.29/4  hors quota 100% des saisons  pannes/saison 0.09  places de pénalité 11.4  perte moy 0.004%
+  electrique éléments 4.17/3  hors quota 100% des saisons  pannes/saison 0.08  places de pénalité 10.8  perte moy 0.002%
+  boite      éléments 5.41/4  hors quota 100% des saisons  pannes/saison 0.09  places de pénalité 12.0  perte moy 0.001%
+  TOTAL pannes/saison 0.25  pénalités 34.3 places
+
+== moyenne qui attaque tout le temps (facteur usure 1.0, politique seuil, attaque)
+  moteur     éléments 5.04/4  hors quota  99% des saisons  pannes/saison 0.09  places de pénalité 10.2  perte moy 0.013%
+  electrique éléments 4.03/3  hors quota 100% des saisons  pannes/saison 0.08  places de pénalité 10.1  perte moy 0.008%
+  boite      éléments 5.07/4  hors quota  99% des saisons  pannes/saison 0.09  places de pénalité 10.3  perte moy 0.002%
+  TOTAL pannes/saison 0.25  pénalités 30.6 places
