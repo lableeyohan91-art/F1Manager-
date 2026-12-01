@@ -126,3 +126,16 @@ describe('D-240 — aileron avant abîmé, changé à l’arrêt', () => {
     expect(ex.some((x) => x.ailerons || x.aileronAbime)).toBe(true);
   }, 120_000);
 });
+
+describe('D-241 — délais fixes par pièce et réserve de départ', () => {
+  it('urgente = 7 jours et deux fois plus chère, accélérée = 10 jours, normale = 15 jours ; une réserve de chaque pièce au départ', async () => {
+    const { devisFabrication } = await import('../src/engine');
+    const { m } = monde();
+    const n = devisFabrication(m, 'eq_williams', 'fond_plat', 1, 'normale'), a = devisFabrication(m, 'eq_williams', 'fond_plat', 1, 'acceleree'), u = devisFabrication(m, 'eq_williams', 'fond_plat', 1, 'urgente');
+    expect([n.joursUnite, a.joursUnite, u.joursUnite]).toEqual([15, 10, 7]);
+    expect(u.coutMEUR).toBeCloseTo(2 * n.coutMEUR, 2);
+    expect(devisFabrication(m, 'eq_williams', 'fond_plat', 2, 'urgente').joursTotal).toBe(14);
+    const w = sc.creerMonde(5);
+    expect(piecesInstallees(w, 'eq_williams').every((p) => p.stock === FABRICATION.stockDepart)).toBe(true);
+  });
+});

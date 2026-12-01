@@ -1118,3 +1118,10 @@ Aucun code à ce stade.
 
 ### Modifié
 - Le tirage d'un contact a lieu à chaque dépassement raté pour toutes les voitures : les courses changent légèrement (mêmes graines, autres résultats).
+
+## [Fabrication calée sur le calendrier, version 1.26] — 01/12/2026
+
+### Modifié (D-241)
+- Délais fixes par exemplaire : normale 15 jours (coût × 1), accélérée 10 jours (× 1,25), urgente 7 jours (× 2, « punition » du manque d'anticipation) ; la qualité du département production réduit le risque de rebut.
+- Chaque saison (et une nouvelle partie) commence avec les deux voitures identiques et 3 exemplaires de chaque pièce (deux montés, un en réserve).
+- IA : une pièce cassée est refabriquée en urgente si le Grand Prix suivant est à moins de 10 jours, en accélérée à moins de 15, sinon en normale.

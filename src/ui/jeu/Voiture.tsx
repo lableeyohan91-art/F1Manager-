@@ -9,7 +9,7 @@ import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
   effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
-import { FILE_PROJETS, PIECES, QUALITES_VOITURE, RYTHMES, SOUFFLERIE, TYPES_PIECES, type TypePiece } from '../../engine/balance/monoplaces';
+import { FABRICATION, FILE_PROJETS, PIECES, QUALITES_VOITURE, RYTHMES, SOUFFLERIE, TYPES_PIECES, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -284,7 +284,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
                 <li><span>Pièce</span><strong>{def.libelle} · {libConcept(type, concept)}</strong></li>
                 <li><span>Ingénieurs du pôle</span><strong>{ingenieurs} · {fatigue < 30 ? 'frais' : fatigue < 55 ? 'fatigués' : 'épuisés'} · {occupes} projet{occupes > 1 ? 's' : ''} en cours</strong></li>
                 <li><span>Conception (estimation)</span><strong>≈ {joursConception} jours{occupes ? ', plus si le pôle est chargé' : ''}</strong></li>
-                <li><span>Fabrication (ensuite, à part)</span><strong>{def.fabricationJours} jours et {meur(def.coutUnitaireMEUR)} par exemplaire</strong></li>
+                <li><span>Fabrication (ensuite, à part)</span><strong>{FABRICATION.approches.normale.jours} jours et {meur(def.coutUnitaireMEUR)} par exemplaire (approche normale)</strong></li>
                 <li><span>Coût de la conception</span><strong>{meur(cout)}</strong></li>
                 <li><span>Budget pièces disponible</span><strong class={reste < cout ? 'ko' : ''}>{meur(Math.max(0, reste))}</strong></li>
                 <li><span>Gain estimé</span><strong>{conseils[type].concept === concept && conseils[type].gain > 0 ? `≈ ${secondes(conseils[type].gain)} par tour` : 'voir l’effet à droite'}</strong></li>

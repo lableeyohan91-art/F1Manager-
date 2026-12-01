@@ -2,7 +2,7 @@
  * Phase 12a — pièces des voitures : création de départ, installation, historique borné (D-170).
  */
 
-import { CONVERSION_DEPART, EFFICACITE_REFERENCE, FRONTIERE, PIECES, TYPES_PIECES, type TypePiece } from '../../balance/monoplaces';
+import { CONVERSION_DEPART, EFFICACITE_REFERENCE, FABRICATION, FRONTIERE, PIECES, TYPES_PIECES, type TypePiece } from '../../balance/monoplaces';
 import { savoir } from '../technique/acces';
 import { invaliderVoitures } from './physique';
 import { idsTries, table, type Entite, type Monde } from '../../core/monde';
@@ -29,7 +29,7 @@ export function piecesDepart(d: VoitureDonnees): Omit<PieceVoiture, 'id'>[] {
     const moyenne = notes.reduce((a, k) => a + note(k), 0) / notes.length;
     const moy = (ks: readonly string[]) => ks.reduce((a, k) => a + note(k), 0) / ks.length;
     const concept = borner(c.conceptParPoint * (moy(c.conceptPlus[type]) - moy(c.conceptMoins[type])), -c.conceptMax, c.conceptMax);
-    return { ecurie: d.ecurie, type, version: 1, efficacite: r2(EFFICACITE_REFERENCE + c.parPoint * (moyenne - c.noteReference)), concept: r2(concept), reglement: '', saison: 0, installee: true };
+    return { ecurie: d.ecurie, type, version: 1, efficacite: r2(EFFICACITE_REFERENCE + c.parPoint * (moyenne - c.noteReference)), concept: r2(concept), reglement: '', saison: 0, installee: true, stock: FABRICATION.stockDepart };
   });
 }
 

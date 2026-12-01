@@ -10,7 +10,7 @@
  */
 
 import {
-  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, TYPES_PIECES, type TypePiece,
+  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, TYPES_PIECES, type TypePiece,
 } from '../../balance/monoplaces';
 import { USURE_SUCCES } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -621,6 +621,14 @@ export function intersaison(monde: Monde, ecuries: Ecurie[]): void {
       p.efficacite = r2(p.efficacite + q * Math.max(0, frontiere(monde, e, type, r) - p.efficacite));
       gains[type] = r2(p.efficacite - avant);
       delete p.abimeeSur; // D-238 : la voiture neuve de l'année repart avec des pièces neuves
+    }
+    // D-241 (porteur) : la saison commence avec les deux mêmes voitures (version de la voiture 1) et 3 exemplaires de chaque pièce
+    // (deux montés, un en réserve) ; la voiture neuve est payée comme avant (conception + exemplaires).
+    for (const type of TYPES_PIECES) {
+      const p1 = piecesInstallees(monde, e.id, 1).find((x) => x.type === type);
+      if (!p1) continue;
+      installer(monde, p1);
+      for (const x of versions(monde, e.id, type)) x.stock = x.id === p1.id ? FABRICATION.stockDepart : 0;
     }
     invaliderVoitures(monde);
     depenser(monde, e.id, TYPES_PIECES.reduce((a, t) => a + coutTotal(t), 0));

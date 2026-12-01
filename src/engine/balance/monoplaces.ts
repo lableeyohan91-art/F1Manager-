@@ -182,23 +182,26 @@ export const PROJETS = {
 
 /**
  * D-237 (B) — fabrication, séparée de la conception (porteur : « on sélectionne une pièce déjà conçue et on la fabrique dans un certain
- * délai ; plus le délai est court, plus ça fatigue, plus il y a de risque d'erreur ») :
- * - chaque exemplaire prend `fabricationJours` de la pièce (PIECES, valeurs F1M) × `duree` de l'approche, divisés par la vitesse du
- *   département production (effectif, cohésion) ; les exemplaires sortent l'un après l'autre (voiture 1, voiture 2, puis rechanges) ;
- * - coût : `coutUnitaireMEUR` × `cout` de l'approche, payé au lancement pour chaque exemplaire ;
- * - risque : probabilité qu'un exemplaire sorte défectueux (`risque` + `risqueFatigue` × fatigue de l'atelier / 100) ; défectueux = moins
- *   performant (perte d'efficacité tirée entre `defautMin` et `defautMax` points) ou fragile (part `partFragile`), révélé au montage ;
- * - fatigue de l'atelier (département production, 0 à 100) : tend vers `charge` de l'approche × `fatigueParCharge`, comme les pôles ;
- * - `quantiteMax` : exemplaires par commande (2 voitures et des rechanges).
+ * délai ; plus le délai est court, plus ça fatigue, plus il y a de risque d'erreur »). D-241 (porteur, 01/12) : délais fixes PAR PIÈCE,
+ * calés sur le calendrier : `jours` = 15 en normale (« plus de deux semaines »), 10 en accélérée (« si le GP est dans deux semaines,
+ * c'est ok »), 7 en urgente (« le temps minimal entre deux GP », deux fois plus chère : « une punition au manque d'anticipation ou à la
+ * casse d'une pièce unique ») ; les exemplaires sortent l'un après l'autre ;
+ * - coût : `coutUnitaireMEUR` de la pièce × `cout` de l'approche, payé au lancement pour chaque exemplaire (dans le budget de
+ *   développement, sous le plafond) ;
+ * - risque : probabilité qu'un exemplaire sorte défectueux (mis au rebut) = (`risque` + `risqueFatigue` × fatigue de l'atelier / 100),
+ *   divisé par la qualité du département production (effectif, cohésion) ;
+ * - fatigue de l'atelier (département production, 0 à 100) : tend vers `charge` de l'approche, comme les pôles ;
+ * - `quantiteMax` : exemplaires par commande ; `stockDepart` : exemplaires de réserve de chaque pièce au début de chaque saison
+ *   (porteur : « commencer la saison avec les deux mêmes voitures et 3 pièces de chaque ; après, on se débrouille »).
  * PROVISOIRE (D-120) : à mesurer (banc tools/banc-technique.mts).
  */
 export const FABRICATION = {
   approches: {
-    normale: { duree: 1, cout: 1, risque: 0.03, charge: 1 },
-    acceleree: { duree: 0.6, cout: 1.25, risque: 0.1, charge: 1.4 },
-    urgente: { duree: 0.35, cout: 1.5, risque: 0.22, charge: 1.8 },
+    normale: { jours: 15, cout: 1, risque: 0.03, charge: 1 },
+    acceleree: { jours: 10, cout: 1.25, risque: 0.1, charge: 1.4 },
+    urgente: { jours: 7, cout: 2, risque: 0.22, charge: 1.8 },
   },
-  risqueFatigue: 0.25, defautMin: 0.5, defautMax: 2, partFragile: 0.3, quantiteMax: 4,
+  risqueFatigue: 0.25, quantiteMax: 4, stockDepart: 1, risqueMax: 0.6,
 } as const;
 /**
  * D-238 (porteur, 01/12 : « évidemment que tout casse en cas d'accident » ; « il nous faut un stock de pièces en cas de casse ») — casses :

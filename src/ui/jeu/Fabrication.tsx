@@ -14,9 +14,9 @@ import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
 
 const LIB_APPROCHE: Record<ApprocheFabrication, { lib: string; aide: string }> = {
-  normale: { lib: 'Normale', aide: 'délai de base, peu de risque' },
-  acceleree: { lib: 'Accélérée', aide: 'plus rapide, plus cher, l’atelier fatigue' },
-  urgente: { lib: 'Urgente', aide: 'au plus vite : cher, fatigue forte, risque élevé' },
+  normale: { lib: 'Normale', aide: 'plus de deux semaines par pièce : il faut anticiper' },
+  acceleree: { lib: 'Accélérée', aide: 'prête pour un Grand Prix dans deux semaines ; l’atelier fatigue' },
+  urgente: { lib: 'Urgente', aide: 'prête pour le Grand Prix suivant, même la semaine d’après : deux fois plus chère, risque élevé' },
 };
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const sGain = (x: number) => (Math.abs(x) < 0.0005 ? '=' : `${x > 0 ? '▲ −' : '▼ +'}${Math.abs(x).toLocaleString('fr-FR', { maximumFractionDigits: 3 })} % au tour`);
@@ -64,7 +64,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
         <section class="carte fab-versions">
           <h3>{PIECES[type].libelle} : versions</h3>
           {liste.some((p) => p.abimeeSur?.length) && <p class="alerte petit">Pièce cassée dans un accident et réparée en urgence : la voiture est moins performante. Un exemplaire neuf la remplace dès sa sortie ; une pièce de réserve l’aurait remplacée tout de suite.</p>}
-          <p class="muted petit">Fabrication : {PIECES[type].fabricationJours} jours et {meur(PIECES[type].coutUnitaireMEUR)} par exemplaire (approche normale).</p>
+          <p class="muted petit">Fabrication : {meur(PIECES[type].coutUnitaireMEUR)} par exemplaire en approche normale ; {FABRICATION.approches.normale.jours} jours par pièce (accélérée {FABRICATION.approches.acceleree.jours}, urgente {FABRICATION.approches.urgente.jours}).</p>
           {!liste.length && <p class="muted">Aucune version.</p>}
           <ul class="fab-liste versions">
             {liste.map((p) => (
@@ -105,7 +105,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
                   return (
                     <li key={a} class={approche === a ? 'actif' : ''} onClick={() => setApproche(a)}>
                       <strong>{LIB_APPROCHE[a].lib}</strong>
-                      <span class={`eff ${k.duree < 1 ? 'bon' : 'neutre'}`}>délai ×{k.duree.toLocaleString('fr-FR')}</span>
+                      <span class={`eff ${k.jours < FABRICATION.approches.normale.jours ? 'bon' : 'neutre'}`}>{k.jours} jours par pièce</span>
                       <span class={`eff ${k.cout > 1 ? 'cout' : 'neutre'}`}>coût ×{k.cout.toLocaleString('fr-FR')}</span>
                       <span class={`eff ${k.risque > FABRICATION.approches.normale.risque ? 'cout' : 'neutre'}`}>risque {pct(k.risque)}</span>
                       <small class="muted">{LIB_APPROCHE[a].aide}</small>

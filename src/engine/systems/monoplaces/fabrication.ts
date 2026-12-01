@@ -31,15 +31,19 @@ function atelier(monde: Monde, idEcurie: string): Departement | undefined {
 /** Fatigue de l'atelier (0 à 100). */
 export const fatigueAtelier = (monde: Monde, idEcurie: string) => atelier(monde, idEcurie)?.fatigue ?? 0;
 
-/** Durée d'un exemplaire (jours) et coût total (M€) d'une commande, selon l'approche. */
+/** D-241 : risque qu'un exemplaire sorte défectueux (approche, fatigue de l'atelier, qualité du département production). */
+export function risqueFabrication(monde: Monde, idEcurie: string, approche: ApprocheFabrication): number {
+  const brut = FABRICATION.approches[approche].risque + (FABRICATION.risqueFatigue * fatigueAtelier(monde, idEcurie)) / 100;
+  return Math.min(FABRICATION.risqueMax, brut / Math.max(0.1, facteurProduction(monde, idEcurie)));
+}
+
+/** Durée d'un exemplaire (jours, fixe selon l'approche, D-241) et coût total (M€) d'une commande. */
 export function devisFabrication(monde: Monde, idEcurie: string, type: TypePiece, quantite: number, approche: ApprocheFabrication): { joursUnite: number; joursTotal: number; coutMEUR: number; risque: number } {
   const a = FABRICATION.approches[approche];
-  const joursUnite = r2(PIECES[type].fabricationJours * a.duree);
-  const vitesse = facteurProduction(monde, idEcurie);
   return {
-    joursUnite, joursTotal: r2((joursUnite * quantite) / Math.max(0.1, vitesse)),
+    joursUnite: a.jours, joursTotal: a.jours * quantite,
     coutMEUR: r2(quantite * PIECES[type].coutUnitaireMEUR * a.cout * facteurPaquet(monde)),
-    risque: Math.min(1, a.risque + (FABRICATION.risqueFatigue * fatigueAtelier(monde, idEcurie)) / 100),
+    risque: risqueFabrication(monde, idEcurie, approche),
   };
 }
 
@@ -168,6 +172,12 @@ export function appliquerCasses(monde: Monde): void {
   }
 }
 
+/** Jours avant le prochain Grand Prix de la saison (Infinity s'il n'y en a plus). */
+export function joursAvantGP(monde: Monde): number {
+  const gp = (Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => !g.termine && g.saison === monde.date.annee).sort((a, b) => a.semaine - b.semaine)[0];
+  return gp ? Math.max(0, (gp.semaine - monde.date.semaine) * 7) : Infinity;
+}
+
 /** Avancement hebdomadaire des fabrications ; fatigue de l'atelier selon l'approche la plus exigeante en cours. */
 export function avancerFabrications(monde: Monde): void {
   for (const id of idsTries(table(monde, TABLES.ecuries))) {
@@ -179,14 +189,14 @@ export function avancerFabrications(monde: Monde): void {
     for (const f of liste) {
       const piece = table(monde, TABLES.pieces)[f.piece] as unknown as PieceVoiture | undefined;
       if (!piece) { delete table(monde, TABLES.fabrications)[f.id]; continue; }
-      let jours = 7 * facteurProduction(monde, id);
+      let jours = 7; // D-241 : délais fixes (jours de calendrier) ; la qualité de l'atelier agit sur le risque
       while (jours > 0 && f.faits < f.quantite) {
         const pris = Math.min(jours, f.joursRestants);
         f.joursRestants = r2(f.joursRestants - pris); jours -= pris;
         if (f.joursRestants > 0) break;
         f.faits++;
         f.joursRestants = f.joursUnite;
-        const risque = Math.min(1, FABRICATION.approches[f.approche].risque + (FABRICATION.risqueFatigue * fatigueAtelier(monde, id)) / 100);
+        const risque = risqueFabrication(monde, id, f.approche);
         if (tirageLocal(monde, 'fabrication.defaut', f.id, f.faits, rangSemaine(monde.date)).chance(risque)) {
           f.rebuts = (f.rebuts ?? 0) + 1;
           ajouterEvenement(monde, {
@@ -247,7 +257,10 @@ export function decisionsFabrication(monde: Monde, commander: (c: { type: string
       const n = voituresAbimees(monde, id, type);
       const p = n.length ? piecesInstallees(monde, id, n[0]!).find((x) => x.type === type) : undefined;
       if (!p) continue;
-      const prm = { ecurie: id, piece: p.id, quantite: n.length + (riche(type) ? 1 : 0), approche: 'acceleree' };
+      // D-241 : approche selon le Grand Prix suivant (urgente s'il est dans moins de 10 jours, accélérée dans moins de 15).
+      const j = joursAvantGP(monde);
+      const approche = j < FABRICATION.approches.acceleree.jours ? 'urgente' : j < FABRICATION.approches.normale.jours ? 'acceleree' : 'normale';
+      const prm = { ecurie: id, piece: p.id, quantite: n.length + (riche(type) ? 1 : 0), approche };
       if (!motifRefusFabrication(monde, auteur.id, prm)) { commander({ type: 'fabrication.lancer', auteur: auteur.id, parametres: prm }); enCours.add(type); }
     }
     const concues = (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((p) => p.ecurie === id && p.conceptionSeule && !enCours.has(p.type));
