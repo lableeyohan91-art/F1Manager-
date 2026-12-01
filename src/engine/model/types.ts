@@ -694,6 +694,8 @@ export interface ProjetConception {
   rythme?: 'allege' | 'normal' | 'intensif';
   /** D-181 : projet prioritaire (reçoit plus d'ingénieurs du pôle). */
   prioritaire?: boolean;
+  /** D-246 : niveau de soufflerie et de CFD du projet aéro (absent : « normale »). */
+  soufflerie?: 'aucune' | 'peu' | 'normale' | 'beaucoup';
   /** D-181 : essais renforcés (plus cher, résultat plus sûr). */
   essaisRenforces?: boolean;
   /** Phase 12b : incidents survenus ; défaut caché (inconnu de l'écurie tant qu'il n'est pas découvert) ; projet devenu inutilisable. */

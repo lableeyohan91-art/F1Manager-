@@ -10,7 +10,7 @@
  */
 
 import {
-  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, TYPES_PIECES, type TypePiece,
+  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, NIVEAUX_SOUFFLERIE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
 } from '../../balance/monoplaces';
 import { USURE_SUCCES } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -23,7 +23,8 @@ import {
   TABLES, type Circuit, type Departement, type DilemmeTechnique, type Ecurie, type Finances, type GrandPrix, type Installation, type PieceVoiture, type Personne, type ProjetConception, type Reglement,
 } from '../../model/types';
 import { partRecherche, programmes, reglementAnnonce, reglementEnVigueur, savoir, savoirApplicable, savoirExistant } from '../technique/acces';
-import { repartirSoufflerie } from './soufflerie';
+import { bonusSoufflerie, projetsAero, repartirSoufflerie } from './soufflerie';
+import { positionPiece } from './qualites';
 import { budgetDeveloppementUtile, depenser, enveloppeRestante } from './depenses';
 import { chargePole, departementPole, evoluerFatigue, facteurProductivite, fatiguePole, fraicheur, partIngenieurs, probaIncident, rythmeDe, type Pole } from './fatigue';
 import { COPIE_PIECES, DIFFUSION_RETARD } from '../../balance/technique';
@@ -425,7 +426,8 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   }
   q = Math.max(PROJETS.progressionMin, q);
   // Phase 12b : choix faits pendant le projet (part du gain obtenue, bonus d'une piste ou d'un matériau) et défaut caché de performance.
-  const gain = q * Math.max(0, cibleProjet(monde, e, type) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1);
+  // D-246 : les heures de vent reçues améliorent directement la pièce (équilibrage déclaré ; 0 par défaut tant que le porteur n'a pas choisi).
+  const gain = q * Math.max(0, cibleProjet(monde, e, type) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, p.heures ?? 0);
   p.efficacite = r2(base + gain + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)));
   // Phase 12b, expertise : la conception et les essais font gagner du savoir propre au règlement dans les domaines de la pièce.
   apprendre(monde, e.id, type, r?.id, p.joursTotal + SOUFFLERIE.joursParHeure * (p.heures ?? 0) + SOUFFLERIE.joursParUniteCfd * (p.cfd ?? 0));
@@ -621,6 +623,39 @@ export const commandePriorite: DefinitionCommande = {
   },
 };
 
+/**
+ * D-246 : niveau de soufflerie conseillé par le responsable aéro pour un projet aéro : « beaucoup » sur une pièce en retard sur la
+ * grille (ou une recherche quand un règlement est annoncé), « peu » sur une pièce déjà en avance, sinon « normale ».
+ */
+export function conseilSoufflerie(monde: Monde, p: ProjetConception): NiveauSoufflerie {
+  if (p.recherche) return reglementAnnonce(monde) ? 'beaucoup' : 'normale';
+  return conseilSouffleriePiece(monde, p.ecurie, p.type as TypePiece);
+}
+
+/** D-246 : conseil pour une pièce avant le lancement du projet (selon sa place sur la grille). */
+export function conseilSouffleriePiece(monde: Monde, idEcurie: string, type: TypePiece): NiveauSoufflerie {
+  const pos = positionPiece(monde, idEcurie, type);
+  return pos?.mot === 'en retard' ? 'beaucoup' : pos?.mot === 'en avance' ? 'peu' : 'normale';
+}
+
+/** D-246 : niveau de soufflerie et de CFD d'un projet aéro ; même commande pour le joueur et l'IA. */
+export const commandeSouffleriePiece: DefinitionCommande = {
+  type: 'conception.soufflerie_projet',
+  valider(monde, c) {
+    const p = table(monde, TABLES.projetsConception)[String(c.parametres['projet'] ?? '')] as unknown as ProjetConception | undefined;
+    if (!p || !auteurAutorise(monde, c.auteur, p.ecurie)) return 'Projet inconnu ou auteur non autorisé.';
+    if (PIECES[p.type as TypePiece]?.pole !== 'aero') return 'Seules les pièces aérodynamiques passent en soufflerie.';
+    if (p.fabricationJoursRestants !== undefined) return 'Le projet est déjà en fabrication.';
+    return (NIVEAUX_SOUFFLERIE as readonly string[]).includes(String(c.parametres['niveau'])) ? null : 'Niveau : aucune, peu, normale ou beaucoup.';
+  },
+  appliquer({ monde }, c) {
+    const p = table(monde, TABLES.projetsConception)[String(c.parametres['projet'])] as unknown as ProjetConception;
+    const niveau = String(c.parametres['niveau']) as NiveauSoufflerie;
+    if (niveau === 'normale') delete p.soufflerie; else p.soufflerie = niveau;
+    ajouterEvenement(monde, { type: 'conception.soufflerie_projet', acteurs: [{ id: c.auteur, role: 'auteur' }, { id: p.ecurie, role: 'ecurie' }], importance: 1, visibilite: 'prive', contexte: { projet: p.id, piece: p.type, niveau } });
+  },
+};
+
 /** Réponse à un dilemme technique : même commande pour le joueur et l'IA. */
 export const commandeDilemme: DefinitionCommande = {
   type: 'conception.dilemme',
@@ -773,6 +808,11 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
     const voulue = partSouffleriePolitique(monde, e);
     if ((e.souffleriePartRecherche ?? SOUFFLERIE.partRechercheDefaut) !== voulue) commander({ type: 'conception.soufflerie', auteur: auteur.id, parametres: { ecurie: e.id, partRecherche: voulue } });
     decisionsRechercheIA(monde, e, auteur.id, commander);
+    // D-246 : l'IA suit le conseil de son responsable aéro, projet par projet (mêmes commandes que le joueur).
+    for (const p of projetsAero(projets(monde, e.id))) {
+      const voulu = conseilSoufflerie(monde, p);
+      if ((p.soufflerie ?? 'normale') !== voulu) commander({ type: 'conception.soufflerie_projet', auteur: auteur.id, parametres: { projet: p.id, niveau: voulu } });
+    }
     const enCoursListe = projets(monde, e.id);
     const libres = (['aero', 'conception'] as Pole[]).filter((pole) => enCoursListe.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length < emplacements(monde, e.id, pole));
     // L'IA garde de quoi payer ses programmes de recherche quand ils ne sont pas encore lancés (début de partie) : sinon les projets

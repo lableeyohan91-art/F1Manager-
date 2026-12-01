@@ -331,6 +331,21 @@ export const SOUFFLERIE = {
   heuresValidation: 10, heuresDetection: 15,
   rechercheMin: 0.3, rechercheAmplitude: 1.5, rechercheReference: 15,
 };
+
+/**
+ * D-246 — soufflerie pilotée projet par projet. `poids` : part relative des heures et de la CFD de la semaine reçue par un projet aéro
+ * (conception ou recherche) selon son niveau ; un projet sans niveau est « normale ». Effet direct des heures de vent sur la pièce
+ * conçue (équilibrage déclaré D-169) : gain × (1 + bonus × (1 − exp(−heures / `bonusReference`))), bonus = paramètre
+ * `soufflerie.bonusPiece` (défaut `bonusDefaut`, 0 = pas d'effet direct, comportement d'avant D-246) ; heures effectives du projet.
+ * Conseil du responsable aéro : « beaucoup » sur une pièce en retard sur la grille, « peu » sur une pièce en avance ; la recherche
+ * reçoit « beaucoup » quand un règlement est annoncé.
+ */
+export const SOUFFLERIE_PILOTEE = {
+  poids: { aucune: 0, peu: 0.5, normale: 1, beaucoup: 2 },
+  bonusDefaut: 0, bonusReference: 25,
+} as const;
+export type NiveauSoufflerie = keyof typeof SOUFFLERIE_PILOTEE.poids;
+export const NIVEAUX_SOUFFLERIE = Object.keys(SOUFFLERIE_PILOTEE.poids) as NiveauSoufflerie[];
 /** Domaines de la phase 8 dont la recherche passe par la soufflerie et la CFD. */
 export const DOMAINES_SOUFFLERIE = ['aero_avant', 'aero_arriere', 'fond_plat', 'refroidissement'] as const;
 

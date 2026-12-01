@@ -7,9 +7,9 @@
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
-import { FABRICATION, FILE_PROJETS, PIECES, QUALITES_VOITURE, RYTHMES, SOUFFLERIE, TYPES_PIECES, type TypePiece } from '../../engine/balance/monoplaces';
+import { FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -22,6 +22,8 @@ const LIB_OPTION: Record<string, string> = {
   etudier: 'Étudier la piste', ignorer: 'Ignorer',
 };
 const LIB_RYTHME: Record<string, string> = { allege: 'allégé', normal: 'normal', intensif: 'intensif' };
+/** D-246 : niveaux de soufflerie d'un projet aéro. */
+const LIB_SOUFFLERIE: Record<NiveauSoufflerie, string> = { aucune: 'Aucune', peu: 'Peu', normale: 'Normale', beaucoup: 'Beaucoup' };
 const couleurFatigue = (f: number) => (f < 30 ? 'var(--green)' : f < 55 ? 'var(--yellow)' : 'var(--accent)');
 
 const libConcept = (t: TypePiece, c: number) => (c > 0.15 ? PIECES[t].conceptPlus : c < -0.15 ? PIECES[t].conceptMoins : 'équilibré');
@@ -98,7 +100,7 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
             const occ = enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length;
             return <div key={pole} class="tech-chiffre"><span class="petit muted">{pole === 'aero' ? 'Pôle aérodynamique' : 'Pôle conception'}</span><strong>{eff} ingénieurs</strong><span class="petit">{occ} projet{occ > 1 ? 's' : ''} · <span style={{ color: couleurFatigue(f) }}>{f < 30 ? 'équipe fraîche' : f < 55 ? 'équipe fatiguée' : 'équipe épuisée'}</span></span></div>;
           })}
-          <div class="tech-chiffre"><span class="petit muted">Soufflerie par période</span><strong>{Math.round(souff.heures)} h</strong><span class="petit">{Math.round(souff.cfd)} simulations · barème {Math.round(souff.bareme * 100)} %</span></div>
+          <div class="tech-chiffre"><span class="petit muted">Soufflerie par période</span><strong>{Math.round(souff.heures)} h</strong><span class="petit">{Math.round(souff.cfd)} simulations · barème {Math.round(souff.bareme * 100)} % (plus vous êtes loin au championnat, plus vous en avez)</span></div>
           <div class="tech-chiffre"><span class="petit muted">Budget pièces restant</span><strong>{meur(Math.max(0, enveloppeRestante(m, e.id)))}</strong><span class="petit">cette année</span></div>
         </div>
       </div>
@@ -116,6 +118,7 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
                   <span class="barre"><span style={{ width: `${Math.round(100 * avancement(p))}%`, background: fab ? 'var(--green)' : 'var(--yellow)' }} /></span>
                   {!fab && <span class="petit muted">vitesse × {facteurIngenieurs(m, p).toLocaleString('fr-FR', { maximumFractionDigits: 2 })}{p.prioritaire ? ' · prioritaire' : ''}</span>}
                 </div>
+                {!fab && PIECES[t].pole === 'aero' && <BlocSoufflerie m={m} p={p} delegue={delegue} agir={agir} />}
                 {!delegue && !fab && (
                   <div class="tp-actions">
                     <select value={p.rythme ?? 'normal'} title="Rythme" onChange={(v) => agir('conception.rythme', { projet: p.id, rythme: (v.target as HTMLSelectElement).value }, 'Rythme modifié.')}>{Object.entries(LIB_RYTHME).map(([k, l]) => <option key={k} value={k}>Rythme {l}</option>)}</select>
@@ -168,6 +171,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
   const [essais, setEssais] = useState<'normaux' | 'renforces'>('normaux');
   const [rythme, setRythme] = useState<'allege' | 'normal' | 'intensif'>('normal');
   const [prioritaire, setPrioritaire] = useState(false);
+  const [niveauSouff, setNiveauSouff] = useState<NiveauSoufflerie | null>(null); // D-246 : null = conseil du responsable aéro
   const [vueEffet, setVueEffet] = useState<'rang' | 'valeur'>('rang');
   const [confirmer, setConfirmer] = useState(false);
   const tempsMoyen = circuits.length ? circuits.reduce((a, c) => a + (c.sensibilites?.tempsS ?? 85), 0) / circuits.length : 85;
@@ -201,6 +205,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
     const p = projets(m, e.id).filter((x) => x.type === type).pop();
     if (p && rythme !== 'normal') agir('conception.rythme', { projet: p.id, rythme }, `Projet lancé : ${def.libelle}, rythme ${LIB_RYTHME[rythme]}.`);
     if (p && prioritaire) agir('conception.priorite', { projet: p.id, prioritaire: true }, `Projet lancé : ${def.libelle}, prioritaire.`);
+    if (p && def.pole === 'aero') { const n = niveauSouff ?? conseilSoufflerie(m, p); if (n !== 'normale') agir('conception.soufflerie_projet', { projet: p.id, niveau: n }, `Projet lancé : ${def.libelle}, soufflerie ${LIB_SOUFFLERIE[n].toLowerCase()}.`); }
     setConfirmer(false); fini();
   };
   return (
@@ -237,7 +242,17 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
                 <li><span>Simulations (CFD)</span><strong>{Math.round(souff.cfd)}</strong></li>
                 <li><span>Barème selon votre classement</span><strong>{Math.round(souff.bareme * 100)} %</strong></li>
               </ul>
-              <p class="petit muted">Ces heures sont partagées entre vos projets aéro en cours ({occupes} sur ce pôle) ; la part réservée à l’avenir se règle dans « Recherche et avenir ».</p>
+              {def.pole === 'aero' ? (
+                <>
+                  <p class="petit muted">Ces heures sont partagées entre vos projets aéro en cours ({occupes} sur ce pôle) selon le niveau de soufflerie de chacun. « Beaucoup » sur une pièce en retard : elle reçoit plus d’heures (meilleure pièce, estimation plus juste) ; les autres en reçoivent moins.</p>
+                  <div class="tech-choix quatre">
+                    {NIVEAUX_SOUFFLERIE.map((n) => {
+                      const c = conseilSouffleriePiece(m, e.id, type), conseille = c === n, actif = (niveauSouff ?? c) === n;
+                      return <button key={n} class={`tech-option ${actif ? 'actif' : ''}`} onClick={() => setNiveauSouff(n)}><strong>Soufflerie : {LIB_SOUFFLERIE[n].toLowerCase()}</strong>{conseille ? <small class="badge">conseillé</small> : null}</button>;
+                    })}
+                  </div>
+                </>
+              ) : <p class="petit muted">Le châssis et les suspensions ne passent pas en soufflerie : seules les pièces aérodynamiques en reçoivent.</p>}
               <div class="tech-choix">
                 <button class={`tech-option ${essais === 'normaux' ? 'actif' : ''}`} onClick={() => setEssais('normaux')}><strong>Essais normaux</strong><small>coût de conception {meur(def.coutProjetMEUR)}</small></button>
                 <button class={`tech-option ${essais === 'renforces' ? 'actif' : ''}`} onClick={() => setEssais('renforces')}><strong>Essais renforcés</strong><small>+{Math.round(100 * ESSAIS_RENFORCES.surcout)} % ({meur(def.coutProjetMEUR * (1 + ESSAIS_RENFORCES.surcout))}) · résultat {Math.round(100 * (1 - ESSAIS_RENFORCES.facteurIncertitude))} % moins incertain</small></button>
@@ -373,16 +388,12 @@ export function AvenirVoiture({ partie, nav }: { partie: Partie; nav: Navigation
   const percu = futur && familles.length ? paysagePercu(m, e.id, futur) : {};
   const choisie = futur ? e.architectures?.[futur.id] : undefined;
   const conseil = futur ? architectureRecommandee(m, e.id, futur) : undefined;
-  const partRech = e.souffleriePartRecherche ?? SOUFFLERIE.partRechercheDefaut;
   return (
     <>
       {msg && <div class={`carte retour ${msg.startsWith('⛔') ? 'erreur' : ''}`} role="status">{msg}</div>}
       <div class="carte">
         <h3>Soufflerie : présent ou avenir ?</h3>
-        <p class="petit muted">Part de la soufflerie consacrée à la recherche et à la préparation de l’avenir ; le reste sert aux projets de la voiture actuelle.</p>
-        {!delegue ? (
-          <div class="actions">{[0, 0.15, 0.3, 0.45, 0.6, 0.8, 1].map((x) => <button key={x} class={`btn ${Math.abs(x - partRech) < 0.01 ? 'actif' : ''}`} onClick={() => agir('conception.soufflerie', { ecurie: e.id, partRecherche: x }, 'Répartition modifiée.')}>{Math.round(x * 100)} %</button>)}</div>
-        ) : <p class="muted petit">Part de la recherche : {Math.round(partRech * 100)} % (décidée par votre directeur technique).</p>}
+        <p class="petit muted">Les heures se répartissent maintenant projet par projet (Projets en cours) : un projet de recherche aéro en reçoit comme les autres. Pour préparer l’avenir, lancez un projet de recherche aéro et mettez-lui « beaucoup » de soufflerie. Sans aucun projet aéro, les heures de la semaine sont perdues.</p>
       </div>
       {futur && familles.length > 0 && (
         <div class="carte">
@@ -396,5 +407,18 @@ export function AvenirVoiture({ partie, nav }: { partie: Partie; nav: Navigation
         </div>
       )}
     </>
+  );
+}
+
+/** D-246 : soufflerie d'un projet aéro : niveau (avec le conseil du responsable aéro) et ce qu'elle a déjà apporté. */
+function BlocSoufflerie({ m, p, delegue, agir }: { m: Monde; p: import('../../engine').ProjetConception; delegue: boolean; agir: (t: string, prm: Record<string, unknown>, ok: string) => unknown }) {
+  const x = effetsSoufflerie(m, p), conseil = conseilSoufflerie(m, p), niveau = p.soufflerie ?? 'normale';
+  return (
+    <div class="tp-soufflerie">
+      <span class="petit">🌬 {Math.round(x.heures)} h de soufflerie · {Math.round(x.cfd)} simulations · {x.variantes}/{x.variantesMax} versions essayées · estimation {Math.round(100 * x.precision)} % plus précise · défauts repérés à {Math.round(100 * x.detection)} %{x.bonus > 0.005 ? ` · pièce améliorée de ${Math.round(100 * x.bonus)} %` : ''}</span>
+      {!delegue ? (
+        <span class="tp-niveaux">{NIVEAUX_SOUFFLERIE.map((n) => <button key={n} class={`btn petit ${n === niveau ? 'actif' : ''}`} onClick={() => agir('conception.soufflerie_projet', { projet: p.id, niveau: n }, `Soufflerie : ${LIB_SOUFFLERIE[n].toLowerCase()}.`)}>{LIB_SOUFFLERIE[n]}{n === conseil ? ' ★' : ''}</button>)}<small class="muted"> ★ conseil du responsable aéro</small></span>
+      ) : <span class="petit muted">Soufflerie : {LIB_SOUFFLERIE[niveau].toLowerCase()} (décidée par votre directeur technique)</span>}
+    </div>
   );
 }

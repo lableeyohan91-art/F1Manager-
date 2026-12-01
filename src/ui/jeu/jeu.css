@@ -784,3 +784,8 @@ button.lien:hover { text-decoration: underline; }
 .prep-boutons { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .prep-boutons .prep-commencer { margin-left: 0; }
 .choix-simuler { margin-top: 16px; }
+/* D-246 : soufflerie par projet */
+.tp-soufflerie { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 0 0; border-top: 1px dashed var(--line); }
+.tp-niveaux { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.tp-niveaux .btn.actif { background: #e8eaee; color: #10131a; }
+.tech-choix.quatre { grid-template-columns: repeat(4, 1fr); }
