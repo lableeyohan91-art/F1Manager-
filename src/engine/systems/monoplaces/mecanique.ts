@@ -206,9 +206,15 @@ export function decisionsMecanique(monde: Monde, delegue: (e: Ecurie) => boolean
           monter(monde, e, n, t, ancien ?? 'neuf', auteur, 'casse');
           continue;
         }
-        // L'IA n'achète un élément hors quota que si son budget pièces le permet (sinon elle roule avec l'usé, sauf casse).
-        if (ancien === null && vie > 0 && v.elements[t]!.length >= MECANIQUE.types[t].quota && enveloppeRestante(monde, e.id) < MECANIQUE.types[t].prixMEUR) continue;
-        executer({ type: 'mecanique.monter', auteur, parametres: { ecurie: e.id, voiture: n, element: t, unite: ancien === null ? 'neuf' : ancien + 1 } });
+        // L'IA n'achète un élément hors quota que si son budget pièces le permet : sinon elle roule avec l'usé ; après une casse, elle
+        // remonte le moins usé de ses anciens éléments (s'il en reste un en état), pour ne pas dépasser le plafond.
+        const sansArgent = v.elements[t]!.length >= MECANIQUE.types[t].quota && enveloppeRestante(monde, e.id) < MECANIQUE.types[t].prixMEUR;
+        let unite: number | null = ancien;
+        if (unite === null && sansArgent) {
+          if (vie > 0) continue;
+          v.elements[t]!.forEach((x, i) => { if (i !== v.monte[t] && x > 0 && (unite === null || x > v.elements[t]![unite]!)) unite = i; });
+        }
+        executer({ type: 'mecanique.monter', auteur, parametres: { ecurie: e.id, voiture: n, element: t, unite: unite === null ? 'neuf' : unite + 1 } });
       }
     }
   }

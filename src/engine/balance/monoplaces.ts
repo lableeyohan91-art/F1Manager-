@@ -497,7 +497,7 @@ export const MECANIQUE = {
   seuilPerte: 0.4, seuilRisque: 0.2, panneBase: 0.004, panneUsure: 0.12, partResiduelle: 0.7,
   penalitePremiere: 10, penaliteSuivante: 5, seuilIA: 0.2, vieRemontable: 0.4, voitures: 2,
   /** Budget pièces que l'IA garde pour les éléments hors quota (M€), pour ne pas dépasser le plafond en fin de saison. */
-  reserveIAMEUR: 2,
+  reserveIAMEUR: 4,
 } as const;
 export type TypeMeca = keyof typeof MECANIQUE.types;
 export const TYPES_MECA = Object.keys(MECANIQUE.types) as TypeMeca[];
