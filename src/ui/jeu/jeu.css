@@ -770,3 +770,13 @@ button.lien:hover { text-decoration: underline; }
 .fab-commande h4 { margin: 10px 0 6px; text-transform: uppercase; letter-spacing: .04em; font-size: .8rem; color: var(--muted); }
 .fab-commande .actions .btn.actif { border-color: #e10600; box-shadow: 0 0 0 1px #e10600 inset; }
 @media (max-width: 1000px) { .fab-colonnes { grid-template-columns: 1fr; } }
+/* D-243 : préparation des qualifications */
+.prep-pieces { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.prep-pieces th { text-align: left; color: var(--muted); font-weight: 500; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.prep-pieces td { padding: 6px; border-bottom: 1px solid #222a36; }
+.prep-pieces td.alerte { color: var(--accent); }
+.prep-hierarchie { list-style: none; margin: 0 0 8px; padding: 0; columns: 2; column-gap: 16px; font-size: .85rem; }
+.prep-hierarchie li { padding: 3px 6px; border-radius: 6px; break-inside: avoid; }
+.prep-hierarchie li.nous { background: #2a1416; font-weight: 700; }
+.prep-hierarchie em { color: #e10600; font-style: normal; font-size: .75rem; }
+.prep-ecran .prep-corps.prep-qualif { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }

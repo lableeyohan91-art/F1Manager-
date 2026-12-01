@@ -9,6 +9,7 @@ import { ecrireReaction, lireReaction, type ReactionMoment } from './lecture';
 import { apercuQualifications, debutSeanceS, motHumidite, table, TABLES, type Ecurie, type GrandPrix } from '../../engine';
 import { QUALIF_CHRONO, QUALIFS } from '../../engine/balance/course';
 import { Portrait } from './Portrait';
+import { PreparationQualif } from './PreparationQualif';
 import { commander, ecurieJoueur, nomCircuit, personne, type Partie } from './partie';
 import { PALETTE, TraceStatique, type VoitureQualif } from './PisteDirect';
 
@@ -37,6 +38,8 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [reaction, setReaction] = useState<ReactionMoment>(lireReaction);
   const [journal, setJournal] = useState<string[]>([]);
   const [, setVersion] = useState(0);
+  // D-243 : page de préparation avant la Q1 (sauf si la séance a déjà été entamée).
+  const [prepare, setPrepare] = useState(!(gp.direct?.qualif?.ordres?.length));
   const [fraction, setFraction] = useState(0); // part du pas en cours déjà affichée (animation)
   // D-213 : pneus de la prochaine sortie, par pilote ('' : choix du stratège).
   const [pneus, setPneus] = useState<Record<string, ChoixPneus>>({});
@@ -133,6 +136,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     const ec = a.ecuries[so.pilote]!;
     return { id: so.pilote, x, lente: !lance, couleur: couleurs[ec] ?? PALETTE[ecuriesQ.indexOf(ec) % PALETTE.length]!, nous: ec === e.id, nom: court(so.pilote) };
   });
+  if (prepare && t === 0) return <PreparationQualif partie={partie} gpId={gpId} nosPilotes={nosPilotes} humiditeDepart={a.resultat.humidites[0] ?? 0} commencer={() => { setPrepare(false); window.scrollTo(0, 0); }} />;
   const rouge = seance.rougeS !== null && rel >= seance.rougeS && rel < seance.rougeS + C.repriseS;
   const vitesseSuivante = () => { const l = [...VITESSES, VITESSE_MAX] as number[]; setVitesse(l[(l.indexOf(vitesse) + 1) % l.length]!); };
   const allerFin = () => { setLecture(false); setT(() => Math.min(finQualif, (enPause && s < 2 ? debutSeanceS(s + 1) : debutSeanceS(s) + duree + (s < 2 ? 0 : a.tempsTourS * 3)))); };

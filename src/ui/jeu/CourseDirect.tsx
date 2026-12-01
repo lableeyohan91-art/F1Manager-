@@ -548,7 +548,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
  * D-234 : présentation du circuit avant (et pendant) la course : caractère, chiffres utiles à la stratégie (tours, perte au stand,
  * dépassement, usure, risque), météo attendue du mois (climat) et historique des éditions courues dans la partie.
  */
-function FicheCircuitCourse({ partie, gp, a }: { partie: Partie; gp: GrandPrix; a: ApercuCourse }) {
+export function FicheCircuitCourse({ partie, gp, a }: { partie: Partie; gp: GrandPrix; a: Pick<ApercuCourse, 'tours' | 'tempsS'> & { etat: { perteVoieS?: number } } }) {
   const m = partie.monde;
   const c = table(m, TABLES.circuits)[gp.circuit] as unknown as import('../../engine').Circuit;
   const mois = moisDeSemaine(gp.semaine);
@@ -586,7 +586,7 @@ function FicheCircuitCourse({ partie, gp, a }: { partie: Partie; gp: GrandPrix; 
 }
 
 /** Objectif du sponsor titre pour ce Grand Prix (D-155), à choisir avant le départ ; même commande que l'écran Finances. */
-function ObjectifSponsor({ partie, gpId }: { partie: Partie; gpId: string }) {
+export function ObjectifSponsor({ partie, gpId }: { partie: Partie; gpId: string }) {
   const m = partie.monde, e = ecurieJoueur(m)!;
   const [, setV] = useState(0);
   const o = objectifsGP(m, e.id).find((x) => x.gp === gpId);

@@ -1133,3 +1133,11 @@ Aucun code à ce stade.
 - Technique → Recherche et avenir : carte « Recherche » (occupation des emplacements, horizon, bouton « Rechercher » par pièce avec coût et durée) ; les projets de recherche apparaissent dans « Projets en cours ».
 - IA : recherche selon la saison (conception d'abord, voiture suivante ensuite) et sa situation (écurie distancée, réforme à venir).
 - Rapport `docs/rapports/technique-v2/recherche-rapport.md` et banc `tools/banc-recherche.mts`.
+
+## [Préparation des qualifications, version 1.28] — 01/12/2026
+
+### Ajouté (D-243)
+- Page « Préparation qualifications » avant la Q1, à trois onglets : Attentes (rang estimé de nos voitures sur ce circuit, Q2/Q3 attendue, hiérarchie estimée, objectif du sponsor), Voitures et pièces (pièces montées par voiture, version, niveau estimé, rechanges, pièces abîmées, fiabilité), Circuit et météo.
+
+### Corrigé
+- Qualifications : les voitures avancent en continu sur le tracé au lieu de sauter de 10 s en 10 s.
