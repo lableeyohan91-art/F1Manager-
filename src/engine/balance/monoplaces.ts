@@ -243,6 +243,14 @@ export const INTERSAISON = { progression: 0.15 };
  * frontière comblée par un projet × facteur, bornée à `progressionMax`. Le total de l'année reste du même ordre ; chaque pièce se sent.
  */
 export const PAQUETS = { facteur: 1, progressionMax: 0.6 };
+/**
+ * D-248 — rattrapage dans une ère (porteur, 01/12 : « une grosse écurie à 16 passe à 17 en un an ; une moyenne à 12 passe à 15 : forcément
+ * elle fait le gap ») : la part de l'écart comblée par un projet est multipliée par 1 + `force` × min(1, retard / `echelle`), le retard
+ * étant l'écart (points d'efficacité) entre notre pièce montée et la meilleure du même type sur la grille. Rendement décroissant mesuré
+ * par rapport au meilleur : les solutions existent et se voient, la voiture en retard a plus à gagner facilement. Équilibrage déclaré
+ * (D-169), mêmes règles pour tous. Paramètre `conception.rattrapage` (= `force` ; défaut `forceDefaut`, 0 = sans effet).
+ */
+export const RATTRAPAGE_ERE = { forceDefaut: 0, echelle: 3 };
 /** Prototype de mesure (paramètre `conception.progression`, 1 par défaut) : multiplie la part de l'écart à la frontière comblée par un projet, sans changer leur durée ni leur coût. */
 
 /**

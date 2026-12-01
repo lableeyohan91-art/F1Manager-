@@ -10,7 +10,7 @@
  */
 
 import {
-  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
+  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, RATTRAPAGE_ERE, SOUFFLERIE, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
 } from '../../balance/monoplaces';
 import { USURE_SUCCES } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -183,7 +183,17 @@ export function progressionAttendue(monde: Monde, e: Ecurie, type: TypePiece): n
   // Phase 12b : le barème selon le classement et la sanction d'un dépassement du plafond passent par les HEURES de soufflerie et de CFD
   // (soufflerie.ts), plus par un coefficient de vitesse.
   // Variante R2 (prototype) : un « paquet » comble une plus grande part de l'écart.
-  return Math.min(PAQUETS.progressionMax, PROJETS.progressionBase * parametre(monde, 'conception.progression', 1) * facteurPaquet(monde) * Math.sqrt(competence(monde, e.id, pole) / PROJETS.competenceReference));
+  return Math.min(PAQUETS.progressionMax, PROJETS.progressionBase * parametre(monde, 'conception.progression', 1) * facteurPaquet(monde) * Math.sqrt(competence(monde, e.id, pole) / PROJETS.competenceReference)
+    * facteurRattrapage(monde, e, type));
+}
+
+/** D-248 : la voiture en retard sur la meilleure pièce de la grille comble une plus grande part de son écart (rendement décroissant relatif). */
+export function facteurRattrapage(monde: Monde, e: Ecurie, type: TypePiece): number {
+  const force = parametre(monde, 'conception.rattrapage', RATTRAPAGE_ERE.forceDefaut);
+  if (force <= 0) return 1;
+  const nous = piecesInstallees(monde, e.id).find((x) => x.type === type)?.efficacite ?? EFFICACITE_REFERENCE;
+  const meilleure = Math.max(nous, ...(Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((x) => x.installee && x.type === type && x.ecurie !== e.id).map((x) => x.efficacite));
+  return 1 + force * Math.min(1, (meilleure - nous) / RATTRAPAGE_ERE.echelle);
 }
 
 /* ===================================================================== Estimation par circuit */
