@@ -10,6 +10,7 @@
  */
 
 import { penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
+import { gainSurVoiture } from '../monoplaces/fabrication';
 import { MECANIQUE, TYPES_MECA } from '../../balance/monoplaces';
 import { PIECES, type TypePiece } from '../../balance/monoplaces';
 import type { PieceVoiture } from '../../model/types';
@@ -407,7 +408,10 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
   // D-237 : versions conçues qui attendent leur fabrication (recherche non déléguée : sinon le directeur technique s'en charge).
   if (!(e.pilotee && e.delegationRecherche)) {
     const enFab = new Set((Object.values(table(monde, TABLES.fabrications)) as unknown as { ecurie: string; type: string }[]).filter((f) => f.ecurie === idEcurie).map((f) => f.type));
-    for (const p of (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((x) => x.ecurie === idEcurie && x.conceptionSeule && !enFab.has(x.type))) {
+    // Audit v1.26 (e) : une version jugée moins bonne que ce que portent les deux voitures n'est plus présentée « à fabriquer » sans fin
+    // (elle reste à l'atelier, visible dans l'onglet Fabrication).
+    for (const p of (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((x) => x.ecurie === idEcurie && x.conceptionSeule && !enFab.has(x.type)
+      && Math.max(gainSurVoiture(monde, e, x, 1), gainSurVoiture(monde, e, x, 2)) > 0)) {
       res.push({ type: 'a_fabriquer', titre: `${PIECES[p.type as TypePiece]?.libelle ?? p.type} v${p.version} : prête à fabriquer`, detail: 'La version est conçue mais n’est sur aucune voiture.', consequence: 'Lancez sa fabrication dans Technique → Fabrication.', urgente: false, bloquante: false });
     }
   }

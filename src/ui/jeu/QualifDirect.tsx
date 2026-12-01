@@ -6,7 +6,7 @@
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ecrireReaction, lireReaction, type ReactionMoment } from './lecture';
-import { apercuQualifications, debutSeanceS, motHumidite, table, TABLES, type Ecurie, type GrandPrix } from '../../engine';
+import { apercuQualifications, appliquerPenalites, debutSeanceS, numeroVoiture, penaliteEnAttente, motHumidite, table, TABLES, type Ecurie, type GrandPrix } from '../../engine';
 import { QUALIF_CHRONO, QUALIFS } from '../../engine/balance/course';
 import { Portrait } from './Portrait';
 import { PreparationQualif } from './PreparationQualif';
@@ -137,6 +137,9 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     return { id: so.pilote, x, lente: !lance, couleur: couleurs[ec] ?? PALETTE[ecuriesQ.indexOf(ec) % PALETTE.length]!, nous: ec === e.id, nom: court(so.pilote) };
   });
   if (prepare && t === 0) return <PreparationQualif partie={partie} gpId={gpId} nosPilotes={nosPilotes} humiditeDepart={a.resultat.humidites[0] ?? 0} commencer={() => { setPrepare(false); window.scrollTo(0, 0); }} simuler={() => { setPrepare(false); setLecture(false); setT(finQualif); window.scrollTo(0, 0); }} />;
+  const ecurieDe = (id: string) => table(m, TABLES.ecuries)[a.ecuries[id]!] as unknown as Ecurie;
+  const penalites = new Map(a.resultat.grille.map((id) => [id, penaliteEnAttente(m, ecurieDe(id), numeroVoiture(m, a.ecuries[id]!, id))] as const).filter(([, n]) => n > 0));
+  const grilleFinale = penalites.size ? appliquerPenalites(a.resultat.grille, penalites) : a.resultat.grille;
   const rouge = seance.rougeS !== null && rel >= seance.rougeS && rel < seance.rougeS + C.repriseS;
   const vitesseSuivante = () => { const l = [...VITESSES, VITESSE_MAX] as number[]; setVitesse(l[(l.indexOf(vitesse) + 1) % l.length]!); };
   const allerFin = () => { setLecture(false); setT(() => Math.min(finQualif, (enPause && s < 2 ? debutSeanceS(s + 1) : debutSeanceS(s) + duree + (s < 2 ? 0 : a.tempsTourS * 3)))); };
@@ -183,7 +186,8 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         {fini && (
           <div class="ce-grille-finale">
             <h3>Grille de départ</h3>
-            <ol>{a.resultat.grille.slice(0, 22).map((id) => <li key={id} class={nosPilotes.includes(id) ? 'nous' : ''}>{court(id)} <span class="muted">{nomCourt(a.ecuries[id]!)}</span></li>)}</ol>
+            {/* D-245 : pénalités de grille (élément mécanique au-delà du quota), appliquées après les qualifications. */}
+            <ol>{grilleFinale.slice(0, 22).map((id) => <li key={id} class={nosPilotes.includes(id) ? 'nous' : ''}>{court(id)} <span class="muted">{nomCourt(a.ecuries[id]!)}</span>{penalites.get(id) ? <span class="alerte petit"> (pénalité : {penalites.get(id)} places)</span> : null}</li>)}</ol>
           </div>
         )}
       </main>

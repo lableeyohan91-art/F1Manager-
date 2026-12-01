@@ -6,7 +6,7 @@
  */
 import { useState } from 'preact/hooks';
 import {
-  devisFabrication, emplacements, enveloppeRestante, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, table, TABLES, versions,
+  devisFabrication, emplacements, enveloppeRestante, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, risqueFabrication, surVoiture, table, TABLES, versions,
   type GrandPrix, type PieceVoiture,
 } from '../../engine';
 import { APPROCHES_FABRICATION, FABRICATION, PIECES, RECHERCHE_PROJETS, TYPES_PIECES, type ApprocheFabrication, type TypePiece } from '../../engine/balance/monoplaces';
@@ -74,7 +74,8 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
                 <span class="petit">voit. 1 : {sGain(gainSurVoiture(m, e, p, 1))} · voit. 2 : {sGain(gainSurVoiture(m, e, p, 2))}</span>
                 {(p.stock ?? 0) > 0 && (
                   <span class="actions">
-                    {[1, 2].map((n) => <button key={n} class="btn petit" onClick={(x) => { x.stopPropagation(); agir('fabrication.monter', { piece: p.id, voiture: n }, `v${p.version} montée sur la voiture ${n}.`); }}>Monter sur la voiture {n}</button>)}
+                    {/* Audit v1.26 (h) : pas de bouton pour une voiture qui porte déjà cette version. */}
+                    {[1, 2].filter((n) => !surVoiture(p, n)).map((n) => <button key={n} class="btn petit" onClick={(x) => { x.stopPropagation(); agir('fabrication.monter', { piece: p.id, voiture: n }, `v${p.version} montée sur la voiture ${n}.`); }}>Monter sur la voiture {n}</button>)}
                   </span>
                 )}
               </li>
@@ -107,7 +108,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
                       <strong>{LIB_APPROCHE[a].lib}</strong>
                       <span class={`eff ${k.jours < FABRICATION.approches.normale.jours ? 'bon' : 'neutre'}`}>{k.jours} jours par pièce</span>
                       <span class={`eff ${k.cout > 1 ? 'cout' : 'neutre'}`}>coût ×{k.cout.toLocaleString('fr-FR')}</span>
-                      <span class={`eff ${k.risque > FABRICATION.approches.normale.risque ? 'cout' : 'neutre'}`}>risque {pct(k.risque)}</span>
+                      <span class={`eff ${k.risque > FABRICATION.approches.normale.risque ? 'cout' : 'neutre'}`}>risque {pct(risqueFabrication(m, e.id, a))}</span>
                       <small class="muted">{LIB_APPROCHE[a].aide}</small>
                     </li>
                   );

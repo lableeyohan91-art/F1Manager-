@@ -163,11 +163,15 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
   const m = partie.monde, e = ecurieJoueur(m)!;
   const [msg, agir] = useAgir(partie, nav);
   const [etape, setEtape] = useState<EtapeProjet>(pieceInitiale ? 2 : 1);
-  const [type, setType] = useState<TypePiece>(pieceInitiale ?? 'aileron_arriere');
   const circuits = circuitsAVenir(m);
   const conseils = Object.fromEntries(TYPES_PIECES.map((t) => [t, meilleurProjet(m, e, t, circuits)])) as Record<TypePiece, { concept: number; gain: number }>;
-  const meilleure = TYPES_PIECES.reduce((a, b) => (conseils[b].gain / coutTotal(b) > conseils[a].gain / coutTotal(a) ? b : a));
-  const [concept, setConcept] = useState<number>(conseils[pieceInitiale ?? 'aileron_arriere'].concept);
+  // Audit v1.26 (f) : la pièce conseillée (et présélectionnée) est la meilleure parmi celles qui n'ont pas déjà un projet en cours.
+  const occupees = new Set(projets(m, e.id).map((p) => p.type));
+  const libres = TYPES_PIECES.filter((t) => !occupees.has(t));
+  const parmi = libres.length ? libres : [...TYPES_PIECES];
+  const meilleure = parmi.reduce((a, b) => (conseils[b].gain / coutTotal(b) > conseils[a].gain / coutTotal(a) ? b : a));
+  const [type, setType] = useState<TypePiece>(pieceInitiale ?? meilleure);
+  const [concept, setConcept] = useState<number>(conseils[pieceInitiale ?? meilleure].concept);
   const [essais, setEssais] = useState<'normaux' | 'renforces'>('normaux');
   const [rythme, setRythme] = useState<'allege' | 'normal' | 'intensif'>('normal');
   const [prioritaire, setPrioritaire] = useState(false);

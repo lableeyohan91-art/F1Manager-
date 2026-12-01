@@ -36,7 +36,8 @@ for (let g = g0; g < g0 + ng; g++) {
       for (const id of Object.keys(m.evenements)) {
         if (vus.has(id)) continue; vus.add(id);
         const ev = m.evenements[id] as { type: string; contexte: Record<string, unknown>; acteurs: { id: string }[] };
-        if (ev.type !== 'conception.terminee' || !ev.contexte['installee']) continue;
+        // D-237 : une version arrive sur la voiture à sa fabrication (événement « fabrication.montee ») ; avant, à la fin de la conception.
+        if (!((ev.type === 'fabrication.montee' && ev.contexte['installee'] !== false) || (ev.type === 'conception.terminee' && ev.contexte['installee']))) continue;
         const ec = ev.acteurs[0]!.id, cle = `${ec}|${ev.contexte['piece']}`;
         montees[ec] = (montees[ec] ?? 0) + 1;
         if (avant.has(cle) && Number(ev.contexte['efficacite']) < avant.get(cle)! - 1e-9) reculs[ec] = (reculs[ec] ?? 0) + 1;

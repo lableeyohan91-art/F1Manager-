@@ -16,7 +16,7 @@ import { TABLES, type Departement, type Ecurie, type Fabrication, type GrandPrix
 import { depenser, enveloppeRestante } from './depenses';
 import { evoluerFatigue } from './fatigue';
 import { invaliderVoitures, parametresVoiture, piecesInstallees } from './physique';
-import { elaguer, monterSur } from './pieces';
+import { elaguer, monterSur, versions } from './pieces';
 import { avecPiece, circuitsAVenir, ecartMoyen, facteurPaquet, facteurProduction } from './conception';
 
 const r2 = (x: number) => Math.round(x * 100) / 100;
@@ -100,7 +100,10 @@ export function gainSurVoiture(monde: Monde, e: Ecurie, piece: PieceVoiture, voi
   if (actuelle?.id === piece.id) return 0;
   const circuits = circuitsAVenir(monde);
   const base = parametresVoiture(monde, e, voiture);
-  return ecartMoyen(base, circuits) - ecartMoyen(avecPiece(monde, e, type, piece.estimee ?? piece.efficacite, piece.concept, base, voiture), circuits);
+  // Audit v1.26 (h) : comparer ce que l'équipe CROIT de chaque version (estimation du responsable, ou valeur mesurée d'une version déjà
+  // montée sans estimation) ; avant, la version montée comptait pour sa vraie valeur et la candidate pour son estimation.
+  const percue = actuelle ? ecartMoyen(avecPiece(monde, e, type, actuelle.estimee ?? actuelle.efficacite, actuelle.concept, base, voiture), circuits) : ecartMoyen(base, circuits);
+  return percue - ecartMoyen(avecPiece(monde, e, type, piece.estimee ?? piece.efficacite, piece.concept, base, voiture), circuits);
 }
 
 /** D-238 : voitures dont la pièce de ce type est cassée et réparée en urgence. */
@@ -158,8 +161,16 @@ export function appliquerCasses(monde: Monde): void {
       for (const p of piecesInstallees(monde, e.id, n).sort((a, b) => (a.type < b.type ? -1 : 1))) {
         if (!t.chance(CASSE.probabilites[p.type] ?? 0)) continue;
         const lib = PIECES[p.type as TypePiece]?.libelle.toLowerCase() ?? p.type;
-        if ((p.stock ?? 0) > 0) { p.stock = (p.stock ?? 0) - 1; remplacees.push(lib); }
-        else if (!p.abimeeSur?.includes(n)) { p.abimeeSur = [...(p.abimeeSur ?? []), n].sort(); reparees.push(lib); }
+        if ((p.stock ?? 0) > 0) { p.stock = (p.stock ?? 0) - 1; remplacees.push(lib); continue; }
+        // Audit v1.26 (i) : sans réserve de la même version, une réserve d'une AUTRE version est montée si elle vaut mieux que la pièce
+        // réparée en urgence (estimation du responsable).
+        const autre = versions(monde, e.id, p.type as TypePiece).filter((x) => x.id !== p.id && (x.stock ?? 0) > 0)
+          .sort((a, b) => (b.estimee ?? b.efficacite) - (a.estimee ?? a.efficacite))[0];
+        if (autre && (autre.estimee ?? autre.efficacite) >= (p.estimee ?? p.efficacite) - CASSE.penaliteEfficacite) {
+          autre.stock = (autre.stock ?? 0) - 1;
+          monterSur(monde, autre, n);
+          remplacees.push(`${lib} (v${autre.version} de réserve)`);
+        } else if (!p.abimeeSur?.includes(n)) { p.abimeeSur = [...(p.abimeeSur ?? []), n].sort(); reparees.push(lib); }
       }
       if (!remplacees.length && !reparees.length) continue;
       invaliderVoitures(monde);
