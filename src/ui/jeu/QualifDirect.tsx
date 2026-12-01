@@ -136,7 +136,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     const ec = a.ecuries[so.pilote]!;
     return { id: so.pilote, x, lente: !lance, couleur: couleurs[ec] ?? PALETTE[ecuriesQ.indexOf(ec) % PALETTE.length]!, nous: ec === e.id, nom: court(so.pilote) };
   });
-  if (prepare && t === 0) return <PreparationQualif partie={partie} gpId={gpId} nosPilotes={nosPilotes} humiditeDepart={a.resultat.humidites[0] ?? 0} commencer={() => { setPrepare(false); window.scrollTo(0, 0); }} />;
+  if (prepare && t === 0) return <PreparationQualif partie={partie} gpId={gpId} nosPilotes={nosPilotes} humiditeDepart={a.resultat.humidites[0] ?? 0} commencer={() => { setPrepare(false); window.scrollTo(0, 0); }} simuler={() => { setPrepare(false); setLecture(false); setT(finQualif); window.scrollTo(0, 0); }} />;
   const rouge = seance.rougeS !== null && rel >= seance.rougeS && rel < seance.rougeS + C.repriseS;
   const vitesseSuivante = () => { const l = [...VITESSES, VITESSE_MAX] as number[]; setVitesse(l[(l.indexOf(vitesse) + 1) % l.length]!); };
   const allerFin = () => { setLecture(false); setT(() => Math.min(finQualif, (enPause && s < 2 ? debutSeanceS(s + 1) : debutSeanceS(s) + duree + (s < 2 ? 0 : a.tempsTourS * 3)))); };

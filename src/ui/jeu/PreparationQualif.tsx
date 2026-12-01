@@ -24,8 +24,10 @@ const niveau = (eff: number) => Math.round((eff / EFFICACITE_REFERENCE) * 100);
 const couleurNiveau = (n: number) => (n >= 100 ? 'var(--green)' : n >= 85 ? 'var(--yellow)' : 'var(--accent)');
 const NOTE_MAX_FIABILITE = 20;
 
-export function PreparationQualif({ partie, gpId, nosPilotes, humiditeDepart, commencer }: {
+export function PreparationQualif({ partie, gpId, nosPilotes, humiditeDepart, commencer, simuler }: {
   partie: Partie; gpId: string; nosPilotes: string[]; humiditeDepart: number; commencer: () => void;
+  /** D-244 : qualifications calculées d'un coup (le stratège gère), puis grille de départ. */
+  simuler: () => void;
 }) {
   const m = partie.monde, e = ecurieJoueur(m)!;
   const gp = table(m, TABLES.grandsPrix)[gpId] as unknown as GrandPrix;
@@ -56,7 +58,10 @@ export function PreparationQualif({ partie, gpId, nosPilotes, humiditeDepart, co
             <button key={k} class={`btn ${onglet === k ? 'actif' : ''}`} onClick={() => setOnglet(k)}>{l}</button>
           ))}
         </nav>
-        <button class="btn principal prep-commencer" onClick={commencer}>Commencer les qualifications ▸</button>
+        <div class="prep-boutons">
+          <button class="btn" onClick={simuler} title="Les qualifications sont calculées d'un coup ; le stratège gère les sorties">Simuler les qualifications ⏭</button>
+          <button class="btn principal prep-commencer" onClick={commencer}>Jouer les qualifications ▸</button>
+        </div>
       </header>
 
       {onglet === 'attentes' && (

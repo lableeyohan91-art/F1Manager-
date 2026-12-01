@@ -35,10 +35,12 @@ export function resumePlan(p: { composes: readonly string[]; relais: readonly nu
 /** Niveau d'une jauge 0–100 en mots. */
 const motNiveau = (x: number) => (x >= 75 ? 'Élevée' : x >= 55 ? 'Bonne' : x >= 40 ? 'Moyenne' : x >= 25 ? 'Faible' : 'Très faible');
 
-export function PreparationCourse({ a, titre, sousTitre, nosPilotes, consignesDe, personneDe, couleur, onglet, changerOnglet, ouvrirCommandes, commencer, strategie, weekend, sponsor, consigne, children }: {
+export function PreparationCourse({ a, titre, sousTitre, nosPilotes, consignesDe, personneDe, couleur, onglet, changerOnglet, ouvrirCommandes, commencer, simuler, strategie, weekend, sponsor, consigne, children }: {
   a: ApercuCourse; titre: string; sousTitre: string; nosPilotes: string[]; consignesDe: (id: string) => ConsignesCourse | undefined; personneDe: (id: string) => Personne | undefined; couleur: string;
   onglet: OngletPrep; changerOnglet: (o: OngletPrep) => void;
   ouvrirCommandes: (id: string, o: OngletCommandes) => void; commencer: () => void;
+  /** D-244 : la course est calculée d'un coup avec les choix faits sur cette page. */
+  simuler?: () => void;
   /** Éditeur de stratégie du pilote (fourni par l'écran de course : mêmes commandes). */
   strategie: (id: string) => ComponentChildren;
   weekend: ComponentChildren; sponsor: ComponentChildren; consigne: ComponentChildren;
@@ -56,7 +58,10 @@ export function PreparationCourse({ a, titre, sousTitre, nosPilotes, consignesDe
             <button key={k} class={`btn ${onglet === k ? 'actif' : ''}`} onClick={() => changerOnglet(k)}>{l}</button>
           ))}
         </nav>
-        <button class="btn principal prep-commencer" onClick={commencer}>Commencer la course ▸</button>
+        <div class="prep-boutons">
+          {simuler && <button class="btn" onClick={simuler} title="La course est calculée d'un coup avec vos choix ; le stratège gère le reste">Simuler la course ⏭</button>}
+          <button class="btn principal prep-commencer" onClick={commencer}>Jouer la course ▸</button>
+        </div>
       </header>
 
       {onglet === 'preparation' && (

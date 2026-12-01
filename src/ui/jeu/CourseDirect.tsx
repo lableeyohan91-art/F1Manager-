@@ -192,6 +192,8 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
             </button>
           ))}
         </div>
+        {/* D-244 : simuler la course d'un coup (le stratège gère, comme l'ancien bouton « Simuler » du tableau de bord). */}
+        <button class="btn choix-simuler" onClick={terminer}>Simuler la course (le stratège gère) ⏭</button>
       </div>
     </div>
   );
@@ -381,7 +383,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
           nosPilotes={nosPilotes} consignesDe={consignesPrevues} personneDe={(id) => personne(m, id)} couleur={e.livree?.principale ?? '#888'}
           onglet={ongletPrep} changerOnglet={setOngletPrep}
           ouvrirCommandes={(id, o) => ouvrir('conduite', id, o)}
-          commencer={() => { setPrepare(false); setFenetre(null); window.scrollTo(0, 0); }}
+          commencer={() => { setPrepare(false); setFenetre(null); window.scrollTo(0, 0); }} simuler={terminer}
           strategie={editeurStrategie}
           sponsor={<ObjectifSponsor partie={partie} gpId={gpId} />}
           consigne={nosPilotes.length === 2 ? (

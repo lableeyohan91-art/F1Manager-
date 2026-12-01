@@ -1139,5 +1139,8 @@ Aucun code à ce stade.
 ### Ajouté (D-243)
 - Page « Préparation qualifications » avant la Q1, à trois onglets : Attentes (rang estimé de nos voitures sur ce circuit, Q2/Q3 attendue, hiérarchie estimée, objectif du sponsor), Voitures et pièces (pièces montées par voiture, version, niveau estimé, rechanges, pièces abîmées, fiabilité), Circuit et météo.
 
+### Modifié (D-244)
+- Tableau de bord : un seul bouton « Week-end de course ▸ ». Sur les pages de préparation : « Simuler » (calcul d'un coup) ou « Jouer », pour les qualifications puis pour la course.
+
 ### Corrigé
 - Qualifications : les voitures avancent en continu sur le tracé au lieu de sauter de 10 s en 10 s.

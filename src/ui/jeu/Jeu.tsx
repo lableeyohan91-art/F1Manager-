@@ -495,9 +495,8 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
           <h3>Prochain Grand Prix</h3>
           {gp && gp.semaine === m.date.semaine && !coursesDecidees.has(gp.id) && (
             <div class="actions">
-              <button class="btn principal" disabled={occupe} onClick={() => regarder(gp.id)}>🏁 Regarder les qualifications et la course</button>
-              <button class="btn" disabled={occupe} onClick={() => regarder(gp.id, true)}>Regarder la course seulement</button>
-              <button class="btn" disabled={occupe} onClick={() => { coursesDecidees.add(gp.id); lancer('decision'); }}>Simuler (l’ingénieur gère)</button>
+              {/* D-244 (porteur) : un seul bouton ; simuler ou jouer se choisit sur les pages de préparation (qualifications, puis course). */}
+              <button class="btn principal" disabled={occupe} onClick={() => regarder(gp.id)}>🏁 Week-end de course ▸</button>
             </div>
           )}
           {gp && <div class="mini-trace"><TraceStatique circuit={gp.circuit} /></div>}

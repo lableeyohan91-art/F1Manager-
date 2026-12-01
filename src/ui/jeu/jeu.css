@@ -780,3 +780,7 @@ button.lien:hover { text-decoration: underline; }
 .prep-hierarchie li.nous { background: #2a1416; font-weight: 700; }
 .prep-hierarchie em { color: #e10600; font-style: normal; font-size: .75rem; }
 .prep-ecran .prep-corps.prep-qualif { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+/* D-244 : simuler ou jouer */
+.prep-boutons { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.prep-boutons .prep-commencer { margin-left: 0; }
+.choix-simuler { margin-top: 16px; }
