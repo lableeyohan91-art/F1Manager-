@@ -93,4 +93,4 @@ Format de sauvegarde + migration + test ; coefficients nommés dans `balance/mon
    serrer les budgets (« on avait l'impression d'avoir un jeu relativement équilibré financièrement »). Point d'attention signalé : le
    plafond relevé autorise la dépense, mais l'argent sort quand même de la trésorerie ; à mesurer (trésorerie des petites écuries).
 3. Écart entre écuries resserré à **± 8 %** : oui.
-4. Qui valide un changement d'élément : question reposée (joueur, sauf délégation à l'ingénieur, proposé).
+4. Qui valide un changement d’élément : le joueur, sauf s’il a délégué la technique (l’ingénieur décide alors) : oui.
