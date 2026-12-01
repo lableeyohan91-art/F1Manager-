@@ -14,8 +14,9 @@ import { TABLES, type Circuit, type Ecurie, type Motoriste, type PieceVoiture } 
 export type ParametresVoiture = Record<ParametreVoiture, number> & { refroidissement: number };
 
 /** Pièces installées sur la voiture d'une écurie (une par type au plus). */
-export function piecesInstallees(monde: Monde, idEcurie: string): PieceVoiture[] {
-  return (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((p) => p.ecurie === idEcurie && p.installee);
+export function piecesInstallees(monde: Monde, idEcurie: string, voiture = 1): PieceVoiture[] {
+  // D-237 : une version peut n'équiper qu'une voiture (`sur`) ; sans `sur` (ancien format), une version installée équipe les deux.
+  return (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((p) => p.ecurie === idEcurie && (p.sur ? p.sur.includes(voiture) : p.installee));
 }
 
 /** Effet d'une pièce sur les paramètres (en %, et en points de marge pour le refroidissement). */
@@ -51,17 +52,18 @@ export function enCache(monde: Monde, cle: string, calcul: () => number): number
 }
 
 /** Paramètres de la voiture d'une écurie (écarts à la référence, en %), hors circuit. Copie : le résultat peut être modifié. */
-export function parametresVoiture(monde: Monde, e: Ecurie): ParametresVoiture {
+export function parametresVoiture(monde: Monde, e: Ecurie, voiture = 1): ParametresVoiture {
   const c = cacheDe(monde);
-  let p = c.voitures.get(e.id);
-  if (!p) { p = calculerParametres(monde, e); c.voitures.set(e.id, p); }
+  const cle = voiture === 1 ? e.id : `${e.id}|${voiture}`;
+  let p = c.voitures.get(cle);
+  if (!p) { p = calculerParametres(monde, e, voiture); c.voitures.set(cle, p); }
   return { ...p };
 }
 
-function calculerParametres(monde: Monde, e: Ecurie): ParametresVoiture {
+function calculerParametres(monde: Monde, e: Ecurie, voiture: number): ParametresVoiture {
   const res = Object.fromEntries(PARAMETRES_SENSIBILITE.map((k) => [k, 0])) as ParametresVoiture;
   res.refroidissement = REFROIDISSEMENT.margeReference;
-  for (const p of piecesInstallees(monde, e.id)) {
+  for (const p of piecesInstallees(monde, e.id, voiture)) {
     if (!(p.type in PIECES)) continue;
     for (const [k, x] of Object.entries(effetPiece(p.type as TypePiece, p.efficacite, p.concept))) (res as Record<string, number>)[k]! += x as number;
   }
@@ -102,6 +104,6 @@ export function ecartTempsEcurie(monde: Monde, e: Ecurie, circuit: Circuit, mois
 }
 
 /** Phase 12b : fiabilité de la voiture, moins la fragilité des pièces montées dont le défaut caché n'a pas été corrigé. */
-export function fiabiliteVoiture(monde: Monde, e: Ecurie, fiabiliteNote: number): number {
-  return fiabiliteNote - FATIGUE.fragiliteFiabilite * piecesInstallees(monde, e.id).filter((p) => p.fragile).length;
+export function fiabiliteVoiture(monde: Monde, e: Ecurie, fiabiliteNote: number, voiture = 1): number {
+  return fiabiliteNote - FATIGUE.fragiliteFiabilite * piecesInstallees(monde, e.id, voiture).filter((p) => p.fragile).length;
 }

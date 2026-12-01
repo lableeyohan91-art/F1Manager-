@@ -52,9 +52,9 @@ export function poidsVoiture(circuit: Pick<Circuit, 'exigences' | 'altitudeM' | 
  * Un point d'indice vaut toujours ECART_VOITURE_PAR_POINT % de temps au tour : la simulation de course et les indicateurs gardent leur unité.
  * `mois` (1 à 12) : climat du mois pour le refroidissement ; sans mois, moyenne de l'année.
  */
-export function indiceSurCircuit(monde: Monde, ecurie: Ecurie, circuit: Circuit, mois?: number): number {
+export function indiceSurCircuit(monde: Monde, ecurie: Ecurie, circuit: Circuit, mois?: number, voiture = 1): number {
   const v = voitureDe(monde, ecurie.id);
-  const ecart = ecartTempsPct(parametresVoiture(monde, ecurie), circuit, mois) * COURSE_PHYSIQUE.echelle;
+  const ecart = ecartTempsPct(parametresVoiture(monde, ecurie, voiture), circuit, mois) * COURSE_PHYSIQUE.echelle;
   return INDICE_PHYSIQUE.base - ecart / ECART_VOITURE_PAR_POINT + INDICE_PHYSIQUE.poidsPneusDirect * poidsVoiture(circuit).gestionPneus * (v.gestionPneus - INDICE_PHYSIQUE.notePneusReference);
 }
 
@@ -107,4 +107,13 @@ export function pilotesTitulaires(monde: Monde): Personne[] {
   return idsTries(t)
     .map((id) => t[id] as unknown as Personne)
     .filter((p) => p.statut === 'actif' && p.poste === 'pilote_titulaire' && p.ecurie);
+}
+
+/**
+ * D-237 : numéro de voiture (1 ou 2) d'un pilote titulaire dans son écurie : ordre des identifiants des titulaires (stable). La voiture 1
+ * reçoit en premier les exemplaires d'une nouvelle version.
+ */
+export function numeroVoiture(monde: Monde, idEcurie: string, idPilote: string): number {
+  const ids = pilotesTitulaires(monde).filter((p) => p.ecurie === idEcurie).map((p) => p.id).sort();
+  return Math.max(1, Math.min(2, ids.indexOf(idPilote) + 1));
 }

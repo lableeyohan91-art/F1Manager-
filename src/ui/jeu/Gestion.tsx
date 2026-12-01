@@ -17,6 +17,7 @@ import { Sponsors } from './Sponsors';
 import { AvenirVoiture, CarteCircuits, DilemmesTechniques, NouveauProjet, ProjetsEnCours } from './Voiture';
 import type { TypePiece } from '../../engine/balance/monoplaces';
 import { Garage } from './Garage';
+import { AtelierFabrication } from './Fabrication';
 import { CartePersonnalisation } from './Livree';
 import { VERSION } from '../version';
 
@@ -131,7 +132,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
   const [domaine, setDomaine] = useState<string>(LISTE_DOMAINES[0]!);
   const [horizon, setHorizon] = useState('actuelle');
   const [part, setPart] = useState('0.2');
-  const [vue, setVue] = useState<'voiture' | 'projets' | 'nouveau' | 'avenir'>('voiture');
+  const [vue, setVue] = useState<'voiture' | 'projets' | 'nouveau' | 'fabrication' | 'avenir'>('voiture');
   const [piece, setPiece] = useState<TypePiece | undefined>(undefined);
   const futurs = (Object.values(table(m, TABLES.reglements)) as unknown as { id: string; statut: string; orientation: string; debut: number; connuPar?: string[] }[])
     .filter((r) => r.statut === 'propose' || r.statut === 'annonce' || (r.statut === 'brouillon' && (r.connuPar ?? []).includes(e.id)));
@@ -143,7 +144,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
       {msg && <div class="carte retour" role="status">{msg}</div>}
       <DilemmesTechniques partie={partie} nav={nav} />
       <div class="onglets tech-onglets">
-        {([['voiture', '🏎️ Voiture'], ['projets', `🔧 Projets en cours (${projets(m, e.id).length})`], ['nouveau', '＋ Nouveau projet'], ['avenir', '🔬 Recherche et avenir']] as const).map(([v, l]) => (
+        {([['voiture', '🏎️ Voiture'], ['projets', `🔧 Projets en cours (${projets(m, e.id).length})`], ['nouveau', '＋ Nouveau projet'], ['fabrication', '🏭 Fabrication'], ['avenir', '🔬 Recherche et avenir']] as const).map(([v, l]) => (
           <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => { setVue(v); if (v === 'nouveau') setPiece(undefined); }}>{l}</button>
         ))}
       </div>
@@ -156,6 +157,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
       )}
       {vue === 'projets' && <ProjetsEnCours partie={partie} nav={nav} nouveau={() => { setPiece(undefined); setVue('nouveau'); }} />}
       {vue === 'nouveau' && <NouveauProjet key={piece ?? 'aucune'} partie={partie} nav={nav} pieceInitiale={piece} fini={() => setVue('projets')} />}
+      {vue === 'fabrication' && <AtelierFabrication partie={partie} nav={nav} />}
       {vue === 'avenir' && (
         <>
           <AvenirVoiture partie={partie} nav={nav} />

@@ -1,0 +1,145 @@
+/**
+ * D-237 (B) — onglet Technique → Fabrication (porteur : « on sélectionne une pièce qu'on a déjà conçue et on la fabrique dans un certain
+ * délai ; plus le délai est court, plus ça fatigue, plus il y a de risque d'erreur »). Trois colonnes, comme la conception :
+ * la pièce, puis la version et ce que chaque voiture porte, puis la commande (quantité, approche, résumé) et « Confirmer ».
+ * L'écran ne calcule rien : devis, gains estimés et validation viennent du moteur ; l'ordre passe par `fabrication.lancer`.
+ */
+import { useState } from 'preact/hooks';
+import {
+  devisFabrication, enveloppeRestante, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, table, TABLES, versions,
+  type GrandPrix, type PieceVoiture,
+} from '../../engine';
+import { APPROCHES_FABRICATION, FABRICATION, PIECES, TYPES_PIECES, type ApprocheFabrication, type TypePiece } from '../../engine/balance/monoplaces';
+import { commander, ecurieJoueur, meur, type Partie } from './partie';
+import type { Navigation } from './Jeu';
+
+const LIB_APPROCHE: Record<ApprocheFabrication, { lib: string; aide: string }> = {
+  normale: { lib: 'Normale', aide: 'délai de base, peu de risque' },
+  acceleree: { lib: 'Accélérée', aide: 'plus rapide, plus cher, l’atelier fatigue' },
+  urgente: { lib: 'Urgente', aide: 'au plus vite : cher, fatigue forte, risque élevé' },
+};
+const pct = (x: number) => `${Math.round(x * 100)} %`;
+const sGain = (x: number) => (Math.abs(x) < 0.0005 ? '=' : `${x > 0 ? '▲ −' : '▼ +'}${Math.abs(x).toLocaleString('fr-FR', { maximumFractionDigits: 3 })} % au tour`);
+
+export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navigation }) {
+  const m = partie.monde;
+  const e = ecurieJoueur(m)!;
+  const [type, setType] = useState<TypePiece>(TYPES_PIECES[0]!);
+  const [version, setVersion] = useState<string | null>(null);
+  const [quantite, setQuantite] = useState(2);
+  const [approche, setApproche] = useState<ApprocheFabrication>('normale');
+  const [msg, setMsg] = useState<string | null>(null);
+  const enCours = fabrications(m, e.id);
+  const liste = versions(m, e.id, type).slice().reverse();
+  const choisie = liste.find((p) => p.id === version) ?? liste.find((p) => p.conceptionSeule) ?? liste[0];
+  const v1 = piecesInstallees(m, e.id, 1).find((p) => p.type === type), v2 = piecesInstallees(m, e.id, 2).find((p) => p.type === type);
+  const devis = choisie ? devisFabrication(m, e.id, type, quantite, approche) : null;
+  const budget = enveloppeRestante(m, e.id);
+  const gp = (Object.values(table(m, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => !g.termine).sort((a, b) => a.saison - b.saison || a.semaine - b.semaine)[0];
+  const joursGp = gp ? Math.max(0, (gp.saison - m.date.annee) * 364 + (gp.semaine - m.date.semaine) * 7) : null;
+  const fab = enCours.find((f) => f.type === type);
+  const agir = (t: string, prm: Record<string, unknown>, ok: string) => { const r = commander(partie, t, prm); setMsg(r.ok ? ok : `⛔ Impossible : ${(r as { motif: string }).motif}`); nav.rafraichir(); };
+  const etat = (p: PieceVoiture) => [p.id === v1?.id ? 'voiture 1' : '', p.id === v2?.id ? 'voiture 2' : '', (p.stock ?? 0) > 0 ? `${p.stock} en réserve` : '', p.conceptionSeule ? 'à fabriquer' : ''].filter(Boolean).join(' · ') || 'au garage';
+
+  return (
+    <div class="fab-ecran">
+      {msg && <div class={`carte retour ${msg.startsWith('⛔') ? 'erreur' : ''}`} role="status">{msg}</div>}
+      <div class="fab-colonnes">
+        <section class="carte fab-pieces">
+          <h3>// Choisir une pièce</h3>
+          <ul class="fab-liste">
+            {TYPES_PIECES.map((t) => {
+              const aFab = versions(m, e.id, t).some((p) => p.conceptionSeule), f = enCours.find((x) => x.type === t);
+              return (
+                <li key={t} class={t === type ? 'actif' : ''} onClick={() => { setType(t); setVersion(null); }}>
+                  <span>{PIECES[t].libelle}</span>
+                  {f ? <small class="badge">en fabrication</small> : aFab ? <small class="badge alerte">à fabriquer</small> : null}
+                </li>
+              );
+            })}
+          </ul>
+          <p class="muted petit">Une version conçue n’est pas sur la voiture tant qu’elle n’est pas fabriquée.</p>
+        </section>
+
+        <section class="carte fab-versions">
+          <h3>{PIECES[type].libelle} : versions</h3>
+          <p class="muted petit">Fabrication : {PIECES[type].fabricationJours} jours et {meur(PIECES[type].coutUnitaireMEUR)} par exemplaire (approche normale).</p>
+          {!liste.length && <p class="muted">Aucune version.</p>}
+          <ul class="fab-liste versions">
+            {liste.map((p) => (
+              <li key={p.id} class={p.id === choisie?.id ? 'actif' : ''} onClick={() => setVersion(p.id)}>
+                <strong>v{p.version}</strong>
+                <span class="muted petit">{etat(p)}</span>
+                <span class="petit">voit. 1 : {sGain(gainSurVoiture(m, e, p, 1))} · voit. 2 : {sGain(gainSurVoiture(m, e, p, 2))}</span>
+                {(p.stock ?? 0) > 0 && (
+                  <span class="actions">
+                    {[1, 2].map((n) => <button key={n} class="btn petit" onClick={(x) => { x.stopPropagation(); agir('fabrication.monter', { piece: p.id, voiture: n }, `v${p.version} montée sur la voiture ${n}.`); }}>Monter sur la voiture {n}</button>)}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p class="muted petit">Gains : estimation de votre responsable par rapport à ce que porte chaque voiture aujourd’hui (« ▲ » = plus rapide), sur les circuits à venir.</p>
+        </section>
+
+        <section class="carte fab-commande">
+          <h3>// Fabrication{choisie ? ` : v${choisie.version}` : ''}</h3>
+          {fab ? (
+            <>
+              <p>En cours : v{(table(m, TABLES.pieces)[fab.piece] as unknown as PieceVoiture | undefined)?.version ?? '?'}, {fab.faits} / {fab.quantite} exemplaire{fab.quantite > 1 ? 's' : ''} sorti{fab.faits > 1 ? 's' : ''}{fab.rebuts ? ` (${fab.rebuts} au rebut)` : ''}, approche {LIB_APPROCHE[fab.approche].lib.toLowerCase()}.</p>
+              <p class="muted petit">Prochain exemplaire dans ≈ {Math.ceil(fab.joursRestants)} jours. Une seule fabrication à la fois par pièce.</p>
+            </>
+          ) : choisie && devis ? (
+            <>
+              <h4>Quantité</h4>
+              <div class="actions">
+                {Array.from({ length: FABRICATION.quantiteMax }, (_, i) => i + 1).map((q) => (
+                  <button key={q} class={`btn ${quantite === q ? 'actif' : ''}`} onClick={() => setQuantite(q)}>{q === 1 ? '1 (voiture 1)' : q === 2 ? '2 (les deux voitures)' : `${q} (+${q - 2} rechange${q > 3 ? 's' : ''})`}</button>
+                ))}
+              </div>
+              <h4>Approche</h4>
+              <ul class="cc-liste sans-points">
+                {APPROCHES_FABRICATION.map((a) => {
+                  const k = FABRICATION.approches[a];
+                  return (
+                    <li key={a} class={approche === a ? 'actif' : ''} onClick={() => setApproche(a)}>
+                      <strong>{LIB_APPROCHE[a].lib}</strong>
+                      <span class={`eff ${k.duree < 1 ? 'bon' : 'neutre'}`}>délai ×{k.duree.toLocaleString('fr-FR')}</span>
+                      <span class={`eff ${k.cout > 1 ? 'cout' : 'neutre'}`}>coût ×{k.cout.toLocaleString('fr-FR')}</span>
+                      <span class={`eff ${k.risque > FABRICATION.approches.normale.risque ? 'cout' : 'neutre'}`}>risque {pct(k.risque)}</span>
+                      <small class="muted">{LIB_APPROCHE[a].aide}</small>
+                    </li>
+                  );
+                })}
+              </ul>
+              <h4>Résumé</h4>
+              <table class="compact">
+                <tbody>
+                  <tr><td>1re pièce</td><td class="num">≈ {Math.ceil(devis.joursTotal / quantite)} jours</td></tr>
+                  <tr><td>Dernière pièce</td><td class="num">≈ {Math.ceil(devis.joursTotal)} jours</td></tr>
+                  {joursGp !== null && <tr><td>Prochain Grand Prix</td><td class={`num ${devis.joursTotal / quantite > joursGp ? 'alerte' : ''}`}>dans {joursGp} jours</td></tr>}
+                  <tr><td>Coût</td><td class="num">{meur(devis.coutMEUR)}</td></tr>
+                  <tr><td>Budget pièces restant</td><td class={`num ${budget < devis.coutMEUR ? 'alerte' : ''}`}>{meur(Math.max(0, budget))}</td></tr>
+                  <tr><td>Risque par exemplaire</td><td class="num">{pct(devis.risque)} (atelier fatigué à {Math.round(fatigueAtelier(m, e.id))} %)</td></tr>
+                </tbody>
+              </table>
+              {budget < devis.coutMEUR && <p class="alerte petit">Le budget de pièces de l’année ne couvre pas cette fabrication.</p>}
+              <div class="actions">
+                <button class="btn principal" disabled={budget < devis.coutMEUR} onClick={() => agir('fabrication.lancer', { ecurie: e.id, piece: choisie.id, quantite, approche }, `Fabrication lancée : ${PIECES[type].libelle.toLowerCase()} v${choisie.version}, ${quantite} exemplaire${quantite > 1 ? 's' : ''}.`)}>✔ Confirmer · {meur(devis.coutMEUR)}</button>
+              </div>
+              <p class="muted petit">Les exemplaires sortent l’un après l’autre. Chacun est monté par votre responsable sur la première voiture à qui il apporte un gain estimé (voiture 1 d’abord) ; sinon il part en réserve. Un exemplaire défectueux est mis au rebut.</p>
+            </>
+          ) : <p class="muted">Aucune version à fabriquer.</p>}
+        </section>
+      </div>
+      {enCours.length > 0 && (
+        <div class="carte">
+          <h3>Fabrications en cours</h3>
+          <ul class="liste-faits">
+            {enCours.map((f) => <li key={f.id}>{PIECES[f.type as TypePiece].libelle} : {f.faits} / {f.quantite}{f.rebuts ? ` (${f.rebuts} au rebut)` : ''} · approche {LIB_APPROCHE[f.approche].lib.toLowerCase()} · prochain dans ≈ {Math.ceil(f.joursRestants)} j</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

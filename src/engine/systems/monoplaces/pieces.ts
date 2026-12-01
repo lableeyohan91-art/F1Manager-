@@ -66,9 +66,41 @@ export function versions(monde: Monde, idEcurie: string, type: TypePiece): Piece
 /** Installe une version (une seule installée par type) et borne l'historique. */
 export function installer(monde: Monde, piece: PieceVoiture): void {
   const liste = versions(monde, piece.ecurie, piece.type as TypePiece);
-  for (const p of liste) p.installee = p.id === piece.id;
+  for (const p of liste) { p.installee = p.id === piece.id; delete p.sur; }
   invaliderVoitures(monde);
   const t = table(monde, TABLES.pieces);
-  const aGarder = new Set([piece.id, ...liste.slice(-VERSIONS_CONSERVEES).map((p) => p.id)]);
+  const aGarder = new Set([piece.id, ...liste.filter((p) => (p.stock ?? 0) > 0 || p.conceptionSeule).map((p) => p.id), ...liste.slice(-VERSIONS_CONSERVEES).map((p) => p.id)]);
+  for (const p of liste) if (!aGarder.has(p.id)) delete t[p.id];
+}
+
+/** D-237 : la version est-elle montée sur la voiture `n` (1 ou 2) ? Sans `sur` (ancien format), une version installée équipe les deux. */
+export const surVoiture = (p: PieceVoiture, n: number) => (p.sur ? p.sur.includes(n) : p.installee);
+
+/** D-237 : pièces montées sur une voiture de l'écurie (1 ou 2). */
+export function piecesVoiture(monde: Monde, idEcurie: string, n: number): PieceVoiture[] {
+  return (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((p) => p.ecurie === idEcurie && surVoiture(p, n));
+}
+
+/**
+ * D-237 : monte une version sur une seule voiture ; la version qui y était passe sur l'autre voiture seulement (ou au garage).
+ * `installee` suit la voiture 1 (référence des estimations).
+ */
+export function monterSur(monde: Monde, piece: PieceVoiture, n: number): void {
+  const liste = versions(monde, piece.ecurie, piece.type as TypePiece);
+  for (const p of liste) {
+    const voitures = [1, 2].filter((k) => surVoiture(p, k) && !(k === n && p.id !== piece.id));
+    if (p.id === piece.id && !voitures.includes(n)) voitures.push(n);
+    p.sur = voitures.sort();
+    p.installee = voitures.includes(1);
+  }
+  invaliderVoitures(monde);
+  elaguer(monde, piece.ecurie, piece.type as TypePiece, liste);
+}
+
+/** D-237 : historique borné : garde les versions montées, en réserve ou à fabriquer, et les `VERSIONS_CONSERVEES` plus récentes. */
+export function elaguer(monde: Monde, idEcurie: string, type: TypePiece, liste = versions(monde, idEcurie, type)): void {
+  const t = table(monde, TABLES.pieces);
+  const montees = new Set(liste.filter((p) => p.sur?.length || p.installee || (p.stock ?? 0) > 0 || p.conceptionSeule).map((p) => p.id));
+  const aGarder = new Set([...montees, ...liste.slice(-VERSIONS_CONSERVEES).map((p) => p.id)]);
   for (const p of liste) if (!aGarder.has(p.id)) delete t[p.id];
 }

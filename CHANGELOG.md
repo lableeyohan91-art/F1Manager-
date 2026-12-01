@@ -1087,3 +1087,15 @@ Aucun code à ce stade.
 
 ### Corrigé
 - Un ordre sans rapport avec l'usure (carburant, tactique, batterie) pouvait avancer l'arrêt prévu par l'équipe : un arrêt en plus, sans raison. L'arrêt n'est plus avancé que si la nouvelle consigne use davantage les pneus.
+
+## [Technique : concevoir puis fabriquer, version 1.23] — 01/12/2026
+
+### Ajouté (D-237, étape A + B)
+- La conception produit une **version** de la pièce, rangée à l'atelier avec l'estimation du responsable ; l'équipe du pôle est libérée à la fin de la conception.
+- Onglet **Technique → Fabrication** : choix de la pièce et de la version, quantité (1 à 4 : voiture 1, voiture 2, rechanges), approche normale, accélérée ou urgente (délai, coût, risque de rebut, fatigue de l'atelier), résumé (1re et dernière pièce, prochain Grand Prix, coût, budget, risque) ; commande `fabrication.lancer`.
+- Exemplaires fabriqués l'un après l'autre : montés par le responsable sur la première voiture qui y gagne (voiture 1 d'abord), sinon en réserve ; commande `fabrication.monter` pour monter un exemplaire de réserve.
+- La **voiture 2** peut porter d'autres versions que la voiture 1 : qualifications et course utilisent la voiture de chaque pilote (`numeroVoiture`).
+- Décision « prête à fabriquer » à l'accueil.
+- IA et directeur technique délégué : fabrication de deux exemplaires en approche normale quand la version apporte un gain estimé.
+- Format de sauvegarde 48 (table des fabrications), migration et tests (`tests/fabrication-d237.test.ts`).
+- Banc `tools/banc-technique.mts` et rapport `docs/rapports/technique-v2/rapport.md` (développement plus rapide pour toutes les écuries : à reprendre dans la campagne d'équilibrage).

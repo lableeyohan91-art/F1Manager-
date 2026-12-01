@@ -9,6 +9,8 @@
  * - Licenciement par le conseil (D-089) : la partie est terminée (la suite en phase 14).
  */
 
+import { PIECES, type TypePiece } from '../../balance/monoplaces';
+import type { PieceVoiture } from '../../model/types';
 import { BUDGET_JOUEUR, DELEGATION_RECHERCHE_DEFAUT, DELEGATION_STANDS_DEFAUT, DELEGATIONS_DEFAUT, MANAGER_JOUEUR, URGENCE_SEMAINES } from '../../balance/joueur';
 import { DEVELOPPEMENT_MINIMUM } from '../../balance/finances';
 import { COMPETENCES_PAR_POSTE, COMPETENCES_TRANSVERSALES } from '../../balance/personnages';
@@ -263,7 +265,7 @@ export const commandeIgnorerDemande: DefinitionCommande = {
 /* ------------------------------------------------------------------ Décisions en attente (consultation) */
 
 export interface DecisionEnAttente {
-  type: 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique';
+  type: 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer';
   /** Phase 11c : offre de contrat ou opération exceptionnelle d'un sponsor. */
   offreSponsor?: string;
   /** D-216 (B1) : offre de rachat d'un de nos contrats, en attente de notre accord. */
@@ -399,6 +401,13 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
   // déléguée (sinon le directeur technique les a déjà tranchés et ils n'apparaissent pas).
   for (const d of dilemmes(monde, idEcurie)) {
     res.push({ type: 'dilemme_technique', titre: d.famille === 'alerte' ? 'Alerte de votre responsable technique' : d.famille === 'imitation' ? 'Une piste chez un concurrent' : 'Décision technique', detail: d.texte, consequence: 'Sans réponse, la recommandation du responsable s’applique.', echeance: d.echeance, urgente: urgente(d.echeance), bloquante: true, dilemme: d.id });
+  }
+  // D-237 : versions conçues qui attendent leur fabrication (recherche non déléguée : sinon le directeur technique s'en charge).
+  if (!(e.pilotee && e.delegationRecherche)) {
+    const enFab = new Set((Object.values(table(monde, TABLES.fabrications)) as unknown as { ecurie: string; type: string }[]).filter((f) => f.ecurie === idEcurie).map((f) => f.type));
+    for (const p of (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((x) => x.ecurie === idEcurie && x.conceptionSeule && !enFab.has(x.type))) {
+      res.push({ type: 'a_fabriquer', titre: `${PIECES[p.type as TypePiece]?.libelle ?? p.type} v${p.version} : prête à fabriquer`, detail: 'La version est conçue mais n’est sur aucune voiture.', consequence: 'Lancez sa fabrication dans Technique → Fabrication.', urgente: false, bloquante: false });
+    }
   }
   return res.sort((a, b) => Number(b.bloquante) - Number(a.bloquante) || Number(b.urgente) - Number(a.urgente) || (a.echeance ? rang(a.echeance) : 1e9) - (b.echeance ? rang(b.echeance) : 1e9));
 }

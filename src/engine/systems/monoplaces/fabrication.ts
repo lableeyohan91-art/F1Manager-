@@ -1,0 +1,194 @@
+/**
+ * D-237 (B) — fabrication, séparée de la conception (fiche docs/systemes/fiche-technique-v2.md ; porteur, 01/12/2026) : on choisit une
+ * version déjà conçue, une quantité (voiture 1, voiture 2, rechanges) et une approche (normale, accélérée, urgente). Les exemplaires
+ * sortent l'un après l'autre ; plus l'approche est rapide, plus elle coûte, plus elle fatigue l'atelier (département production) et plus
+ * un exemplaire risque de sortir défectueux (mis au rebut). Un exemplaire réussi est monté par le responsable sur la première voiture à
+ * laquelle il apporte un gain estimé (voiture 1 d'abord), sinon il part en réserve. Mêmes règles pour le joueur et l'IA.
+ */
+
+import { FABRICATION, APPROCHES_FABRICATION, PIECES, type ApprocheFabrication, type TypePiece } from '../../balance/monoplaces';
+import type { DefinitionCommande } from '../../core/commandes';
+import { ajouterEvenement } from '../../core/evenements';
+import { idsTries, table, type Entite, type Monde } from '../../core/monde';
+import { tirageLocal } from '../../core/moteur';
+import { rangSemaine } from '../../core/calendrier';
+import { TABLES, type Departement, type Ecurie, type Fabrication, type PieceVoiture, type Personne } from '../../model/types';
+import { depenser, enveloppeRestante } from './depenses';
+import { evoluerFatigue } from './fatigue';
+import { invaliderVoitures, parametresVoiture, piecesInstallees } from './physique';
+import { elaguer, monterSur } from './pieces';
+import { avecPiece, circuitsAVenir, ecartMoyen, facteurPaquet, facteurProduction } from './conception';
+
+const r2 = (x: number) => Math.round(x * 100) / 100;
+const ecurieDe = (m: Monde, id: string) => table(m, TABLES.ecuries)[id] as unknown as Ecurie | undefined;
+
+export const fabrications = (monde: Monde, idEcurie?: string) => idsTries(table(monde, TABLES.fabrications))
+  .map((id) => table(monde, TABLES.fabrications)[id] as unknown as Fabrication).filter((f) => !idEcurie || f.ecurie === idEcurie);
+
+function atelier(monde: Monde, idEcurie: string): Departement | undefined {
+  return (Object.values(table(monde, TABLES.departements)) as unknown as Departement[]).find((d) => d.ecurie === idEcurie && d.type === 'production');
+}
+/** Fatigue de l'atelier (0 à 100). */
+export const fatigueAtelier = (monde: Monde, idEcurie: string) => atelier(monde, idEcurie)?.fatigue ?? 0;
+
+/** Durée d'un exemplaire (jours) et coût total (M€) d'une commande, selon l'approche. */
+export function devisFabrication(monde: Monde, idEcurie: string, type: TypePiece, quantite: number, approche: ApprocheFabrication): { joursUnite: number; joursTotal: number; coutMEUR: number; risque: number } {
+  const a = FABRICATION.approches[approche];
+  const joursUnite = r2(PIECES[type].fabricationJours * a.duree);
+  const vitesse = facteurProduction(monde, idEcurie);
+  return {
+    joursUnite, joursTotal: r2((joursUnite * quantite) / Math.max(0.1, vitesse)),
+    coutMEUR: r2(quantite * PIECES[type].coutUnitaireMEUR * a.cout * facteurPaquet(monde)),
+    risque: Math.min(1, a.risque + (FABRICATION.risqueFatigue * fatigueAtelier(monde, idEcurie)) / 100),
+  };
+}
+
+function auteurAutorise(monde: Monde, auteur: string, idEcurie: string): boolean {
+  const p = table(monde, TABLES.personnes)[auteur] as unknown as Personne | undefined;
+  return !!p && p.statut === 'actif' && p.ecurie === idEcurie && (p.poste === 'team_principal' || p.poste === 'directeur_technique');
+}
+
+export function motifRefusFabrication(monde: Monde, auteur: string, prm: Record<string, unknown>): string | null {
+  const e = ecurieDe(monde, String(prm['ecurie'] ?? ''));
+  if (!e || e.statut !== 'active') return 'Écurie inconnue.';
+  if (!auteurAutorise(monde, auteur, e.id)) return 'Seuls le team principal et le directeur technique lancent une fabrication.';
+  const piece = table(monde, TABLES.pieces)[String(prm['piece'] ?? '')] as unknown as PieceVoiture | undefined;
+  if (!piece || piece.ecurie !== e.id) return 'Version inconnue.';
+  const q = prm['quantite'];
+  if (typeof q !== 'number' || !Number.isInteger(q) || q < 1 || q > FABRICATION.quantiteMax) return `Quantité : de 1 à ${FABRICATION.quantiteMax}.`;
+  const approche = String(prm['approche'] ?? 'normale') as ApprocheFabrication;
+  if (!APPROCHES_FABRICATION.includes(approche)) return 'Approche : normale, accélérée ou urgente.';
+  if (fabrications(monde, e.id).some((f) => f.type === piece.type)) return 'Une fabrication est déjà en cours sur cette pièce.';
+  if (enveloppeRestante(monde, e.id) < devisFabrication(monde, e.id, piece.type as TypePiece, q, approche).coutMEUR) return 'Le budget de développement de l’année ne couvre pas cette fabrication.';
+  return null;
+}
+
+/** Lance une fabrication : coût payé au lancement (tous les exemplaires). */
+export function lancerFabrication(monde: Monde, auteur: string, prm: Record<string, unknown>): Fabrication {
+  const idEcurie = String(prm['ecurie']);
+  const piece = table(monde, TABLES.pieces)[String(prm['piece'])] as unknown as PieceVoiture;
+  const type = piece.type as TypePiece;
+  const quantite = Number(prm['quantite']);
+  const approche = String(prm['approche'] ?? 'normale') as ApprocheFabrication;
+  const d = devisFabrication(monde, idEcurie, type, quantite, approche);
+  const f: Fabrication = { id: `fab_${piece.id.replace(/^pce_/, '')}_${monde.date.annee}_${monde.date.semaine}`, ecurie: idEcurie, piece: piece.id, type, quantite, faits: 0, approche, joursRestants: d.joursUnite, joursUnite: d.joursUnite, debut: { ...monde.date }, coutMEUR: d.coutMEUR };
+  depenser(monde, idEcurie, d.coutMEUR);
+  const evt = ajouterEvenement(monde, {
+    type: 'fabrication.lancement', acteurs: [{ id: auteur, role: 'auteur' }, { id: idEcurie, role: 'ecurie' }], importance: 1, visibilite: 'prive',
+    contexte: { fabrication: f.id, piece: type, version: piece.version, quantite, approche, cout: d.coutMEUR },
+    texte: `Fabrication lancée : ${PIECES[type].libelle.toLowerCase()} v${piece.version}, ${quantite} exemplaire${quantite > 1 ? 's' : ''} (approche ${approche === 'acceleree' ? 'accélérée' : approche}).`,
+  });
+  f.evenement = evt.id;
+  table(monde, TABLES.fabrications)[f.id] = f as unknown as Entite;
+  return f;
+}
+
+export const commandeLancerFabrication: DefinitionCommande = {
+  type: 'fabrication.lancer',
+  valider: (monde, c) => motifRefusFabrication(monde, c.auteur, c.parametres),
+  appliquer: ({ monde }, c) => { lancerFabrication(monde, c.auteur, c.parametres); },
+};
+
+/** Gain estimé (% de temps au tour, positif = plus rapide) d'une version sur une voiture, d'après l'estimation du responsable. */
+export function gainSurVoiture(monde: Monde, e: Ecurie, piece: PieceVoiture, voiture: number): number {
+  const type = piece.type as TypePiece;
+  const actuelle = piecesInstallees(monde, e.id, voiture).find((x) => x.type === type);
+  if (actuelle?.id === piece.id) return 0;
+  const circuits = circuitsAVenir(monde);
+  const base = parametresVoiture(monde, e, voiture);
+  return ecartMoyen(base, circuits) - ecartMoyen(avecPiece(monde, e, type, piece.estimee ?? piece.efficacite, piece.concept, base, voiture), circuits);
+}
+
+/** Exemplaire sorti : monté sur la première voiture à laquelle il apporte un gain estimé, sinon en réserve. */
+function sortirExemplaire(monde: Monde, f: Fabrication, e: Ecurie, piece: PieceVoiture): void {
+  delete piece.conceptionSeule;
+  const voiture = [1, 2].find((n) => gainSurVoiture(monde, e, piece, n) > 0);
+  if (voiture) monterSur(monde, piece, voiture);
+  else { piece.stock = (piece.stock ?? 0) + 1; invaliderVoitures(monde); }
+  ajouterEvenement(monde, {
+    type: 'fabrication.montee', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 1, visibilite: 'prive', causes: f.evenement ? [f.evenement] : [],
+    contexte: { fabrication: f.id, piece: f.type, version: piece.version, voiture: voiture ?? null, installee: !!voiture },
+    texte: voiture ? `${PIECES[f.type as TypePiece].libelle} v${piece.version} montée sur la voiture ${voiture}.` : `${PIECES[f.type as TypePiece].libelle} v${piece.version} : exemplaire mis en réserve.`,
+  });
+}
+
+/** Avancement hebdomadaire des fabrications ; fatigue de l'atelier selon l'approche la plus exigeante en cours. */
+export function avancerFabrications(monde: Monde): void {
+  for (const id of idsTries(table(monde, TABLES.ecuries))) {
+    const e = ecurieDe(monde, id)!;
+    const liste = fabrications(monde, id);
+    if (e.statut !== 'active') { for (const f of liste) delete table(monde, TABLES.fabrications)[f.id]; continue; }
+    const d = atelier(monde, id);
+    if (d) evoluerFatigue(d, liste.length ? Math.max(...liste.map((f) => FABRICATION.approches[f.approche].charge)) : 0);
+    for (const f of liste) {
+      const piece = table(monde, TABLES.pieces)[f.piece] as unknown as PieceVoiture | undefined;
+      if (!piece) { delete table(monde, TABLES.fabrications)[f.id]; continue; }
+      let jours = 7 * facteurProduction(monde, id);
+      while (jours > 0 && f.faits < f.quantite) {
+        const pris = Math.min(jours, f.joursRestants);
+        f.joursRestants = r2(f.joursRestants - pris); jours -= pris;
+        if (f.joursRestants > 0) break;
+        f.faits++;
+        f.joursRestants = f.joursUnite;
+        const risque = Math.min(1, FABRICATION.approches[f.approche].risque + (FABRICATION.risqueFatigue * fatigueAtelier(monde, id)) / 100);
+        if (tirageLocal(monde, 'fabrication.defaut', f.id, f.faits, rangSemaine(monde.date)).chance(risque)) {
+          f.rebuts = (f.rebuts ?? 0) + 1;
+          ajouterEvenement(monde, {
+            type: 'fabrication.rebut', acteurs: [{ id: id, role: 'ecurie' }], importance: e.pilotee ? 2 : 1, visibilite: 'prive', causes: f.evenement ? [f.evenement] : [],
+            contexte: { fabrication: f.id, piece: f.type, version: piece.version, approche: f.approche, fatigue: fatigueAtelier(monde, id) },
+            texte: `${PIECES[f.type as TypePiece].libelle} v${piece.version} : un exemplaire sort défectueux, mis au rebut.`,
+          });
+        } else sortirExemplaire(monde, f, e, piece);
+      }
+      if (f.faits >= f.quantite) delete table(monde, TABLES.fabrications)[f.id];
+    }
+  }
+}
+
+/** Monter un exemplaire de réserve sur une voiture (la version qui y était repart en réserve). */
+export const commandeMonterPiece: DefinitionCommande = {
+  type: 'fabrication.monter',
+  valider(monde, c) {
+    const piece = table(monde, TABLES.pieces)[String(c.parametres['piece'] ?? '')] as unknown as PieceVoiture | undefined;
+    if (!piece) return 'Version inconnue.';
+    if (!auteurAutorise(monde, c.auteur, piece.ecurie)) return 'Seuls le team principal et le directeur technique décident du montage.';
+    const n = c.parametres['voiture'];
+    if (n !== 1 && n !== 2) return 'Voiture 1 ou 2.';
+    if ((piece.stock ?? 0) < 1) return 'Aucun exemplaire de cette version en réserve.';
+    if (piecesInstallees(monde, piece.ecurie, n).some((x) => x.id === piece.id)) return 'Cette version est déjà montée sur cette voiture.';
+    return null;
+  },
+  appliquer({ monde }, c) {
+    const piece = table(monde, TABLES.pieces)[String(c.parametres['piece'])] as unknown as PieceVoiture;
+    const n = Number(c.parametres['voiture']);
+    const ancienne = piecesInstallees(monde, piece.ecurie, n).find((x) => x.type === piece.type);
+    piece.stock = (piece.stock ?? 0) - 1;
+    monterSur(monde, piece, n);
+    if (ancienne) ancienne.stock = (ancienne.stock ?? 0) + 1;
+    ajouterEvenement(monde, {
+      type: 'fabrication.montee', acteurs: [{ id: c.auteur, role: 'auteur' }, { id: piece.ecurie, role: 'ecurie' }], importance: 1, visibilite: 'prive',
+      contexte: { piece: piece.type, version: piece.version, voiture: n, installee: true, manuel: true },
+      texte: `${PIECES[piece.type as TypePiece].libelle} v${piece.version} montée sur la voiture ${n}.`,
+    });
+  },
+};
+
+/**
+ * Décisions de l'IA (et du directeur technique délégué) : une version conçue qui apporte un gain estimé à la voiture 1 est fabriquée en
+ * deux exemplaires (les deux voitures), en approche normale ; accélérée si le Grand Prix suivant est proche et l'atelier frais.
+ */
+export function decisionsFabrication(monde: Monde, commander: (c: { type: string; auteur: string; parametres: Record<string, unknown> }) => unknown): void {
+  for (const id of idsTries(table(monde, TABLES.ecuries))) {
+    const e = ecurieDe(monde, id)!;
+    if (e.statut !== 'active' || (e.pilotee && !e.delegationRecherche)) continue;
+    const auteur = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && (p.poste === 'directeur_technique' || p.poste === 'team_principal'));
+    if (!auteur) continue;
+    const enCours = new Set(fabrications(monde, id).map((f) => f.type));
+    const concues = (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((p) => p.ecurie === id && p.conceptionSeule && !enCours.has(p.type));
+    for (const p of concues) {
+      if (gainSurVoiture(monde, e, p, 1) <= 0) { delete p.conceptionSeule; elaguer(monde, id, p.type as TypePiece); continue; }
+      const prm = { ecurie: id, piece: p.id, quantite: 2, approche: 'normale' };
+      if (!motifRefusFabrication(monde, auteur.id, prm)) commander({ type: 'fabrication.lancer', auteur: auteur.id, parametres: prm });
+    }
+  }
+}

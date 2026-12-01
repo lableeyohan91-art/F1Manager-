@@ -185,7 +185,8 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
   const effet = effetPrevuProjet(m, e, type, concept);
   const def = PIECES[type];
   const coutConception = def.coutProjetMEUR * (essais === 'renforces' ? 1 + ESSAIS_RENFORCES.surcout : 1);
-  const cout = coutTotal(type) - def.coutProjetMEUR + coutConception;
+  // D-237 : le projet ne paie que la conception ; la fabrication se commande et se paie à part (onglet Fabrication).
+  const cout = coutConception;
   const reste = enveloppeRestante(m, e.id);
   const actuelle = piecesInstallees(m, e.id).find((x) => x.type === type);
   const souff = allocationPeriode(m, e.id);
@@ -283,8 +284,8 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
                 <li><span>Pièce</span><strong>{def.libelle} · {libConcept(type, concept)}</strong></li>
                 <li><span>Ingénieurs du pôle</span><strong>{ingenieurs} · {fatigue < 30 ? 'frais' : fatigue < 55 ? 'fatigués' : 'épuisés'} · {occupes} projet{occupes > 1 ? 's' : ''} en cours</strong></li>
                 <li><span>Conception (estimation)</span><strong>≈ {joursConception} jours{occupes ? ', plus si le pôle est chargé' : ''}</strong></li>
-                <li><span>Fabrication</span><strong>{def.fabricationJours} jours</strong></li>
-                <li><span>Coût</span><strong>{meur(cout)}</strong></li>
+                <li><span>Fabrication (ensuite, à part)</span><strong>{def.fabricationJours} jours et {meur(def.coutUnitaireMEUR)} par exemplaire</strong></li>
+                <li><span>Coût de la conception</span><strong>{meur(cout)}</strong></li>
                 <li><span>Budget pièces disponible</span><strong class={reste < cout ? 'ko' : ''}>{meur(Math.max(0, reste))}</strong></li>
                 <li><span>Gain estimé</span><strong>{conseils[type].concept === concept && conseils[type].gain > 0 ? `≈ ${secondes(conseils[type].gain)} par tour` : 'voir l’effet à droite'}</strong></li>
               </ul>
@@ -340,10 +341,10 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
             <p class="muted">{def.libelle} · {libConcept(type, concept)} · essais {essais === 'renforces' ? 'renforcés' : 'normaux'} · rythme {LIB_RYTHME[rythme]}{prioritaire ? ' · prioritaire' : ''}</p>
             <div class="tech-cout">{meur(cout)}</div>
             <ul class="tech-recap">
-              <li><span>Délai avant la pièce</span><strong>≈ {joursConception + def.fabricationJours} jours</strong></li>
+              <li><span>Version prête à fabriquer dans</span><strong>≈ {joursConception} jours</strong></li>
               <li><span>Budget pièces restant ensuite</span><strong class={reste - cout < 0 ? 'ko' : ''}>{meur(reste - cout)}</strong></li>
             </ul>
-            <p class="petit muted">La dépense compte dans le plafond budgétaire. Abandonner le projet ne rembourse pas la conception.</p>
+            <p class="petit muted">La dépense compte dans le plafond budgétaire. Abandonner le projet ne rembourse pas la conception. À la fin, la version est rangée à l’atelier : lancez sa fabrication dans Technique → Fabrication.</p>
             <div class="actions"><button class="btn principal" onClick={lancer}>Lancer</button><button class="btn" onClick={() => setConfirmer(false)}>Annuler</button></div>
           </div>
         </div>

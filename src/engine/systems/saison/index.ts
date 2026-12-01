@@ -39,7 +39,7 @@ import { lireEvenement, relation } from '../memoire';
 import { nombreGrandsPrix } from '../politique/acces';
 import { avecVivier, circuitsDeLaSaison, moisDeSemaine } from './calendrier';
 import { partRecherche } from '../technique/acces';
-import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, pilotesTitulaires, voitureDe } from './performance';
+import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, numeroVoiture, pilotesTitulaires, voitureDe } from './performance';
 import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, courirTours, coutRelais, facteurUsure, meilleureStrategie, motifStrategie, strategiesPossibles, tempsTourS, toursCourse, type Compose, type EquipeArret, type Train } from './course-tours';
 import { ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, STRATEGIES_VARIEES, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
 import { victoireSurprise } from './chronique';
@@ -204,6 +204,9 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
   // Rang des voitures sur ce circuit (1 = la plus rapide).
   const indices = new Map([...ecuries.values()].map((e) => [e.id, indiceSurCircuit(monde, e, circuit, mois)]));
   const rangs = new Map([...indices.entries()].sort((a, b) => b[1] - a[1]).map(([id], i) => [id, i + 1]));
+  // D-237 : la voiture 2 peut porter d'autres versions de pièces que la voiture 1 (exemplaires fabriqués l'un après l'autre).
+  const indicesV2 = new Map([...ecuries.values()].map((e) => [e.id, indiceSurCircuit(monde, e, circuit, mois, 2)]));
+  const indicePilote = (idEcurie: string, idPilote: string) => (numeroVoiture(monde, idEcurie, idPilote) === 2 ? indicesV2 : indices).get(idEcurie) as number;
   const meilleurIndice = Math.max(...indices.values());
   const retard = (id: string) => Math.round((meilleurIndice - (indices.get(id) as number)) * ECART_VOITURE_PAR_POINT * 1000) / 1000;
 
@@ -278,7 +281,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       course = courirTours(tours, strategie, fReel, consignes, tempsS, eq, (x) => fa.chance(x), circuit.sensibilites?.d1['masseKg'] ?? 0, perteVoie);
       piste = { strategie, fReel, eq, fEstime, imposee: !!choisie && strategie.composes === (choisie.composes as Compose[]), perteArret };
     }
-    const voiture = (indices.get(e.id) as number) * ECART_VOITURE_PAR_POINT;
+    const voiture = indicePilote(e.id, p.id) * ECART_VOITURE_PAR_POINT;
     // D-104 à D-108 : niveau du pilote sur CE circuit, affinité, handicaps de nouveauté ; la difficulté technique amplifie l'influence du pilote.
     const ecartPilote = parametre(monde, 'course.ecartPiloteParPoint', ECART_PILOTE_PAR_POINT) * (DIFFICULTE_CIRCUIT.min + DIFFICULTE_CIRCUIT.parPoint * circuit.exigences.difficulte);
     const mod = modificateurNiveau(monde, p, circuit, el?.facteurNouveaute ?? 1);
@@ -297,7 +300,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     // D-181 : le département fiabilité réduit (ou augmente) les pannes.
     // 13c-3 : la chaleur du mois augmente les pannes (course tour par tour).
     const chaleur = parTours && circuit.temperatureMensuelle ? 1 + HUMAIN_COURSE.pannesParDegre * Math.max(0, circuit.temperatureMensuelle[mois - 1]! - HUMAIN_COURSE.seuilC) : 1;
-    const pMeca = chaleur * Math.max(ABANDON_MECANIQUE.plancher, ABANDON_MECANIQUE.base + (NOTE_MAX - fiabiliteVoiture(monde, e, voitureDe(monde, e.id).fiabilite)) * ABANDON_MECANIQUE.parPoint) * facteurAbandon(monde, e.id);
+    const pMeca = chaleur * Math.max(ABANDON_MECANIQUE.plancher, ABANDON_MECANIQUE.base + (NOTE_MAX - fiabiliteVoiture(monde, e, voitureDe(monde, e.id).fiabilite, numeroVoiture(monde, e.id, p.id))) * ABANDON_MECANIQUE.parPoint) * facteurAbandon(monde, e.id);
     const pIncBase = (INCIDENT.base + (NOTE_MAX - (p.competences['regularite'] ?? NOTE_DEFAUT)) * INCIDENT.parPoint)
       * (gp.pluie ? INCIDENT.multiplicateurPluie : 1) * (circuit.exigences.risqueAccident / INCIDENT.risqueReference);
     const pInc = CONSIGNES.conduite[consignes.conduite].incident * (INCIDENT.base + (NOTE_MAX - (p.competences['regularite'] ?? NOTE_DEFAUT)) * INCIDENT.parPoint)
@@ -332,6 +335,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
   if (surPiste) {
     const cq = { ...circuit, sensibilites: circuit.sensibilitesQualif ?? circuit.sensibilites };
     const indQ = new Map([...ecuries.values()].map((e) => [e.id, indiceSurCircuit(monde, e, cq, mois)]));
+    const indQ2 = new Map([...ecuries.values()].map((e) => [e.id, indiceSurCircuit(monde, e, cq, mois, 2)]));
     // 13c-1 : part du rythme propre à la qualification (tour lancé réussi ou non, pneus tendres bien chauffés), indépendante de la course.
     const fq = tirageLocal(monde, 'qualifs.forme', gp.id);
     // D-209 : qualifications avec chronomètre (paramètre `qualifs.chrono`, 1 par défaut ; 0 = ancien calcul d'un bloc, pour les bancs).
@@ -341,7 +345,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const avecTrains = parametre(monde, 'course.trains', 1) > 0;
     const trainsDepart: Record<string, Train[]> = avecTrains ? Object.fromEntries(calcul.map((c) => [c.p.id, apresEssais(dotation(circuit), c.el?.programmes ?? [])])) : {};
     let trainsCourse = trainsDepart;
-    const rythmeQ = (c: (typeof calcul)[number], pluieDepart: boolean) => (indQ.get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, QUALIFS.aleaQualifPct * (pluieDepart ? MULTIPLICATEUR_ALEA_PLUIE : 1));
+    const rythmeQ = (c: (typeof calcul)[number], pluieDepart: boolean) => ((numeroVoiture(monde, c.e.id, c.p.id) === 2 ? indQ2 : indQ).get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, QUALIFS.aleaQualifPct * (pluieDepart ? MULTIPLICATEUR_ALEA_PLUIE : 1));
     if (chrono) {
       const hq = humiditesQualif(pluie, tempsS, tirageLocal(monde, 'qualifs.meteo', gp.id));
       const pilotesQ = calcul.map((c) => ({ id: c.p.id, ecurie: c.e.id, rythme: rythmeQ(c, false), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, ...(c.el?.facteurErreurQualif !== undefined ? { facteurErreur: c.el.facteurErreurQualif } : {}), bruitRadar: c.st.bruit / EVALUATION.bruitBase }));

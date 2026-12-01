@@ -57,6 +57,7 @@ export const TABLES = {
   operationsSponsors: 'operationsSponsors',
   // Phase 12a : pièces des voitures (versions) et projets de conception.
   pieces: 'pieces',
+  fabrications: 'fabrications',
   projetsConception: 'projetsConception',
   dilemmesTechniques: 'dilemmesTechniques',
   saisons: 'saisons',
@@ -611,7 +612,16 @@ export interface PieceVoiture {
   reglement: string;
   /** Saison de conception. */
   saison: number;
+  /** Montée sur la voiture 1 (référence des estimations) ; sans `sur`, montée sur les deux voitures (ancien format). */
   installee: boolean;
+  /** D-237 : voitures (1, 2) qui portent cette version ; absent : les deux si `installee`. */
+  sur?: number[];
+  /** D-237 : exemplaires fabriqués en réserve (rechanges), non montés. */
+  stock?: number;
+  /** D-237 : la version est conçue mais aucun exemplaire n'a encore été fabriqué. */
+  conceptionSeule?: boolean;
+  /** D-237 : efficacité estimée par le responsable à la fin de la conception (ce que voient le joueur et l'IA). */
+  estimee?: number;
   /** Phase 12b : défaut caché de durabilité (révélé en course) : la fiabilité de la voiture baisse tant qu'elle est montée. */
   fragile?: boolean;
 }
@@ -636,6 +646,27 @@ export interface DilemmeTechnique {
 }
 
 /** Phase 12a : projet de conception d'une nouvelle version de pièce (conception simplifiée : rythme normal, sans événement). */
+/** D-237 (B) : commande de fabrication d'une version déjà conçue (exemplaires fabriqués l'un après l'autre). */
+export interface Fabrication {
+  id: string;
+  ecurie: string;
+  /** Version à fabriquer (identifiant de PieceVoiture). */
+  piece: string;
+  type: string;
+  quantite: number;
+  /** Exemplaires déjà sortis. */
+  faits: number;
+  approche: 'normale' | 'acceleree' | 'urgente';
+  /** Jours restants pour l'exemplaire en cours, et durée d'un exemplaire. */
+  joursRestants: number;
+  joursUnite: number;
+  debut: DateJeu;
+  coutMEUR: number;
+  /** Exemplaires sortis défectueux (mis au rebut). */
+  rebuts?: number;
+  evenement?: string;
+}
+
 export interface ProjetConception {
   id: string;
   ecurie: string;

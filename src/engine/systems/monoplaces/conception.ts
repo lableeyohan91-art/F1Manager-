@@ -203,9 +203,9 @@ export function ecartMoyen(p: ParametresVoiture, circuits: Circuit[]): number {
 }
 
 /** Paramètres de la voiture si une pièce était remplacée par une autre (efficacité, concept). */
-export function avecPiece(monde: Monde, e: Ecurie, type: TypePiece, efficacite: number, concept: number, base?: ParametresVoiture): ParametresVoiture {
-  const p = { ...(base ?? parametresVoiture(monde, e)) };
-  const actuelle = piecesInstallees(monde, e.id).find((x) => x.type === type);
+export function avecPiece(monde: Monde, e: Ecurie, type: TypePiece, efficacite: number, concept: number, base?: ParametresVoiture, voiture = 1): ParametresVoiture {
+  const p = { ...(base ?? parametresVoiture(monde, e, voiture)) };
+  const actuelle = piecesInstallees(monde, e.id, voiture).find((x) => x.type === type);
   const retirer = actuelle ? effetPiece(type, actuelle.efficacite, actuelle.concept) : {};
   const ajouter = effetPiece(type, efficacite, concept);
   for (const k of new Set([...Object.keys(retirer), ...Object.keys(ajouter)])) (p as Record<string, number>)[k] = ((p as Record<string, number>)[k] ?? 0) - ((retirer as Record<string, number>)[k] ?? 0) + ((ajouter as Record<string, number>)[k] ?? 0);
@@ -267,7 +267,8 @@ export function motifRefusProjet(monde: Monde, auteur: string, prm: Record<strin
   if (enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length >= emplacements(monde, e.id, pole)) return 'Le pôle n’a plus d’équipe disponible.';
   const essais = prm['essais'];
   if (essais !== undefined && essais !== 'normaux' && essais !== 'renforces') return 'Essais : normaux ou renforcés.';
-  if (enveloppeRestante(monde, e.id) < coutTotal(type, facteurPaquet(monde)) + (essais === 'renforces' ? ESSAIS_RENFORCES.surcout * PIECES[type].coutProjetMEUR * facteurPaquet(monde) : 0)) return 'Le budget de développement de l’année ne couvre pas ce projet.';
+  // D-237 : la fabrication se paie à part (commande `fabrication.lancer`) ; le lancement ne demande que le coût de conception.
+  if (enveloppeRestante(monde, e.id) < PIECES[type].coutProjetMEUR * facteurPaquet(monde) + (essais === 'renforces' ? ESSAIS_RENFORCES.surcout * PIECES[type].coutProjetMEUR * facteurPaquet(monde) : 0)) return 'Le budget de développement de l’année ne couvre pas ce projet.';
   return null;
 }
 
@@ -404,7 +405,6 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   p.efficacite = r2(base + gain + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)));
   // Phase 12b, expertise : la conception et les essais font gagner du savoir propre au règlement dans les domaines de la pièce.
   apprendre(monde, e.id, type, r?.id, p.joursTotal + SOUFFLERIE.joursParHeure * (p.heures ?? 0) + SOUFFLERIE.joursParUniteCfd * (p.cfd ?? 0));
-  p.fabricationJoursRestants = PIECES[type].fabricationJours;
   if (p.echec) {
     // Phase 12b : projet devenu inutilisable (erreurs en cascade d'une équipe épuisée) ; l'expertise reste, l'argent est perdu.
     delete table(monde, TABLES.projetsConception)[p.id];
@@ -414,7 +414,24 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
     });
     return;
   }
-  depenser(monde, e.id, PROJETS.exemplaires * PIECES[type].coutUnitaireMEUR * facteurPaquet(monde));
+  // D-237 (A) : la conception donne une VERSION de la pièce, rangée à l'atelier ; rien n'est monté tant qu'elle n'est pas fabriquée
+  // (commande `fabrication.lancer`). L'équipe du pôle est libérée tout de suite. Le responsable estime la version (erreur selon sa
+  // corrélation, la fatigue du pôle et les heures de soufflerie) : c'est cette estimation que voient le joueur et l'IA.
+  delete table(monde, TABLES.projetsConception)[p.id];
+  const liste = versions(monde, e.id, type);
+  const piece = ajouterPiece(monde, {
+    ecurie: e.id, type, version: (liste.at(-1)?.version ?? 0) + 1, efficacite: p.efficacite ?? EFFICACITE_REFERENCE, concept: p.concept,
+    reglement: r?.id ?? '', saison: monde.date.annee, installee: false, sur: [], stock: 0, conceptionSeule: true,
+    ...(p.defaut?.type === 'fragile' ? { fragile: true } : {}),
+  });
+  const sigma = (PROJETS.ecartEstimation * (1.5 - correlation(monde, e.id, pole) / 20) * (1 + fatiguePole(monde, e.id, pole) / 100)) / Math.sqrt(1 + (p.heures ?? 0) / SOUFFLERIE.heuresValidation)
+    * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1);
+  piece.estimee = r2(piece.efficacite + tirageLocal(monde, 'monoplaces.estimation', p.id).normale(0, sigma));
+  ajouterEvenement(monde, {
+    type: 'conception.terminee', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 1, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],
+    contexte: { projet: p.id, piece: type, version: piece.version, efficacite: piece.efficacite, estimee: piece.estimee, conception: true },
+    texte: `Version ${piece.version} de la pièce « ${PIECES[type].libelle.toLowerCase()} » conçue : prête à fabriquer.`,
+  });
 }
 
 /** Fin de fabrication : nouvelle version créée ; installée si le responsable l'estime meilleure (estimation imparfaite). */
@@ -583,12 +600,19 @@ function aleaExecution(monde: Monde, cle: string, s: number): number {
   return tirageLocal(monde, 'monoplaces.reconception', cle).normale(0, PROJETS.ecartExecution * Math.exp(-s / PROJETS.echelleSavoirExecution));
 }
 
+/** D-237 : versions encore utiles d'une écurie (montées sur une voiture, en réserve ou conçues à fabriquer). */
+function piecesUtiles(monde: Monde, idEcurie: string): PieceVoiture[] {
+  return (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((p) => p.ecurie === idEcurie && (p.installee || (p.sur?.length ?? 0) > 0 || (p.stock ?? 0) > 0 || p.conceptionSeule))
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
 /** Voiture de l'année suivante (semaine 1) : chaque pièce comble une part de l'écart à sa frontière ; coût d'une voiture neuve. */
 export function intersaison(monde: Monde, ecuries: Ecurie[]): void {
   const r = reglementEnVigueur(monde);
   for (const e of ecuries) {
     const gains: Record<string, number> = {};
-    for (const p of piecesInstallees(monde, e.id)) {
+    // D-237 : toutes les versions encore utiles (voiture 1, voiture 2, réserve, à fabriquer) profitent de la nouvelle voiture.
+    for (const p of piecesUtiles(monde, e.id)) {
       const type = p.type as TypePiece;
       if (!(type in PIECES)) continue;
       const s = savoirPiece(monde, e.id, type, r);
@@ -612,7 +636,7 @@ export function reconcevoir(monde: Monde, ecuries: Ecurie[], intensites: Record<
   const coupe = grandeReforme ? parametre(monde, 'reglement.coupeReforme', RECONCEPTION.coupeReforme) : 0;
   for (const e of ecuries) {
     const variations: Record<string, number> = {};
-    for (const p of piecesInstallees(monde, e.id)) {
+    for (const p of piecesUtiles(monde, e.id)) {
       const type = p.type as TypePiece;
       if (!(type in PIECES)) continue;
       const d = PIECES[type].domaines;

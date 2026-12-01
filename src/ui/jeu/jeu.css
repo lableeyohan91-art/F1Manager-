@@ -757,3 +757,16 @@ button.lien:hover { text-decoration: underline; }
 .telephone .prep-lignes li { padding: 6px 10px; }
 /* D-236 (A) : effet d'une option jusqu'à l'arrivée. */
 .eff.arrivee { justify-self: start; width: fit-content; font-weight: 700; border: 1px solid currentColor; border-radius: 6px; padding: 0 6px; }
+
+/* D-237 (B) : Technique → Fabrication (trois colonnes : pièce, versions, commande). */
+.fab-colonnes { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.4fr) minmax(300px, 1.6fr); gap: 12px; align-items: start; }
+.fab-colonnes .carte { margin: 0; }
+.fab-liste { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fab-liste li { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); cursor: pointer; }
+.fab-liste li:hover { border-color: #e10600; }
+.fab-liste li.actif { border-color: #e10600; box-shadow: 0 0 0 1px #e10600 inset; background: #1f1416; }
+.fab-liste.versions li { flex-direction: column; align-items: flex-start; gap: 3px; }
+.fab-liste li .badge.alerte { background: #e10600; color: #fff; }
+.fab-commande h4 { margin: 10px 0 6px; text-transform: uppercase; letter-spacing: .04em; font-size: .8rem; color: var(--muted); }
+.fab-commande .actions .btn.actif { border-color: #e10600; box-shadow: 0 0 0 1px #e10600 inset; }
+@media (max-width: 1000px) { .fab-colonnes { grid-template-columns: 1fr; } }

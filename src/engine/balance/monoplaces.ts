@@ -181,6 +181,29 @@ export const PROJETS = {
 };
 
 /**
+ * D-237 (B) — fabrication, séparée de la conception (porteur : « on sélectionne une pièce déjà conçue et on la fabrique dans un certain
+ * délai ; plus le délai est court, plus ça fatigue, plus il y a de risque d'erreur ») :
+ * - chaque exemplaire prend `fabricationJours` de la pièce (PIECES, valeurs F1M) × `duree` de l'approche, divisés par la vitesse du
+ *   département production (effectif, cohésion) ; les exemplaires sortent l'un après l'autre (voiture 1, voiture 2, puis rechanges) ;
+ * - coût : `coutUnitaireMEUR` × `cout` de l'approche, payé au lancement pour chaque exemplaire ;
+ * - risque : probabilité qu'un exemplaire sorte défectueux (`risque` + `risqueFatigue` × fatigue de l'atelier / 100) ; défectueux = moins
+ *   performant (perte d'efficacité tirée entre `defautMin` et `defautMax` points) ou fragile (part `partFragile`), révélé au montage ;
+ * - fatigue de l'atelier (département production, 0 à 100) : tend vers `charge` de l'approche × `fatigueParCharge`, comme les pôles ;
+ * - `quantiteMax` : exemplaires par commande (2 voitures et des rechanges).
+ * PROVISOIRE (D-120) : à mesurer (banc tools/banc-technique.mts).
+ */
+export const FABRICATION = {
+  approches: {
+    normale: { duree: 1, cout: 1, risque: 0.03, charge: 1 },
+    acceleree: { duree: 0.6, cout: 1.25, risque: 0.1, charge: 1.4 },
+    urgente: { duree: 0.35, cout: 1.5, risque: 0.22, charge: 1.8 },
+  },
+  risqueFatigue: 0.25, defautMin: 0.5, defautMax: 2, partFragile: 0.3, quantiteMax: 4,
+} as const;
+export type ApprocheFabrication = keyof typeof FABRICATION.approches;
+export const APPROCHES_FABRICATION = Object.keys(FABRICATION.approches) as ApprocheFabrication[];
+
+/**
  * Intersaison (fiche §6) : la voiture de l'année suivante comble `progression` de l'écart à la frontière sur chaque pièce (le savoir
  * préparé « pour la saison suivante » a déjà été versé au savoir du règlement, phase 8), avec la même exécution incertaine.
  */

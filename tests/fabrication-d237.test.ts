@@ -1,0 +1,86 @@
+/**
+ * D-237 (A, B) — la conception donne une version rangée à l'atelier ; la fabrication est une commande à part (quantité, approche), les
+ * exemplaires sortent l'un après l'autre (voiture 1, puis voiture 2), la voiture 2 peut donc porter une autre version ; format 48.
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  ajouterPiece, creerScenarioGrille2026, deserialiser, fabrications, indiceSurCircuit, numeroVoiture, piecesInstallees, serialiser, table, TABLES,
+  teamPrincipal, VERSION_FORMAT, versions, type Circuit, type Ecurie, type Monde,
+} from '../src/engine';
+import { FABRICATION, PIECES } from '../src/engine/balance/monoplaces';
+import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
+
+const sc = creerScenarioGrille2026(lireDonneesGrille2026());
+const ecurie = (m: Monde, id: string) => table(m, TABLES.ecuries)[id] as unknown as Ecurie;
+
+function monde() {
+  const m = sc.creerMonde(4);
+  ecurie(m, 'eq_williams').pilotee = true; // le joueur seul décide pour Williams (pas de délégation)
+  ecurie(m, 'eq_williams').delegationRecherche = false;
+  const moteur = sc.creerMoteur();
+  moteur.avancer(m, 3);
+  return { m, moteur, tp: teamPrincipal(m, 'eq_williams')! };
+}
+
+describe('D-237 — conception puis fabrication', () => {
+  it('la conception range une version à l’atelier, sans la monter, et libère l’équipe', () => {
+    const { m, moteur, tp } = monde();
+    expect(moteur.commandes.executer(m, { type: 'conception.lancer', auteur: tp.id, source: 'exterieur', parametres: { ecurie: 'eq_williams', type: 'aileron_avant', concept: 0 } })).toEqual({ ok: true });
+    const avant = piecesInstallees(m, 'eq_williams').find((p) => p.type === 'aileron_avant')!.id;
+    for (let i = 0; i < 20 && Object.values(table(m, TABLES.projetsConception)).some((p) => (p as unknown as { ecurie: string }).ecurie === 'eq_williams'); i++) moteur.avancer(m, 1);
+    const v = versions(m, 'eq_williams', 'aileron_avant').at(-1)!;
+    expect(v.conceptionSeule).toBe(true);
+    expect(v.estimee).toBeTypeOf('number');
+    expect(piecesInstallees(m, 'eq_williams').find((p) => p.type === 'aileron_avant')!.id).toBe(avant);
+  });
+
+  it('fabrication : validation, coût, exemplaires l’un après l’autre, voiture 1 puis voiture 2', () => {
+    const { m, moteur, tp } = monde();
+    const actuelle = piecesInstallees(m, 'eq_williams').find((p) => p.type === 'aileron_avant')!;
+    // Une version nettement meilleure, conçue (estimation juste), pas encore fabriquée.
+    const v = ajouterPiece(m, { ecurie: 'eq_williams', type: 'aileron_avant', version: actuelle.version + 1, efficacite: actuelle.efficacite + 3, estimee: actuelle.efficacite + 3, concept: actuelle.concept, reglement: '', saison: m.date.annee, installee: false, sur: [], stock: 0, conceptionSeule: true });
+    const fab = (prm: Record<string, unknown>, auteur = tp.id) => moteur.commandes.executer(m, { type: 'fabrication.lancer', auteur, source: 'exterieur', parametres: { ecurie: 'eq_williams', piece: v.id, ...prm } });
+    expect(fab({ quantite: 2, approche: 'normale' }, teamPrincipal(m, 'eq_mercedes')!.id).ok).toBe(false);
+    expect(fab({ quantite: 0, approche: 'normale' }).ok).toBe(false);
+    expect(fab({ quantite: FABRICATION.quantiteMax + 1, approche: 'normale' }).ok).toBe(false);
+    expect(fab({ quantite: 2, approche: 'eclair' }).ok).toBe(false);
+    const fi = (Object.values(table(m, TABLES.finances)) as unknown as { ecurie: string; depensesTechniques?: { projetsMEUR: number } }[]).find((f) => f.ecurie === 'eq_williams')!;
+    const depense = fi.depensesTechniques?.projetsMEUR ?? 0;
+    expect(fab({ quantite: 2, approche: 'acceleree' })).toEqual({ ok: true });
+    expect(fi.depensesTechniques!.projetsMEUR).toBeCloseTo(depense + 2 * PIECES.aileron_avant.coutUnitaireMEUR * FABRICATION.approches.acceleree.cout, 2);
+    expect(fab({ quantite: 1, approche: 'normale' }).ok).toBe(false); // une fabrication à la fois par pièce
+    // Exemplaires : la voiture 1 d'abord ; tant que la voiture 2 n'a pas le sien, les deux voitures diffèrent.
+    let vu2 = false;
+    for (let i = 0; i < 8 && fabrications(m, 'eq_williams').length; i++) {
+      moteur.avancer(m, 1);
+      const sur1 = piecesInstallees(m, 'eq_williams', 1).some((p) => p.id === v.id), sur2 = piecesInstallees(m, 'eq_williams', 2).some((p) => p.id === v.id);
+      if (sur2) expect(sur1).toBe(true);
+      if (sur1 && !sur2) vu2 = true;
+    }
+    expect(fabrications(m, 'eq_williams')).toHaveLength(0);
+    const montees = Object.values(m.evenements).filter((x) => x.type === 'fabrication.montee' && x.contexte['fabrication']);
+    const rebuts = Object.values(m.evenements).filter((x) => x.type === 'fabrication.rebut');
+    expect(montees.length + rebuts.length).toBe(2);
+    void vu2;
+  });
+
+  it('la voiture 2 peut porter une autre version que la voiture 1 (indices différents)', () => {
+    const { m } = monde();
+    const actuelle = piecesInstallees(m, 'eq_williams').find((p) => p.type === 'aileron_avant')!;
+    const v = ajouterPiece(m, { ecurie: 'eq_williams', type: 'aileron_avant', version: actuelle.version + 1, efficacite: actuelle.efficacite + 5, concept: actuelle.concept, reglement: '', saison: m.date.annee, installee: true, sur: [1] });
+    actuelle.sur = [2]; actuelle.installee = false;
+    void v;
+    const c = Object.values(table(m, TABLES.circuits))[0] as unknown as Circuit;
+    expect(indiceSurCircuit(m, ecurie(m, 'eq_williams'), c, undefined, 1)).toBeGreaterThan(indiceSurCircuit(m, ecurie(m, 'eq_williams'), c, undefined, 2));
+    const titulaires = (Object.values(table(m, TABLES.personnes)) as unknown as { id: string; ecurie?: string; poste: string; statut: string }[]).filter((p) => p.ecurie === 'eq_williams' && p.poste === 'pilote_titulaire' && p.statut === 'actif').map((p) => p.id).sort();
+    expect(titulaires.map((id) => numeroVoiture(m, 'eq_williams', id))).toEqual([1, 2]);
+  });
+
+  it('format 48 : une sauvegarde au format 47 reçoit la table des fabrications', () => {
+    const { m } = monde();
+    const texte = serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":47').replace('"fabrications":{}', '"fabricationsAncien":{}');
+    const migre = deserialiser(texte);
+    expect(migre.versionFormat).toBe(VERSION_FORMAT);
+    expect(migre.tables['fabrications']).toEqual({});
+  });
+});

@@ -415,6 +415,9 @@ const MIGRATIONS: Record<number, Migration> = {
   },
   // v46 → v47 (D-222) : héritage du team principal (`Ecurie.heritage`) : champ facultatif, relevé au prochain passage de la comptabilité.
   46: (m) => ({ ...m, versionFormat: 47 }),
+  // v47 → v48 (D-237) : fabrication séparée de la conception : table `fabrications` (vide), champs facultatifs des pièces (`sur`, `stock`,
+  // `conceptionSeule`, `estimee`). Les projets déjà en fabrication (ancien format) se terminent comme avant (montage sur les deux voitures).
+  47: (m) => { const t = (m as { tables: Record<string, unknown> }).tables; t['fabrications'] ??= {}; return { ...m, versionFormat: 48 }; },
 };
 
 export function serialiser(monde: Monde): string {

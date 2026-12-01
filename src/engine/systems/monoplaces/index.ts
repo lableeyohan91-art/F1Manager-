@@ -12,14 +12,18 @@ export * from './dilemmes';
 export * from './evenements';
 export * from './depenses';
 export * from './qualites';
+export * from './fabrication';
+import { avancerFabrications, commandeLancerFabrication, commandeMonterPiece, decisionsFabrication } from './fabrication';
 
 /** Chaque semaine : avancement des projets (conception, fabrication, installation), puis décisions de l'IA et des DT délégués. */
 export const systemeMonoplaces: Systeme = {
   nom: 'monoplaces.conception',
   executer({ monde, commanderIA }) {
     avancerProjetsConception(monde);
+    avancerFabrications(monde);
     lancerFileProjets(monde);
     decisionsConception(monde, (c) => commanderIA(c));
+    decisionsFabrication(monde, (c) => commanderIA(c));
   },
 };
 
@@ -28,7 +32,7 @@ import { systemeReculVoiture } from './recul';
 export function installerMonoplaces(moteur: Moteur): Moteur {
   moteur.ajouterSysteme(systemeMonoplaces);
   moteur.ajouterSysteme(systemeReculVoiture);
-  moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite).enregistrer(commandeFileProjets);
+  moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite).enregistrer(commandeFileProjets).enregistrer(commandeLancerFabrication).enregistrer(commandeMonterPiece);
   return moteur;
 }
 
