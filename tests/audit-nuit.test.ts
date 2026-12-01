@@ -138,7 +138,10 @@ describe('Audit — économie (phase 5 et sponsoring)', () => {
     const temoin = deserialiser(serialiser(m));
     expect(budget(170).ok).toBe(true); // D-166 : plus de délai entre deux modifications
     expect(facteurBudgetDeveloppement(m, 'eq_haas')).toBe(avant); // rien n'a encore été payé : aucun effet
-    moteur.avancer(m, 4); // l'écriture suivante paie le nouveau budget
+    // D-242 : la recherche ne prend plus une part fixe du budget : l'argent ne part qu'avec les projets ; on en engage un de plus ici.
+    const { depenser } = await import('../src/engine');
+    depenser(m, 'eq_haas', 20);
+    moteur.avancer(m, 4); // l'écriture suivante paie la dépense engagée
     sc.creerMoteur().avancer(temoin, 4);
     expect(facteurBudgetDeveloppement(m, 'eq_haas')).toBeGreaterThan(facteurBudgetDeveloppement(temoin, 'eq_haas'));
     const paye = facteurBudgetDeveloppement(m, 'eq_haas');

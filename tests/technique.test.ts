@@ -9,11 +9,14 @@ import { CONCEPTION_PROVISOIRE, LISTE_DOMAINES, PROGRAMMES, SAVOIR } from '../sr
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
+
+/** D-242 : ces tests portent sur les anciens programmes de recherche, gardés derrière le paramètre `recherche.programmes`. */
+const mondeProgrammes = (g: number) => { const w = sc.creerMonde(g); w.parametres = { ...(w.parametres ?? {}), 'recherche.programmes': 1 }; return w; };
 const ecurie = (m: Monde, id: string) => table(m, TABLES.ecuries)[id] as unknown as Ecurie;
 const CARACS = ['viragesLents', 'viragesRapides', 'vitessePointe', 'efficaciteAero', 'fiabilite', 'gestionPneus'] as const;
 
 function mondeJoueur(semaines = 3) {
-  const m = sc.creerMonde(1);
+  const m = mondeProgrammes(1);
   ecurie(m, 'eq_williams').pilotee = true;
   const moteur = sc.creerMoteur();
   moteur.avancer(m, semaines);
@@ -22,7 +25,7 @@ function mondeJoueur(semaines = 3) {
 
 describe('Phase 8a — règlements', () => {
   it('cycle complet sur 15 saisons : propositions, vote en deux tours, annonce environ deux saisons avant, entrée en vigueur, reconception', () => {
-    const m = sc.creerMonde(1);
+    const m = mondeProgrammes(1);
     const moteur = sc.creerMoteur();
     const vus = new Set<string>();
     for (let s = 0; s < 15; s++) {
@@ -77,7 +80,7 @@ describe('Phase 8a — règlements', () => {
   });
 
   it('vote du joueur par commande ; sans vote ni délégation, son écurie s’abstient', () => {
-    const m = sc.creerMonde(1);
+    const m = mondeProgrammes(1);
     ecurie(m, 'eq_williams').pilotee = true;
     const moteur = sc.creerMoteur();
     while (!propositions(m).length) moteur.avancer(m, 1);
@@ -174,7 +177,7 @@ describe('Phase 8 — format et déterminisme', () => {
 
   it('volumes bornés et déterminisme sur 12 saisons', () => {
     const run = () => {
-      const m = sc.creerMonde(4);
+      const m = mondeProgrammes(4);
       sc.creerMoteur().avancer(m, 52 * 12);
       return m;
     };

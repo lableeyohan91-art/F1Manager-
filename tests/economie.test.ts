@@ -46,7 +46,7 @@ describe('Phase 5a — économie', () => {
     moteur.avancer(m, 10);
     const fi = financesDe(m, 'eq_mercedes') as Finances;
     // Phase 12a : dépasser, c'est DÉPENSER (projets et fabrication), pas seulement annoncer un budget.
-    depenser(m, 'eq_mercedes', 60); // la direction décide de dépasser franchement
+    depenser(m, 'eq_mercedes', 75); // la direction décide de dépasser franchement (D-242 : la recherche ne prend plus une part fixe du budget, il reste plus de place sous le plafond)
     moteur.avancer(m, S - 9);
     expect(fi.historique[0]!.depassement).toBeGreaterThan(0.05 * PLAFOND_BUDGETAIRE_MEUR);
     expect(fi.historique[0]!.amendes).toBeGreaterThan(0);

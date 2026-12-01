@@ -9,6 +9,9 @@ import { LISTE_DOMAINES } from '../src/engine/balance/technique';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
+
+/** D-242 : ces tests portent sur les anciens programmes de recherche, gardés derrière le paramètre `recherche.programmes`. */
+const mondeProgrammes = (g: number) => { const w = sc.creerMonde(g); w.parametres = { ...(w.parametres ?? {}), 'recherche.programmes': 1 }; return w; };
 const personnes = (m: Monde) => Object.values(table(m, TABLES.personnes)) as unknown as Personne[];
 
 /** Un team principal rompt une promesse en privé envers un de ses pilotes. */
@@ -92,7 +95,7 @@ describe('Phase 8c — réputation perçue', () => {
 
 describe('Phase 8c — avant-projets de règlement', () => {
   it('seules les écuries qui en ont vent peuvent y orienter leur recherche ; perception approximative, puis exacte à la publication', () => {
-    const m = sc.creerMonde(1);
+    const m = mondeProgrammes(1);
     const moteur = sc.creerMoteur();
     while (!avantProjets(m).length) moteur.avancer(m, 1);
     const r = avantProjets(m)[0]!;

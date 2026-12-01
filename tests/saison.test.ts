@@ -67,7 +67,9 @@ describe('Phase 3 — saison abstraite', () => {
     // limite relevée de 4,5 à 5 Mo (mesuré : 4,62 Mo ; 4,30 Mo avant la phase 11). Critère compressé à 50 saisons vérifié à part.
     // Chantier gameplay (D-203) : 5,002 Mo mesurés (personnes 0,95 ; Grands Prix 0,87 ; relations 0,87). Les données de course ajoutées
     // (neutralisations, météo, explications) restent petites : la variation vient du déroulé de la partie. Limite relevée à 5,25 Mo.
-    expect(serialiser(m).length).toBeLessThan(5_250_000);
+    // D-242 : projets de recherche de l'IA (≈ 20 par écurie et par saison, événements bornés comme les autres) : 5,252 Mo mesurés ; limite
+    // relevée à 5,3 Mo.
+    expect(serialiser(m).length).toBeLessThan(5_300_000);
   }, 90_000); // référence locale ≈ 4 à 7 s
 
   it('tirages locaux : changer la météo d’une course ne change pas l’aléa des autres courses', () => {

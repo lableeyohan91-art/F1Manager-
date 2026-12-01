@@ -298,7 +298,8 @@ export function lancerProjet(monde: Monde, auteur: string, prm: Record<string, u
     const ev = ajouterEvenement(monde, {
       type: 'recherche.lancement', acteurs: [{ id: auteur, role: 'auteur' }, { id: idEcurie, role: 'ecurie' }], importance: 1, visibilite: 'prive',
       contexte: { projet: pr.id, piece: type, horizon: recherche, cout: cr },
-      texte: `Recherche lancée : ${def.libelle.toLowerCase()}, pour ${recherche === 'suivante' ? 'la saison suivante' : 'le futur règlement'}.`,
+      // Volumes bornés : le texte n'est écrit que pour l'écurie du joueur (le contexte suffit pour l'IA).
+      ...(ecurieDe(monde, idEcurie)?.pilotee ? { texte: `Recherche lancée : ${def.libelle.toLowerCase()}, pour ${recherche === 'suivante' ? 'la saison suivante' : 'le futur règlement'}.` } : {}),
     });
     pr.evenement = ev.id;
     table(monde, TABLES.projetsConception)[pr.id] = pr as unknown as Entite;
@@ -526,7 +527,7 @@ function avancerProjet(monde: Monde, p: ProjetConception): void {
       delete table(monde, TABLES.projetsConception)[p.id];
       ajouterEvenement(monde, {
         type: 'recherche.terminee', acteurs: [{ id: p.ecurie, role: 'ecurie' }], importance: 1, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],
-        contexte: { projet: p.id, piece: type, horizon: p.recherche }, texte: `Recherche terminée : ${PIECES[type].libelle.toLowerCase()} (${p.recherche === 'suivante' ? 'saison suivante' : 'futur règlement'}).`,
+        contexte: { projet: p.id, piece: type, horizon: p.recherche }, ...(ecurieDe(monde, p.ecurie)?.pilotee ? { texte: `Recherche terminée : ${PIECES[type].libelle.toLowerCase()} (${p.recherche === 'suivante' ? 'saison suivante' : 'futur règlement'}).` } : {}),
       });
     }
     return;

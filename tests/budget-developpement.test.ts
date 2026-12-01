@@ -21,7 +21,8 @@ function saisons(montant: number) {
     utile = budgetDeveloppementUtile(m, EC);
     for (let k = 0; k < 51; k += 4) {
       mo.avancer(m, Math.min(4, 51 - k));
-      for (const ev of Object.values(m.evenements) as Evenement[]) if (ev.type === 'conception.terminee' && ev.acteurs.some((x) => x.id === EC)) vues.add(ev.id);
+      for (const ev of Object.values(m.evenements) as Evenement[]) // D-242 : la recherche prend des emplacements : on compte les projets menés à bien (conception et recherche).
+      if ((ev.type === 'conception.terminee' || ev.type === 'recherche.terminee') && ev.acteurs.some((x) => x.id === EC)) vues.add(ev.id);
     }
   }
   return { utile, pieces: vues.size };
