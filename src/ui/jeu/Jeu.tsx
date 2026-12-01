@@ -24,16 +24,21 @@ import { EcranCircuits } from './Circuits';
 import { CourseDirect } from './CourseDirect';
 import { TraceStatique } from './PisteDirect';
 import { QualifDirect } from './QualifDirect';
+import { EcranCalendrier } from './Calendrier';
 import './jeu.css';
 import './theme.css';
 import { Depeches, nouvellesDepeches, reactionsSupporters, resultatGrandPrix, type Depeche } from './Depeches';
 
-export type Ecran = 'tableau' | 'actualites' | 'equipe' | 'marche' | 'technique' | 'finances' | 'championnat' | 'circuits' | 'archives' | 'direction' | 'reglages';
-/** Sur téléphone, les 4 premiers écrans sont dans la barre du bas ; les autres derrière « Plus ». */
-const PRINCIPAUX = 4;
+export type Ecran = 'tableau' | 'actualites' | 'equipe' | 'marche' | 'technique' | 'calendrier' | 'finances' | 'championnat' | 'circuits' | 'archives' | 'direction' | 'reglages';
+/**
+ * Sur téléphone, les `PRINCIPAUX` premiers écrans sont toujours dans la barre ; les autres derrière « Plus », en bas (porteur, 01/12 :
+ * « remplis-la d'un max de raccourcis ; l'onglet Technique est important ; laisse Plus en bas pour les trucs moins utilisés »).
+ */
+const PRINCIPAUX = 7;
 const NAV: [Ecran, string, string][] = [
-  ['tableau', 'Accueil', '◉'], ['actualites', 'Actualités', '✉'], ['equipe', 'Équipe', '☰'], ['marche', 'Marché', '⇄'], ['technique', 'Technique', '⚙'],
-  ['finances', 'Finances', '€'], ['championnat', 'Championnat', '🏁'], ['circuits', 'Circuits', '◎'], ['archives', 'Archives', '★'], ['direction', 'Direction', '⚖'], ['reglages', 'Réglages', '⋯'],
+  ['tableau', 'Accueil', '◉'], ['actualites', 'Messages', '✉'], ['equipe', 'Équipe', '☰'], ['marche', 'Marché', '⇄'], ['technique', 'Technique', '⚙'],
+  ['calendrier', 'Calendrier', '▦'], ['finances', 'Finances', '€'],
+  ['championnat', 'Championnat', '🏁'], ['circuits', 'Circuits', '◎'], ['archives', 'Archives', '★'], ['direction', 'Direction', '⚖'], ['reglages', 'Réglages', '⋯'],
 ];
 
 let scenario: Scenario | null = null;
@@ -153,6 +158,7 @@ export function Jeu() {
             {!courseDirect && ecran === 'equipe' && <EcranEquipe partie={p} nav={nav} />}
             {!courseDirect && ecran === 'marche' && <EcranMarche partie={p} nav={nav} />}
             {!courseDirect && ecran === 'technique' && <EcranTechnique partie={p} nav={nav} />}
+            {!courseDirect && ecran === 'calendrier' && <EcranCalendrier partie={p} nav={nav} />}
             {!courseDirect && ecran === 'finances' && <EcranFinances partie={p} nav={nav} />}
             {!courseDirect && ecran === 'championnat' && <EcranChampionnat partie={p} />}
             {!courseDirect && ecran === 'circuits' && <EcranCircuits partie={p} />}

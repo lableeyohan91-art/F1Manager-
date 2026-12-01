@@ -32,7 +32,7 @@ export const chargerFiches = () => (cache ??= import('../../../data/grille-2026/
 
 function Barre({ libelle, v }: { libelle: string; v: number }) {
   return (
-    <div class="jauge">
+    <div class="jauge-fiche">
       <span>{libelle}</span>
       <span class="piste"><span style={{ width: `${v}%`, background: v >= 65 ? 'var(--green)' : v >= 35 ? 'var(--text)' : 'var(--muted)' }} /></span>
       <span class="num">{v}</span>

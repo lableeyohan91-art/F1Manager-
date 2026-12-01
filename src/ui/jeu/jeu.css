@@ -59,9 +59,12 @@
 .point-alerte { width: 10px; height: 10px; border-radius: 50%; background: var(--yellow); display: inline-block; }
 .carte.attention { border-color: var(--yellow); }
 .retour { color: var(--green); }
-.jauge { display: grid; grid-template-columns: minmax(90px, 40%) 1fr 30px; gap: 8px; align-items: center; margin: 4px 0; font-size: .9rem; }
-.jauge .piste { background: var(--panel-2); border-radius: 6px; height: 10px; overflow: hidden; }
-.jauge .piste span { display: block; height: 100%; }
+/* Fiche personnage et circuits : libellé, barre, note (porteur 01/12 : lignes coupées ; la classe « jauge » servait aussi aux barres
+   fines de 9 px, d'où la hauteur écrasée). */
+.jauge-fiche { display: grid; grid-template-columns: minmax(90px, 40%) 1fr 30px; gap: 8px; align-items: center; margin: 4px 0; font-size: .9rem; line-height: 1.35; min-height: 1.6em; }
+.jauge-fiche > span:first-child { white-space: normal; overflow-wrap: anywhere; }
+.jauge-fiche .piste { background: var(--panel-2); border-radius: 6px; height: 10px; overflow: hidden; }
+.jauge-fiche .piste span { display: block; height: 100%; }
 .etat-offre { font-size: .8rem; white-space: nowrap; }
 .etat-offre.acceptee { color: var(--green); }
 .etat-offre.refusee, .etat-offre.expiree { color: #ff8a80; }
@@ -138,9 +141,10 @@ button.lien:hover { text-decoration: underline; }
   .carte-circuit { max-height: calc(62 * var(--vh)); }
   .jeu-page { padding: 6px 10px 10px; }
   /* Les 11 écrans ne tiennent pas en hauteur : 4 principaux + « Plus », qui déplie la barre sur deux colonnes, par-dessus le contenu. */
-  .jeu-nav button { min-height: 44px; }
+  .jeu-nav button { min-height: 40px; }
   .jeu-nav button.secondaire { display: none; }
-  .jeu-nav button.plus { display: flex; }
+  .jeu-nav button.plus { display: flex; margin-top: auto; }
+  .jeu-nav.ouvert button.plus { margin-top: 0; }
   .jeu-nav.ouvert { display: grid; grid-template-columns: repeat(2, var(--rail)); grid-auto-rows: 44px; align-content: start; width: calc(2 * var(--rail) + env(safe-area-inset-left)); box-shadow: 6px 0 16px rgba(0,0,0,.5); }
   .jeu-nav.ouvert button.secondaire { display: flex; }
 }
@@ -796,3 +800,19 @@ button.lien:hover { text-decoration: underline; }
 .meca-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
 .meca-barre { height: 6px; }
 .meca-vie { font-weight: 700; text-align: right; }
+/* D-249 : calendrier */
+.cal-entete { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cal-groupe h4 { margin: 12px 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.cal-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cal-ligne { display: grid; grid-template-columns: 110px 1fr; gap: 2px 10px; padding: 8px 12px; background: var(--panel-2); border-radius: 8px; border-left: 4px solid var(--muted); cursor: pointer; }
+.cal-ligne:hover { filter: brightness(1.15); }
+.cal-ligne .cal-detail { grid-column: 2; }
+.cal-type { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); align-self: center; }
+.cal-ligne.course { border-left-color: #e10600; }
+.cal-ligne.echeance { border-left-color: var(--yellow); }
+.cal-ligne.technique { border-left-color: #4aa3df; }
+.cal-ligne.marche { border-left-color: var(--green); }
+.cal-ligne.urgente { background: #2a1416; }
+.cal-ligne.passe { opacity: .55; }
+.cal-puce { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; background: var(--muted); }
+.cal-puce.course { background: #e10600; } .cal-puce.echeance { background: var(--yellow); } .cal-puce.technique { background: #4aa3df; } .cal-puce.marche { background: var(--green); }

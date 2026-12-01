@@ -41,7 +41,7 @@ function Jauge({ libelle, v, max = 20 }: { libelle: string; v: number; max?: num
   const pct = Math.max(0, Math.min(100, (v / max) * 100));
   const couleur = max === 20 ? (v >= 16 ? 'var(--purple)' : v >= 13 ? 'var(--green)' : v >= 9 ? 'var(--text)' : 'var(--yellow)') : pct >= 60 ? 'var(--green)' : pct >= 35 ? 'var(--yellow)' : '#ff8a80';
   return (
-    <div class="jauge">
+    <div class="jauge-fiche">
       <span>{libelle}</span>
       <span class="piste"><span style={{ width: `${pct}%`, background: couleur }} /></span>
       <span class="num">{Math.round(v)}</span>
