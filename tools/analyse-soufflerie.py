@@ -1,6 +1,6 @@
 import json,statistics as st
-V=['REF','V0','V1','V2','V3']
-lib={'REF':'v1.28 sans D-246','V0':'pilotage seul, sans effet direct','V1':'effet direct modéré (0,5)','V2':'effet modéré + barème ×2','V3':'effet fort (1) + barème ×2'}
+V=['REF','V0','V3','V4']
+lib={'V4':'D-247 : effet fort + barème ×2 + conception accélérée','REF':'v1.28 sans D-246','V0':'pilotage seul, sans effet direct','V1':'effet direct modéré (0,5)','V2':'effet modéré + barème ×2','V3':'effet fort (1) + barème ×2'}
 petites=['eq_haas','eq_cadillac','eq_aston','eq_audi','eq_alpine','eq_racingbulls']
 print('| Indicateur | '+' | '.join(f'{v} {lib[v]}' for v in V)+' |'); print('|---'*(len(V)+1)+'|')
 R={}

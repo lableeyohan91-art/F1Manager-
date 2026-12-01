@@ -28,3 +28,19 @@
 2. **Barème plus marqué** (×3) avec un effet direct plus fort (1,5 à 2), pour voir le plafond de ce levier.
 3. Équilibrage de la quantité : limiter le nombre de pièces neuves par saison pour tous (règlement fictif « nombre de
    mises à jour »), ce qui réduit l'avantage de l'argent.
+
+## Complément : réglage D-247 (effet fort + barème ×2 + conception accélérée), même mesure, sans usure mécanique
+
+| Indicateur | Réf. v1.28 | V3 (effet fort + barème ×2) | **V4 = D-247** |
+|---|---|---|---|
+| Écart d'indice 1re – dernière voiture | 3,31 | 2,88 | **2,62** (−21 %) |
+| Champions constructeurs différents / 10 saisons | 4,6 | 4,2 | 4,4 |
+| Remontées (+3 places) / 10 saisons | 10,0 | 11,1 | **12,4** (+24 %) |
+| Place moyenne des 6 petites écuries | 7,35 | 7,36 | 7,33 |
+| Place des 6 petites en saison 10 | 5,99 | 5,97 | 6,35 |
+| Haas (place moyenne) | 8,3 | 8,6 | **7,7** |
+
+Lecture franche : la grille **se resserre nettement** et bouge plus (plus de remontées), sans écrasement des grandes écuries
+(Ferrari 3,6, Mercedes 4,2, McLaren 4,2). Mais **la place moyenne des petites écuries ne bouge pas** : l'écart de voiture se réduit,
+pas encore assez pour inverser les classements, qui dépendent aussi des pilotes et de l'argent. Objectif « rattraper » **partiellement
+atteint** (écart, mobilité), non atteint sur le classement moyen. Tableau complet : `tableau-d247.md`.
