@@ -110,9 +110,9 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
             const t = p.type as TypePiece, fab = p.fabricationJoursRestants !== undefined;
             return (
               <li key={p.id}>
-                <div class="tp-nom"><strong>{PIECES[t].libelle}</strong><span class="petit muted">{libConcept(t, p.concept)}{p.essaisRenforces ? ' · essais renforcés' : ''}</span></div>
+                <div class="tp-nom"><strong>{p.recherche ? '🔬 ' : ''}{PIECES[t].libelle}</strong><span class="petit muted">{p.recherche ? `recherche pour ${p.recherche === 'suivante' ? 'la saison suivante' : 'le futur règlement'}` : libConcept(t, p.concept)}{p.essaisRenforces ? ' · essais renforcés' : ''}</span></div>
                 <div class="tp-etat">
-                  <span class="petit">{fab ? `🔧 Fabrication : ${Math.max(0, Math.ceil(p.fabricationJoursRestants!))} jours` : `✏️ Conception : ${Math.round(100 * avancement(p))} % · ${Math.max(0, Math.ceil(p.joursRestants))} jours`}</span>
+                  <span class="petit">{fab ? `🔧 Fabrication : ${Math.max(0, Math.ceil(p.fabricationJoursRestants!))} jours` : `${p.recherche ? '🔬 Recherche' : '✏️ Conception'} : ${Math.round(100 * avancement(p))} % · ${Math.max(0, Math.ceil(p.joursRestants))} jours`}</span>
                   <span class="barre"><span style={{ width: `${Math.round(100 * avancement(p))}%`, background: fab ? 'var(--green)' : 'var(--yellow)' }} /></span>
                   {!fab && <span class="petit muted">vitesse × {facteurIngenieurs(m, p).toLocaleString('fr-FR', { maximumFractionDigits: 2 })}{p.prioritaire ? ' · prioritaire' : ''}</span>}
                 </div>

@@ -1125,3 +1125,11 @@ Aucun code à ce stade.
 - Délais fixes par exemplaire : normale 15 jours (coût × 1), accélérée 10 jours (× 1,25), urgente 7 jours (× 2, « punition » du manque d'anticipation) ; la qualité du département production réduit le risque de rebut.
 - Chaque saison (et une nouvelle partie) commence avec les deux voitures identiques et 3 exemplaires de chaque pièce (deux montés, un en réserve).
 - IA : une pièce cassée est refabriquée en urgente si le Grand Prix suivant est à moins de 10 jours, en accélérée à moins de 15, sinon en normale.
+
+## [Recherche dans les emplacements, version 1.27] — 01/12/2026
+
+### Modifié (D-242)
+- La recherche passe par des **projets de recherche** (une pièce, un horizon : saison suivante ou règlement annoncé / proposé) qui prennent un emplacement du pôle, le même que la conception : il faut choisir entre concevoir et rechercher. Les anciens programmes sont arrêtés (format 50, savoir gardé).
+- Technique → Recherche et avenir : carte « Recherche » (occupation des emplacements, horizon, bouton « Rechercher » par pièce avec coût et durée) ; les projets de recherche apparaissent dans « Projets en cours ».
+- IA : recherche selon la saison (conception d'abord, voiture suivante ensuite) et sa situation (écurie distancée, réforme à venir).
+- Rapport `docs/rapports/technique-v2/recherche-rapport.md` et banc `tools/banc-recherche.mts`.

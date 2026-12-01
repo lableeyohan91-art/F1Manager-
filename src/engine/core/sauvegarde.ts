@@ -424,6 +424,9 @@ const MIGRATIONS: Record<number, Migration> = {
     for (const g of Object.values(gps)) if (g.termine) g.cassesFaites = true;
     return { ...m, versionFormat: 49 };
   },
+  // v49 → v50 (D-242) : la recherche passe par des projets dans les emplacements des pôles ; les anciens programmes sont arrêtés (le savoir
+  // déjà acquis est gardé).
+  49: (m) => { const t = (m as { tables: Record<string, unknown> }).tables; t['programmes'] = {}; return { ...m, versionFormat: 50 }; },
 };
 
 export function serialiser(monde: Monde): string {

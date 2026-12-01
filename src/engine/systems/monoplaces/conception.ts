@@ -10,7 +10,7 @@
  */
 
 import {
-  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, TYPES_PIECES, type TypePiece,
+  DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, SOUFFLERIE, TYPES_PIECES, type TypePiece,
 } from '../../balance/monoplaces';
 import { USURE_SUCCES } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -267,6 +267,14 @@ export function motifRefusProjet(monde: Monde, auteur: string, prm: Record<strin
   if (enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length >= emplacements(monde, e.id, pole)) return 'Le pôle n’a plus d’équipe disponible.';
   const essais = prm['essais'];
   if (essais !== undefined && essais !== 'normaux' && essais !== 'renforces') return 'Essais : normaux ou renforcés.';
+  // D-242 : projet de recherche : horizon « saison suivante » ou un règlement futur annoncé ou proposé.
+  const recherche = prm['recherche'];
+  if (recherche !== undefined) {
+    const r = table(monde, TABLES.reglements)[String(recherche)] as unknown as Reglement | undefined;
+    if (recherche !== 'suivante' && !(r && (r.statut === 'annonce' || r.statut === 'propose'))) return 'Recherche : pour la saison suivante ou un règlement annoncé ou proposé.';
+    if (enveloppeRestante(monde, e.id) < PIECES[type].coutProjetMEUR * RECHERCHE_PROJETS.cout * facteurPaquet(monde)) return 'Le budget de développement de l’année ne couvre pas ce projet de recherche.';
+    return null;
+  }
   // D-237 : la fabrication se paie à part (commande `fabrication.lancer`) ; le lancement ne demande que le coût de conception.
   if (enveloppeRestante(monde, e.id) < PIECES[type].coutProjetMEUR * facteurPaquet(monde) + (essais === 'renforces' ? ESSAIS_RENFORCES.surcout * PIECES[type].coutProjetMEUR * facteurPaquet(monde) : 0)) return 'Le budget de développement de l’année ne couvre pas ce projet.';
   return null;
@@ -281,6 +289,21 @@ export function lancerProjet(monde: Monde, auteur: string, prm: Record<string, u
   // D-181 : essais renforcés (plus cher, résultat plus sûr).
   const essais = prm['essais'] === 'renforces';
   const k = facteurPaquet(monde);
+  // D-242 : projet de recherche (même emplacement, autre résultat : du savoir pour l'horizon choisi).
+  const recherche = prm['recherche'] !== undefined ? String(prm['recherche']) : undefined;
+  if (recherche) {
+    const cr = r2(def.coutProjetMEUR * k * RECHERCHE_PROJETS.cout), jr = r2(def.conceptionJours * k * RECHERCHE_PROJETS.jours);
+    const pr: ProjetConception = { id: `rch_${idEcurie.replace(/^eq_/, '')}_${type}_${monde.date.annee}_${monde.date.semaine}`, ecurie: idEcurie, type, concept: 0, joursRestants: jr, joursTotal: jr, debut: { ...monde.date }, coutMEUR: cr, recherche, rythme: 'normal' };
+    depenser(monde, idEcurie, cr);
+    const ev = ajouterEvenement(monde, {
+      type: 'recherche.lancement', acteurs: [{ id: auteur, role: 'auteur' }, { id: idEcurie, role: 'ecurie' }], importance: 1, visibilite: 'prive',
+      contexte: { projet: pr.id, piece: type, horizon: recherche, cout: cr },
+      texte: `Recherche lancée : ${def.libelle.toLowerCase()}, pour ${recherche === 'suivante' ? 'la saison suivante' : 'le futur règlement'}.`,
+    });
+    pr.evenement = ev.id;
+    table(monde, TABLES.projetsConception)[pr.id] = pr as unknown as Entite;
+    return pr;
+  }
   const cout = r2(def.coutProjetMEUR * k * (essais ? 1 + ESSAIS_RENFORCES.surcout : 1));
   const p: ProjetConception = { id, ecurie: idEcurie, type, concept: r2(Number(prm['concept'])), joursRestants: r2(def.conceptionJours * k), joursTotal: r2(def.conceptionJours * k), debut: { ...monde.date }, coutMEUR: cout, ...(essais ? { essaisRenforces: true } : {}) };
   depenser(monde, idEcurie, cout);
@@ -495,7 +518,19 @@ function avancerProjet(monde: Monde, p: ProjetConception): void {
   const pole = PIECES[type].pole as Pole;
   const f = fatiguePole(monde, p.ecurie, pole);
   const rythme = rythmeDe(p);
-  const jours = 7 * productivite(monde, p.ecurie, pole) * facteurIngenieurs(monde, p) * RYTHMES.vitesse[rythme] * facteurProductivite(f);
+  const jours = 7 * vitesseProjet(monde, p);
+  if (p.recherche) {
+    // D-242 : un projet de recherche avance comme une conception ; son savoir est versé par la recherche (technique) ; à la fin, l'équipe est libérée.
+    p.joursRestants = r2(p.joursRestants - jours);
+    if (p.joursRestants <= 0) {
+      delete table(monde, TABLES.projetsConception)[p.id];
+      ajouterEvenement(monde, {
+        type: 'recherche.terminee', acteurs: [{ id: p.ecurie, role: 'ecurie' }], importance: 1, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],
+        contexte: { projet: p.id, piece: type, horizon: p.recherche }, texte: `Recherche terminée : ${PIECES[type].libelle.toLowerCase()} (${p.recherche === 'suivante' ? 'saison suivante' : 'futur règlement'}).`,
+      });
+    }
+    return;
+  }
   if (rythme === 'intensif') {
     // Surcoût variable (D-170 Q11) : heures supplémentaires, plus chères quand l'équipe est fatiguée ; stress du responsable.
     depenser(monde, p.ecurie, FATIGUE.surcout * p.coutMEUR * Math.min(1, jours / p.joursTotal) * (1 + f / 100));
@@ -506,6 +541,12 @@ function avancerProjet(monde: Monde, p: ProjetConception): void {
   presenterEvenement(monde, p, (d) => creerDilemme(monde, d), (x) => conceptAlternatif(monde, x));
   alertesResponsables(monde, p);
   if (p.joursRestants <= 0 && table(monde, TABLES.projetsConception)[p.id] && !dilemmes(monde).some((d) => d.projet === p.id)) terminerConception(monde, p);
+}
+
+/** Vitesse d'un projet (jours de travail par jour de calendrier) : productivité du pôle, ingénieurs affectés, rythme, fatigue. */
+export function vitesseProjet(monde: Monde, p: ProjetConception): number {
+  const pole = PIECES[p.type as TypePiece].pole as Pole;
+  return productivite(monde, p.ecurie, pole) * facteurIngenieurs(monde, p) * RYTHMES.vitesse[rythmeDe(p)] * facteurProductivite(fatiguePole(monde, p.ecurie, pole));
 }
 
 /** Incidents d'exécution (difficultés normales et erreurs dues à la fatigue) : détectés (retard) ou non (défaut caché). */
@@ -730,6 +771,7 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
     }
     const voulue = partSouffleriePolitique(monde, e);
     if ((e.souffleriePartRecherche ?? SOUFFLERIE.partRechercheDefaut) !== voulue) commander({ type: 'conception.soufflerie', auteur: auteur.id, parametres: { ecurie: e.id, partRecherche: voulue } });
+    decisionsRechercheIA(monde, e, auteur.id, commander);
     const enCoursListe = projets(monde, e.id);
     const libres = (['aero', 'conception'] as Pole[]).filter((pole) => enCoursListe.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length < emplacements(monde, e.id, pole));
     // L'IA garde de quoi payer ses programmes de recherche quand ils ne sont pas encore lancés (début de partie) : sinon les projets
@@ -757,6 +799,39 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
       const prm = { ecurie: e.id, type: x.t, concept: x.concept };
       if (motifRefusProjet(monde, auteur.id, prm)) continue;
       commander({ type: 'conception.lancer', auteur: auteur.id, parametres: prm });
+    }
+  }
+}
+
+/**
+ * D-242 — IA (et directeur technique délégué) : emplacements consacrés à la recherche selon le moment de la saison (la conception d'abord,
+ * puis la voiture suivante), +1 pour une écurie distancée ou une réforme qui entre en vigueur la saison suivante, −1 pour un prétendant
+ * avant la fin de saison. Horizon : la réforme à venir (annoncée ou proposée), sinon la saison suivante. Pièce : la plus touchée par la
+ * réforme, sinon au jugement (tirage propre à l'écurie).
+ */
+function decisionsRechercheIA(monde: Monde, e: Ecurie, auteur: string, commander: Commander): void {
+  const R = RECHERCHE_PROJETS, sem = monde.date.semaine;
+  const futur = reglementAnnonce(monde);
+  const horizon = futur && futur.debut > monde.date.annee ? futur.id : 'suivante';
+  const force = forceEcurie(monde, e.id);
+  let cible = R.emplacementsIA[sem < R.semaineMilieu ? 0 : sem < R.semaineFin ? 1 : 2]!;
+  if (force <= IA_RECHERCHE.forceDistancee || (futur && futur.debut === monde.date.annee + 1)) cible++;
+  if (force >= IA_RECHERCHE.forcePretendant && sem < R.semaineFin) cible--;
+  const f = tirageLocal(monde, 'recherche.projets', e.id, monde.date.annee, sem);
+  for (const pole of ['aero', 'conception'] as Pole[]) {
+    const max = Math.max(0, Math.min(emplacements(monde, e.id, pole), cible));
+    const liste = projets(monde, e.id).filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined);
+    let n = liste.filter((p) => p.recherche).length;
+    const occupes = new Set(liste.map((p) => p.type));
+    const candidats = TYPES_PIECES.filter((t) => PIECES[t].pole === pole && !occupes.has(t))
+      .map((t) => ({ t, score: f.suivant() + (futur && horizon === futur.id ? PIECES[t].domaines.reduce((a, d) => a + (futur.intensites[d] ?? 0), 0) : 0) }))
+      .sort((a, b) => b.score - a.score || (a.t < b.t ? -1 : 1));
+    for (const c of candidats) {
+      if (n >= max || liste.length + n - liste.filter((p) => p.recherche).length >= emplacements(monde, e.id, pole)) break;
+      const prm = { ecurie: e.id, type: c.t, concept: 0, recherche: horizon };
+      if (motifRefusProjet(monde, auteur, prm)) continue;
+      commander({ type: 'conception.lancer', auteur, parametres: prm });
+      n++;
     }
   }
 }

@@ -17,7 +17,7 @@ import { Sponsors } from './Sponsors';
 import { AvenirVoiture, CarteCircuits, DilemmesTechniques, NouveauProjet, ProjetsEnCours } from './Voiture';
 import type { TypePiece } from '../../engine/balance/monoplaces';
 import { Garage } from './Garage';
-import { AtelierFabrication } from './Fabrication';
+import { AtelierFabrication, ProjetsRecherche } from './Fabrication';
 import { CartePersonnalisation } from './Livree';
 import { VERSION } from '../version';
 
@@ -169,32 +169,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
           {profil.map((d) => <li key={d.domaine} class="ligne-rang"><span>{d.libelle}</span><span class={`num rang ${d.rang <= 3 ? 'bon' : d.rang > nbEcuries - 3 ? 'faible' : ''}`}>{d.rang}<sup>{d.rang === 1 ? 'er' : 'e'}</sup></span></li>)}
         </ul>
       </div>
-          <div class="carte">
-        <h3>Programmes de recherche</h3>
-        <Delegation partie={partie} domaine="recherche" nav={nav} />
-        {progs.length === 0 && <p class="muted">Aucun programme.</p>}
-        <ul class="liste-faits">
-          {progs.map((p) => <li key={p.id}>Emplacement {p.emplacement} : <strong>{DOMAINES[p.domaine as keyof typeof DOMAINES]?.libelle ?? p.domaine}</strong>, horizon {p.horizon === 'actuelle' ? 'voiture actuelle' : p.horizon === 'suivante' ? 'saison suivante' : 'futur règlement'}, {pct(p.part)} des moyens{p.statut === 'suspendu' ? ' (suspendu)' : ''}{p.remiseEnRoute > 0 ? `, remise en route ${p.remiseEnRoute} sem.` : ''}</li>)}
-        </ul>
-        {!deleguee && (
-          <>
-            <div class="ligne-champs">
-              <label class="champ">Emplacement <select value={emplacement} onChange={(v) => setEmplacement(Number((v.target as HTMLSelectElement).value))}>{Array.from({ length: PROGRAMMES.emplacements }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
-              <label class="champ">Domaine <select value={domaine} onChange={(v) => setDomaine((v.target as HTMLSelectElement).value)}>{LISTE_DOMAINES.map((d) => <option key={d} value={d}>{DOMAINES[d].libelle}</option>)}</select></label>
-              <label class="champ">Horizon <select value={horizon} onChange={(v) => setHorizon((v.target as HTMLSelectElement).value)}>
-                <option value="actuelle">Voiture actuelle</option><option value="suivante">Saison suivante</option>
-                {futurs.map((r) => <option key={r.id} value={r.id}>Règlement {ORIENTATIONS[r.orientation as keyof typeof ORIENTATIONS]?.libelle ?? r.orientation} ({r.statut === 'brouillon' ? 'rumeur' : r.statut})</option>)}
-              </select></label>
-              <label class="champ">Part des moyens <select value={part} onChange={(v) => setPart((v.target as HTMLSelectElement).value)}>{[0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35].map((x) => <option key={x} value={String(x)}>{pct(x)}</option>)}</select></label>
-            </div>
-            <div class="actions">
-              <button class="btn principal" onClick={() => { noter(commander(partie, 'recherche.programme', { ecurie: e.id, emplacement, domaine, horizon, part: Number(part) }), 'Programme défini.'); nav.rafraichir(); }}>Définir le programme</button>
-              <button class="btn" onClick={() => { noter(commander(partie, 'recherche.suspendre', { ecurie: e.id, emplacement }), 'Programme suspendu.'); nav.rafraichir(); }}>Suspendre</button>
-            </div>
-            <p class="muted petit">La recherche prend sur les moyens de développement de la voiture actuelle ({pct(PROGRAMMES.partTotaleMax)} au plus). Changer de domaine impose une remise en route.</p>
-          </>
-        )}
-      </div>
+          <ProjetsRecherche partie={partie} nav={nav} />
         </>
       )}
     </>

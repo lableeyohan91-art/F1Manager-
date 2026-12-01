@@ -139,3 +139,22 @@ describe('D-241 — délais fixes par pièce et réserve de départ', () => {
     expect(piecesInstallees(w, 'eq_williams').every((p) => p.stock === FABRICATION.stockDepart)).toBe(true);
   });
 });
+
+describe('D-242 — projets de recherche dans les emplacements des pôles', () => {
+  it('un projet de recherche prend un emplacement, verse du savoir pour la saison suivante ; les programmes sont refusés ; format 50', async () => {
+    const { motifRefusProgramme } = await import('../src/engine/systems/technique/index');
+    const { m, moteur, tp } = monde();
+    const lancer = (prm: Record<string, unknown>) => moteur.commandes.executer(m, { type: 'conception.lancer', auteur: tp.id, source: 'exterieur', parametres: { ecurie: 'eq_williams', concept: 0, ...prm } });
+    expect(lancer({ type: 'fond_plat', recherche: 'reglement_inconnu' }).ok).toBe(false);
+    const savoirSuivante = () => (Object.values(table(m, TABLES.savoirs)) as unknown as { ecurie: string; pourSaisonSuivante: number }[]).filter((s) => s.ecurie === 'eq_williams').reduce((a, s) => a + s.pourSaisonSuivante, 0);
+    const avant = savoirSuivante();
+    expect(lancer({ type: 'fond_plat', recherche: 'suivante' })).toEqual({ ok: true });
+    const p = Object.values(table(m, TABLES.projetsConception)).map((x) => x as unknown as { ecurie: string; recherche?: string }).find((x) => x.ecurie === 'eq_williams' && x.recherche);
+    expect(p?.recherche).toBe('suivante');
+    moteur.avancer(m, 5);
+    expect(savoirSuivante()).toBeGreaterThan(avant);
+    expect(motifRefusProgramme(m, tp.id, { ecurie: 'eq_williams', emplacement: 1, domaine: 'aero_appui', horizon: 'suivante', part: 0.2 })).not.toBeNull();
+    const migre = deserialiser(serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":49'));
+    expect(migre.tables['programmes']).toEqual({});
+  });
+});

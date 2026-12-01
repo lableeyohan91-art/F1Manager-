@@ -671,6 +671,8 @@ export interface Fabrication {
 
 export interface ProjetConception {
   id: string;
+  /** D-242 : projet de RECHERCHE (horizon : « suivante » ou identifiant d'un règlement futur) ; absent : projet de conception. */
+  recherche?: string;
   ecurie: string;
   type: string;
   /** Concept visé (−1 à +1). */

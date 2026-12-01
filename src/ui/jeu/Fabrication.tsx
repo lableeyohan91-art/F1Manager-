@@ -6,10 +6,10 @@
  */
 import { useState } from 'preact/hooks';
 import {
-  devisFabrication, enveloppeRestante, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, table, TABLES, versions,
+  devisFabrication, emplacements, enveloppeRestante, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, table, TABLES, versions,
   type GrandPrix, type PieceVoiture,
 } from '../../engine';
-import { APPROCHES_FABRICATION, FABRICATION, PIECES, TYPES_PIECES, type ApprocheFabrication, type TypePiece } from '../../engine/balance/monoplaces';
+import { APPROCHES_FABRICATION, FABRICATION, PIECES, RECHERCHE_PROJETS, TYPES_PIECES, type ApprocheFabrication, type TypePiece } from '../../engine/balance/monoplaces';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
 
@@ -141,6 +141,53 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
           </ul>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * D-242 — projets de recherche (porteur : « la recherche sert de base à la voiture de l'année suivante ou à la nouvelle réforme ; on doit
+ * choisir entre faire de la conception ou de la recherche ») : une pièce et un horizon, dans un emplacement du pôle (le même que la
+ * conception). L'écran ne calcule rien : coût, durée et validation viennent du moteur (`conception.lancer` avec `recherche`).
+ */
+export function ProjetsRecherche({ partie, nav }: { partie: Partie; nav: Navigation }) {
+  const m = partie.monde;
+  const e = ecurieJoueur(m)!;
+  const [msg, setMsg] = useState<string | null>(null);
+  const futurs = (Object.values(table(m, TABLES.reglements)) as unknown as { id: string; statut: string; orientation: string; debut: number }[])
+    .filter((r) => r.statut === 'annonce' || r.statut === 'propose').sort((a, b) => a.debut - b.debut);
+  const [horizon, setHorizon] = useState<string>(futurs.find((r) => r.statut === 'annonce')?.id ?? 'suivante');
+  const tous = projets(m, e.id);
+  const delegue = !!e.delegationRecherche;
+  const agir = (prm: Record<string, unknown>, ok: string) => { const r = commander(partie, 'conception.lancer', prm); setMsg(r.ok ? ok : `⛔ Impossible : ${(r as { motif: string }).motif}`); nav.rafraichir(); };
+  return (
+    <div class="carte">
+      <h3>🔬 Recherche</h3>
+      <p class="muted petit">La recherche prépare la voiture de la saison suivante ou celle d’un futur règlement : elle ne change rien à la voiture actuelle. Chaque projet de recherche prend un emplacement du pôle de la pièce, <strong>le même que la conception</strong> : ce que vous cherchez pour demain, vous ne le concevez pas aujourd’hui.</p>
+      {msg && <p class={`retour ${msg.startsWith('⛔') ? 'erreur' : ''}`}>{msg}</p>}
+      {(['aero', 'conception'] as const).map((pole) => {
+        const liste = tous.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined);
+        return <p key={pole} class="petit">Pôle {pole === 'aero' ? 'aérodynamique' : 'conception'} : {liste.length} / {emplacements(m, e.id, pole)} emplacements occupés, dont {liste.filter((p) => p.recherche).length} en recherche.</p>;
+      })}
+      <label class="champ">Horizon <select value={horizon} onChange={(v) => setHorizon((v.target as HTMLSelectElement).value)}>
+        <option value="suivante">Saison suivante (voiture {m.date.annee + 1})</option>
+        {futurs.map((r) => <option key={r.id} value={r.id}>Règlement {r.debut} ({r.statut === 'annonce' ? 'annoncé' : 'proposé'})</option>)}
+      </select></label>
+      {delegue && <p class="muted petit">La recherche est déléguée à votre directeur technique : il choisit lui-même (Direction → Délégations pour reprendre la main).</p>}
+      <ul class="fab-liste">
+        {TYPES_PIECES.map((t) => {
+          const enCours = tous.find((p) => p.type === t);
+          const cout = PIECES[t].coutProjetMEUR * RECHERCHE_PROJETS.cout, jours = Math.round(PIECES[t].conceptionJours * RECHERCHE_PROJETS.jours);
+          return (
+            <li key={t}>
+              <span><strong>{PIECES[t].libelle}</strong> <small class="muted">({PIECES[t].pole === 'aero' ? 'aéro' : 'conception'} · {PIECES[t].domaines.length} domaine{PIECES[t].domaines.length > 1 ? 's' : ''})</small></span>
+              {enCours ? <small class="badge">{enCours.recherche ? 'recherche en cours' : 'conception en cours'}</small>
+                : !delegue && <button class="btn petit" onClick={() => agir({ ecurie: e.id, type: t, concept: 0, recherche: horizon }, `Recherche lancée : ${PIECES[t].libelle.toLowerCase()}.`)}>Rechercher · {meur(cout)} · ≈ {jours} j</button>}
+            </li>
+          );
+        })}
+      </ul>
+      <p class="muted petit">Le savoir gagné passe dans la voiture de la saison suivante (ou du futur règlement) ; plus vous cherchez tôt, plus l’avance est grande. Les projets en cours sont dans « Projets en cours ».</p>
     </div>
   );
 }

@@ -204,6 +204,18 @@ export const FABRICATION = {
   risqueFatigue: 0.25, quantiteMax: 4, stockDepart: 1, risqueMax: 0.6,
 } as const;
 /**
+ * D-242 (porteur, 01/12 : « la recherche, c'est pour les années suivantes : la base de la voiture de l'année suivante ou de la nouvelle
+ * réforme ; on doit faire un choix entre faire de la conception ou de la recherche » ; D-237 C : remplacer les programmes) — projets de
+ * recherche : une pièce et un horizon (saison suivante ou règlement futur), dans un emplacement du pôle de la pièce (le même que la
+ * conception) ; durée `jours` × durée de conception de la pièce, coût `cout` × coût de conception ; tant qu'il avance, il verse aux domaines
+ * de la pièce le savoir d'un ancien programme de part `part` (× vitesse du projet : ingénieurs, rythme, fatigue).
+ * IA : emplacements consacrés à la recherche selon la saison (`emplacementsIA` : avant la semaine `semaineMilieu`, après, après
+ * `semaineFin`), +1 pour une écurie distancée ou une réforme annoncée pour la saison suivante, −1 pour un prétendant avant `semaineFin`.
+ * PROVISOIRE (D-120) : à mesurer (savoir de la grille avant/après).
+ */
+export const RECHERCHE_PROJETS = { part: 0.32, jours: 1, cout: 2, semaineMilieu: 20, semaineFin: 36, emplacementsIA: [0, 1, 2] as readonly number[] };
+
+/**
  * D-238 (porteur, 01/12 : « évidemment que tout casse en cas d'accident » ; « il nous faut un stock de pièces en cas de casse ») — casses :
  * - après un accident (abandon « incident »), chaque pièce montée sur la voiture casse avec la probabilité `probabilites` de son type ;
  * - une pièce cassée est remplacée par un exemplaire de réserve de la même version s'il y en a ; sinon elle est réparée en urgence et

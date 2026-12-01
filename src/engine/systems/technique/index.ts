@@ -16,6 +16,8 @@
  */
 
 import { budgetDeveloppementUtile } from '../monoplaces/depenses';
+import { projets, vitesseProjet } from '../monoplaces/conception';
+import { PIECES, RECHERCHE_PROJETS, type TypePiece } from '../../balance/monoplaces';
 import { causesConnues } from '../humain/causes';
 import {
   CALENDRIER_REGLEMENT, CHOIX_DOMAINE_IA, DECOUVERTES, DECOUVERTES_FACTEURS, DOMAINES, FACTEURS_RECHERCHE, EVOLUTIONS_MINEURES, CONCEPTION_PROVISOIRE, HISTORIQUE_RECHERCHE, ANTI_DOMINATION, MALUS_DOMINANT, DIFFUSION, DIFFUSION_RETARD, IA_RECHERCHE, LECTURE_REGLEMENT, LISTE_DOMAINES, ORIENTATIONS, PISTE_CONCURRENT, PNEUS_REFORME, PROGRAMMES, RECHERCHE_MONTANT, REFORME, SAVOIR, VOTE_IA,
@@ -484,25 +486,30 @@ export function avancerRecherche(monde: Monde): void {
   const actuel = reglementEnVigueur(monde);
   for (const e of ecuriesActives(monde)) {
     const cap = capaciteDeveloppement(monde, e);
-    // Phase 12b : les heures de soufflerie réservées à la recherche (barème selon le classement) dopent les programmes aéro.
-    const aeroActifs = programmes(monde, e.id).filter((p) => p.statut === 'actif' && (DOMAINES_SOUFFLERIE as readonly string[]).includes(p.domaine));
-    const partAero = aeroActifs.reduce((a, p) => a + p.part, 0);
+    // D-242 : la recherche passe par des projets (une pièce, un horizon) dans les emplacements des pôles ; les anciens programmes
+    // restent lus s'il en existe encore (aucun n'est plus créé). Chaque projet donne sa part aux domaines de la pièce.
+    const projetsR = projetsRecherche(monde, e.id);
+    const sources: { d: Domaine; horizon: string; part: number; remise: boolean; prog?: ProgrammeRecherche }[] = [
+      ...programmes(monde, e.id).filter((p) => p.statut === 'actif').map((p) => ({ d: p.domaine as Domaine, horizon: p.horizon, part: p.part, remise: p.remiseEnRoute > 0, prog: p })),
+      ...projetsR.flatMap((p) => p.domaines.map((d) => ({ d: d as Domaine, horizon: p.horizon, part: p.part / p.domaines.length, remise: false }))),
+    ];
+    // Phase 12b : les heures de soufflerie réservées à la recherche (barème selon le classement) dopent la recherche aéro.
+    const partAero = sources.filter((x) => (DOMAINES_SOUFFLERIE as readonly string[]).includes(x.d)).reduce((a, x) => a + x.part, 0);
     const heures = e.heuresRecherche ?? 0;
     e.heuresRecherche = 0;
-    for (const p of programmes(monde, e.id)) {
-      if (p.statut !== 'actif') continue;
-      const d = p.domaine as Domaine;
+    for (const x of sources) {
+      if (x.prog) x.prog.remiseEnRoute = Math.max(0, x.prog.remiseEnRoute - PROGRAMMES.periodeSemaines);
+      const d = x.d;
       const s = savoir(monde, e.id, d);
-      const cibleReglement = p.horizon === 'actuelle' ? actuel?.id : p.horizon === 'suivante' ? undefined : p.horizon;
+      const cibleReglement = x.horizon === 'actuelle' ? actuel?.id : x.horizon === 'suivante' ? undefined : x.horizon;
       const deja = s.fondamental + (cibleReglement ? s.parReglement[cibleReglement] ?? 0 : s.pourSaisonSuivante);
-      const efficacite = p.remiseEnRoute > 0 ? SAVOIR.efficaciteRemiseEnRoute : 1;
-      p.remiseEnRoute = Math.max(0, p.remiseEnRoute - PROGRAMMES.periodeSemaines);
-      const soufflerie = (DOMAINES_SOUFFLERIE as readonly string[]).includes(d) ? facteurRechercheSoufflerie(partAero > 0 ? (heures * p.part) / partAero : 0) : 1;
-      const gain = SAVOIR.gainBase * parametre(monde, 'recherche.vitesse', 1) * facteurMoyens(monde, e.id, p.part) * cap * facteurCompetence(monde, e.id, d) * facteurInstallations(monde, e.id, d)
+      const efficacite = x.remise ? SAVOIR.efficaciteRemiseEnRoute : 1;
+      const soufflerie = (DOMAINES_SOUFFLERIE as readonly string[]).includes(d) ? facteurRechercheSoufflerie(partAero > 0 ? (heures * x.part) / partAero : 0) : 1;
+      const gain = SAVOIR.gainBase * parametre(monde, 'recherche.vitesse', 1) * facteurMoyens(monde, e.id, x.part) * cap * facteurCompetence(monde, e.id, d) * facteurInstallations(monde, e.id, d)
         * efficacite * soufflerie / (1 + deja / SAVOIR.rendementK);
       s.fondamental = r3(s.fondamental + gain * SAVOIR.partFondamental);
       const specifique = gain * (1 - SAVOIR.partFondamental);
-      if (p.horizon === 'suivante') s.pourSaisonSuivante = r3(s.pourSaisonSuivante + specifique);
+      if (x.horizon === 'suivante') s.pourSaisonSuivante = r3(s.pourSaisonSuivante + specifique);
       else if (cibleReglement) s.parReglement[cibleReglement] = r3((s.parReglement[cibleReglement] ?? 0) + specifique);
       for (const v of DOMAINES[d].voisins) {
         const sv = savoir(monde, e.id, v);
@@ -510,12 +517,20 @@ export function avancerRecherche(monde: Monde): void {
       }
       const h = historique(monde, e.id);
       const hd = (h.domaines[d] ??= { effort: 0, gain: 0, obsolescence: 0 });
-      hd.effort = r3(hd.effort + p.part);
+      hd.effort = r3(hd.effort + x.part);
       hd.gain = r3(hd.gain + gain);
       // Découverte possible pour une recherche orientée vers un règlement futur.
       if (cibleReglement && cibleReglement !== actuel?.id) tenterDecouverte(monde, e, d, cibleReglement, s);
     }
   }
+}
+
+/**
+ * D-242 : projets de recherche en cours d'une écurie : domaines de la pièce, horizon, part équivalente (RECHERCHE_PROJETS.part × vitesse
+ * du projet : ingénieurs, rythme, fatigue) ; un projet en pause (dilemme) ne donne rien.
+ */
+function projetsRecherche(monde: Monde, idEcurie: string): { domaines: string[]; horizon: string; part: number }[] {
+  return projets(monde, idEcurie).filter((p) => p.recherche).map((p) => ({ domaines: [...PIECES[p.type as TypePiece].domaines], horizon: p.recherche!, part: RECHERCHE_PROJETS.part * vitesseProjet(monde, p) }));
 }
 
 function tenterDecouverte(monde: Monde, e: Ecurie, d: Domaine, idReglement: string, s: Savoir): void {
@@ -589,6 +604,7 @@ function auteurAutorise(monde: Monde, auteur: string, idEcurie: string): boolean
 }
 
 export function motifRefusProgramme(monde: Monde, auteur: string, prm: Record<string, unknown>): string | null {
+  if (parametre(monde, 'recherche.programmes', 0) <= 0) return 'Les programmes sont remplacés par les projets de recherche (Technique → Nouveau projet → Recherche).';
   const e = table(monde, TABLES.ecuries)[String(prm['ecurie'] ?? '')] as unknown as Ecurie | undefined;
   if (!e || e.statut !== 'active') return 'Écurie inconnue.';
   if (!auteurAutorise(monde, auteur, e.id)) return 'Seuls le team principal et le directeur technique de l’écurie décident de la recherche.';
@@ -685,6 +701,8 @@ type Commander = (c: { type: string; auteur: string; parametres: Record<string, 
 
 /** Les écuries de l'IA (et celles du joueur qui ont délégué) choisissent leurs programmes. */
 export function decisionsRecherche(monde: Monde, commander: Commander, seulement?: string): void {
+  // D-242 : les programmes sont remplacés par des projets de recherche (décidés avec la conception, monoplaces/conception.ts).
+  if (parametre(monde, 'recherche.programmes', 0) <= 0) return;
   const actuel = reglementEnVigueur(monde);
   for (const e of ecuriesActives(monde)) {
     if (seulement && e.id !== seulement) continue;
