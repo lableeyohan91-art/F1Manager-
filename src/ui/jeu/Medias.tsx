@@ -1,12 +1,14 @@
 /** Phase 11 — écrans Actualités (articles, rumeurs, conférence de presse) et Archives (records, palmarès). */
 import { useState } from 'preact/hooks';
 import {
+  decisionsEnAttente, type Ecurie, type Monde, type Personne,
   articles, calculerRecords, table, TABLES, chronologie, conferences, LIBELLES_QUESTIONS, LIBELLES_REPONSES, medias, nomArchive, texteArticle,
   type Article, type Media,
 } from '../../engine';
 import { IMAGE_PAR_REPONSE } from '../../engine/balance/medias';
 import { commander, ecurieJoueur, faitsVisibles, membres, nom, nomEcurie, personne, type Partie } from './partie';
-import { ListeFaits, type Navigation } from './Jeu';
+import { ListeFaits, type Ecran, type Navigation } from './Jeu';
+import { CATEGORIES_JUNIORS } from '../../engine/balance/juniors';
 import { CarteBilan } from './Bilan';
 
 /** Libellé d'une image publique (−100 à 100). */
@@ -112,35 +114,105 @@ function ListeArticles({ liste, mediasParId }: { liste: Article[]; mediasParId: 
   );
 }
 
+/**
+ * D-249 (porteur, 01/12 : « l'écran actualité est trop complexe : plutôt une boîte mail, avec une couleur et un affichage selon le type de
+ * message ; une bande à gauche : rouge pour le bloquant, jaune pour les rumeurs, une autre pour l'interne, une autre pour l'actualité ;
+ * les noms doivent être cliquables ») : une seule boîte, quatre types de messages, filtres en haut.
+ */
+type TypeMessage = 'bloquant' | 'interne' | 'rumeur' | 'monde';
+interface Message { id: string; type: TypeMessage; titre: string; texte?: string; de: string; date: { annee: number; semaine: number }; sujets: string[]; importance: number; fiabilite?: number; vers?: Ecran }
+const LIB_TYPE: Record<TypeMessage, string> = { bloquant: 'À traiter', interne: 'Interne', rumeur: 'Rumeur', monde: 'Actualité' };
+const rangDate = (d: { annee: number; semaine: number }) => d.annee * 100 + d.semaine;
+
+/** Texte dont les noms des personnes, écuries et championnats cités sont cliquables. */
+export function TexteLie({ m, texte, sujets, nav }: { m: Monde; texte: string; sujets: string[]; nav: Navigation }) {
+  const cibles: { mot: string; agir: () => void }[] = [];
+  const ajouter = (id: string) => {
+    const p = table(m, TABLES.personnes)[id] as unknown as Personne | undefined;
+    if (p) { cibles.push({ mot: `${p.prenom} ${p.nom}`, agir: () => nav.ouvrirPersonne(p.id) }); cibles.push({ mot: p.nom, agir: () => nav.ouvrirPersonne(p.id) }); return; }
+    const e = table(m, TABLES.ecuries)[id] as unknown as Ecurie | undefined;
+    if (e) { const vers = () => nav.aller(e.id === m.joueur?.ecurie ? 'equipe' : 'championnat'); cibles.push({ mot: e.nom, agir: vers }); if (e.nomCourt !== e.nom) cibles.push({ mot: e.nomCourt, agir: vers }); }
+  };
+  for (const id of sujets) ajouter(id);
+  // Championnats cités (catégories juniors, F1) : vers l'écran Championnat.
+  for (const c of [...Object.values(CATEGORIES_JUNIORS).map((x) => x.libelle), 'Formule 1', 'championnat du monde']) if (texte.includes(c)) cibles.push({ mot: c, agir: () => nav.aller('championnat') });
+  const tries = cibles.filter((c) => c.mot.length > 2).sort((a, b) => b.mot.length - a.mot.length);
+  const morceaux: (string | { mot: string; agir: () => void })[] = [texte];
+  for (const c of tries) {
+    for (let i = 0; i < morceaux.length; i++) {
+      const x = morceaux[i];
+      if (typeof x !== 'string') continue;
+      const k = x.indexOf(c.mot);
+      if (k < 0) continue;
+      morceaux.splice(i, 1, x.slice(0, k), { mot: c.mot, agir: c.agir }, x.slice(k + c.mot.length));
+      i++;
+    }
+  }
+  return <>{morceaux.map((x, i) => (typeof x === 'string' ? x : <button key={i} class="lien-nom" onClick={(ev) => { ev.stopPropagation(); x.agir(); }}>{x.mot}</button>))}</>;
+}
+
 export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigation }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
-  const [vue, setVue] = useState<'une' | 'ecurie' | 'rumeurs' | 'coulisses'>('une');
+  const [filtre, setFiltre] = useState<TypeMessage | 'tous'>('tous');
+  const [choisi, setChoisi] = useState<string | null>(null);
   const mediasParId = new Map(medias(m).map((x) => [x.id, x]));
-  const nous = membres(m);
-  const tous = articles(m).sort((a, b) => (a.date.annee - b.date.annee) * 52 + a.date.semaine - b.date.semaine || (a.id < b.id ? -1 : 1)).reverse();
-  const liste = vue === 'une' ? tous.filter((a) => a.genre !== 'rumeur').slice(0, 60)
-    : vue === 'ecurie' ? tous.filter((a) => a.sujets.some((s) => s === e.id || nous.has(s))).slice(0, 60)
-      : tous.filter((a) => a.genre === 'rumeur').slice(0, 40);
+  const msgs: Message[] = [];
+  for (const d of decisionsEnAttente(m, e.id).filter((x) => x.bloquante || x.urgente)) {
+    msgs.push({ id: `dec-${d.type}-${d.titre}`, type: 'bloquant', titre: d.titre, texte: [d.detail, d.consequence].filter(Boolean).join(' '), de: 'Votre écurie', date: m.date, sujets: [d.personne].filter((x): x is string => !!x), importance: 5 });
+  }
+  for (const f of faitsVisibles(m, 'ecurie', 120)) {
+    msgs.push({ id: f.id, type: 'interne', titre: f.texte ?? f.type, de: 'Votre écurie', date: f.date, sujets: f.acteurs.map((a) => a.id), importance: f.importance });
+  }
+  for (const a of articles(m)) {
+    const md = mediasParId.get(a.media);
+    msgs.push({ id: a.id, type: a.genre === 'rumeur' ? 'rumeur' : 'monde', titre: a.titre, texte: a.texte ? texteArticle(a) : undefined, de: md?.nom ?? 'Presse', date: a.date, sujets: a.sujets, importance: a.importance, fiabilite: md?.fiabilite });
+  }
+  const tous = msgs.sort((a, b) => (a.type === 'bloquant' ? -1 : 0) - (b.type === 'bloquant' ? -1 : 0) || rangDate(b.date) - rangDate(a.date));
+  const liste = (filtre === 'tous' ? tous : tous.filter((x) => x.type === filtre)).slice(0, 150);
+  const actif = liste.find((x) => x.id === choisi) ?? liste[0];
+  const compte = (t: TypeMessage) => tous.filter((x) => x.type === t).length;
   return (
     <>
       <ConferenceEnAttente partie={partie} nav={nav} />
       <div class="onglets">
-        {([['une', 'À la une'], ['ecurie', 'Mon écurie'], ['rumeurs', 'Rumeurs'], ['coulisses', 'Coulisses']] as const).map(([v, l]) => (
-          <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => setVue(v)}>{l}</button>
+        {([['tous', 'Tous'], ['bloquant', 'À traiter'], ['interne', 'Interne'], ['monde', 'Actualité'], ['rumeur', 'Rumeurs']] as const).map(([v, l]) => (
+          <button key={v} class={`btn mail-filtre ${v} ${filtre === v ? 'actif' : ''}`} onClick={() => { setFiltre(v); setChoisi(null); }}>{l}{v !== 'tous' && compte(v) ? ` (${compte(v)})` : ''}</button>
         ))}
       </div>
       <div class="carte pleine">
-        {vue === 'rumeurs' && <p class="muted petit">Une rumeur peut être vraie, exagérée ou fausse. Fiez-vous à la fiabilité du média (étoiles).</p>}
-        {vue === 'coulisses' ? (
-          <>
-            <p class="muted petit">Faits connus de vous et de votre écurie, publics ou non. Les faits mineurs s’effacent après une saison.</p>
-            <ListeFaits faits={faitsVisibles(m, 'ecurie', 120)} />
-          </>
-        ) : <ListeArticles liste={liste} mediasParId={mediasParId} />}
+        {!liste.length ? <p class="muted">Aucun message.</p> : (
+          <div class="boite-messages">
+            <ul class="boite-liste">
+              {liste.map((x) => (
+                <li key={x.id} class={`mail ${x.type} ${x.id === actif?.id ? 'actif' : ''} ${x.importance >= 4 ? 'fort' : ''}`} onClick={() => setChoisi(x.id)}>
+                  <span class="boite-titre">{x.titre}</span>
+                  <span class="boite-meta"><span class="muted">De : {x.de}</span><span class={`mail-type ${x.type}`}>{LIB_TYPE[x.type]}</span></span>
+                  <span class="muted petit">{x.date.annee}, sem. {x.date.semaine}</span>
+                </li>
+              ))}
+            </ul>
+            {actif && (
+              <article class={`boite-detail mail-detail ${actif.type}`}>
+                <p class="muted petit"><span class={`mail-type ${actif.type}`}>{LIB_TYPE[actif.type]}</span> · De : {actif.de}{actif.fiabilite ? <> · fiabilité {etoiles(actif.fiabilite)}</> : null} · {actif.date.annee}, sem. {actif.date.semaine}</p>
+                <h3><TexteLie m={m} texte={actif.titre} sujets={actif.sujets} nav={nav} /></h3>
+                {actif.texte && actif.texte !== actif.titre && <p><TexteLie m={m} texte={actif.texte} sujets={actif.sujets} nav={nav} /></p>}
+                {actif.type === 'rumeur' && <p class="muted petit">Une rumeur peut être vraie, exagérée ou fausse : fiez-vous à la fiabilité du média.</p>}
+                {actif.type === 'bloquant' && <button class="btn principal" onClick={() => nav.aller('tableau')}>Traiter (tableau de bord) ▸</button>}
+                {actif.sujets.length > 0 && <p class="petit muted">Cités : {actif.sujets.map((id, i) => <span key={id}>{i ? ', ' : ''}<TexteLie m={m} texte={nomSujet(m, id)} sujets={[id]} nav={nav} /></span>)}</p>}
+              </article>
+            )}
+          </div>
+        )}
       </div>
     </>
   );
+}
+
+function nomSujet(m: Monde, id: string): string {
+  const p = table(m, TABLES.personnes)[id] as unknown as Personne | undefined;
+  if (p) return `${p.prenom} ${p.nom}`;
+  return (table(m, TABLES.ecuries)[id] as unknown as Ecurie | undefined)?.nom ?? id;
 }
 
 export function EcranArchives({ partie }: { partie: Partie }) {

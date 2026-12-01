@@ -816,3 +816,18 @@ button.lien:hover { text-decoration: underline; }
 .cal-ligne.passe { opacity: .55; }
 .cal-puce { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; background: var(--muted); }
 .cal-puce.course { background: #e10600; } .cal-puce.echeance { background: var(--yellow); } .cal-puce.technique { background: #4aa3df; } .cal-puce.marche { background: var(--green); }
+/* D-249 : messages (boîte mail), bande de couleur par type ; noms cliquables */
+.boite-liste li.mail { border-left: 4px solid var(--muted); border-radius: 6px 10px 10px 6px; }
+.boite-liste li.mail.bloquant { border-left-color: #e10600; background: rgba(225,6,0,.10); }
+.boite-liste li.mail.rumeur { border-left-color: var(--yellow); }
+.boite-liste li.mail.interne { border-left-color: #4aa3df; }
+.boite-liste li.mail.monde { border-left-color: #8a96a8; }
+.boite-liste li.mail.actif { box-shadow: none; background: rgba(255,255,255,.08); }
+.mail-type { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; padding: 1px 7px; border-radius: 999px; background: #2a3140; }
+.mail-type.bloquant { background: #e10600; color: #fff; } .mail-type.rumeur { background: var(--yellow); color: #111; }
+.mail-type.interne { background: #4aa3df; color: #08131c; } .mail-type.monde { background: #8a96a8; color: #111; }
+.mail-detail { border-left: 4px solid var(--muted); padding-left: 12px; }
+.mail-detail.bloquant { border-left-color: #e10600; } .mail-detail.rumeur { border-left-color: var(--yellow); } .mail-detail.interne { border-left-color: #4aa3df; } .mail-detail.monde { border-left-color: #8a96a8; }
+.lien-nom { background: none; border: 0; padding: 0; color: #ffb4a8; font: inherit; text-decoration: underline dotted; cursor: pointer; }
+.lien-nom:hover { color: #fff; }
+.mail-filtre.bloquant.actif { background: #e10600; color: #fff; }
