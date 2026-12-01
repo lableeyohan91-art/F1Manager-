@@ -1064,3 +1064,12 @@ Aucun code à ce stade.
 - Textes périmés (sauvegarde automatique, « phase 10 », arrêts aux stands « à partir de la phase 13 ») mis à jour.
 - Assistant de conception : « Confirmer » grisé quand le budget de pièces ne couvre pas le projet.
 - Non fait, volontairement : Cadilac comme départ proposé (D-185 ne prévoit qu'Audy et Alpyne ; question posée au porteur).
+
+## [Préparation course, version 1.21] — 01/12/2026
+
+### Ajouté
+- Page « Préparation course » (D-235) entre le choix du mode et le départ : cartes des deux pilotes (place, stratégie en frise, confiance, pneus, carburant, allure, batterie, tactiques), trains restants et règle des deux composés, objectif du sponsor, consigne d'équipe ; éditeur de stratégie en pleine page ; onglet circuit et week-end (fiche, météo, briefing). Bouton « Commencer la course ».
+
+### Corrigé
+- Une consigne donnée avant le départ (ou pour le tour suivant) s'affiche tout de suite (avant : l'ancienne restait affichée jusqu'à sa prise d'effet).
+- Carte de la grille : les numéros suivent la grille des qualifications.

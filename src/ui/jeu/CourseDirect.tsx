@@ -5,7 +5,7 @@
  */
 import { ChoixReaction, lireReaction, type ReactionMoment } from './lecture';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type ConsignesCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { Portrait } from './Portrait';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
@@ -13,6 +13,7 @@ import { MeteoDirect } from './MeteoDirect';
 import { StrategiePlans } from './StrategiePlans';
 import { allureDe, CommandesCourse, type OngletCommandes } from './CommandesCourse';
 import { imageDecor, imageFond } from './Fonds';
+import { PreparationCourse, type OngletPrep } from './PreparationCourse';
 
 const PNEU: Record<string, string> = { tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' };
 const TYPE_NZ: Record<string, string> = { sc: 'Voiture de sécurité', vsc: 'VSC', rouge: 'Drapeau rouge' };
@@ -75,6 +76,9 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [enCours, setEnCours] = useState<(PropositionCourse & { tour: number }) | null>(null);
   // Refonte visuelle (29/11) : fenêtre ouverte par-dessus la course (stand, style, consigne, météo…).
   const [fenetre, setFenetre] = useState<Fenetre | null>(null);
+  // D-235 : page « Préparation course » avant le départ (sautée si la course a déjà commencé).
+  const [prepare, setPrepare] = useState(!(gp.direct?.ordres.some((o) => o.tour > 1)));
+  const [ongletPrep, setOngletPrep] = useState<OngletPrep>('preparation');
   const BUDGET_PROPOSITIONS = 4;
   const [, setVersion] = useState(0);
   const precedent = useRef<ApercuCourse | null>(null);
@@ -132,7 +136,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         const quoi = o.arret ? `arrêt au tour ${o.tour} (${o.arret})` : o.prolonger ? `relais prolongé au tour ${o.tour}` : o.garderPneus ? `pneus gardés au tour ${o.tour}` : `consignes du tour ${o.tour}`;
         const abandon = a.partants.length + 1; // un abandon compte comme une place après la dernière
         const d = (b.placeSans ?? abandon) - (b.place ?? abandon);
-        nouveaux.push({ tour: a.tour, alerte: Math.abs(d) >= 2, texte: `Bilan ${cle.endsWith('fin') ? 'à l’arrivée' : 'après 5 tours'} — ${court(b.pilote)}, ${quoi} : ${b.tempsGagneS >= 0 ? '+' : ''}${b.tempsGagneS} s et ${d > 0 ? `${d} place${d > 1 ? 's' : ''} gagnée${d > 1 ? 's' : ''}` : d < 0 ? `${-d} place${d < -1 ? 's' : ''} perdue${d < -1 ? 's' : ''}` : 'même place'} par rapport à la même course sans cette décision${b.place ? ` (${b.place}e au lieu de ${b.placeSans ?? 'abandon'}e)` : ''}.` });
+        nouveaux.push({ tour: a.tour, alerte: Math.abs(d) >= 2, texte: `Bilan ${cle.endsWith('fin') ? 'à l’arrivée' : 'après 5 tours'} — ${court(b.pilote)}, ${quoi} : ${Math.abs(b.tempsGagneS).toLocaleString('fr-FR')} s ${b.tempsGagneS >= 0 ? 'gagnées' : 'perdues'} et ${d > 0 ? `${d} place${d > 1 ? 's' : ''} gagnée${d > 1 ? 's' : ''}` : d < 0 ? `${-d} place${d < -1 ? 's' : ''} perdue${d < -1 ? 's' : ''}` : 'même place'} par rapport à la même course sans cette décision${b.place ? ` (${b.place}e au lieu de ${b.placeSans ?? 'abandon'}e)` : ''}.` });
       }
     });
     if (nouveaux.length) setFaits((x) => [...nouveaux.reverse(), ...x].slice(0, 80));
@@ -176,7 +180,6 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         <p class="sur-titre">Manche {gp.manche} · {a.tours} tours</p>
         <h1>{nomCircuit(m, gp.circuit)}</h1>
         <p class="muted">Comment voulez-vous gérer la course ?</p>
-        <ObjectifSponsor partie={partie} gpId={gpId} />
         <div class="cartes-mode">
           {([['assiste', 'Assisté', 'conseillé', 'Le stratège gère, réagit seul à la météo et vous propose les décisions importantes (au plus 4).'], ['automatique', 'Automatique', '', 'Le stratège gère tout : vous regardez.'], ['manuel', 'Manuel', '', 'Rien n’est automatique : arrêts, pneus et consignes sont à vous.']] as const).map(([k, lib, badge, texte]) => (
             <button key={k} class={`carte-mode ${k}`} onClick={() => { const r = commander(partie, 'course.regarder', { grandPrix: gpId, ecurie: e.id, mode: k }); if (r.ok) setMode(k); }}>
@@ -214,7 +217,191 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const ouvrir = (type: Fenetre['type'], pilote?: string, onglet?: OngletCommandes) => { setLecture(false); setFenetre({ type, ...(pilote ? { pilote } : {}), ...(onglet ? { onglet } : {}) }); };
   const vitesseSuivante = () => { const l = [...VITESSES, VITESSE_MAX] as number[]; setVitesse(l[(l.indexOf(vitesse) + 1) % l.length]!); };
   const consignesDe = (id: string) => a.partants.find((x) => x.id === id)?.consignes;
+  /** D-235 : consignes qui vaudront au prochain tour (ordres déjà donnés compris), pour l'affichage avant qu'elles prennent effet. */
+  const consignesPrevues = (id: string): ConsignesCourse | undefined => {
+    const c = consignesDe(id);
+    if (!c) return undefined;
+    return Object.assign({}, c, ...(gp.direct?.ordres ?? []).filter((o) => o.pilote === id && o.consignes && o.tour > a.tour && o.tour <= ordreSuivant).map((o) => o.consignes));
+  };
 
+  const editeurStrategie = (pid: string) => (
+    <StrategiePlans a={a} id={pid} plans={gp.direct?.plans?.[pid] ?? []} active={gp.direct?.strategies?.[pid]}
+                  enregistrer={(pl) => { const id = pid; const r = commander(partie, 'course.plans', { grandPrix: gpId, ecurie: e.id, pilote: id, plans: pl }); setFaits((f) => [{ tour: a.tour, texte: r.ok ? `${court(id)} : plans enregistrés` : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1); return r.ok; }}
+                  choisir={(st) => {
+                    const id = pid;
+                    const r = commander(partie, 'course.strategie', { grandPrix: gpId, ecurie: e.id, pilote: id, composes: st ? st.composes : null, relais: st ? st.relais : null });
+                    setFaits((f) => [{ tour: 0, texte: r.ok ? (st ? `${court(id)} : stratégie de départ choisie` : `${court(id)} : stratégie de l'équipe`) : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1);
+                    return r.ok;
+                  }}
+                  ordonner={(pr, texte) => ordonner(pid, { planRestant: pr }, `${court(pid)} : ${texte}`)} />
+  );
+  const fenetres = (
+    <>
+      {/* Fenêtres par-dessus la course. */}
+      {fenetre && (
+        <div class="ce-voile" onClick={fermer}>
+          <div class="ce-fenetre" onClick={(x) => x.stopPropagation()}>
+            <button class="ce-fermer" onClick={fermer} aria-label="Fermer">✕</button>
+            {fenetre.type === 'stand' && fenetre.pilote && (() => {
+              const id = fenetre.pilote, v = a.etat.voitures[id]!, sa = siArretMaintenant(a, id);
+              const pt = a.partants.find((x) => x.id === id)?.trains, trains = pt ? resumeTrains(pt) : null;
+              return (
+                <>
+                  <h2>Stand — {court(id)}</h2>
+                  <p class="muted">Rentrer au tour {ordreSuivant}.{sa ? ` Perte ≈ ${sec(sa.perteS)}, ressort ${sa.place}e.` : ''}</p>
+                  <div class="ce-gommes">
+                    {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((g) => {
+                      const tr = trains?.[g];
+                      return (
+                        <button key={g} class={`ce-gomme-carte g-${g}`} onClick={() => { if (ordonner(id, { arret: g }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${LIB_GOMME[g]}`)) fermer(); }}>
+                          <span class="ce-titre-gomme">{LIB_GOMME_CAP[g]}</span>
+                          <span class={`ce-anneau grand g-${g}`} style={{ '--p': '100' } as Record<string, string>}><span>{PNEU[g]}</span></span>
+                          <small>{g === 'intermediaire' ? 'piste humide' : g === 'pluie' ? 'piste détrempée' : g === 'tendre' ? 'rapide, s’use vite' : g === 'dur' ? 'lent, dure longtemps' : 'compromis'}</small>
+                          {tr && g !== 'intermediaire' && g !== 'pluie' && <small class="ce-trains">{tr.neufs} neuf{tr.neufs > 1 ? 's' : ''}{tr.uses.length ? ` + ${tr.uses.length} usé${tr.uses.length > 1 ? 's' : ''}` : ''}</small>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div class="actions">
+                    <button class="btn" onClick={() => { if (ordonner(id, { garderPneus: true }, `${court(id)} : garder ces pneus malgré la météo`)) fermer(); }}>Garder ces pneus</button>
+                    {v.relais < v.plan.length - 1 && <button class="btn" onClick={() => { if (ordonner(id, { prolonger: 3 }, `${court(id)} : rester dehors 3 tours de plus`)) fermer(); }}>Rester dehors +3 tours</button>}
+                  </div>
+                </>
+              );
+            })()}
+            {fenetre.type === 'conduite' && fenetre.pilote && (
+              <>
+                <h2>Commandes — {court(fenetre.pilote)}</h2>
+                <CommandesCourse a={a} id={fenetre.pilote} consignes={consignesPrevues(fenetre.pilote)} onglet={fenetre.onglet ?? 'allure'} changerOnglet={(o) => setFenetre({ ...fenetre, onglet: o })} tourEffet={ordreSuivant}
+                  ordonner={(cs, texte) => { ordonner(fenetre.pilote!, { consignes: cs }, `${court(fenetre.pilote!)} : ${texte}`); }} />
+              </>
+            )}
+            {fenetre.type === 'consigne' && (
+              <>
+                <h2>Consigne d’équipe</h2>
+                <div class="ce-consignes">
+                  {[nosPilotes[0]!, null, nosPilotes[1]!].map((p, j) => (
+                    <button key={j} class={`ce-consigne-carte ${consigneActuelle === p ? 'actif' : ''} ${p ? 'prio' : ''}`} onClick={() => { consigneEquipe(p); fermer(); }}>
+                      <span class="ce-voitures">{j === 0 ? '🏎 ·' : j === 2 ? '· 🏎' : '🏎 🏎'}</span>
+                      <strong>{p ? 'Prioriser' : 'Même statut'}</strong>
+                      <small>{p ? court(p) : 'chacun sa course'}</small>
+                    </button>
+                  ))}
+                </div>
+                <p class="muted petit">Le coéquipier n’attaque pas le pilote prioritaire, le laisse passer s’il est juste devant et plus lent, et s’arrête après lui. Il peut refuser selon son caractère, et il s’en souviendra.</p>
+              </>
+            )}
+            {fenetre.type === 'meteo' && (
+              <>
+                <h2>Météo</h2>
+                <p class="muted">Piste {motHumidite(h)}. Radar (prévision imparfaite) : {radar.map((x) => motHumidite(x)).join(' → ') || '—'}.</p>
+                <MeteoDirect a={a} prevision={radar} />
+              </>
+            )}
+            {fenetre.type === 'briefing' && (
+              <>
+                <h2>Briefing du stratège</h2>
+                <p class="muted petit">Estimations faites avant le départ : elles peuvent se tromper.</p>
+                <ul class="liste-faits">{briefingCourse(a, e.id, court, (table(m, TABLES.circuits)[gp.circuit] as unknown as { pluieMensuelle?: number[] }).pluieMensuelle?.[moisDeSemaine(gp.semaine) - 1]).map((l, i) => <li key={i}>{l}</li>)}</ul>
+              </>
+            )}
+            {fenetre.type === 'journal' && (
+              <>
+                <h2>En direct</h2>
+                {!faits.length && <p class="muted">Lancez la course. L’ingénieur gère tout seul si vous ne donnez aucun ordre.</p>}
+                <ul class="liste-faits">{faits.map((f, i) => <li key={i} class={f.alerte ? 'fort' : ''}>Tour {f.tour} — {f.texte}</li>)}</ul>
+              </>
+            )}
+            {fenetre.type === 'strategie' && fenetre.pilote && (
+              <>
+                <h2>Stratégie — {court(fenetre.pilote)}</h2>
+                {/* D-234 : plans A à D, frise d'usure et fenêtres d'arrêt ; en course, nouvelle fin de course. */}
+                {editeurStrategie(fenetre.pilote)}
+              </>
+            )}
+            {fenetre.type === 'situation' && fenetre.pilote && (() => {
+              const id = fenetre.pilote, sa = siArretMaintenant(a, id), tb = tableauPilote(a, id), v = a.etat.voitures[id]!;
+              const o = ordre.filter((k) => a.etat.voitures[k]!.enCourse), i = o.indexOf(id);
+              const voisins = ([['devant', o[i - 1]], ['derrière', o[i + 1]]] as const).filter(([, k]) => k) as [string, string][];
+              const derniers = [a.tour - 2, a.tour - 1, a.tour].filter((k) => k >= 1).map((k) => tempsTour(id, k)).filter((x): x is number => x !== null);
+              const pneuDe = (k: string) => { const w = a.etat.voitures[k]!; return `${PNEU[w.composes[w.relais] ?? ''] ?? '?'}, ${w.tourRelais} t.${w.relais ? ` (${w.relais} arrêt${w.relais > 1 ? 's' : ''})` : ''}`; };
+              return (
+                <>
+                  <h2>{nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h2>
+                  {sa && <p><strong>Si on rentre maintenant :</strong> ≈ {sec(sa.perteS)} au stand → ressort <strong>{sa.place}e</strong>{sa.devant ? `, ${sec(sa.ecartDevantS!)} derrière ${court(sa.devant)}` : ''}{sa.derriere ? `, ${sec(sa.ecartDerriereS!)} devant ${court(sa.derriere)}` : ''}.{nz?.type === 'sc' ? ' (Peloton qui se resserre : estimation approximative.)' : ''}</p>}
+                  <table class="compact">
+                    <thead><tr><th></th><th>Pilote</th><th>Écart</th><th>Tendance</th><th>Dernier tour</th><th>Pneus</th></tr></thead>
+                    <tbody>
+                      {voisins.map(([ou, k]) => {
+                        const ecart = Math.abs(v.temps - a.etat.voitures[k]!.temps), td = tendance(id, k), dt = tempsTour(k, a.tour);
+                        return <tr key={k}><td class="muted">{ou}</td><td>{court(k)}</td><td>{sec(ecart)}</td><td>{td === null ? '—' : Math.abs(td) < 0.05 ? 'stable' : td < 0 ? `se rapproche (${sec(-td)}/t.)` : `s'éloigne (${sec(td)}/t.)`}</td><td>{dt === null ? '—' : sec(dt)}</td><td>{pneuDe(k)}</td></tr>;
+                      })}
+                    </tbody>
+                  </table>
+                  <p class="muted petit">Derniers tours : {derniers.length ? derniers.map(sec).join(' · ') : '—'}{tb ? ` · pneus : ≈ ${tb.pneus.toursAvantFalaise} t. avant la falaise (estimation ± 10 %)` : ''} · arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? `, prochain prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ', plus d’arrêt prévu'}</p>
+                </>
+              );
+            })()}
+            {fenetre.type === 'circuit' && <FicheCircuitCourse partie={partie} gp={gp} a={a} />}
+            {fenetre.type === 'reglages' && (
+              <>
+                <h2>Avance et réglages</h2>
+                <div class="actions">
+                  <button class="btn" onClick={() => { setTour((t) => Math.min(a.tours, t + 5)); fermer(); }}>+5 tours</button>
+                  <button class="btn" onClick={() => { setTour(a.tours); fermer(); }}>Aller à l’arrivée</button>
+                </div>
+                <h4>Vitesse</h4>
+                <div class="actions">{[...VITESSES, VITESSE_MAX].map((x) => <button key={x} class={`btn petit ${vitesse === x ? 'principal' : ''}`} onClick={() => setVitesse(x)}>{x === VITESSE_MAX ? 'Max' : `x${x}`}</button>)}</div>
+                <ChoixReaction valeur={reaction} changer={setReaction} />
+                <p class="muted petit">Ce que vous voyez est la vraie course : vos ordres comptent pour le résultat.</p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+  if (prepare && a.tour === 0) {
+    const mois = moisDeSemaine(gp.semaine);
+    const circuitX = table(m, TABLES.circuits)[gp.circuit] as unknown as { pluieMensuelle?: number[] };
+    return (
+      <>
+        <PreparationCourse a={a} titre={nomCircuit(m, gp.circuit)} sousTitre={`Manche ${gp.manche} · ${a.tours} tours · mode ${mode === 'assiste' ? 'assisté' : mode}`}
+          nosPilotes={nosPilotes} consignesDe={consignesPrevues} personneDe={(id) => personne(m, id)} couleur={e.livree?.principale ?? '#888'}
+          onglet={ongletPrep} changerOnglet={setOngletPrep}
+          ouvrirCommandes={(id, o) => ouvrir('conduite', id, o)}
+          commencer={() => { setPrepare(false); setFenetre(null); window.scrollTo(0, 0); }}
+          strategie={editeurStrategie}
+          sponsor={<ObjectifSponsor partie={partie} gpId={gpId} />}
+          consigne={nosPilotes.length === 2 ? (
+            <section class="prep-bloc">
+              <h4>Consigne d’équipe</h4>
+              <div class="actions">
+                {[nosPilotes[0]!, null, nosPilotes[1]!].map((p, j) => (
+                  <button key={j} class={`btn petit ${consigneActuelle === p ? 'principal' : ''}`} onClick={() => consigneEquipe(p)}>{p ? `Priorité ${court(p)}` : 'Même statut'}</button>
+                ))}
+              </div>
+            </section>
+          ) : null}
+          weekend={(
+            <>
+              <section class="prep-bloc"><FicheCircuitCourse partie={partie} gp={gp} a={a} /></section>
+              <section class="prep-bloc">
+                <h4>Météo de la course</h4>
+                <p>Piste au départ : <strong>{motHumidite(h)}</strong>. Radar du stratège (prévision imparfaite) : {radar.map((x) => meteoIcone(x)).join(' ') || '—'}.</p>
+                <MeteoDirect a={a} prevision={radar} />
+              </section>
+              <section class="prep-bloc">
+                <h4>Briefing du stratège</h4>
+                <ul class="liste-faits">{briefingCourse(a, e.id, court, circuitX.pluieMensuelle?.[mois - 1]).map((l, i) => <li key={i}>{l}</li>)}</ul>
+              </section>
+            </>
+          )}>
+          {fenetres}
+        </PreparationCourse>
+      </>
+    );
+  }
   return (
     <div class="course-ecran">
       {/* Barre du haut : retour d'information, tour, lecture. */}
@@ -274,7 +461,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
       {/* Nos deux pilotes. */}
       <aside class="ce-pilotes">
         {nosPilotes.map((id) => {
-          const v = a.etat.voitures[id]!, tb = tableauPilote(a, id), c = consignesDe(id), place = ordre.indexOf(id) + 1;
+          const v = a.etat.voitures[id]!, tb = tableauPilote(a, id), c = consignesPrevues(id), place = ordre.indexOf(id) + 1;
           const usure = tb ? Math.max(0, Math.min(1, 1 - tb.pneus.usure)) : 0, comp = v.composes[v.relais] ?? '';
           return (
             <section key={id} class={`ce-carte ${v.enCourse ? '' : 'out'}`} style={{ '--ecurie': couleurDe(id) } as Record<string, string>}>
@@ -340,136 +527,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         <span class="muted petit ce-mode">Mode {mode === 'assiste' ? 'assisté' : mode}</span>
       </footer>
 
-      {/* Fenêtres par-dessus la course. */}
-      {fenetre && (
-        <div class="ce-voile" onClick={fermer}>
-          <div class="ce-fenetre" onClick={(x) => x.stopPropagation()}>
-            <button class="ce-fermer" onClick={fermer} aria-label="Fermer">✕</button>
-            {fenetre.type === 'stand' && fenetre.pilote && (() => {
-              const id = fenetre.pilote, v = a.etat.voitures[id]!, sa = siArretMaintenant(a, id);
-              const pt = a.partants.find((x) => x.id === id)?.trains, trains = pt ? resumeTrains(pt) : null;
-              return (
-                <>
-                  <h2>Stand — {court(id)}</h2>
-                  <p class="muted">Rentrer au tour {ordreSuivant}.{sa ? ` Perte ≈ ${sec(sa.perteS)}, ressort ${sa.place}e.` : ''}</p>
-                  <div class="ce-gommes">
-                    {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((g) => {
-                      const tr = trains?.[g];
-                      return (
-                        <button key={g} class={`ce-gomme-carte g-${g}`} onClick={() => { if (ordonner(id, { arret: g }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${LIB_GOMME[g]}`)) fermer(); }}>
-                          <span class="ce-titre-gomme">{LIB_GOMME_CAP[g]}</span>
-                          <span class={`ce-anneau grand g-${g}`} style={{ '--p': '100' } as Record<string, string>}><span>{PNEU[g]}</span></span>
-                          <small>{g === 'intermediaire' ? 'piste humide' : g === 'pluie' ? 'piste détrempée' : g === 'tendre' ? 'rapide, s’use vite' : g === 'dur' ? 'lent, dure longtemps' : 'compromis'}</small>
-                          {tr && g !== 'intermediaire' && g !== 'pluie' && <small class="ce-trains">{tr.neufs} neuf{tr.neufs > 1 ? 's' : ''}{tr.uses.length ? ` + ${tr.uses.length} usé${tr.uses.length > 1 ? 's' : ''}` : ''}</small>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div class="actions">
-                    <button class="btn" onClick={() => { if (ordonner(id, { garderPneus: true }, `${court(id)} : garder ces pneus malgré la météo`)) fermer(); }}>Garder ces pneus</button>
-                    {v.relais < v.plan.length - 1 && <button class="btn" onClick={() => { if (ordonner(id, { prolonger: 3 }, `${court(id)} : rester dehors 3 tours de plus`)) fermer(); }}>Rester dehors +3 tours</button>}
-                  </div>
-                </>
-              );
-            })()}
-            {fenetre.type === 'conduite' && fenetre.pilote && (
-              <>
-                <h2>Commandes — {court(fenetre.pilote)}</h2>
-                <CommandesCourse a={a} id={fenetre.pilote} onglet={fenetre.onglet ?? 'allure'} changerOnglet={(o) => setFenetre({ ...fenetre, onglet: o })} tourEffet={ordreSuivant}
-                  ordonner={(cs, texte) => { ordonner(fenetre.pilote!, { consignes: cs }, `${court(fenetre.pilote!)} : ${texte}`); }} />
-              </>
-            )}
-            {fenetre.type === 'consigne' && (
-              <>
-                <h2>Consigne d’équipe</h2>
-                <div class="ce-consignes">
-                  {[nosPilotes[0]!, null, nosPilotes[1]!].map((p, j) => (
-                    <button key={j} class={`ce-consigne-carte ${consigneActuelle === p ? 'actif' : ''} ${p ? 'prio' : ''}`} onClick={() => { consigneEquipe(p); fermer(); }}>
-                      <span class="ce-voitures">{j === 0 ? '🏎 ·' : j === 2 ? '· 🏎' : '🏎 🏎'}</span>
-                      <strong>{p ? 'Prioriser' : 'Même statut'}</strong>
-                      <small>{p ? court(p) : 'chacun sa course'}</small>
-                    </button>
-                  ))}
-                </div>
-                <p class="muted petit">Le coéquipier n’attaque pas le pilote prioritaire, le laisse passer s’il est juste devant et plus lent, et s’arrête après lui. Il peut refuser selon son caractère, et il s’en souviendra.</p>
-              </>
-            )}
-            {fenetre.type === 'meteo' && (
-              <>
-                <h2>Météo</h2>
-                <p class="muted">Piste {motHumidite(h)}. Radar (prévision imparfaite) : {radar.map((x) => motHumidite(x)).join(' → ') || '—'}.</p>
-                <MeteoDirect a={a} prevision={radar} />
-              </>
-            )}
-            {fenetre.type === 'briefing' && (
-              <>
-                <h2>Briefing du stratège</h2>
-                <p class="muted petit">Estimations faites avant le départ : elles peuvent se tromper.</p>
-                <ul class="liste-faits">{briefingCourse(a, e.id, court, (table(m, TABLES.circuits)[gp.circuit] as unknown as { pluieMensuelle?: number[] }).pluieMensuelle?.[moisDeSemaine(gp.semaine) - 1]).map((l, i) => <li key={i}>{l}</li>)}</ul>
-              </>
-            )}
-            {fenetre.type === 'journal' && (
-              <>
-                <h2>En direct</h2>
-                {!faits.length && <p class="muted">Lancez la course. L’ingénieur gère tout seul si vous ne donnez aucun ordre.</p>}
-                <ul class="liste-faits">{faits.map((f, i) => <li key={i} class={f.alerte ? 'fort' : ''}>Tour {f.tour} — {f.texte}</li>)}</ul>
-              </>
-            )}
-            {fenetre.type === 'strategie' && fenetre.pilote && (
-              <>
-                <h2>Stratégie — {court(fenetre.pilote)}</h2>
-                {/* D-234 : plans A à D, frise d'usure et fenêtres d'arrêt ; en course, nouvelle fin de course. */}
-                <StrategiePlans a={a} id={fenetre.pilote} plans={gp.direct?.plans?.[fenetre.pilote] ?? []} active={gp.direct?.strategies?.[fenetre.pilote]}
-                  enregistrer={(pl) => { const id = fenetre.pilote!; const r = commander(partie, 'course.plans', { grandPrix: gpId, ecurie: e.id, pilote: id, plans: pl }); setFaits((f) => [{ tour: a.tour, texte: r.ok ? `${court(id)} : plans enregistrés` : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1); return r.ok; }}
-                  choisir={(st) => {
-                    const id = fenetre.pilote!;
-                    const r = commander(partie, 'course.strategie', { grandPrix: gpId, ecurie: e.id, pilote: id, composes: st ? st.composes : null, relais: st ? st.relais : null });
-                    setFaits((f) => [{ tour: 0, texte: r.ok ? (st ? `${court(id)} : stratégie de départ choisie` : `${court(id)} : stratégie de l'équipe`) : `Refusé : ${r.motif}` }, ...f]); setVersion((n) => n + 1);
-                    return r.ok;
-                  }}
-                  ordonner={(pr, texte) => ordonner(fenetre.pilote!, { planRestant: pr }, `${court(fenetre.pilote!)} : ${texte}`)} />
-              </>
-            )}
-            {fenetre.type === 'situation' && fenetre.pilote && (() => {
-              const id = fenetre.pilote, sa = siArretMaintenant(a, id), tb = tableauPilote(a, id), v = a.etat.voitures[id]!;
-              const o = ordre.filter((k) => a.etat.voitures[k]!.enCourse), i = o.indexOf(id);
-              const voisins = ([['devant', o[i - 1]], ['derrière', o[i + 1]]] as const).filter(([, k]) => k) as [string, string][];
-              const derniers = [a.tour - 2, a.tour - 1, a.tour].filter((k) => k >= 1).map((k) => tempsTour(id, k)).filter((x): x is number => x !== null);
-              const pneuDe = (k: string) => { const w = a.etat.voitures[k]!; return `${PNEU[w.composes[w.relais] ?? ''] ?? '?'}, ${w.tourRelais} t.${w.relais ? ` (${w.relais} arrêt${w.relais > 1 ? 's' : ''})` : ''}`; };
-              return (
-                <>
-                  <h2>{nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h2>
-                  {sa && <p><strong>Si on rentre maintenant :</strong> ≈ {sec(sa.perteS)} au stand → ressort <strong>{sa.place}e</strong>{sa.devant ? `, ${sec(sa.ecartDevantS!)} derrière ${court(sa.devant)}` : ''}{sa.derriere ? `, ${sec(sa.ecartDerriereS!)} devant ${court(sa.derriere)}` : ''}.{nz?.type === 'sc' ? ' (Peloton qui se resserre : estimation approximative.)' : ''}</p>}
-                  <table class="compact">
-                    <thead><tr><th></th><th>Pilote</th><th>Écart</th><th>Tendance</th><th>Dernier tour</th><th>Pneus</th></tr></thead>
-                    <tbody>
-                      {voisins.map(([ou, k]) => {
-                        const ecart = Math.abs(v.temps - a.etat.voitures[k]!.temps), td = tendance(id, k), dt = tempsTour(k, a.tour);
-                        return <tr key={k}><td class="muted">{ou}</td><td>{court(k)}</td><td>{sec(ecart)}</td><td>{td === null ? '—' : Math.abs(td) < 0.05 ? 'stable' : td < 0 ? `se rapproche (${sec(-td)}/t.)` : `s'éloigne (${sec(td)}/t.)`}</td><td>{dt === null ? '—' : sec(dt)}</td><td>{pneuDe(k)}</td></tr>;
-                      })}
-                    </tbody>
-                  </table>
-                  <p class="muted petit">Derniers tours : {derniers.length ? derniers.map(sec).join(' · ') : '—'}{tb ? ` · pneus : ≈ ${tb.pneus.toursAvantFalaise} t. avant la falaise (estimation ± 10 %)` : ''} · arrêts faits : {v.relais}{v.relais < v.plan.length - 1 ? `, prochain prévu dans ${v.plan[v.relais]! - v.tourRelais} tours` : ', plus d’arrêt prévu'}</p>
-                </>
-              );
-            })()}
-            {fenetre.type === 'circuit' && <FicheCircuitCourse partie={partie} gp={gp} a={a} />}
-            {fenetre.type === 'reglages' && (
-              <>
-                <h2>Avance et réglages</h2>
-                <div class="actions">
-                  <button class="btn" onClick={() => { setTour((t) => Math.min(a.tours, t + 5)); fermer(); }}>+5 tours</button>
-                  <button class="btn" onClick={() => { setTour(a.tours); fermer(); }}>Aller à l’arrivée</button>
-                </div>
-                <h4>Vitesse</h4>
-                <div class="actions">{[...VITESSES, VITESSE_MAX].map((x) => <button key={x} class={`btn petit ${vitesse === x ? 'principal' : ''}`} onClick={() => setVitesse(x)}>{x === VITESSE_MAX ? 'Max' : `x${x}`}</button>)}</div>
-                <ChoixReaction valeur={reaction} changer={setReaction} />
-                <p class="muted petit">Ce que vous voyez est la vraie course : vos ordres comptent pour le résultat.</p>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {fenetres}
     </div>
   );
 }

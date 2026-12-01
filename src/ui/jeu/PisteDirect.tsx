@@ -86,7 +86,7 @@ export function PisteDirect({ a, depart: departAlpha = 0, dureeMs, nous, court, 
       {ordre.map((id) => {
         const f1 = maintenant.get(id)!, f0 = avant?.get(id) ?? f1;
         const [x, y] = point(f0 + (f1 - f0) * alpha);
-        const n = nous.includes(id), r = e * (n ? 2.4 : 1.9), place = a.etat.ordre.indexOf(id) + 1;
+        const n = nous.includes(id), r = e * (n ? 2.4 : 1.9), place = (a.tour === 0 ? a.grille : a.etat.ordre).indexOf(id) + 1;
         return (
           <g key={id}>
             <circle cx={x} cy={y} r={r} fill={couleur(id)} stroke={n ? '#fff' : '#111'} stroke-width={e * (n ? 0.6 : 0.3)}><title>{court(id)}</title></circle>

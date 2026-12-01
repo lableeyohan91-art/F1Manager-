@@ -42,14 +42,14 @@ function Mult({ x, lib }: { x: number; lib: string }) {
   return <span class={`eff ${p > 0 ? 'cout' : 'bon'}`}>{lib} {p > 0 ? '+' : ''}{p} %</span>;
 }
 
-export function CommandesCourse({ a, id, onglet, changerOnglet, ordonner, tourEffet }: {
-  a: ApercuCourse; id: string; onglet: OngletCommandes; changerOnglet: (o: OngletCommandes) => void;
+export function CommandesCourse({ a, id, consignes, onglet, changerOnglet, ordonner, tourEffet }: {
+  a: ApercuCourse; id: string; /** Consignes à afficher (ordres déjà donnés compris) ; par défaut celles du tour en cours. */ consignes?: ConsignesCourse; onglet: OngletCommandes; changerOnglet: (o: OngletCommandes) => void;
   ordonner: (consignes: Partial<ConsignesCourse>, texte: string) => void; tourEffet: number;
 }) {
   const p = a.partants.find((x) => x.id === id);
   const v = a.etat.voitures[id];
   if (!p || !v) return null;
-  const c = p.consignes, tb = tableauPilote(a, id);
+  const c = consignes ?? p.consignes, tb = tableauPilote(a, id);
   const al = allureDe(c);
   const batterie = Math.round((100 * v.reserve) / RESSOURCES.reserveBatterie);
   return (
