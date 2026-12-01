@@ -13,6 +13,12 @@ export * from './evenements';
 export * from './depenses';
 export * from './qualites';
 export * from './fabrication';
+export * from './mecanique';
+import { appliquerUsure, commandeMonterMeca, decisionsMecanique } from './mecanique';
+import { numeroVoiture } from '../saison/performance';
+import { facteurAbandon } from '../economie/capacites';
+import { table } from '../../core/monde';
+import { TABLES, type Personne } from '../../model/types';
 import { appliquerCasses, avancerFabrications, commandeLancerFabrication, commandeMonterPiece, decisionsFabrication } from './fabrication';
 
 /** Chaque semaine : avancement des projets (conception, fabrication, installation), puis décisions de l'IA et des DT délégués. */
@@ -25,6 +31,11 @@ export const systemeMonoplaces: Systeme = {
     lancerFileProjets(monde);
     decisionsConception(monde, (c) => commanderIA(c));
     decisionsFabrication(monde, (c) => commanderIA(c));
+    // D-245 : usure des Grands Prix courus, puis remplacements (IA, ingénieur délégué, élément cassé).
+    appliquerUsure(monde, (id) => facteurAbandon(monde, id), (e, p) => numeroVoiture(monde, e, p));
+    decisionsMecanique(monde, (e) => !!e.delegationRecherche,
+      (e) => (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && (p.poste === 'directeur_technique' || p.poste === 'team_principal'))?.id,
+      (c) => commanderIA(c));
   },
 };
 
@@ -33,7 +44,7 @@ import { systemeReculVoiture } from './recul';
 export function installerMonoplaces(moteur: Moteur): Moteur {
   moteur.ajouterSysteme(systemeMonoplaces);
   moteur.ajouterSysteme(systemeReculVoiture);
-  moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeSouffleriePiece).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite).enregistrer(commandeFileProjets).enregistrer(commandeLancerFabrication).enregistrer(commandeMonterPiece);
+  moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeSouffleriePiece).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite).enregistrer(commandeFileProjets).enregistrer(commandeLancerFabrication).enregistrer(commandeMonterPiece).enregistrer(commandeMonterMeca);
   return moteur;
 }
 

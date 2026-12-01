@@ -427,6 +427,13 @@ const MIGRATIONS: Record<number, Migration> = {
   // v49 → v50 (D-242) : la recherche passe par des projets dans les emplacements des pôles ; les anciens programmes sont arrêtés (le savoir
   // déjà acquis est gardé).
   49: (m) => { const t = (m as { tables: Record<string, unknown> }).tables; t['programmes'] = {}; return { ...m, versionFormat: 50 }; },
+  // v50 → v51 (D-245) : usure du moteur, de l'électrique et de la boîte ; les Grands Prix déjà courus sont marqués traités (pas d'usure
+  // rétroactive) : les voitures repartent avec des éléments neufs (état créé au premier Grand Prix suivant).
+  50: (m) => {
+    const gps = ((m as { tables: Record<string, Record<string, { termine?: boolean; usureFaite?: boolean }>> }).tables['grandsprix'] ?? {});
+    for (const g of Object.values(gps)) if (g.termine) g.usureFaite = true;
+    return { ...m, versionFormat: 51 };
+  },
 };
 
 export function serialiser(monde: Monde): string {

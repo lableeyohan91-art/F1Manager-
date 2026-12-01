@@ -458,3 +458,31 @@ export const QUALITES_VOITURE = [
 export const QUALITES_IMPORTANCE = { cruciales: 2, importantes: 2 };
 /** Pièce « en avance » / « en retard » quand son efficacité est dans le premier / dernier tiers de la grille (part de la grille). */
 export const POSITION_PIECE = { tiers: 1 / 3 };
+
+/**
+ * D-245 — usure du moteur, de la partie électrique et de la boîte (fiche docs/systemes/fiche-usure-moteur.md ; valeurs provisoires,
+ * calibrage indicatif tools/calibrage-usure.py). Par voiture et par saison : `quota` éléments sans pénalité ; `vieGP` = Grands Prix
+ * de vie moyenne d'un élément neuf (1 = 100 %) ; usure par Grand Prix = 1 / vieGP × circuit × écurie (+ `choc` après un accident).
+ * Circuit : × (`circuitMin` + `circuitParPoint` × (lignes droites − 1)) pour moteur et électrique, × 1 pour la boîte.
+ * Écurie : ± `ecartEcurie` selon le motoriste (moteur, électrique : niveau `niveauReference` ± `niveauEtendue`) ou le département
+ * fiabilité (boîte, facteur d'abandon).
+ * Perte de temps sous `seuilPerte` de vie : jusqu'à `pertePct` % du tour à 0 % (linéaire). Panne par Grand Prix : `panneBase`, plus
+ * `panneUsure` × ((seuilRisque − vie) / seuilRisque)² sous `seuilRisque`. Les pannes au hasard d'avant (ABANDON_MECANIQUE) sont
+ * gardées à `partResiduelle` (autres pièces) pour un nombre total d'abandons comparable.
+ * Pénalité au-delà du quota : `penalitePremiere` places, puis `penaliteSuivante`. Coût : le forfait des éléments du quota
+ * (Σ quota × prix × 2 voitures) est compté dans les frais d'exploitation et le plafond est relevé d'autant (porteur, 01/12) ;
+ * chaque élément au-delà du quota coûte `prixMEUR`. IA (et ingénieur délégué) : change sous `seuilIA`, remonte d'abord un ancien
+ * élément ayant plus de `vieRemontable`.
+ */
+export const MECANIQUE = {
+  types: {
+    moteur: { libelle: 'Moteur', quota: 4, vieGP: 5.6, choc: 0.1, pertePct: 0.3, prixMEUR: 1.0, circuit: true, motoriste: true },
+    electrique: { libelle: 'Partie électrique', quota: 3, vieGP: 7.4, choc: 0.08, pertePct: 0.15, prixMEUR: 0.8, circuit: true, motoriste: true },
+    boite: { libelle: 'Boîte de vitesses', quota: 4, vieGP: 5.6, choc: 0.15, pertePct: 0.05, prixMEUR: 0.3, circuit: false, motoriste: false },
+  },
+  circuitMin: 0.8, circuitParPoint: 0.1, ecartEcurie: 0.08, niveauReference: 15.5, niveauEtendue: 3.5,
+  seuilPerte: 0.4, seuilRisque: 0.2, panneBase: 0.004, panneUsure: 0.12, partResiduelle: 0.7,
+  penalitePremiere: 10, penaliteSuivante: 5, seuilIA: 0.2, vieRemontable: 0.4, voitures: 2,
+} as const;
+export type TypeMeca = keyof typeof MECANIQUE.types;
+export const TYPES_MECA = Object.keys(MECANIQUE.types) as TypeMeca[];

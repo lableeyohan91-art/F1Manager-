@@ -50,7 +50,8 @@ import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './ess
 import { commandeStyleStrategie, stratege } from './stratege';
 import { commandeConsigneEquipe, commandeOrdreCourse, commandePlansCourse, commandeOrdreQualif, commandePlanQualif, commandeRegarderCourse, commandeStrategieCourse, motifConsigneEquipe } from './direct';
 import { fiabiliteVoiture, piecesInstallees } from '../monoplaces/physique';
-import { ADUO, MOTORISTE_PUISSANCE } from '../../balance/monoplaces';
+import { ADUO, MECANIQUE, MOTORISTE_PUISSANCE } from '../../balance/monoplaces';
+import { appliquerPenalites, pannesElements, penaliteEnAttente, perteMecaPct } from '../monoplaces/mecanique';
 
 /** Durée de conservation des explications détaillées des résultats, en saisons. */
 const CONSERVATION_EXPLICATIONS_SAISONS = 2;
@@ -300,7 +301,14 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     // D-181 : le département fiabilité réduit (ou augmente) les pannes.
     // 13c-3 : la chaleur du mois augmente les pannes (course tour par tour).
     const chaleur = parTours && circuit.temperatureMensuelle ? 1 + HUMAIN_COURSE.pannesParDegre * Math.max(0, circuit.temperatureMensuelle[mois - 1]! - HUMAIN_COURSE.seuilC) : 1;
-    const pMeca = chaleur * Math.max(ABANDON_MECANIQUE.plancher, ABANDON_MECANIQUE.base + (NOTE_MAX - fiabiliteVoiture(monde, e, voitureDe(monde, e.id).fiabilite, numeroVoiture(monde, e.id, p.id))) * ABANDON_MECANIQUE.parPoint) * facteurAbandon(monde, e.id);
+    // D-245 : avec l'usure mécanique, les pannes au hasard ne gardent que leur part « autres pièces » ; les pannes du moteur, de
+    // l'électrique et de la boîte dépendent de leur vie restante (un seul tirage, l'élément en cause est tiré à part).
+    const nVoiture = numeroVoiture(monde, e.id, p.id);
+    const elementsMeca = pannesElements(monde, e, nVoiture);
+    const pResiduel = chaleur * Math.max(ABANDON_MECANIQUE.plancher, ABANDON_MECANIQUE.base + (NOTE_MAX - fiabiliteVoiture(monde, e, voitureDe(monde, e.id).fiabilite, nVoiture)) * ABANDON_MECANIQUE.parPoint) * facteurAbandon(monde, e.id) * (elementsMeca.length ? MECANIQUE.partResiduelle : 1);
+    const pElements = 1 - elementsMeca.reduce((a, x) => a * (1 - x.p), 1);
+    const pMeca = Math.min(1, pResiduel + pElements);
+    const usureMeca = perteMecaPct(monde, e, nVoiture);
     const pIncBase = (INCIDENT.base + (NOTE_MAX - (p.competences['regularite'] ?? NOTE_DEFAUT)) * INCIDENT.parPoint)
       * (gp.pluie ? INCIDENT.multiplicateurPluie : 1) * (circuit.exigences.risqueAccident / INCIDENT.risqueReference);
     const pInc = CONSIGNES.conduite[consignes.conduite].incident * (INCIDENT.base + (NOTE_MAX - (p.competences['regularite'] ?? NOTE_DEFAUT)) * INCIDENT.parPoint)
@@ -311,12 +319,19 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const pannesActives = parametre(monde, 'course.pannes', 1) > 0, incidentsActifs = parametre(monde, 'course.incidents', 1) > 0;
     const tirPanne = f.chance(pMeca), tirInc = f.chance(pInc); // tirages toujours faits : les autres tirages ne bougent pas
     const abandon = !abandonsActifs ? null : tirPanne && pannesActives ? ('mecanique' as const) : tirInc && incidentsActifs ? ('incident' as const) : course?.panneSeche ? ('carburant' as const) : null;
+    // D-245 : élément en cause d'une panne (tirage local, n'altère pas les autres tirages) : au prorata des probabilités.
+    let panneElement: string | undefined;
+    if (abandon === 'mecanique' && elementsMeca.length) {
+      let x = tirageLocal(monde, 'mecanique.panne', gp.id, p.id).suivant() * (pResiduel + elementsMeca.reduce((a, y) => a + y.p, 0));
+      for (const y of elementsMeca) { if (x < y.p) { panneElement = y.type; break; } x -= y.p; }
+    }
     return {
-      p, e, temps: -(voiture + pilote + forme) + alea + pression + reglage + (course?.total ?? 0), abandon, consignes, piste, voiture, pilote, forme, alea, pression, reglage, el, ecartMeteo, st, pIncBase,
+      p, e, temps: -(voiture + pilote + forme) + alea + pression + reglage + usureMeca + (course?.total ?? 0), abandon, consignes, piste, voiture, pilote, forme, alea, pression, reglage, el, ecartMeteo, st, pIncBase, usureMeca,
       explication: {
         // Sauvegarde bornée : composantes arrondies au millième de % du tour (bien en dessous de toute différence visible).
         voiture: r3(voiture), pilote: r3(pilote), forme: r3(forme), alea: r3(alea), affinite: r3(mod.affinite * ecartPilote), nouveaute: r3(mod.nouveaute * ecartPilote), pression: r3(pression),
         ...(reglage ? { reglage } : {}),
+        ...(usureMeca ? { usureMeca } : {}), ...(panneElement ? { panneElement } : {}),
         // Sauvegarde bornée : les composantes nulles (consignes neutres) ne sont pas écrites.
         ...(course ? { pneus: r3(course.pneus), arrets: r3(course.arrets), ...(course.carburant ? { carburant: r3(course.carburant) } : {}), ...(course.batterie ? { batterie: r3(course.batterie) } : {}), ...(course.consignes ? { consignes: r3(course.consignes) } : {}), strategie: course.composes.map((x) => ({ tendre: 'T', moyen: 'M', dur: 'D', pluie: 'P', intermediaire: 'I' })[x]).join('-'), tours: course.tours } : {}),
       },
@@ -331,6 +346,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
   const surPiste = parTours && parametre(monde, 'course.piste', 1) > 0;
   if (apercu && !surPiste) return null;
   const ecartReel = new Map<string, number>();
+  let penalitesGrille = new Map<string, number>();
   const detailPiste = new Map<string, { grille: number; depassements?: number; erreurs?: number; decisions?: number; strategie: string; ailerons?: number; aileronAbime?: boolean }>();
   if (surPiste) {
     const cq = { ...circuit, sensibilites: circuit.sensibilitesQualif ?? circuit.sensibilites };
@@ -345,7 +361,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const avecTrains = parametre(monde, 'course.trains', 1) > 0;
     const trainsDepart: Record<string, Train[]> = avecTrains ? Object.fromEntries(calcul.map((c) => [c.p.id, apresEssais(dotation(circuit), c.el?.programmes ?? [])])) : {};
     let trainsCourse = trainsDepart;
-    const rythmeQ = (c: (typeof calcul)[number], pluieDepart: boolean) => ((numeroVoiture(monde, c.e.id, c.p.id) === 2 ? indQ2 : indQ).get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, QUALIFS.aleaQualifPct * (pluieDepart ? MULTIPLICATEUR_ALEA_PLUIE : 1));
+    const rythmeQ = (c: (typeof calcul)[number], pluieDepart: boolean) => ((numeroVoiture(monde, c.e.id, c.p.id) === 2 ? indQ2 : indQ).get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage - c.usureMeca + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, QUALIFS.aleaQualifPct * (pluieDepart ? MULTIPLICATEUR_ALEA_PLUIE : 1));
     if (chrono) {
       const hq = humiditesQualif(pluie, tempsS, tirageLocal(monde, 'qualifs.meteo', gp.id));
       const pilotesQ = calcul.map((c) => ({ id: c.p.id, ecurie: c.e.id, rythme: rythmeQ(c, false), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, ...(c.el?.facteurErreurQualif !== undefined ? { facteurErreur: c.el.facteurErreurQualif } : {}), bruitRadar: c.st.bruit / EVALUATION.bruitBase }));
@@ -358,6 +374,9 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
         QUALIFS.sigma * (gp.pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1), (cle) => tirageLocal(monde, 'qualifs', gp.id, cle));
       grille = q.grille;
     }
+    // D-245 : pénalités de grille (élément neuf au-delà du quota), appliquées après les qualifications.
+    const penalites = new Map(calcul.map((c) => [c.p.id, penaliteEnAttente(monde, c.e, numeroVoiture(monde, c.e.id, c.p.id))] as const).filter(([, n]) => n > 0));
+    if (penalites.size) { grille = appliquerPenalites(grille, penalites); penalitesGrille = penalites; }
     const facilite = circuit.course ? PISTE.faciliteParDifficulte[circuit.course.difficulteDepassement - 1]!
       : PISTE.facileBase + PISTE.facileParPoint * ((circuit.exigences.lignesDroites ?? 3) - 1);
     // D-213 : stratégie de départ choisie après les qualifications, avec les trains qui restent et les préférences de l'écurie (sauf choix
@@ -455,11 +474,11 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     ...arrives.map((c, i) => ({
       pilote: c.p.id, ecurie: c.e.id, position: i + 1, abandon: null, points: saison.bareme[i] ?? 0,
       ecartPct: surPiste ? ecartReel.get(c.p.id)! : Math.round((c.temps - tempsVainqueur) * 1000) / 1000, rangVoiture: rangs.get(c.e.id) as number, retardVoiturePct: retard(c.e.id),
-      explication: surPiste ? { ...c.explication, ...detailPiste.get(c.p.id) } : c.explication,
+      explication: surPiste ? { ...c.explication, ...detailPiste.get(c.p.id), ...(penalitesGrille.get(c.p.id) ? { penaliteGrille: penalitesGrille.get(c.p.id) } : {}) } : c.explication,
     })),
     ...calcul.filter((c) => c.abandon).sort((a, b) => (a.p.id < b.p.id ? -1 : 1)).map((c) => ({
       pilote: c.p.id, ecurie: c.e.id, position: null, abandon: c.abandon, points: 0, ecartPct: null, rangVoiture: rangs.get(c.e.id) as number, retardVoiturePct: retard(c.e.id),
-      explication: surPiste ? { ...c.explication, ...detailPiste.get(c.p.id) } : c.explication,
+      explication: surPiste ? { ...c.explication, ...detailPiste.get(c.p.id), ...(penalitesGrille.get(c.p.id) ? { penaliteGrille: penalitesGrille.get(c.p.id) } : {}) } : c.explication,
     })),
   ];
   gp.resultats = resultats;

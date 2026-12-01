@@ -13,6 +13,7 @@
  * Pas de triche (D-081) : l'IA ne lit que ses propres comptes et des informations publiques (classements).
  */
 
+import { forfaitMecanique } from '../monoplaces/mecanique';
 import { budgetDeveloppementUtile } from '../monoplaces/depenses';
 import {
   ALEA_APPORT, BUDGET_IA, OBJECTIF_PROPRIETAIRE, DIVIDENDES, DIVIDENDES_RESULTATS, PART_DIVIDENDES, CADRES_HORS_PLAFOND, COMMERCIAL, CONSEIL, CONSEIL_CONTRE_OFFRE, COUPE_EN_COURS, COUT_EMPLOYE, DEPASSEMENT_VOLONTAIRE,
@@ -66,7 +67,8 @@ export function proprietaireDe(monde: Monde, idEcurie: string): Proprietaire | u
 /** Plafond budgétaire en vigueur (paramètre du règlement, modifiable par vote en phase 8). */
 export function plafond(monde: Monde): number {
   // Phase 8d-4 : la valeur votée sert de valeur par défaut ; un réglage d'expérience la remplace.
-  return parametre(monde, 'reglement.plafondMEUR', regleVotee(monde, 'plafondMEUR', PLAFOND_BUDGETAIRE_MEUR));
+  // D-245 (porteur, 01/12) : le forfait des éléments mécaniques du quota s'ajoute au plafond (relevé d'autant).
+  return parametre(monde, 'reglement.plafondMEUR', regleVotee(monde, 'plafondMEUR', PLAFOND_BUDGETAIRE_MEUR)) + forfaitMecanique(monde);
 }
 
 /** Rang au dernier classement constructeurs terminé (1 = premier) ; à défaut, rang de l'indice voiture. */
@@ -196,7 +198,8 @@ export function depensesFixes(monde: Monde, e: Ecurie): { personnelPlafonne: num
   return {
     personnelPlafonne: plafonnes.reduce((a, c) => a + c.salaireMEUR, 0),
     departements: deps.reduce((a, d) => a + d.effectif * (COUT_EMPLOYE.base + COUT_EMPLOYE.parPointNiveau * d.niveauMoyen), 0),
-    operations: OPERATIONS_PAR_GP * nombreGrandsPrix(monde),
+    // D-245 : forfait des éléments mécaniques du quota (moteur, électrique, boîte), sous le plafond relevé d'autant.
+    operations: OPERATIONS_PAR_GP * nombreGrandsPrix(monde) + forfaitMecanique(monde),
     // D-181 : entretien progressif (niveau²) : rester au sommet coûte, rattraper coûte moins cher.
     entretien: horsPlafond_ ? 0 : entretien,
     // Économie v2 (D-189) : avec la règle active, l'entretien se paie avec l'argent de l'écurie, hors plafond.

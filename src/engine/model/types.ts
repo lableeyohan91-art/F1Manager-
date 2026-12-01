@@ -168,6 +168,8 @@ export interface Ecurie {
   heuresRecherche?: number;
   /** File d'attente des projets choisis par le joueur (FILE_PROJETS) : lancés dans l'ordre dès que possible. */
   fileProjets?: { type: string; concept: number; essais?: 'renforces' }[];
+  /** D-245 : moteur, électrique et boîte de chaque voiture (« 1 », « 2 ») pour la saison `saison`. */
+  mecanique?: { saison: number; voitures: Record<string, EtatMecaVoiture> };
 }
 
 /** Couche 1 — personnalité : traits cachés (liste provisoire, D-025). */
@@ -799,6 +801,8 @@ export interface ResultatPilote {
     erreurs?: number;
     /** Phase 13d : arrêts décidés en course par le stratège (undercut, couverture ; omis quand aucun). */
     decisions?: number;
+    /** D-245 : perte due à l'usure mécanique (% du tour) ; élément en cause d'une panne ; places de pénalité sur la grille. */
+    usureMeca?: number; panneElement?: string; penaliteGrille?: number;
   };
 }
 
@@ -806,6 +810,8 @@ export interface GrandPrix {
   id: string;
   /** D-238 : casses des accidents déjà appliquées aux pièces. */
   cassesFaites?: boolean;
+  /** D-245 : usure du moteur, de l'électrique et de la boîte déjà appliquée. */
+  usureFaite?: boolean;
   saison: number;
   manche: number;
   circuit: string;
@@ -1276,3 +1282,10 @@ export interface Decouverte { id: string; ecurie: string; domaine: string; regle
 
 
 export * from './medias';
+
+/** D-245 : éléments mécaniques d'une voiture : vie restante (1 neuf → 0 cassé) de chaque élément utilisé, élément monté (indice), places de pénalité à purger au prochain Grand Prix. */
+export interface EtatMecaVoiture {
+  elements: Record<string, number[]>;
+  monte: Record<string, number>;
+  penalite?: number;
+}

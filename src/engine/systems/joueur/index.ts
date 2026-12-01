@@ -9,6 +9,8 @@
  * - Licenciement par le conseil (D-089) : la partie est terminée (la suite en phase 14).
  */
 
+import { penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
+import { MECANIQUE, TYPES_MECA } from '../../balance/monoplaces';
 import { PIECES, type TypePiece } from '../../balance/monoplaces';
 import type { PieceVoiture } from '../../model/types';
 import { BUDGET_JOUEUR, DELEGATION_RECHERCHE_DEFAUT, DELEGATION_STANDS_DEFAUT, DELEGATIONS_DEFAUT, MANAGER_JOUEUR, URGENCE_SEMAINES } from '../../balance/joueur';
@@ -265,7 +267,7 @@ export const commandeIgnorerDemande: DefinitionCommande = {
 /* ------------------------------------------------------------------ Décisions en attente (consultation) */
 
 export interface DecisionEnAttente {
-  type: 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee';
+  type: 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use';
   /** Phase 11c : offre de contrat ou opération exceptionnelle d'un sponsor. */
   offreSponsor?: string;
   /** D-216 (B1) : offre de rachat d'un de nos contrats, en attente de notre accord. */
@@ -412,6 +414,14 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
   // D-238 : pièces cassées en course et réparées en urgence (voiture moins performante tant qu'un exemplaire neuf n'est pas monté).
   for (const p of (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((x) => x.ecurie === idEcurie && x.abimeeSur?.length)) {
     res.push({ type: 'piece_abimee', titre: `${PIECES[p.type as TypePiece]?.libelle ?? p.type} v${p.version} réparée en urgence (voiture ${p.abimeeSur!.join(' et ')})`, detail: 'Cassée dans un accident, sans pièce de réserve : la voiture est moins performante.', consequence: 'Fabriquez un nouvel exemplaire (Technique → Fabrication), ou montez une pièce de réserve.', urgente: true, bloquante: false });
+  }
+  // D-245 : moteur, électrique ou boîte en fin de vie (le joueur dirige la technique ; sinon l'ingénieur change lui-même).
+  const em = table(monde, TABLES.ecuries)[idEcurie] as unknown as Ecurie | undefined;
+  if (em && !em.delegationRecherche && usureActive(monde)) for (const n of [1, 2]) for (const t of TYPES_MECA) {
+    const vie = vieMontee(monde, em, n, t);
+    if (vie >= MECANIQUE.seuilRisque) continue;
+    const pen = penaliteSiNeuf(monde, em, n, t);
+    res.push({ type: 'element_use', titre: `${MECANIQUE.types[t].libelle} de la voiture ${n} usé (${Math.round(vie * 100)} %)`, detail: 'Sous 20 % de vie, le risque de panne monte fortement et la voiture perd du temps.', consequence: `Changez-le (Préparation des qualifications → Voitures, ou Technique) : un élément neuf ${pen ? `coûte ${pen} places de pénalité sur la grille` : 'est encore dans le quota'}, ou remontez un ancien élément.`, urgente: true, bloquante: false });
   }
   return res.sort((a, b) => Number(b.bloquante) - Number(a.bloquante) || Number(b.urgente) - Number(a.urgente) || (a.echeance ? rang(a.echeance) : 1e9) - (b.echeance ? rang(b.echeance) : 1e9));
 }
