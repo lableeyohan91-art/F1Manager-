@@ -39,3 +39,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.29 | 01/12/2026 | `0e3d919` | Usure du moteur, de l'électrique et de la boîte (D-245, format 51) ; soufflerie et CFD pilotées par projet (D-246) ; correction de la réserve de l'IA (audit v1.26) |
 | 1.30 | 01/12/2026 | `6167cd1` | Soufflerie décisive (D-247) : effet direct fort, barème ×2, conception accélérée par les heures de soufflerie |
 | 1.31 | 01/12/2026 | `51eeced` | Rattrapage dans une ère, force 2 (D-248) |
+| 1.32 | 02/12/2026 | (à noter) | Ergonomie (calendrier, messages, équipe, marché, menu), recruteurs, corrections de l'audit v1.26 (D-249) |

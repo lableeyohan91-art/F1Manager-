@@ -1167,3 +1167,14 @@ Aucun code à ce stade.
 
 ### Modifié (D-248, provisoire)
 - Une pièce en retard sur la meilleure de la grille progresse plus vite à chaque projet (force 2) : grille plus serrée, plus de remontées, plus de champions différents (mesure : `docs/rapports/rattrapage-d248/rapport.md`).
+
+## [Ergonomie et recruteurs, version 1.32] — 02/12/2026
+
+### Ajouté (D-249)
+- Onglet Calendrier ; Messages en boîte mail (bande de couleur par type, noms cliquables) ; Équipe en tuiles avec carte de présentation, fiche complète et comparaison côte à côte ; rôle de chaque poste ; Marché en trois onglets ; menu de gauche avec 7 raccourcis.
+- Recruteurs pilotes et staff ; repérage lançable depuis la fiche d'une personne.
+- Livrée par défaut de la voiture créée : celle de l'écran d'accueil.
+
+### Corrigé
+- Audit v1.26 : conseil de pièce, boutons de montage, gains comparables, risque réel par approche, réserve d'une autre version après une casse, versions écartées, IA qui dépassait le plafond pour un moteur cassé.
+- Jauges coupées dans la fiche personnage ; pénalités de grille affichées après les qualifications.

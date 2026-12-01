@@ -135,8 +135,9 @@ export const RESERVOIR_MINIMUM: Record<string, number> = {
   responsable_aero: 6,
   responsable_conception: 6,
   chef_stands: 5,
-  recruteur_pilotes: 4,
-  recruteur_staff: 4,
+  // D-249 : réservoir réduit (taille des sauvegardes) : un poste peu demandé.
+  recruteur_pilotes: 1.5,
+  recruteur_staff: 1.5,
   ingenieur: 30,
 };
 
