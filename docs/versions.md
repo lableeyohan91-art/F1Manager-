@@ -40,3 +40,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.30 | 01/12/2026 | `6167cd1` | Soufflerie décisive (D-247) : effet direct fort, barème ×2, conception accélérée par les heures de soufflerie |
 | 1.31 | 01/12/2026 | `51eeced` | Rattrapage dans une ère, force 2 (D-248) |
 | 1.32 | 02/12/2026 | `906450e` | Ergonomie (calendrier, messages, équipe, marché, menu), recruteurs, corrections de l'audit v1.26 (D-249) |
+| 1.33 | 02/12/2026 | (à noter) | Trafic en qualifications : affluence, sorties annoncées, gêne estimée, repère des stands (D-250) ; Messages : titre seul, lus en gris |

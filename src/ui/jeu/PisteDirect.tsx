@@ -116,7 +116,7 @@ function clair(c: string): boolean {
 /** Voiture à dessiner en qualifications : part du tour parcourue (0 à 1), lente (tour de sortie ou de rentrée), à nous ou non. */
 export interface VoitureQualif { id: string; x: number; lente: boolean; couleur: string; nous: boolean; nom: string }
 
-export function TraceStatique({ circuit, mouille, voitures = [] }: { circuit: string; mouille?: boolean; /** Porteur (30/11) : « je veux voir les voitures tourner sur la piste » */ voitures?: VoitureQualif[] }) {
+export function TraceStatique({ circuit, mouille, voitures = [], stands }: { circuit: string; mouille?: boolean; /** Porteur (30/11) : « je veux voir les voitures tourner sur la piste » */ voitures?: VoitureQualif[]; /** D-250 : repère des stands (voitures prêtes à sortir dans la minute) */ stands?: { prets: number } }) {
   const [fiche, setFiche] = useState<Fiche | null>(null);
   useEffect(() => { void chargerFiches().then((f) => setFiche(f[circuit] ?? null)); }, [circuit]);
   if (!fiche) return null;
@@ -137,6 +137,20 @@ export function TraceStatique({ circuit, mouille, voitures = [] }: { circuit: st
     return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
   };
   const dessin = [...voitures].sort((u, v) => Number(u.nous) - Number(v.nous)); // les nôtres au-dessus
+  // D-250 : voie des stands SCHÉMATIQUE (les fiches n'ont pas son tracé) : le long de la ligne droite de départ, de part et d'autre de
+  // la ligne, décalée vers l'intérieur du circuit.
+  const cx = xs.reduce((u, v) => u + v, 0) / xs.length, cy = ys.reduce((u, v) => u + v, 0) / ys.length;
+  const voieStands = (() => {
+    if (!stands) return null;
+    const pas = 12, de = -0.035, a = 0.025, ptsV: [number, number][] = [];
+    for (let i = 0; i <= pas; i++) {
+      const f = de + ((a - de) * i) / pas, [x, y] = point(f), [x2, y2] = point(f + 0.002);
+      let nx = -(y2 - y), ny = x2 - x; const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n;
+      if (nx * (cx - x) + ny * (cy - y) < 0) { nx = -nx; ny = -ny; }
+      ptsV.push([x + nx * e * 4.2, y + ny * e * 4.2]);
+    }
+    return ptsV;
+  })();
   return (
     <svg class="piste-direct" viewBox={`${vx} ${vy} ${lw} ${lh}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Le circuit">
       {decor ? <image href={decor} x={vx} y={vy} width={lw} height={lh} preserveAspectRatio="none" /> : (
@@ -149,6 +163,18 @@ export function TraceStatique({ circuit, mouille, voitures = [] }: { circuit: st
       )}
       {mouille && <polygon points={trace} fill="none" stroke="#4a90d9" stroke-opacity={0.5} stroke-width={e * 2.4} stroke-linejoin="round" />}
       <line x1={pts[0]![0]} y1={pts[0]![1] - e * 2.2} x2={pts[0]![0]} y2={pts[0]![1] + e * 2.2} stroke="#fff" stroke-width={e * 0.9} stroke-dasharray={`${e * 0.6} ${e * 0.6}`} />
+      {voieStands && (() => {
+        const m = voieStands[Math.floor(voieStands.length / 2)]!;
+        return (
+          <g class="voie-stands">
+            <polyline points={voieStands.map((p) => `${p[0]},${p[1]}`).join(' ')} fill="none" stroke="#f5c518" stroke-opacity={0.85} stroke-width={e * 0.9} stroke-dasharray={`${e * 1.6} ${e * 0.9}`} stroke-linecap="round" />
+            <g transform={`translate(${m[0] + (m[0] - cx > 0 ? -e * 18 : e * 2)} ${m[1] + (m[1] - cy > 0 ? -e * 7 : e * 2)})`}>
+              <rect width={e * 16} height={e * 4.6} rx={e} fill="rgba(10,12,16,.85)" stroke="#f5c518" stroke-opacity=".6" stroke-width={e * 0.2} />
+              <text x={e * 1.2} y={e * 3.2} font-size={e * 2.8} fill="#f5c518" font-weight="700">STANDS{stands!.prets ? ` · ${stands!.prets} prête${stands!.prets > 1 ? 's' : ''}` : ''}</text>
+            </g>
+          </g>
+        );
+      })()}
       {dessin.map((v) => {
         const [x, y] = point(v.x), r = e * (v.nous ? 2.4 : 1.8);
         return (

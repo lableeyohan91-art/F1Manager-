@@ -41,9 +41,9 @@ import { avecVivier, circuitsDeLaSaison, moisDeSemaine } from './calendrier';
 import { partRecherche } from '../technique/acces';
 import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, numeroVoiture, pilotesTitulaires, voitureDe } from './performance';
 import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, courirTours, coutRelais, facteurUsure, meilleureStrategie, motifStrategie, strategiesPossibles, tempsTourS, toursCourse, type Compose, type EquipeArret, type Train } from './course-tours';
-import { ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, STRATEGIES_VARIEES, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS } from '../../balance/course';
+import { AFFICHAGE_TRAFIC, ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, STRATEGIES_VARIEES, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS, QUALIF_CHRONO } from '../../balance/course';
 import { victoireSurprise } from './chronique';
-import { humiditesQualif, qualifierChrono, type ResultatQualif } from './qualif-chrono';
+import { debutSeanceS, geneAttendue, humiditesQualif, qualifierChrono, type FenetrePiste, type ResultatQualif } from './qualif-chrono';
 import { apresEssais, choisirStrategie, dotation, objectifChampionnat, philosophie } from './trains';
 import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
@@ -142,9 +142,54 @@ export interface ApercuCourse {
  */
 /** D-209 : les qualifications regardées en direct, arrêtées à l'instant `jusqua` (s depuis le début de Q1). */
 export interface ApercuQualif { gp: string; circuit: string; tempsTourS: number; jusqua: number; resultat: ResultatQualif; ecuries: Record<string, string>; pilotes: string[] }
-export function apercuQualifications(monde: Monde, idGp: string, jusqua: number): ApercuQualif | null {
-  const r = deroulerGrandPrix(monde, idGp, undefined, Math.max(0, jusqua));
+export function apercuQualifications(monde: Monde, idGp: string, jusqua: number, sansRouge = -1): ApercuQualif | null {
+  const r = deroulerGrandPrix(monde, idGp, undefined, Math.max(0, jusqua), sansRouge);
   return r && 'resultat' in r ? r : null;
+}
+
+/**
+ * D-250 (porteur, 02/12 : « on ne voit pas les stands, ni quand les voitures sortent ») — ce que voit le stratège du joueur à l'instant
+ * `t` (s depuis le début de Q1) de la séance en cours : voitures en piste prévues minute par minute (sorties annoncées par les stands),
+ * sorties des autres dans les `horizonAnnonceMin` minutes, et gêne attendue pour chaque départ envisagé de `pilote` — même calcul et
+ * même erreur d'estimation (`erreurAffluence`) que le stratège de l'IA (D-225 A). Un drapeau rouge encore à venir n'est pas connu :
+ * la prévision est alors faite sur la séance sans drapeau rouge. Lecture seule.
+ */
+export interface PrevisionTrafic {
+  seance: number;
+  /** Par pas de `pasAffluenceS` depuis le début de la séance : voitures en piste prévues (toutes), dont en tour lent. */
+  affluence: { debutS: number; enPiste: number; lentes: number }[];
+  /** Sorties des autres pilotes annoncées dans les prochaines minutes. */
+  sortiesAVenir: { pilote: string; ecurie: string; departS: number }[];
+  /** Pour chaque départ demandé : gêne estimée (% du tour, perte moyenne ; Infinity : ne tient pas avant le damier). */
+  genes: number[];
+}
+export function previsionTrafic(monde: Monde, idGp: string, t: number, pilote: string, departs: { departS: number; tours: number }[], deja?: ApercuQualif | null): PrevisionTrafic | null {
+  const C = QUALIF_CHRONO, A = AFFICHAGE_TRAFIC;
+  let a = deja ?? apercuQualifications(monde, idGp, t);
+  if (!a) return null;
+  const s = [2, 1, 0].find((k) => debutSeanceS(k) <= t && a!.resultat.seances[k]) ?? 0;
+  const rel = t - debutSeanceS(s);
+  const rouge = a.resultat.seances[s]?.rougeS;
+  if (rouge !== null && rouge !== undefined && rel < rouge) a = apercuQualifications(monde, idGp, t, s) ?? a;
+  const seance = a.resultat.seances[s];
+  if (!seance) return null;
+  const fenetres: FenetrePiste[] = seance.sorties.map((x) => ({ pilote: x.pilote, departS: x.departS, finS: x.finS, lances: x.tours }));
+  const D = C.dureesMin[s]! * 60;
+  const affluence: PrevisionTrafic['affluence'] = [];
+  for (let d = 0; d < D; d += A.pasAffluenceS) {
+    const mi = d + A.pasAffluenceS / 2;
+    const ici = seance.sorties.filter((x) => x.departS <= mi && mi < x.finS);
+    affluence.push({ debutS: d, enPiste: ici.length, lentes: ici.filter((x) => !x.tours.some((l) => l.debutS <= mi && mi < l.finS)).length });
+  }
+  const sortiesAVenir = seance.sorties.filter((x) => x.pilote !== pilote && x.departS > rel && x.departS <= rel + A.horizonAnnonceMin * 60)
+    .sort((x, y) => x.departS - y.departS).map((x) => ({ pilote: x.pilote, ecurie: a!.ecuries[x.pilote] ?? '', departS: x.departS }));
+  const genes = departs.map((dp) => {
+    const g = geneAttendue(fenetres, pilote, dp.departS, dp.tours, a!.tempsTourS, D);
+    // Aucune voiture annoncée devant : piste libre, sans erreur (sinon l'écran annoncerait de la gêne sur une piste vide).
+    if (!Number.isFinite(g) || g <= 0) return g;
+    return Math.max(0, g + tirageLocal(monde, 'qualifs', idGp, `prevision|${pilote}|q${s + 1}|${dp.departS}`).normale(0, C.erreurAffluence));
+  });
+  return { seance: s, affluence, sortiesAVenir, genes };
 }
 
 export function apercuGrandPrix(monde: Monde, idGp: string, tour: number): ApercuCourse | null {
@@ -179,7 +224,7 @@ function consigneIA(monde: Monde, gp: GrandPrix, e: Ecurie, saison: Saison, pilo
   return pts(a) - pts(b) >= K.ecartPointsIA * (1 + K.loyauteDirecteurIA * (loyaute - 10)) ? { tour: 1, ecurie: e.id, priorite: a } : null;
 }
 
-function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qualifJusqua?: number): GrandPrix | ApercuCourse | ApercuQualif | null {
+function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qualifJusqua?: number, sansRouge = -1): GrandPrix | ApercuCourse | ApercuQualif | null {
   const apercu = apercuTour !== undefined || qualifJusqua !== undefined;
   // En aperçu, on travaille sur une copie du Grand Prix : rien n'est écrit dans le monde.
   const gp = apercu ? { ...grandPrix(monde, idGp) } : grandPrix(monde, idGp);
@@ -366,7 +411,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     if (chrono) {
       const hq = humiditesQualif(pluie, tempsS, tirageLocal(monde, 'qualifs.meteo', gp.id));
       const pilotesQ = calcul.map((c) => ({ id: c.p.id, ecurie: c.e.id, rythme: rythmeQ(c, false), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, ...(c.el?.facteurErreurQualif !== undefined ? { facteurErreur: c.el.facteurErreurQualif } : {}), bruitRadar: c.st.bruit / EVALUATION.bruitBase }));
-      const rq = qualifierChrono(pilotesQ, tempsS, hq, gp.direct?.qualif?.plans ?? {}, gp.direct?.qualif?.ordres ?? [], circuit.exigences.risqueAccident, parametre(monde, 'qualifs.sigma', QUALIFS.sigma), (cle) => tirageLocal(monde, 'qualifs', gp.id, cle), qualifJusqua ?? Infinity, trainsDepart);
+      const rq = qualifierChrono(pilotesQ, tempsS, hq, gp.direct?.qualif?.plans ?? {}, gp.direct?.qualif?.ordres ?? [], circuit.exigences.risqueAccident, parametre(monde, 'qualifs.sigma', QUALIFS.sigma), (cle) => tirageLocal(monde, 'qualifs', gp.id, cle), qualifJusqua ?? Infinity, trainsDepart, sansRouge);
       if (qualifJusqua !== undefined) return { gp: gp.id, circuit: gp.circuit, tempsTourS: tempsS, jusqua: qualifJusqua, resultat: rq, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pilotes: pilotesQ.map((x) => x.id) };
       grille = rq.grille;
       if (avecTrains) trainsCourse = rq.trains;

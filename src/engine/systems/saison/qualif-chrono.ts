@@ -63,6 +63,53 @@ export function humiditesQualif(pluieMois: number, tempsTourS: number, tirage: F
 }
 const hA = (h: number[], tS: number) => h[Math.max(0, Math.min(h.length - 1, Math.floor(tS / 60)))]!;
 
+/** D-225 : voiture en piste pendant une séance (sortie : tour de sortie, tours lancés, tour de rentrée). */
+export interface FenetrePiste { pilote: string; departS: number; finS: number; lances: { debutS: number; finS: number }[] }
+
+/** D-225 : position en piste (part du tour parcourue) d'une voiture à l'instant t, et si elle roule lentement (tour de sortie ou de rentrée). */
+export function positionEnPiste(f: FenetrePiste, t: number, tempsTourS: number): { x: number; lente: boolean } | null {
+  if (t < f.departS || t >= f.finS) return null;
+  const premier = f.lances[0]?.debutS ?? f.finS;
+  if (t < premier) return { x: (t - f.departS) / Math.max(1, premier - f.departS), lente: true };
+  for (const l of f.lances) if (t >= l.debutS && t < l.finS) return { x: (t - l.debutS) / tempsTourS, lente: false };
+  const fin = f.lances.at(-1)?.finS ?? premier;
+  return { x: (t - fin) / Math.max(1, f.finS - fin), lente: true };
+}
+
+/** D-225 : voiture juste devant (à moins de `proximite` tour) pendant un tour lancé : 'lente', 'rapide' ou rien. */
+export function voitureDevant(fenetres: FenetrePiste[], l: { debutS: number; finS: number }, pilote: string, tempsTourS: number): 'lente' | 'rapide' | null {
+  const C = QUALIF_CHRONO;
+  let rapide = false;
+  for (let k = 0; k < C.echantillons; k++) {
+    const t = l.debutS + ((k + 0.5) / C.echantillons) * (l.finS - l.debutS), x = (t - l.debutS) / tempsTourS;
+    for (const g of fenetres) {
+      if (g.pilote === pilote) continue;
+      const y = positionEnPiste(g, t, tempsTourS);
+      if (!y) continue;
+      const ecart = y.x - x;
+      if (ecart > 0 && ecart <= C.proximite) { if (y.lente) return 'lente'; rapide = true; }
+    }
+  }
+  return rapide ? 'rapide' : null;
+}
+
+/**
+ * D-225 : gêne attendue (% du tour, perte moyenne) d'une sortie à `departS` avec `tours` tours lancés, face aux sorties connues des
+ * autres pilotes ; Infinity si les tours ne tiennent pas dans la séance (durée `D`, s). Sert au stratège (D-225 A) et, depuis D-250, à
+ * l'écran du joueur (même calcul, même erreur d'estimation).
+ */
+export function geneAttendue(fenetres: FenetrePiste[], pilote: string, departS: number, tours: number, tempsTourS: number, D: number): number {
+  const C = QUALIF_CHRONO;
+  if (departS + tempsTourS * (C.facteurSortie + tours) > D) return Infinity;
+  let perte = 0;
+  for (let k = 0; k < tours; k++) {
+    const debut = departS + tempsTourS * (C.facteurSortie + k);
+    const v = voitureDevant(fenetres, { debutS: debut, finS: debut + tempsTourS }, pilote, tempsTourS);
+    perte += v === 'lente' ? C.geneLente * (C.perteTraficMin + C.perteTraficMax) / 2 : v === 'rapide' ? C.geneRapide * C.perteRapideMax / 2 : 0;
+  }
+  return perte;
+}
+
 /**
  * Plan du stratège pour une séance : sorties à `planSorties` de la séance, la dernière sur un train neuf avec `toursDerniereSortie` tours
  * lancés (D-213 : les trains sont comptés, une sortie de plus n'est plus gratuite) ; une seule, tardive, en Q1 pour une voiture nettement au-dessus de la
@@ -98,7 +145,7 @@ export function planStratege(p: PiloteQualif, s: number, rangRythme: number, lim
  * aléa de tour (% du tour) ; `jusqua` : instant absolu (s depuis le début de Q1) où arrêter (séance regardée) — les tours non finis à cet
  * instant ne comptent pas encore.
  */
-export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: number[], plans: PlansQualif, ordres: OrdreQualif[], risque: number, sigma: number, tirage: (cle: string) => Flux, jusqua = Infinity, trainsDepart: Record<string, Train[]> = {}): ResultatQualif {
+export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: number[], plans: PlansQualif, ordres: OrdreQualif[], risque: number, sigma: number, tirage: (cle: string) => Flux, jusqua = Infinity, trainsDepart: Record<string, Train[]> = {}, /** D-250 : séance (0 = Q1) calculée sans drapeau rouge (prévision affichée au joueur) */ sansRouge = -1): ResultatQualif {
   const C = QUALIF_CHRONO;
   const parId = new Map(pilotes.map((p) => [p.id, p]));
   // D-213 : trains de chaque pilote (après les essais libres), usés au fil des sorties. Sans trains donnés : neufs à volonté (bancs).
@@ -126,49 +173,17 @@ export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: 
     const t0 = debutSeanceS(s), D = dureeS(s);
     if (t0 > jusqua) break;
     const fr = tirage(`rouge|q${s + 1}`);
-    const rougeS = fr.chance(C.rougeParSeance * risque / C.risqueReference) ? Math.round((C.rougeEntre[0] + fr.suivant() * (C.rougeEntre[1] - C.rougeEntre[0])) * D) : null;
+    const rougeS = s !== sansRouge && fr.chance(C.rougeParSeance * risque / C.risqueReference) ? Math.round((C.rougeEntre[0] + fr.suivant() * (C.rougeEntre[1] - C.rougeEntre[0])) * D) : null;
     const limite = s < 2 ? tailles[s + 1]! : q3;
     const rangs = [...restants].sort((a, b) => parId.get(b)!.rythme - parId.get(a)!.rythme || (a < b ? -1 : 1));
     // 1. Fenêtres en piste (elles ne dépendent que des plans et des ordres, pas des temps) : traffic calculable ensuite.
     const fenetres: { pilote: string; departS: number; finS: number; lances: { debutS: number; finS: number }[]; tours: 1 | 2; interrompue?: 'rouge' | 'rappel'; compose: Compose; usure: number; neuf: boolean; indice: number }[] = [];
-    // D-225 : position en piste (part du tour parcourue) d'une voiture à l'instant t : tour de sortie, tours lancés, tour de rentrée.
-    const position = (f: (typeof fenetres)[number], t: number): { x: number; lente: boolean } | null => {
-      if (t < f.departS || t >= f.finS) return null;
-      const premier = f.lances[0]?.debutS ?? f.finS;
-      if (t < premier) return { x: (t - f.departS) / Math.max(1, premier - f.departS), lente: true };
-      for (const l of f.lances) if (t >= l.debutS && t < l.finS) return { x: (t - l.debutS) / tempsTourS, lente: false };
-      const fin = f.lances.at(-1)?.finS ?? premier;
-      return { x: (t - fin) / Math.max(1, f.finS - fin), lente: true };
-    };
-    /** Voiture juste devant pendant un tour lancé : 'lente', 'rapide' ou rien. */
-    const devant = (l: { debutS: number; finS: number }, pilote: string): 'lente' | 'rapide' | null => {
-      let rapide = false;
-      for (let k = 0; k < C.echantillons; k++) {
-        const t = l.debutS + ((k + 0.5) / C.echantillons) * (l.finS - l.debutS), x = (t - l.debutS) / tempsTourS;
-        for (const g of fenetres) {
-          if (g.pilote === pilote) continue;
-          const y = position(g, t);
-          if (!y) continue;
-          const ecart = y.x - x;
-          if (ecart > 0 && ecart <= C.proximite) { if (y.lente) return 'lente'; rapide = true; }
-        }
-      }
-      return rapide ? 'rapide' : null;
-    };
+    const devant = (l: { debutS: number; finS: number }, pilote: string) => voitureDevant(fenetres, l, pilote, tempsTourS);
     for (const id of restants) {
       const p = parId.get(id)!;
       // D-225 (A) : affluence d'après les sorties déjà annoncées des autres pilotes (fenêtres calculées avant celle-ci).
       // D-225 : gêne attendue (% du tour) d'une sortie à cet instant, face aux sorties déjà annoncées des autres pilotes.
-      const occupation = (departS: number, tours: number) => {
-        if (departS + tempsTourS * (C.facteurSortie + tours) > D) return Infinity;
-        let perte = 0;
-        for (let k = 0; k < tours; k++) {
-          const debut = departS + tempsTourS * (C.facteurSortie + k);
-          const v = devant({ debutS: debut, finS: debut + tempsTourS }, id);
-          perte += v === 'lente' ? C.geneLente * (C.perteTraficMin + C.perteTraficMax) / 2 : v === 'rapide' ? C.geneRapide * C.perteRapideMax / 2 : 0;
-        }
-        return perte;
-      };
+      const occupation = (departS: number, tours: number) => geneAttendue(fenetres, id, departS, tours, tempsTourS, D);
       const prevues = (plans[id]?.[s] ?? planStratege(p, s, rangs.indexOf(id) + 1, limite, h, tirage(`plan|${id}|q${s + 1}`), occupation)).slice().sort((a, b) => a.departS - b.departS);
       const mesOrdres = ordres.filter((o) => o.pilote === id && o.seance === s + 1).sort((a, b) => a.tempsS - b.tempsS);
       // Ordres « envoyer » : une sortie de plus à cet instant (les sorties prévues après restent).

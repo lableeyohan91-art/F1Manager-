@@ -4,10 +4,10 @@
  * les commandes communes `qualif.ordre` (envoyer, rappeler). La grille obtenue est celle de la course.
  */
 import { Fragment } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ecrireReaction, lireReaction, type ReactionMoment } from './lecture';
-import { apercuQualifications, appliquerPenalites, debutSeanceS, numeroVoiture, penaliteEnAttente, motHumidite, table, TABLES, type Ecurie, type GrandPrix } from '../../engine';
-import { QUALIF_CHRONO, QUALIFS } from '../../engine/balance/course';
+import { apercuQualifications, appliquerPenalites, previsionTrafic, debutSeanceS, numeroVoiture, penaliteEnAttente, motHumidite, table, TABLES, type Ecurie, type GrandPrix } from '../../engine';
+import { AFFICHAGE_TRAFIC, QUALIF_CHRONO, QUALIFS } from '../../engine/balance/course';
 import { Portrait } from './Portrait';
 import { PreparationQualif } from './PreparationQualif';
 import { commander, ecurieJoueur, nomCircuit, personne, type Partie } from './partie';
@@ -24,6 +24,15 @@ const DELAIS_MIN = [0, 1, 2, 3, 5, 8] as const;
 const NOM_PNEU: Record<string, string> = { tendre: 'tendres', moyen: 'moyens', dur: 'durs', intermediaire: 'intermédiaires', pluie: 'pluie' };
 type ChoixPneus = { compose: string; train: string };
 const SEANCES = ['Q1', 'Q2', 'Q3'];
+
+/** D-250 : gêne estimée (% du tour) en mots, pour les boutons « Quand ». */
+function motGene(g: number): { mot: string; classe: string } {
+  if (!Number.isFinite(g)) return { mot: 'trop tard', classe: 'g-trop' };
+  if (g <= 0) return { mot: 'piste libre', classe: 'g-libre' };
+  if (g < AFFICHAGE_TRAFIC.seuilFaiblePct) return { mot: 'gêne faible', classe: 'g-faible' };
+  if (g < AFFICHAGE_TRAFIC.seuilFortePct) return { mot: 'gêne moyenne', classe: 'g-moyenne' };
+  return { mot: 'gêne forte', classe: 'g-forte' };
+}
 
 const mmss = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 
@@ -60,6 +69,16 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const fini = t >= finQualif;
   const nosPilotes = a ? a.pilotes.filter((id) => a.ecuries[id] === e.id) : [];
   const limite = s < 2 ? (a?.resultat.seances[s + 1]?.participants.length ?? (s === 0 ? (seance?.participants.length ?? 0) - Math.floor(((seance?.participants.length ?? 0) - QUALIFS.q3) / 2) : QUALIFS.q3)) : 0;
+
+  // D-250 : ce que voit notre stratège (affluence prévue, sorties annoncées, gêne de chaque départ possible du pilote ouvert).
+  const piloteVu = ouvert && nosPilotes.includes(ouvert) ? ouvert : nosPilotes.find((id) => seance?.participants.includes(id)) ?? nosPilotes[0];
+  const toursVu = piloteVu ? nbTours[piloteVu] ?? 1 : 1;
+  const prevision = useMemo(() => {
+    if (!a || !seance || !piloteVu) return null;
+    const base = Math.min(C.dureesMin[s]! * 60 - 1, Math.ceil((rel + 1) / C.pasS) * C.pasS);
+    const departs = DELAIS_MIN.map((x) => ({ departS: Math.min(C.dureesMin[s]! * 60 - 1, base + x * 60), tours: toursVu }));
+    return previsionTrafic(m, gpId, t, piloteVu, departs, a);
+  }, [t, piloteVu, toursVu, journal.length]);
 
   // Lecture : un pas du chronomètre (`pasS`) à la vitesse choisie.
   useEffect(() => {
@@ -179,7 +198,12 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
       </aside>
 
       <main class="ce-piste">
-        <TraceStatique circuit={gp.circuit} mouille={motHumidite(h) !== 'sèche'} voitures={voitures} />
+        <TraceStatique circuit={gp.circuit} mouille={motHumidite(h) !== 'sèche'} voitures={voitures} stands={enPause || fini ? undefined : { prets: prevision?.sortiesAVenir.filter((x) => x.departS - rel <= 60).length ?? 0 }} />
+        {/* D-250 : sorties annoncées des autres voitures (prêtes au garage). */}
+        {!enPause && !fini && prevision && <div class="ce-sorties">
+          <strong>Vont sortir ({AFFICHAGE_TRAFIC.horizonAnnonceMin} min)</strong>
+          {prevision.sortiesAVenir.length ? <ul>{prevision.sortiesAVenir.slice(0, 6).map((x) => <li key={`${x.pilote}${x.departS}`}><span class="ce-barre" style={{ background: couleurs[x.ecurie] ?? '#888' }} />{court(x.pilote)} <span class="muted">dans {mmss(x.departS - rel)}</span></li>)}{prevision.sortiesAVenir.length > 6 && <li class="muted">+ {prevision.sortiesAVenir.length - 6} autres</li>}</ul> : <p class="muted">aucune annoncée</p>}
+        </div>}
         <div class="ce-chrono"><span>{SEANCES[s]}</span><strong>{enPause ? '0:00' : mmss(duree - rel)}</strong></div>
         {!lecture && !fini && <div class="ce-pause">EN PAUSE</div>}
         {journal[0] && <div key={journal.length} class="ce-fait">{journal[0]}</div>}
@@ -225,7 +249,12 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                   </div>
                   <p class="ce-menu-aide">Chiffre : trains neufs restants. Sans choix : le stratège décide.</p>
                   <div class="ce-menu-ligne"><span class="ce-menu-titre">Quand</span>
-                    {DELAIS_MIN.map((x) => <button key={x} class={`ce-puce ${d === x ? 'choisie' : ''}`} onClick={() => setDelai({ ...delai, [id]: x })}>{x === 0 ? 'Maintenant' : `+${x} min`}</button>)}
+                    {DELAIS_MIN.map((x, k) => {
+                      // D-250 : gêne estimée par le stratège pour ce départ (même calcul et même erreur que pour l'IA).
+                      const g = prevision && piloteVu === id ? motGene(prevision.genes[k]!) : null;
+                      const sec = prevision && piloteVu === id && Number.isFinite(prevision.genes[k]!) ? ((prevision.genes[k]! / 100) * a.tempsTourS).toFixed(2).replace('.', ',') : null;
+                      return <button key={x} class={`ce-puce ce-puce-gene ${d === x ? 'choisie' : ''}`} onClick={() => setDelai({ ...delai, [id]: x })} title={g ? `${g.mot}${sec ? ` (perte estimée ≈ ${sec} s)` : ''} — estimation du stratège, avec une marge d'erreur` : undefined}>{x === 0 ? 'Maintenant' : `+${x} min`}{g && <small class={`ce-gene ${g.classe}`}>{g.mot}</small>}</button>;
+                    })}
                   </div>
                   <div class="ce-menu-ligne"><span class="ce-menu-titre">Tours</span>
                     {([1, 2] as const).map((x) => <button key={x} class={`ce-puce ${n === x ? 'choisie' : ''}`} onClick={() => setNbTours({ ...nbTours, [id]: x })}>{x} tour{x > 1 ? 's' : ''} lancé{x > 1 ? 's' : ''}</button>)}
@@ -249,6 +278,14 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
 
       <footer class="ce-bas">
         <span class="ce-meteo"><span class="ce-meteo-actuel">{h >= 0.6 ? '🌧' : h >= 0.25 ? '🌦' : h > 0.05 ? '⛅' : '☀'}<small>Actuel</small></span><span class="ce-eau"><small>Eau sur la piste</small><span class="ce-eau-barre"><span style={{ width: `${Math.round(h * 100)}%` }} /></span></span></span>
+        {!enPause && !fini && prevision && (() => {
+          const max = Math.max(1, seance.participants.length);
+          return <span class="ce-affluence" title="Voitures en piste prévues d'après les sorties annoncées (estimation : les équipes peuvent changer d'avis)">
+            <small>Affluence prévue</small>
+            <span class="ce-aff-barres">{prevision.affluence.map((x) => <span key={x.debutS} class={`${x.debutS + AFFICHAGE_TRAFIC.pasAffluenceS <= rel ? 'passe' : ''}`} style={{ height: `${Math.max(4, (100 * x.enPiste) / max)}%`, background: x.lentes / Math.max(1, x.enPiste) > 0.5 ? '#f5a623' : x.enPiste >= max * 0.4 ? '#e5533d' : x.enPiste >= max * 0.2 ? '#f5c518' : '#3cb44b' }} />)}
+              <i class="ce-aff-curseur" style={{ left: `${(100 * Math.min(rel, C.dureesMin[s]! * 60)) / (C.dureesMin[s]! * 60)}%` }} /></span>
+          </span>;
+        })()}
         <span class="muted petit">Sortir tôt : un temps assuré sur une piste plus lente. Sortir tard : piste plus rapide, plus de trafic, pas de seconde chance. Sans ordre, le stratège fait sortir vos pilotes selon son plan.</span>
       </footer>
     </div>

@@ -823,6 +823,10 @@ button.lien:hover { text-decoration: underline; }
 .boite-liste li.mail.interne { border-left-color: #4aa3df; }
 .boite-liste li.mail.monde { border-left-color: #8a96a8; }
 .boite-liste li.mail.actif { box-shadow: none; background: rgba(255,255,255,.08); }
+/* Porteur (02/12) : titre seul sur une ligne ; message lu = bande grise foncée et titre en clair. */
+.boite-liste li.mail .boite-titre { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.boite-liste li.mail.lu { border-left-color: #3b4049; }
+.boite-liste li.mail.lu .boite-titre { font-weight: 400; color: var(--muted); }
 .mail-type { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; padding: 1px 7px; border-radius: 999px; background: #2a3140; }
 .mail-type.bloquant { background: #e10600; color: #fff; } .mail-type.rumeur { background: var(--yellow); color: #111; }
 .mail-type.interne { background: #4aa3df; color: #08131c; } .mail-type.monde { background: #8a96a8; color: #111; }
@@ -848,3 +852,21 @@ button.lien:hover { text-decoration: underline; }
 .role-poste { background: rgba(74,163,223,.1); border-left: 3px solid #4aa3df; padding: 6px 10px; border-radius: 6px; font-size: .88rem; }
 .comparaison-table th { vertical-align: top; text-align: left; }
 .comparaison-table td.meilleur { color: var(--green); font-weight: 700; }
+/* D-250 : trafic en qualifications — sorties annoncées, gêne estimée par départ, affluence prévue */
+.ce-sorties { position: absolute; top: 10px; left: 10px; max-width: 46%; background: rgba(10,12,16,.82); border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; font-size: .74rem; }
+.ce-sorties strong { display: block; font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; color: #f5c518; margin-bottom: 2px; }
+.ce-sorties ul { list-style: none; margin: 0; padding: 0; }
+.ce-sorties li { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ce-sorties .ce-barre { width: 4px; height: 11px; border-radius: 2px; display: inline-block; }
+.ce-sorties p { margin: 0; }
+.ce-puce-gene { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.ce-gene { font-size: .58rem; font-weight: 700; }
+.ce-gene.g-libre { color: #3cb44b; } .ce-gene.g-faible { color: #9bd36b; } .ce-gene.g-moyenne { color: #f5c518; } .ce-gene.g-forte { color: #ff6b5a; } .ce-gene.g-trop { color: var(--muted); }
+.ce-puce.choisie .ce-gene { color: #111; }
+.ce-affluence { display: flex; flex-direction: column; min-width: 120px; flex: 1 1 160px; max-width: 320px; }
+.ce-affluence small { font-size: .65rem; color: var(--muted); }
+.ce-aff-barres { position: relative; display: flex; align-items: flex-end; gap: 1px; height: 22px; background: rgba(255,255,255,.05); border-radius: 3px; padding: 0 1px; }
+.ce-aff-barres span { flex: 1; border-radius: 1px 1px 0 0; }
+.ce-aff-barres span.passe { opacity: .3; }
+.ce-aff-curseur { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; }
+@media (max-height: 500px) { .ce-sorties { font-size: .66rem; padding: 3px 7px; } .ce-aff-barres { height: 16px; } }

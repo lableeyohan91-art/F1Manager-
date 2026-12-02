@@ -248,6 +248,14 @@ export const QUALIF_CHRONO = {
 };
 
 /**
+ * D-250 (porteur, 02/12) — informations de trafic données au joueur en qualifications (affichage seulement, aucune règle de jeu) :
+ * affluence prévue par tranche de `pasAffluenceS` s ; sorties des autres annoncées dans les `horizonAnnonceMin` minutes (voitures prêtes
+ * au garage) ; gêne estimée (% du tour) dite « faible » en dessous de `seuilFaiblePct`, « forte » à partir de `seuilFortePct`. Une voiture
+ * lente juste devant coûte en moyenne 0,75 × 0,6 = 0,45 % ; une voiture rapide 0,25 × 0,15 ≈ 0,04 % (QUALIF_CHRONO).
+ */
+export const AFFICHAGE_TRAFIC = { pasAffluenceS: 30, horizonAnnonceMin: 3, seuilFaiblePct: 0.1, seuilFortePct: 0.3 };
+
+/**
  * Course sur la piste (fiche 13b §3 à §6). Départ : `ecartGrilleS` s par place de grille, ± departParPoint s par point de la compétence
  * « départs » autour de `departReference`, aléa `departSigmaS` (s). Tour : aléa `aleaTourPct` (%) ; air perturbé à moins de `seuilAirS` s :
  * perte `airPerturbeS` × virages rapides du circuit / 3 (s). Dépassement : probabilité = facilité du circuit × (probaBase + probaParSeconde ×

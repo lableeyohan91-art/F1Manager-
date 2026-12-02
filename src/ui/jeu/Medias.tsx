@@ -1,5 +1,5 @@
 /** Phase 11 — écrans Actualités (articles, rumeurs, conférence de presse) et Archives (records, palmarès). */
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import {
   decisionsEnAttente, type Ecurie, type Monde, type Personne,
   articles, calculerRecords, table, TABLES, chronologie, conferences, LIBELLES_QUESTIONS, LIBELLES_REPONSES, medias, nomArchive, texteArticle,
@@ -24,6 +24,19 @@ export function Image({ v }: { v: number | undefined }) {
   const x = Math.round(v ?? 0);
   const c = x >= 8 ? 'var(--green)' : x <= -8 ? '#ff8a80' : 'var(--muted)';
   return <span style={{ color: c }}>{libelleImage(v)} ({x > 0 ? '+' : ''}{x})</span>;
+}
+
+/**
+ * Porteur (02/12) : « ça devrait devenir gris une fois qu'on a lu le message ». Messages lus, propres à cette partie : retenus dans le
+ * navigateur (confort d'affichage, aucun effet sur le jeu), bornés aux `LUS_MAX` derniers.
+ */
+const LUS_MAX = 600;
+const cleLus = (p: Partie) => `apex-messages-lus|${p.emplacement ?? '1'}|${p.monde.joueur?.ecurie ?? ''}|${p.monde.joueur?.depuis.annee ?? ''}`;
+function lireLus(p: Partie): string[] {
+  try { const v = JSON.parse(localStorage.getItem(cleLus(p)) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []; } catch { return []; }
+}
+function ecrireLus(p: Partie, ids: string[]): void {
+  try { localStorage.setItem(cleLus(p), JSON.stringify(ids.slice(-LUS_MAX))); } catch { /* stockage indisponible : valable pour cette visite */ }
 }
 
 const etoiles = (fiabilite: number) => '★'.repeat(Math.max(1, Math.round(fiabilite * 5))) + '☆'.repeat(5 - Math.max(1, Math.round(fiabilite * 5)));
@@ -156,6 +169,8 @@ export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigati
   const e = ecurieJoueur(m)!;
   const [filtre, setFiltre] = useState<TypeMessage | 'tous'>('tous');
   const [choisi, setChoisi] = useState<string | null>(null);
+  const [lus, setLus] = useState<string[]>(() => lireLus(partie));
+  const marquer = (ids: string[]) => setLus((l) => { const n = [...l.filter((x) => !ids.includes(x)), ...ids]; ecrireLus(partie, n); return n; });
   const mediasParId = new Map(medias(m).map((x) => [x.id, x]));
   const msgs: Message[] = [];
   for (const d of decisionsEnAttente(m, e.id).filter((x) => x.bloquante || x.urgente)) {
@@ -172,6 +187,10 @@ export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigati
   const liste = (filtre === 'tous' ? tous : tous.filter((x) => x.type === filtre)).slice(0, 150);
   const actif = liste.find((x) => x.id === choisi) ?? liste[0];
   const compte = (t: TypeMessage) => tous.filter((x) => x.type === t).length;
+  const lu = new Set(lus);
+  const nonLus = liste.filter((x) => x.type !== 'bloquant' && !lu.has(x.id));
+  // Le message ouvert est lu ; un message « à traiter » reste rouge tant qu'il n'est pas traité.
+  useEffect(() => { if (actif && actif.type !== 'bloquant' && !lu.has(actif.id)) marquer([actif.id]); }, [actif?.id]);
   return (
     <>
       <ConferenceEnAttente partie={partie} nav={nav} />
@@ -179,16 +198,16 @@ export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigati
         {([['tous', 'Tous'], ['bloquant', 'À traiter'], ['interne', 'Interne'], ['monde', 'Actualité'], ['rumeur', 'Rumeurs']] as const).map(([v, l]) => (
           <button key={v} class={`btn mail-filtre ${v} ${filtre === v ? 'actif' : ''}`} onClick={() => { setFiltre(v); setChoisi(null); }}>{l}{v !== 'tous' && compte(v) ? ` (${compte(v)})` : ''}</button>
         ))}
+        {nonLus.length > 0 && <button class="btn petit" onClick={() => marquer(nonLus.map((x) => x.id))}>Tout marquer comme lu ({nonLus.length})</button>}
       </div>
       <div class="carte pleine">
         {!liste.length ? <p class="muted">Aucun message.</p> : (
           <div class="boite-messages">
             <ul class="boite-liste">
               {liste.map((x) => (
-                <li key={x.id} class={`mail ${x.type} ${x.id === actif?.id ? 'actif' : ''} ${x.importance >= 4 ? 'fort' : ''}`} onClick={() => setChoisi(x.id)}>
+                <li key={x.id} class={`mail ${x.type} ${x.id === actif?.id ? 'actif' : ''} ${x.importance >= 4 ? 'fort' : ''} ${x.type !== 'bloquant' && lu.has(x.id) ? 'lu' : ''}`} onClick={() => setChoisi(x.id)} title={x.titre}>
+                  {/* Porteur (02/12) : le titre seul dans la liste ; expéditeur, type et date dans la colonne de droite. */}
                   <span class="boite-titre">{x.titre}</span>
-                  <span class="boite-meta"><span class="muted">De : {x.de}</span><span class={`mail-type ${x.type}`}>{LIB_TYPE[x.type]}</span></span>
-                  <span class="muted petit">{x.date.annee}, sem. {x.date.semaine}</span>
                 </li>
               ))}
             </ul>

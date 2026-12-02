@@ -1178,3 +1178,13 @@ Aucun code à ce stade.
 ### Corrigé
 - Audit v1.26 : conseil de pièce, boutons de montage, gains comparables, risque réel par approche, réserve d'une autre version après une casse, versions écartées, IA qui dépassait le plafond pour un moteur cassé.
 - Jauges coupées dans la fiche personnage ; pénalités de grille affichées après les qualifications.
+
+## [Trafic en qualifications, version 1.33] — 02/12/2026
+
+### Ajouté (D-250, affichage seulement)
+- Qualifications : affluence prévue de la séance, voitures qui vont sortir (3 min), gêne estimée sur chaque bouton « Quand », repère des stands sur la carte.
+- Messages : titre seul dans la liste, message lu en gris, « Tout marquer comme lu ».
+
+### Technique
+- Calcul de la gêne en piste sorti en fonctions partagées (`geneAttendue`, `voitureDevant`) : résultats des qualifications identiques (empreinte vérifiée).
+- Fiche à discuter : tour de sortie vivant (D-251).
