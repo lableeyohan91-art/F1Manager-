@@ -1,0 +1,46 @@
+import { resolve } from 'node:path';
+const racine = resolve('.');
+const eng = await import(`${racine}/src/engine/index.ts`);
+const { lireDonneesGrille2026 } = await import(`${racine}/src/platform/node/donnees.ts`);
+const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
+const graines = (process.argv[2] ?? '1').split(',').map(Number);
+const politiques = (process.env.POLS ?? 'actif,agressif').split(',');
+const G = globalThis as any;
+if (process.env.MECA) G.__MECA = JSON.parse(process.env.MECA);
+const IA = process.env.IA === '1';
+const res: Record<string, number[]> = {};
+const add = (k: string, x: number) => (res[k] ??= []).push(x);
+for (const g of graines) {
+  const m = sc.creerMonde(g), mo = sc.creerMoteur();
+  mo.avancer(m, 1);
+  const ecuries = (Object.values(m.tables['ecuries']) as any[]).filter((e) => e.actif !== false).map((e) => e.id).sort();
+  let n = 0;
+  for (let w = 0; w < 52 && n < Number(process.env.NGP ?? 24); w++) {
+    const gp = (Object.values(m.tables['grandsprix']) as any[]).filter((x) => !x.termine && x.saison === m.date.annee).sort((a, b) => a.manche - b.manche)[0];
+    if (gp && gp.semaine === m.date.semaine) {
+      G.__ACTIF = IA ? new Set(ecuries) : undefined; G.__POL = 'actif';
+      const b = eng.apercuGrandPrix(m, gp.id, 999);
+      if (b) {
+        const pos = (a: any) => new Map(a.etat.ordre.map((id: string, i: number) => [id, a.etat.voitures[id].enCourse ? i + 1 : 99]));
+        const pb = pos(b);
+        add('_depassements_par_course', Object.values(b.etat.voitures).reduce((x: number, v: any) => x + v.depassements, 0));
+        add('_pole_gagne', b.etat.ordre[0] === b.grille[0] ? 1 : 0);
+        for (const pol of politiques) for (const ec of ecuries) {
+          G.__ACTIF = IA ? new Set(ecuries.filter((x: string) => x !== ec)) : new Set([ec]); G.__POL = pol; if (IA) { G.__POLX = { ec, pol }; }
+          const a = eng.apercuGrandPrix(m, gp.id, 999);
+          const pa = pos(a);
+          for (const p of a.partants.filter((x: any) => x.ecurie === ec)) {
+            const x = pb.get(p.id) as number, y = pa.get(p.id) as number;
+            if (x === 99 || y === 99) { add(`${pol}|abandonDiff`, (y === 99 ? 1 : 0) - (x === 99 ? 1 : 0)); continue; }
+            add(`${pol}|gain`, x - y); add(`${pol}|gain|${x <= 5 ? 'top5' : x <= 12 ? 'milieu' : 'fond'}`, x - y);
+          }
+        }
+        G.__ACTIF = undefined; n++;
+      }
+    }
+    mo.avancer(m, 1);
+  }
+  console.error(`graine ${g} : ${n} GP`);
+}
+const st = (v: number[]) => { const m = v.reduce((a, b) => a + b, 0) / v.length; return `${m >= 0 ? '+' : ''}${m.toFixed(3)} (n=${v.length}, mieux ${(100 * v.filter((x) => x > 0).length / v.length).toFixed(0)} %, pire ${(100 * v.filter((x) => x < 0).length / v.length).toFixed(0)} %)`; };
+for (const [k, v] of Object.entries(res).sort()) console.log(k.padEnd(28), st(v));

@@ -1,0 +1,99 @@
+diff --git a/src/engine/systems/saison/course-piste.ts b/src/engine/systems/saison/course-piste.ts
+index 1deed43..43c01c5 100644
+--- a/src/engine/systems/saison/course-piste.ts
++++ b/src/engine/systems/saison/course-piste.ts
+@@ -300,6 +300,7 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
+  * qui s'arrête aux stands se fait doubler sans combat. Air perturbé et aspiration selon l'écart du tour précédent.
+  */
+ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, tirage: (cle: string) => Flux): void {
++  politiqueProto(e, partants, e.tour + 1);
+   appliquerOrdres(e, partants, e.tour + 1);
+   risqueEnCourse(e, partants, e.tour + 1, tirage);
+   if (e.neutralisation) { tourNeutralise(e, partants, circuit, d1MasseS, tirage); return; }
+@@ -308,6 +309,8 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
+   const ecartDevant = new Map<string, number>();
+   prevOrdre.forEach((id, i) => { if (i > 0) ecartDevant.set(id, e.voitures[id]!.temps - e.voitures[prevOrdre[i - 1]!]!.temps); });
+   decisionsStrategie(e, partants, t, prevOrdre, ecartDevant, tirage, circuit, d1MasseS);
++  for (const id of prevOrdre) { const vv = e.voitures[id]! as any; vv.duelTours = (ecartDevant.get(id) ?? Infinity) < 1 ? (vv.duelTours ?? 0) + 1 : 0; }
++  const MECA = (globalThis as any).__MECA as { duel: boolean; fin: boolean; bonusDuel: number; batterieDuel: number; coutBatterieDuel: number; defenseDuel: number; partFin: number } | undefined;
+   const propre = new Map<string, { fin: number; arret: boolean; tourS: number }>();
+   for (const id of prevOrdre) {
+     const v = e.voitures[id]!, p = partants.get(id)!;
+@@ -370,18 +373,22 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
+           // 2e banc (nuit du 30/11) : l'assistance aux duels seule gagnait sans contrepartie (12,73 contre 13,17) : elle est active par
+           // défaut pour toutes les voitures (absente = oui) ; la couper garde la batterie pour le déploiement.
+           const duel = (x: Partant) => x.consignes.batterie === 'agressive' || x.consignes.duel !== false;
+-          const batterie = duel(p) && v.reserve >= 1 ? PISTE.bonusBatterie : 0;
+-          const defenseBatterie = duel(pd) && e.voitures[devant]!.reserve >= 1 ? PISTE.bonusBatterie : 0;
++          const enDuel = !!MECA?.duel && ((v as any).duelTours ?? 0) >= 2;
++          const cb = enDuel ? MECA!.coutBatterieDuel : 1;
++          const batterie = duel(p) && v.reserve >= cb ? (enDuel ? MECA!.batterieDuel : PISTE.bonusBatterie) : 0;
++          const defenseBatterie = duel(pd) && e.voitures[devant]!.reserve >= cb ? (enDuel ? MECA!.batterieDuel : PISTE.bonusBatterie) : 0;
+           const agressif = p.consignes.conduite === 'agressive' ? PISTE.bonusAgressif : 0;
+           // D-234 : tactiques : agressivité en dépassement de l'attaquant, approche défensive de la voiture devant.
+-          const ta = TACTIQUES.attaque[p.consignes.attaque ?? 'moyenne'], td = TACTIQUES.defense[pd.consignes.defense ?? 'neutre'];
++          const ta0 = TACTIQUES.attaque[p.consignes.attaque ?? 'moyenne'], td0 = TACTIQUES.defense[pd.consignes.defense ?? 'neutre'];
++          const ta = enDuel && ta0.bonus > 0 ? { ...ta0, bonus: MECA!.bonusDuel } : ta0;
++          const td = enDuel && td0.bonus > 0 ? { ...td0, bonus: MECA!.defenseDuel } : td0;
+           // La facilité du circuit multiplie toute la probabilité (Monaco ≪ Monza, même pour un très bon dépasseur).
+           const proba = Math.max(0, Math.min(PISTE.probaMax, circuit.facilite * (PISTE.probaBase + PISTE.probaParSeconde * avance
+             + PISTE.parPointCompetence * (p.depassement - pd.defense) + aspiration + batterie - defenseBatterie + agressif + ta.bonus - td.bonus)));
+           const f = tirage(`${id}|d${t}`);
+           passe = f.chance(proba);
+-          if (batterie) v.reserve -= 1;
+-          if (defenseBatterie) e.voitures[devant]!.reserve -= 1;
++          if (batterie) v.reserve -= cb;
++          if (defenseBatterie) e.voitures[devant]!.reserve -= cb;
+           if (passe) { v.depassements++; } else {
+             if (f.chance(Math.min(1, DEGATS.accrochageBase + (agressif ? PISTE.accrochage : 0) + ta.accrochage))) {
+               fin += PISTE.perteAccrochageS;
+@@ -421,7 +428,12 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
+       // Pneus de pluie ou intermédiaires sur piste trop sèche : ils surchauffent et s'usent beaucoup plus vite (lot 10).
+       const c = v.composes[v.relais] as string, hh = humidite(e, t);
+       const mauvais = hh < (METEO_PISTE.seuilSecPourUsure[c] ?? -1) ? (METEO_PISTE.usureMauvais[c] ?? 1) : 1;
+-      v.usureEq = (v.usureEq ?? 0) + mauvais * facteurConsigneUsure(p.consignes) * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
++      let fc = facteurConsigneUsure(p.consignes);
++      if (MECA?.fin && v.relais === v.plan.length - 1 && fc > 1) {
++        const k = COMPOSES[v.composes[v.relais] as Compose], vie = v.vieTrain ?? k.vie;
++        if (e.tours - t < vie - (v.usureEq ?? 0)) fc = 1 + (fc - 1) * MECA.partFin;
++      }
++      v.usureEq = (v.usureEq ?? 0) + mauvais * fc * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
+     }
+     if (v.deploie) v.reserve -= CONSIGNES.batterie.deploiement.energie;
+     v.reserve = Math.max(0, Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p)));
+@@ -970,3 +982,35 @@ export function courirSurPiste(grille: string[], partants: Partant[], tours: num
+   for (const id of grille) { const pos = e.ordre.indexOf(id); if (pos >= 0) e.voitures[id]!.positionsGagnees = grille.indexOf(id) - pos; }
+   return e;
+ }
++
++/* PROTOTYPE (mesure, hors dépôt) : joueur « actif » qui change ses consignes au bon moment. */
++function politiqueProto(e: EtatCourse, partants: Map<string, Partant>, t: number): void {
++  const G = globalThis as any;
++  const actifs: Set<string> | undefined = G.__ACTIF;
++  if (!actifs || e.neutralisation) return;
++  const pol: string = G.__POL ?? 'actif';
++  const ordre = e.ordre.filter((id) => e.voitures[id]!.enCourse);
++  for (const p of partants.values()) {
++    if (!p.ecurie || !actifs.has(p.ecurie)) continue;
++    const v = e.voitures[p.id]; if (!v || !v.enCourse) continue;
++    const i = ordre.indexOf(p.id);
++    const gapAv = i > 0 ? v.temps - e.voitures[ordre[i - 1]!]!.temps : Infinity;
++    const gapAr = i < ordre.length - 1 ? e.voitures[ordre[i + 1]!]!.temps - v.temps : Infinity;
++    const R = e.tours - t + 1;
++    const k = COMPOSES[v.composes[v.relais] as Compose];
++    const fEstBase = (p.fEstime ?? p.fReel) * usureBase(p) / p.fReel;
++    const vieEst = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, fEstBase))) * Math.sqrt(v.consigneTrain ?? facteurConsigneUsure(p.consignes));
++    const resteVie = vieEst - (v.usureEq ?? v.tourRelais);
++    const dernierRelais = v.relais === v.plan.length - 1;
++    const c: Partial<ConsignesCourse> = {};
++    if (pol === 'agressif') { Object.assign(c, { conduite: 'agressive', pneus: 'agressive', attaque: 'forte', defense: 'toujours' }); }
++    else {
++      const tout = pol === 'actif', fin = dernierRelais && R <= (G.__NFIN ?? 10) && resteVie > R * 1.7 + 1;
++      if (tout || pol === 'fin') Object.assign(c, fin ? { conduite: 'agressive', pneus: 'agressive' } : { conduite: 'neutre', pneus: 'neutre' });
++      if (tout || pol === 'duel') { c.attaque = gapAv < 1.0 ? 'forte' : 'moyenne'; c.duel = gapAv < 1.5 || gapAr < 1.0; c.batterie = !c.duel && v.reserve < 2 ? 'conservatrice' : 'neutre'; }
++      if (tout || pol === 'def') c.defense = gapAr < 1.0 && R <= e.tours * 0.3 ? 'toujours' : 'neutre';
++    }
++    const diff = Object.entries(c).some(([kk, vv]) => (p.consignes as any)[kk] !== vv);
++    if (diff) p.ordres = [...(p.ordres ?? []), { tour: t, pilote: p.id, consignes: c } as OrdreCourse];
++  }
++}
