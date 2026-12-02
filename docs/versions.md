@@ -41,4 +41,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.31 | 01/12/2026 | `51eeced` | Rattrapage dans une ère, force 2 (D-248) |
 | 1.32 | 02/12/2026 | `906450e` | Ergonomie (calendrier, messages, équipe, marché, menu), recruteurs, corrections de l'audit v1.26 (D-249) |
 | 1.33 | 02/12/2026 | `24989cd` | Trafic en qualifications : affluence, sorties annoncées, gêne estimée, repère des stands (D-250) ; Messages : titre seul, lus en gris |
-| 1.34 | 02/12/2026 | (à noter) | Duels en course décisifs, IA comprise (D-252) |
+| 1.34 | 02/12/2026 | `f79d3a4` | Duels en course décisifs, IA comprise (D-252) |
