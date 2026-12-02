@@ -71,3 +71,64 @@ Le modèle seul converge un peu plus vite que le jeu réel (même tendance). Var
    (pas d'« effet 2014 » où un motoriste prend une avance nette avec un nouveau règlement).
 3. Proposition : un **programme « nouveau moteur » qui prépare la prochaine réforme moteur** (voir la fiche `fiche-moteur-maison.md`,
    section 5) : c'est là qu'investir devient un vrai pari (quand, combien, avec quel risque).
+
+---
+
+# Mesure de D-253, première version (02/12/2026, indicatif D-120)
+
+12 parties × 20 saisons, mêmes graines, sans (`moteur.reforme=0`) et avec la règle ; outil `tools/mesure-moteurs.mts`, analyse
+`tools/analyse-moteurs.py`.
+
+| Indicateur | Sans la règle | Avec D-253 |
+|---|---|---|
+| Parties × saisons | 12 × 20 | 12 × 20 |
+| Écart moteur 1er–dernier, saison 5 (points) | 2,91 | 2,60 |
+| Écart moteur 1er–dernier, saison 10 (points) | 2,28 | 1,96 |
+| Écart moteur 1er–dernier, saison 15 (points) | 2,47 | 1,73 |
+| Écart moteur 1er–dernier, saison 20 (points) | 2,30 | 1,60 |
+| Écart moteur moyen sur toutes les saisons | 2,93 | 2,61 |
+| Motoristes différents en tête du classement moteur / partie | 3,42 | 4,00 |
+| Réformes moteur / partie | 0,00 | 1,67 |
+| Réformes où le meilleur moteur change | 0,00 | 0,65 |
+| Saut de niveau moyen à une réforme (valeur absolue) | 0,00 | 1,43 |
+| Plus grand saut (points) | 0,00 | 3,62 |
+| Niveau Mercédès saisons 5 / 10 / 20 | 19.2 / 20.6 / 22.6 | 19.5 / 21.3 / 23.5 |
+| Niveau Ferrary saisons 5 / 10 / 20 | 18.9 / 20.0 / 22.6 | 19.5 / 21.0 / 23.2 |
+| Niveau Red Bull saisons 5 / 10 / 20 | 17.8 / 19.7 / 22.4 | 18.4 / 21.1 / 23.4 |
+| Niveau Audy saisons 5 / 10 / 20 | 17.1 / 19.4 / 22.3 | 17.7 / 20.6 / 23.1 |
+| Niveau Honda saisons 5 / 10 / 20 | 17.7 / 19.7 / 22.1 | 18.3 / 21.0 / 22.9 |
+| Champions constructeurs différents / partie | 7,17 | 7,58 |
+| Place moyenne eq_mercedes | 5,44 | 5,30 |
+| Place moyenne eq_ferrari | 4,34 | 4,78 |
+| Place moyenne eq_redbull | 5,32 | 5,42 |
+| Place moyenne eq_audi | 6,62 | 6,43 |
+| Place moyenne eq_mclaren | 4,88 | 5,00 |
+| Place moyenne eq_aston | 5,78 | 5,95 |
+| Place moyenne eq_haas | 8,25 | 8,25 |
+| Place moyenne eq_cadillac | 6,94 | 6,50 |
+| Place moyenne eq_williams | 5,77 | 5,81 |
+| Place moyenne eq_alpine | 6,00 | 6,21 |
+| Place moyenne eq_racingbulls | 6,68 | 6,36 |
+| Trésorerie finale eq_mercedes (M€) | 177,58 | 221,17 |
+| Trésorerie finale eq_ferrari (M€) | 188,08 | 177,92 |
+| Trésorerie finale eq_redbull (M€) | 223,83 | 206,83 |
+| Trésorerie finale eq_audi (M€) | 216,08 | 232,08 |
+
+Réformes moteur par partie (avec la règle) : 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3 ; **2 parties sur 12 n'en ont aucune en 20 ans.**
+
+## Lecture franche
+
+- **Objectif non atteint** : la réforme rebat bien l'ordre (le meilleur moteur change dans 65 % des réformes, saut moyen 1,4 point,
+  jusqu'à 3,6), mais elle **resserre** les moteurs au lieu de créer une ère dominée : l'écart 1er–dernier baisse (2,3 → 1,6 point en
+  saison 20). Cause : tout le monde repart de la moyenne, et la préparation des uns et des autres se compense.
+- **Les niveaux continuent de monter vers le plafond** (≈ 23 en saison 20, plafond 24) : la réforme ne fait pas redescendre les
+  moteurs ; le souci du porteur (« si on n'y touche pas, ils sont au max ») reste entier.
+- **Pas de garantie** : la réforme moteur dépend du vote ; 2 parties sur 12 n'en ont aucune.
+- Effets sur les écuries : faibles et dans le bruit (champions différents 7,2 → 7,6 ; Cadillac 6,9 → 6,5 ; Ferrary 4,3 → 4,8).
+
+## Pistes (à décider par le porteur)
+
+1. Un **calendrier moteur à part** (nouvelle génération tous les 8 à 12 ans, annoncée 3 ans avant) : réforme garantie.
+2. Une **nouvelle génération repart plus bas** (base = moyenne − quelques points) : de la marge de développement revient, la
+   préparation et le pari pèsent davantage, et les moteurs ne saturent plus au plafond.
+3. Ensuite, nouvelle mesure avant toute mise en ligne.
