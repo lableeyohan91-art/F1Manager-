@@ -291,16 +291,22 @@ function entreeEnVigueur(monde: Monde, g: GenerationMoteur): void {
   const ms = motoristes(monde);
   const base = ms.reduce((a, m) => a + m.niveau, 0) / Math.max(1, ms.length) - G.baisseBase;
   const i = g.intensite;
-  for (const m of ms) {
+  // Préparation de chacun (échec éventuel compris), puis avance RELATIVE à la moyenne des motoristes : mieux préparé que les autres =
+  // devant, moins bien = derrière ; la préparation de tous ne fait pas monter les niveaux (sinon tout le monde finit au plafond).
+  const prep = new Map(ms.map((m) => {
     const f = tirageLocal(monde, 'moteur.generation', g.id, m.id);
     const p = m.preparation?.generation === g.id ? m.preparation : undefined;
-    let prepa = p?.points ?? 0;
+    let points = p?.points ?? 0;
     const echec = f.chance(p && p.semaines ? G.echecMaximal * (p.semainesMax / p.semaines) : 0);
-    if (echec) prepa *= 1 - G.perteEchec;
-    const alea = f.normale(0, G.aleaSigma);
+    if (echec) points *= 1 - G.perteEchec;
+    return [m.id, { points, echec, alea: f.normale(0, G.aleaSigma), effort: p?.effort ?? 'aucun' as const }];
+  }));
+  const moyennePrep = [...prep.values()].reduce((a, x) => a + x.points, 0) / Math.max(1, ms.length);
+  for (const m of ms) {
+    const { points: prepa, echec, alea, effort } = prep.get(m.id)!;
     const avant = m.niveau;
-    m.niveau = r3(Math.max(BORNES_CARACTERISTIQUE.min, Math.min(BORNES_CARACTERISTIQUE.max, (1 - i) * avant + i * (base + prepa + alea))));
-    m.effortGeneration = p?.effort ?? 'aucun';
+    m.niveau = r3(Math.max(BORNES_CARACTERISTIQUE.min, Math.min(BORNES_CARACTERISTIQUE.max, (1 - i) * avant + i * (base + prepa - moyennePrep + alea))));
+    m.effortGeneration = effort;
     delete m.preparation; delete m.aduoReport;
     const usine = usineDe(monde, m.id);
     ajouterEvenement(monde, {
