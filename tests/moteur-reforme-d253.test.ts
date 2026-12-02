@@ -3,7 +3,7 @@
  * vigueur, format 52.
  */
 import { describe, expect, it } from 'vitest';
-import { coutMoteurClient, coutPreparationMoteur, creerScenarioGrille2026, deserialiser, executerCommandeJoueur, generationAnnoncee, motoristeDeUsine, placesMoteur, prochaineGeneration, serialiser, table, TABLES, teamPrincipal, usineDe, VERSION_FORMAT, type Ecurie, type Motoriste } from '../src/engine';
+import { pointFort, profilMoteur, coutMoteurClient, coutPreparationMoteur, creerScenarioGrille2026, deserialiser, executerCommandeJoueur, generationAnnoncee, motoristeDeUsine, placesMoteur, prochaineGeneration, serialiser, table, TABLES, teamPrincipal, usineDe, VERSION_FORMAT, type Ecurie, type Motoriste } from '../src/engine';
 import { GENERATIONS_MOTEUR as G } from '../src/engine/balance/monoplaces';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
@@ -34,7 +34,7 @@ describe('D-253 / D-254 — générations de moteurs', () => {
     expect(m.date.annee).toBe(G.premiere - G.annonceAvant);
     const tp = (id: string) => teamPrincipal(m, id)!.id;
     expect(executerCommandeJoueur(mo, m, { type: 'moteur.preparation', auteur: tp('eq_haas'), parametres: { ecurie: 'eq_haas', effort: 'maximal' } }).ok).toBe(false);
-    expect(executerCommandeJoueur(mo, m, { type: 'moteur.preparation', auteur: tp('eq_audi'), parametres: { ecurie: 'eq_audi', effort: 'maximal' } }).ok).toBe(true);
+    expect(executerCommandeJoueur(mo, m, { type: 'moteur.preparation', auteur: tp('eq_audi'), parametres: { ecurie: 'eq_audi', effort: 'maximal', orientation: 'energie' } }).ok).toBe(true);
     expect(coutPreparationMoteur(m, 'eq_audi')).toBe(G.efforts.maximal.coutMEUR);
     expect(executerCommandeJoueur(mo, m, { type: 'moteur.fournisseur', auteur: tp('eq_haas'), parametres: { ecurie: 'eq_haas', motoriste: 'mot_audi' } }).ok).toBe(true);
     expect(ec(m, 'eq_haas').motoristeFutur?.motoriste).toBe('mot_audi');
@@ -46,7 +46,18 @@ describe('D-253 / D-254 — générations de moteurs', () => {
     for (const e of Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]) if (e.statut === 'active') parMot.set(e.motoriste, (parMot.get(e.motoriste) ?? 0) + 1);
     for (const n of parMot.values()) expect(n).toBeLessThanOrEqual(G.maxEcuries);
     expect(Object.values(m.evenements).filter((e) => e.type === 'moteur.reforme')).toHaveLength(mots(m).length);
+    // D-256 : le point fort du nouveau moteur Audy est celui choisi pendant la préparation ; profil de somme nulle, fixe.
+    const audi = table(m, TABLES.motoristes)['mot_audi'] as unknown as Motoriste;
+    expect(pointFort(profilMoteur(m, audi))).toBe('energie');
+    expect(Object.values(audi.profil!).reduce((a, b) => a + b, 0)).toBeCloseTo(0, 2);
   }, 300000);
+
+  it('profil de départ : un point fort par moteur, somme nulle ; sans la règle, profil neutre', () => {
+    const m = sc.creerMonde(1);
+    for (const x of mots(m)) expect(Object.values(profilMoteur(m, x)).reduce((a, b) => a + b, 0)).toBeCloseTo(0, 2);
+    m.parametres = { ...(m.parametres ?? {}), 'moteur.reforme': 0 };
+    expect(Object.values(profilMoteur(m, mots(m)[0]!)).every((v) => v === 0)).toBe(true);
+  });
 
   it('format 52 : une sauvegarde au format 51 se charge', () => {
     const m = sc.creerMonde(1);

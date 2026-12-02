@@ -52,7 +52,9 @@ import { commandeConsigneEquipe, commandeOrdreCourse, commandePlansCourse, comma
 import { fiabiliteVoiture, piecesInstallees } from '../monoplaces/physique';
 import { ADUO, MECANIQUE, MOTORISTE_PUISSANCE } from '../../balance/monoplaces';
 import { appliquerPenalites, pannesElements, penaliteEnAttente, perteMecaPct } from '../monoplaces/mecanique';
-import { rattrapageMoteur } from '../monoplaces/moteur-reforme';
+import { profilMoteur, rattrapageMoteur } from '../monoplaces/moteur-reforme';
+import { PROFIL_MOTEUR } from '../../balance/monoplaces';
+const energieDe = (monde: Monde, e: Ecurie) => { const m = table(monde, TABLES.motoristes)[e.motoriste] as unknown as Motoriste | undefined; return m ? profilMoteur(monde, m).energie : 0; };
 
 /** Durée de conservation des explications détaillées des résultats, en saisons. */
 const CONSERVATION_EXPLICATIONS_SAISONS = 2;
@@ -463,6 +465,8 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       depart: c.p.competences['departs'] ?? NOTE_DEFAUT, depassement: c.p.competences['depassement'] ?? NOTE_DEFAUT, defense: c.p.competences['defense'] ?? NOTE_DEFAUT,
       abandonTour: c.abandon ? 1 + Math.floor(fab.suivant() * tours) : null, ...(c.abandon ? { abandonCause: c.abandon } : {}),
       // 13c-1 : petite erreur possible à chaque tour (régularité, consigne de conduite, pluie, circuit).
+      // D-256 : énergie du moteur (recharge de la batterie).
+      energieMoteur: PROFIL_MOTEUR.rechargeParPoint * energieDe(monde, c.e),
       ecurie: c.e.id, style: c.st.style, lecture: c.st.lecture, delaiMeteo: c.st.delaiMeteo, bruitEstimation: c.st.bruit,
       // D-203 : voitures pilotées par le joueur (mode assisté ou manuel) : aucune décision automatique.
       ...(gp.direct?.pilotees?.includes(c.e.id) ? { manuel: true } : {}), ...(gp.direct?.assistees?.includes(c.e.id) ? { assiste: true } : {}),

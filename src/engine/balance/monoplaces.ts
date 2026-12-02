@@ -536,3 +536,25 @@ export const GENERATIONS_MOTEUR = {
   facteurPrixEffort: { aucun: 0.9, prudent: 1, soutenu: 1.15, maximal: 1.3 } as Record<EffortMoteur, number>,
   rattrapageEre: [0.2, 0.35, 0.5, 0.7, 0.85] as readonly number[],
 };
+
+/**
+ * D-256 (porteur, 02/12/2026 : « chacun a un point fort ») — profil d'un moteur : 4 axes, en points de niveau autour du niveau général
+ * (somme nulle) : puissance (vitesse de pointe), reprise (motricité en sortie de virage lent), énergie (recharge de la batterie en course,
+ * donc batterie pour les duels), sobriété (carburant embarqué : voiture plus légère). Un point d'axe vaut, sur un circuit moyen
+ * (SENSIBILITES_MOYENNES), le même temps au tour qu'un point de puissance : `motriciteParPoint` (unités de motricité) et
+ * `masseParPoint` (kg) ; l'énergie multiplie la recharge par (1 + `rechargeParPoint` × points). Les circuits pèsent ensuite chaque axe
+ * différemment (leurs propres sensibilités).
+ * Profil de départ (2026) : écart type `ecartInitial` par axe, plus `pointFortInitial` sur un axe tiré au sort ; à chaque génération :
+ * écart type `ecartGeneration`, plus `bonusOrientation` sur l'axe choisi par l'usine pendant la préparation (IA : tirage). Profil FIXE
+ * pendant toute la génération. Valeurs PROVISOIRES (D-120).
+ */
+export const AXES_MOTEUR = ['puissance', 'reprise', 'energie', 'sobriete'] as const;
+export type AxeMoteur = (typeof AXES_MOTEUR)[number];
+export const LIBELLES_AXES_MOTEUR: Record<AxeMoteur, string> = { puissance: 'Puissance', reprise: 'Reprise', energie: 'Énergie', sobriete: 'Sobriété' };
+export const PROFIL_MOTEUR = {
+  ecartInitial: 0.6, pointFortInitial: 1, ecartGeneration: 0.5, bonusOrientation: 1.5,
+  motriciteParPoint: (MOTORISTE_PUISSANCE.pourcentParPoint * -SENSIBILITES_MOYENNES.d1.puissance) / -SENSIBILITES_MOYENNES.d1.muMotricite,
+  masseParPoint: -(MOTORISTE_PUISSANCE.pourcentParPoint * -SENSIBILITES_MOYENNES.d1.puissance) / SENSIBILITES_MOYENNES.d1.masseKg,
+  rechargeParPoint: 0.08,
+};
+

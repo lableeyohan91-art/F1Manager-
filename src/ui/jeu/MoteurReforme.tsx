@@ -4,8 +4,8 @@
  * Affichage et commandes seulement.
  */
 import { useState } from 'preact/hooks';
-import { etatPreparationMoteur, generationAnnoncee, motoristeDeUsine, offresMoteur, prixMoteur, prochaineGeneration, table, TABLES, type Motoriste } from '../../engine';
-import { GENERATIONS_MOTEUR as G, type EffortMoteur } from '../../engine/balance/monoplaces';
+import { etatPreparationMoteur, generationAnnoncee, motoristeDeUsine, offresMoteur, pointFort, prixMoteur, prochaineGeneration, profilMoteur, table, TABLES, type Motoriste } from '../../engine';
+import { AXES_MOTEUR, GENERATIONS_MOTEUR as G, LIBELLES_AXES_MOTEUR, type AxeMoteur, type EffortMoteur } from '../../engine/balance/monoplaces';
 import { commander, ecurieJoueur, type Partie } from './partie';
 
 const EFFORTS: [EffortMoteur, string, string][] = [
@@ -15,6 +15,8 @@ const EFFORTS: [EffortMoteur, string, string][] = [
   ['maximal', 'Maximal', `La plus grande avance, mais le programme peut mal tourner (jusqu'à ${Math.round(G.echecMaximal * 100)} % de risque de perdre la moitié de l'avance).`],
 ];
 const v1 = (x: number) => x.toFixed(1).replace('.', ',');
+const sgn = (x: number) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1).replace('.', ',')}`;
+const AIDE_AXE: Record<AxeMoteur, string> = { puissance: 'vitesse de pointe (longues lignes droites)', reprise: 'sortie des virages lents (circuits sinueux)', energie: 'recharge de la batterie en course (duels)', sobriete: 'moins de carburant : voiture plus légère' };
 
 export function CarteMoteurs({ partie }: { partie: Partie }) {
   const m = partie.monde, e = ecurieJoueur(m)!;
@@ -31,8 +33,9 @@ export function CarteMoteurs({ partie }: { partie: Partie }) {
     <div class="carte">
       <h3>Moteurs</h3>
       <ul class="liste-faits">
-        {mots.map((x, i) => <li key={x.id} class={`ligne-rang ${x.id === e.motoriste ? 'fort' : ''}`}><span>{i + 1}. {x.nom}{x.id === e.motoriste ? (usine ? ' (notre usine)' : ' (notre fournisseur)') : ''}</span><span class="num">{v1(x.niveau)} · {v1(prixMoteur(x))} M€</span></li>)}
+        {mots.map((x, i) => { const pr = profilMoteur(m, x); return <li key={x.id} class={`ligne-rang ${x.id === e.motoriste ? 'fort' : ''}`} title={AXES_MOTEUR.map((a) => `${LIBELLES_AXES_MOTEUR[a]} ${sgn(pr[a])}`).join(' · ')}><span>{i + 1}. {x.nom}{x.id === e.motoriste ? (usine ? ' (notre usine)' : ' (notre fournisseur)') : ''} <small class="muted">· point fort : {LIBELLES_AXES_MOTEUR[pointFort(pr)].toLowerCase()}</small></span><span class="num">{v1(x.niveau)} · {v1(prixMoteur(x))} M€</span></li>; })}
       </ul>
+      <p class="muted petit">Profil de notre moteur : {AXES_MOTEUR.map((a) => `${LIBELLES_AXES_MOTEUR[a]} ${sgn(profilMoteur(m, table(m, TABLES.motoristes)[e.motoriste] as unknown as Motoriste)[a])}`).join(' · ')} (points autour du niveau ; chaque circuit les pèse différemment).</p>
       <p class="muted petit">Niveau (1 point ≈ 0,6 % de puissance) · prix du moteur pour une cliente, par saison (hors plafond). Entre deux générations, un motoriste en retard rattrape peu à peu le meilleur.</p>
       {proch && proch.statut === 'rumeur' && <p class="petit">Rumeur : une nouvelle génération de moteurs se prépare pour {proch.annee - 1}–{proch.annee}.</p>}
       {gen && (
@@ -44,7 +47,7 @@ export function CarteMoteurs({ partie }: { partie: Partie }) {
               <p class="petit">Préparation de {prep.motoriste.nom} : <strong>{prep.points.toFixed(2).replace('.', ',')} point{prep.points >= 2 ? 's' : ''} d'avance</strong>{prep.risqueEchec > 0 ? ` · risque d'échec ${Math.round(prep.risqueEchec * 100)} %` : ''}. Payé hors plafond.</p>
               <ul class="cc-liste sans-points">
                 {EFFORTS.map(([x, lib, aide]) => (
-                  <li key={x} class={prep.effort === x ? 'actif' : ''} onClick={() => faire('moteur.preparation', { effort: x })} role="button">
+                  <li key={x} class={prep.effort === x ? 'actif' : ''} onClick={() => faire('moteur.preparation', { effort: x, ...(prep.orientation ? { orientation: prep.orientation } : {}) })} role="button">
                     <strong>{lib}</strong>
                     <span class="eff cout">{G.efforts[x].coutMEUR} M€/an</span>
                     <span class="eff bon">+{G.efforts[x].gainParAn.toLocaleString('fr-FR')} pt/an</span>
@@ -52,6 +55,8 @@ export function CarteMoteurs({ partie }: { partie: Partie }) {
                   </li>
                 ))}
               </ul>
+              <p class="petit">Point fort visé pour le nouveau moteur :</p>
+              <div class="actions">{AXES_MOTEUR.map((a) => <button key={a} class={`btn petit ${prep.orientation === a ? 'actif' : ''}`} title={AIDE_AXE[a]} onClick={() => faire('moteur.preparation', { effort: prep.effort, orientation: a })}>{LIBELLES_AXES_MOTEUR[a]}</button>)}</div>
               {!prep.choisi && <p class="alerte petit">Aucun effort choisi : sans décision, rien n'est préparé.</p>}
             </>
           )}

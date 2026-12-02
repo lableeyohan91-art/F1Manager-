@@ -7,6 +7,8 @@
  * vitesse sur son tracé réel (tools/circuits/sensibilites-voiture.mts). Module pur de lecture : aucune écriture, aucun hasard.
  */
 
+import { PROFIL_MOTEUR } from '../../balance/monoplaces';
+import { profilMoteur } from './moteur-reforme';
 import { CASSE, COMPROMIS, EFFICACITE_REFERENCE, FATIGUE, MOTORISTE_PUISSANCE, PARAMETRES_SENSIBILITE, PIECES, REFROIDISSEMENT, SENSIBILITES_MOYENNES, type ParametreVoiture, type TypePiece } from '../../balance/monoplaces';
 import { table, type Monde } from '../../core/monde';
 import { TABLES, type Circuit, type Ecurie, type Motoriste, type PieceVoiture } from '../../model/types';
@@ -71,6 +73,14 @@ function calculerParametres(monde: Monde, e: Ecurie, voiture: number): Parametre
   }
   const niveau = (table(monde, TABLES.motoristes)[e.motoriste] as unknown as Motoriste | undefined)?.niveau ?? MOTORISTE_PUISSANCE.niveauReference;
   res.puissance += MOTORISTE_PUISSANCE.pourcentParPoint * (niveau - MOTORISTE_PUISSANCE.niveauReference);
+  // D-256 : profil du moteur (point fort) : puissance, reprise (motricité), sobriété (masse) ; l'énergie agit en course (recharge).
+  const mot = table(monde, TABLES.motoristes)[e.motoriste] as unknown as Motoriste | undefined;
+  if (mot) {
+    const pr = profilMoteur(monde, mot);
+    res.puissance += MOTORISTE_PUISSANCE.pourcentParPoint * pr.puissance;
+    res.muMotricite += PROFIL_MOTEUR.motriciteParPoint * pr.reprise;
+    res.masseKg += PROFIL_MOTEUR.masseParPoint * pr.sobriete;
+  }
   return res;
 }
 

@@ -96,7 +96,11 @@ export interface Motoriste {
   aduoReport?: number;
   /** D-253 : préparation du moteur de la génération annoncée `generation` : effort en cours (choisi par l'usine ou l'IA), points
    * accumulés, semaines passées à préparer, dont à l'effort maximal. */
-  preparation?: { generation: string; effort: 'aucun' | 'prudent' | 'soutenu' | 'maximal'; choisi: boolean; points: number; semaines: number; semainesMax: number };
+  preparation?: { generation: string; effort: 'aucun' | 'prudent' | 'soutenu' | 'maximal'; choisi: boolean; points: number; semaines: number; semainesMax: number;
+    /** D-256 : point fort visé pour le moteur de la génération (choisi par l'usine ; IA : tirage). */
+    orientation?: 'puissance' | 'reprise' | 'energie' | 'sobriete' };
+  /** D-256 : profil du moteur (points autour du niveau, somme nulle), fixe pendant la génération. */
+  profil?: Record<'puissance' | 'reprise' | 'energie' | 'sobriete', number>;
   /** D-255 : effort de préparation du moteur de la génération en vigueur (fixe le prix du moteur client). */
   effortGeneration?: 'aucun' | 'prudent' | 'soutenu' | 'maximal';
 }

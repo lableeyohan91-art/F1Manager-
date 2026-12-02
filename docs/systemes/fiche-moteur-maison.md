@@ -71,3 +71,13 @@ l'effort maximal peut mal tourner. Entre deux réformes, rien ne change (ADUO et
 
 Questions au porteur : (1) une réforme moteur rebat-elle les cartes (A') ? (2) la préparation avant la réforme remplace-t-elle le
 programme annuel (B') ? (3) part de hasard dans le résultat d'une réforme : faible, moyenne ou forte ?
+
+## 6. Version retenue (D-254, D-255, D-256, 02/12/2026)
+
+- **Calendrier moteur à part** : nouvelle génération en 2031, puis tous les 5 à 8 ans ; rumeur 4 ans avant, annonce 3 ans avant.
+- **Préparation** par l'usine (effort et point fort visé), payée hors plafond ; l'IA décide aux mêmes règles.
+- **Entrée en vigueur** : niveau = base commune abaissée + préparation **relative aux autres** + aléa moyen ; nouveau profil (point fort).
+- **Écart qui se referme** : 20 %, 35 %, 50 %, 70 %, 85 % de l'écart au meilleur comblés aux intersaisons successives de la génération.
+- **Clientes** : choix du motoriste à chaque génération (3 écuries au plus par motoriste, usine comprise), sur rumeurs ; prix 3 à
+  11 M€ par saison selon le niveau, × 0,9 à 1,3 selon l'effort du motoriste ; on ne change que pour un gain net.
+- **Profil** : 4 axes (puissance, reprise, énergie, sobriété), somme nulle, pesés par chaque circuit.

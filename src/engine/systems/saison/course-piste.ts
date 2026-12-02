@@ -74,6 +74,8 @@ export interface Partant {
   ecartMeteo?: number; intelligence?: number;
   /** 13c-3 : compétence condition (fatigue) et trait sang-froid (erreurs sous pression en fin de course). */
   condition?: number; sangFroid?: number;
+  /** D-256 : point « énergie » du moteur : recharge de la batterie multipliée par (1 + cette valeur). */
+  energieMoteur?: number;
   /** 13d : écurie (pas d'undercut contre son coéquipier), style du stratège, chance par tour de voir une occasion, délai météo ajouté. */
   ecurie?: string; style?: StyleStrategie; lecture?: number; delaiMeteo?: number;
   /** 13e : ordres du joueur donnés en direct (arrêt, consignes), appliqués au début du tour indiqué. */
@@ -171,7 +173,7 @@ export interface EtatCourse {
 function recharge(p: Partant): number {
   if (p.consignes.batterie === 'deploiement') return 0; // D-234 : en déploiement continu, la batterie ne se recharge pas
   const en = CONSIGNES.batterie[p.consignes.batterie].energie;
-  return PISTE.rechargeParTour * (en < 0 ? 1 - en : 1);
+  return PISTE.rechargeParTour * (en < 0 ? 1 - en : 1) * (1 + (p.energieMoteur ?? 0));
 }
 
 /**

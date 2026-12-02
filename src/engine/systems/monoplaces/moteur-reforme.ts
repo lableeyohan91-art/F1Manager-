@@ -9,7 +9,7 @@
  */
 
 import { BORNES_CARACTERISTIQUE } from '../../balance/developpement';
-import { GENERATIONS_MOTEUR as G, type EffortMoteur } from '../../balance/monoplaces';
+import { AXES_MOTEUR, GENERATIONS_MOTEUR as G, LIBELLES_AXES_MOTEUR, PROFIL_MOTEUR, type AxeMoteur, type EffortMoteur } from '../../balance/monoplaces';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
 import { idsTries, parametre, table, type Entite, type Monde } from '../../core/monde';
@@ -26,6 +26,25 @@ export const motoristes = (monde: Monde) => idsTries(table(monde, TABLES.motoris
 const ecuries = (monde: Monde) => idsTries(table(monde, TABLES.ecuries)).map((id) => table(monde, TABLES.ecuries)[id] as unknown as Ecurie).filter((e) => e.statut === 'active');
 const generations = (monde: Monde) => (Object.values(table(monde, TABLES.generationsMoteur)) as unknown as GenerationMoteur[]).sort((a, b) => a.annee - b.annee);
 const tresorerie = (monde: Monde, id: string) => (Object.values(table(monde, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === id)?.tresorerieMEUR ?? 0;
+
+/** D-256 : profil centré (somme nulle) à partir de tirages par axe et d'un point fort. */
+function profilTire(f: { normale: (m: number, s: number) => number }, ecart: number, fort: AxeMoteur, bonus: number): Record<AxeMoteur, number> {
+  const brut = Object.fromEntries(AXES_MOTEUR.map((a) => [a, f.normale(0, ecart) + (a === fort ? bonus : 0)])) as Record<AxeMoteur, number>;
+  const moy = AXES_MOTEUR.reduce((x, a) => x + brut[a], 0) / AXES_MOTEUR.length;
+  return Object.fromEntries(AXES_MOTEUR.map((a) => [a, r3(brut[a] - moy)])) as Record<AxeMoteur, number>;
+}
+/** D-256 : profil du moteur (créé au besoin pour un moteur de départ : un point fort tiré au sort). Lecture seule si `creer` est faux. */
+export function profilMoteur(monde: Monde, m: Motoriste, creer = false): Record<AxeMoteur, number> {
+  if (m.profil) return m.profil;
+  if (!reformeMoteurActive(monde)) return Object.fromEntries(AXES_MOTEUR.map((a) => [a, 0])) as Record<AxeMoteur, number>;
+  const f = tirageLocal(monde, 'moteur.profil', m.id, 'depart');
+  const fort = AXES_MOTEUR[Math.floor(f.suivant() * AXES_MOTEUR.length)]!;
+  const p = profilTire(f, PROFIL_MOTEUR.ecartInitial, fort, PROFIL_MOTEUR.pointFortInitial);
+  if (creer) m.profil = p;
+  return p;
+}
+/** Point fort d'un profil (l'axe le plus haut). */
+export const pointFort = (p: Record<AxeMoteur, number>): AxeMoteur => AXES_MOTEUR.reduce((b, a) => (p[a] > p[b] ? a : b), AXES_MOTEUR[0]);
 
 /** Prochaine génération de moteurs (rumeur ou annoncée). */
 export function prochaineGeneration(monde: Monde): GenerationMoteur | undefined {
@@ -105,12 +124,12 @@ export function coutPreparationMoteur(monde: Monde, idEcurie: string): number {
 }
 
 /** Ce que l'écran montre à l'usine pendant la préparation. */
-export function etatPreparationMoteur(monde: Monde, idEcurie: string): { generation: GenerationMoteur; motoriste: Motoriste; effort: EffortMoteur; choisi: boolean; points: number; coutMEUR: number; risqueEchec: number } | null {
+export function etatPreparationMoteur(monde: Monde, idEcurie: string): { generation: GenerationMoteur; motoriste: Motoriste; effort: EffortMoteur; choisi: boolean; points: number; coutMEUR: number; risqueEchec: number; orientation?: AxeMoteur } | null {
   const g = generationAnnoncee(monde), m = motoristeDeUsine(monde, idEcurie);
   if (!g || !m) return null;
   const p = m.preparation?.generation === g.id ? m.preparation : undefined;
   const effort = p?.effort ?? 'aucun';
-  return { generation: g, motoriste: m, effort, choisi: !!p?.choisi, points: r3(p?.points ?? 0), coutMEUR: G.efforts[effort].coutMEUR, risqueEchec: p && p.semaines ? G.echecMaximal * (p.semainesMax / p.semaines) : 0 };
+  return { generation: g, motoriste: m, effort, choisi: !!p?.choisi, points: r3(p?.points ?? 0), coutMEUR: G.efforts[effort].coutMEUR, risqueEchec: p && p.semaines ? G.echecMaximal * (p.semainesMax / p.semaines) : 0, ...(p?.orientation ? { orientation: p.orientation } : {}) };
 }
 
 /**
@@ -145,6 +164,8 @@ export const commandePreparationMoteur: DefinitionCommande = {
     if (!auteurAutorise(monde, c.auteur, id)) return 'Seuls le team principal et le directeur technique décident du programme moteur.';
     if (!generationAnnoncee(monde)) return 'Aucune nouvelle génération de moteurs n’est annoncée.';
     if (!motoristeDeUsine(monde, id)) return 'Seule l’usine d’un motoriste prépare le nouveau moteur (les clientes reçoivent celui de leur fournisseur).';
+    const o = c.parametres['orientation'];
+    if (o !== undefined && !AXES_MOTEUR.includes(String(o) as AxeMoteur)) return 'Point fort : puissance, reprise, energie ou sobriete.';
     return EFFORTS.includes(String(c.parametres['effort']) as EffortMoteur) ? null : 'Effort : aucun, prudent, soutenu ou maximal.';
   },
   appliquer({ monde }, c) {
@@ -153,10 +174,11 @@ export const commandePreparationMoteur: DefinitionCommande = {
     const p = preparation(m, g);
     const avant = p.effort;
     p.effort = effort; p.choisi = true;
+    if (c.parametres['orientation'] !== undefined) p.orientation = String(c.parametres['orientation']) as AxeMoteur;
     ajouterEvenement(monde, {
       type: 'moteur.preparation', acteurs: [{ id, role: 'ecurie' }, { id: m.id, role: 'motoriste' }, { id: c.auteur, role: 'decideur' }], importance: effort === 'maximal' ? 2 : 1, visibilite: 'prive',
       causes: [], contexte: { generation: g.id, effort, avant, coutMEUR: G.efforts[effort].coutMEUR },
-      texte: `${m.nom} prépare son moteur ${g.annee} avec ${LIB[effort]} (${G.efforts[effort].coutMEUR} M€ par an, hors plafond).`,
+      texte: `${m.nom} prépare son moteur ${g.annee} avec ${LIB[effort]} (${G.efforts[effort].coutMEUR} M€ par an, hors plafond)${p.orientation ? `, point fort visé : ${LIBELLES_AXES_MOTEUR[p.orientation].toLowerCase()}` : ''}.`,
     });
   },
 };
@@ -248,6 +270,7 @@ function calendrier(monde: Monde): void {
  */
 export function gererGenerationsMoteur(monde: Monde, iaDecide: (e: Ecurie) => boolean, auteurDe: (e: Ecurie) => string | undefined, executer: Executer): void {
   if (!reformeMoteurActive(monde)) return;
+  for (const m of motoristes(monde)) profilMoteur(monde, m, true);
   calendrier(monde);
   const g = generationAnnoncee(monde);
   if (!g) return;
@@ -263,6 +286,8 @@ export function gererGenerationsMoteur(monde: Monde, iaDecide: (e: Ecurie) => bo
       if (usine && auteur) { if (effort !== p.effort || !p.choisi) executer({ type: 'moteur.preparation', auteur, parametres: { ecurie: usine.id, effort } }); }
       else if (!usine) { p.effort = effort; p.choisi = true; }
     }
+    // D-256 : point fort visé : l'IA (et un motoriste sans usine) le tire au sort une fois pour la génération ; le joueur le choisit.
+    if (!p.orientation && (!usine || iaDecide(usine))) p.orientation = AXES_MOTEUR[Math.floor(tirageLocal(monde, 'moteur.orientation', g.id, m.id).suivant() * AXES_MOTEUR.length)]!;
     p.points = r3(p.points + G.efforts[p.effort].gainParAn / 52);
     if (p.effort !== 'aucun') p.semaines++;
     if (p.effort === 'maximal') p.semainesMax++;
@@ -299,11 +324,13 @@ function entreeEnVigueur(monde: Monde, g: GenerationMoteur): void {
     let points = p?.points ?? 0;
     const echec = f.chance(p && p.semaines ? G.echecMaximal * (p.semainesMax / p.semaines) : 0);
     if (echec) points *= 1 - G.perteEchec;
-    return [m.id, { points, echec, alea: f.normale(0, G.aleaSigma), effort: p?.effort ?? 'aucun' as const }];
+    const fort = p?.orientation ?? AXES_MOTEUR[Math.floor(f.suivant() * AXES_MOTEUR.length)]!;
+    return [m.id, { points, echec, alea: f.normale(0, G.aleaSigma), effort: p?.effort ?? 'aucun' as const, profil: profilTire(f, PROFIL_MOTEUR.ecartGeneration, fort, PROFIL_MOTEUR.bonusOrientation) }];
   }));
   const moyennePrep = [...prep.values()].reduce((a, x) => a + x.points, 0) / Math.max(1, ms.length);
   for (const m of ms) {
-    const { points: prepa, echec, alea, effort } = prep.get(m.id)!;
+    const { points: prepa, echec, alea, effort, profil } = prep.get(m.id)!;
+    m.profil = profil;
     const avant = m.niveau;
     m.niveau = r3(Math.max(BORNES_CARACTERISTIQUE.min, Math.min(BORNES_CARACTERISTIQUE.max, (1 - i) * avant + i * (base + prepa - moyennePrep + alea))));
     m.effortGeneration = effort;
@@ -311,8 +338,8 @@ function entreeEnVigueur(monde: Monde, g: GenerationMoteur): void {
     const usine = usineDe(monde, m.id);
     ajouterEvenement(monde, {
       type: 'moteur.reforme', acteurs: [{ id: m.id, role: 'motoriste' }, ...(usine ? [{ id: usine.id, role: 'ecurie' }] : [])], importance: 3, visibilite: 'public',
-      causes: [], contexte: { generation: g.id, avant: r3(avant), apres: m.niveau, intensite: i, preparation: r3(prepa), echec, alea: r3(alea) },
-      texte: `Nouveau moteur ${m.nom} ${g.annee} : ${echec ? 'le programme le plus ambitieux a mal tourné ; ' : ''}niveau ${m.niveau.toFixed(1).replace('.', ',')} (préparation ${prepa.toFixed(1).replace('.', ',')} point${prepa >= 2 ? 's' : ''}).`,
+      causes: [], contexte: { generation: g.id, avant: r3(avant), apres: m.niveau, intensite: i, preparation: r3(prepa), echec, alea: r3(alea), profil },
+      texte: `Nouveau moteur ${m.nom} ${g.annee} : ${echec ? 'le programme le plus ambitieux a mal tourné ; ' : ''}niveau ${m.niveau.toFixed(1).replace('.', ',')}, point fort : ${LIBELLES_AXES_MOTEUR[pointFort(profil)].toLowerCase()}.`,
     });
   }
   // Les clientes passent chez le fournisseur choisi pour cette génération.

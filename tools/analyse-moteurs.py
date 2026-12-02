@@ -61,6 +61,14 @@ def ind(d):
             v = list(s['motoristes'].values())
             parAn.setdefault(min(k, 6), []).append(max(v) - sum(v) / len(v))
     for k in sorted(parAn): r[f"Avance du meilleur moteur sur la moyenne, année {k}{'+' if k == 6 else ''} de la génération"] = st.mean(parAn[k])
+    # D-256 : points forts différents parmi les 5 moteurs à chaque génération.
+    pf = {}
+    for g in d:
+        for s in g['saisons']:
+            for ev in s['evenements']:
+                pr = ev['contexte'].get('profil') if ev['type'] == 'moteur.reforme' else None
+                if pr: pf.setdefault((g['graine'], ev['contexte']['generation']), {})[ev['acteurs'][0]] = max(pr, key=pr.get)
+    if pf: r['Points forts différents parmi les 5 moteurs, par génération'] = st.mean(len(set(x.values())) for x in pf.values())
     for m, nom in NOMS.items(): r[f'Niveau {nom} saisons 5 / 10 / 20'] = ' / '.join(f'{st.mean(niv[m][k]):.1f}' for k in (5, 10, 20))
     r['Champions constructeurs différents / partie'] = st.mean(champions)
     for ec in ['eq_mercedes', 'eq_ferrari', 'eq_redbull', 'eq_audi', 'eq_mclaren', 'eq_aston', 'eq_haas', 'eq_cadillac', 'eq_williams', 'eq_alpine', 'eq_racingbulls']:
