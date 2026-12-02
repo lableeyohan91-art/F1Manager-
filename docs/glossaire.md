@@ -282,3 +282,4 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Intermédiaires** | Pneus pour piste humide, entre les pneus secs et les pneus pluie (D-203). |
 | **Radar** | Prévision de l'humidité sur quelques tours, d'autant moins fiable que l'horizon est lointain et le stratège moins bon (D-203). |
 | **Briefing du stratège** | Analyse d'avant-course : stratégies envisagées, fiabilité de l'estimation de l'usure, difficulté de dépasser, risque de pluie, adversaires à surveiller (D-203). |
+| **Duel** | En course, une voiture restée au moins 2 tours de suite à moins de 1 s de celle de devant : l'attaque forte, la batterie et la défense y décident vraiment du dépassement (D-252). À ne pas confondre avec le « duel des coéquipiers » du bilan de saison (comparaison des résultats). |

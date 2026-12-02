@@ -45,3 +45,50 @@ quand les pneus finissent la course. M2 : +25, +35, +22, usure à 15 %.
 5. Le gain va surtout aux voitures du fond face à une IA passive, et aux voitures de devant et du milieu face à une IA active.
 
 Limites : la règle du joueur actif est simple (un vrai joueur peut faire mieux ou moins bien) ; 3 graines seulement pour M2.
+
+
+---
+
+# Mise en œuvre : version forte (D-252), 02/12/2026
+
+Porteur : « ça me va qu'on ait plus de dépassements qu'en vrai, ça reste un jeu, donc version forte ». Réglages du jeu (`DUEL`,
+`src/engine/balance/course.ts`) : ceux de M2, **sans** l'attaque de fin de course (abandonnée). L'IA, et le joueur qui délègue (course
+simulée), jouent les duels aux mêmes règles. Aucune compensation de la facilité de dépasser (choix du porteur).
+
+## 1. Valeur des commandes (jeu réel, 6 graines × 20 GP, mêmes tirages)
+
+Une écurie reste passive (consignes de départ) face à une IA qui joue les duels :
+
+| | Perte de l'écurie passive / course | Devant (top 5) | Milieu | Fond |
+|---|---|---|---|---|
+| Après D-252 | **−0,30 place** | −0,45 | −0,55 | ≈ 0 |
+
+Autrement dit, un joueur qui joue les duels comme l'IA gagne ≈ 0,3 place par course sur celui qui ne fait rien (aujourd'hui avant :
++0,006). Objectif 0,5 à 1 place **non atteint** (signalé, D-076). Le fond de grille ne gagne rien : il a rarement une voiture à moins
+d'une seconde devant lui assez longtemps.
+
+## 2. Tous les indicateurs de course (8 parties × 5 saisons = 800 GP, mêmes graines ; avant = v1.32/v1.33, code de course identique)
+
+| Indicateur | Avant (v1.33) | Après (D-252) |
+|---|---|---|
+| Grands Prix | 800,00 | 800,00 |
+| Pole gagnante (%) | 46,50 | 46,88 |
+| Vainqueur parti du top 3 (%) | 83,50 | 81,50 |
+| Vainqueur parti au-delà de P5 (%) | 5,12 | 6,38 |
+| Vainqueur = meilleure voiture (%) | 26,62 | 26,25 |
+| Abandons (%) | 8,22 | 8,20 |
+| Places gagnées ou perdues par voiture (moyenne abs,) | 3,15 | 3,13 |
+| Podium avec une voiture hors top 3 (%) | 81,00 | 81,12 |
+| Neutralisations par course | 1,08 | 1,07 |
+
+Dépassements par course (banc ci-dessus) : **≈ 46 → 58 (+26 %)**, voulu par le porteur.
+
+Lecture : le hasard et la hiérarchie des courses ne bougent presque pas (les duels se jouent dans les deux sens) ; un peu plus de
+victoires venues de loin (5,1 → 6,4 %, plus proche de la F1 récente, 4 à 8 %). Aucun indicateur ne se dégrade nettement.
+
+## 3. Limites
+
+- La règle de l'IA est simple (attaque forte en duel, batterie gardée pour les luttes, défense en fin de course) ; un joueur plus fin
+  peut faire mieux.
+- Le joueur en mode manuel ou assisté décide seul : s'il ne fait rien, il perd ≈ 0,3 place par course face à l'IA. Les écrans
+  l'avertissent (« Duel : … », ⚔ attaque, 🛡 défend).

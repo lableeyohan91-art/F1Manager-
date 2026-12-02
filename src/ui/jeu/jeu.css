@@ -870,3 +870,6 @@ button.lien:hover { text-decoration: underline; }
 .ce-aff-barres span.passe { opacity: .3; }
 .ce-aff-curseur { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; }
 @media (max-height: 500px) { .ce-sorties { font-size: .66rem; padding: 3px 7px; } .ce-aff-barres { height: 16px; } }
+/* D-252 : duel en cours sur la carte du pilote */
+.ce-duel { color: #ffb020; font-weight: 700; margin-left: 4px; }
+.ce-duel.def { color: #6fb6ff; }

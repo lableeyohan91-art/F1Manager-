@@ -1188,3 +1188,12 @@ Aucun code à ce stade.
 ### Technique
 - Calcul de la gêne en piste sorti en fonctions partagées (`geneAttendue`, `voitureDevant`) : résultats des qualifications identiques (empreinte vérifiée).
 - Fiche à discuter : tour de sortie vivant (D-251).
+
+## [Duels en course, version 1.34] — 02/12/2026
+
+### Modifié (D-252, provisoire)
+- Duel : après 2 tours à moins de 1 s de la voiture devant, l'attaque forte (+25 points), la batterie (+35 points pour 50 %) et la défense « toujours » (+22) décident vraiment ; l'IA joue les duels aux mêmes règles.
+- Mesure : un joueur qui joue les duels gagne ≈ 0,3 place par course sur un joueur passif (avant : rien) ; dépassements +26 % ; autres indicateurs de course stables (`docs/rapports/options-course-d236/rapport.md`).
+
+### Ajouté
+- Course en direct : annonce des duels (attaque et défense), repères ⚔ / 🛡 sur la carte du pilote, effet des tactiques en duel affiché.

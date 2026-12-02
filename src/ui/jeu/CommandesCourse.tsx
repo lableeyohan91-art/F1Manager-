@@ -4,7 +4,7 @@
  * Tactiques (attaque, défense). Chaque option affiche ses effets réels, tirés des coefficients du moteur (rien d'inventé ici). Les ordres
  * passent par la commande commune `course.ordre`.
  */
-import { CONSIGNES, TACTIQUES } from '../../engine/balance/course';
+import { CONSIGNES, DUEL, TACTIQUES } from '../../engine/balance/course';
 import { PISTE, RESSOURCES } from '../../engine/balance/course';
 import type { ApercuCourse, ConsignesCourse } from '../../engine';
 import { effetConsigne, tableauPilote, type EffetConsigne } from '../../engine';
@@ -146,7 +146,8 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
               );
             })}
           </ul>
-          <label class="case"><input type="checkbox" checked={c.duel !== false || c.batterie === 'agressive'} onChange={(x) => ordonner({ duel: (x.target as HTMLInputElement).checked }, (x.target as HTMLInputElement).checked ? 'batterie pour les duels' : 'batterie gardée hors duels')} /> Assistance aux duels : la batterie sert à attaquer et à se défendre (coûte {Math.round(100 / RESSOURCES.reserveBatterie)} % par duel).</label>
+          <label class="case"><input type="checkbox" checked={c.duel !== false || c.batterie === 'agressive'} onChange={(x) => ordonner({ duel: (x.target as HTMLInputElement).checked }, (x.target as HTMLInputElement).checked ? 'batterie pour les duels' : 'batterie gardée hors duels')} /> Assistance aux duels : la batterie sert à attaquer et à se défendre (coûte {Math.round(100 / RESSOURCES.reserveBatterie)} % par attaque, {Math.round((100 * DUEL.coutBatterie) / RESSOURCES.reserveBatterie)} % en duel pour +{Math.round(DUEL.bonusBatterie * 100)} pts de chance).</label>
+          <p class="petit muted">Duel : {DUEL.toursMin} tours de suite à moins de {DUEL.ecartS} s de la voiture devant. Gardez la batterie pour ces moments : une batterie vide en duel, c'est une place qui s'envole.</p>
         </>
       )}
       {onglet === 'tactiques' && (
@@ -158,7 +159,7 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
               return (
                 <li key={k} class={(c.attaque ?? 'moyenne') === k ? 'actif' : ''} onClick={() => ordonner({ attaque: k }, `dépassements : ${lib.toLowerCase()}`)}>
                   <strong>{lib}</strong>
-                  <span class={`eff ${t.bonus > 0 ? 'bon' : t.bonus < 0 ? 'cout' : 'neutre'}`}>dépassement {t.bonus > 0 ? '+' : t.bonus < 0 ? '−' : '='}{t.bonus ? `${Math.round(Math.abs(t.bonus) * 100)} pts` : ''}</span>
+                  <span class={`eff ${t.bonus > 0 ? 'bon' : t.bonus < 0 ? 'cout' : 'neutre'}`}>dépassement {t.bonus > 0 ? '+' : t.bonus < 0 ? '−' : '='}{t.bonus ? `${Math.round(Math.abs(t.bonus) * 100)} pts` : ''}{t.bonus > 0 ? ` (+${Math.round(DUEL.bonusAttaque * 100)} en duel)` : ''}</span>
                   <span class={`eff ${t.accrochage > 0 ? 'cout' : 'neutre'}`}>accrochage {t.accrochage ? `+${Math.round(t.accrochage * 100)} %` : '='}</span>
                   <Arrivee x={effets[`a-${k}`]} />
                   <small class="muted">{aide}</small>
@@ -173,7 +174,7 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
               return (
                 <li key={k} class={(c.defense ?? 'neutre') === k ? 'actif' : ''} onClick={() => ordonner({ defense: k }, `défense : ${lib.toLowerCase()}`)}>
                   <strong>{lib}</strong>
-                  <span class={`eff ${t.bonus > 0 ? 'bon' : t.bonus < 0 ? 'cout' : 'neutre'}`}>défense {t.bonus > 0 ? '+' : t.bonus < 0 ? '−' : '='}{t.bonus ? `${Math.round(Math.abs(t.bonus) * 100)} pts` : ''}</span>
+                  <span class={`eff ${t.bonus > 0 ? 'bon' : t.bonus < 0 ? 'cout' : 'neutre'}`}>défense {t.bonus > 0 ? '+' : t.bonus < 0 ? '−' : '='}{t.bonus ? `${Math.round(Math.abs(t.bonus) * 100)} pts` : ''}{t.bonus > 0 ? ` (+${Math.round(DUEL.bonusDefense * 100)} en duel)` : ''}</span>
                   <span class={`eff ${t.perteS > 0 ? 'cout' : 'neutre'}`}>{t.perteS ? `−${t.perteS.toLocaleString('fr-FR')} s par attaque` : 'pas de perte'}</span>
                   <Arrivee x={effets[`d-${k}`]} />
                   <small class="muted">{aide}</small>

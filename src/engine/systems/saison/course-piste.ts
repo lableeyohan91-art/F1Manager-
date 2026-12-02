@@ -5,7 +5,7 @@
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
-import { ARRETS, DEGATS, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, DEGATS, DUEL, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
@@ -115,6 +115,8 @@ export interface EtatVoiture {
   derriereAuArret?: string;
   /** 13d : tours de suite passés bloqué derrière la voiture devant. */
   toursBloque?: number;
+  /** D-252 : tours de suite passés à moins de `DUEL.ecartS` de la voiture devant (duel à partir de `DUEL.toursMin`). */
+  duelTours?: number;
   /** D-203 : tour d'un ordre d'arrêt du joueur (il prime sur les règles automatiques pendant ce tour). */
   ordreTour?: number;
   /** D-240 : aileron avant abîmé (accrochage), changement demandé au prochain arrêt, ailerons changés pendant la course. */
@@ -300,6 +302,7 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
  * qui s'arrête aux stands se fait doubler sans combat. Air perturbé et aspiration selon l'écart du tour précédent.
  */
 export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, tirage: (cle: string) => Flux): void {
+  consignesDuelIA(e, partants, e.tour + 1);
   appliquerOrdres(e, partants, e.tour + 1);
   risqueEnCourse(e, partants, e.tour + 1, tirage);
   if (e.neutralisation) { tourNeutralise(e, partants, circuit, d1MasseS, tirage); return; }
@@ -308,6 +311,8 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
   const ecartDevant = new Map<string, number>();
   prevOrdre.forEach((id, i) => { if (i > 0) ecartDevant.set(id, e.voitures[id]!.temps - e.voitures[prevOrdre[i - 1]!]!.temps); });
   decisionsStrategie(e, partants, t, prevOrdre, ecartDevant, tirage, circuit, d1MasseS);
+  // D-252 : duel (tours de suite près de la voiture devant).
+  for (const id of prevOrdre) { const x = e.voitures[id]!; x.duelTours = (ecartDevant.get(id) ?? Infinity) < DUEL.ecartS ? (x.duelTours ?? 0) + 1 : 0; }
   const propre = new Map<string, { fin: number; arret: boolean; tourS: number }>();
   for (const id of prevOrdre) {
     const v = e.voitures[id]!, p = partants.get(id)!;
@@ -370,18 +375,23 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
           // 2e banc (nuit du 30/11) : l'assistance aux duels seule gagnait sans contrepartie (12,73 contre 13,17) : elle est active par
           // défaut pour toutes les voitures (absente = oui) ; la couper garde la batterie pour le déploiement.
           const duel = (x: Partant) => x.consignes.batterie === 'agressive' || x.consignes.duel !== false;
-          const batterie = duel(p) && v.reserve >= 1 ? PISTE.bonusBatterie : 0;
-          const defenseBatterie = duel(pd) && e.voitures[devant]!.reserve >= 1 ? PISTE.bonusBatterie : 0;
+          // D-252 : en duel, la batterie et les tactiques décident vraiment (bonus plus forts, batterie plus chère).
+          const enDuel = enDuelDe(v);
+          const cout = enDuel ? DUEL.coutBatterie : 1, bonusBat = enDuel ? DUEL.bonusBatterie : PISTE.bonusBatterie;
+          const batterie = duel(p) && v.reserve >= cout ? bonusBat : 0;
+          const defenseBatterie = duel(pd) && e.voitures[devant]!.reserve >= cout ? bonusBat : 0;
           const agressif = p.consignes.conduite === 'agressive' ? PISTE.bonusAgressif : 0;
           // D-234 : tactiques : agressivité en dépassement de l'attaquant, approche défensive de la voiture devant.
-          const ta = TACTIQUES.attaque[p.consignes.attaque ?? 'moyenne'], td = TACTIQUES.defense[pd.consignes.defense ?? 'neutre'];
+          const ta0 = TACTIQUES.attaque[p.consignes.attaque ?? 'moyenne'], td0 = TACTIQUES.defense[pd.consignes.defense ?? 'neutre'];
+          const ta = enDuel && ta0.bonus > 0 ? { ...ta0, bonus: DUEL.bonusAttaque } : ta0;
+          const td = enDuel && td0.bonus > 0 ? { ...td0, bonus: DUEL.bonusDefense } : td0;
           // La facilité du circuit multiplie toute la probabilité (Monaco ≪ Monza, même pour un très bon dépasseur).
           const proba = Math.max(0, Math.min(PISTE.probaMax, circuit.facilite * (PISTE.probaBase + PISTE.probaParSeconde * avance
             + PISTE.parPointCompetence * (p.depassement - pd.defense) + aspiration + batterie - defenseBatterie + agressif + ta.bonus - td.bonus)));
           const f = tirage(`${id}|d${t}`);
           passe = f.chance(proba);
-          if (batterie) v.reserve -= 1;
-          if (defenseBatterie) e.voitures[devant]!.reserve -= 1;
+          if (batterie) v.reserve -= cout;
+          if (defenseBatterie) e.voitures[devant]!.reserve -= cout;
           if (passe) { v.depassements++; } else {
             if (f.chance(Math.min(1, DEGATS.accrochageBase + (agressif ? PISTE.accrochage : 0) + ta.accrochage))) {
               fin += PISTE.perteAccrochageS;
@@ -432,6 +442,33 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
   e.tour = t;
   e.ordre = [...nouvel.filter((id) => e.voitures[id]!.enCourse), ...e.ordre.filter((id) => !e.voitures[id]!.enCourse)];
   declencherNeutralisation(e, partants, circuit, t, tirage);
+}
+
+/** D-252 : la voiture est en duel avec celle de devant (assez de tours de suite à moins de `DUEL.ecartS`). */
+export function enDuelDe(v: EtatVoiture): boolean { return (v.duelTours ?? 0) >= DUEL.toursMin; }
+
+/**
+ * D-252 — consignes de lutte des voitures dont l'équipe décide seule (IA, et joueur qui délègue : ni manuel ni assisté), aux mêmes
+ * règles que le joueur : attaque forte en duel, batterie gardée pour les luttes et rechargée en douceur ailleurs, défense « toujours »
+ * en fin de course quand une voiture est juste derrière. Écarts du tour précédent (ce que voit le muret).
+ */
+function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: number): void {
+  if (e.neutralisation || t <= 1) return;
+  const ordre = e.ordre.filter((id) => e.voitures[id]!.enCourse);
+  ordre.forEach((id, i) => {
+    const p = partants.get(id), v = e.voitures[id]!;
+    if (!p || p.manuel || p.assiste) return;
+    const gapAv = i > 0 ? v.temps - e.voitures[ordre[i - 1]!]!.temps : Infinity;
+    const gapAr = i < ordre.length - 1 ? e.voitures[ordre[i + 1]!]!.temps - v.temps : Infinity;
+    const lutte = gapAv < DUEL.ecartLutteS || gapAr < DUEL.ecartS;
+    const c = p.consignes;
+    const batterie = c.batterie === 'neutre' || c.batterie === 'conservatrice' ? (!lutte && v.reserve < DUEL.reserveRecharge ? 'conservatrice' : 'neutre') : c.batterie;
+    p.consignes = {
+      ...c, batterie, duel: lutte,
+      attaque: gapAv < DUEL.ecartS ? 'forte' : 'moyenne',
+      defense: gapAr < DUEL.ecartS && e.tours - t + 1 <= e.tours * DUEL.partDefense ? 'toujours' : 'neutre',
+    };
+  });
 }
 
 /* ===================================================================== 13e : ordres du joueur en direct */

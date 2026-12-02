@@ -138,6 +138,18 @@ export const TACTIQUES = {
 } as const;
 
 /**
+ * D-252 (D-236 étape 2, porteur : « version forte ») — duel : une voiture à moins de `ecartS` s de celle de devant pendant `toursMin`
+ * tours de suite est en duel. En duel, l'attaque forte ajoute `bonusAttaque` à la probabilité de dépasser (au lieu du bonus de
+ * TACTIQUES), la batterie `bonusBatterie` pour `coutBatterie` unités de réserve (au lieu de PISTE.bonusBatterie pour 1 unité), en
+ * attaque comme en défense, et la défense « toujours » `bonusDefense`. Mesure sur prototype (docs/rapports/options-course-d236) : un
+ * joueur attentif gagne ≈ 0,3 place par course. Valeurs PROVISOIRES (D-120).
+ * IA (mêmes règles pour tous) : attaque forte en duel ; batterie réservée aux luttes (voiture devant à moins de `ecartLutteS` s ou
+ * derrière à moins de `ecartS` s), rechargée en douceur hors des luttes quand la réserve est sous `reserveRecharge` unités ; défense
+ * « toujours » dans la dernière part `partDefense` de la course quand une voiture est à moins de `ecartS` s derrière.
+ */
+export const DUEL = { ecartS: 1, toursMin: 2, bonusAttaque: 0.25, bonusBatterie: 0.35, coutBatterie: 2, bonusDefense: 0.22, ecartLutteS: 1.5, reserveRecharge: 2, partDefense: 0.3 };
+
+/**
  * Carburant et batterie (fiche §4) : marge de carburant (part de la course) ; perte par tour de carburant manquant (économie forcée,
  * % du tour · tour) ; réserve de batterie (unités) et perte par tour quand elle est vide (recharge forcée, % du tour).
  */
