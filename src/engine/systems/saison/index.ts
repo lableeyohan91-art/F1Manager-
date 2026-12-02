@@ -362,17 +362,17 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const avecTrains = parametre(monde, 'course.trains', 1) > 0;
     const trainsDepart: Record<string, Train[]> = avecTrains ? Object.fromEntries(calcul.map((c) => [c.p.id, apresEssais(dotation(circuit), c.el?.programmes ?? [])])) : {};
     let trainsCourse = trainsDepart;
-    const rythmeQ = (c: (typeof calcul)[number], pluieDepart: boolean) => ((numeroVoiture(monde, c.e.id, c.p.id) === 2 ? indQ2 : indQ).get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage - c.usureMeca + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, QUALIFS.aleaQualifPct * (pluieDepart ? MULTIPLICATEUR_ALEA_PLUIE : 1));
+    const rythmeQ = (c: (typeof calcul)[number], pluieDepart: boolean) => ((numeroVoiture(monde, c.e.id, c.p.id) === 2 ? indQ2 : indQ).get(c.e.id) as number) * ECART_VOITURE_PAR_POINT + c.pilote + c.forme - QUALIFS.partFormeWeekend * c.alea - c.reglage - c.usureMeca + (c.el?.bonusQualifPct ?? 0) + fq.normale(0, parametre(monde, 'qualifs.alea', QUALIFS.aleaQualifPct) * (pluieDepart ? MULTIPLICATEUR_ALEA_PLUIE : 1));
     if (chrono) {
       const hq = humiditesQualif(pluie, tempsS, tirageLocal(monde, 'qualifs.meteo', gp.id));
       const pilotesQ = calcul.map((c) => ({ id: c.p.id, ecurie: c.e.id, rythme: rythmeQ(c, false), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, ...(c.el?.facteurErreurQualif !== undefined ? { facteurErreur: c.el.facteurErreurQualif } : {}), bruitRadar: c.st.bruit / EVALUATION.bruitBase }));
-      const rq = qualifierChrono(pilotesQ, tempsS, hq, gp.direct?.qualif?.plans ?? {}, gp.direct?.qualif?.ordres ?? [], circuit.exigences.risqueAccident, QUALIFS.sigma, (cle) => tirageLocal(monde, 'qualifs', gp.id, cle), qualifJusqua ?? Infinity, trainsDepart);
+      const rq = qualifierChrono(pilotesQ, tempsS, hq, gp.direct?.qualif?.plans ?? {}, gp.direct?.qualif?.ordres ?? [], circuit.exigences.risqueAccident, parametre(monde, 'qualifs.sigma', QUALIFS.sigma), (cle) => tirageLocal(monde, 'qualifs', gp.id, cle), qualifJusqua ?? Infinity, trainsDepart);
       if (qualifJusqua !== undefined) return { gp: gp.id, circuit: gp.circuit, tempsTourS: tempsS, jusqua: qualifJusqua, resultat: rq, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pilotes: pilotesQ.map((x) => x.id) };
       grille = rq.grille;
       if (avecTrains) trainsCourse = rq.trains;
     } else {
       const q = qualifier(calcul.map((c) => ({ id: c.p.id, rythme: rythmeQ(c, gp.pluie), regularite: c.p.competences['regularite'] ?? NOTE_DEFAUT, facteurErreur: c.el?.facteurErreurQualif })),
-        QUALIFS.sigma * (gp.pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1), (cle) => tirageLocal(monde, 'qualifs', gp.id, cle));
+        parametre(monde, 'qualifs.sigma', QUALIFS.sigma) * (gp.pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1), (cle) => tirageLocal(monde, 'qualifs', gp.id, cle));
       grille = q.grille;
     }
     // D-245 : pénalités de grille (élément neuf au-delà du quota), appliquées après les qualifications.
