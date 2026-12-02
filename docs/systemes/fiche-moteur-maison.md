@@ -51,3 +51,23 @@ qualifications, la puissance relative au meilleur moteur.
 2. **Hors plafond du châssis**, avec un plafond moteur à part : d'accord ?
 3. Trois niveaux d'effort (prudent / soutenu / maximal) : suffisant, ou un curseur libre ?
 4. Une écurie cliente peut-elle un jour **devenir usine** (racheter ou créer un motoriste) ? Proposé : plus tard.
+
+## 5. Après l'essai du 02/12/2026 (`docs/rapports/moteurs/rapport.md`) : proposition revue
+
+L'essai montre que les moteurs se rejoignent déjà seuls en 8 à 10 saisons (ADUO, rattrapage) et qu'aucune réforme ne les touche. Le
+programme annuel (A) ne ferait qu'accélérer cette convergence. Proposition revue :
+
+**A'. Réforme moteur qui rebat les cartes.** Quand un règlement « motorisation » ou « refonte » entre en vigueur, l'écart entre les
+motoristes est remis en jeu : chaque niveau repart d'une base commune (par exemple la moyenne des motoristes), plus l'avance gagnée par
+sa **préparation**, plus un aléa (le pari technique, comme le pari d'architecture des châssis). Un motoriste peut donc dominer une ère
+(Mercédès 2014) ou la rater (Honda 2015).
+
+**B'. Préparation de la prochaine réforme moteur (le vrai choix).** Dès qu'une réforme moteur est annoncée (vote), une usine choisit
+son effort de préparation (prudent / soutenu / maximal), payé hors du plafond du châssis, sur les saisons qui restent avant la réforme.
+Plus elle prépare tôt et fort, plus sa base au début de l'ère est haute ; mais l'argent dépensé ne sert pas à la saison en cours, et
+l'effort maximal peut mal tourner. Entre deux réformes, rien ne change (ADUO et rattrapage comme aujourd'hui).
+
+**C'. Clientes** : elles reçoivent le moteur de leur fournisseur (comme aujourd'hui) ; elles subissent ou profitent de ses choix.
+
+Questions au porteur : (1) une réforme moteur rebat-elle les cartes (A') ? (2) la préparation avant la réforme remplace-t-elle le
+programme annuel (B') ? (3) part de hasard dans le résultat d'une réforme : faible, moyenne ou forte ?
