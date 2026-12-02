@@ -9,6 +9,7 @@ import type { DateJeu } from '../core/calendrier';
 export const TABLES = {
   ecuries: 'ecuries',
   motoristes: 'motoristes',
+  generationsMoteur: 'generationsMoteur',
   personnes: 'personnes',
   contrats: 'contrats',
   carrieres: 'carrieres',
@@ -93,9 +94,16 @@ export interface Motoriste {
   verification: string;
   /** Phase 12b : évolutions ADUO encore dues la saison suivante (motoriste très en retard). */
   aduoReport?: number;
-  /** D-253 : préparation du moteur de la réforme moteur annoncée `reglement` : effort en cours (choisi par l'usine ou l'IA), points
+  /** D-253 : préparation du moteur de la génération annoncée `generation` : effort en cours (choisi par l'usine ou l'IA), points
    * accumulés, semaines passées à préparer, dont à l'effort maximal. */
-  preparation?: { reglement: string; effort: 'aucun' | 'prudent' | 'soutenu' | 'maximal'; choisi: boolean; points: number; semaines: number; semainesMax: number };
+  preparation?: { generation: string; effort: 'aucun' | 'prudent' | 'soutenu' | 'maximal'; choisi: boolean; points: number; semaines: number; semainesMax: number };
+}
+
+/** D-253 : génération de moteurs (calendrier propre au moteur) : rumeur, annoncée, en vigueur ou terminée. */
+export interface GenerationMoteur {
+  id: string; annee: number; statut: 'rumeur' | 'annoncee' | 'en_vigueur' | 'terminee';
+  /** Intensité du changement (0 à 1), tirée à la création. */
+  intensite: number;
 }
 
 /** D-214 : motif de la livrée. */
@@ -117,6 +125,8 @@ export interface Ecurie {
   anneeCreationLignee: number;
   anneeNomActuel: number;
   motoriste: string;
+  /** D-254 : motoriste choisi pour la génération de moteurs `generation` (contrat signé, ou fourniture obligatoire). */
+  motoristeFutur?: { generation: string; motoriste: string; obligatoire?: boolean };
   niveauVoiture: Note;
   budgetMEUR: number;
   prestige: Note;
@@ -1087,8 +1097,10 @@ export interface ComptesAnnee {
   apportsExceptionnels: number;
   /** Phase 6b-2 : académie (financement des affiliés) et missions de repérage, hors plafond. */
   academie?: number;
-  /** D-253 : préparation du moteur de la prochaine réforme moteur (usine d'un motoriste), hors plafond. */
+  /** D-253 : préparation du moteur de la prochaine génération (usine d'un motoriste), hors plafond. */
   programmeMoteur?: number;
+  /** D-254 : moteurs achetés à un motoriste (écurie cliente), hors plafond. */
+  moteurClient?: number;
   /** Économie v2 (D-189) : entretien des installations payé hors plafond (si la règle est active). */
   entretienHorsPlafond?: number;
   /** Audit 5.2 : plafond en vigueur pendant cette année (un plafond voté ne s'applique pas rétroactivement). */

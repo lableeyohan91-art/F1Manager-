@@ -44,8 +44,6 @@ import { fixerArchitectures, intersaison, reconcevoir } from '../monoplaces/conc
 import { facteurRechercheSoufflerie } from '../monoplaces/soufflerie';
 import { DOMAINES_SOUFFLERIE } from '../../balance/monoplaces';
 import { DATE_DEPART } from '../../balance/monde';
-import { appliquerReformeMoteur } from '../monoplaces/moteur-reforme';
-import { BORNES_CARACTERISTIQUE } from '../../balance/developpement';
 import { domainePoste, iaDecide } from '../joueur/acces';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -287,8 +285,6 @@ export function entreeEnVigueur(monde: Monde): boolean {
   if (!nouveau || !ancien || nouveau.debut !== monde.date.annee) return false;
   ancien.statut = 'termine';
   nouveau.statut = 'en_vigueur';
-  // D-253 : une réforme moteur rebat les cartes entre motoristes (préparation, pari technique).
-  appliquerReformeMoteur(monde, nouveau, BORNES_CARACTERISTIQUE);
   // Piste 1 (27/11) : lecture du nouveau règlement, bonne ou mauvaise selon l'écurie (un tirage par écurie et par réforme).
   const dispersion = LECTURE_REGLEMENT.dispersion * parametre(monde, 'reforme.lecture', LECTURE_REGLEMENT.actif);
   const lecture = new Map<string, number>();

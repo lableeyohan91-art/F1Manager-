@@ -25,7 +25,7 @@ function LignesComptes({ c }: { c: ComptesAnnee }) {
     ['Entretien des installations', c.entretien, 'plafond'], ['Entretien des installations (hors plafond)', c.entretienHorsPlafond ?? 0, 'hors'], ['Développement', c.developpement, 'plafond'],
     ['Pilotes et 3 cadres (hors plafond)', c.salairesHorsPlafond, 'hors'], ['Marketing', c.marketing, 'hors'],
     ['Indemnités', c.indemnites, 'hors'], ['Amendes', c.amendes, 'hors'], ['Dividendes', c.dividendes ?? 0, 'hors'],
-    ['Intérêts de la dette', c.interets ?? 0, 'hors'], ['Investissements (infrastructures)', c.investissements ?? 0, 'hors'], ['Préparation du nouveau moteur (D-253)', c.programmeMoteur ?? 0, 'hors'],
+    ['Intérêts de la dette', c.interets ?? 0, 'hors'], ['Investissements (infrastructures)', c.investissements ?? 0, 'hors'], ['Préparation du nouveau moteur (D-253)', c.programmeMoteur ?? 0, 'hors'], ['Moteurs achetés (cliente, D-254)', c.moteurClient ?? 0, 'hors'],
     ['Apports exceptionnels (sauvetage, rachat)', c.apportsExceptionnels ?? 0, 'exceptionnel'],
   ];
   return (

@@ -30,7 +30,7 @@ def ind(d):
         for s in g['saisons']:
             for ev in s['evenements']:
                 if ev['type'] != 'moteur.reforme': continue
-                cle = (ev['contexte']['reglement'], ev['acteurs'][0])
+                cle = (ev['contexte'].get('reglement') or ev['contexte'].get('generation'), ev['acteurs'][0])
                 if cle in vus: continue
                 vus.add(cle); sauts.append(ev['contexte']['apres'] - ev['contexte']['avant'])
         regs = set(x[0] for x in vus); reformes += len(regs)
@@ -39,7 +39,7 @@ def ind(d):
             av = {a: None for a in NOMS}; ap = {}
             for s in g['saisons']:
                 for ev in s['evenements']:
-                    if ev['type'] == 'moteur.reforme' and ev['contexte']['reglement'] == reg: av[ev['acteurs'][0]] = ev['contexte']['avant']; ap[ev['acteurs'][0]] = ev['contexte']['apres']
+                    if ev['type'] == 'moteur.reforme' and (ev['contexte'].get('reglement') or ev['contexte'].get('generation')) == reg: av[ev['acteurs'][0]] = ev['contexte']['avant']; ap[ev['acteurs'][0]] = ev['contexte']['apres']
             if ap and max(av, key=lambda x: av[x] or 0) != max(ap, key=ap.get): changeTete += 1
     n = len(d)
     r['Parties × saisons'] = f"{n} × {len(d[0]['saisons'])}"
@@ -54,7 +54,13 @@ def ind(d):
     r['Champions constructeurs différents / partie'] = st.mean(champions)
     for ec in ['eq_mercedes', 'eq_ferrari', 'eq_redbull', 'eq_audi', 'eq_mclaren', 'eq_aston', 'eq_haas', 'eq_cadillac', 'eq_williams', 'eq_alpine', 'eq_racingbulls']:
         r[f'Place moyenne {ec}'] = st.mean(places[ec]) if ec in places else 0
-    for ec in ['eq_mercedes', 'eq_ferrari', 'eq_redbull', 'eq_audi']: r[f'Trésorerie finale {ec} (M€)'] = st.mean(treso[ec])
+    for ec in sorted(treso): r[f'Trésorerie finale {ec} (M€)'] = st.mean(treso[ec])
+    dettes = [g['saisons'][-1].get('dettes', {}) for g in d]
+    r['Écuries endettées en fin de partie (dette > 0) / partie'] = st.mean(sum(1 for v in x.values() if v > 0) for x in dettes)
+    chg = [ev for g in d for s in g['saisons'] for ev in s['evenements'] if ev['type'] == 'moteur.fournisseur']
+    vus = {(json.dumps(ev['acteurs']), ev['contexte'].get('generation')): ev for ev in chg}
+    r['Changements de motoriste / partie'] = sum(1 for ev in vus.values() if ev['contexte']['avant'] != ev['contexte']['apres']) / n
+    r['Fournitures obligatoires / partie'] = sum(1 for ev in vus.values() if ev['contexte'].get('obligatoire')) / n
     return r
 a, b = ind(charge(sys.argv[1])), ind(charge(sys.argv[2]))
 print('| Indicateur | Sans la règle | Avec D-253 |\n|---|---|---|')

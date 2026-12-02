@@ -503,22 +503,29 @@ export type TypeMeca = keyof typeof MECANIQUE.types;
 export const TYPES_MECA = Object.keys(MECANIQUE.types) as TypeMeca[];
 
 /**
- * D-253 (porteur, 02/12/2026 : « oui, et moyen, et surtout mesure les effets » ; fiche docs/systemes/fiche-moteur-maison.md §5) —
- * réforme moteur. Un règlement d'orientation `orientations` est une réforme moteur. Dès son adoption, chaque motoriste prépare le nouveau
- * moteur : l'usine (écurie qui utilise ce moteur et dont la philosophie technique correspond à `motifUsine`) choisit un effort, payé hors
- * plafond (M€ par an, au prorata du temps) ; il donne des points de préparation (points de niveau par an). L'effort maximal peut mal
- * tourner : probabilité `echecMaximal` × part du temps passé à l'effort maximal de perdre `perteEchec` des points.
- * À l'entrée en vigueur, avec i = intensité de la réforme sur le domaine `domaine` : niveau = (1 − i) × niveau + i × (moyenne des
- * motoristes + préparation + aléa), aléa d'écart type `aleaSigma` (hasard « moyen », choix du porteur). Ensuite, ADUO et rattrapage comme
- * avant. IA (mêmes règles) : effort selon son argent (trésorerie ≥ `tresorerieParCout` × coût) et un tirage propre à chaque motoriste
- * (`partsIA` : maximal, soutenu, prudent). Valeurs PROVISOIRES (D-120), à mesurer.
+ * D-253 / D-254 (porteur, 02/12/2026) — générations de moteurs (fiche docs/systemes/fiche-moteur-maison.md §5 et §6).
+ * Calendrier propre au moteur (indépendant des réformes du châssis) : première nouvelle génération en `premiere`, puis tous les
+ * `ecartMin` à `ecartMax` ans ; rumeur `rumeurAvant` ans avant, annonce officielle `annonceAvant` ans avant (semaine `semaineAnnonce`).
+ * Préparation (de l'annonce à l'entrée en vigueur) : l'usine choisit un effort (`efforts` : coût M€ par an hors plafond, points par an) ;
+ * l'effort maximal peut mal tourner (probabilité `echecMaximal` × part du temps à l'effort maximal de perdre `perteEchec` des points).
+ * Entrée en vigueur, intensité i tirée dans `intensite` : niveau = (1 − i) × niveau + i × (moyenne − `baisseBase` + préparation + aléa
+ * d'écart type `aleaSigma`, hasard « moyen ») : un moteur neuf part moins développé et reprend de la marge.
+ * Clientes (D-254) : choix du motoriste de la génération suivante, de l'annonce à la limite (`limiteAvant` an avant, semaine
+ * `semaineLimite`) ; `maxEcuries` écuries par motoriste, usine comprise ; sans contrat à la limite : on garde son fournisseur s'il a de la
+ * place, sinon la fourniture est obligatoire chez celui qui a le plus de place (au moins cher à égalité). L'IA choisit l'année
+ * `choixIAAvant` avant (semaine `semaineAnnonce`), selon le niveau, les rumeurs sur la préparation (erreur `erreurRumeur` points), le prix
+ * (`pointsParMEUR`) et la fidélité (`bonusFidelite` points), parmi ce qu'elle peut payer (trésorerie ≥ `tresorerieParPrix` × prix).
+ * Prix du moteur client (M€ par saison, hors plafond) : `prix.base` + `prix.parPoint` × (niveau − `prix.niveauReference`), borné.
+ * Valeurs PROVISOIRES (D-120), à mesurer.
  */
 export type EffortMoteur = 'aucun' | 'prudent' | 'soutenu' | 'maximal';
-export const REFORME_MOTEUR = {
-  orientations: ['motorisation', 'refonte'] as readonly string[], domaine: 'groupe_propulseur',
+export const GENERATIONS_MOTEUR = {
+  premiere: 2031, ecartMin: 8, ecartMax: 12, rumeurAvant: 5, annonceAvant: 3, semaineAnnonce: 20, limiteAvant: 1, semaineLimite: 30, choixIAAvant: 2,
+  intensite: [0.7, 0.95] as const, baisseBase: 3, aleaSigma: 0.8,
   motifUsine: /motoriste (intégré|maison)/i,
   efforts: { aucun: { coutMEUR: 0, gainParAn: 0 }, prudent: { coutMEUR: 15, gainParAn: 0.5 }, soutenu: { coutMEUR: 35, gainParAn: 1 }, maximal: { coutMEUR: 60, gainParAn: 1.6 } } as Record<EffortMoteur, { coutMEUR: number; gainParAn: number }>,
-  echecMaximal: 0.4, perteEchec: 0.5, aleaSigma: 0.8,
+  echecMaximal: 0.4, perteEchec: 0.5,
   tresorerieParCout: 2, partsIA: { maximal: 0.4, soutenu: 0.45 },
+  maxEcuries: 3, erreurRumeur: 0.6, pointsParMEUR: 0.05, bonusFidelite: 0.5, tresorerieParPrix: 1,
+  prix: { base: 12, parPoint: 1.5, niveauReference: 18, min: 6, max: 22 },
 };
-

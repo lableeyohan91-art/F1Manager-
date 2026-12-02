@@ -9,7 +9,8 @@
  * - Licenciement par le conseil (D-089) : la partie est terminée (la suite en phase 14).
  */
 
-import { etatPreparationMoteur } from '../monoplaces/moteur-reforme';
+import { etatPreparationMoteur, generationAnnoncee, motoristeDeUsine } from '../monoplaces/moteur-reforme';
+import { GENERATIONS_MOTEUR } from '../../balance/monoplaces';
 import { penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
 import { gainSurVoiture } from '../monoplaces/fabrication';
 import { MECANIQUE, TYPES_MECA } from '../../balance/monoplaces';
@@ -428,9 +429,11 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     const pen = penaliteSiNeuf(monde, em, n, t);
     res.push({ type: 'element_use', titre: `${MECANIQUE.types[t].libelle} de la voiture ${n} usé (${Math.round(vie * 100)} %)`, detail: 'Sous 20 % de vie, le risque de panne monte fortement et la voiture perd du temps.', consequence: `Changez-le (Préparation des qualifications → Voitures, ou Technique) : un élément neuf ${pen ? `coûte ${pen} places de pénalité sur la grille` : 'est encore dans le quota'}, ou remontez un ancien élément.`, urgente: true, bloquante: false });
   }
-  // D-253 : réforme moteur annoncée, usine du joueur, aucun effort de préparation choisi.
+  // D-253 / D-254 : génération de moteurs annoncée : effort de préparation (usine) ou fournisseur à choisir (cliente).
   const prep = em && !em.delegationRecherche ? etatPreparationMoteur(monde, idEcurie) : null;
-  if (prep && !prep.choisi) res.push({ type: 'preparation_moteur', titre: `Nouveau moteur pour la réforme de ${prep.reglement.debut} : choisir l'effort de préparation`, detail: 'À l’entrée en vigueur, les moteurs repartent d’une base commune, plus l’avance préparée, plus le hasard du pari technique.', consequence: 'Sans décision, rien n’est préparé (Technique → Recherche et avenir → Moteurs).', urgente: false, bloquante: false });
+  if (prep && !prep.choisi) res.push({ type: 'preparation_moteur', titre: `Moteur ${prep.generation.annee} : choisir l'effort de préparation`, detail: 'À l’entrée en vigueur, les moteurs repartent d’une base commune, plus l’avance préparée, plus le hasard du pari technique.', consequence: 'Sans décision, rien n’est préparé (Technique → Recherche et avenir → Moteurs).', urgente: false, bloquante: false });
+  const gen = generationAnnoncee(monde);
+  if (em && gen && !motoristeDeUsine(monde, idEcurie) && em.motoristeFutur?.generation !== gen.id) res.push({ type: 'preparation_moteur', titre: `Moteur ${gen.annee} : choisir notre motoriste`, detail: `Chaque motoriste fournit ${GENERATIONS_MOTEUR.maxEcuries} écuries au plus ; on choisit avant de savoir qui aura le meilleur moteur (rumeurs).`, consequence: `Sans signature à l’été ${gen.annee - GENERATIONS_MOTEUR.limiteAvant}, on garde notre fournisseur s’il a de la place, sinon on prend celui qui en a (Technique → Recherche et avenir → Moteurs).`, urgente: false, bloquante: false, echeance: { annee: gen.annee - GENERATIONS_MOTEUR.limiteAvant, semaine: GENERATIONS_MOTEUR.semaineLimite } });
   return res.sort((a, b) => Number(b.bloquante) - Number(a.bloquante) || Number(b.urgente) - Number(a.urgente) || (a.echeance ? rang(a.echeance) : 1e9) - (b.echeance ? rang(b.echeance) : 1e9));
 }
 

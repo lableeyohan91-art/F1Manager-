@@ -1,51 +1,56 @@
 /**
- * D-253 — réforme moteur : préparation (usine, commande commune, coût hors plafond) et cartes rebattues à l'entrée en vigueur.
+ * D-253 / D-254 — générations de moteurs : calendrier (2031, rumeur, annonce), préparation, choix des fournisseurs, prix, entrée en
+ * vigueur, format 52.
  */
 import { describe, expect, it } from 'vitest';
-import { appliquerReformeMoteur, coutPreparationMoteur, creerScenarioGrille2026, executerCommandeJoueur, motoristeDeUsine, preparerMoteurs, reformeMoteurAnnoncee, table, TABLES, teamPrincipal, usineDe, type Motoriste, type Reglement } from '../src/engine';
-import { BORNES_CARACTERISTIQUE } from '../src/engine/balance/developpement';
-import { REFORME_MOTEUR } from '../src/engine/balance/monoplaces';
+import { coutMoteurClient, coutPreparationMoteur, creerScenarioGrille2026, deserialiser, executerCommandeJoueur, generationAnnoncee, motoristeDeUsine, placesMoteur, prochaineGeneration, serialiser, table, TABLES, teamPrincipal, usineDe, VERSION_FORMAT, type Ecurie, type Motoriste } from '../src/engine';
+import { GENERATIONS_MOTEUR as G } from '../src/engine/balance/monoplaces';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
-const reforme = (statut: Reglement['statut'], i = 1): Reglement => ({ id: 'reg_test', generation: 2, orientation: 'motorisation', debut: 2030, fin: 2034, statut, intensites: { groupe_propulseur: i }, pneus: 1 } as Reglement);
-const niveaux = (m: ReturnType<typeof sc.creerMonde>) => Object.fromEntries((Object.values(table(m, TABLES.motoristes)) as unknown as Motoriste[]).map((x) => [x.id, x.niveau]));
+const ec = (m: ReturnType<typeof sc.creerMonde>, id: string) => table(m, TABLES.ecuries)[id] as unknown as Ecurie;
+const mots = (m: ReturnType<typeof sc.creerMonde>) => Object.values(table(m, TABLES.motoristes)) as unknown as Motoriste[];
 
-describe('D-253 — réforme moteur', () => {
-  it('usines : celles qui fabriquent leur moteur ; un motoriste partenaire n’en a pas', () => {
+describe('D-253 / D-254 — générations de moteurs', () => {
+  it('usines et clientes ; prix du moteur payé par les clientes seulement', () => {
     const m = sc.creerMonde(1);
     expect(usineDe(m, 'mot_audi')?.id).toBe('eq_audi');
-    expect(usineDe(m, 'mot_mercedes')?.id).toBe('eq_mercedes');
     expect(usineDe(m, 'mot_honda')).toBeUndefined();
     expect(motoristeDeUsine(m, 'eq_haas')).toBeUndefined();
+    expect(coutMoteurClient(m, 'eq_mercedes')).toBe(0);
+    expect(coutMoteurClient(m, 'eq_haas')).toBeGreaterThanOrEqual(G.prix.min);
+    m.parametres = { ...(m.parametres ?? {}), 'moteur.reforme': 0 };
+    expect(coutMoteurClient(m, 'eq_haas')).toBe(0);
   });
 
-  it('préparation : commande commune, refusée à une cliente, payée hors plafond par l’usine', () => {
-    const m = sc.creerMonde(1), mo = sc.creerMoteur();
-    table(m, TABLES.reglements)['reg_test'] = reforme('annonce') as never;
-    expect(reformeMoteurAnnoncee(m)?.id).toBe('reg_test');
-    const tp = (ec: string) => teamPrincipal(m, ec)!.id;
+  it('calendrier : génération 2031 en rumeur dès le départ, annoncée en 2028 ; préparation, signature, limite des places', () => {
+    const m = sc.creerMonde(2), mo = sc.creerMoteur();
+    mo.avancer(m, 2);
+    expect(prochaineGeneration(m)?.annee).toBe(G.premiere);
+    expect(prochaineGeneration(m)?.statut).toBe('rumeur');
+    expect(Object.values(m.evenements).some((e) => e.type === 'moteur.rumeur')).toBe(true);
+    while (!generationAnnoncee(m)) mo.avancer(m, 4);
+    const g = generationAnnoncee(m)!;
+    expect(m.date.annee).toBe(G.premiere - G.annonceAvant);
+    const tp = (id: string) => teamPrincipal(m, id)!.id;
     expect(executerCommandeJoueur(mo, m, { type: 'moteur.preparation', auteur: tp('eq_haas'), parametres: { ecurie: 'eq_haas', effort: 'maximal' } }).ok).toBe(false);
     expect(executerCommandeJoueur(mo, m, { type: 'moteur.preparation', auteur: tp('eq_audi'), parametres: { ecurie: 'eq_audi', effort: 'maximal' } }).ok).toBe(true);
-    expect(coutPreparationMoteur(m, 'eq_audi')).toBe(REFORME_MOTEUR.efforts.maximal.coutMEUR);
-    expect(coutPreparationMoteur(m, 'eq_haas')).toBe(0);
-    for (let k = 0; k < 52; k++) preparerMoteurs(m, () => false, () => undefined, () => null);
-    const audi = table(m, TABLES.motoristes)['mot_audi'] as unknown as Motoriste;
-    expect(audi.preparation!.points).toBeCloseTo(REFORME_MOTEUR.efforts.maximal.gainParAn, 1);
-  });
+    expect(coutPreparationMoteur(m, 'eq_audi')).toBe(G.efforts.maximal.coutMEUR);
+    expect(executerCommandeJoueur(mo, m, { type: 'moteur.fournisseur', auteur: tp('eq_haas'), parametres: { ecurie: 'eq_haas', motoriste: 'mot_audi' } }).ok).toBe(true);
+    expect(ec(m, 'eq_haas').motoristeFutur?.motoriste).toBe('mot_audi');
+    expect(placesMoteur(m, 'mot_audi', g)).toBe(G.maxEcuries - 2);
+    // Entrée en vigueur : chaque cliente a un fournisseur, aucun motoriste n'en a plus que la limite.
+    while (m.date.annee < g.annee || m.date.semaine < 3) mo.avancer(m, 4);
+    expect(ec(m, 'eq_haas').motoriste).toBe('mot_audi');
+    const parMot = new Map<string, number>();
+    for (const e of Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]) if (e.statut === 'active') parMot.set(e.motoriste, (parMot.get(e.motoriste) ?? 0) + 1);
+    for (const n of parMot.values()) expect(n).toBeLessThanOrEqual(G.maxEcuries);
+    expect(Object.values(m.evenements).filter((e) => e.type === 'moteur.reforme')).toHaveLength(mots(m).length);
+  }, 300000);
 
-  it('entrée en vigueur : les écarts se resserrent autour de la base commune ; sans la règle, rien ne change ; reproductible', () => {
-    const run = (actif: number) => {
-      const m = sc.creerMonde(3);
-      m.parametres = { ...(m.parametres ?? {}), 'moteur.reforme': actif };
-      appliquerReformeMoteur(m, reforme('en_vigueur', 1), BORNES_CARACTERISTIQUE);
-      return niveaux(m);
-    };
-    const avant = niveaux(sc.creerMonde(3));
-    const apres = run(1);
-    expect(run(0)).toEqual(avant);
-    expect(run(1)).toEqual(apres);
-    const ecart = (x: Record<string, number>) => Math.max(...Object.values(x)) - Math.min(...Object.values(x));
-    expect(ecart(apres)).toBeLessThan(ecart(avant));
+  it('format 52 : une sauvegarde au format 51 se charge', () => {
+    const m = sc.creerMonde(1);
+    const migre = deserialiser(serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":51'));
+    expect(migre.versionFormat).toBe(VERSION_FORMAT);
   });
 });

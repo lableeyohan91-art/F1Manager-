@@ -21,9 +21,11 @@ for (let g = g0; g < g0 + ng; g++) {
     const reg = (Object.values(m.tables['reglements']) as any[]).find((r) => r.statut === 'en_vigueur');
     const prec = (Object.values(m.tables['saisons']) as any[]).find((x) => x.annee === annee - 1);
     const fins = Object.fromEntries((Object.values(m.tables['finances']) as any[]).map((f) => [f.ecurie, Math.round(f.tresorerieMEUR)]));
-    const evts = (Object.values(m.evenements) as any[]).filter((e) => (e.type === 'moteur.reforme' || e.type === 'moteur.preparation') && e.date?.annee >= annee - 1).map((e) => ({ type: e.type, annee: e.date?.annee, acteurs: e.acteurs.map((a: any) => a.id), contexte: e.contexte }));
+    const dettes = Object.fromEntries((Object.values(m.tables['finances']) as any[]).map((f) => [f.ecurie, Math.round(f.detteMEUR ?? 0)]));
+    const fournisseurs = Object.fromEntries((Object.values(m.tables['ecuries']) as any[]).filter((e) => e.statut === 'active').map((e) => [e.id, e.motoriste]));
+    const evts = (Object.values(m.evenements) as any[]).filter((e) => e.type.startsWith('moteur.') && e.date?.annee >= annee - 1).map((e) => ({ type: e.type, annee: e.date?.annee, acteurs: e.acteurs.map((a: any) => a.id), contexte: e.contexte }));
     saisons.push({ annee, motoristes: mots, reglement: reg ? { id: reg.id, orientation: reg.orientation, debut: reg.debut, intensite: reg.intensites?.groupe_propulseur ?? 0 } : null,
-      classementPrecedent: prec ? prec.constructeurs.map((l: any) => l.ecurie) : null, tresorerie: fins, evenements: evts });
+      classementPrecedent: prec ? prec.constructeurs.map((l: any) => l.ecurie) : null, tresorerie: fins, dettes, fournisseurs, evenements: evts });
   }
   sortie.push({ graine: g, saisons, ecuries: Object.fromEntries((Object.values(m.tables['ecuries']) as any[]).map((e) => [e.id, e.motoriste])) });
   console.error(`graine ${g} terminée`);

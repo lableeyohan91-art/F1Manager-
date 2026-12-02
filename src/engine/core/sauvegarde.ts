@@ -434,6 +434,9 @@ const MIGRATIONS: Record<number, Migration> = {
     for (const g of Object.values(gps)) if (g.termine) g.usureFaite = true;
     return { ...m, versionFormat: 51 };
   },
+  // v51 → v52 (D-253, D-254) : générations de moteurs (table créée au besoin, calendrier tiré à la première semaine jouée), contrats
+  // moteur des clientes ; rien à convertir.
+  51: (m) => ({ ...m, versionFormat: 52 }),
 };
 
 export function serialiser(monde: Monde): string {
