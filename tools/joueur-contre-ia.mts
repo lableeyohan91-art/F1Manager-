@@ -1,0 +1,97 @@
+/**
+ * Nuit du 02/12 (porteur : « teste la différence pour Audy et Alpine entre les arrivées où un joueur humain joue et où c'est l'IA ;
+ * je veux que le joueur sente que ses actions ont une importance »). Même monde, mêmes graines ; l'écurie est menée par :
+ *   IA      : l'IA (pas de joueur) ;
+ *   DELEGUE : un joueur qui délègue tout (doit rester proche de l'IA) ;
+ *   AVERTI  : un joueur attentif : tout délégué sauf ce qu'un humain fait mieux, (1) les courses en mode assisté en suivant les conseils
+ *             recommandés (au plus 4 décisions au choix) et en gérant la batterie au contact (profil C de la campagne gameplay),
+ *             (2) le moteur : effort imposé (usine) ou meilleur fournisseur visible (cliente) ;
+ *   PASSIF  : un joueur qui ne délègue rien et ne fait rien (borne basse).
+ * Réglages d'expérience facultatifs (ex. « ia.erreurs=1 ») : l'écurie suivie est alors exemptée des erreurs de l'IA (laboratoire).
+ * Usage : npx tsx tools/joueur-contre-ia.mts <écurie> <variante> <graine> <nb graines> <saisons> [réglages] [effort usine 0–3] > sortie.json
+ */
+import { resolve } from 'node:path';
+const racine = resolve('.');
+const eng = await import(`${racine}/src/engine/index.ts`);
+const bal = await import(`${racine}/src/engine/balance/monoplaces.ts`);
+const { lireDonneesGrille2026 } = await import(`${racine}/src/platform/node/donnees.ts`);
+const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
+const [ID, V, g0, ng, S] = [process.argv[2]!, process.argv[3]!, Number(process.argv[4] ?? 1), Number(process.argv[5] ?? 1), Number(process.argv[6] ?? 8)];
+const PARAMS: Record<string, number> = Object.fromEntries((process.argv[7] ?? '').split(',').filter(Boolean).map((x) => { const [k, v] = x.split('='); return [k!, Number(v)]; }));
+const EFFORT = Number(process.argv[8] ?? 3);
+if (PARAMS['ia.erreurs']) (bal.IA_ERREURS as any).ecurieExemptee = ID;
+const DOMAINES: string[] = [...eng.DOMAINES_DELEGATION];
+const auChoix = (t: string) => t === 'undercut' || t === 'couverture' || t === 'overcut';
+
+/** Course en mode assisté, profil C : conseils recommandés (≤ 4 au choix), batterie dépensée au contact, rechargée sinon. */
+function courseAssistee(m: any, gp: any): number {
+  const ordres: any[] = [];
+  gp.direct = { ordres, assistees: [ID] };
+  const a0 = eng.apercuGrandPrix(m, gp.id, 0);
+  if (!a0) { delete gp.direct; return 0; }
+  const ids = Object.entries(a0.ecuries).filter(([, e]) => e === ID).map(([id]) => id);
+  const vues = new Set<string>(); let acceptees = 0; const batterie = new Map<string, string>();
+  for (let k = 0; k < a0.tours - 1; k++) {
+    const a = eng.apercuGrandPrix(m, gp.id, k)!;
+    for (const p of eng.propositionsCourse(a, ID)) {
+      if (vues.has(p.cle)) continue;
+      if (auChoix(p.type) && acceptees >= 4) continue;
+      vues.add(p.cle);
+      if (!p.recommande) continue;
+      ordres.push({ tour: k + 1, pilote: p.pilote, ...p.ordre }); if (auChoix(p.type)) acceptees++;
+    }
+    for (const id of ids) {
+      const v = a.etat.voitures[id]; if (!v.enCourse) continue;
+      const o = a.etat.ordre.filter((x: string) => a.etat.voitures[x].enCourse), i = o.indexOf(id);
+      const av = i > 0 ? v.temps - a.etat.voitures[o[i - 1]].temps : Infinity, ar = o[i + 1] ? a.etat.voitures[o[i + 1]].temps - v.temps : Infinity;
+      const voulu = av < 1 || ar < 1 ? 'agressive' : 'conservatrice';
+      if (batterie.get(id) !== voulu) { ordres.push({ tour: k + 1, pilote: id, consignes: { batterie: voulu } }); batterie.set(id, voulu); }
+    }
+  }
+  return ordres.length; // gp.direct reste : la vraie course (semaine du Grand Prix) applique ces ordres.
+}
+
+const sortie: unknown[] = [];
+for (let g = g0; g < g0 + ng; g++) {
+  const m = sc.creerMonde(g), mo = sc.creerMoteur();
+  m.parametres = { ...(m.parametres ?? {}), ...PARAMS };
+  const usine = eng.motoristeDeUsine(m, ID)?.id;
+  if (V === 'AVERTI' && usine) m.parametres[`moteur.effortImpose.${usine}`] = EFFORT;
+  if (V !== 'IA') {
+    eng.executerCommandeJoueur(mo, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: ID, prenom: 'Joueur', nom: V } });
+    const tp = eng.teamPrincipal(m, ID).id;
+    for (const d of DOMAINES) eng.executerCommandeJoueur(mo, m, { type: 'joueur.deleguer', auteur: tp, parametres: { ecurie: ID, domaine: d, actif: V !== 'PASSIF' } });
+  }
+  const saisons: any[] = [];
+  let ordresTotal = 0, courses = 0;
+  const debut = m.date.annee;
+  while (m.date.annee < debut + S) {
+    if (V === 'AVERTI') {
+      const gp = (Object.values(eng.table(m, eng.TABLES.grandsPrix)) as any[]).find((x) => !x.termine && x.saison === m.date.annee && x.semaine === m.date.semaine);
+      if (gp) { ordresTotal += courseAssistee(m, gp); courses++; }
+      // Cliente : signe tôt avec le meilleur moteur visible (niveau + rumeur de préparation), avant l'IA.
+      if (!usine) {
+        const offres = eng.offresMoteur(m, ID).filter((o: any) => o.places > 0);
+        const gen = eng.generationAnnoncee(m);
+        if (gen && offres.length && m.tables['ecuries'][ID].motoristeFutur?.generation !== gen.id && m.date.annee >= gen.annee - 2 && m.date.semaine >= 10) {
+          const best = offres.sort((a: any, b: any) => (b.motoriste.niveau + b.rumeur) - (a.motoriste.niveau + a.rumeur))[0];
+          const tp = eng.teamPrincipal(m, ID)?.id;
+          if (tp) eng.executerCommandeJoueur(mo, m, { type: 'moteur.fournisseur', auteur: tp, parametres: { ecurie: ID, motoriste: best.motoriste.id } });
+        }
+      }
+    }
+    mo.avancerUneSemaine(m);
+    if (m.date.semaine === 1) {
+      const s = eng.table(m, eng.TABLES.saisons)[`ssn_${m.date.annee - 1}`] as any;
+      if (s) {
+        const i = s.constructeurs.findIndex((x: any) => x.ecurie === ID);
+        const lp = s.pilotes.filter((x: any) => x.ecurie === ID);
+        saisons.push({ annee: m.date.annee - 1, rang: i + 1, points: s.constructeurs[i]?.points ?? 0, podiums: lp.reduce((a: number, x: any) => a + (x.podiums ?? 0), 0), victoires: lp.reduce((a: number, x: any) => a + (x.victoires ?? 0), 0),
+          treso: Math.round(eng.financesDe(m, ID)?.tresorerieMEUR ?? 0), joueur: m.joueur?.etat ?? null });
+      }
+    }
+  }
+  sortie.push({ graine: g, ecurie: ID, variante: V, saisons, ordresParCourse: courses ? ordresTotal / courses : 0, joueur: m.joueur?.etat ?? null });
+  console.error(`graine ${g} terminée`);
+}
+console.log(JSON.stringify(sortie));
