@@ -53,7 +53,7 @@ import { fiabiliteVoiture, piecesInstallees } from '../monoplaces/physique';
 import { ADUO, MECANIQUE, MOTORISTE_PUISSANCE } from '../../balance/monoplaces';
 import { appliquerPenalites, pannesElements, penaliteEnAttente, perteMecaPct } from '../monoplaces/mecanique';
 import { profilMoteur, rattrapageMoteur } from '../monoplaces/moteur-reforme';
-import { PROFIL_MOTEUR } from '../../balance/monoplaces';
+import { GENERATIONS_MOTEUR, PROFIL_MOTEUR } from '../../balance/monoplaces';
 const energieDe = (monde: Monde, e: Ecurie) => { const m = table(monde, TABLES.motoristes)[e.motoriste] as unknown as Motoriste | undefined; return m ? profilMoteur(monde, m).energie : 0; };
 
 /** Durée de conservation des explications détaillées des résultats, en saisons. */
@@ -790,7 +790,7 @@ export const systemeIntersaison: Systeme = {
         // Rapport du 27/11 : rattrapage vers le meilleur motoriste (la grille se resserre aussi côté moteur), en plus de l'ADUO.
         // D-255 : avec les générations de moteurs, l'écart se referme selon l'année de la génération (fort à partir de la 3e).
         const rattrapage = (rattrapageMoteur(monde) ?? MOTORISTE_RATTRAPAGE.partAnnuelle) * Math.max(0, meilleur - m.niveau);
-        m.niveau = borner(m.niveau + (MOTORISTE_PROGRESSION_ANNUELLE + evolutions * ADUO.gainParEvolution) * rendement + rattrapage + f.normale(0, MOTORISTE_ALEA_ANNUEL), BORNES_CARACTERISTIQUE.min, BORNES_CARACTERISTIQUE.max);
+        m.niveau = borner(m.niveau + (MOTORISTE_PROGRESSION_ANNUELLE + evolutions * ADUO.gainParEvolution) * rendement + rattrapage + f.normale(0, MOTORISTE_ALEA_ANNUEL * (rattrapageMoteur(monde) === null ? 1 : GENERATIONS_MOTEUR.aleaAnnuelFacteur)), BORNES_CARACTERISTIQUE.min, BORNES_CARACTERISTIQUE.max);
         if (evolutions > 0) ajouterEvenement(monde, {
           type: 'motoriste.aduo', acteurs: [{ id: m.id, role: 'motoriste' }], importance: 2, visibilite: 'public', contexte: { retardPct: Math.round(retardPct * 10) / 10, evolutions },
           texte: `${m.nom}, en retard de ${(Math.round(retardPct * 10) / 10).toLocaleString('fr-FR')} % de puissance, obtient ${evolutions} évolution${evolutions > 1 ? 's' : ''} supplémentaire${evolutions > 1 ? 's' : ''} de son moteur (ADUO).`,

@@ -196,3 +196,73 @@ Réformes moteur par partie (avec la règle) : 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 3, 
 - **Prix des moteurs** : écuries endettées en fin de partie **0,2 → 1,1** par partie ; trésorerie finale Haas 118 → 93 M€, Williams
   122 → 98, McLaren 227 → 153. Le prix pèse sur les petites, sans faillite constatée.
 - Champions constructeurs différents : 7,2 → 6,9 (pas de gain de variété).
+
+---
+
+# Mesure de D-255 + D-256 (générations tous les 5 à 8 ans, écart qui se referme, préparation relative, profils) — 02/12/2026
+
+12 parties × 20 saisons, mêmes graines ; « sans » = ancien fonctionnement.
+
+| Indicateur | Sans la règle | Avec D-253 |
+|---|---|---|
+| Parties × saisons | 12 × 20 | 12 × 20 |
+| Écart moteur 1er–dernier, saison 5 (points) | 2,91 | 2,82 |
+| Écart moteur 1er–dernier, saison 10 (points) | 2,28 | 2,09 |
+| Écart moteur 1er–dernier, saison 15 (points) | 2,47 | 1,74 |
+| Écart moteur 1er–dernier, saison 20 (points) | 2,30 | 1,76 |
+| Écart moteur moyen sur toutes les saisons | 2,93 | 2,60 |
+| Motoristes différents en tête du classement moteur / partie | 3,42 | 4,83 |
+| Réformes moteur / partie | 0,00 | 2,83 |
+| Réformes où le meilleur moteur change | 0,00 | 0,79 |
+| Saut de niveau moyen à une réforme (valeur absolue) | 0,00 | 2,09 |
+| Plus grand saut (points) | 0,00 | 7,01 |
+| Niveau Mercédès saisons 5 / 10 / 20 | 19.2 / 20.6 / 22.6 | 15.9 / 18.7 / 22.1 |
+| Niveau Ferrary saisons 5 / 10 / 20 | 18.9 / 20.0 / 22.6 | 15.8 / 18.7 / 22.4 |
+| Niveau Red Bull saisons 5 / 10 / 20 | 17.8 / 19.7 / 22.4 | 16.9 / 19.0 / 21.7 |
+| Niveau Audy saisons 5 / 10 / 20 | 17.1 / 19.4 / 22.3 | 15.9 / 19.0 / 22.0 |
+| Niveau Honda saisons 5 / 10 / 20 | 17.7 / 19.7 / 22.1 | 16.1 / 18.8 / 21.9 |
+| Champions constructeurs différents / partie | 7,17 | 6,58 |
+| Place moyenne eq_mercedes | 5,44 | 5,15 |
+| Place moyenne eq_ferrari | 4,34 | 5,15 |
+| Place moyenne eq_redbull | 5,32 | 5,01 |
+| Place moyenne eq_audi | 6,62 | 6,01 |
+| Place moyenne eq_mclaren | 4,88 | 5,75 |
+| Place moyenne eq_aston | 5,78 | 5,33 |
+| Place moyenne eq_haas | 8,25 | 8,54 |
+| Place moyenne eq_cadillac | 6,94 | 6,91 |
+| Place moyenne eq_williams | 5,77 | 6,24 |
+| Place moyenne eq_alpine | 6,00 | 5,94 |
+| Place moyenne eq_racingbulls | 6,68 | 5,97 |
+| Trésorerie finale eq_alpine (M€) | 156,92 | 136,67 |
+| Trésorerie finale eq_aston (M€) | 292,50 | 208,58 |
+| Trésorerie finale eq_audi (M€) | 216,08 | 206,83 |
+| Trésorerie finale eq_cadillac (M€) | 183,92 | 169,33 |
+| Trésorerie finale eq_ferrari (M€) | 188,08 | 201,08 |
+| Trésorerie finale eq_haas (M€) | 117,92 | 88,00 |
+| Trésorerie finale eq_mclaren (M€) | 226,67 | 258,67 |
+| Trésorerie finale eq_mercedes (M€) | 177,58 | 166,17 |
+| Trésorerie finale eq_racingbulls (M€) | 205,67 | 165,58 |
+| Trésorerie finale eq_redbull (M€) | 223,83 | 244,83 |
+| Trésorerie finale eq_williams (M€) | 122,42 | 112,50 |
+| Écuries endettées en fin de partie (dette > 0) / partie | 0,17 | 0,75 |
+| Changements de motoriste / partie | 0,00 | 4,00 |
+| Fournitures obligatoires / partie | 0,00 | 0,00 |
+| Avance du meilleur moteur sur la moyenne, année 1 de la génération | — | 1,53 |
+| Avance du meilleur moteur sur la moyenne, année 2 de la génération | — | 1,30 |
+| Avance du meilleur moteur sur la moyenne, année 3 de la génération | — | 1,02 |
+| Avance du meilleur moteur sur la moyenne, année 4 de la génération | — | 0,89 |
+| Avance du meilleur moteur sur la moyenne, année 5 de la génération | — | 0,70 |
+| Avance du meilleur moteur sur la moyenne, année 6+ de la génération | — | 0,69 |
+| Points forts différents parmi les 5 moteurs, par génération | — | 3,00 |
+
+## Lecture franche
+
+- **La marche existe** : avance du meilleur moteur sur la moyenne 1,53 point en année 1 (≈ 0,9 % de puissance), puis 1,30, 1,02, 0,89,
+  0,70. **Objectif partiellement atteint** : la baisse après l'année 3 est trop lente (plancher ≈ 0,7 point, entretenu par l'aléa annuel
+  des motoristes).
+- **Plus de plafond** : les moteurs repartent plus bas à chaque génération (≈ 16 en saison 5, 22 en saison 20).
+- **Caractères variés** : 3 points forts différents en moyenne parmi les 5 moteurs de chaque génération.
+- **Clientes** : 4 changements de motoriste par partie (≈ 1,4 par génération) ; aucune fourniture obligatoire.
+- **Argent** : écuries endettées en fin de partie 0,17 → 0,75 par partie (prix moitié moindre : 1,1 → 0,75) ; Haas 118 → 88 M€.
+- **Défavorable** : champions constructeurs différents 7,2 → 6,6 ; Ferrary 4,3 → 5,2 et McLaren 4,9 → 5,8 de place moyenne.
+- Correction en cours : rattrapage plus fort en fin de génération (20/40/65/85/90 %) et aléa annuel des motoristes divisé par deux.

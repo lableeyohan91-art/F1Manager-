@@ -514,7 +514,7 @@ export const TYPES_MECA = Object.keys(MECANIQUE.types) as TypeMeca[];
  * Écart qui se referme (D-255, porteur : « une vraie plus-value la 1re année, la 2e aussi, la 3e moins, la 4e beaucoup moins ; à la 5e
  * tout le monde a de bons moteurs ») : à la k-ième intersaison de la génération, un motoriste comble la part `rattrapageEre[k − 1]` de
  * son écart au meilleur (au lieu du rattrapage annuel constant) ; une cliente ne change de motoriste que si le gain estimé dépasse
- * `seuilChangement` point ; prix multiplié par `facteurPrixEffort` selon l'effort de préparation du motoriste.
+ * `seuilChangement` point ; l'aléa annuel des motoristes est multiplié par `aleaAnnuelFacteur` ; prix multiplié par `facteurPrixEffort` selon l'effort de préparation du motoriste.
  * Clientes (D-254) : choix du motoriste de la génération suivante, de l'annonce à la limite (`limiteAvant` an avant, semaine
  * `semaineLimite`) ; `maxEcuries` écuries par motoriste, usine comprise ; sans contrat à la limite : on garde son fournisseur s'il a de la
  * place, sinon la fourniture est obligatoire chez celui qui a le plus de place (au moins cher à égalité). L'IA choisit l'année
@@ -534,7 +534,7 @@ export const GENERATIONS_MOTEUR = {
   maxEcuries: 3, erreurRumeur: 0.6, pointsParMEUR: 0.05, bonusFidelite: 0.5, tresorerieParPrix: 1, seuilChangement: 1,
   prix: { base: 6, parPoint: 0.75, niveauReference: 18, min: 3, max: 11 },
   facteurPrixEffort: { aucun: 0.9, prudent: 1, soutenu: 1.15, maximal: 1.3 } as Record<EffortMoteur, number>,
-  rattrapageEre: [0.2, 0.35, 0.5, 0.7, 0.85] as readonly number[],
+  rattrapageEre: [0.2, 0.4, 0.65, 0.85, 0.9] as readonly number[], aleaAnnuelFacteur: 0.5,
 };
 
 /**
