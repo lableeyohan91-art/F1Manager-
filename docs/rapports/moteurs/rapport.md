@@ -132,3 +132,67 @@ Réformes moteur par partie (avec la règle) : 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 3, 
 2. Une **nouvelle génération repart plus bas** (base = moyenne − quelques points) : de la marge de développement revient, la
    préparation et le pari pèsent davantage, et les moteurs ne saturent plus au plafond.
 3. Ensuite, nouvelle mesure avant toute mise en ligne.
+
+---
+
+# Mesure de D-254 : générations de moteurs (2031 puis tous les 8 à 12 ans), clientes, prix (02/12/2026, indicatif D-120)
+
+12 parties × 20 saisons, mêmes graines ; « sans » = `moteur.reforme=0` (ancien fonctionnement).
+
+| Indicateur | Sans la règle | Avec D-253 |
+|---|---|---|
+| Parties × saisons | 12 × 20 | 12 × 20 |
+| Écart moteur 1er–dernier, saison 5 (points) | 2,91 | 2,01 |
+| Écart moteur 1er–dernier, saison 10 (points) | 2,28 | 2,06 |
+| Écart moteur 1er–dernier, saison 15 (points) | 2,47 | 2,23 |
+| Écart moteur 1er–dernier, saison 20 (points) | 2,30 | 2,36 |
+| Écart moteur moyen sur toutes les saisons | 2,93 | 2,74 |
+| Motoristes différents en tête du classement moteur / partie | 3,42 | 4,33 |
+| Réformes moteur / partie | 0,00 | 2,00 |
+| Réformes où le meilleur moteur change | 0,00 | 0,79 |
+| Saut de niveau moyen à une réforme (valeur absolue) | 0,00 | 1,09 |
+| Plus grand saut (points) | 0,00 | 4,11 |
+| Niveau Mercédès saisons 5 / 10 / 20 | 19.2 / 20.6 / 22.6 | 17.9 / 19.8 / 21.9 |
+| Niveau Ferrary saisons 5 / 10 / 20 | 18.9 / 20.0 / 22.6 | 17.7 / 19.2 / 22.2 |
+| Niveau Red Bull saisons 5 / 10 / 20 | 17.8 / 19.7 / 22.4 | 18.5 / 19.6 / 22.0 |
+| Niveau Audy saisons 5 / 10 / 20 | 17.1 / 19.4 / 22.3 | 17.8 / 19.2 / 21.9 |
+| Niveau Honda saisons 5 / 10 / 20 | 17.7 / 19.7 / 22.1 | 17.9 / 19.4 / 21.8 |
+| Champions constructeurs différents / partie | 7,17 | 6,92 |
+| Place moyenne eq_mercedes | 5,44 | 4,93 |
+| Place moyenne eq_ferrari | 4,34 | 4,95 |
+| Place moyenne eq_redbull | 5,32 | 4,99 |
+| Place moyenne eq_audi | 6,62 | 6,09 |
+| Place moyenne eq_mclaren | 4,88 | 5,78 |
+| Place moyenne eq_aston | 5,78 | 5,66 |
+| Place moyenne eq_haas | 8,25 | 8,31 |
+| Place moyenne eq_cadillac | 6,94 | 6,93 |
+| Place moyenne eq_williams | 5,77 | 6,07 |
+| Place moyenne eq_alpine | 6,00 | 6,20 |
+| Place moyenne eq_racingbulls | 6,68 | 6,10 |
+| Trésorerie finale eq_alpine (M€) | 156,92 | 147,67 |
+| Trésorerie finale eq_aston (M€) | 292,50 | 243,50 |
+| Trésorerie finale eq_audi (M€) | 216,08 | 180,08 |
+| Trésorerie finale eq_cadillac (M€) | 183,92 | 253,58 |
+| Trésorerie finale eq_ferrari (M€) | 188,08 | 180,17 |
+| Trésorerie finale eq_haas (M€) | 117,92 | 92,83 |
+| Trésorerie finale eq_mclaren (M€) | 226,67 | 152,50 |
+| Trésorerie finale eq_mercedes (M€) | 177,58 | 168,42 |
+| Trésorerie finale eq_racingbulls (M€) | 205,67 | 178,58 |
+| Trésorerie finale eq_redbull (M€) | 223,83 | 285,00 |
+| Trésorerie finale eq_williams (M€) | 122,42 | 98,08 |
+| Écuries endettées en fin de partie (dette > 0) / partie | 0,17 | 1,08 |
+| Changements de motoriste / partie | 0,00 | 6,83 |
+| Fournitures obligatoires / partie | 0,00 | 0,00 |
+
+## Lecture franche
+
+- **Garanti** : 2 générations par partie (2031, puis 2039 à 2043). Le meilleur moteur change à **79 %** des générations ; plus grand
+  saut 4,1 points ; 4,3 motoristes différents en tête du classement moteur par partie (3,4 avant).
+- **Saturation freinée, pas supprimée** : niveaux ≈ 21,9 en saison 20 (22,6 avant), toujours en hausse entre deux générations.
+- **Pas d'ère dominée** : l'écart entre moteurs reste ≈ 2 points (les préparations de l'IA se ressemblent : 1,4 à 4,2 points). La
+  génération rebat l'ordre, sans créer de domination à la Mercédès 2014. Objectif non atteint si c'est ce qu'on veut.
+- **Clientes** : 6,8 changements de motoriste par partie (≈ 3,4 par génération sur 7 clientes : beaucoup) ; aucune fourniture
+  obligatoire (l'IA signe toujours à temps). McLaren recule (4,9 → 5,8 de place moyenne), Mercédès progresse (5,4 → 4,9).
+- **Prix des moteurs** : écuries endettées en fin de partie **0,2 → 1,1** par partie ; trésorerie finale Haas 118 → 93 M€, Williams
+  122 → 98, McLaren 227 → 153. Le prix pèse sur les petites, sans faillite constatée.
+- Champions constructeurs différents : 7,2 → 6,9 (pas de gain de variété).
