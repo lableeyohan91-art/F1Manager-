@@ -63,12 +63,13 @@ describe('D-219 — stars et clause de sortie', () => {
     const m = sc.creerMonde(5), moteur = sc.creerMoteur();
     // Un pilote d'une des dernières écuries, contrat long, clause « un podium la 1re saison » sur la saison en cours.
     const derniere = ecuriesActives(m).sort((a, b) => rangReference(m, b.id) - rangReference(m, a.id))[0]!;
-    const p = pilotes(m).find((x) => x.ecurie === derniere.id)!;
-    const c = contratEmploi(m, p.id)!;
-    c.fin = Math.max(c.fin, m.date.annee + 2);
-    c.clauses.sortieResultats = { type: 'podium_1', debut: m.date.annee };
+    // Les deux pilotes reçoivent la clause (l'un d'eux peut quitter l'écurie en cours de saison, rupture ou démission) ; on suit celui
+    // dont le contrat déclenche la clause.
+    const paires = pilotes(m).filter((x) => x.ecurie === derniere.id).map((x) => ({ p: x, c: contratEmploi(m, x.id)! }));
+    for (const { c: cc } of paires) { cc.fin = Math.max(cc.fin, m.date.annee + 2); cc.clauses.sortieResultats = { type: 'podium_1', debut: m.date.annee }; }
     const annee = m.date.annee;
-    for (let k = 0; k < 52 && !c.clauses.sortieLibreJusqua; k++) moteur.avancer(m, 1);
+    for (let k = 0; k < 53 && !paires.some((x) => x.c.clauses.sortieLibreJusqua); k++) moteur.avancer(m, 1);
+    const { p, c } = paires.find((x) => x.c.clauses.sortieLibreJusqua) ?? paires[0]!;
     expect(c.clauses.sortieLibreJusqua).toEqual({ annee: annee + 1, semaine: 0 });
     expect(sortieLibre(m, c)).toBe(true);
     const acheteur = ecuriesActives(m).find((x) => x.id !== derniere.id)!;

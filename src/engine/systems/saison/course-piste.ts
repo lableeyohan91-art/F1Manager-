@@ -462,7 +462,7 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
   if (t <= 1) {
     for (const id of ordre) {
       const p = partants.get(id);
-      if (!p || p.manuel || p.assiste) continue;
+      if (!p || p.manuel || p.assiste || p.ordres?.length) continue;
       const { attaque: _a, defense: _d, duel: _u, ...reste } = p.consignes;
       p.consignes = { ...reste, batterie: reste.batterie === 'conservatrice' ? 'neutre' : reste.batterie };
     }
@@ -470,7 +470,8 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
   }
   ordre.forEach((id, i) => {
     const p = partants.get(id), v = e.voitures[id]!;
-    if (!p || p.manuel || p.assiste) return;
+    // Une voiture qui a reçu des ordres (joueur) garde ses consignes : l'IA ne les remplace pas.
+    if (!p || p.manuel || p.assiste || p.ordres?.length) return;
     const gapAv = i > 0 ? v.temps - e.voitures[ordre[i - 1]!]!.temps : Infinity;
     const gapAr = i < ordre.length - 1 ? e.voitures[ordre[i + 1]!]!.temps - v.temps : Infinity;
     const lutte = gapAv < DUEL.ecartLutteS || gapAr < DUEL.ecartS;
