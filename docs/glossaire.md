@@ -287,3 +287,5 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Usine (d'un motoriste)** | Écurie qui fabrique son moteur (Mercédès, Ferrary, Red Bull, Audy au départ) ; elle décide de la préparation du moteur d'une réforme et la paie ; les autres écuries sont clientes (D-253). |
 | **Profil moteur / point fort** | Répartition du niveau d'un moteur sur 4 axes (puissance, reprise, énergie, sobriété), de somme nulle ; le point fort est l'axe le plus haut ; fixé pour toute une génération de moteurs (D-256). |
 | **Génération de moteurs** | Période entre deux nouveaux règlements moteur (5 à 8 ans, la première en 2031) : rumeur, annonce, préparation, puis nouveaux moteurs (D-254, D-255). |
+| **Tuyau** | Signalement gratuit, par un recruteur, d'une personne meilleure que sa réputation ; son nombre et sa profondeur dépendent du réseau du recruteur (D-257). |
+| **Changement d’architecture** | Chantier par lequel une écurie abandonne, en cours d'ère, la famille d'architecture choisie à la réforme pour copier celle d'une autre écurie (D-258). |

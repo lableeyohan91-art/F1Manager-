@@ -1209,3 +1209,13 @@ Aucun code à ce stade.
 
 ### Mesures
 - `docs/rapports/moteurs/rapport.md` (avant / après, tous les indicateurs, points défavorables compris).
+
+## [Recruteurs, découvertes, architecture, version 1.36] — 02/12/2026
+
+### Ajouté (D-257, D-258, provisoire)
+- Recruteurs : chaque début de saison, 1 à 4 tuyaux selon le réseau, sur des personnes meilleures que leur réputation (connaissance gratuite, message, mention sur la fiche). Même règle pour l'IA.
+- Découvertes possibles pendant toute recherche (≈ 1,9 par saison sur la grille), annoncées publiquement ; report à 50 % d'une découverte faite pour un règlement rejeté.
+- Changement d'architecture en cours d'ère (26 semaines, 25 M€, une fois par règlement) : carte « Architecture actuelle » dans Voiture → Recherche et avenir. Format de sauvegarde 53.
+
+### Mesures
+- `docs/rapports/d257-d258/rapport.md` : effort moteur (l'effort maximal est presque toujours le meilleur choix), découvertes (objectif atteint), changement d'architecture (trop fréquent chez l'IA, gain quasi nul), moins de champions différents (7,25 → 6,08). Défavorables signalés, propositions à décider.
