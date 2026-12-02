@@ -7,9 +7,9 @@
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
-import { FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
+import { CHANGEMENT_ARCHITECTURE, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -399,6 +399,7 @@ export function AvenirVoiture({ partie, nav }: { partie: Partie; nav: Navigation
         <h3>Soufflerie : présent ou avenir ?</h3>
         <p class="petit muted">Les heures se répartissent maintenant projet par projet (Projets en cours) : un projet de recherche aéro en reçoit comme les autres. Pour préparer l’avenir, lancez un projet de recherche aéro et mettez-lui « beaucoup » de soufflerie. Sans aucun projet aéro, les heures de la semaine sont perdues.</p>
       </div>
+      <ArchitectureActuelle partie={partie} delegue={delegue} agir={agir} />
       {futur && familles.length > 0 && (
         <div class="carte">
           <h3>Architecture du prochain règlement ({futur.debut})</h3>
@@ -411,6 +412,33 @@ export function AvenirVoiture({ partie, nav }: { partie: Partie; nav: Navigation
         </div>
       )}
     </>
+  );
+}
+
+/** D-258 : architecture du règlement en vigueur ; changer de concept en cours d'ère pour copier celui qui marche chez les autres. */
+function ArchitectureActuelle({ partie, delegue, agir }: { partie: Partie; delegue: boolean; agir: (t: string, prm: Record<string, unknown>, ok: string) => unknown }) {
+  const m = partie.monde, e = ecurieJoueur(m)!;
+  const r = reglementEnVigueur(m);
+  if (!r || !paysage(m, r).familles.length) return null;
+  const mienne = e.architectures?.[r.id];
+  const obs = famillesObservees(m, r, e.id);
+  const moi = efficaciteTouchee(m, e.id, r);
+  const ch = e.chantierArchitecture;
+  return (
+    <div class="carte">
+      <h3>Architecture actuelle</h3>
+      <p class="petit">Votre concept : <strong>{mienne ?? '—'}</strong>{moi !== undefined ? ` (efficacité moyenne des pièces concernées : ${moi.toFixed(1).replace('.', ',')})` : ''}.</p>
+      <p class="muted petit">Ce que vous voyez chez les autres (efficacité moyenne des pièces concernées) :</p>
+      <ul class="liste-faits">{obs.map((x) => <li key={x.famille}><strong>{x.famille}</strong> : {x.efficacite.toFixed(1).replace('.', ',')} ({x.ecuries} écurie{x.ecuries > 1 ? 's' : ''}){x.famille === mienne ? ' — la vôtre' : ''}</li>)}</ul>
+      {ch ? <p class="petit">🔧 Chantier en cours vers « {ch.famille} » : fin en semaine {ch.finSemaine} de {ch.finAnnee}.</p>
+        : e.architecturesChangees?.includes(r.id) ? <p class="muted petit">Vous avez déjà changé d’architecture sous ce règlement.</p>
+        : !delegue && (
+          <>
+            <p class="muted petit">Changer de concept : chantier de {CHANGEMENT_ARCHITECTURE.dureeSemaines} semaines, {CHANGEMENT_ARCHITECTURE.coutMEUR} M€. Les pièces concernées sont ensuite reconçues : vous perdez une partie de leur avance, mais votre plafond devient celui du nouveau concept. Une seule fois par règlement.</p>
+            <div class="actions">{obs.filter((x) => x.famille !== mienne).map((x) => { const motif = motifRefusChangement(m, e.id, x.famille); return <button key={x.famille} class="btn" disabled={!!motif} title={motif ?? ''} onClick={() => agir('conception.changement_architecture', { ecurie: e.id, famille: x.famille }, `Chantier lancé : passage à « ${x.famille} ».`)}>Passer à « {x.famille} »</button>; })}</div>
+          </>
+        )}
+    </div>
   );
 }
 

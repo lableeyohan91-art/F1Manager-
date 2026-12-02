@@ -276,6 +276,16 @@ export const RECONCEPTION = { qualiteBase: 0.35, qualiteSavoir: 0.45, coupeRefor
  */
 export const PAYSAGE = { famillesMin: 2, famillesMax: 3, penaliteMin: 0.2, penaliteMax: 0.5, bruitBase: 0.5, echelleSavoirIndice: 40, visionBase: 1.4, intensiteTouchee: 0.3 };
 
+/**
+ * D-258 B — changer d'architecture en cours d'ère (rater son début d'ère, puis se rattraper) : chantier de `dureeSemaines` semaines,
+ * coût `coutMEUR` M€ (dépense de développement, sous le plafond). À la fin, l'écurie adopte la famille visée (sa pénalité remplace
+ * l'ancienne) et les pièces touchées sont reconçues à l'intensité `intensite` (0–1 : part de leur avance remise à plat). Une fois par
+ * règlement, seulement vers une famille déjà utilisée par une autre écurie, et s'il reste au moins `saisonsRestantesMin` saison(s).
+ * IA : après `semainesMinIA` semaines sous le règlement, si les écuries d'une autre famille ont en moyenne au moins `ecartIA` points
+ * d'efficacité de plus sur les pièces touchées que celles de sa famille, et si sa trésorerie couvre `tresorerieParCout` fois le coût.
+ */
+export const CHANGEMENT_ARCHITECTURE = { dureeSemaines: 26, coutMEUR: 25, intensite: 0.6, saisonsRestantesMin: 1, semainesMinIA: 12, ecartIA: 1, tresorerieParCout: 2 };
+
 /** Noms des familles d'architecture proposées par orientation de réforme (textes du jeu). */
 export const FAMILLES_ARCHITECTURE: Record<string, readonly string[]> = {
   aero: ['effet de sol bas', 'pontons larges', 'canaux de flux'],

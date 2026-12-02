@@ -27,7 +27,7 @@ lancer** (seule l'IA s'en servait).
 - L'IA lance des missions seulement sur des pilotes (comme avant) ; pas encore sur le personnel.
 - Les parties déjà commencées n'ont pas de recruteurs : le poste est vacant et se pourvoit au marché (réservoir de candidats).
 
-## Proposition réseau (D-257, À DISCUTER)
+## Réseau : les tuyaux (D-257, VALIDÉE)
 
 Le porteur veut que la compétence **réseau** serve (02/12). Partage proposé : la **détection** dit *à quelle vitesse* on connaît une
 personne qu'on observe ; le **réseau** dit *qui* on finit par observer sans l'avoir cherché.

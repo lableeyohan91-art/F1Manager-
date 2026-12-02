@@ -102,5 +102,13 @@ export const CONNAISSANCE = { gainParPeriode: 0.3, demiViePeriodes: 13, seuilEff
  * ajoute `missionsEnPlus` mission simultanée. Sans unité (facteurs), missions.
  */
 export const RECRUTEURS = { facteurAbsent: 0.7, facteurBase: 0.6, parPoint: 0.045, missionsEnPlus: 1 };
+/**
+ * D-257 — réseau des recruteurs : chaque début de saison, chaque recruteur rapporte des « tuyaux » sur des personnes meilleures que
+ * leur réputation. Nombre = arrondi(`parPoint` × réseau), borné à [`min`, `max`] ; le recruteur cherche parmi les `profondeurBase` +
+ * `profondeurParPoint` × réseau personnes les mieux estimées par le paddock (plus le réseau est bon, plus il va loin) ; il retient
+ * celles dont le vrai potentiel dépasse le plus l'estimation publique (en points, avec un bruit d'écart-type `bruit` points).
+ * Effet : connaissance (0–1) portée à au moins `connaissance`, gratuitement.
+ */
+export const TUYAUX = { parPoint: 0.2, min: 1, max: 4, profondeurBase: 10, profondeurParPoint: 3, bruit: 1, connaissance: 0.3 };
 export const REPERAGE = { dureeSemaines: 26, coutMEUR: 0.05, facteurLargeur: 0.5, observationAjoutee: 2, missionsMin: 2, niveauParMission: 4, ciblesIA: 3, vivierIA: 12, poidsReputationIA: 0.02, probabiliteIA: 0.6 };
 

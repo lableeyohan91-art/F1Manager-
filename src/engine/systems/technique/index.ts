@@ -257,6 +257,7 @@ export function voterReforme(monde: Monde): void {
     else rejeter(monde, r);
   }
   const adopte = table(monde, TABLES.reglements)[t2.gagnant] as unknown as Reglement;
+  reporterDecouvertes(monde, adopte);
   const evtAnnonce = ajouterEvenement(monde, {
     type: 'reglement.annonce', acteurs: [], importance: 4, visibilite: 'public', causes: causesConnues(monde, adopte.causes?.propositions),
     contexte: { reglement: t2.gagnant, orientation: adopte.orientation, debut: adopte.debut, tour1: Object.fromEntries(tour1), tour2: Object.fromEntries(tour2), egalite: t1.egalite || t2.egalite, bulletins },
@@ -519,8 +520,8 @@ export function avancerRecherche(monde: Monde): void {
       const hd = (h.domaines[d] ??= { effort: 0, gain: 0, obsolescence: 0 });
       hd.effort = r3(hd.effort + x.part);
       hd.gain = r3(hd.gain + gain);
-      // Découverte possible pour une recherche orientée vers un règlement futur.
-      if (cibleReglement && cibleReglement !== actuel?.id) tenterDecouverte(monde, e, d, cibleReglement, s);
+      // D-258 : découverte possible pendant toute recherche ; plus probable quand elle vise un règlement futur.
+      tenterDecouverte(monde, e, d, x.horizon === 'suivante' ? undefined : cibleReglement, s, !!cibleReglement && cibleReglement !== actuel?.id, actuel?.id);
     }
   }
 }
@@ -533,19 +534,43 @@ function projetsRecherche(monde: Monde, idEcurie: string): { domaines: string[];
   return projets(monde, idEcurie).filter((p) => p.recherche).map((p) => ({ domaines: [...PIECES[p.type as TypePiece].domaines], horizon: p.recherche!, part: RECHERCHE_PROJETS.part * vitesseProjet(monde, p) }));
 }
 
-function tenterDecouverte(monde: Monde, e: Ecurie, d: Domaine, idReglement: string, s: Savoir): void {
+function tenterDecouverte(monde: Monde, e: Ecurie, d: Domaine, idReglement: string | undefined, s: Savoir, futur: boolean, idActuel: string | undefined): void {
   const dt = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && p.poste === 'directeur_technique');
-  const proba = DECOUVERTES.base * Math.min(DECOUVERTES_FACTEURS.plafondSavoir, s.fondamental / CONCEPTION_PROVISOIRE.echelle)
+  const proba = parametre(monde, 'recherche.decouverteBase', DECOUVERTES.base) * (futur ? DECOUVERTES.bonusFutur : 1)
+    * Math.min(DECOUVERTES_FACTEURS.plafondSavoir, s.fondamental / CONCEPTION_PROVISOIRE.echelle)
     * ((dt?.competences['visionTechnique'] ?? DECOUVERTES_FACTEURS.visionSansDT) / DECOUVERTES_FACTEURS.visionReference);
   if (!tirageLocal(monde, 'recherche.decouverte', e.id, d, monde.date.annee, monde.date.semaine).chance(proba)) return;
-  s.parReglement[idReglement] = r3((s.parReglement[idReglement] ?? 0) + DECOUVERTES.ampleur);
-  const dec: Decouverte = { id: `dec_${e.id}_${d}_${monde.date.annee}_${monde.date.semaine}`, ecurie: e.id, domaine: d, reglement: idReglement, saison: monde.date.annee, ampleur: DECOUVERTES.ampleur, diffusee: 0 };
+  // Sans règlement visé (saison suivante) : le savoir va à la saison suivante, la découverte appartient au règlement en vigueur.
+  const reglement = idReglement ?? idActuel;
+  if (!reglement) return;
+  if (idReglement) s.parReglement[idReglement] = r3((s.parReglement[idReglement] ?? 0) + DECOUVERTES.ampleur);
+  else s.pourSaisonSuivante = r3(s.pourSaisonSuivante + DECOUVERTES.ampleur);
+  const dec: Decouverte = { id: `dec_${e.id}_${d}_${monde.date.annee}_${monde.date.semaine}`, ecurie: e.id, domaine: d, reglement, saison: monde.date.annee, ampleur: DECOUVERTES.ampleur, diffusee: 0 };
   table(monde, TABLES.decouvertes)[dec.id] = dec as unknown as Entite;
+  const cible = futur ? 'pour le futur règlement' : idReglement ? 'sur la voiture actuelle' : 'pour la voiture de la saison prochaine';
   ajouterEvenement(monde, {
-    type: 'recherche.decouverte', acteurs: [{ id: e.id, role: 'ecurie' }, ...(dt ? [{ id: dt.id, role: 'auteur' }] : [])], importance: 3, visibilite: 'prive',
-    contexte: { domaine: d, reglement: idReglement, savoirFondamental: r3(s.fondamental), visionDT: dt?.competences['visionTechnique'] ?? null },
-    texte: `${e.nom} fait une découverte en ${DOMAINES[d].libelle.toLowerCase()} pour le futur règlement : un savoir fondamental solide et une vision technique affûtée.`,
+    type: 'recherche.decouverte', acteurs: [{ id: e.id, role: 'ecurie' }, ...(dt ? [{ id: dt.id, role: 'auteur' }] : [])], importance: 3, visibilite: 'public',
+    contexte: { domaine: d, reglement, futur, savoirFondamental: r3(s.fondamental), visionDT: dt?.competences['visionTechnique'] ?? null },
+    texte: `Percée technique chez ${e.nom} : une découverte en ${DOMAINES[d].libelle.toLowerCase()} ${cible}. Les autres écuries tenteront de la copier.`,
   });
+}
+
+/** D-258 : à l'adoption d'un règlement, les découvertes faites pour des règlements rejetés y sont reportées (en partie). */
+export function reporterDecouvertes(monde: Monde, adopte: Reglement): void {
+  const tr = table(monde, TABLES.reglements);
+  for (const d of liste<Decouverte>(monde, TABLES.decouvertes)) {
+    const r = tr[d.reglement] as unknown as Reglement | undefined;
+    if (d.reportee || (r && r.statut !== 'rejete') || (!r && d.diffusee > 0)) continue;
+    const ampleur = r3(d.ampleur * DECOUVERTES.partReport);
+    const s = savoir(monde, d.ecurie, d.domaine as Domaine);
+    s.parReglement[adopte.id] = r3((s.parReglement[adopte.id] ?? 0) + ampleur);
+    ajouterEvenement(monde, {
+      type: 'recherche.decouverte_reportee', acteurs: [{ id: d.ecurie, role: 'ecurie' }], importance: 2, visibilite: 'prive',
+      contexte: { decouverte: d.id, de: d.reglement, vers: adopte.id, ampleur },
+      texte: `La découverte en ${DOMAINES[d.domaine as Domaine].libelle.toLowerCase()} faite pour un règlement rejeté sert en partie au nouveau règlement.`,
+    });
+    Object.assign(d, { reglement: adopte.id, ampleur, reportee: true });
+  }
 }
 
 /** Chaque saison : les autres écuries copient progressivement les découvertes appliquées sous le règlement en vigueur. */

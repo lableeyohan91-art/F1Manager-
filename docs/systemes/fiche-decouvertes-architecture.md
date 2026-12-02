@@ -1,4 +1,4 @@
-# Fiche — Grandes avancées et pari d'architecture aux réformes (proposition, À DISCUTER)
+# Fiche — Grandes avancées et pari d'architecture aux réformes (VALIDÉE, D-258)
 
 Origine : porteur, 01/12/2026 : « pour qu'une petite écurie passe devant une autre, il faudrait plutôt une possibilité qu'une écurie
 rate le début d'une nouvelle ère, comme Mercedes après les victoires de Lewis, ou McLaren qui rate le début d'ère puis se rattrape » ;
@@ -45,3 +45,9 @@ dominations.
 1. Découvertes **≈ 1 à 2 par saison** sur la grille : la bonne fréquence ?
 2. **Changer d'architecture en cours d'ère** (cher, long) : d'accord ?
 3. Une découverte pour un règlement rejeté reportée à 50 % sur le règlement adopté : d'accord ?
+
+## 5. Réponses du porteur (02/12/2026)
+
+Les trois questions : oui. Mise en œuvre : `balance/technique.ts` (`DECOUVERTES`), `balance/monoplaces.ts` (`CHANGEMENT_ARCHITECTURE`),
+`systems/technique/index.ts` (découvertes, report), `systems/monoplaces/architecture.ts` (changement d'architecture), écran Voiture →
+Recherche et avenir (carte « Architecture actuelle »).

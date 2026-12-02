@@ -437,6 +437,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // v51 → v52 (D-253, D-254) : générations de moteurs (table créée au besoin, calendrier tiré à la première semaine jouée), contrats
   // moteur des clientes ; rien à convertir.
   51: (m) => ({ ...m, versionFormat: 52 }),
+  // v52 → v53 (D-257, D-258) : tuyaux des recruteurs (connaissance.tuyau), découvertes reportées, changements d'architecture en cours
+  // d'ère (champs facultatifs) ; rien à convertir.
+  52: (m) => ({ ...m, versionFormat: 53 }),
 };
 
 export function serialiser(monde: Monde): string {

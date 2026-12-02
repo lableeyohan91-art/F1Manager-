@@ -10,7 +10,7 @@
 
 import { budgetFamille } from './index';
 import {
-  ACADEMIE, AFFILIATION, CATEGORIES_JUNIORS, CONNAISSANCE, MECENE, MEMOIRE_ACADEMIE, PROMESSE_ACADEMIE, RENOUVELLEMENT_AFFILIATION, REPERAGE, RECRUTEURS, REPUTATION_ACADEMIE,
+  ACADEMIE, AFFILIATION, CATEGORIES_JUNIORS, CONNAISSANCE, MECENE, MEMOIRE_ACADEMIE, PROMESSE_ACADEMIE, RENOUVELLEMENT_AFFILIATION, REPERAGE, RECRUTEURS, REPUTATION_ACADEMIE, TUYAUX,
 } from '../../balance/juniors';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
@@ -249,6 +249,51 @@ export function recruteur(monde: Monde, idEcurie: string, poste: 'recruteur_pilo
   return personnes(monde).find((p) => p.statut === 'actif' && p.ecurie === idEcurie && p.poste === poste);
 }
 
+/**
+ * D-257 : tuyaux des recruteurs (début d'année). Chaque recruteur signale quelques personnes meilleures que leur réputation, d'autant
+ * plus obscures que son réseau est bon : l'écurie en gagne une connaissance partielle gratuite. Même règle pour le joueur et l'IA.
+ */
+export function tuyauxRecruteurs(monde: Monde, annee: number): void {
+  const t = table(monde, TABLES.connaissances);
+  const candidats = (pilotes: boolean) => personnes(monde)
+    .filter((p) => (p.statut === 'libre' || p.statut === 'actif') && (pilotes
+      ? p.poste.startsWith('pilote') && (p.carriere?.saisonsF1 ?? 0) === 0 && annee - p.anneeNaissance <= CATEGORIES_JUNIORS.apex2.ageMax
+      : !p.poste.startsWith('pilote') && p.poste !== 'team_principal'))
+    .map((p) => { const est = potentielEstime(monde, null, p).centre; return { p, est, ecart: p.potentiel - est }; })
+    .sort((a, b) => b.est - a.est || (a.p.id < b.p.id ? -1 : 1));
+  const viviers = { recruteur_pilotes: candidats(true), recruteur_staff: candidats(false) };
+  for (const e of ecuriesActives(monde)) {
+    for (const poste of ['recruteur_pilotes', 'recruteur_staff'] as const) {
+      const r = recruteur(monde, e.id, poste);
+      if (!r) continue;
+      const reseau = r.competences['reseau'] ?? 10;
+      const n = borner(Math.round(TUYAUX.parPoint * reseau), TUYAUX.min, TUYAUX.max);
+      const f = tirageLocal(monde, 'recrutement.tuyau', e.id, poste, annee);
+      const choix = viviers[poste]
+        .slice(0, Math.round(TUYAUX.profondeurBase + TUYAUX.profondeurParPoint * reseau))
+        .filter((c) => c.p.ecurie !== e.id && ((t[`${e.id}:${c.p.id}`] as unknown as Connaissance | undefined)?.niveau ?? 0) < TUYAUX.connaissance)
+        .map((c) => ({ ...c, note: c.ecart + f.normale(0, TUYAUX.bruit) }))
+        .sort((a, b) => b.note - a.note || (a.p.id < b.p.id ? -1 : 1))
+        .slice(0, n);
+      if (!choix.length) continue;
+      for (const { p } of choix) {
+        const cle = `${e.id}:${p.id}`;
+        const k = (t[cle] as unknown as Connaissance | undefined) ?? { id: cle, ecurie: e.id, personne: p.id, niveau: 0 };
+        k.niveau = Math.max(k.niveau, TUYAUX.connaissance);
+        k.tuyau = annee;
+        t[cle] = k as unknown as Entite;
+      }
+      const noms = choix.map(({ p }) => `${p.prenom} ${p.nom}`.trim()).join(', ');
+      ajouterEvenement(monde, {
+        type: 'recrutement.tuyau', importance: 1, visibilite: 'prive',
+        acteurs: [{ id: e.id, role: 'ecurie' }, { id: r.id, role: 'recruteur' }, ...choix.map(({ p }) => ({ id: p.id, role: 'cible' }))],
+        causes: [], contexte: { reseau, profondeur: Math.round(TUYAUX.profondeurBase + TUYAUX.profondeurParPoint * reseau), personnes: choix.map(({ p }) => p.id) },
+        texte: `Votre recruteur ${r.prenom} ${r.nom} a eu ${choix.length > 1 ? 'des tuyaux' : 'un tuyau'} grâce à son réseau : ${noms}. Leur fiche est désormais mieux connue.`,
+      });
+    }
+  }
+}
+
 /** D-249 : facteur de vitesse du repérage d'une cible selon le recruteur concerné (sa détection), ou sans recruteur. */
 export function facteurRecruteur(monde: Monde, idEcurie: string, idCible: string): number {
   const cible = table(monde, TABLES.personnes)[idCible] as unknown as Personne | undefined;
@@ -307,6 +352,18 @@ function missionsIA(monde: Monde, annee: number, pourF1: boolean, commander: (c:
     const tp = teamPrincipal(monde, e.id);
     if (!tp) continue;
     let n = 0;
+    // D-257 : les tuyaux de l'année passent en tête des cibles (pilotes seulement, comme les missions de l'IA).
+    const tuyaux = pourF1 ? [] : (Object.values(table(monde, TABLES.connaissances)) as unknown as Connaissance[])
+      .filter((k) => k.ecurie === e.id && k.tuyau === annee)
+      .map((k) => table(monde, TABLES.personnes)[k.personne] as unknown as Personne | undefined)
+      .filter((p): p is Personne => !!p && p.statut === 'libre' && p.poste.startsWith('pilote') && annee - p.anneeNaissance <= AFFILIATION.ageMax)
+      .sort((a, b) => (a.id < b.id ? -1 : 1));
+    for (const p of tuyaux) {
+      if (n >= REPERAGE.ciblesIA) break;
+      if (motifRefusMission(monde, e.id, p.id)) continue;
+      commander({ type: 'recrutement.mission', auteur: tp.id, parametres: { ecurie: e.id, personne: p.id } });
+      n++;
+    }
     for (const { p } of cibles) {
       if (n >= REPERAGE.ciblesIA) break;
       if (motifRefusMission(monde, e.id, p.id)) continue;
@@ -378,6 +435,7 @@ function reputationAcademies(monde: Monde, annee: number): void {
 export function intersaisonAcademies(monde: Monde, annee: number, commander: (c: { type: string; auteur: string; parametres: Record<string, unknown> }) => unknown): void {
   initialiserAcademies(monde);
   ajusterCapacites(monde);
+  tuyauxRecruteurs(monde, annee);
   missionsIA(monde, annee, false, commander);
   recruterAffilies(monde, annee);
   chercherMecenes(monde, annee);

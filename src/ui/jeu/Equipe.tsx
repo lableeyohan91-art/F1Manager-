@@ -735,14 +735,15 @@ function CarteReperage({ partie, x }: { partie: Partie; x: Personne }) {
   const [msg, setMsg] = useState('');
   const prm = { ecurie: e.id, personne: x.id };
   const motif = verifier(partie, 'recrutement.mission', prm);
-  const k = table(m, TABLES.connaissances)[`${e.id}:${x.id}`] as unknown as { niveau: number } | undefined;
+  const k = table(m, TABLES.connaissances)[`${e.id}:${x.id}`] as unknown as { niveau: number; tuyau?: number } | undefined;
   const pilote = x.poste.startsWith('pilote');
   const r = recruteur(m, e.id, pilote ? 'recruteur_pilotes' : 'recruteur_staff');
   return (
     <div class="carte">
       <h3>Repérage</h3>
       <p class="petit">{enReperage(m, e.id, x.id) ? 'Mission de repérage en cours.' : 'Envoyez votre recruteur l’observer pendant 26 semaines : son vrai niveau sera mieux connu.'} Connaissance actuelle : <strong>{Math.round(100 * (k?.niveau ?? 0))} %</strong>.</p>
-      <p class="muted petit">{r ? `Votre ${pilote ? 'recruteur pilotes' : 'recruteur staff'} : ${nom(r)} (détection ${Math.round(r.competences['detection'] ?? 10)}).` : `Vous n’avez pas de ${pilote ? 'recruteur pilotes' : 'recruteur staff'} : le repérage est plus lent (recrutez-en un dans le Marché).`}</p>
+      {k?.tuyau !== undefined && <p class="petit">💡 Tuyau de votre recruteur ({k.tuyau}) : son réseau pense que cette personne vaut mieux que sa réputation.</p>}
+      <p class="muted petit">{r ? `Votre ${pilote ? 'recruteur pilotes' : 'recruteur staff'} : ${nom(r)} (détection ${Math.round(r.competences['detection'] ?? 10)}, réseau ${Math.round(r.competences['reseau'] ?? 10)}).` : `Vous n’avez pas de ${pilote ? 'recruteur pilotes' : 'recruteur staff'} : le repérage est plus lent (recrutez-en un dans le Marché).`}</p>
       <button class="btn" disabled={!motif.ok} title={motif.ok ? '' : (motif as { motif: string }).motif} onClick={() => { const res = commander(partie, 'recrutement.mission', prm); setMsg(res.ok ? 'Mission lancée.' : `Impossible : ${(res as { motif: string }).motif}`); }}>Lancer un repérage</button>
       {!motif.ok && <p class="muted petit">{(motif as { motif: string }).motif}</p>}
       {msg && <p class="retour">{msg}</p>}

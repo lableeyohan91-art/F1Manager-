@@ -215,6 +215,9 @@ function signer(monde: Monde, idEcurie: string, idMotoriste: string, auteur: str
 
 /** Choix de l'effort par l'IA (même commande pour une usine ; directement pour un motoriste sans usine) : selon l'argent et un tirage propre. */
 export function effortIA(monde: Monde, m: Motoriste, g: GenerationMoteur, tresorerieMEUR: number | null): EffortMoteur {
+  // Outil de mesure (mode développeur) : effort imposé à ce motoriste (0 aucun, 1 prudent, 2 soutenu, 3 maximal).
+  const impose = monde.parametres?.[`moteur.effortImpose.${m.id}`];
+  if (impose !== undefined && EFFORTS[impose]) return EFFORTS[impose]!;
   const u = tirageLocal(monde, 'moteur.preparation', g.id, m.id).suivant();
   const voulu: EffortMoteur = u < G.partsIA.maximal ? 'maximal' : u < G.partsIA.maximal + G.partsIA.soutenu ? 'soutenu' : 'prudent';
   if (tresorerieMEUR === null) return voulu;

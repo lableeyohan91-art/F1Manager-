@@ -15,7 +15,9 @@ export * from './qualites';
 export * from './fabrication';
 export * from './mecanique';
 export * from './moteur-reforme';
+export * from './architecture';
 import { commandeFournisseurMoteur, commandePreparationMoteur, gererGenerationsMoteur } from './moteur-reforme';
+import { commandeChangementArchitecture, gererChangementsArchitecture } from './architecture';
 import type { Ecurie } from '../../model/types';
 import { appliquerUsure, commandeMonterMeca, decisionsMecanique } from './mecanique';
 import { numeroVoiture } from '../saison/performance';
@@ -39,6 +41,10 @@ export const systemeMonoplaces: Systeme = {
     decisionsMecanique(monde, (e) => !!e.delegationRecherche,
       (e) => (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && (p.poste === 'directeur_technique' || p.poste === 'team_principal'))?.id,
       (c) => commanderIA(c));
+    // D-258 : changements d'architecture en cours d'ère (fin des chantiers, décisions de l'IA et des DT délégués).
+    gererChangementsArchitecture(monde, (e: Ecurie) => !e.pilotee || !!e.delegationRecherche,
+      (e: Ecurie) => (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && (p.poste === 'directeur_technique' || p.poste === 'team_principal'))?.id,
+      (c) => commanderIA(c));
     // D-253 / D-254 : générations de moteurs (calendrier, préparation, choix des fournisseurs, entrée en vigueur).
     gererGenerationsMoteur(monde, (e: Ecurie) => !e.pilotee || !!e.delegationRecherche,
       (e: Ecurie) => (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && p.poste === 'team_principal')?.id,
@@ -51,7 +57,7 @@ import { systemeReculVoiture } from './recul';
 export function installerMonoplaces(moteur: Moteur): Moteur {
   moteur.ajouterSysteme(systemeMonoplaces);
   moteur.ajouterSysteme(systemeReculVoiture);
-  moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeSouffleriePiece).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite).enregistrer(commandeFileProjets).enregistrer(commandeLancerFabrication).enregistrer(commandeMonterPiece).enregistrer(commandeMonterMeca).enregistrer(commandePreparationMoteur).enregistrer(commandeFournisseurMoteur);
+  moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeSouffleriePiece).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite).enregistrer(commandeFileProjets).enregistrer(commandeLancerFabrication).enregistrer(commandeMonterPiece).enregistrer(commandeMonterMeca).enregistrer(commandePreparationMoteur).enregistrer(commandeFournisseurMoteur).enregistrer(commandeChangementArchitecture);
   return moteur;
 }
 

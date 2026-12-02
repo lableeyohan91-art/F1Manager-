@@ -184,6 +184,9 @@ export interface Ecurie {
   objectifAnnonce?: { annee: number; niveau: 'titre' | 'prudent' };
   /** Phase 12a : famille d'architecture choisie pour chaque règlement (pari de concept, D-170 Q7). */
   architectures?: Record<string, string>;
+  /** D-258 : chantier de changement d'architecture en cours (famille visée, fin) ; `architecturesChangees` : règlements déjà changés. */
+  chantierArchitecture?: { reglement: string; famille: string; finAnnee: number; finSemaine: number; evenement?: string };
+  architecturesChangees?: string[];
   /** Phase 12b : part des heures de soufflerie et de CFD réservée à la recherche (le reste va aux projets de pièces). */
   souffleriePartRecherche?: number;
   /** Phase 12b : heures effectives de soufflerie consacrées à la recherche depuis le dernier avancement des programmes. */
@@ -293,7 +296,7 @@ export interface MissionReperage { id: string; ecurie: string; personne: string;
  * Connaissance qu'une écurie a d'une personne (audit 6b) : acquise progressivement pendant une mission de repérage,
  * puis oubliée progressivement (obsolescence). 0 à 1. Lue par l'estimation du potentiel.
  */
-export interface Connaissance { id: string; ecurie: string; personne: string; niveau: number }
+export interface Connaissance { id: string; ecurie: string; personne: string; niveau: number; /** D-257 : année du dernier tuyau du recruteur (lu par les missions de l'IA). */ tuyau?: number }
 
 /** Écurie junior (phase 6b) : table séparée des écuries de F1. */
 export interface EcurieJunior {
@@ -1306,7 +1309,7 @@ export interface HistoriqueRecherche {
 }
 
 /** Phase 8b — découverte (rare, expliquée, sans quota), copiée progressivement par les autres. */
-export interface Decouverte { id: string; ecurie: string; domaine: string; reglement: string; saison: number; ampleur: number; diffusee: number }
+export interface Decouverte { id: string; ecurie: string; domaine: string; reglement: string; saison: number; ampleur: number; diffusee: number; /** D-258 : déjà reportée d'un règlement rejeté vers le règlement adopté. */ reportee?: boolean }
 
 
 export * from './medias';
