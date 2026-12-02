@@ -6,6 +6,7 @@
  *   AVERTI  : un joueur attentif : tout délégué sauf ce qu'un humain fait mieux, (1) les courses en mode assisté en suivant les conseils
  *             recommandés (au plus 4 décisions au choix) et en gérant la batterie au contact (profil C de la campagne gameplay),
  *             (2) le moteur : effort imposé (usine) ou meilleur fournisseur visible (cliente) ;
+ *   MOTEUR  : comme AVERTI, sans les courses (seulement le moteur) ;
  *   PASSIF  : un joueur qui ne délègue rien et ne fait rien (borne basse).
  * Réglages d'expérience facultatifs (ex. « ia.erreurs=1 ») : l'écurie suivie est alors exemptée des erreurs de l'IA (laboratoire).
  * Usage : npx tsx tools/joueur-contre-ia.mts <écurie> <variante> <graine> <nb graines> <saisons> [réglages] [effort usine 0–3] > sortie.json
@@ -56,7 +57,7 @@ for (let g = g0; g < g0 + ng; g++) {
   const m = sc.creerMonde(g), mo = sc.creerMoteur();
   m.parametres = { ...(m.parametres ?? {}), ...PARAMS };
   const usine = eng.motoristeDeUsine(m, ID)?.id;
-  if (V === 'AVERTI' && usine) m.parametres[`moteur.effortImpose.${usine}`] = EFFORT;
+  if ((V === 'AVERTI' || V === 'MOTEUR') && usine) m.parametres[`moteur.effortImpose.${usine}`] = EFFORT;
   if (V !== 'IA') {
     eng.executerCommandeJoueur(mo, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: ID, prenom: 'Joueur', nom: V } });
     const tp = eng.teamPrincipal(m, ID).id;
@@ -66,8 +67,8 @@ for (let g = g0; g < g0 + ng; g++) {
   let ordresTotal = 0, courses = 0;
   const debut = m.date.annee;
   while (m.date.annee < debut + S) {
-    if (V === 'AVERTI') {
-      const gp = (Object.values(eng.table(m, eng.TABLES.grandsPrix)) as any[]).find((x) => !x.termine && x.saison === m.date.annee && x.semaine === m.date.semaine);
+    if (V === 'AVERTI' || V === 'MOTEUR') {
+      const gp = V === 'MOTEUR' ? undefined : (Object.values(eng.table(m, eng.TABLES.grandsPrix)) as any[]).find((x) => !x.termine && x.saison === m.date.annee && x.semaine === m.date.semaine);
       if (gp) { ordresTotal += courseAssistee(m, gp); courses++; }
       // Cliente : signe tôt avec le meilleur moteur visible (niveau + rumeur de préparation), avant l'IA.
       if (!usine) {
