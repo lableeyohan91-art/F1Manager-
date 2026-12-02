@@ -42,3 +42,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.32 | 02/12/2026 | `906450e` | Ergonomie (calendrier, messages, équipe, marché, menu), recruteurs, corrections de l'audit v1.26 (D-249) |
 | 1.33 | 02/12/2026 | `24989cd` | Trafic en qualifications : affluence, sorties annoncées, gêne estimée, repère des stands (D-250) ; Messages : titre seul, lus en gris |
 | 1.34 | 02/12/2026 | `f79d3a4` | Duels en course décisifs, IA comprise (D-252) |
+| 1.35 | 02/12/2026 | (à noter) | Générations de moteurs (2031, puis tous les 5 à 8 ans), préparation, clientes, prix, profils (D-253 à D-256, format 52) |

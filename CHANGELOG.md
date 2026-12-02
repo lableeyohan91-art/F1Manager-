@@ -1197,3 +1197,15 @@ Aucun code à ce stade.
 
 ### Ajouté
 - Course en direct : annonce des duels (attaque et défense), repères ⚔ / 🛡 sur la carte du pilote, effet des tactiques en duel affiché.
+
+## [Générations de moteurs, version 1.35] — 02/12/2026
+
+### Ajouté (D-253 à D-256, provisoire)
+- Générations de moteurs : la première en 2031 (rumeur dès 2027, annonce en 2028), puis tous les 5 à 8 ans ; les moteurs repartent d'une base commune abaissée.
+- Préparation du nouveau moteur par l'usine (effort et point fort visé), payée hors plafond ; avance au début de la génération, qui se referme au fil des saisons.
+- Clientes : choix du motoriste à chaque génération (3 écuries au plus par motoriste), sur la foi de rumeurs ; prix du moteur (3 à 11 M€ par saison, selon le niveau et l'effort du motoriste).
+- Profil de chaque moteur : puissance, reprise, énergie, sobriété, pesés par chaque circuit.
+- Carte « Moteurs » dans Technique → Recherche et avenir ; rappels dans les décisions. Format de sauvegarde 52.
+
+### Mesures
+- `docs/rapports/moteurs/rapport.md` (avant / après, tous les indicateurs, points défavorables compris).

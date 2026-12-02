@@ -266,3 +266,14 @@ Réformes moteur par partie (avec la règle) : 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 3, 
 - **Argent** : écuries endettées en fin de partie 0,17 → 0,75 par partie (prix moitié moindre : 1,1 → 0,75) ; Haas 118 → 88 M€.
 - **Défavorable** : champions constructeurs différents 7,2 → 6,6 ; Ferrary 4,3 → 5,2 et McLaren 4,9 → 5,8 de place moyenne.
 - Correction en cours : rattrapage plus fort en fin de génération (20/40/65/85/90 %) et aléa annuel des motoristes divisé par deux.
+
+## Après correction (rattrapage 20/40/65/85/90 %, aléa annuel ÷ 2) — 12 parties × 14 saisons
+
+| Avance du meilleur moteur sur la moyenne (points) | Année 1 | 2 | 3 | 4 | 5 | 6+ |
+|---|---|---|---|---|---|---|
+| Avant correction (12 × 20) | 1,53 | 1,30 | 1,02 | 0,89 | 0,70 | 0,69 |
+| **Version mise en ligne** | **1,61** | **1,23** | **0,71** | **0,48** | **0,33** | **0,35** |
+
+Conforme à la demande du porteur : vraie avance en années 1 et 2, moindre en 3, faible en 4, presque nulle ensuite. Écuries
+endettées en fin de partie : 0,5 par partie (14 saisons ; non comparable aux mesures sur 20 saisons). Les autres indicateurs (places,
+champions, trésorerie) n'ont pas été remesurés sur 20 saisons après cette correction : à refaire lors de la campagne d'équilibrage.
