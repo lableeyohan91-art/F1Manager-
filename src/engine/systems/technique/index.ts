@@ -537,7 +537,7 @@ function projetsRecherche(monde: Monde, idEcurie: string): { domaines: string[];
 function tenterDecouverte(monde: Monde, e: Ecurie, d: Domaine, idReglement: string | undefined, s: Savoir, futur: boolean, idActuel: string | undefined): void {
   const dt = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && p.poste === 'directeur_technique');
   const proba = parametre(monde, 'recherche.decouverteBase', DECOUVERTES.base) * (futur ? DECOUVERTES.bonusFutur : 1)
-    * Math.min(DECOUVERTES_FACTEURS.plafondSavoir, s.fondamental / CONCEPTION_PROVISOIRE.echelle)
+    * ((1 - DECOUVERTES.poidsSavoir) + DECOUVERTES.poidsSavoir * Math.min(DECOUVERTES_FACTEURS.plafondSavoir, s.fondamental / CONCEPTION_PROVISOIRE.echelle))
     * ((dt?.competences['visionTechnique'] ?? DECOUVERTES_FACTEURS.visionSansDT) / DECOUVERTES_FACTEURS.visionReference);
   if (!tirageLocal(monde, 'recherche.decouverte', e.id, d, monde.date.annee, monde.date.semaine).chance(proba)) return;
   // Sans règlement visé (saison suivante) : le savoir va à la saison suivante, la découverte appartient au règlement en vigueur.
@@ -547,6 +547,7 @@ function tenterDecouverte(monde: Monde, e: Ecurie, d: Domaine, idReglement: stri
   else s.pourSaisonSuivante = r3(s.pourSaisonSuivante + DECOUVERTES.ampleur);
   const dec: Decouverte = { id: `dec_${e.id}_${d}_${monde.date.annee}_${monde.date.semaine}`, ecurie: e.id, domaine: d, reglement, saison: monde.date.annee, ampleur: DECOUVERTES.ampleur, diffusee: 0 };
   table(monde, TABLES.decouvertes)[dec.id] = dec as unknown as Entite;
+  bornerDecouvertes(monde); // D-258 : découvertes plus fréquentes, borne tenue à chaque ajout.
   const cible = futur ? 'pour le futur règlement' : idReglement ? 'sur la voiture actuelle' : 'pour la voiture de la saison prochaine';
   ajouterEvenement(monde, {
     type: 'recherche.decouverte', acteurs: [{ id: e.id, role: 'ecurie' }, ...(dt ? [{ id: dt.id, role: 'auteur' }] : [])], importance: 3, visibilite: 'public',
@@ -576,7 +577,6 @@ export function reporterDecouvertes(monde: Monde, adopte: Reglement): void {
 /** Chaque saison : les autres écuries copient progressivement les découvertes appliquées sous le règlement en vigueur. */
 function diffuserDecouvertes(monde: Monde): void {
   const actuel = reglementEnVigueur(monde);
-  const t = table(monde, TABLES.decouvertes);
   for (const d of liste<Decouverte>(monde, TABLES.decouvertes)) {
     if (d.reglement !== actuel?.id || d.diffusee >= 1) continue;
     const part = Math.min(DECOUVERTES.diffusionParSaison, 1 - d.diffusee);
@@ -587,6 +587,12 @@ function diffuserDecouvertes(monde: Monde): void {
     }
     d.diffusee = r3(d.diffusee + part);
   }
+  bornerDecouvertes(monde);
+}
+
+/** Volume borné (`DECOUVERTES.conservees`) : on garde les découvertes encore en diffusion, puis les plus récentes. */
+function bornerDecouvertes(monde: Monde): void {
+  const t = table(monde, TABLES.decouvertes);
   // Audit 8.12 : on garde les découvertes encore en diffusion, puis les plus récentes (avant : ordre alphabétique des écuries).
   const ids = idsTries(t).sort((a, b) => {
     const x = t[a] as unknown as { diffusee: number; saison?: number }, y = t[b] as unknown as { diffusee: number; saison?: number };

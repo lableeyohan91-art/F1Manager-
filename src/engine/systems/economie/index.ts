@@ -13,6 +13,7 @@
  * Pas de triche (D-081) : l'IA ne lit que ses propres comptes et des informations publiques (classements).
  */
 
+import { GENERATIONS_MOTEUR as G_MOTEUR } from '../../balance/monoplaces';
 import { forfaitMecanique } from '../monoplaces/mecanique';
 import { budgetDeveloppementUtile } from '../monoplaces/depenses';
 import {
@@ -128,7 +129,7 @@ export function facteurBudgetDeveloppement(monde: Monde, idEcurie: string): numb
   if (!fi || !e || fi.budget.annee === 0) return 1;
   const paye = fi.depensePeriode?.annee === monde.date.annee ? fi.depensePeriode.plafonneesAnnuelMEUR : undefined;
   const f = paye === undefined ? depensesFixes(monde, e) : undefined;
-  const effort = paye ?? (f!.personnelPlafonne + f!.departements + f!.operations + f!.entretien + fi.budget.developpementMEUR);
+  const effort = paye ?? (f!.personnelPlafonne + f!.departements + f!.operations + (f!.moteurPlafonne ?? 0) + f!.entretien + fi.budget.developpementMEUR);
   return borner(effort / EFFORT_TECHNIQUE_REFERENCE, FACTEUR_BUDGET_DEV.min, FACTEUR_BUDGET_DEV.max);
 }
 
@@ -193,7 +194,7 @@ export function apportAnnuel(monde: Monde, e: Ecurie, fi: Finances, annee: numbe
 }
 
 /** Dépenses fixes annuelles (hors développement), en séparant plafonné et hors plafond. */
-export function depensesFixes(monde: Monde, e: Ecurie): { personnelPlafonne: number; departements: number; operations: number; entretien: number; entretienHorsPlafond: number; salairesHorsPlafond: number; marketing: number } {
+export function depensesFixes(monde: Monde, e: Ecurie): { personnelPlafonne: number; departements: number; operations: number; entretien: number; entretienHorsPlafond: number; salairesHorsPlafond: number; marketing: number; moteurPlafonne: number } {
   const contrats = (Object.values(table(monde, TABLES.contrats)) as unknown as Contrat[]).filter((c) => c.statut === 'actif' && c.type === 'emploi' && c.organisation === e.id);
   const pilotes = contrats.filter((c) => c.poste === 'pilote_titulaire');
   const cadres = contrats.filter((c) => c.poste !== 'pilote_titulaire').sort((a, b) => b.salaireMEUR - a.salaireMEUR);
@@ -215,6 +216,8 @@ export function depensesFixes(monde: Monde, e: Ecurie): { personnelPlafonne: num
     entretienHorsPlafond: horsPlafond_ ? entretien : 0,
     salairesHorsPlafond: horsPlafond.reduce((a, c) => a + c.salaireMEUR, 0),
     marketing: fi ? PART_MARKETING * (commercialAnnuel(monde, e, fi) + revenusSponsors(monde, e.id, monde.date.annee)) : 0,
+    // D-259 : la préparation du moteur de la prochaine génération se paie SOUS le plafond (elle prend la place du développement).
+    moteurPlafonne: G_MOTEUR.programmeSousPlafond ? coutPreparationMoteur(monde, e.id) : 0,
   };
 }
 
@@ -248,7 +251,7 @@ function cloturer(monde: Monde, e: Ecurie, fi: Finances): void {
   const { rang, n: nEcuries } = rangPrecedent(monde, e.id);
   // Retenue seulement si le développement de l'année a été limité par l'argent (et non par le plafond) : budget de développement inférieur
   // d'au moins margeMinMEUR à la place qui restait sous le plafond après les frais fixes.
-  const placeInutilisee = plafond(monde) * (1 - MARGE_SECURITE_PLAFOND) - (c.personnelPlafonne + c.departements + c.operations + c.entretien) - fi.budget.developpementMEUR;
+  const placeInutilisee = plafond(monde) * (1 - MARGE_SECURITE_PLAFOND) - (c.personnelPlafonne + c.departements + c.operations + (c.moteurPlafonne ?? 0) + c.entretien) - fi.budget.developpementMEUR;
   const facteurResultats = rang > nEcuries / 2 && placeInutilisee >= DIVIDENDES_RESULTATS.margeMinMEUR ? DIVIDENDES_RESULTATS.facteurSecondeMoitie : 1;
   // D-215 (avarice, A) : l'argent dormant (au-delà de `seuilDormantAnnees` de dépenses) est repris à la part habituelle, sans retenue.
   const dormant = DIVIDENDES.seuilDormantAnnees * totalDepenses(c);
@@ -284,7 +287,7 @@ export function deciderBudget(monde: Monde, e: Ecurie, fi: Finances): number {
   // Engagements hors exploitation (phase 5b) : intérêts de la dette, chantiers en cours (dans l'enveloppe annuelle).
   const engagements = fi.detteMEUR * tauxDette(fi, recettes) + coutAnnuelAcademie(monde, e.id)
     + Math.min(enveloppeInvestissement(monde, e.id), fi.projets.reduce((a, p) => a + Math.max(0, p.coutPrevuMEUR - p.depenseMEUR), 0));
-  const fixesTotal = fixes.personnelPlafonne + fixes.departements + fixes.operations + fixes.entretien + fixes.entretienHorsPlafond + fixes.salairesHorsPlafond + fixes.marketing + engagements;
+  const fixesTotal = fixes.personnelPlafonne + fixes.departements + fixes.operations + (fixes.moteurPlafonne ?? 0) + fixes.entretien + fixes.entretienHorsPlafond + fixes.salairesHorsPlafond + fixes.marketing + engagements;
   const proprietaire = proprietaireDe(monde, e.id);
   const tp = teamPrincipal(monde, e.id);
   const prudence = 1 + ((proprietaire?.patience ?? 10) - (tp?.traits['risque'] ?? 10)) / 40;
@@ -294,7 +297,7 @@ export function deciderBudget(monde: Monde, e: Ecurie, fi: Finances): number {
   let offensifDette = false;
   const risqueTP = tp?.traits['risque'] ?? 10;
   if ((proprietaire?.risque ?? 10) >= EMPRUNT_OFFENSIF.risqueProprietaire && risqueTP >= EMPRUNT_OFFENSIF.risqueTP) {
-    const manque = plafond(monde) * (1 - MARGE_SECURITE_PLAFOND) - (fixes.personnelPlafonne + fixes.departements + fixes.operations + fixes.entretien) - disponible;
+    const manque = plafond(monde) * (1 - MARGE_SECURITE_PLAFOND) - (fixes.personnelPlafonne + fixes.departements + fixes.operations + (fixes.moteurPlafonne ?? 0) + fixes.entretien) - disponible;
     const emprunt = Math.min(Math.max(0, manque), EMPRUNT_OFFENSIF.partCapacite * capaciteEmprunt(monde, e, fi, recettes));
     if (emprunt > 1) {
       fi.detteMEUR += emprunt;
@@ -305,7 +308,7 @@ export function deciderBudget(monde: Monde, e: Ecurie, fi: Finances): number {
     }
   }
   const cap = plafond(monde);
-  const margeSousPlafond = cap * (1 - MARGE_SECURITE_PLAFOND) - (fixes.personnelPlafonne + fixes.departements + fixes.operations + fixes.entretien);
+  const margeSousPlafond = cap * (1 - MARGE_SECURITE_PLAFOND) - (fixes.personnelPlafonne + fixes.departements + fixes.operations + (fixes.moteurPlafonne ?? 0) + fixes.entretien);
   let plafondVise = cap;
   let strategie = 'equilibre';
   const f = tirageLocal(monde, 'budget', e.id, annee);
@@ -385,7 +388,8 @@ function passerPeriode(monde: Monde, e: Ecurie, fi: Finances): void {
     // Phase 6b-2 : financement des affiliés de l'académie (hors plafond).
     academie: coutAnnuelAcademie(monde, e.id) / n,
     // D-253 : préparation du moteur de la prochaine réforme moteur (usine d'un motoriste), hors plafond.
-    programmeMoteur: coutPreparationMoteur(monde, e.id) / n,
+    programmeMoteur: G_MOTEUR.programmeSousPlafond ? 0 : coutPreparationMoteur(monde, e.id) / n,
+    moteurPlafonne: fixes.moteurPlafonne / n,
     // D-254 : moteurs achetés à un motoriste (écurie cliente), hors plafond.
     moteurClient: coutMoteurClient(monde, e.id) / n,
   };

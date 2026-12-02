@@ -28,7 +28,7 @@ export function budgetDeveloppementUtile(monde: Monde, idEcurie: string): number
   const e = table(monde, TABLES.ecuries)[idEcurie] as unknown as Ecurie | undefined;
   if (!e || !fi.budget.plafondVise) return fi.budget.developpementMEUR;
   const f = depensesFixes(monde, e);
-  const place = fi.budget.plafondVise * (1 - MARGE_SECURITE_PLAFOND) - (f.personnelPlafonne + f.departements + f.operations + f.entretien);
+  const place = fi.budget.plafondVise * (1 - MARGE_SECURITE_PLAFOND) - (f.personnelPlafonne + f.departements + f.operations + (f.moteurPlafonne ?? 0) + f.entretien);
   return Math.max(0, Math.min(fi.budget.developpementMEUR, place));
 }
 
@@ -49,7 +49,7 @@ export function enveloppeRestante(monde: Monde, idEcurie: string): number {
   // en semaines 49 à 52 alors qu'il en restait une, et le plafond pouvait être dépassé de quelques centaines de milliers d'euros.
   const restantes = Math.max(0, n - Math.floor((monde.date.semaine - 1) / 4));
   const f = depensesFixes(monde, e);
-  const aVenir = restantes * ((f.personnelPlafonne + f.departements + f.operations + f.entretien) / n + (utile * recherche) / n);
+  const aVenir = restantes * ((f.personnelPlafonne + f.departements + f.operations + (f.moteurPlafonne ?? 0) + f.entretien) / n + (utile * recherche) / n);
   const place = fi.budget.plafondVise * (1 - MARGE_SECURITE_PLAFOND) - totalPlafonne(fi.comptes) - aVenir - (fi.depensesTechniques?.aPayerMEUR ?? 0);
   return Math.min(budget, place);
 }

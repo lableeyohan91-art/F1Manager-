@@ -25,7 +25,7 @@ function LignesComptes({ c }: { c: ComptesAnnee }) {
     ['Entretien des installations', c.entretien, 'plafond'], ['Entretien des installations (hors plafond)', c.entretienHorsPlafond ?? 0, 'hors'], ['Développement', c.developpement, 'plafond'],
     ['Pilotes et 3 cadres (hors plafond)', c.salairesHorsPlafond, 'hors'], ['Marketing', c.marketing, 'hors'],
     ['Indemnités', c.indemnites, 'hors'], ['Amendes', c.amendes, 'hors'], ['Dividendes', c.dividendes ?? 0, 'hors'],
-    ['Intérêts de la dette', c.interets ?? 0, 'hors'], ['Investissements (infrastructures)', c.investissements ?? 0, 'hors'], ['Préparation du nouveau moteur (D-253)', c.programmeMoteur ?? 0, 'hors'], ['Moteurs achetés (cliente, D-254)', c.moteurClient ?? 0, 'hors'],
+    ['Intérêts de la dette', c.interets ?? 0, 'hors'], ['Investissements (infrastructures)', c.investissements ?? 0, 'hors'], ['Préparation du nouveau moteur (D-253)', c.programmeMoteur ?? 0, 'hors'], ['Préparation du nouveau moteur (sous plafond, D-259)', c.moteurPlafonne ?? 0, 'plafond'], ['Moteurs achetés (cliente, D-254)', c.moteurClient ?? 0, 'hors'],
     ['Apports exceptionnels (sauvetage, rachat)', c.apportsExceptionnels ?? 0, 'exceptionnel'],
   ];
   return (
@@ -79,7 +79,7 @@ export function VueFinances({ monde }: { monde: Monde }) {
           <>
             <Carte titre={`${choisie.nom} — propriétaire`}>
               {pro ? <p>{LIB_TYPE[pro.type] ?? pro.type} · apport de base {m1(pro.apportBaseMEUR)} · patience {pro.patience} · ambition {pro.ambition} · goût du risque {pro.risque}</p> : <p class="muted">Aucun propriétaire.</p>}
-              <p class="muted">Dépenses fixes prévues : plafonnées {m1(fixes.personnelPlafonne + fixes.departements + fixes.operations + fixes.entretien)}, hors plafond {m1(fixes.salairesHorsPlafond + fixes.marketing)}.</p>
+              <p class="muted">Dépenses fixes prévues : plafonnées {m1(fixes.personnelPlafonne + fixes.departements + fixes.operations + fixes.moteurPlafonne + fixes.entretien)}, hors plafond {m1(fixes.salairesHorsPlafond + fixes.marketing)}.</p>
             </Carte>
             <Carte titre="Sponsors">
               {(() => {

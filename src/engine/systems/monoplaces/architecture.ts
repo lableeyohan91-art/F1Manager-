@@ -18,10 +18,23 @@ const ecuries = (monde: Monde) => (Object.values(table(monde, TABLES.ecuries)) a
 const tresorerie = (monde: Monde, id: string) => (Object.values(table(monde, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === id)?.tresorerieMEUR ?? 0;
 const rang = (annee: number, semaine: number) => annee * 100 + semaine;
 
-/** Efficacité moyenne des pièces montées touchées par l'architecture du règlement (ce que les rivaux voient en piste). */
-export function efficaciteTouchee(monde: Monde, idEcurie: string, r: Reglement): number | undefined {
-  const ps = piecesInstallees(monde, idEcurie).filter((p) => p.type in PIECES && pieceTouchee(r, p.type as TypePiece));
+/** Efficacité moyenne des pièces montées touchées (ou, `touchee` = false, non touchées) par l'architecture du règlement. */
+export function efficaciteTouchee(monde: Monde, idEcurie: string, r: Reglement, touchee = true): number | undefined {
+  const ps = piecesInstallees(monde, idEcurie).filter((p) => p.type in PIECES && pieceTouchee(r, p.type as TypePiece) === touchee);
   return ps.length ? ps.reduce((a, p) => a + p.efficacite, 0) / ps.length : undefined;
+}
+
+/**
+ * D-259 : avance d'une famille sur une écurie qui tient à l'ARCHITECTURE et non à la force des écuries : écart sur les pièces touchées
+ * moins écart sur les pièces non touchées (témoin) ; sans pièce témoin, écart brut. Moyennes sur les écuries de la famille.
+ */
+function avanceArchitecture(monde: Monde, r: Reglement, famille: string, e: Ecurie): number | undefined {
+  const autres = ecuries(monde).filter((x) => x.id !== e.id && x.architectures?.[r.id] === famille);
+  const moy = (f: (id: string) => number | undefined, ids: string[]) => { const v = ids.map(f).filter((x): x is number => x !== undefined); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : undefined; };
+  const t = moy((id) => efficaciteTouchee(monde, id, r), autres.map((x) => x.id)), tMoi = efficaciteTouchee(monde, e.id, r);
+  if (t === undefined || tMoi === undefined) return undefined;
+  const n = moy((id) => efficaciteTouchee(monde, id, r, false), autres.map((x) => x.id)), nMoi = efficaciteTouchee(monde, e.id, r, false);
+  return (t - tMoi) - (n !== undefined && nMoi !== undefined ? n - nMoi : 0);
 }
 
 /** Familles utilisées sous le règlement, avec l'efficacité moyenne observée des écuries qui les utilisent (hors l'écurie donnée). */
@@ -98,12 +111,13 @@ export function gererChangementsArchitecture(monde: Monde, iaDecide: (e: Ecurie)
     if (!iaDecide(e) || e.chantierArchitecture || e.architecturesChangees?.includes(r.id)) continue;
     const mienne = e.architectures?.[r.id];
     if (!mienne || tresorerie(monde, e.id) < C.tresorerieParCout * C.coutMEUR) continue;
-    const obs = famillesObservees(monde, r, e.id);
-    const meme = obs.find((x) => x.famille === mienne)?.efficacite ?? efficaciteTouchee(monde, e.id, r);
-    const moi = efficaciteTouchee(monde, e.id, r);
-    const meilleure = obs.find((x) => x.famille !== mienne);
-    if (meme === undefined || moi === undefined || !meilleure) continue;
-    if (meilleure.efficacite - meme < C.ecartIA || meilleure.efficacite - moi < C.ecartIA) continue;
+    // D-259 : famille adoptée par au moins `ecuriesMinIA` autres écuries, avance due à l'architecture d'au moins `ecartIA`.
+    const candidates = famillesObservees(monde, r, e.id).filter((x) => x.famille !== mienne && x.ecuries >= C.ecuriesMinIA)
+      .map((x) => ({ ...x, avance: avanceArchitecture(monde, r, x.famille, e) }))
+      .filter((x): x is typeof x & { avance: number } => x.avance !== undefined && x.avance >= C.ecartIA)
+      .sort((a, b) => b.avance - a.avance || (a.famille < b.famille ? -1 : 1));
+    const meilleure = candidates[0];
+    if (!meilleure) continue;
     const auteur = auteurDe(e);
     if (auteur) executer({ type: 'conception.changement_architecture', auteur, parametres: { ecurie: e.id, famille: meilleure.famille } });
   }

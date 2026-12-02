@@ -84,7 +84,7 @@ export function previsionFinances(monde: Monde, idEcurie: string): PrevisionFina
   const aPayer = fi.depensesTechniques?.aPayerMEUR ?? 0;
   const devRestant = R * recherchePeriode + projetsRestants + aPayer;
 
-  const plafonneesFixesPeriode = (fixes.personnelPlafonne + fixes.departements + fixes.operations + fixes.entretien) / n;
+  const plafonneesFixesPeriode = (fixes.personnelPlafonne + fixes.departements + fixes.operations + (fixes.moteurPlafonne ?? 0) + fixes.entretien) / n;
   const horsPlafondPeriode = (fixes.salairesHorsPlafond + fixes.marketing + fixes.entretienHorsPlafond + coutAnnuelAcademie(monde, idEcurie)) / n;
 
   // Chantiers d'installations : paiement au rythme prévu, dans l'enveloppe annuelle restante.

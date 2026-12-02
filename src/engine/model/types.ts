@@ -1108,6 +1108,8 @@ export interface ComptesAnnee {
   academie?: number;
   /** D-253 : préparation du moteur de la prochaine génération (usine d'un motoriste), hors plafond. */
   programmeMoteur?: number;
+  /** D-259 : préparation du moteur payée sous le plafond (M€). */
+  moteurPlafonne?: number;
   /** D-254 : moteurs achetés à un motoriste (écurie cliente), hors plafond. */
   moteurClient?: number;
   /** Économie v2 (D-189) : entretien des installations payé hors plafond (si la règle est active). */

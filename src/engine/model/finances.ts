@@ -14,7 +14,7 @@ export function totalRecettes(c: ComptesAnnee): number {
 }
 
 export function totalPlafonne(c: ComptesAnnee): number {
-  return c.personnelPlafonne + c.departements + c.operations + c.entretien + c.developpement;
+  return c.personnelPlafonne + c.departements + c.operations + c.entretien + c.developpement + (c.moteurPlafonne ?? 0);
 }
 
 export function totalDepenses(c: ComptesAnnee): number {

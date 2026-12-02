@@ -116,7 +116,12 @@ export const CONCEPTION_PROVISOIRE = { echelle: 50, bonusDeveloppement: 0.25 };
  * (vision technique du DT / 20) pour un programme orienté vers un règlement futur. Ampleur en points de savoir propre à ce règlement ;
  * les autres écuries copient `diffusionParSaison` de l'ampleur chaque saison après l'entrée en vigueur.
  */
-export const DECOUVERTES = { base: 0.02, ampleur: 15, diffusionParSaison: 0.5, conservees: 20, bonusFutur: 2, partReport: 0.5 };
+export const DECOUVERTES = { base: 0.02, ampleur: 15, diffusionParSaison: 0.5, conservees: 20, bonusFutur: 2, partReport: 0.5, poidsSavoir: 0.3 };
+/*
+ * D-259 (mesure de D-258 : plus de dominations) : le savoir fondamental ne pèse plus qu'à hauteur de `poidsSavoir` dans la probabilité :
+ * facteur = (1 − poidsSavoir) + poidsSavoir × min(plafondSavoir, savoir / échelle). Avant : facteur = min(plafondSavoir, savoir / échelle),
+ * qui donnait jusqu'à 4 fois plus de découvertes aux écuries riches en savoir.
+ */
 /*
  * D-258 : une découverte est possible pendant TOUTE recherche (voiture actuelle, saison suivante, règlement futur) ; viser un règlement
  * futur multiplie la probabilité par `bonusFutur`. Une découverte faite pour un règlement rejeté est reportée, à la part `partReport`

@@ -284,7 +284,12 @@ export const PAYSAGE = { famillesMin: 2, famillesMax: 3, penaliteMin: 0.2, penal
  * IA : après `semainesMinIA` semaines sous le règlement, si les écuries d'une autre famille ont en moyenne au moins `ecartIA` points
  * d'efficacité de plus sur les pièces touchées que celles de sa famille, et si sa trésorerie couvre `tresorerieParCout` fois le coût.
  */
-export const CHANGEMENT_ARCHITECTURE = { dureeSemaines: 26, coutMEUR: 25, intensite: 0.6, saisonsRestantesMin: 1, semainesMinIA: 12, ecartIA: 1, tresorerieParCout: 2 };
+export const CHANGEMENT_ARCHITECTURE = { dureeSemaines: 26, coutMEUR: 25, intensite: 0.6, saisonsRestantesMin: 1, semainesMinIA: 26, ecartIA: 1, tresorerieParCout: 2, ecuriesMinIA: 2 };
+/*
+ * D-259 (mesure de D-258 : 5,9 chantiers par partie pour +0,1 place) : l'IA attend une demi-saison (`semainesMinIA` 26 au lieu de 12),
+ * ne copie qu'une famille utilisée par au moins `ecuriesMinIA` autres écuries, et mesure l'avance due à l'architecture : écart sur les
+ * pièces touchées MOINS écart sur les pièces non touchées (témoin de la force propre des écuries), au moins `ecartIA` point.
+ */
 
 /** Noms des familles d'architecture proposées par orientation de réforme (textes du jeu). */
 export const FAMILLES_ARCHITECTURE: Record<string, readonly string[]> = {
@@ -541,6 +546,8 @@ export const GENERATIONS_MOTEUR = {
   efforts: { aucun: { coutMEUR: 0, gainParAn: 0 }, prudent: { coutMEUR: 15, gainParAn: 0.6 }, soutenu: { coutMEUR: 35, gainParAn: 1.4 }, maximal: { coutMEUR: 60, gainParAn: 2.4 } } as Record<EffortMoteur, { coutMEUR: number; gainParAn: number }>,
   echecMaximal: 0.4, perteEchec: 0.5,
   tresorerieParCout: 2, partsIA: { maximal: 0.4, soutenu: 0.45 },
+  /** D-259 : la préparation se paie sous le plafond budgétaire (true) ou en dehors (false, comportement de D-253). */
+  programmeSousPlafond: true,
   maxEcuries: 3, erreurRumeur: 0.6, pointsParMEUR: 0.05, bonusFidelite: 0.5, tresorerieParPrix: 1, seuilChangement: 1,
   prix: { base: 6, parPoint: 0.75, niveauReference: 18, min: 3, max: 11 },
   facteurPrixEffort: { aucun: 0.9, prudent: 1, soutenu: 1.15, maximal: 1.3 } as Record<EffortMoteur, number>,
