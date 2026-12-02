@@ -43,3 +43,22 @@ ensemble voiture-pilote (≈ 26 %), sorties ratées au damier.
 2. Ajouter une vraie **chauffe des pneus** en qualifications (aujourd'hui absente) : d'accord, sachant que cela rend la météo et le
    choix du composé plus importants ?
 3. L'effet « train » de fin de séance (on peut rater le damier en se gênant) : d'accord ?
+
+## 5. Mesure préalable (02/12/2026, prototype hors du jeu, indicatif D-120)
+
+Porteur : « regarde si ça aurait une réelle plus-value en le simulant ; le but, c'est pas de rajouter des options inutiles ».
+Prototype jetable (non intégré au dépôt) sur le calcul réel des qualifications : 1 500 séances, 22 voitures, grille serrée comme
+dans le jeu (≈ 1 % du tour entre la première et la dernière), mêmes tirages avec et sans l'option. Option donnée à un seul pilote.
+
+| Variante | Gain moyen par séance | Meilleur tour | Entrées en Q3 (13e en rythme) |
+|---|---|---|---|
+| Idéal impossible : jamais gêné | +0,15 à +0,28 place | −0,012 à −0,025 s | 11,9 → 13,0 % |
+| « Créer l'écart » (jusqu'à 0,3 tour), sans coût | +0,03 à +0,16 place | −0,002 à −0,013 s | 11,9 → 12,2 % |
+| « Créer l'écart » avec un petit coût de pneus froids | −0,03 à +0,08 place | ≈ 0 | 11,9 → 11,8 % |
+
+Toute la grille l'utilise : tours gênés 6,9 → 3,5 %, pole au plus rapide 41 → 42 % (inchangé).
+
+**Conclusion** : même parfaite, l'option rapporte moins d'un quart de place par séance ; réaliste, presque rien. Le trafic coûte
+déjà peu, parce que le tour gêné est refait (D-225 B) et que seul le meilleur tour compte. « Créer l'écart » n'apporte pas de vraie
+décision. La « chauffe forte » ne se mesure pas : son effet serait celui qu'on inventerait (aucune chauffe n'existe aujourd'hui).
+**Recommandation : ne pas la faire.**
