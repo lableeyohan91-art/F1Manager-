@@ -133,9 +133,45 @@ function ListeArticles({ liste, mediasParId }: { liste: Article[]; mediasParId: 
  * les noms doivent être cliquables ») : une seule boîte, quatre types de messages, filtres en haut.
  */
 type TypeMessage = 'bloquant' | 'interne' | 'rumeur' | 'monde';
-interface Message { id: string; type: TypeMessage; titre: string; texte?: string; de: string; date: { annee: number; semaine: number }; sujets: string[]; importance: number; fiabilite?: number; vers?: Ecran }
+interface Message { id: string; type: TypeMessage; titre: string; texte?: string; de: string; date: { annee: number; semaine: number }; sujets: string[]; importance: number; fiabilite?: number; vers?: Ecran; reprisPar?: string[] }
 const LIB_TYPE: Record<TypeMessage, string> = { bloquant: 'À traiter', interne: 'Interne', rumeur: 'Rumeur', monde: 'Actualité' };
 const rangDate = (d: { annee: number; semaine: number }) => d.annee * 100 + d.semaine;
+
+/**
+ * Messages de la boîte de réception, du plus récent au plus ancien (demandes à traiter en tête).
+ * Porteur (02/12) : « un seul média doit envoyer le bilan de la course ». Plusieurs médias couvrent souvent le même fait (ce qui compte
+ * dans le moteur pour l'exposition) ; dans la boîte, un fait n'apparaît qu'une fois, envoyé par le média le plus fiable, et les autres
+ * sont cités en « Également repris par ».
+ */
+export function messagesBoite(m: Monde, ecurie: string): Message[] {
+  const mediasParId = new Map(medias(m).map((x) => [x.id, x]));
+  const msgs: Message[] = [];
+  for (const d of decisionsEnAttente(m, ecurie).filter((x) => x.bloquante || x.urgente)) {
+    msgs.push({ id: `dec-${d.type}-${d.titre}`, type: 'bloquant', titre: d.titre, texte: [d.detail, d.consequence].filter(Boolean).join(' '), de: 'Votre écurie', date: m.date, sujets: [d.personne].filter((x): x is string => !!x), importance: 5 });
+  }
+  for (const f of faitsVisibles(m, 'ecurie', 120)) {
+    msgs.push({ id: f.id, type: 'interne', titre: f.texte ?? f.type, de: 'Votre écurie', date: f.date, sujets: f.acteurs.map((a) => a.id), importance: f.importance });
+  }
+  const parSource = new Map<string, Message>();
+  for (const a of articles(m)) {
+    const md = mediasParId.get(a.media);
+    const x: Message = { id: a.id, type: a.genre === 'rumeur' ? 'rumeur' : 'monde', titre: a.titre, texte: a.texte ? texteArticle(a) : undefined, de: md?.nom ?? 'Presse', date: a.date, sujets: a.sujets, importance: a.importance, fiabilite: md?.fiabilite };
+    const deja = a.source ? parSource.get(a.source) : undefined;
+    if (!deja) { if (a.source) parSource.set(a.source, x); msgs.push(x); continue; }
+    // Même fait : on garde le média le plus fiable (à égalité, le premier) ; les autres deviennent « également repris par ».
+    if ((x.fiabilite ?? 0) > (deja.fiabilite ?? 0)) { const ancien = deja.de; Object.assign(deja, { id: x.id, de: x.de, fiabilite: x.fiabilite, texte: x.texte ?? deja.texte, reprisPar: [...(deja.reprisPar ?? []), ancien] }); }
+    else deja.reprisPar = [...(deja.reprisPar ?? []), x.de];
+  }
+  return msgs.sort((a, b) => (a.type === 'bloquant' ? -1 : 0) - (b.type === 'bloquant' ? -1 : 0) || rangDate(b.date) - rangDate(a.date));
+}
+
+/** Nombre de messages non lus (pastille rouge de l'onglet Messages) ; les demandes « à traiter » comptent tant qu'elles ne sont pas traitées. */
+export function nombreNonLus(p: Partie): number {
+  const e = p.monde.joueur?.ecurie;
+  if (!e) return 0;
+  const lu = new Set(lireLus(p));
+  return messagesBoite(p.monde, e).filter((x) => x.type === 'bloquant' || !lu.has(x.id)).length;
+}
 
 /** Texte dont les noms des personnes, écuries et championnats cités sont cliquables. */
 export function TexteLie({ m, texte, sujets, nav }: { m: Monde; texte: string; sujets: string[]; nav: Navigation }) {
@@ -170,20 +206,9 @@ export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigati
   const [filtre, setFiltre] = useState<TypeMessage | 'tous'>('tous');
   const [choisi, setChoisi] = useState<string | null>(null);
   const [lus, setLus] = useState<string[]>(() => lireLus(partie));
-  const marquer = (ids: string[]) => setLus((l) => { const n = [...l.filter((x) => !ids.includes(x)), ...ids]; ecrireLus(partie, n); return n; });
-  const mediasParId = new Map(medias(m).map((x) => [x.id, x]));
-  const msgs: Message[] = [];
-  for (const d of decisionsEnAttente(m, e.id).filter((x) => x.bloquante || x.urgente)) {
-    msgs.push({ id: `dec-${d.type}-${d.titre}`, type: 'bloquant', titre: d.titre, texte: [d.detail, d.consequence].filter(Boolean).join(' '), de: 'Votre écurie', date: m.date, sujets: [d.personne].filter((x): x is string => !!x), importance: 5 });
-  }
-  for (const f of faitsVisibles(m, 'ecurie', 120)) {
-    msgs.push({ id: f.id, type: 'interne', titre: f.texte ?? f.type, de: 'Votre écurie', date: f.date, sujets: f.acteurs.map((a) => a.id), importance: f.importance });
-  }
-  for (const a of articles(m)) {
-    const md = mediasParId.get(a.media);
-    msgs.push({ id: a.id, type: a.genre === 'rumeur' ? 'rumeur' : 'monde', titre: a.titre, texte: a.texte ? texteArticle(a) : undefined, de: md?.nom ?? 'Presse', date: a.date, sujets: a.sujets, importance: a.importance, fiabilite: md?.fiabilite });
-  }
-  const tous = msgs.sort((a, b) => (a.type === 'bloquant' ? -1 : 0) - (b.type === 'bloquant' ? -1 : 0) || rangDate(b.date) - rangDate(a.date));
+  // La pastille de l'onglet Messages (Jeu.tsx) relit les messages lus : on rafraîchit l'écran après chaque lecture.
+  const marquer = (ids: string[]) => { setLus((l) => { const n = [...l.filter((x) => !ids.includes(x)), ...ids]; ecrireLus(partie, n); return n; }); nav.rafraichir(); };
+  const tous = messagesBoite(m, e.id);
   const liste = (filtre === 'tous' ? tous : tous.filter((x) => x.type === filtre)).slice(0, 150);
   const actif = liste.find((x) => x.id === choisi) ?? liste[0];
   const compte = (t: TypeMessage) => tous.filter((x) => x.type === t).length;
@@ -206,8 +231,8 @@ export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigati
             <ul class="boite-liste">
               {liste.map((x) => (
                 <li key={x.id} class={`mail ${x.type} ${x.id === actif?.id ? 'actif' : ''} ${x.importance >= 4 ? 'fort' : ''} ${x.type !== 'bloquant' && lu.has(x.id) ? 'lu' : ''}`} onClick={() => setChoisi(x.id)} title={x.titre}>
-                  {/* Porteur (02/12) : le titre seul dans la liste ; expéditeur, type et date dans la colonne de droite. */}
-                  <span class="boite-titre">{x.titre}</span>
+                  {/* Porteur (02/12) : le thème et le titre seuls dans la liste ; expéditeur et date dans la colonne de droite. */}
+                  <span class="boite-titre"><span class={`mail-type ${x.type}`}>{LIB_TYPE[x.type]}</span> {x.titre}</span>
                 </li>
               ))}
             </ul>
@@ -216,6 +241,7 @@ export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigati
                 <p class="muted petit"><span class={`mail-type ${actif.type}`}>{LIB_TYPE[actif.type]}</span> · De : {actif.de}{actif.fiabilite ? <> · fiabilité {etoiles(actif.fiabilite)}</> : null} · {actif.date.annee}, sem. {actif.date.semaine}</p>
                 <h3><TexteLie m={m} texte={actif.titre} sujets={actif.sujets} nav={nav} /></h3>
                 {actif.texte && actif.texte !== actif.titre && <p><TexteLie m={m} texte={actif.texte} sujets={actif.sujets} nav={nav} /></p>}
+                {actif.reprisPar?.length ? <p class="muted petit">Également repris par : {[...new Set(actif.reprisPar)].join(', ')}.</p> : null}
                 {actif.type === 'rumeur' && <p class="muted petit">Une rumeur peut être vraie, exagérée ou fausse : fiez-vous à la fiabilité du média.</p>}
                 {actif.type === 'bloquant' && <button class="btn principal" onClick={() => nav.aller('tableau')}>Traiter (tableau de bord) ▸</button>}
                 {actif.sujets.length > 0 && <p class="petit muted">Cités : {actif.sujets.map((id, i) => <span key={id}>{i ? ', ' : ''}<TexteLie m={m} texte={nomSujet(m, id)} sujets={[id]} nav={nav} /></span>)}</p>}

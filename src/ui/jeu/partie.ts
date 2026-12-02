@@ -82,7 +82,7 @@ export type ArretAvance = 'course' | 'bloquante' | 'decision' | 'urgence' | 'der
  * Avance le temps semaine par semaine, en rendant la main à l'écran entre deux semaines (calcul par tranches, D-147).
  * S'arrête sur une nouvelle décision, un Grand Prix couru (si demandé), la fin de saison, ou la fin de partie.
  */
-export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decision', surProgression: (semaines: number) => void, max = 52): Promise<{ arret: ArretAvance; semaines: number; msParSemaine: number }> {
+export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decision', surProgression: (semaines: number) => void, max = 52, pauseMs = 0): Promise<{ arret: ArretAvance; semaines: number; msParSemaine: number }> {
   const m = p.monde;
   // Audit 10.5 : la clé distingue aussi chaque conférence, offre et opération (deux décisions du même type ne se confondent plus).
   const cle = (d: DecisionEnAttente) => `${d.type}|${d.contrat ?? d.poste ?? ''}|${d.personne ?? ''}|${d.conference ?? d.offreSponsor ?? d.operation ?? d.offreMarche ?? ''}`;
@@ -121,8 +121,9 @@ export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decis
     // Une décision déjà connue dont l'échéance approche : on s'arrête aussi (le joueur ne la laisse pas filer sans le savoir).
     if (maintenant.some((d) => d.urgente && !urgentesAvant.has(cle(d)))) return { arret: 'urgence', semaines: n, msParSemaine: total / n };
     if (m.date.semaine === FENETRE.debut && !iaDecide(ecurieJoueur(m)!, 'pilotes')) return { arret: 'marche', semaines: n, msParSemaine: total / n };
-    // Rendre la main au navigateur : l'écran reste réactif pendant le calcul.
-    await new Promise((r) => setTimeout(r, 0));
+    // Rendre la main au navigateur : l'écran reste réactif pendant le calcul. Porteur (02/12) : « on veut voir qu'il se passe quelque
+    // chose » : chaque semaine reste affichée au moins `pauseMs` (la date défile), même quand le calcul est plus rapide.
+    await new Promise((r) => setTimeout(r, Math.max(0, pauseMs - (performance.now() - t0))));
   }
   return { arret: 'limite', semaines: n, msParSemaine: total / n };
 }

@@ -18,7 +18,7 @@ import { BandeauEcran, Chargement, fondPour, FondEcran, imageFond } from './Fond
 const SEMAINES_BILAN = 8;
 import { avancer, commander, coursesDecidees, mesurerAppareil, ecurieJoueur, faitsVisibles, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, prochainGP, saisonCourante, type ArretAvance, type Partie } from './partie';
 import { EcranEquipe, EcranMarche, FichePersonne } from './Equipe';
-import { EcranActualites, EcranArchives, Image } from './Medias';
+import { EcranActualites, EcranArchives, Image, nombreNonLus } from './Medias';
 import { EcranChampionnat, EcranDirection, EcranFinances, EcranReglages, EcranTechnique } from './Gestion';
 import { EcranCircuits } from './Circuits';
 import { CourseDirect } from './CourseDirect';
@@ -53,6 +53,7 @@ export interface Navigation {
 export function Jeu() {
   const partie = useRef<Partie | null>(null);
   const derniereSauvegarde = useRef<number | null>(null);
+  const nonLusRef = useRef(0);
   const [, setVersion] = useState(0);
   const [ecran, setEcran] = useState<Ecran>('tableau');
   const [fiche, setFiche] = useState<string | null>(null);
@@ -77,10 +78,16 @@ export function Jeu() {
 
   const lancer = async (mode: 'semaine' | 'grand_prix' | 'decision') => {
     setMessage(null);
-    setCalcul('Simulation…');
+    setCalcul(`Semaine ${p.monde.date.semaine} · ${p.monde.date.annee}`);
+    const debut = performance.now();
+    // Laisser l'écran afficher le sablier avant le premier calcul (sinon rien ne bouge pendant la première semaine).
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
     const articlesAvant = new Set(Object.keys(table(p.monde, TABLES.articles)));
     const gpAvant = new Set((Object.values(table(p.monde, TABLES.grandsPrix)) as unknown as { id: string; termine?: boolean }[]).filter((g) => g.termine).map((g) => g.id));
-    const r = await avancer(p, mode, (n) => setCalcul(`Simulation… ${n} semaine(s)`));
+    const r = await avancer(p, mode, (n) => setCalcul(`${formaterDate(p.monde.date)} — ${n} semaine${n > 1 ? 's' : ''} simulée${n > 1 ? 's' : ''}`), 52, PAUSE_SEMAINE_MS);
+    // Une avance très courte reste visible un instant (sinon l'écran semble ne pas réagir).
+    const reste = DUREE_MIN_AVANCE_MS - (performance.now() - debut);
+    if (reste > 0) await new Promise((r2) => setTimeout(r2, reste));
     setCalcul(null);
     // Habillage : les dépêches marquantes de la période s'affichent une à une (comme un fil d'actualité).
     const reactions = reactionsSupporters(p.monde, gpAvant);
@@ -116,6 +123,9 @@ export function Jeu() {
   const rangS = p.monde.date.annee * 52 + p.monde.date.semaine;
   const cleFond = courseDirect ? (qualifVue ? 'course' : 'qualif') : fiche ? 'equipe' : ecran;
   const fond = fondPour(cleFond, rangS);
+  // Porteur (02/12) : pastille rouge avec le nombre de nouveaux messages sur l'onglet Messages (pas recalculée pendant l'avance).
+  if (!calcul) nonLusRef.current = nombreNonLus(p);
+  const nonLus = nonLusRef.current;
   const titreEcran = NAV.find(([id]) => id === ecran)?.[1] ?? '';
   return (
     <div class="jeu">
@@ -132,14 +142,14 @@ export function Jeu() {
         <div class="jeu-avance">
           <button class="btn reglages" onClick={() => nav.aller('reglages')} title="Réglages : sauvegarde, import, mesure des performances" aria-label="Réglages">⚙</button>
           <button class="btn" disabled={!!calcul} onClick={() => lancer('semaine')} title="Avancer d'une semaine">+1 sem.</button>
-          <button class="btn principal" disabled={!!calcul} onClick={() => lancer('decision')} title="Avancer jusqu'à la prochaine décision">Continuer ▸</button>
+          <button class="btn principal" disabled={!!calcul} onClick={() => lancer('decision')} title="Avancer jusqu'à la prochaine décision">{calcul ? <span class="sablier">⏳</span> : 'Continuer ▸'}</button>
         </div>
       </header>
-      {(calcul || message) && <div class={`jeu-bandeau ${calcul ? 'calcul' : ''}`}>{calcul ?? message}</div>}
+      {(calcul || message) && <div class={`jeu-bandeau ${calcul ? 'calcul' : ''}`} role={calcul ? 'status' : undefined}>{calcul ? <><span class="sablier" aria-hidden="true">⏳</span> {calcul}</> : message}</div>}
       <nav class={`jeu-nav ${plus ? 'ouvert' : ''}`}>
         {NAV.map(([id, lib, ic], i) => (
           <button key={id} class={`${ecran === id && !fiche ? 'actif' : ''} ${i >= PRINCIPAUX ? 'secondaire' : ''}`} onClick={() => nav.aller(id)}>
-            <span class="ic">{ic}</span><span class="lib">{lib}</span>
+            <span class="ic">{ic}{id === 'actualites' && nonLus > 0 && <span class="pastille" aria-label={`${nonLus} nouveau(x) message(s)`}>{nonLus > 99 ? '99+' : nonLus}</span>}</span><span class="lib">{lib}</span>
           </button>
         ))}
         <button class={`plus ${NAV.slice(PRINCIPAUX).some(([id]) => id === ecran) && !fiche ? 'actif' : ''}`} onClick={() => setPlus(!plus)}>
@@ -648,5 +658,9 @@ function FinDePartie({ partie, recommencer }: { partie: Partie; recommencer: () 
 
 /** Sauvegarde automatique au moins toutes les N semaines de jeu (interface ; le moteur n'en sait rien). */
 const AUTOSAUVEGARDE_SEMAINES = 4;
+/** Porteur (02/12) : durée minimale d'affichage de chaque semaine simulée (ms) : la date défile, on voit le jeu avancer. Interface seule. */
+const PAUSE_SEMAINE_MS = 120;
+/** Durée minimale d'une avance, même d'une seule semaine (ms) : le sablier reste visible. */
+const DUREE_MIN_AVANCE_MS = 450;
 /** Rang d'une semaine de jeu (52 par an), pour compter les semaines écoulées depuis la dernière sauvegarde. */
 const rangDate = (d: { annee: number; semaine: number }) => d.annee * 52 + d.semaine;

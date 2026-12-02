@@ -873,3 +873,14 @@ button.lien:hover { text-decoration: underline; }
 /* D-252 : duel en cours sur la carte du pilote */
 .ce-duel { color: #ffb020; font-weight: 700; margin-left: 4px; }
 .ce-duel.def { color: #6fb6ff; }
+
+/* Porteur (02/12) : pastille rouge du nombre de nouveaux messages sur l'onglet Messages. */
+.jeu-nav button .ic { position: relative; }
+.jeu-nav .pastille { position: absolute; top: -5px; left: 100%; margin-left: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #e10600; color: #fff; font-size: .66rem; font-weight: 700; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--panel); }
+/* Liste des messages : le thème en petit badge devant le titre. */
+.boite-liste li.mail .boite-titre .mail-type { margin-right: 4px; vertical-align: 1px; }
+/* Porteur (02/12) : « Continuer » montre que le jeu avance (sablier animé, date qui défile). */
+.sablier { display: inline-block; animation: sablier 1.2s ease-in-out infinite; }
+@keyframes sablier { 0%, 40% { transform: rotate(0); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
+.jeu-bandeau.calcul { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .sablier { animation: none; } }

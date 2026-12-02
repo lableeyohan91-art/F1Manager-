@@ -1217,5 +1217,11 @@ Aucun code à ce stade.
 - Découvertes possibles pendant toute recherche (≈ 1,9 par saison sur la grille), annoncées publiquement ; report à 50 % d'une découverte faite pour un règlement rejeté.
 - Changement d'architecture en cours d'ère (26 semaines, 25 M€, une fois par règlement) : carte « Architecture actuelle » dans Voiture → Recherche et avenir. Format de sauvegarde 53.
 
+### Modifié (interface, demandes du porteur du 02/12)
+- Messages : la liste de gauche ne montre que le thème (badge) et le titre ; l'expéditeur et la date restent dans la partie droite.
+- Pastille rouge sur l'onglet Messages : nombre de nouveaux messages (non lus, plus les demandes à traiter).
+- Un fait couvert par plusieurs médias (résultat d'un Grand Prix…) n'arrive qu'une fois dans la boîte, envoyé par le média le plus fiable ; les autres sont cités en « Également repris par ». Le moteur ne change pas (la couverture compte toujours pour l'exposition).
+- « Continuer » : sablier animé et date qui défile ; chaque semaine simulée reste affichée au moins 0,12 s, et une avance au moins 0,45 s.
+
 ### Mesures
 - `docs/rapports/d257-d258/rapport.md` : effort moteur (l'effort maximal est presque toujours le meilleur choix), découvertes (objectif atteint), changement d'architecture (trop fréquent chez l'IA, gain quasi nul), moins de champions différents (7,25 → 6,08). Défavorables signalés, propositions à décider.
