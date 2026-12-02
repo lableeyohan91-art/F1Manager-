@@ -50,6 +50,17 @@ def ind(d):
     r['Réformes où le meilleur moteur change'] = changeTete / max(1, reformes)
     r['Saut de niveau moyen à une réforme (valeur absolue)'] = st.mean(abs(x) for x in sauts) if sauts else 0
     r['Plus grand saut (points)'] = max((abs(x) for x in sauts), default=0)
+    # D-255 : écart entre le meilleur moteur et la moyenne, selon l'année de la génération (1 = première saison du nouveau moteur).
+    parAn = {}
+    for g in d:
+        debuts = sorted(set(ev['annee'] for s in g['saisons'] for ev in s['evenements'] if ev['type'] == 'moteur.reforme'))
+        for s in g['saisons']:
+            avant = [x for x in debuts if x <= s['annee']]
+            if not avant: continue
+            k = s['annee'] - avant[-1] + 1
+            v = list(s['motoristes'].values())
+            parAn.setdefault(min(k, 6), []).append(max(v) - sum(v) / len(v))
+    for k in sorted(parAn): r[f"Avance du meilleur moteur sur la moyenne, année {k}{'+' if k == 6 else ''} de la génération"] = st.mean(parAn[k])
     for m, nom in NOMS.items(): r[f'Niveau {nom} saisons 5 / 10 / 20'] = ' / '.join(f'{st.mean(niv[m][k]):.1f}' for k in (5, 10, 20))
     r['Champions constructeurs différents / partie'] = st.mean(champions)
     for ec in ['eq_mercedes', 'eq_ferrari', 'eq_redbull', 'eq_audi', 'eq_mclaren', 'eq_aston', 'eq_haas', 'eq_cadillac', 'eq_williams', 'eq_alpine', 'eq_racingbulls']:
@@ -65,4 +76,4 @@ def ind(d):
 a, b = ind(charge(sys.argv[1])), ind(charge(sys.argv[2]))
 print('| Indicateur | Sans la règle | Avec D-253 |\n|---|---|---|')
 f = lambda x: x if isinstance(x, str) else f'{x:.2f}'.replace('.', ',')
-for k in a: print(f'| {k} | {f(a[k])} | {f(b[k])} |')
+for k in list(a) + [x for x in b if x not in a]: print(f'| {k} | {f(a[k]) if k in a else "—"} | {f(b[k]) if k in b else "—"} |')

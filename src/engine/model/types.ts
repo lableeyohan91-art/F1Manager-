@@ -97,6 +97,8 @@ export interface Motoriste {
   /** D-253 : préparation du moteur de la génération annoncée `generation` : effort en cours (choisi par l'usine ou l'IA), points
    * accumulés, semaines passées à préparer, dont à l'effort maximal. */
   preparation?: { generation: string; effort: 'aucun' | 'prudent' | 'soutenu' | 'maximal'; choisi: boolean; points: number; semaines: number; semainesMax: number };
+  /** D-255 : effort de préparation du moteur de la génération en vigueur (fixe le prix du moteur client). */
+  effortGeneration?: 'aucun' | 'prudent' | 'soutenu' | 'maximal';
 }
 
 /** D-253 : génération de moteurs (calendrier propre au moteur) : rumeur, annoncée, en vigueur ou terminée. */

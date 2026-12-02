@@ -50,16 +50,34 @@ export function motoristeDeUsine(monde: Monde, idEcurie: string): Motoriste | un
   return m && usineDe(monde, m.id)?.id === idEcurie ? m : undefined;
 }
 
-/** D-254 : prix du moteur client (M€ par saison) selon le niveau du motoriste. */
+/** D-254 / D-255 : prix du moteur client (M€ par saison) selon le niveau du motoriste et son effort de préparation (pendant la préparation :
+ * l'effort en cours, prix annoncé pour la génération suivante ; ensuite : l'effort qui a produit le moteur en vigueur). */
 export function prixMoteur(m: Motoriste): number {
-  return r3(Math.max(G.prix.min, Math.min(G.prix.max, G.prix.base + G.prix.parPoint * (m.niveau - G.prix.niveauReference))));
+  const effort = m.preparation?.effort ?? m.effortGeneration ?? 'prudent';
+  return r3(G.facteurPrixEffort[effort] * Math.max(G.prix.min, Math.min(G.prix.max, G.prix.base + G.prix.parPoint * (m.niveau - G.prix.niveauReference))));
+}
+/** Prix payé aujourd'hui (moteur en vigueur, sans l'effort de la préparation en cours). */
+function prixActuel(m: Motoriste): number {
+  return r3(G.facteurPrixEffort[m.effortGeneration ?? 'prudent'] * Math.max(G.prix.min, Math.min(G.prix.max, G.prix.base + G.prix.parPoint * (m.niveau - G.prix.niveauReference))));
+}
+
+/**
+ * D-255 : part de l'écart au meilleur motoriste comblée à cette intersaison : selon l'année de la génération en vigueur
+ * (`rattrapageEre`) ; `null` hors générations (rattrapage annuel constant d'avant).
+ */
+export function rattrapageMoteur(monde: Monde): number | null {
+  if (!reformeMoteurActive(monde)) return null;
+  const g = generations(monde).filter((x) => x.statut === 'en_vigueur').at(-1);
+  if (!g) return null;
+  const k = monde.date.annee - g.annee;
+  return k <= 0 ? 0 : G.rattrapageEre[Math.min(k, G.rattrapageEre.length) - 1]!;
 }
 /** Coût annuel du moteur d'une écurie cliente (0 pour une usine, ou sans la règle). */
 export function coutMoteurClient(monde: Monde, idEcurie: string): number {
   if (!reformeMoteurActive(monde) || motoristeDeUsine(monde, idEcurie)) return 0;
   const e = table(monde, TABLES.ecuries)[idEcurie] as unknown as Ecurie | undefined;
   const m = e ? table(monde, TABLES.motoristes)[e.motoriste] as unknown as Motoriste | undefined : undefined;
-  return m ? prixMoteur(m) : 0;
+  return m ? prixActuel(m) : 0;
 }
 
 /** Motoriste de chaque écurie pour la génération `g` (contrat signé ; pour une usine, son propre moteur). */
@@ -189,7 +207,11 @@ export function fournisseurIA(monde: Monde, e: Ecurie): string | undefined {
   if (!g) return undefined;
   const t = tresorerie(monde, e.id);
   const note = (o: ReturnType<typeof offresMoteur>[number]) => (1 - 0.8) * o.motoriste.niveau + 0.8 * o.rumeur - G.pointsParMEUR * o.prixMEUR + (o.actuel ? G.bonusFidelite : 0);
-  const possibles = offresMoteur(monde, e.id).filter((o) => o.places > 0 && t >= G.tresorerieParPrix * o.prixMEUR).sort((a, b) => note(b) - note(a) || (a.motoriste.id < b.motoriste.id ? -1 : 1));
+  const offres = offresMoteur(monde, e.id);
+  const possibles = offres.filter((o) => o.places > 0 && t >= G.tresorerieParPrix * o.prixMEUR).sort((a, b) => note(b) - note(a) || (a.motoriste.id < b.motoriste.id ? -1 : 1));
+  // D-255 : on ne quitte son fournisseur que pour un gain net (au moins `seuilChangement` point estimé).
+  const actuel = possibles.find((o) => o.actuel);
+  if (actuel && possibles[0] && note(possibles[0]) - note(actuel) < G.seuilChangement) return actuel.motoriste.id;
   return possibles[0]?.motoriste.id;
 }
 
@@ -278,6 +300,7 @@ function entreeEnVigueur(monde: Monde, g: GenerationMoteur): void {
     const alea = f.normale(0, G.aleaSigma);
     const avant = m.niveau;
     m.niveau = r3(Math.max(BORNES_CARACTERISTIQUE.min, Math.min(BORNES_CARACTERISTIQUE.max, (1 - i) * avant + i * (base + prepa + alea))));
+    m.effortGeneration = p?.effort ?? 'aucun';
     delete m.preparation; delete m.aduoReport;
     const usine = usineDe(monde, m.id);
     ajouterEvenement(monde, {

@@ -510,6 +510,10 @@ export const TYPES_MECA = Object.keys(MECANIQUE.types) as TypeMeca[];
  * l'effort maximal peut mal tourner (probabilité `echecMaximal` × part du temps à l'effort maximal de perdre `perteEchec` des points).
  * Entrée en vigueur, intensité i tirée dans `intensite` : niveau = (1 − i) × niveau + i × (moyenne − `baisseBase` + préparation + aléa
  * d'écart type `aleaSigma`, hasard « moyen ») : un moteur neuf part moins développé et reprend de la marge.
+ * Écart qui se referme (D-255, porteur : « une vraie plus-value la 1re année, la 2e aussi, la 3e moins, la 4e beaucoup moins ; à la 5e
+ * tout le monde a de bons moteurs ») : à la k-ième intersaison de la génération, un motoriste comble la part `rattrapageEre[k − 1]` de
+ * son écart au meilleur (au lieu du rattrapage annuel constant) ; une cliente ne change de motoriste que si le gain estimé dépasse
+ * `seuilChangement` point ; prix multiplié par `facteurPrixEffort` selon l'effort de préparation du motoriste.
  * Clientes (D-254) : choix du motoriste de la génération suivante, de l'annonce à la limite (`limiteAvant` an avant, semaine
  * `semaineLimite`) ; `maxEcuries` écuries par motoriste, usine comprise ; sans contrat à la limite : on garde son fournisseur s'il a de la
  * place, sinon la fourniture est obligatoire chez celui qui a le plus de place (au moins cher à égalité). L'IA choisit l'année
@@ -520,12 +524,14 @@ export const TYPES_MECA = Object.keys(MECANIQUE.types) as TypeMeca[];
  */
 export type EffortMoteur = 'aucun' | 'prudent' | 'soutenu' | 'maximal';
 export const GENERATIONS_MOTEUR = {
-  premiere: 2031, ecartMin: 8, ecartMax: 12, rumeurAvant: 5, annonceAvant: 3, semaineAnnonce: 20, limiteAvant: 1, semaineLimite: 30, choixIAAvant: 2,
+  premiere: 2031, ecartMin: 5, ecartMax: 8, rumeurAvant: 4, annonceAvant: 3, semaineAnnonce: 20, limiteAvant: 1, semaineLimite: 30, choixIAAvant: 2,
   intensite: [0.7, 0.95] as const, baisseBase: 3, aleaSigma: 0.8,
   motifUsine: /motoriste (intégré|maison)/i,
-  efforts: { aucun: { coutMEUR: 0, gainParAn: 0 }, prudent: { coutMEUR: 15, gainParAn: 0.5 }, soutenu: { coutMEUR: 35, gainParAn: 1 }, maximal: { coutMEUR: 60, gainParAn: 1.6 } } as Record<EffortMoteur, { coutMEUR: number; gainParAn: number }>,
+  efforts: { aucun: { coutMEUR: 0, gainParAn: 0 }, prudent: { coutMEUR: 15, gainParAn: 0.6 }, soutenu: { coutMEUR: 35, gainParAn: 1.4 }, maximal: { coutMEUR: 60, gainParAn: 2.4 } } as Record<EffortMoteur, { coutMEUR: number; gainParAn: number }>,
   echecMaximal: 0.4, perteEchec: 0.5,
   tresorerieParCout: 2, partsIA: { maximal: 0.4, soutenu: 0.45 },
-  maxEcuries: 3, erreurRumeur: 0.6, pointsParMEUR: 0.05, bonusFidelite: 0.5, tresorerieParPrix: 1,
-  prix: { base: 12, parPoint: 1.5, niveauReference: 18, min: 6, max: 22 },
+  maxEcuries: 3, erreurRumeur: 0.6, pointsParMEUR: 0.05, bonusFidelite: 0.5, tresorerieParPrix: 1, seuilChangement: 1,
+  prix: { base: 6, parPoint: 0.75, niveauReference: 18, min: 3, max: 11 },
+  facteurPrixEffort: { aucun: 0.9, prudent: 1, soutenu: 1.15, maximal: 1.3 } as Record<EffortMoteur, number>,
+  rattrapageEre: [0.2, 0.35, 0.5, 0.7, 0.85] as readonly number[],
 };

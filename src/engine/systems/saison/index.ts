@@ -52,6 +52,7 @@ import { commandeConsigneEquipe, commandeOrdreCourse, commandePlansCourse, comma
 import { fiabiliteVoiture, piecesInstallees } from '../monoplaces/physique';
 import { ADUO, MECANIQUE, MOTORISTE_PUISSANCE } from '../../balance/monoplaces';
 import { appliquerPenalites, pannesElements, penaliteEnAttente, perteMecaPct } from '../monoplaces/mecanique';
+import { rattrapageMoteur } from '../monoplaces/moteur-reforme';
 
 /** Durée de conservation des explications détaillées des résultats, en saisons. */
 const CONSERVATION_EXPLICATIONS_SAISONS = 2;
@@ -783,7 +784,8 @@ export const systemeIntersaison: Systeme = {
         else if (aduoActif && retardPct >= ADUO.seuil1Pct) evolutions += ADUO.evolutions1;
         const rendement = Math.max(0, 1 - m.niveau / PLAFOND_TECHNIQUE);
         // Rapport du 27/11 : rattrapage vers le meilleur motoriste (la grille se resserre aussi côté moteur), en plus de l'ADUO.
-        const rattrapage = MOTORISTE_RATTRAPAGE.partAnnuelle * Math.max(0, meilleur - m.niveau);
+        // D-255 : avec les générations de moteurs, l'écart se referme selon l'année de la génération (fort à partir de la 3e).
+        const rattrapage = (rattrapageMoteur(monde) ?? MOTORISTE_RATTRAPAGE.partAnnuelle) * Math.max(0, meilleur - m.niveau);
         m.niveau = borner(m.niveau + (MOTORISTE_PROGRESSION_ANNUELLE + evolutions * ADUO.gainParEvolution) * rendement + rattrapage + f.normale(0, MOTORISTE_ALEA_ANNUEL), BORNES_CARACTERISTIQUE.min, BORNES_CARACTERISTIQUE.max);
         if (evolutions > 0) ajouterEvenement(monde, {
           type: 'motoriste.aduo', acteurs: [{ id: m.id, role: 'motoriste' }], importance: 2, visibilite: 'public', contexte: { retardPct: Math.round(retardPct * 10) / 10, evolutions },
