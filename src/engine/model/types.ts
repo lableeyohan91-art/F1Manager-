@@ -93,6 +93,9 @@ export interface Motoriste {
   verification: string;
   /** Phase 12b : évolutions ADUO encore dues la saison suivante (motoriste très en retard). */
   aduoReport?: number;
+  /** D-253 : préparation du moteur de la réforme moteur annoncée `reglement` : effort en cours (choisi par l'usine ou l'IA), points
+   * accumulés, semaines passées à préparer, dont à l'effort maximal. */
+  preparation?: { reglement: string; effort: 'aucun' | 'prudent' | 'soutenu' | 'maximal'; choisi: boolean; points: number; semaines: number; semainesMax: number };
 }
 
 /** D-214 : motif de la livrée. */
@@ -1084,6 +1087,8 @@ export interface ComptesAnnee {
   apportsExceptionnels: number;
   /** Phase 6b-2 : académie (financement des affiliés) et missions de repérage, hors plafond. */
   academie?: number;
+  /** D-253 : préparation du moteur de la prochaine réforme moteur (usine d'un motoriste), hors plafond. */
+  programmeMoteur?: number;
   /** Économie v2 (D-189) : entretien des installations payé hors plafond (si la règle est active). */
   entretienHorsPlafond?: number;
   /** Audit 5.2 : plafond en vigueur pendant cette année (un plafond voté ne s'applique pas rétroactivement). */

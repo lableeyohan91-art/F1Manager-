@@ -18,6 +18,7 @@ import { AvenirVoiture, CarteCircuits, DilemmesTechniques, NouveauProjet, Projet
 import type { TypePiece } from '../../engine/balance/monoplaces';
 import { Garage } from './Garage';
 import { AtelierFabrication, ProjetsRecherche } from './Fabrication';
+import { CarteMoteurs } from './MoteurReforme';
 import { CartePersonnalisation } from './Livree';
 import { VERSION } from '../version';
 
@@ -161,6 +162,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
       {vue === 'avenir' && (
         <>
           <AvenirVoiture partie={partie} nav={nav} />
+          <CarteMoteurs partie={partie} />
           <div class="carte">
         <h3>Savoir technique</h3>
         <p class="muted petit">Règlement en vigueur : {actuel ? `${ORIENTATIONS[actuel.orientation as keyof typeof ORIENTATIONS]?.libelle ?? 'règlement de départ'}, jusqu’en ${actuel.fin}` : '—'}.</p>

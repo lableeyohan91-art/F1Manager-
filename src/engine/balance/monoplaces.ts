@@ -501,3 +501,24 @@ export const MECANIQUE = {
 } as const;
 export type TypeMeca = keyof typeof MECANIQUE.types;
 export const TYPES_MECA = Object.keys(MECANIQUE.types) as TypeMeca[];
+
+/**
+ * D-253 (porteur, 02/12/2026 : « oui, et moyen, et surtout mesure les effets » ; fiche docs/systemes/fiche-moteur-maison.md §5) —
+ * réforme moteur. Un règlement d'orientation `orientations` est une réforme moteur. Dès son adoption, chaque motoriste prépare le nouveau
+ * moteur : l'usine (écurie qui utilise ce moteur et dont la philosophie technique correspond à `motifUsine`) choisit un effort, payé hors
+ * plafond (M€ par an, au prorata du temps) ; il donne des points de préparation (points de niveau par an). L'effort maximal peut mal
+ * tourner : probabilité `echecMaximal` × part du temps passé à l'effort maximal de perdre `perteEchec` des points.
+ * À l'entrée en vigueur, avec i = intensité de la réforme sur le domaine `domaine` : niveau = (1 − i) × niveau + i × (moyenne des
+ * motoristes + préparation + aléa), aléa d'écart type `aleaSigma` (hasard « moyen », choix du porteur). Ensuite, ADUO et rattrapage comme
+ * avant. IA (mêmes règles) : effort selon son argent (trésorerie ≥ `tresorerieParCout` × coût) et un tirage propre à chaque motoriste
+ * (`partsIA` : maximal, soutenu, prudent). Valeurs PROVISOIRES (D-120), à mesurer.
+ */
+export type EffortMoteur = 'aucun' | 'prudent' | 'soutenu' | 'maximal';
+export const REFORME_MOTEUR = {
+  orientations: ['motorisation', 'refonte'] as readonly string[], domaine: 'groupe_propulseur',
+  motifUsine: /motoriste (intégré|maison)/i,
+  efforts: { aucun: { coutMEUR: 0, gainParAn: 0 }, prudent: { coutMEUR: 15, gainParAn: 0.5 }, soutenu: { coutMEUR: 35, gainParAn: 1 }, maximal: { coutMEUR: 60, gainParAn: 1.6 } } as Record<EffortMoteur, { coutMEUR: number; gainParAn: number }>,
+  echecMaximal: 0.4, perteEchec: 0.5, aleaSigma: 0.8,
+  tresorerieParCout: 2, partsIA: { maximal: 0.4, soutenu: 0.45 },
+};
+

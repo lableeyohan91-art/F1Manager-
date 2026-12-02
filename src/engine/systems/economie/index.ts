@@ -28,6 +28,7 @@ import { ajouterEvenement } from '../../core/evenements';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
 import { tirageLocal, type Moteur, type Systeme } from '../../core/moteur';
 import { comptesVides, totalDepenses, totalPlafonne, totalRecettes } from '../../model/finances';
+import { coutPreparationMoteur } from '../monoplaces/moteur-reforme';
 import {
   TABLES, type Contrat, type Departement, type Ecurie, type Finances, type GrandPrix, type Installation, type Personne, type Proprietaire, type Saison,
 } from '../../model/types';
@@ -383,6 +384,8 @@ function passerPeriode(monde: Monde, e: Ecurie, fi: Finances): void {
     salairesHorsPlafond: fixes.salairesHorsPlafond / n, marketing: fixes.marketing / n, entretienHorsPlafond: fixes.entretienHorsPlafond / n,
     // Phase 6b-2 : financement des affiliés de l'académie (hors plafond).
     academie: coutAnnuelAcademie(monde, e.id) / n,
+    // D-253 : préparation du moteur de la prochaine réforme moteur (usine d'un motoriste), hors plafond.
+    programmeMoteur: coutPreparationMoteur(monde, e.id) / n,
   };
   if (fi.depensesTechniques) fi.depensesTechniques.aPayerMEUR = 0;
   for (const [k, v] of Object.entries(recettes)) (c as unknown as Record<string, number>)[k] = ((c as unknown as Record<string, number>)[k] ?? 0) + v;

@@ -9,6 +9,7 @@
  * - Licenciement par le conseil (D-089) : la partie est terminée (la suite en phase 14).
  */
 
+import { etatPreparationMoteur } from '../monoplaces/moteur-reforme';
 import { penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
 import { gainSurVoiture } from '../monoplaces/fabrication';
 import { MECANIQUE, TYPES_MECA } from '../../balance/monoplaces';
@@ -268,7 +269,7 @@ export const commandeIgnorerDemande: DefinitionCommande = {
 /* ------------------------------------------------------------------ Décisions en attente (consultation) */
 
 export interface DecisionEnAttente {
-  type: 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use';
+  type: 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur';
   /** Phase 11c : offre de contrat ou opération exceptionnelle d'un sponsor. */
   offreSponsor?: string;
   /** D-216 (B1) : offre de rachat d'un de nos contrats, en attente de notre accord. */
@@ -427,6 +428,9 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     const pen = penaliteSiNeuf(monde, em, n, t);
     res.push({ type: 'element_use', titre: `${MECANIQUE.types[t].libelle} de la voiture ${n} usé (${Math.round(vie * 100)} %)`, detail: 'Sous 20 % de vie, le risque de panne monte fortement et la voiture perd du temps.', consequence: `Changez-le (Préparation des qualifications → Voitures, ou Technique) : un élément neuf ${pen ? `coûte ${pen} places de pénalité sur la grille` : 'est encore dans le quota'}, ou remontez un ancien élément.`, urgente: true, bloquante: false });
   }
+  // D-253 : réforme moteur annoncée, usine du joueur, aucun effort de préparation choisi.
+  const prep = em && !em.delegationRecherche ? etatPreparationMoteur(monde, idEcurie) : null;
+  if (prep && !prep.choisi) res.push({ type: 'preparation_moteur', titre: `Nouveau moteur pour la réforme de ${prep.reglement.debut} : choisir l'effort de préparation`, detail: 'À l’entrée en vigueur, les moteurs repartent d’une base commune, plus l’avance préparée, plus le hasard du pari technique.', consequence: 'Sans décision, rien n’est préparé (Technique → Recherche et avenir → Moteurs).', urgente: false, bloquante: false });
   return res.sort((a, b) => Number(b.bloquante) - Number(a.bloquante) || Number(b.urgente) - Number(a.urgente) || (a.echeance ? rang(a.echeance) : 1e9) - (b.echeance ? rang(b.echeance) : 1e9));
 }
 
