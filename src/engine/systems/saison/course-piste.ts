@@ -453,8 +453,19 @@ export function enDuelDe(v: EtatVoiture): boolean { return (v.duelTours ?? 0) >=
  * en fin de course quand une voiture est juste derrière. Écarts du tour précédent (ce que voit le muret).
  */
 function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: number): void {
-  if (e.neutralisation || t <= 1) return;
+  if (e.neutralisation) return;
   const ordre = e.ordre.filter((id) => e.voitures[id]!.enCourse);
+  // Premier tour : consignes de lutte remises à leur valeur de départ (l'IA part toujours ainsi) : une course rejouée avec les mêmes
+  // partants donne la même course (déterminisme), même si une course précédente avait changé leurs consignes.
+  if (t <= 1) {
+    for (const id of ordre) {
+      const p = partants.get(id);
+      if (!p || p.manuel || p.assiste) continue;
+      const { attaque: _a, defense: _d, duel: _u, ...reste } = p.consignes;
+      p.consignes = { ...reste, batterie: reste.batterie === 'conservatrice' ? 'neutre' : reste.batterie };
+    }
+    return;
+  }
   ordre.forEach((id, i) => {
     const p = partants.get(id), v = e.voitures[id]!;
     if (!p || p.manuel || p.assiste) return;
