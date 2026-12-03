@@ -426,6 +426,21 @@ export const CONSIGNE_EQUIPE = {
  * (stratégie − reference)), bornée [estimationMin, estimationMax] ; délai météo − meteoParPoint × (stratégie − reference) tours. Style de
  * l'IA selon la propension au risque du directeur sportif : ≥ `offensifRisque` offensif, ≤ `prudentRisque` prudent.
  */
+/**
+ * D-262 — muret de l'IA qui s'adapte au classement constructeurs (porteur : « pas une écurie agressive pendant 100 ans »). Avant chaque
+ * course, pour chaque écurie (hors style fixé par le joueur) :
+ *   G (à gagner) = 1 − écart à la place du dessus / (courses restantes × `ecartParCourse`), borné [0, 1] (0 pour le leader) ;
+ *   P (à perdre) = 1 − écart à la place du dessous / (courses restantes × `ecartParCourse`), borné [0, 1] (0 pour le dernier) ;
+ *   risque = `poidsGagner` × G − `poidsPerdre` × P + `sansPoints` (si l'écurie n'a encore aucun point : rien à protéger)
+ *            + `traitParPoint` × (trait « risque » du directeur sportif − 10).
+ * Style : offensif si risque ≥ `seuilOffensif`, prudent si risque ≤ `seuilPrudent`, équilibré sinon.
+ * Pression : une écurie dans les `rangsTitre` premiers voit sa réactivité et sa lecture des neutralisations multipliées par
+ * 1 − `pression` × max(G, P) × part de la saison écoulée (les gros commettent plus d'erreurs quand l'enjeu monte).
+ * Unités : points de championnat (écart), sans unité ailleurs. Valeurs PROVISOIRES, à tester (porteur : « faut tester déjà »).
+ * Paramètre de laboratoire `muret.dynamique` (1 par défaut ; 0 = style fixé par la personnalité, comme avant).
+ */
+export const MURET_DYNAMIQUE = { ecartParCourse: 10, poidsGagner: 1, poidsPerdre: 1, sansPoints: 0.5, traitParPoint: 0.02, seuilOffensif: 0.35, seuilPrudent: -0.35, rangsTitre: 2, pression: 0.3 };
+
 export const STRATEGE = {
   reference: 12, lectureBase: 0.35, lectureParPoint: 0.04, lectureMin: 0.1, lectureMax: 0.8,
   estimationParPoint: 0.03, estimationMin: 0.5, estimationMax: 1.5, meteoParPoint: 0.1, offensifRisque: 13, prudentRisque: 8, defaut: 10,
