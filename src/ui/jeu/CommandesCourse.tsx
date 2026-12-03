@@ -1,6 +1,6 @@
 /**
  * D-234 (nuit du 30/11, porteur : « chaque consigne doit avoir un vrai effet ») — commandes d'un pilote en course, en quatre onglets :
- * Allure (5 niveaux = combinaisons des consignes de conduite et de pneus du moteur), Carburant (3), Batterie (4 modes + duels),
+ * Allure (5 niveaux = combinaisons des consignes de conduite et de pneus du moteur), Carburant (3), Batterie (3 modes + duels, D-262),
  * Tactiques (attaque, défense). Chaque option affiche ses effets réels, tirés des coefficients du moteur (rien d'inventé ici). Les ordres
  * passent par la commande commune `course.ordre`.
  */
@@ -23,11 +23,11 @@ export const ALLURES = [
 export const allureDe = (c?: Pick<ConsignesCourse, 'conduite' | 'pneus'>) => ALLURES.find((x) => x.conduite === (c?.conduite ?? 'neutre') && x.pneus === (c?.pneus ?? 'neutre'));
 
 const CARBURANTS = [{ id: 'agressive', lib: 'Pousser', points: 3 }, { id: 'neutre', lib: 'Équilibrer', points: 2 }, { id: 'conservatrice', lib: 'Économiser', points: 1 }] as const;
+// D-262 (porteur, 03/12) : trois modes lisibles pour le joueur ; le mode « récupération » forte reste dans le moteur pour l'IA.
 const BATTERIES = [
-  { id: 'deploiement', lib: 'Déploiement', aide: 'Vide la batterie pour aller plus vite (2 à 3 tours), sans recharger.' },
-  { id: 'neutre', lib: 'Neutre', aide: 'Recharge normale ; la batterie sert aux duels si l’assistance est cochée.' },
-  { id: 'conservatrice', lib: 'Recharge douce', aide: 'Recharge un peu plus vite, très léger coût en temps.' },
-  { id: 'recuperation', lib: 'Récupération', aide: 'Lève le pied pour remplir vite la batterie (avant une attaque, une fin de course).' },
+  { id: 'deploiement', lib: 'Dépense', aide: 'Vide la batterie pour aller plus vite (2 à 3 tours), sans recharger.' },
+  { id: 'neutre', lib: 'Normal', aide: 'Recharge normale ; la batterie sert aux duels si l’assistance est cochée.' },
+  { id: 'conservatrice', lib: 'Récupération légère', aide: 'Recharge un peu plus vite, très léger coût en temps (avant une attaque, une fin de course).' },
 ] as const;
 
 /** Effet en secondes par tour d'un écart de rythme (% du tour) ; flèche et couleur (bleu = plus rapide). */

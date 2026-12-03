@@ -89,6 +89,9 @@ export interface Partant {
   manuel?: boolean;
   /** D-203 : mode assisté : le stratège ne prend plus seul ses décisions (il les propose) ; la réaction à la météo reste automatique. */
   assiste?: boolean;
+  /** D-262 : course simulée de l'écurie du joueur : la stratégie préparée (ou celle de l'ingénieur) se déroule sans réaction en course
+   * (ni lutte gérée, ni undercut, ni arrêt opportuniste sous neutralisation ; pneus changés le plus tard possible à la météo). */
+  planSimple?: boolean;
   /** Risque d'accident par tour hors consigne (le risque de la consigne de départ est déjà dans `abandonTour`) : une conduite plus
    * agressive décidée en course ajoute le surplus de risque, tour par tour. */
   pIncidentTour?: number; incidentDepart?: number;
@@ -469,7 +472,7 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
   if (t <= 1) {
     for (const id of ordre) {
       const p = partants.get(id);
-      if (!p || p.manuel || p.ordres?.some((o) => o.tour <= 1)) continue;
+      if (!p || p.manuel || p.planSimple || p.ordres?.some((o) => o.tour <= 1)) continue;
       const { attaque: _a, defense: _d, duel: _u, ...reste } = p.consignes;
       p.consignes = { ...reste, batterie: reste.batterie === 'conservatrice' ? 'neutre' : reste.batterie };
     }
@@ -480,7 +483,8 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     // Mode manuel : le joueur décide de tout. Sinon (D-260, correction du 03/12) : le muret ne touche pas aux consignes que le joueur a
     // fixées lui-même par un ordre, mais continue de gérer les autres (avant : un seul ordre, ou le mode assisté, coupait toute la gestion
     // automatique de la lutte, attaque forte et défense comprises, et pénalisait le joueur sans qu'il le sache).
-    if (!p || p.manuel) return;
+    // D-262 : course simulée de l'écurie du joueur (plan simple) : pas de gestion de la lutte non plus.
+    if (!p || p.manuel || p.planSimple) return;
     const fixes = new Set<string>();
     for (const o of p.ordres ?? []) if (o.tour <= t && o.consignes) for (const k of Object.keys(o.consignes)) fixes.add(k);
     // D-260 (A2) : le muret ne réagit pas à chaque tour ; sans réaction, il garde les consignes du tour précédent (un tour de retard).
@@ -591,7 +595,7 @@ function decisionsStrategie(e: EtatCourse, partants: Map<string, Partant>, t: nu
   if (e.projection) return; // pas de décision dans une course projetée
   ordre.forEach((id, i) => {
     const v = e.voitures[id]!, p = partants.get(id)!;
-    if (!p.style || p.manuel || p.assiste || v.ordreTour === t) return;
+    if (!p.style || p.manuel || p.assiste || p.planSimple || v.ordreTour === t) return;
     const o = occasion(e, partants, t, ordre, ecartDevant, id, p.style);
     if (!o || !tirage(`${id}|s${t}`).chance(p.lecture ?? 0)) return;
     // Une même occasion n'est réévaluée qu'après quelques tours (coût de calcul ; une équipe ne recalcule pas tout à chaque tour).
@@ -823,7 +827,8 @@ function reagirMeteo(e: EtatCourse, v: EtatVoiture, p: Partant, t: number, tirag
   if (adapte) { delete v.changementPrevu; return; }
   if (v.changementPrevu === undefined) {
     const f = tirage(`${v.id}|m${t}`);
-    v.changementPrevu = t + Math.max(0, Math.min(METEO.delaiMax, Math.round(METEO.delaiBase - METEO.delaiParPoint * ((p.intelligence ?? NOTE_DEFAUT) - NOTE_DEFAUT) + (p.delaiMeteo ?? 0) + f.normale(0, METEO.delaiSigma))));
+    // D-262 : plan simple : l'équipe change de pneus le plus tard possible (pas de lecture de la météo, aucune anticipation).
+    v.changementPrevu = p.planSimple ? t + METEO.delaiMax : t + Math.max(0, Math.min(METEO.delaiMax, Math.round(METEO.delaiBase - METEO.delaiParPoint * ((p.intelligence ?? NOTE_DEFAUT) - NOTE_DEFAUT) + (p.delaiMeteo ?? 0) + f.normale(0, METEO.delaiSigma))));
   }
   if (t < v.changementPrevu || reste <= 0) return;
   // Arrêt à la fin de ce tour, puis fin de course recalculée avec ce pneu (avant : un seul relais jusqu'à l'arrivée, quelle que soit la
@@ -949,7 +954,8 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
         replanifier(e, v, p, v.tourRelais, e.tours - e.tour, impose); v.relais++; v.tourRelais = 0; nouveauTrain(v, p, tirage);
       }
     // D-236 (porteur) : en mode assisté aussi, le stratège décide seul sous neutralisation si le joueur n'a pas répondu à sa proposition.
-    } else if (!p.manuel && v.ordreTour !== t && restants > 0) {
+    // D-262 : le plan simple ne profite pas des neutralisations (pas d'arrêt opportuniste).
+    } else if (!p.manuel && !p.planSimple && v.ordreTour !== t && restants > 0) {
       const seuilFait = (p.style ? STYLES_STRATEGIE[p.style].partRelaisSc : N.partRelaisArret) * v.plan[v.relais]!;
       if (e.projection || !p.style) { if (v.tourRelais + 1 >= seuilFait) replanifier(e, v, p, v.tourRelais + 1, e.tours - t); }
       // D-203, lots 7-8 : au premier tour neutralisé, le stratège projette « s'arrêter maintenant » contre « rester en piste ».

@@ -1,6 +1,6 @@
 # Fiche — Course jouée ou simulée, muret de l'IA qui s'adapte au classement (D-262)
 
-Statut : **proposition, à valider par le porteur**. Aucun code avant validation.
+Statut : **VALIDÉE le 03/12/2026** (D-262), réponses du porteur en fin de fiche.
 
 Origine : porteur, 03/12 : « ce n'est pas juste sur la batterie que je veux que le joueur soit meilleur ; on va changer d'approche ».
 Constat (D-260) : à force de rendre le pilotage automatique bon, une décision du joueur ne pouvait au mieux que l'égaler. Nouvelle approche :
@@ -83,3 +83,11 @@ plan simple ; « Jouer » = le joueur décide de tout (sorties, pneus, tours), a
 3. Muret de l'IA : d'accord avec le principe « **à gagner / à perdre** » ci-dessus, et avec le fait que **l'agressivité coûte un peu en
    moyenne** ?
 4. Ordre : **course d'abord** (boutons, ×1, ingénieurs), **puis le muret de l'IA**, puis les qualifications ?
+
+### Réponses du porteur (03/12)
+
+1. Batterie à 3 modes pour le joueur : **oui**.
+2. ×128 et « Max » : **on les garde**.
+3. Muret « à gagner / à perdre » : **oui, mais à tester d'abord**. Si l'agressif n'est que punitif, passer à **4 niveaux** : prudent,
+   normal, **opportuniste** (tente de saisir les occasions : voiture de sécurité, undercut, pluie), agressif.
+4. Ordre : **oui** (course, puis muret de l'IA, puis qualifications).

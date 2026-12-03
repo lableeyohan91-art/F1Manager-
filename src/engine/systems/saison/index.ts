@@ -473,6 +473,9 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       reactionMuret: c.st.reaction, lectureNeutralisation: c.st.lectureNeutralisation,
       // D-203 : voitures pilotées par le joueur (mode assisté ou manuel) : aucune décision automatique.
       ...(gp.direct?.pilotees?.includes(c.e.id) ? { manuel: true } : {}), ...(gp.direct?.assistees?.includes(c.e.id) ? { assiste: true } : {}),
+      // D-262 : l'écurie du joueur qui ne joue pas la course en direct suit un plan simple, sans réaction (paramètre de laboratoire
+      // `course.planSimpleJoueur` : 0 = le stratège automatique gère, comme pour l'IA).
+      ...(c.e.pilotee && !gp.direct?.pilotees?.includes(c.e.id) && !gp.direct?.assistees?.includes(c.e.id) && parametre(monde, 'course.planSimpleJoueur', 1) > 0 ? { planSimple: true } : {}),
       // Phase 13e : ordres donnés en direct par le joueur (arrêt, consignes), au tour où ils s'appliquent.
       ...(gp.direct?.ordres.some((o) => o.pilote === c.p.id) ? { ordres: gp.direct.ordres.filter((o) => o.pilote === c.p.id) } : {}),
       pIncidentTour: c.pIncBase / tours, incidentDepart: CONSIGNES.conduite[c.consignes.conduite].incident,

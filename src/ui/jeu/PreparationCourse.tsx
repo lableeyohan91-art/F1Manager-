@@ -59,7 +59,7 @@ export function PreparationCourse({ a, titre, sousTitre, nosPilotes, consignesDe
           ))}
         </nav>
         <div class="prep-boutons">
-          {simuler && <button class="btn" onClick={simuler} title="La course est calculée d'un coup avec vos choix ; le stratège gère le reste">Simuler la course ⏭</button>}
+          {simuler && <button class="btn" onClick={simuler} title="La course est calculée d'un coup : votre stratégie prévue se déroule, sans réaction en course">Simuler la course ⏭</button>}
           <button class="btn principal prep-commencer" onClick={commencer}>Jouer la course ▸</button>
         </div>
       </header>

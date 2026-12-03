@@ -28,6 +28,8 @@ interface Fait { tour: number; texte: string; alerte?: boolean }
 const VITESSES = [1, 2, 4, 8, 16, 32, 64, 128] as const;
 const VITESSE_DEFAUT = 8;
 const VITESSE_MAX = 0; // code de « maximum »
+/** D-262 : seuils d'alerte (retour en ×1) : pneus à moins de `toursAvantFalaise` tours de la falaise (estimation) ; batterie sous `batterieVide` (part). */
+const ALERTES_COURSE = { toursAvantFalaise: 3, batterieVide: 0.1 };
 const TOUR_MIN_MS = 125; // durée d'un tour à la vitesse maximale (8 tours par seconde)
 /** Réaction aux moments importants (neutralisation, météo, arrêt d'un voisin, proposition du stratège). */
 
@@ -50,9 +52,13 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     if ((b.consigne?.cede ?? 0) > (a.consigne?.cede ?? 0)) f.push({ tour: t, texte: `${court(id)} laisse passer son coéquipier (consigne d'équipe)` });
     if (b.consigne?.desobeit && !a.consigne?.desobeit) f.push({ tour: t, alerte: true, texte: `${court(id)} refuse la consigne d'équipe (${b.consigne.desobeit.situation === 'attaque' ? 'il attaque son coéquipier' : b.consigne.desobeit.situation === 'ceder' ? 'il ne le laisse pas passer' : 'il ne décale pas son arrêt'}) !` });
     // D-252 : un duel s'ouvre (attaque) ou une voiture ouvre un duel contre nous (défense).
-    if (enDuelDe(b) && !enDuelDe(a)) f.push({ tour: t, texte: `Duel : ${court(id)} attaque ${court(apres.etat.ordre[pb - 2] ?? '')} — attaque forte et batterie décident (batterie ${Math.round((100 * b.reserve) / RESSOURCES.reserveBatterie)} %)` });
+    if (enDuelDe(b) && !enDuelDe(a)) f.push({ tour: t, alerte: true, texte: `Duel : ${court(id)} attaque ${court(apres.etat.ordre[pb - 2] ?? '')} — attaque forte et batterie décident (batterie ${Math.round((100 * b.reserve) / RESSOURCES.reserveBatterie)} %)` });
     const poursuivant = apres.etat.ordre[pb];
-    if (poursuivant && !nosPilotes.includes(poursuivant) && enDuelDe(apres.etat.voitures[poursuivant]!) && !enDuelDe(avant.etat.voitures[poursuivant] ?? apres.etat.voitures[poursuivant]!)) f.push({ tour: t, texte: `Duel : ${court(poursuivant)} attaque ${court(id)} — défense « toujours » et batterie pour résister` });
+    if (poursuivant && !nosPilotes.includes(poursuivant) && enDuelDe(apres.etat.voitures[poursuivant]!) && !enDuelDe(avant.etat.voitures[poursuivant] ?? apres.etat.voitures[poursuivant]!)) f.push({ tour: t, alerte: true, texte: `Duel : ${court(poursuivant)} attaque ${court(id)} — défense « toujours » et batterie pour résister` });
+    // D-262 : pneus presque usés, batterie vide : moments de décider (retour en ×1).
+    const ta = tableauPilote(avant, id), tbp = tableauPilote(apres, id);
+    if (ta && tbp && b.relais === a.relais && tbp.pneus.toursAvantFalaise <= ALERTES_COURSE.toursAvantFalaise && ta.pneus.toursAvantFalaise > ALERTES_COURSE.toursAvantFalaise) f.push({ tour: t, alerte: true, texte: `${court(id)} : pneus presque usés (≈ ${Math.max(0, Math.round(tbp.pneus.toursAvantFalaise))} tours avant la falaise, estimation)` });
+    if (ta && tbp && tbp.batterie.reserve / tbp.batterie.max <= ALERTES_COURSE.batterieVide && ta.batterie.reserve / ta.batterie.max > ALERTES_COURSE.batterieVide) f.push({ tour: t, alerte: true, texte: `${court(id)} : batterie presque vide (${Math.round((100 * tbp.batterie.reserve) / tbp.batterie.max)} %)` });
     if (b.depassements > a.depassements) f.push({ tour: t, texte: `${court(id)} dépasse ${court(apres.etat.ordre[pb] ?? '')} (${pb}e)` });
     else if (pb > pa && b.relais === a.relais) f.push({ tour: t, texte: `${court(id)} perd ${pb - pa} place${pb - pa > 1 ? 's' : ''} (${pb}e)` + (b.erreurs > a.erreurs ? ' après une erreur' : '') });
     else if (b.erreurs > a.erreurs) f.push({ tour: t, texte: `${court(id)} commet une petite erreur` });
@@ -188,16 +194,17 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
       <div class="choix-mode-contenu">
         <p class="sur-titre">Manche {gp.manche} · {a.tours} tours</p>
         <h1>{nomCircuit(m, gp.circuit)}</h1>
-        <p class="muted">Comment voulez-vous gérer la course ?</p>
+        <p class="muted">Vous jouez la course, ou vous la simulez ?</p>
+        {/* D-262 (porteur, 03/12) : deux choix seulement. Jouer : vous décidez de tout, la stratégie préparée se déroule si vous ne touchez
+            à rien. Simuler : la stratégie préparée se déroule sans aucune réaction en course (résultat honnête, sans optimisation). */}
         <div class="cartes-mode">
-          {([['assiste', 'Assisté', 'conseillé', 'Le stratège gère, vous propose les décisions importantes (au plus 4) et réagit seul à la météo et aux voitures de sécurité si vous ne répondez pas.'], ['automatique', 'Automatique', '', 'Le stratège gère tout : vous regardez.'], ['manuel', 'Manuel', '', 'Rien n’est automatique : arrêts, pneus et consignes sont à vous.']] as const).map(([k, lib, badge, texte]) => (
-            <button key={k} class={`carte-mode ${k}`} onClick={() => { const r = commander(partie, 'course.regarder', { grandPrix: gpId, ecurie: e.id, mode: k }); if (r.ok) setMode(k); }}>
-              <strong>{lib}</strong>{badge && <span class="badge">{badge}</span>}<span>{texte}</span>
-            </button>
-          ))}
+          <button class="carte-mode manuel" onClick={() => { const r = commander(partie, 'course.regarder', { grandPrix: gpId, ecurie: e.id, mode: 'manuel' }); if (r.ok) setMode('manuel'); }}>
+            <strong>Jouer la course</strong><span>Vous êtes le directeur sportif : votre stratégie se déroule, et vous l’adaptez quand vous voulez (arrêts, pneus, allure, batterie). Le jeu repasse en ×1 dès qu’il se passe quelque chose.</span>
+          </button>
+          <button class="carte-mode automatique" onClick={terminer}>
+            <strong>Simuler la course</strong><span>Votre stratégie prévue se déroule sans réaction en course : pas d’arrêt opportuniste sous voiture de sécurité, pas d’undercut. Résultat dans la moyenne, souvent un peu en dessous.</span>
+          </button>
         </div>
-        {/* D-244 : simuler la course d'un coup (le stratège gère, comme l'ancien bouton « Simuler » du tableau de bord). */}
-        <button class="btn choix-simuler" onClick={terminer}>Simuler la course (le stratège gère) ⏭</button>
       </div>
     </div>
   );
@@ -325,7 +332,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
             {fenetre.type === 'journal' && (
               <>
                 <h2>En direct</h2>
-                {!faits.length && <p class="muted">Lancez la course. L’ingénieur gère tout seul si vous ne donnez aucun ordre.</p>}
+                {!faits.length && <p class="muted">Lancez la course. Si vous ne donnez aucun ordre, la stratégie préparée se déroule.</p>}
                 <ul class="liste-faits">{faits.map((f, i) => <li key={i} class={f.alerte ? 'fort' : ''}>Tour {f.tour} — {f.texte}</li>)}</ul>
               </>
             )}
@@ -344,7 +351,9 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
               const pneuDe = (k: string) => { const w = a.etat.voitures[k]!; return `${PNEU[w.composes[w.relais] ?? ''] ?? '?'}, ${w.tourRelais} t.${w.relais ? ` (${w.relais} arrêt${w.relais > 1 ? 's' : ''})` : ''}`; };
               return (
                 <>
-                  <h2>{nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h2>
+                  <h2>🎧 Ingénieur de {nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h2>
+                  {/* D-262 : l'ingénieur informe, il ne décide pas (estimations de l'équipe, imparfaites). */}
+                  {tb && <p class="petit">Pneus {Math.max(0, Math.round((1 - tb.pneus.usure) * 100))} % (≈ {Math.max(0, Math.round(tb.pneus.toursAvantFalaise))} tours avant la falaise) · carburant {tb.carburantMargeTours >= 0 ? `${tb.carburantMargeTours.toLocaleString('fr-FR')} tours de marge` : `${(-tb.carburantMargeTours).toLocaleString('fr-FR')} tours de manque à cette allure`} · batterie {Math.round((100 * tb.batterie.reserve) / tb.batterie.max)} %</p>}
                   {sa && <p><strong>Si on rentre maintenant :</strong> ≈ {sec(sa.perteS)} au stand → ressort <strong>{sa.place}e</strong>{sa.devant ? `, ${sec(sa.ecartDevantS!)} derrière ${court(sa.devant)}` : ''}{sa.derriere ? `, ${sec(sa.ecartDerriereS!)} devant ${court(sa.derriere)}` : ''}.{nz?.type === 'sc' ? ' (Peloton qui se resserre : estimation approximative.)' : ''}</p>}
                   <table class="compact">
                     <thead><tr><th></th><th>Pilote</th><th>Écart</th><th>Tendance</th><th>Dernier tour</th><th>Pneus</th></tr></thead>
@@ -383,7 +392,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     const circuitX = table(m, TABLES.circuits)[gp.circuit] as unknown as { pluieMensuelle?: number[] };
     return (
       <>
-        <PreparationCourse a={a} titre={nomCircuit(m, gp.circuit)} sousTitre={`Manche ${gp.manche} · ${a.tours} tours · mode ${mode === 'assiste' ? 'assisté' : mode}`}
+        <PreparationCourse a={a} titre={nomCircuit(m, gp.circuit)} sousTitre={`Manche ${gp.manche} · ${a.tours} tours${mode === 'manuel' ? ' · vous dirigez' : mode ? ` · mode ${mode === 'assiste' ? 'assisté' : mode}` : ''}`}
           nosPilotes={nosPilotes} consignesDe={consignesPrevues} personneDe={(id) => personne(m, id)} couleur={e.livree?.principale ?? '#888'}
           onglet={ongletPrep} changerOnglet={setOngletPrep}
           ouvrirCommandes={(id, o) => ouvrir('conduite', id, o)}
@@ -510,7 +519,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                   </button>
                   <button class="ce-jauge" onClick={() => ouvrir('conduite', id, 'batterie')} title="Batterie">
                     <span class="ce-mini">⚡ {Math.round((100 * tb.batterie.reserve) / tb.batterie.max)} %</span>
-                    <small>{({ deploiement: 'Déploie', recuperation: 'Récupère', conservatrice: 'Recharge', agressive: 'Duels', neutre: 'Neutre' } as Record<string, string>)[c?.batterie ?? 'neutre']}{c?.duel === false ? ' · sans duels' : ''}</small>
+                    <small>{({ deploiement: 'Dépense', recuperation: 'Récupère', conservatrice: 'Récup. légère', agressive: 'Duels', neutre: 'Normal' } as Record<string, string>)[c?.batterie ?? 'neutre']}{c?.duel === false ? ' · sans duels' : ''}</small>
                   </button>
                   <button class="ce-jauge" onClick={() => ouvrir('conduite', id, 'tactiques')} title="Tactiques">
                     <span class="ce-mini">🛡</span>
@@ -522,7 +531,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                 <div class="ce-actions">
                   <button class={`btn ${a.tour === 0 ? 'principal' : ''}`} onClick={() => ouvrir('strategie', id)}>Stratégie</button>
                   {a.tour > 0 && <button class="btn principal" onClick={() => ouvrir('stand', id)}>Stand</button>}
-                  <button class="btn" onClick={() => ouvrir('situation', id)}>Écarts</button>
+                  <button class="btn" onClick={() => ouvrir('situation', id)} title="Informations de l’ingénieur de course (pas d’ordre)">🎧 Ingénieur</button>
                 </div>
               )}
             </section>
@@ -542,7 +551,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         {nosPilotes.length === 2 && !fini && (
           <button class="btn ce-consigne" onClick={() => ouvrir('consigne')}>🏎🏎 {consigneActuelle ? `Priorité : ${court(consigneActuelle)}` : 'Même statut'}</button>
         )}
-        <span class="muted petit ce-mode">Mode {mode === 'assiste' ? 'assisté' : mode}</span>
+        <span class="muted petit ce-mode">{mode === 'manuel' ? 'Vous dirigez' : `Mode ${mode === 'assiste' ? 'assisté' : mode}`}</span>
       </footer>
 
       {fenetres}
