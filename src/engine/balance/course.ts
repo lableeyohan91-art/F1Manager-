@@ -244,11 +244,11 @@ export const TRAINS = {
  * d'écart type `bruitParCompetence` × son erreur habituelle (s). Philosophie de l'écurie : base stable (écart type `philosophieSigma`), dérive
  * d'une saison à l'autre (`deriveSaison`), et objectif au championnat (seconde moitié de saison) : place à prendre (écart à la place devant ≤
  * `ecartPointsObjectif` points) → +`objectifAttaque` ; place à défendre (poursuivant à ≤ `ecartPointsObjectif` points, place devant hors de
- * portée) → −`objectifDefense` ; style du stratège : offensif +`philosophieStyle`, prudent −`philosophieStyle`. Valeurs PROVISOIRES (D-120).
+ * portée) → −`objectifDefense` ; style du stratège : décalage `philosophie` de STYLES_STRATEGIE (D-262). Valeurs PROVISOIRES (D-120).
  */
 export const STRATEGIES_VARIEES = {
   toleranceS: 1, parArretOffensif: 4, tendreDepartOffensif: 3, departDurFondGrille: 4, fondGrille: 15, parArretDepassementDur: 3, faciliteDure: 0.3,
-  bruitParCompetence: 0.5, philosophieSigma: 0.6, deriveSaison: 0.3, ecartPointsObjectif: 15, objectifAttaque: 0.5, objectifDefense: 0.5, philosophieStyle: 0.5,
+  bruitParCompetence: 0.5, philosophieSigma: 0.6, deriveSaison: 0.3, ecartPointsObjectif: 15, objectifAttaque: 0.5, objectifDefense: 0.5,
   /** D-213 bis (plan par écurie) : la seconde voiture quitte la base de l'écurie si elle lui coûte plus que ceci de plus que sa meilleure (s) */ separationS: 6,
 };
 
@@ -395,12 +395,21 @@ export const HUMAIN_COURSE = {
  * Phase 13d — décisions du stratège en course (fiche docs/systemes/phase-13d-decisions-en-course.md). Par style : undercut (écart max
  * `ecartUndercutS` s, part du relais faite `partUndercut`), couverture (écart avant l'arrêt de l'autre `ecartCouvertureS` s, part
  * `partCouverture`), arrêt sous neutralisation (`partRelaisSc`), délai météo ajouté (`meteoDelai`, tours).
+ * D-262 (porteur, 03/12 : « refais les 4 styles ») : quatre vrais niveaux de risque, chacun avec un coût et un intérêt :
+ *   prudent : conduite `conduite` conservatrice (moins d'incidents et d'abandons, un peu plus lent), couvre les undercuts ;
+ *   equilibre (« normal ») ;
+ *   offensif (« opportuniste ») : saisit undercuts et voitures de sécurité ;
+ *   agressif : vrais paris : conduite agressive (plus rapide, plus d'usure et d'incidents), un arrêt de moins (`philosophie`, en unités
+ *     de philosophie de stratégie, STRATEGIES_VARIEES), reste en piste sous voiture de sécurité (`partRelaisSc` élevé), pneus pluie très
+ *     tôt (`meteoDelai` négatif), undercut au moindre gain estimé.
+ * `philosophie` : décalage de la philosophie de stratégie de départ (> 0 : plus d'arrêts, < 0 : moins). Valeurs PROVISOIRES, à mesurer.
  */
 export const STYLES_STRATEGIE = {
-  prudent: { undercut: false, ecartUndercutS: 0, partUndercut: 1, couvrir: true, ecartCouvertureS: 3, partCouverture: 0.6, partRelaisSc: 0.65, meteoDelai: 1 },
-  equilibre: { undercut: true, ecartUndercutS: 1.8, partUndercut: 0.85, couvrir: true, ecartCouvertureS: 2.5, partCouverture: 0.65, partRelaisSc: 0.6, meteoDelai: 0 },
-  offensif: { undercut: true, ecartUndercutS: 2.5, partUndercut: 0.8, couvrir: false, ecartCouvertureS: 0, partCouverture: 1, partRelaisSc: 0.55, meteoDelai: -1 },
-};
+  prudent: { undercut: false, ecartUndercutS: 0, partUndercut: 1, couvrir: true, ecartCouvertureS: 3, partCouverture: 0.6, partRelaisSc: 0.65, meteoDelai: 1, conduite: 'conservatrice', philosophie: -0.5 },
+  equilibre: { undercut: true, ecartUndercutS: 1.8, partUndercut: 0.85, couvrir: true, ecartCouvertureS: 2.5, partCouverture: 0.65, partRelaisSc: 0.6, meteoDelai: 0, conduite: 'neutre', philosophie: 0 },
+  offensif: { undercut: true, ecartUndercutS: 2.5, partUndercut: 0.8, couvrir: false, ecartCouvertureS: 0, partCouverture: 1, partRelaisSc: 0.55, meteoDelai: -1, conduite: 'neutre', philosophie: 0.5 },
+  agressif: { undercut: true, ecartUndercutS: 3, partUndercut: 0.75, couvrir: false, ecartCouvertureS: 0, partCouverture: 1, partRelaisSc: 0.9, meteoDelai: -2, conduite: 'agressive', philosophie: -1.5 },
+} as const;
 /** Undercut seulement si le pilote est bloqué : au moins `toursBloque` tours de suite à moins de `ecartBloqueS` s de la voiture devant. */
 export const UNDERCUT = { toursBloque: 3, ecartBloqueS: 1.5 };
 
@@ -433,17 +442,17 @@ export const CONSIGNE_EQUIPE = {
  *   P (à perdre) = 1 − écart à la place du dessous / (courses restantes × `ecartParCourse`), borné [0, 1] (0 pour le dernier) ;
  *   risque = `poidsGagner` × G − `poidsPerdre` × P + `sansPoints` (si l'écurie n'a encore aucun point : rien à protéger)
  *            + `traitParPoint` × (trait « risque » du directeur sportif − 10).
- * Style : offensif si risque ≥ `seuilOffensif`, prudent si risque ≤ `seuilPrudent`, équilibré sinon.
+ * Style : agressif si risque ≥ `seuilAgressif`, opportuniste (offensif) si ≥ `seuilOffensif`, prudent si ≤ `seuilPrudent`, normal sinon.
  * Pression : une écurie dans les `rangsTitre` premiers voit sa réactivité et sa lecture des neutralisations multipliées par
  * 1 − `pression` × max(G, P) × part de la saison écoulée (les gros commettent plus d'erreurs quand l'enjeu monte).
  * Unités : points de championnat (écart), sans unité ailleurs. Valeurs PROVISOIRES, à tester (porteur : « faut tester déjà »).
  * Paramètre de laboratoire `muret.dynamique` (1 par défaut ; 0 = style fixé par la personnalité, comme avant).
  */
-export const MURET_DYNAMIQUE = { ecartParCourse: 10, poidsGagner: 1, poidsPerdre: 1, sansPoints: 0.5, traitParPoint: 0.02, seuilOffensif: 0.35, seuilPrudent: -0.35, rangsTitre: 2, pression: 0.3 };
+export const MURET_DYNAMIQUE = { ecartParCourse: 10, poidsGagner: 1, poidsPerdre: 1, sansPoints: 0.5, traitParPoint: 0.02, seuilAgressif: 0.75, seuilOffensif: 0.35, seuilPrudent: -0.35, rangsTitre: 2, pression: 0.3 };
 
 export const STRATEGE = {
   reference: 12, lectureBase: 0.35, lectureParPoint: 0.04, lectureMin: 0.1, lectureMax: 0.8,
-  estimationParPoint: 0.03, estimationMin: 0.5, estimationMax: 1.5, meteoParPoint: 0.1, offensifRisque: 13, prudentRisque: 8, defaut: 10,
+  estimationParPoint: 0.03, estimationMin: 0.5, estimationMax: 1.5, meteoParPoint: 0.1, agressifRisque: 17, offensifRisque: 13, prudentRisque: 8, defaut: 10,
 };
 
 /**
@@ -466,7 +475,7 @@ export const PNEUS_VARIABLES = { aleaVie: 0.1, vieMin: 0.7, suiviUsure: 0.35, ne
  */
 export const EVALUATION = {
   bruitBase: 0.9, bruitParPoint: 0.04, bruitMin: 0.3, bruitMax: 1.6,
-  seuils: { prudent: 0.8, equilibre: 0.5, offensif: 0.2 } as Record<string, number>,
+  seuils: { prudent: 0.8, equilibre: 0.5, offensif: 0.2, agressif: 0 } as Record<string, number>,
   risqueHorsPoints: 0.3, prudencePodium: 0.3, points: 10, podium: 3,
   /** Coût de calcul : la projection s'arrête `horizonTours` tours plus loin ; une occasion n'est réévaluée qu'après `intervalleTours`. */
   horizonTours: 15, intervalleTours: 3,

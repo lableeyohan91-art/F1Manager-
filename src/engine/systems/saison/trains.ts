@@ -3,9 +3,9 @@
  * libres, choix et usure d'un train. Fonctions pures : l'état des trains se déduit des programmes, des sorties et des arrêts (rien de stocké
  * dans la sauvegarde, sauf les choix du joueur).
  */
-import { STRATEGIES_VARIEES, TRAINS } from '../../balance/course';
+import { STRATEGIES_VARIEES, STYLES_STRATEGIE, TRAINS } from '../../balance/course';
 import type { Flux } from '../../core/hasard';
-import type { Circuit, ProgrammeEssais } from '../../model/types';
+import type { Circuit, ProgrammeEssais, StyleStrategie } from '../../model/types';
 import type { Compose, Strategie, Train } from './course-tours';
 
 /** Trains neufs du week-end d'un pilote : dotation, avec un dur de plus (et un tendre de moins) sur un circuit très dur pour les pneus. */
@@ -88,10 +88,10 @@ export function choisirStrategie(possibles: readonly Strategie[], ctx: ContexteC
  * l'autre, style du stratège, et, en seconde moitié de saison, objectif au championnat des constructeurs (place à prendre : attaque ;
  * place à défendre seulement : prudence).
  */
-export function philosophie(base: Flux, derive: Flux, style: 'prudent' | 'equilibre' | 'offensif', objectif: 'attaque' | 'defense' | null): number {
+export function philosophie(base: Flux, derive: Flux, style: StyleStrategie, objectif: 'attaque' | 'defense' | null): number {
   const K = STRATEGIES_VARIEES;
   return base.normale(0, K.philosophieSigma) + derive.normale(0, K.deriveSaison)
-    + (style === 'offensif' ? K.philosophieStyle : style === 'prudent' ? -K.philosophieStyle : 0)
+    + STYLES_STRATEGIE[style].philosophie // D-262 : décalage propre à chaque style (avant : ± philosophieStyle)
     + (objectif === 'attaque' ? K.objectifAttaque : objectif === 'defense' ? -K.objectifDefense : 0);
 }
 

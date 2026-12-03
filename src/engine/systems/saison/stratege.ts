@@ -44,7 +44,7 @@ export function styleDynamique(monde: Monde, e: Ecurie, traitRisque: number): { 
   if (!x) return null;
   const M = MURET_DYNAMIQUE;
   const r = M.poidsGagner * x.gagner - M.poidsPerdre * x.perdre + (x.sansPoints ? M.sansPoints : 0) + M.traitParPoint * (traitRisque - STRATEGE.defaut);
-  const style: StyleStrategie = r >= M.seuilOffensif ? 'offensif' : r <= M.seuilPrudent ? 'prudent' : 'equilibre';
+  const style: StyleStrategie = r >= M.seuilAgressif ? 'agressif' : r >= M.seuilOffensif ? 'offensif' : r <= M.seuilPrudent ? 'prudent' : 'equilibre';
   return { style, pression: x.rang <= M.rangsTitre ? M.pression * Math.max(x.gagner, x.perdre) * x.avancee : 0 };
 }
 
@@ -54,7 +54,7 @@ export function stratege(monde: Monde, e: Ecurie): Stratege {
   const S = STRATEGE, comp = ds?.competences['strategie'] ?? S.defaut, risque = ds?.traits['risque'] ?? S.defaut;
   // D-262 : l'IA adapte son style au classement (paramètre `muret.dynamique`) ; le style choisi par le joueur reste le sien.
   const dyn = !e.styleStrategie && parametre(monde, 'muret.dynamique', 1) > 0 ? styleDynamique(monde, e, risque) : null;
-  const style: StyleStrategie = e.styleStrategie ?? dyn?.style ?? (risque >= S.offensifRisque ? 'offensif' : risque <= S.prudentRisque ? 'prudent' : 'equilibre');
+  const style: StyleStrategie = e.styleStrategie ?? dyn?.style ?? (risque >= S.agressifRisque ? 'agressif' : risque >= S.offensifRisque ? 'offensif' : risque <= S.prudentRisque ? 'prudent' : 'equilibre');
   const kp = 1 - (dyn?.pression ?? 0);
   const d = comp - S.reference;
   return {
@@ -76,7 +76,7 @@ export const commandeStyleStrategie: DefinitionCommande = {
     if (!e || e.statut !== 'active') return 'Écurie inconnue.';
     const a = table(monde, TABLES.personnes)[c.auteur] as unknown as Personne | undefined;
     if (!a || a.statut !== 'actif' || a.ecurie !== e.id || !['team_principal', 'directeur_sportif'].includes(a.poste ?? '')) return 'Seuls le team principal et le directeur sportif fixent le style de stratégie.';
-    if (!['prudent', 'equilibre', 'offensif'].includes(String(c.parametres['style']))) return 'Style : prudent, équilibré ou offensif.';
+    if (!['prudent', 'equilibre', 'offensif', 'agressif'].includes(String(c.parametres['style']))) return 'Style : prudent, normal, opportuniste ou agressif.';
     return null;
   },
   appliquer({ monde }, c) {
