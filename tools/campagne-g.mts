@@ -49,8 +49,9 @@ function decisionsC(a: any, nous: string[], memo: Map<string, any>): any[] {
     // 2. Undercut : bloqué derrière depuis 3 tours, relais presque fini.
     if (V.includes('s') && !a.etat.neutralisation && restants > 0 && mem.bloque >= 3 && fait >= 0.75 && v.composes[v.relais] !== 'pluie') { ordres.push({ tour: k + 1, pilote: id, arret: suivant }); mem.bloque = 0; continue; }
     // 3. Batterie : la dépenser au contact (attaque ou défense), la recharger sinon.
-    const voulu = ecartDevant < 1 || ecartDerriere < 1 ? 'agressive' : 'conservatrice';
-    if (V.includes('b') && voulu !== mem.batterie) { ordres.push({ tour: k + 1, pilote: id, consignes: { batterie: voulu } }); mem.batterie = voulu; }
+    // Variante « d » (03/12) : déploiement au contact si la réserve le permet, neutre sinon (sans lever le pied pour recharger).
+    const voulu = V.includes('d') ? (ecartDevant < 1 || ecartDerriere < 1 ? 'deploiement' : 'neutre') : ecartDevant < 1 || ecartDerriere < 1 ? 'agressive' : 'conservatrice';
+    if ((V.includes('b') || V.includes('d')) && voulu !== mem.batterie) { ordres.push({ tour: k + 1, pilote: id, consignes: { batterie: voulu } }); mem.batterie = voulu; }
   }
   return ordres;
 }
