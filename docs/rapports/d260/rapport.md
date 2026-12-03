@@ -91,3 +91,43 @@ Lecture : l'intensité 1 garde l'équilibre proche de la référence (champions,
 sans changement d'étage (2 → 7 %) et de dominations pilotes (8 → 11 %), un écart de performance un peu plus grand. L'intensité 0,5 donne
 un titre plus souvent ouvert (45 %) mais moins de champions différents et de remontées. **Choix provisoire : intensité 1**, à revoir lors
 de la grande campagne d'équilibrage (10 graines restent peu).
+
+---
+
+# Point D : progression des voitures pendant la saison (03/12/2026) — mesure, rien n'est changé
+
+Outil : `tools/progression-saison.mts` (10 graines × 3 saisons, 11 écuries : 330 écurie-saisons). Pour chaque écurie et chaque saison,
+rang moyen de la voiture (meilleur des deux pilotes, rang de la voiture sur le circuit) sur les 5 premiers et les 5 derniers Grands Prix.
+Une partie de l'écart vient des circuits (différents en début et en fin de saison) : c'est un plafond haut de la vraie progression.
+
+| Réglage (paramètre d'expérience) | Écart moyen (places) | Gagne ≥ 2 places | Perd ≥ 2 places | Bouge ≥ 3 places | 1re saison, écart moyen |
+|---|---|---|---|---|---|
+| Version 1.38 (référence) | 1,10 | 8 % | 9 % | 3 % | 0,72 |
+| Gain des projets × 1,5 (`conception.progression`) | 1,18 | 9 % | 11 % | 7 % | 0,73 |
+| Gain des projets × 2 | 1,14 | 9 % | 11 % | 5 % | 0,77 |
+| Paquets d'évolutions × 2 (`conception.paquets`) | 1,28 | 11 % | 12 % | 8 % | 0,91 |
+| Paquets d'évolutions × 3 | 1,28 | 12 % | 12 % | 7 % | 0,86 |
+
+Équilibre (10 graines × 10 saisons ; fichiers non conservés, extrait) :
+
+| Indicateur | Référence | Gain × 1,5 | Gain × 2 | Paquets × 2 | Paquets × 3 |
+|---|---|---|---|---|---|
+| Champions constructeurs différents / 10 saisons | 5,4 | 4,9 | 5,5 | 5,1 | 5,2 |
+| Plus longue série de titres | 2,5 | 2,3 | 3,1 | 3,2 | 2,8 |
+| Séries avec 5 titres consécutifs ou plus | 0 % | 0 % | 10 % | 20 % | 10 % |
+| Remontées (+3 places d'une saison à l'autre) | 14,4 | 15,6 | 13,6 | 15,2 | 13,8 |
+| Titre ouvert avant la dernière manche | 30 % | 36 % | 36 % | 37 % | 37 % |
+| Dominations pilotes (≥ 120 points) | 11 % | 12 % | 4 % | 6 % | 5 % |
+| Saisons où la dernière écurie marque | 95 % | 90 % | 89 % | 92 % | 88 % |
+| Écart 1re–dernière voiture (%) | 1,07 | 1,08 | 1,12 | 1,09 | 1,27 |
+
+## Lecture
+
+- **Constat confirmé** : une voiture ne change presque pas de rang pendant une saison (8 % des écuries gagnent 2 places ou plus ; la
+  1re saison est quasi figée). En F1 réelle, 2 à 3 écuries sur 11 bougent nettement chaque année.
+- **Augmenter le gain des évolutions ne règle rien** : toutes les écuries progressent au même rythme, l'ordre ne bouge pas.
+- **Des paquets plus gros aident un peu** (11–12 % au lieu de 8 %, 1re saison moins figée) mais **l'objectif n'est pas atteint**, et
+  l'équilibre se dégrade sur un point (séries de 5 titres : 0 → 20 % à × 2).
+- Cause probable : la progression d'un projet est une part de l'écart à la frontière, la même pour tous à compétence égale ; rien ne
+  crée de différence nette entre écuries pendant la saison. Il faut une mécanique qui différencie (proposition au porteur), pas un
+  coefficient. **Aucun réglage n'est changé.**
