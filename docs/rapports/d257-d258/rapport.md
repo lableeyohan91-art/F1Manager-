@@ -108,6 +108,12 @@ D-259 applique les trois propositions ci-dessus : préparation du moteur **sous 
 exigeant (demi-saison, famille adoptée par 2 écuries, avance due à l'architecture ≥ 1 point), découvertes à 30 % seulement liées au
 savoir fondamental. Mesures **indicatives** (D-120), 8 parties par case pour l'effort, 12 × 20 saisons pour le reste.
 
+**Correction après mesure (03/12).** La suite de tests a révélé un bug de D-259 : l'année où la préparation commence (annonce en
+cours d'année), les usines avaient déjà engagé leur développement et **dépassaient le plafond** (Ferrari 215,8 M€, Red Bull 218,8 M€,
+Mercedes 206,2 M€ pour 200,2). Corrigé : la part qui ne tient plus sous le plafond cette année-là se paie hors plafond. **Les mesures
+ci-dessous ont été faites avant la correction** : la première année, les usines ont dépensé un peu plus qu'elles n'auraient dû, ce qui
+a pu avantager légèrement les efforts soutenu et maximal. Les conclusions restent indicatives ; à remesurer dans la grande campagne.
+
 ### 5.1 Effort de préparation du moteur (sous plafond)
 
 Place moyenne au championnat constructeurs dans les saisons du nouveau moteur (`place`, plus petit = mieux), avance du moteur en

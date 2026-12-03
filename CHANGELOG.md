@@ -1217,6 +1217,11 @@ Aucun code à ce stade.
 - Découvertes possibles pendant toute recherche (≈ 1,9 par saison sur la grille), annoncées publiquement ; report à 50 % d'une découverte faite pour un règlement rejeté.
 - Changement d'architecture en cours d'ère (26 semaines, 25 M€, une fois par règlement) : carte « Architecture actuelle » dans Voiture → Recherche et avenir. Format de sauvegarde 53.
 
+### Corrigé
+- D-259 : l'année où la préparation du moteur commence, les usines dépassaient le plafond (jusqu'à 218,8 M€ pour 200) car leur
+  développement était déjà engagé. La part qui ne tient plus sous le plafond se paie désormais hors plafond (test « aucun dépassement
+  involontaire du plafond »). Les mesures D-259 du rapport ont été faites avant cette correction.
+
 ### Modifié (interface, demandes du porteur du 02/12)
 - Messages : la liste de gauche ne montre que le thème (badge) et le titre ; l'expéditeur et la date restent dans la partie droite.
 - Pastille rouge sur l'onglet Messages : nombre de nouveaux messages (non lus, plus les demandes à traiter).

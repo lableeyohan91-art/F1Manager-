@@ -393,6 +393,19 @@ function passerPeriode(monde: Monde, e: Ecurie, fi: Finances): void {
     // D-254 : moteurs achetés à un motoriste (écurie cliente), hors plafond.
     moteurClient: coutMoteurClient(monde, e.id) / n,
   };
+  // D-259 (correction du 03/12) : la préparation commence en cours d'année (annonce de la génération), quand l'écurie a déjà engagé une
+  // grande partie de son développement. La part qui ne tient plus sous le plafond cette période se paie hors plafond (comme avant D-259)
+  // au lieu de faire dépasser le plafond (dépassement involontaire mesuré jusqu'à 18 M€ en 2028).
+  if (depenses.moteurPlafonne > 0) {
+    const autres = depenses.personnelPlafonne + depenses.departements + depenses.operations + depenses.entretien + depenses.developpement;
+    // Frais fixes plafonnés des périodes suivantes de l'année (même décompte que `enveloppeRestante`), réservés d'avance.
+    const apres = Math.max(0, n - 1 - Math.floor((monde.date.semaine - 1) / 4));
+    const fixesApres = apres * (fixes.personnelPlafonne + fixes.departements + fixes.operations + fixes.entretien) / n;
+    const place = Math.max(0, plafond(monde) * (1 - MARGE_SECURITE_PLAFOND) - totalPlafonne(c) - autres - fixesApres);
+    const sous = Math.min(depenses.moteurPlafonne, place);
+    depenses.programmeMoteur += depenses.moteurPlafonne - sous;
+    depenses.moteurPlafonne = sous;
+  }
   if (fi.depensesTechniques) fi.depensesTechniques.aPayerMEUR = 0;
   for (const [k, v] of Object.entries(recettes)) (c as unknown as Record<string, number>)[k] = ((c as unknown as Record<string, number>)[k] ?? 0) + v;
   for (const [k, v] of Object.entries(depenses)) (c as unknown as Record<string, number>)[k] = ((c as unknown as Record<string, number>)[k] ?? 0) + v;
