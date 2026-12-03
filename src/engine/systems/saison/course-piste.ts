@@ -469,7 +469,7 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
   if (t <= 1) {
     for (const id of ordre) {
       const p = partants.get(id);
-      if (!p || p.manuel || p.assiste || p.ordres?.length) continue;
+      if (!p || p.manuel || p.ordres?.some((o) => o.tour <= 1)) continue;
       const { attaque: _a, defense: _d, duel: _u, ...reste } = p.consignes;
       p.consignes = { ...reste, batterie: reste.batterie === 'conservatrice' ? 'neutre' : reste.batterie };
     }
@@ -477,8 +477,12 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
   }
   ordre.forEach((id, i) => {
     const p = partants.get(id), v = e.voitures[id]!;
-    // Une voiture qui a reçu des ordres (joueur) garde ses consignes : l'IA ne les remplace pas.
-    if (!p || p.manuel || p.assiste || p.ordres?.length) return;
+    // Mode manuel : le joueur décide de tout. Sinon (D-260, correction du 03/12) : le muret ne touche pas aux consignes que le joueur a
+    // fixées lui-même par un ordre, mais continue de gérer les autres (avant : un seul ordre, ou le mode assisté, coupait toute la gestion
+    // automatique de la lutte, attaque forte et défense comprises, et pénalisait le joueur sans qu'il le sache).
+    if (!p || p.manuel) return;
+    const fixes = new Set<string>();
+    for (const o of p.ordres ?? []) if (o.tour <= t && o.consignes) for (const k of Object.keys(o.consignes)) fixes.add(k);
     // D-260 (A2) : le muret ne réagit pas à chaque tour ; sans réaction, il garde les consignes du tour précédent (un tour de retard).
     if (p.reactionMuret !== undefined && !e.projection && !tirage(`${id}|m${t}`).chance(p.reactionMuret)) return;
     const gapAv = i > 0 ? v.temps - e.voitures[ordre[i - 1]!]!.temps : Infinity;
@@ -486,11 +490,13 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     const lutte = gapAv < DUEL.ecartLutteS || gapAr < DUEL.ecartS;
     const c = p.consignes;
     const batterie = c.batterie === 'neutre' || c.batterie === 'conservatrice' ? (!lutte && v.reserve < DUEL.reserveRecharge ? 'conservatrice' : 'neutre') : c.batterie;
-    p.consignes = {
-      ...c, batterie, duel: lutte,
+    const muret: Partial<ConsignesCourse> = {
+      batterie, duel: lutte,
       attaque: gapAv < DUEL.ecartS ? 'forte' : 'moyenne',
       defense: gapAr < DUEL.ecartS && e.tours - t + 1 <= e.tours * DUEL.partDefense ? 'toujours' : 'neutre',
     };
+    for (const k of fixes) delete (muret as Record<string, unknown>)[k];
+    p.consignes = { ...c, ...muret };
   });
 }
 
