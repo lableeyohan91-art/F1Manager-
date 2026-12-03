@@ -40,7 +40,7 @@ import { niveauEffectif } from '../economie/infrastructures';
 import { forceEcurie, teamPrincipal } from '../humain/decision';
 import { proposerPiste } from '../monoplaces/dilemmes';
 import { avantProjets, intensitePercue, programmes, propositions, reglementAnnonce, reglementConnu, reglementEnVigueur, reglements, savoir, savoirApplicable, savoirExistant } from './acces';
-import { fixerArchitectures, intersaison, reconcevoir } from '../monoplaces/conception';
+import { fixerArchitectures, intersaison, reconcevoir, tirerComprehension } from '../monoplaces/conception';
 import { facteurRechercheSoufflerie } from '../monoplaces/soufflerie';
 import { DOMAINES_SOUFFLERIE } from '../../balance/monoplaces';
 import { DATE_DEPART } from '../../balance/monde';
@@ -792,6 +792,8 @@ export const systemeTechnique: Systeme = {
       for (const e of ecuriesActives(monde)) appliquerSaisonSuivante(monde, e);
       // Phase 12a : voiture de l'année (chaque pièce se rapproche de sa frontière, savoir de la saison suivante compris).
       if (date.annee > DATE_DEPART.annee) intersaison(monde, ecuriesActives(monde));
+      // D-261 (prototype) : déficit de compréhension de la voiture de l'année.
+      tirerComprehension(monde, ecuriesActives(monde));
     }
     if (date.semaine === 2) {
       vieillirSavoir(monde);

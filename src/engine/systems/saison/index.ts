@@ -50,6 +50,7 @@ import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './ess
 import { commandeStyleStrategie, stratege } from './stratege';
 import { commandeConsigneEquipe, commandeOrdreCourse, commandePlansCourse, commandeOrdreQualif, commandePlanQualif, commandeRegarderCourse, commandeStrategieCourse, motifConsigneEquipe } from './direct';
 import { fiabiliteVoiture, piecesInstallees } from '../monoplaces/physique';
+import { fondreComprehension } from '../monoplaces/conception';
 import { ADUO, MECANIQUE, MOTORISTE_PUISSANCE } from '../../balance/monoplaces';
 import { appliquerPenalites, pannesElements, penaliteEnAttente, perteMecaPct } from '../monoplaces/mecanique';
 import { profilMoteur, rattrapageMoteur } from '../monoplaces/moteur-reforme';
@@ -536,6 +537,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
   ];
   gp.resultats = resultats;
   gp.termine = true;
+  fondreComprehension(monde); // D-261 (prototype) : l'équipe comprend mieux sa voiture après chaque course
   // Expérience, apprentissage de la pluie, affinités (D-106, D-108).
   apresGrandPrix(monde, circuit, gp.id, gp.pluie, calcul.map((c) => {
     const r = resultats.find((x) => x.pilote === c.p.id);

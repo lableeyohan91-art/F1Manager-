@@ -619,6 +619,8 @@ export interface Voiture {
   fiabilite: number;
   gestionPneus: number;
   verification: string;
+  /** D-261 (prototype) : déficit de compréhension de la voiture de l'année (points d'indice), qui fond course après course. */
+  deficitComprehension?: number;
 }
 
 /**
@@ -698,6 +700,8 @@ export interface Fabrication {
 
 export interface ProjetConception {
   id: string;
+  /** D-261 (prototype) : projet « ambitieux » (plus long et cher ; réussite ou déception tirée à la fin de la conception). */
+  ambitieux?: boolean;
   /** D-242 : projet de RECHERCHE (horizon : « suivante » ou identifiant d'un règlement futur) ; absent : projet de conception. */
   recherche?: string;
   ecurie: string;

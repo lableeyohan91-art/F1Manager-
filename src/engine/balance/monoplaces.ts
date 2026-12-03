@@ -243,6 +243,23 @@ export const INTERSAISON = { progression: 0.15 };
  * frontière comblée par un projet × facteur, bornée à `progressionMax`. Le total de l'année reste du même ordre ; chaque pièce se sent.
  */
 export const PAQUETS = { facteur: 1, progressionMax: 0.6 };
+
+/**
+ * D-261, piste 1 (PROTOTYPE DE MESURE, paramètre d'expérience `pari.actif` : 0 = désactivé) — projet « ambitieux » : durée et coût de
+ * conception × `facteurDuree` ; à la fin de la conception, réussite (gain × `gainReussite`) ou déception (gain × `gainDeception`).
+ * Chance de réussite = `chanceBase` + `chanceParPoint` × (corrélation du responsable du pôle − 12), bornée [`chanceMin`, `chanceMax`].
+ * IA (et domaine délégué) : probabilité de choisir l'ambitieux = `iaBase`, + `iaDistancee` si l'écurie est distancée, − `iaDominante` si
+ * elle mène. Valeurs PROVISOIRES.
+ */
+export const PARI_EVOLUTION = { facteurDuree: 2, gainReussite: 2.5, gainDeception: 0.3, chanceBase: 0.5, chanceParPoint: 0.025, chanceMin: 0.25, chanceMax: 0.8,
+  iaBase: 0.3, iaDistancee: 0.3, iaDominante: 0.2 };
+/**
+ * D-261, piste 2 (PROTOTYPE DE MESURE, paramètre d'expérience `comprehension.actif` : 0 = désactivé) — déficit de compréhension de la
+ * voiture neuve (points d'indice de voiture), tiré à la semaine 1 : moyenne `moyenne`, écart type `ecart`, jamais négatif ; × `facteurReforme`
+ * l'année d'un nouveau règlement ; × (1 − `reductionParPoint` × (corrélation moyenne des pôles − 12)). Après chaque Grand Prix, il fond
+ * de `fonteBase` + `fonteParPoint` × (corrélation − 12) du déficit restant (bornée [`fonteMin`, `fonteMax`]). Valeurs PROVISOIRES.
+ */
+export const COMPREHENSION = { moyenne: 0.6, ecart: 0.5, facteurReforme: 2, reductionParPoint: 0.03, fonteBase: 0.08, fonteParPoint: 0.01, fonteMin: 0.03, fonteMax: 0.2 };
 /**
  * D-248 — rattrapage dans une ère (porteur, 01/12 : « une grosse écurie à 16 passe à 17 en un an ; une moyenne à 12 passe à 15 : forcément
  * elle fait le gap ») : la part de l'écart comblée par un projet est multipliée par 1 + `force` × min(1, retard / `echelle`), le retard

@@ -55,7 +55,8 @@ export function poidsVoiture(circuit: Pick<Circuit, 'exigences' | 'altitudeM' | 
 export function indiceSurCircuit(monde: Monde, ecurie: Ecurie, circuit: Circuit, mois?: number, voiture = 1): number {
   const v = voitureDe(monde, ecurie.id);
   const ecart = ecartTempsPct(parametresVoiture(monde, ecurie, voiture), circuit, mois) * COURSE_PHYSIQUE.echelle;
-  return INDICE_PHYSIQUE.base - ecart / ECART_VOITURE_PAR_POINT + INDICE_PHYSIQUE.poidsPneusDirect * poidsVoiture(circuit).gestionPneus * (v.gestionPneus - INDICE_PHYSIQUE.notePneusReference);
+  // D-261 (prototype) : déficit de compréhension de la voiture de l'année (0 si le prototype est désactivé).
+  return INDICE_PHYSIQUE.base - ecart / ECART_VOITURE_PAR_POINT + INDICE_PHYSIQUE.poidsPneusDirect * poidsVoiture(circuit).gestionPneus * (v.gestionPneus - INDICE_PHYSIQUE.notePneusReference) - (v.deficitComprehension ?? 0);
 }
 
 /** Indice moyen sur les circuits du vivier (ou tous ceux qui ont des sensibilités) : sert aux statistiques et aux estimations. */
@@ -69,7 +70,7 @@ function calculerIndiceMoyen(monde: Monde, ecurie: Ecurie): number {
   const p = parametresVoiture(monde, ecurie);
   let s = 0;
   for (const c of circuits) s += INDICE_PHYSIQUE.base - (ecartTempsPct(p, c) * COURSE_PHYSIQUE.echelle) / ECART_VOITURE_PAR_POINT + INDICE_PHYSIQUE.poidsPneusDirect * poidsVoiture(c).gestionPneus * (v.gestionPneus - INDICE_PHYSIQUE.notePneusReference);
-  return s / circuits.length;
+  return s / circuits.length - (v.deficitComprehension ?? 0);
 }
 
 /**
