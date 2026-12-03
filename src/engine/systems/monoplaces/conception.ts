@@ -445,7 +445,7 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
     const P = PARI_EVOLUTION, cor = correlation(monde, e.id, pole);
     const chance = borner(P.chanceBase + P.chanceParPoint * (cor - 12), P.chanceMin, P.chanceMax);
     const reussi = tirageLocal(monde, 'monoplaces.pari', p.id).chance(chance);
-    q *= reussi ? P.gainReussite : P.gainDeception;
+    q *= reussi ? parametre(monde, 'pari.gainReussite', P.gainReussite) : P.gainDeception;
     ajouterEvenement(monde, {
       type: 'conception.pari_resultat', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 2, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],
       contexte: { projet: p.id, piece: type, reussi, chance: r2(chance), correlation: cor },
@@ -1006,7 +1006,8 @@ export function tirerComprehension(monde: Monde, ecuries: Ecurie[]): void {
   for (const e of ecuries) {
     const v = (Object.values(table(monde, TABLES.voitures)) as unknown as Voiture[]).find((x) => x.ecurie === e.id);
     if (!v) continue;
-    const brut = Math.max(0, tirageLocal(monde, 'monoplaces.comprehension', e.id, monde.date.annee).normale(C.moyenne, C.ecart));
+    const echelle = parametre(monde, 'comprehension.echelle', 1); // laboratoire : amplitude du déficit
+    const brut = Math.max(0, tirageLocal(monde, 'monoplaces.comprehension', e.id, monde.date.annee).normale(C.moyenne * echelle, C.ecart * echelle));
     const d = r2(brut * reforme * Math.max(0, 1 - C.reductionParPoint * (correlationEquipe(monde, e.id) - 12)));
     v.deficitComprehension = d;
     ajouterEvenement(monde, {
