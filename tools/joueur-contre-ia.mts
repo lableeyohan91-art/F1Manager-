@@ -64,6 +64,7 @@ for (let g = g0; g < g0 + ng; g++) {
     for (const d of DOMAINES) eng.executerCommandeJoueur(mo, m, { type: 'joueur.deleguer', auteur: tp, parametres: { ecurie: ID, domaine: d, actif: V !== 'PASSIF' } });
   }
   const saisons: any[] = [];
+  const vus = new Set<string>(); const courses2: any[] = [];
   let ordresTotal = 0, courses = 0;
   const debut = m.date.annee;
   while (m.date.annee < debut + S) {
@@ -82,6 +83,17 @@ for (let g = g0; g < g0 + ng; g++) {
       }
     }
     mo.avancerUneSemaine(m);
+    // 03/12 (porteur : progression course par course) : chaque Grand Prix couru, places des deux pilotes, rang constructeurs après la
+    // course et rang de la voiture sur le circuit.
+    for (const gp of Object.values(eng.table(m, eng.TABLES.grandsPrix)) as any[]) {
+      if (!gp.termine || vus.has(gp.id)) continue;
+      vus.add(gp.id);
+      const rs = gp.resultats.filter((r: any) => r.ecurie === ID);
+      const s = eng.table(m, eng.TABLES.saisons)[`ssn_${gp.saison}`] as any;
+      const cl = s ? [...s.constructeurs].sort((a: any, b: any) => b.points - a.points) : [];
+      courses2.push({ saison: gp.saison, manche: gp.manche, positions: rs.map((r: any) => r.position), points: rs.reduce((a: number, r: any) => a + r.points, 0),
+        rangVoiture: rs.length ? Math.min(...rs.map((r: any) => r.rangVoiture)) : null, rangConstructeurs: cl.findIndex((x: any) => x.ecurie === ID) + 1 });
+    }
     if (m.date.semaine === 1) {
       const s = eng.table(m, eng.TABLES.saisons)[`ssn_${m.date.annee - 1}`] as any;
       if (s) {
@@ -92,7 +104,7 @@ for (let g = g0; g < g0 + ng; g++) {
       }
     }
   }
-  sortie.push({ graine: g, ecurie: ID, variante: V, saisons, ordresParCourse: courses ? ordresTotal / courses : 0, joueur: m.joueur?.etat ?? null });
+  sortie.push({ graine: g, ecurie: ID, variante: V, saisons, ordresParCourse: courses ? ordresTotal / courses : 0, courses: courses2, joueur: m.joueur?.etat ?? null });
   console.error(`graine ${g} terminée`);
 }
 console.log(JSON.stringify(sortie));
