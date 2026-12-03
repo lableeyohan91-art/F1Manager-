@@ -5,6 +5,9 @@
  * Sortie JSON, course par course : points, place, abandon, pluie au départ ou en course, circuit, stratégie suivie (composés), place de départ.
  * Usage : npx tsx tools/banc-course-complet.mts <écurie> <graine> <nb graines> [réglages k=v,...] > sortie.json
  * Variante unique : VARIANTES=neutre,conduiteAgressive (sinon toutes).
+ * MODE (facultatif) : « ia » (défaut : écurie de l'IA ; son muret gère lui-même batterie en duel, attaque et défense pendant la course) ;
+ * « simule » : l'écurie est celle du joueur, tout délégué, courses simulées (plan simple : les consignes d'avant-course tiennent toute la
+ * course) ; « manuel » : courses jouées en mode manuel sans aucun ordre (le plan préparé s'exécute, rien d'automatique).
  */
 import { resolve } from 'node:path';
 const racine = resolve('.');
@@ -14,6 +17,8 @@ const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
 const [ID, g0, ng] = [process.argv[2] ?? 'eq_alpine', Number(process.argv[3] ?? 1), Number(process.argv[4] ?? 5)];
 const PARAMS: Record<string, number> = Object.fromEntries((process.argv[5] ?? '').split(',').filter(Boolean).map((x) => { const [k, v] = x.split('='); return [k!, Number(v)]; }));
 const N = 'neutre';
+const MODE = process.env.MODE ?? 'ia';
+const DOMAINES: string[] = [...eng.DOMAINES_DELEGATION];
 const variantes: Record<string, Record<string, unknown>> = {
   neutre: {},
   conduiteAgressive: { conduite: 'agressive' }, conduiteConservatrice: { conduite: 'conservatrice' },
@@ -37,10 +42,19 @@ for (let g = g0; g < g0 + ng; g++) {
     const m = sc.creerMonde(g), mo = sc.creerMoteur();
     m.parametres = { ...(m.parametres ?? {}), ...PARAMS };
     const annee = m.date.annee;
+    if (MODE !== 'ia') {
+      eng.executerCommandeJoueur(mo, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: ID, prenom: 'Joueur', nom: 'Banc' } });
+      const tp = eng.teamPrincipal(m, ID).id;
+      for (const d of DOMAINES) eng.executerCommandeJoueur(mo, m, { type: 'joueur.deleguer', auteur: tp, parametres: { ecurie: ID, domaine: d, actif: true } });
+    }
     // Consigne remise chaque semaine (un changement de titulaire en cours de saison est couvert).
     for (let w = 0; w < 53; w++) {
       const tit = Object.values(eng.table(m, eng.TABLES.personnes)).filter((p: any) => p.statut === 'actif' && p.ecurie === ID && p.poste === 'pilote_titulaire');
       eng.table(m, eng.TABLES.ecuries)[ID].consignesCourse = Object.fromEntries(tit.map((p: any) => [p.id, { conduite: N, batterie: N, carburant: N, pneus: N, ...v }]));
+      if (MODE === 'manuel') {
+        const gp = (Object.values(eng.table(m, eng.TABLES.grandsPrix)) as any[]).find((x) => !x.termine && x.saison === m.date.annee && x.semaine === m.date.semaine);
+        if (gp) gp.direct = { ordres: [], pilotees: [ID] };
+      }
       mo.avancer(m, 1);
     }
     const s = eng.table(m, eng.TABLES.saisons)[`ssn_${annee}`];
@@ -55,7 +69,7 @@ for (let g = g0; g < g0 + ng; g++) {
       };
     });
     const cl = [...(s?.constructeurs ?? [])].sort((a: any, b: any) => b.points - a.points);
-    sortie.push({ graine: g, ecurie: ID, variante: nom, rang: cl.findIndex((x: any) => x.ecurie === ID) + 1, courses });
+    sortie.push({ graine: g, ecurie: ID, variante: nom, mode: MODE, rang: cl.findIndex((x: any) => x.ecurie === ID) + 1, courses });
   }
   process.stderr.write(`graine ${g} terminée\n`);
 }
