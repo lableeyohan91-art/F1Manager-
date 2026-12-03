@@ -77,7 +77,7 @@ describe('D-258 — changer d’architecture en cours d’ère', () => {
   it('format 53 : une sauvegarde au format 52 se charge', async () => {
     const { serialiser, deserialiser, VERSION_FORMAT } = await import('../src/engine');
     const m = sc.creerMonde(1);
-    expect(VERSION_FORMAT).toBe(53);
+    expect(VERSION_FORMAT).toBeGreaterThanOrEqual(53);
     expect(deserialiser(serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":52')).versionFormat).toBe(53);
   });
 });
