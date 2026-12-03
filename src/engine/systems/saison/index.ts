@@ -468,6 +468,8 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       // D-256 : énergie du moteur (recharge de la batterie).
       energieMoteur: PROFIL_MOTEUR.rechargeParPoint * energieDe(monde, c.e),
       ecurie: c.e.id, style: c.st.style, lecture: c.st.lecture, delaiMeteo: c.st.delaiMeteo, bruitEstimation: c.st.bruit,
+      // D-260 : réactivité du muret et lecture des neutralisations (compétence du directeur sportif).
+      reactionMuret: c.st.reaction, lectureNeutralisation: c.st.lectureNeutralisation,
       // D-203 : voitures pilotées par le joueur (mode assisté ou manuel) : aucune décision automatique.
       ...(gp.direct?.pilotees?.includes(c.e.id) ? { manuel: true } : {}), ...(gp.direct?.assistees?.includes(c.e.id) ? { assiste: true } : {}),
       // Phase 13e : ordres donnés en direct par le joueur (arrêt, consignes), au tour où ils s'appliquent.

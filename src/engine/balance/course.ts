@@ -150,6 +150,24 @@ export const TACTIQUES = {
 export const DUEL = { ecartS: 1, toursMin: 2, bonusAttaque: 0.25, bonusBatterie: 0.35, coutBatterie: 2, bonusDefense: 0.22, ecartLutteS: 1.5, reserveRecharge: 2, partDefense: 0.3 };
 
 /**
+ * D-260 (porteur, 03/12 : « la priorité numéro 1, c'est que le joueur ait une plus-value par rapport à l'IA ») — le muret automatique
+ * dépend de la compétence « stratégie » du directeur sportif (s = stratégie − STRATEGE.reference), pour toutes les écuries, y compris
+ * celle du joueur quand il laisse faire ; une décision donnée par le joueur lui-même n'est pas concernée.
+ *   A2 : chance par tour que le muret remette à jour les consignes de lutte (batterie, attaque, défense) : reactionBase + reactionParPoint ×
+ *        s, bornée [reactionMin, reactionMax] (sinon il garde celles du tour précédent : un tour de retard) ; chance de voir l'occasion d'un
+ *        arrêt au premier tour d'une neutralisation : neutralisationBase + neutralisationParPoint × s, bornée [neutralisationMin,
+ *        neutralisationMax] (sinon l'occasion est manquée).
+ *   A3 : l'assistance batterie en duel n'est plus gratuite : tant qu'elle est active et qu'une voiture est à moins de DUEL.ecartS devant
+ *        ou derrière, elle consomme `veilleDuel` unités de réserve par tour (en plus du coût de chaque attaque ou défense).
+ * Valeurs PROVISOIRES (D-120), objectif : joueur attentif ≥ +10 % de points face à l'automatique (campagne G).
+ */
+export const MURET = {
+  reactionBase: 0.6, reactionParPoint: 0.04, reactionMin: 0.3, reactionMax: 0.95,
+  neutralisationBase: 0.7, neutralisationParPoint: 0.04, neutralisationMin: 0.35, neutralisationMax: 0.95,
+  veilleDuel: 0.3,
+};
+
+/**
  * Carburant et batterie (fiche §4) : marge de carburant (part de la course) ; perte par tour de carburant manquant (économie forcée,
  * % du tour · tour) ; réserve de batterie (unités) et perte par tour quand elle est vide (recharge forcée, % du tour).
  */

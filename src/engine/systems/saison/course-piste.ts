@@ -5,7 +5,7 @@
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
-import { ARRETS, DEGATS, DUEL, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, DEGATS, DUEL, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
@@ -78,6 +78,8 @@ export interface Partant {
   energieMoteur?: number;
   /** 13d : écurie (pas d'undercut contre son coéquipier), style du stratège, chance par tour de voir une occasion, délai météo ajouté. */
   ecurie?: string; style?: StyleStrategie; lecture?: number; delaiMeteo?: number;
+  /** D-260 : chance par tour que le muret remette à jour les consignes de lutte ; chance de voir l'arrêt au premier tour neutralisé. */
+  reactionMuret?: number; lectureNeutralisation?: number;
   /** 13e : ordres du joueur donnés en direct (arrêt, consignes), appliqués au début du tour indiqué. */
   ordres?: OrdreCourse[];
   /** D-203, lot 7 : erreur d'estimation du stratège de l'écurie (écart type, en places). */
@@ -304,7 +306,7 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
  * qui s'arrête aux stands se fait doubler sans combat. Air perturbé et aspiration selon l'écart du tour précédent.
  */
 export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circuit: CircuitPiste, d1MasseS: number, tirage: (cle: string) => Flux): void {
-  consignesDuelIA(e, partants, e.tour + 1);
+  consignesDuelIA(e, partants, e.tour + 1, tirage);
   appliquerOrdres(e, partants, e.tour + 1);
   risqueEnCourse(e, partants, e.tour + 1, tirage);
   if (e.neutralisation) { tourNeutralise(e, partants, circuit, d1MasseS, tirage); return; }
@@ -315,6 +317,9 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
   decisionsStrategie(e, partants, t, prevOrdre, ecartDevant, tirage, circuit, d1MasseS);
   // D-252 : duel (tours de suite près de la voiture devant).
   for (const id of prevOrdre) { const x = e.voitures[id]!; x.duelTours = (ecartDevant.get(id) ?? Infinity) < DUEL.ecartS ? (x.duelTours ?? 0) + 1 : 0; }
+  // D-260 (A3) : voitures au contact (à moins de DUEL.ecartS de la voiture devant ou derrière).
+  const contact = new Set<string>();
+  prevOrdre.forEach((id, i) => { if ((ecartDevant.get(id) ?? Infinity) < DUEL.ecartS) { contact.add(id); if (i > 0) contact.add(prevOrdre[i - 1]!); } });
   const propre = new Map<string, { fin: number; arret: boolean; tourS: number }>();
   for (const id of prevOrdre) {
     const v = e.voitures[id]!, p = partants.get(id)!;
@@ -436,6 +441,8 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
       v.usureEq = (v.usureEq ?? 0) + mauvais * facteurConsigneUsure(p.consignes) * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
     }
     if (v.deploie) v.reserve -= CONSIGNES.batterie.deploiement.energie;
+    // D-260 (A3) : l'assistance en duel active consomme la réserve tant qu'une voiture est au contact (devant ou derrière).
+    if ((p.consignes.batterie === 'agressive' || p.consignes.duel !== false) && contact.has(id)) v.reserve -= MURET.veilleDuel;
     v.reserve = Math.max(0, Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p)));
     v.carburantUtilise = (v.carburantUtilise ?? 0) + CONSIGNES.carburant[p.consignes.carburant].conso;
     v.tour = t;
@@ -454,7 +461,7 @@ export function enDuelDe(v: EtatVoiture): boolean { return (v.duelTours ?? 0) >=
  * règles que le joueur : attaque forte en duel, batterie gardée pour les luttes et rechargée en douceur ailleurs, défense « toujours »
  * en fin de course quand une voiture est juste derrière. Écarts du tour précédent (ce que voit le muret).
  */
-function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: number): void {
+function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: number, tirage: (cle: string) => Flux): void {
   if (e.neutralisation) return;
   const ordre = e.ordre.filter((id) => e.voitures[id]!.enCourse);
   // Premier tour : consignes de lutte remises à leur valeur de départ (l'IA part toujours ainsi) : une course rejouée avec les mêmes
@@ -472,6 +479,8 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     const p = partants.get(id), v = e.voitures[id]!;
     // Une voiture qui a reçu des ordres (joueur) garde ses consignes : l'IA ne les remplace pas.
     if (!p || p.manuel || p.assiste || p.ordres?.length) return;
+    // D-260 (A2) : le muret ne réagit pas à chaque tour ; sans réaction, il garde les consignes du tour précédent (un tour de retard).
+    if (p.reactionMuret !== undefined && !e.projection && !tirage(`${id}|m${t}`).chance(p.reactionMuret)) return;
     const gapAv = i > 0 ? v.temps - e.voitures[ordre[i - 1]!]!.temps : Infinity;
     const gapAr = i < ordre.length - 1 ? e.voitures[ordre[i + 1]!]!.temps - v.temps : Infinity;
     const lutte = gapAv < DUEL.ecartLutteS || gapAr < DUEL.ecartS;
@@ -938,7 +947,8 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
       const seuilFait = (p.style ? STYLES_STRATEGIE[p.style].partRelaisSc : N.partRelaisArret) * v.plan[v.relais]!;
       if (e.projection || !p.style) { if (v.tourRelais + 1 >= seuilFait) replanifier(e, v, p, v.tourRelais + 1, e.tours - t); }
       // D-203, lots 7-8 : au premier tour neutralisé, le stratège projette « s'arrêter maintenant » contre « rester en piste ».
-      else if (premier && v.tourRelais + 1 >= N.partRelaisMinEvaluation * v.plan[v.relais]!) {
+      // D-260 (A2) : le stratège peut ne pas voir l'occasion (compétence) : l'arrêt n'est alors pas évalué.
+      else if (premier && v.tourRelais + 1 >= N.partRelaisMinEvaluation * v.plan[v.relais]! && tirage(`${id}|ln${t}`).chance(p.lectureNeutralisation ?? 1)) {
         const est = estimerDecision(e, partants, circuit, d1MasseS, id, { arret: v.composes[v.relais + 1] }, t) + tirage(`${id}|n${t}`).normale(0, p.bruitEstimation ?? EVALUATION.bruitBase);
         if (est >= seuilDecision(p.style, ordre.indexOf(id) + 1) - N.bonusEvaluationNeutralisation) replanifier(e, v, p, v.tourRelais + 1, e.tours - t);
       }

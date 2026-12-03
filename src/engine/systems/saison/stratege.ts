@@ -3,7 +3,7 @@
  * décision en course (choisi par le joueur avec la commande `course.style`, sinon selon la personnalité) et qualité (compétence
  * stratégie). Les décisions elles-mêmes sont prises tour par tour dans course-piste.ts, avec la même règle pour toutes les écuries.
  */
-import { EVALUATION, STRATEGE, STYLES_STRATEGIE } from '../../balance/course';
+import { EVALUATION, MURET, STRATEGE, STYLES_STRATEGIE } from '../../balance/course';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
 import { table, type Monde } from '../../core/monde';
@@ -13,7 +13,8 @@ export function directeurSportif(monde: Monde, idEcurie: string): Personne | und
   return (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === idEcurie && p.poste === 'directeur_sportif');
 }
 
-export interface Stratege { style: StyleStrategie; lecture: number; facteurEstimation: number; delaiMeteo: number; /** D-203 : erreur d'estimation d'une décision (écart type, places). */ bruit: number }
+export interface Stratege { style: StyleStrategie; lecture: number; facteurEstimation: number; delaiMeteo: number; /** D-203 : erreur d'estimation d'une décision (écart type, places). */ bruit: number;
+  /** D-260 : chance par tour de remettre à jour les consignes de lutte ; chance de voir l'arrêt sous neutralisation. */ reaction: number; lectureNeutralisation: number }
 
 /** Style et qualité du stratège d'une écurie. */
 export function stratege(monde: Monde, e: Ecurie): Stratege {
@@ -27,6 +28,8 @@ export function stratege(monde: Monde, e: Ecurie): Stratege {
     facteurEstimation: Math.min(S.estimationMax, Math.max(S.estimationMin, 1 - S.estimationParPoint * d)),
     delaiMeteo: STYLES_STRATEGIE[style].meteoDelai - S.meteoParPoint * d,
     bruit: Math.min(EVALUATION.bruitMax, Math.max(EVALUATION.bruitMin, EVALUATION.bruitBase * (1 - EVALUATION.bruitParPoint * d))),
+    reaction: Math.min(MURET.reactionMax, Math.max(MURET.reactionMin, MURET.reactionBase + MURET.reactionParPoint * d)),
+    lectureNeutralisation: Math.min(MURET.neutralisationMax, Math.max(MURET.neutralisationMin, MURET.neutralisationBase + MURET.neutralisationParPoint * d)),
   };
 }
 
