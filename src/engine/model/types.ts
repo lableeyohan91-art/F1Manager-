@@ -772,8 +772,7 @@ export interface ConsigneEquipe { tour: number; ecurie: string; priorite: string
 export type ModeCourse = 'automatique' | 'assiste' | 'manuel';
 
 /** Phase 13d : style du stratège en course. */
-/** D-262 : prudent, normal (équilibré), opportuniste (offensif), agressif. */
-export type StyleStrategie = 'prudent' | 'equilibre' | 'offensif' | 'agressif';
+export type StyleStrategie = 'prudent' | 'equilibre' | 'offensif';
 
 /** Phase 13b+ : programme d'une séance d'essais libres. */
 export type ProgrammeEssais = 'reglages' | 'longsRelais' | 'simulationQualif' | 'apprentissage' | 'essaiPiece' | 'jeunePilote';

@@ -41,7 +41,7 @@ import { avecVivier, circuitsDeLaSaison, moisDeSemaine } from './calendrier';
 import { partRecherche } from '../technique/acces';
 import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, numeroVoiture, pilotesTitulaires, voitureDe } from './performance';
 import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, courirTours, coutRelais, facteurUsure, meilleureStrategie, motifStrategie, strategiesPossibles, tempsTourS, toursCourse, type Compose, type EquipeArret, type Train } from './course-tours';
-import { AFFICHAGE_TRAFIC, ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, STRATEGIES_VARIEES, STYLES_STRATEGIE, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS, QUALIF_CHRONO } from '../../balance/course';
+import { AFFICHAGE_TRAFIC, ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, STRATEGIES_VARIEES, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS, QUALIF_CHRONO } from '../../balance/course';
 import { victoireSurprise } from './chronique';
 import { debutSeanceS, geneAttendue, humiditesQualif, qualifierChrono, type FenetrePiste, type ResultatQualif } from './qualif-chrono';
 import { apresEssais, choisirStrategie, dotation, objectifChampionnat, philosophie } from './trains';
@@ -311,10 +311,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const el = essais.get(p.id);
     const st = strateges.get(e.id)!;
     const f = tirageLocal(monde, 'course', gp.id, p.id);
-    // D-262 : sans consigne propre, une écurie de l'IA roule selon le style de son muret (prudent : conduite conservatrice ; agressif :
-    // conduite agressive). L'écurie du joueur garde ses consignes (ou les neutres).
-    const styleIA = !e.pilotee ? strateges.get(e.id)?.style : undefined;
-    const consignes = e.consignesCourse?.[p.id] ?? (styleIA ? { ...CONSIGNES_NEUTRES, conduite: STYLES_STRATEGIE[styleIA].conduite } : CONSIGNES_NEUTRES);
+    const consignes = e.consignesCourse?.[p.id] ?? CONSIGNES_NEUTRES;
     let course: ReturnType<typeof courirTours> | undefined;
     let piste: { strategie: ReturnType<typeof meilleureStrategie>; fReel: number; eq: EquipeArret | undefined; fEstime: number; imposee?: boolean; perteArret: number } | undefined;
     if (parTours) {
