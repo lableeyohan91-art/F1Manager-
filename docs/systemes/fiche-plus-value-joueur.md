@@ -101,3 +101,9 @@ Chaque étape : rapport avant/après dans les mêmes conditions, tous les indica
    une chance de faire mieux, ou pire) ?
 2. Quelle plus-value vise-t-on pour un joueur attentif : **+10 %** de points (sensible mais modeste), ou plus ?
 3. D'accord pour la ligne « Vos décisions : +2 places » après chaque course (elle peut aussi afficher un chiffre négatif) ?
+
+### Réponses du porteur (03/12)
+
+1. **Oui** : les domaines délégués se trompent aussi, selon la compétence du personnel (même règle que l'IA).
+2. **Oui** : objectif **+10 %** de points pour un joueur attentif face à l'automatique et face à l'IA.
+3. **Non** : pas de ligne « Vos décisions : ±N places » après chaque course. C1 est abandonné ; C2 (bilan de fin de saison) reste à discuter.
