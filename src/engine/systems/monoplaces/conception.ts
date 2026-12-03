@@ -839,9 +839,9 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
     if (!libres.length || disponible() < Math.min(...TYPES_PIECES.map(coutTotal))) continue;
     const enCours = new Set(enCoursListe.map((p) => p.type));
     const f = tirageLocal(monde, 'monoplaces.ia', e.id, monde.date.annee, monde.date.semaine);
-    // Prototype : erreurs de développement selon la compétence de conception du pôle (IA_ERREURS, paramètre `ia.erreurs`).
-    const erreurs = e.id === IA_ERREURS.ecurieExemptee ? 0 : parametre(monde, 'ia.erreurs', 0);
-    const poidsCompetence = parametre(monde, 'ia.erreursCompetence', 1);
+    // D-260 (B) : erreurs de développement du personnel selon la compétence de conception du pôle (IA_ERREURS).
+    const erreurs = e.id === IA_ERREURS.ecurieExemptee ? 0 : parametre(monde, 'ia.erreurs', IA_ERREURS.intensite);
+    const poidsCompetence = parametre(monde, 'ia.erreursCompetence', IA_ERREURS.poidsCompetence);
     const facteurErreur = (t: TypePiece) => erreurs * (poidsCompetence * borner((IA_ERREURS.competenceSansErreur - competence(monde, e.id, PIECES[t].pole as Pole)) / IA_ERREURS.etendue, 0, 1)
       + (1 - poidsCompetence) * IA_ERREURS.facteurUniforme);
     const candidats = TYPES_PIECES.filter((t) => !enCours.has(t) && libres.includes(PIECES[t].pole as Pole)).map((t) => {

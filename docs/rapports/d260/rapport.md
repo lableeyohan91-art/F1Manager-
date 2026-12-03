@@ -41,3 +41,53 @@ stratégie. « Mieux / pire » : part des courses où le pilote finit devant / d
 ## Suite
 
 - Joueur contre IA sur saisons complètes (Audy, Alpine) avec ces changements, puis étape B (erreurs de développement selon la compétence).
+
+---
+
+# Étape B : erreurs de développement du personnel (03/12/2026)
+
+## Changement
+
+Les erreurs de développement selon la compétence (prototype `IA_ERREURS`, mesuré le 27/11) sont **actives par défaut** : intensité 1,
+part de la compétence 0,5 (moitié selon la compétence du pôle, moitié uniforme, pour ne pas creuser la hiérarchie). Elles touchent toutes
+les décisions prises par le personnel, écuries de l'IA **et domaines délégués du joueur** (porteur, 03/12 : « oui »). Une décision prise
+par le joueur lui-même n'en a pas. Quand le directeur technique de l'écurie du joueur mise sur un mauvais concept, un message interne le
+signale (événement `conception.erreur_concept`, avec sa cause).
+
+## Mesure 1 : joueur qui développe lui-même contre IA (4 graines × 4 saisons, mêmes graines)
+
+« Sans erreur » = l'écurie suivie est exemptée des erreurs (approximation d'un joueur qui décide bien son développement) ; « IA » = la même
+écurie menée par l'IA, avec les erreurs. Points constructeurs par saison.
+
+| Écurie, intensité | IA (erreurs) | Sans erreur | Écart | Saisons mieux / pire |
+|---|---|---|---|---|
+| Audy, 0,5 | 60,7 pts (8,8e) | 90,8 pts (7,7e) | **+50 %** | 14 / 2 sur 16 |
+| Alpine, 0,5 | 180,1 pts (5,2e) | 197,7 pts (4,9e) | **+10 %** | 11 / 5 sur 16 |
+| Audy, 1 | 77,8 pts (8,1e) | 94,4 pts (7,2e) | **+21 %** | 10 / 6 sur 16 |
+
+L'objectif (+10 à +20 % pour un joueur attentif) est atteint ou dépassé. Avec 4 graines, le bruit est fort : l'écart entre les intensités
+0,5 et 1 pour Audy n'est pas significatif (l'intensité 1 ne fait pas « moins » d'écart en réalité). Alpine n'a pas été mesurée à 1.
+
+## Mesure 2 : équilibre entre écuries (10 graines × 10 saisons, tous les indicateurs)
+
+Fichiers complets : `donnees/equilibrage-*.md`. Principaux indicateurs :
+
+| Indicateur | Sans erreurs | Erreurs 0,5 | Erreurs 1 (retenu) |
+|---|---|---|---|
+| Champions constructeurs différents sur 10 saisons | 5,5 | 4,8 | 5,4 |
+| Champions pilotes différents sur 10 saisons | 6,1 | 5,3 | 5,9 |
+| Plus longue série de titres constructeurs | 2,9 | 3,0 | 2,5 |
+| Séries avec 5 titres consécutifs ou plus | 10 % | 0 % | 0 % |
+| Remontées (+3 places d'une saison à l'autre) | 15,1 | 12,9 | 14,4 |
+| Transitions de saison sans changement d'étage | 2 % | 4 % | 7 % |
+| Écart de performance 1re–dernière voiture (%) | 0,96 | 1,09 | 1,07 |
+| Titre encore ouvert avant la dernière manche | 31 % | 45 % | 30 % |
+| Dominations pilotes (≥ 120 points) | 8 % | 10 % | 11 % |
+| Domination constructeurs (≥ 150 points) | 18 % | 19 % | 17 % |
+| Saisons où la dernière écurie marque | 98 % | 92 % | 95 % |
+| Vainqueurs de GP différents par saison | 8,4 | 8,4 | 8,3 |
+
+Lecture : l'intensité 1 garde l'équilibre proche de la référence (champions, remontées, séries). Défavorable : un peu plus de saisons
+sans changement d'étage (2 → 7 %) et de dominations pilotes (8 → 11 %), un écart de performance un peu plus grand. L'intensité 0,5 donne
+un titre plus souvent ouvert (45 %) mais moins de champions différents et de remontées. **Choix provisoire : intensité 1**, à revoir lors
+de la grande campagne d'équilibrage (10 graines restent peu).

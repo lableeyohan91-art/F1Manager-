@@ -304,16 +304,20 @@ export const FAMILLES_ARCHITECTURE: Record<string, readonly string[]> = {
  * actuel (± `pasConcept`) ; seuil de gain minimal (% de temps au tour) pour lancer un projet ; jugement à graine (% de temps au tour).
  */
 /**
- * Erreurs de développement de l'IA (PROTOTYPE DE MESURE, paramètre d'expérience `ia.erreurs` : 0 = désactivé, 1 = actif ; demande du
- * porteur : « l'IA DOIT faire des erreurs de développement »). Selon la compétence de conception du pôle (sur 20), facteur d'erreur
+ * Erreurs de développement du personnel (D-260, étape B, ACTIVES depuis le 03/12 : intensité `intensite`, réglable par le paramètre
+ * d'expérience `ia.erreurs`, 0 = désactivé ; demande du porteur : « l'IA DOIT faire des erreurs de développement »). Elles touchent
+ * toutes les décisions prises par le personnel : écuries de l'IA ET domaines délégués du joueur ; une décision du joueur lui-même n'en a
+ * pas. Selon la compétence de conception du pôle (sur 20), facteur d'erreur
  * f = (competenceSansErreur − compétence) / etendue, borné à [0, 1] : une équipe très compétente ne se trompe presque jamais.
  * - mauvaise estimation des gains (choix de la pièce) : bruit d'écart type `ecartGain` × f (même unité que le gain, % du temps au tour) ;
  * - mauvais concept : avec la probabilité `probaConcept` × f, le concept visé est décalé de ± `decalageConcept`.
  * `ecurieExemptee` : laboratoire seulement (écurie jouée « sans erreur » par une stratégie de joueur), vide en jeu.
  */
-export const IA_ERREURS = { competenceSansErreur: 19, etendue: 8, ecartGain: 0.08, probaConcept: 0.8, decalageConcept: 0.75, ecurieExemptee: '', facteurUniforme: 0.7 };
+export const IA_ERREURS = { competenceSansErreur: 19, etendue: 8, ecartGain: 0.08, probaConcept: 0.8, decalageConcept: 0.75, ecurieExemptee: '', facteurUniforme: 0.7,
+  /** D-260 (B) : intensité par défaut (sans unité, multiplie le facteur d'erreur) et part de la compétence (`ia.erreursCompetence`). PROVISOIRE (D-120). */
+  intensite: 1, poidsCompetence: 0.5 };
 /**
- * Part de la compétence dans le facteur d'erreur (paramètre `ia.erreursCompetence`, 0 à 1 ; 1 par défaut) : f = poids × f(compétence)
+ * Part de la compétence dans le facteur d'erreur (paramètre `ia.erreursCompetence`, 0 à 1 ; `IA_ERREURS.poidsCompetence` par défaut) : f = poids × f(compétence)
  * + (1 − poids) × `facteurUniforme`. Mesuré : des erreurs entièrement liées à la compétence frappent surtout les petites écuries et
  * creusent la hiérarchie ; des erreurs uniformes la laissent intacte.
  */
