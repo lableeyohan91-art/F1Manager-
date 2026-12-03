@@ -1270,3 +1270,18 @@ Aucun code à ce stade.
 
 ### Technique
 - Format de sauvegarde 54 (champs facultatifs, migration sans conversion, test).
+
+## [Course jouée ou simulée, version 1.40] — 03/12/2026
+
+### Modifié (D-262)
+- Avant la course, deux choix seulement : **Jouer la course** (vous dirigez tout : votre stratégie prévue se déroule, vous l'adaptez quand
+  vous voulez) ou **Simuler la course** (votre stratégie prévue se déroule sans réaction en course : pas d'arrêt opportuniste sous voiture
+  de sécurité, pas d'undercut, pneus pluie montés tard). Les modes « assisté » et « automatique » ne sont plus proposés ; le pilotage
+  automatique reste dans le moteur pour l'IA.
+- Batterie : trois modes pour le joueur, **Dépense**, **Normal**, **Récupération légère**.
+- Le jeu repasse en ×1 (réglage par défaut) aussi quand des pneus sont presque usés, quand la batterie est presque vide et quand un duel
+  commence.
+- Bouton **🎧 Ingénieur** par pilote : pneus, carburant, batterie, position à la sortie d'un arrêt maintenant, écarts et pneus des voisins.
+  Des informations, pas des ordres.
+- Mesure : une course simulée fait moins bien que l'IA avec la même voiture (−4 % de points pour Mercedes, −33 % pour Audy ; 0,2 à 0,8
+  place par course) ; rapport `docs/rapports/d262/rapport.md`.
