@@ -592,6 +592,9 @@ export const systemeEconomieAnnuelle: Systeme = {
     }
     // Un team principal remercié est remplacé avant de bâtir le budget.
     if (ecuriesActives(monde).some((e) => !teamPrincipal(monde, e.id))) pourvoirPostes(monde);
+    // D-222 + D-215 (correction du 03/12) : l'héritage du nouveau team principal est relevé dès son arrivée (avant : au relevé mensuel
+    // suivant, et le classement attendu bougeait entre-temps, sous l'objectif du propriétaire).
+    for (const e of ecuriesActives(monde)) noterHeritage(monde, e);
     marcheSponsors(monde, date.annee);
     for (const e of ecuriesActives(monde)) {
       const fi = financesDe(monde, e.id);
@@ -600,6 +603,13 @@ export const systemeEconomieAnnuelle: Systeme = {
       // 27/11 : une écurie étranglée par ses coûts fixes réduit d'abord ses installations les moins rentables (même commande que le joueur).
       deciderReductions(monde, e, fi, commanderIA);
       deciderProjet(monde, e, fi, reserve, commanderIA);
+    }
+    // D-215 (objectif plancher), correction du 03/12 : l'objectif est fixé avant le budget et l'arrivée d'un éventuel nouveau team
+    // principal ; si les moyens réels de la saison (budget bâti, héritage du nouveau team principal) permettent mieux, le propriétaire
+    // relève l'objectif (il ne le baisse jamais ici).
+    for (const e of ecuriesActives(monde)) {
+      const o = financesDe(monde, e.id)?.objectifProprietaire;
+      if (o && o.annee === date.annee) o.place = Math.min(o.place, rangAttendu(monde, e.id));
     }
   },
 };

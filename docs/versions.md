@@ -44,3 +44,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.34 | 02/12/2026 | `f79d3a4` | Duels en course décisifs, IA comprise (D-252) |
 | 1.35 | 02/12/2026 | `629afb7` | Générations de moteurs (2031, puis tous les 5 à 8 ans), préparation, clientes, prix, profils (D-253 à D-256, format 52) |
 | 1.36 | 02/12/2026 | cf2dc4d | Tuyaux des recruteurs (D-257), découvertes élargies et changement d'architecture en cours d'ère (D-258, format 53), corrections D-259 (moteur sous plafond, IA, découvertes), messagerie (thème + titre, pastille, un seul média par fait), sablier sur « Continuer » |
+| 1.37 | 03/12/2026 | (à remplir) | Plus-value du joueur en course (D-260, étape 1) : muret selon la compétence du directeur sportif, assistance en duel coûteuse, le muret gère ce que le joueur n'a pas fixé ; objectif du propriétaire relevé à l'arrivée d'un nouveau team principal |

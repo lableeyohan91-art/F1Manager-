@@ -12,6 +12,9 @@ Rapport court (D-120 : mesures **indicatives**, valeurs provisoires).
    cessait de gérer toute la lutte de la voiture (plus d'attaque forte en duel ni de défense en fin de course). Il gère maintenant tout ce
    que le joueur n'a pas fixé lui-même.
 
+4. **Correction annexe** (révélée par la suite de tests) : l'héritage d'un nouveau team principal est relevé dès son arrivée, et
+   l'objectif du propriétaire est relevé si les moyens de la saison le permettent (D-215).
+
 Coefficients : `MURET` dans `src/engine/balance/course.ts`.
 
 ## Mesure : campagne G (Haas, 8 graines × 20 GP, mêmes graines et mêmes tirages)

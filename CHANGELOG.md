@@ -1230,3 +1230,17 @@ Aucun code à ce stade.
 
 ### Mesures
 - `docs/rapports/d257-d258/rapport.md` : effort moteur (l'effort maximal est presque toujours le meilleur choix), découvertes (objectif atteint), changement d'architecture (trop fréquent chez l'IA, gain quasi nul), moins de champions différents (7,25 → 6,08). Défavorables signalés, propositions à décider.
+
+## [Plus-value du joueur en course, version 1.37] — 03/12/2026
+
+### Modifié (D-260, étape 1, valeurs provisoires)
+- Le muret automatique (consignes de lutte, arrêt sous neutralisation) dépend de la compétence stratégie du directeur sportif : il peut
+  réagir un tour trop tard ou manquer une occasion. Même règle pour toutes les écuries ; les ordres du joueur ne sont pas concernés.
+- L'assistance batterie en duel consomme de la réserve à chaque tour passé au contact d'une autre voiture.
+
+### Corrigé
+- Un seul ordre du joueur (ou le mode assisté) coupait toute la gestion automatique de la lutte (attaque forte, défense en fin de course) :
+  le muret gère maintenant tout ce que le joueur n'a pas fixé lui-même. Mesure (campagne G, 8 graines) : joueur attentif −23 % → +20 %
+  de points face à l'automatique (`docs/rapports/d260/rapport.md`).
+- L'héritage d'un nouveau team principal est relevé dès son arrivée, et l'objectif du propriétaire n'est plus moins exigeant que les moyens
+  de la saison (D-215).
