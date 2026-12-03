@@ -1244,3 +1244,14 @@ Aucun code à ce stade.
   de points face à l'automatique (`docs/rapports/d260/rapport.md`).
 - L'héritage d'un nouveau team principal est relevé dès son arrivée, et l'objectif du propriétaire n'est plus moins exigeant que les moyens
   de la saison (D-215).
+
+## [Erreurs de développement du personnel, version 1.38] — 03/12/2026
+
+### Modifié (D-260, étape B, valeurs provisoires)
+- Le personnel peut se tromper dans le développement selon sa compétence (choix de la pièce, concept visé) : écuries de l'IA et domaines
+  délégués du joueur ; une décision du joueur lui-même n'en a pas. Mesure : une écurie qui développe sans erreur marque +10 à +50 % de
+  points de plus que la même écurie menée par l'IA ; l'équilibre entre écuries reste proche de la référence (rapport
+  `docs/rapports/d260/rapport.md`).
+
+### Ajouté
+- Message interne quand le directeur technique de l'écurie du joueur mise sur un mauvais concept.
