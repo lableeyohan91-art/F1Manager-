@@ -43,4 +43,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.33 | 02/12/2026 | `24989cd` | Trafic en qualifications : affluence, sorties annoncées, gêne estimée, repère des stands (D-250) ; Messages : titre seul, lus en gris |
 | 1.34 | 02/12/2026 | `f79d3a4` | Duels en course décisifs, IA comprise (D-252) |
 | 1.35 | 02/12/2026 | `629afb7` | Générations de moteurs (2031, puis tous les 5 à 8 ans), préparation, clientes, prix, profils (D-253 à D-256, format 52) |
-| 1.36 | 02/12/2026 | (à noter) | Tuyaux des recruteurs (D-257), découvertes élargies et changement d'architecture en cours d'ère (D-258, format 53) |
+| 1.36 | 02/12/2026 | cf2dc4d | Tuyaux des recruteurs (D-257), découvertes élargies et changement d'architecture en cours d'ère (D-258, format 53), corrections D-259 (moteur sous plafond, IA, découvertes), messagerie (thème + titre, pastille, un seul média par fait), sablier sur « Continuer » |
