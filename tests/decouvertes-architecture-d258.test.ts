@@ -78,6 +78,6 @@ describe('D-258 — changer d’architecture en cours d’ère', () => {
     const { serialiser, deserialiser, VERSION_FORMAT } = await import('../src/engine');
     const m = sc.creerMonde(1);
     expect(VERSION_FORMAT).toBeGreaterThanOrEqual(53);
-    expect(deserialiser(serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":52')).versionFormat).toBe(53);
+    expect(deserialiser(serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":52')).versionFormat).toBe(VERSION_FORMAT);
   });
 });
