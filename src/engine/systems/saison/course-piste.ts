@@ -981,17 +981,25 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
   if (n.type !== 'rouge') for (const [id, w] of attenteDoubleArret(e, partants, t, ordre, (x) => arrets.get(x)! > 0, tirage)) arrets.set(id, arrets.get(id)! + w);
   // Nouveaux temps : rythme imposé, regroupement (voiture de sécurité, drapeau rouge), puis perte des arrêts.
   const K = n.type === 'vsc' ? N.vsc : n.type === 'sc' ? N.sc : N.rouge;
+  // Nuit du 03/12 (bug) : les tours de retard d'une voiture doublée sont mis de côté avant le regroupement, puis rendus (moins ceux que
+  // la règle lui rend : dédoublement sous voiture de sécurité).
+  const retard = ordre.map((_, i) => {
+    if (n.type === 'vsc') return 0;
+    const tours = Math.floor((anciens[i]! - anciens[0]!) / e.tempsS);
+    // Tours rendus une seule fois, au premier tour de la neutralisation.
+    return Math.max(0, tours - (premier ? (n.type === 'rouge' ? N.rouge.toursRendus : N.sc.toursRendus) : 0)) * e.tempsS;
+  });
   let precedent = 0;
   ordre.forEach((id, i) => {
     let tps: number;
     if (n.type === 'vsc' || i === 0) tps = anciens[i]! + e.tempsS * K.facteur;
     else {
-      const ecart = anciens[i]! - anciens[i - 1]!;
+      const ecart = (anciens[i]! - retard[i]!) - (anciens[i - 1]! - retard[i - 1]!);
       const k = n.type === 'rouge' ? 0 : N.sc.resserrement;
       tps = precedent + (ecart > N.sc.ecartS ? N.sc.ecartS + (ecart - N.sc.ecartS) * k : Math.max(PISTE.ecartMinS, ecart));
     }
     precedent = tps;
-    e.voitures[id]!.temps = tps + arrets.get(id)!;
+    e.voitures[id]!.temps = tps + retard[i]! + arrets.get(id)!;
   });
   for (const id of ordre) { const p = partants.get(id)!; if (p.abandonTour !== null && t >= p.abandonTour) e.voitures[id]!.enCourse = false; }
   e.tour = t;

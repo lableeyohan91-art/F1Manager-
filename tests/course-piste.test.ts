@@ -106,6 +106,22 @@ describe('Phase 13c-1 — neutralisations', () => {
     const { avant, apres } = lancer('vsc', 1);
     expect(apres[1]! - apres[0]!).toBeCloseTo(avant[1]! - avant[0]!, 6);
   });
+  it('nuit du 03/12 (bug) : le regroupement ne rend pas les tours de retard (un seul sous voiture de sécurité, aucun sous drapeau rouge)', () => {
+    for (const [type, rendus] of [['sc', NEUTRALISATIONS.sc.toursRendus], ['rouge', NEUTRALISATIONS.rouge.toursRendus]] as const) {
+      const ps = partants(8, 0.4);
+      const parId = new Map(ps.map((p) => [p.id, p]));
+      const e = initialiserCourse(ps.map((p) => p.id), ps, 50, 90, tirage(4));
+      e.debrisTour = null;
+      for (let t = 0; t < 10; t++) avancerTour(e, parId, circuitPiste, 0, tirage(4));
+      const dernier = e.ordre[e.ordre.length - 1]!;
+      e.voitures[dernier]!.temps = e.voitures[e.ordre[0]!]!.temps + 3.5 * 90; // trois tours et demi de retard
+      e.neutralisation = { type, toursRestants: 2 };
+      e.neutralisations.push({ type, tour: e.tour + 1, tours: 2, cause: 'debris' });
+      for (let t = 0; t < 2; t++) avancerTour(e, parId, circuitPiste, 0, tirage(4));
+      const retard = e.voitures[dernier]!.temps - e.voitures[e.ordre[0]!]!.temps;
+      expect(Math.floor(retard / 90)).toBe(3 - rendus);
+    }
+  });
   it('drapeau rouge : pneus neufs pour tous', () => {
     const { e } = lancer('rouge', 2);
     for (const v of Object.values(e.voitures)) expect(v.tourRelais).toBeLessThanOrEqual(2);

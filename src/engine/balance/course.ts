@@ -345,15 +345,17 @@ export const ESSAIS = {
  * Débris : voiture de sécurité `scDebris` par course. Durées (tours) : [min, max]. Rythme : tour × `facteur`. Voiture de sécurité :
  * écarts ramenés vers `ecartS` (s), à `resserrement` de l'écart restant par tour ; drapeau rouge : regroupement complet et changement de
  * pneus gratuit. Arrêt sous neutralisation : perte de la voie × `facteurStand` ; une voiture s'arrête si elle a fait au moins
- * `partRelaisArret` de son relais prévu. Petite erreur par tour : erreurBase + erreurParPoint × (20 − régularité), × consigne de
+ * `partRelaisArret` de son relais prévu. Nuit du 03/12 (bug) : le regroupement ne rend pas les tours de retard : une voiture doublée en
+ * garde `toursRendus` de moins sous voiture de sécurité (elle se dédouble, comme en F1 depuis 2021 : un tour au plus), aucun sous
+ * drapeau rouge (avant : 2 tours et demi de retard effacés d'un coup, d'où des slicks gardés sous la pluie récompensés). Petite erreur par tour : erreurBase + erreurParPoint × (20 − régularité), × consigne de
  * conduite, × `erreurPluie`, × risque / `risqueReference` ; coût uniforme entre erreurPerteMinS et erreurPerteMaxS (s).
  */
 export const NEUTRALISATIONS = {
   scAccidentBase: 0.25, scAccidentParRisque: 0.12, rougeParmiSc: 0.12, rougeRisqueMin: 4, vscAccident: 0.6,
   vscPanne: 0.35, scPanne: 0.1, scDebris: 0.08,
-  sc: { tours: [3, 5] as const, facteur: 1.35, ecartS: 0.8, resserrement: 0.4, facteurStand: 0.45 },
+  sc: { tours: [3, 5] as const, facteur: 1.35, ecartS: 0.8, resserrement: 0.4, facteurStand: 0.45, toursRendus: 1 },
   vsc: { tours: [1, 3] as const, facteur: 1.3, facteurStand: 0.6 },
-  rouge: { tours: [2, 2] as const, facteur: 1.35 },
+  rouge: { tours: [2, 2] as const, facteur: 1.35, toursRendus: 0 },
   partRelaisArret: 0.6,
   // D-203 : sous neutralisation, le stratège évalue l'arrêt dès `partRelaisMinEvaluation` du relais ; seuil abaissé de
   // `bonusEvaluationNeutralisation` (places) : un arrêt à moitié prix est souvent bon, mais pas toujours.
