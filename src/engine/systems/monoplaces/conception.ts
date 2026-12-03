@@ -848,7 +848,7 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
       const best = meilleurProjet(monde, e, t, circuits);
       const fe = facteurErreur(t);
       const concept = fe > 0 && f.chance(IA_ERREURS.probaConcept * fe) ? r2(borner(best.concept + (f.chance(0.5) ? 1 : -1) * IA_ERREURS.decalageConcept, -1, 1)) : best.concept;
-      return { t, gain: best.gain, concept, bruit: f.normale(0, IA_CONCEPTION.alea) + (fe > 0 ? f.normale(0, IA_ERREURS.ecartGain * fe) : 0) };
+      return { t, gain: best.gain, concept, ideal: best.concept, bruit: f.normale(0, IA_CONCEPTION.alea) + (fe > 0 ? f.normale(0, IA_ERREURS.ecartGain * fe) : 0) };
     })
       .map((x) => ({ ...x, score: (x.gain + x.bruit) / coutTotal(x.t, facteurPaquet(monde)) })).sort((a, b) => b.score - a.score);
     for (const x of candidats) {
@@ -856,6 +856,17 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
       const prm = { ecurie: e.id, type: x.t, concept: x.concept };
       if (motifRefusProjet(monde, auteur.id, prm)) continue;
       commander({ type: 'conception.lancer', auteur: auteur.id, parametres: prm });
+      // D-260 (B) : l'erreur de concept du personnel se voit (porteur : sinon le joueur ne comprend pas pourquoi une écurie stagne).
+      // Volumes bornés : le texte n'est écrit que pour l'écurie du joueur (domaine délégué) ; le contexte suffit pour l'IA.
+      if (x.concept !== x.ideal) {
+        const def = PIECES[x.t];
+        const lib = (c: number) => (c > 0.05 ? def.conceptPlus : c < -0.05 ? def.conceptMoins : 'concept équilibré');
+        ajouterEvenement(monde, {
+          type: 'conception.erreur_concept', acteurs: [{ id: auteur.id, role: 'auteur' }, { id: e.id, role: 'ecurie' }], importance: 2, visibilite: 'prive',
+          contexte: { piece: x.t, concept: x.concept, ideal: x.ideal, cause: 'competence_pole' },
+          ...(e.pilotee ? { texte: `${def.libelle} : votre directeur technique a misé sur « ${lib(x.concept)} », alors que les ingénieurs estimaient « ${lib(x.ideal)} » plus rentable. Vous pouvez reprendre la main sur la conception pour décider vous-même.` } : {}),
+        });
+      }
     }
   }
 }

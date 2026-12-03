@@ -20,7 +20,7 @@ const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
 const [ID, V, g0, ng, S] = [process.argv[2]!, process.argv[3]!, Number(process.argv[4] ?? 1), Number(process.argv[5] ?? 1), Number(process.argv[6] ?? 8)];
 const PARAMS: Record<string, number> = Object.fromEntries((process.argv[7] ?? '').split(',').filter(Boolean).map((x) => { const [k, v] = x.split('='); return [k!, Number(v)]; }));
 const EFFORT = Number(process.argv[8] ?? 3);
-if (PARAMS['ia.erreurs']) (bal.IA_ERREURS as any).ecurieExemptee = ID;
+if (PARAMS['ia.erreurs'] && PARAMS['labo.exempter'] !== 0) (bal.IA_ERREURS as any).ecurieExemptee = ID;
 const DOMAINES: string[] = [...eng.DOMAINES_DELEGATION];
 const auChoix = (t: string) => t === 'undercut' || t === 'couverture' || t === 'overcut';
 
