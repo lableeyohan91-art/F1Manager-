@@ -7,9 +7,9 @@
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  chancePari, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
-import { CHANGEMENT_ARCHITECTURE, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
+import { CHANGEMENT_ARCHITECTURE, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PARI_EVOLUTION, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -173,6 +173,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
   const [type, setType] = useState<TypePiece>(pieceInitiale ?? meilleure);
   const [concept, setConcept] = useState<number>(conseils[pieceInitiale ?? meilleure].concept);
   const [essais, setEssais] = useState<'normaux' | 'renforces'>('normaux');
+  const [ambitieux, setAmbitieux] = useState(false); // D-261 : évolution ambitieuse (plus longue et chère, réussite ou déception)
   const [rythme, setRythme] = useState<'allege' | 'normal' | 'intensif'>('normal');
   const [prioritaire, setPrioritaire] = useState(false);
   const [niveauSouff, setNiveauSouff] = useState<NiveauSoufflerie | null>(null); // D-246 : null = conseil du responsable aéro
@@ -192,7 +193,8 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
   );
   const effet = effetPrevuProjet(m, e, type, concept);
   const def = PIECES[type];
-  const coutConception = def.coutProjetMEUR * (essais === 'renforces' ? 1 + ESSAIS_RENFORCES.surcout : 1);
+  const kAmb = ambitieux ? PARI_EVOLUTION.facteurDuree : 1;
+  const coutConception = def.coutProjetMEUR * kAmb * (essais === 'renforces' ? 1 + ESSAIS_RENFORCES.surcout : 1);
   // D-237 : le projet ne paie que la conception ; la fabrication se commande et se paie à part (onglet Fabrication).
   const cout = coutConception;
   const reste = enveloppeRestante(m, e.id);
@@ -201,11 +203,12 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
   const pole = def.pole as 'aero' | 'conception';
   const fatigue = fatiguePole(m, e.id, pole), ingenieurs = departementDe(m, e.id, pole)?.effectif ?? 0;
   const occupes = enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length;
-  const joursConception = Math.round(def.conceptionJours / RYTHMES.vitesse[rythme]);
+  const joursConception = Math.round(def.conceptionJours * kAmb / RYTHMES.vitesse[rythme]);
+  const chance = Math.round(100 * chancePari(m, e.id, def.pole as 'aero' | 'conception'));
   const deja = enCours.some((p) => p.type === type);
   const plein = occupes >= emplacements(m, e.id, pole);
   const lancer = () => {
-    if (!agir('conception.lancer', { ecurie: e.id, type, concept, essais }, `Projet lancé : ${def.libelle}.`)) { setConfirmer(false); return; }
+    if (!agir('conception.lancer', { ecurie: e.id, type, concept, essais, ...(ambitieux ? { ambitieux: true } : {}) }, `Projet lancé : ${def.libelle}${ambitieux ? ' (évolution ambitieuse)' : ''}.`)) { setConfirmer(false); return; }
     const p = projets(m, e.id).filter((x) => x.type === type).pop();
     if (p && rythme !== 'normal') agir('conception.rythme', { projet: p.id, rythme }, `Projet lancé : ${def.libelle}, rythme ${LIB_RYTHME[rythme]}.`);
     if (p && prioritaire) agir('conception.priorite', { projet: p.id, prioritaire: true }, `Projet lancé : ${def.libelle}, prioritaire.`);
@@ -261,6 +264,10 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
                 <button class={`tech-option ${essais === 'normaux' ? 'actif' : ''}`} onClick={() => setEssais('normaux')}><strong>Essais normaux</strong><small>coût de conception {meur(def.coutProjetMEUR)}</small></button>
                 <button class={`tech-option ${essais === 'renforces' ? 'actif' : ''}`} onClick={() => setEssais('renforces')}><strong>Essais renforcés</strong><small>+{Math.round(100 * ESSAIS_RENFORCES.surcout)} % ({meur(def.coutProjetMEUR * (1 + ESSAIS_RENFORCES.surcout))}) · résultat {Math.round(100 * (1 - ESSAIS_RENFORCES.facteurIncertitude))} % moins incertain</small></button>
               </div>
+              <div class="tech-choix">
+                <button class={`tech-option ${!ambitieux ? 'actif' : ''}`} onClick={() => setAmbitieux(false)}><strong>Évolution normale</strong><small>gain habituel, peu de surprise</small></button>
+                <button class={`tech-option ${ambitieux ? 'actif' : ''}`} onClick={() => setAmbitieux(true)}><strong>Évolution ambitieuse</strong><small>{PARI_EVOLUTION.facteurDuree} fois plus longue et chère · chance de réussite ≈ {chance} % (selon votre responsable de pôle) · réussite : gain × {PARI_EVOLUTION.gainReussite.toLocaleString('fr-FR')} ; déception : gain × {PARI_EVOLUTION.gainDeception.toLocaleString('fr-FR')}</small></button>
+              </div>
               <button class="btn principal" onClick={() => setEtape(3)}>Suivant ›</button>
             </>
           )}
@@ -300,7 +307,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
               </div>
               <label class="case"><input type="checkbox" checked={prioritaire} onChange={() => setPrioritaire(!prioritaire)} /> Projet prioritaire : il reçoit deux parts des ingénieurs du pôle (les autres projets ralentissent).</label>
               <ul class="tech-recap">
-                <li><span>Pièce</span><strong>{def.libelle} · {libConcept(type, concept)}</strong></li>
+                <li><span>Pièce</span><strong>{def.libelle} · {libConcept(type, concept)}{ambitieux ? ' · ambitieuse' : ''}</strong></li>
                 <li><span>Ingénieurs du pôle</span><strong>{ingenieurs} · {fatigue < 30 ? 'frais' : fatigue < 55 ? 'fatigués' : 'épuisés'} · {occupes} projet{occupes > 1 ? 's' : ''} en cours</strong></li>
                 <li><span>Conception (estimation)</span><strong>≈ {joursConception} jours{occupes ? ', plus si le pôle est chargé' : ''}</strong></li>
                 <li><span>Fabrication (ensuite, à part)</span><strong>{FABRICATION.approches.normale.jours} jours et {meur(def.coutUnitaireMEUR)} par exemplaire (approche normale)</strong></li>
@@ -313,7 +320,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
               {reste < cout && <p class="alerte petit">Le budget de pièces de l’année ne couvre pas ce projet{m.date.semaine <= 2 ? ' (il est fixé après la première semaine)' : ''} : mettez-le en file d’attente, ou augmentez le budget de développement dans Finances.</p>}
               <div class="actions">
                 <button class="btn principal" disabled={deja || plein || reste < cout} onClick={() => setConfirmer(true)}>✔ Confirmer · {meur(cout)}</button>
-                <button class="btn" onClick={() => { if (agir('conception.file', { ecurie: e.id, action: 'ajouter', type, concept, essais }, 'Projet ajouté à la file d’attente.')) fini(); }}>Mettre en file d’attente</button>
+                <button class="btn" onClick={() => { if (agir('conception.file', { ecurie: e.id, action: 'ajouter', type, concept, essais, ...(ambitieux ? { ambitieux: true } : {}) }, 'Projet ajouté à la file d’attente.')) fini(); }}>Mettre en file d’attente</button>
               </div>
             </>
           )}

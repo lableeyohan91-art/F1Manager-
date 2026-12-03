@@ -55,7 +55,7 @@ export function poidsVoiture(circuit: Pick<Circuit, 'exigences' | 'altitudeM' | 
 export function indiceSurCircuit(monde: Monde, ecurie: Ecurie, circuit: Circuit, mois?: number, voiture = 1): number {
   const v = voitureDe(monde, ecurie.id);
   const ecart = ecartTempsPct(parametresVoiture(monde, ecurie, voiture), circuit, mois) * COURSE_PHYSIQUE.echelle;
-  // D-261 (prototype) : déficit de compréhension de la voiture de l'année (0 si le prototype est désactivé).
+  // D-261 : déficit de compréhension de la voiture de l'année (0 si la mécanique est désactivée).
   return INDICE_PHYSIQUE.base - ecart / ECART_VOITURE_PAR_POINT + INDICE_PHYSIQUE.poidsPneusDirect * poidsVoiture(circuit).gestionPneus * (v.gestionPneus - INDICE_PHYSIQUE.notePneusReference) - (v.deficitComprehension ?? 0);
 }
 

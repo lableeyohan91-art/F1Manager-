@@ -109,6 +109,8 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Capacité de développement** | Aptitude d'une écurie à améliorer sa voiture : personnel technique, installations, budget. |
 | **Rendements décroissants** | Plus une caractéristique est proche du plafond technique, plus elle progresse lentement. |
 | **Dynastie** | Série d'au moins 5 titres constructeurs consécutifs. |
+| **Évolution ambitieuse** | Projet de conception deux fois plus long et cher, qui réussit (gros gain) ou déçoit (petit gain) selon la corrélation du responsable du pôle (D-261). |
+| **Déficit de compréhension** | Points d'indice qu'une voiture neuve perd tant que l'équipe ne la comprend pas ; caché, il fond à chaque Grand Prix (D-261). |
 
 ## Contrats et relations (phase 4)
 

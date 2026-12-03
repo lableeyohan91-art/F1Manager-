@@ -1255,3 +1255,18 @@ Aucun code à ce stade.
 
 ### Ajouté
 - Message interne quand le directeur technique de l'écurie du joueur mise sur un mauvais concept.
+
+## [Développement pendant la saison, version 1.39] — 03/12/2026
+
+### Ajouté (D-261, valeurs provisoires)
+- **Évolution ambitieuse** : à l'étape « Essais » d'un nouveau projet, le joueur peut choisir une évolution deux fois plus longue et chère,
+  qui réussit (gain × 1,8) ou déçoit (gain × 0,3) ; la chance (25 à 80 %) dépend de la corrélation du responsable du pôle. L'IA et les
+  domaines délégués en lancent aussi, plus souvent quand l'écurie est distancée, moins quand elle mène. Un message annonce le résultat.
+- **Compréhension de la voiture** : chaque voiture neuve part avec un retard caché (plus grand l'année d'un nouveau règlement), rattrapé
+  course après course, plus vite avec une équipe compétente. L'ingénieur en chef en donne une estimation (parfois fausse) en début de
+  saison, puis annonce quand la voiture est comprise.
+- Mesure : 32 % des écuries gagnent ou perdent 2 places ou plus pendant une saison (16 % avant) ; plus de champions différents ; mais
+  plus de dominations (rapport `docs/rapports/d261/rapport.md`).
+
+### Technique
+- Format de sauvegarde 54 (champs facultatifs, migration sans conversion, test).

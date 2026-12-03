@@ -440,6 +440,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // v52 → v53 (D-257, D-258) : tuyaux des recruteurs (connaissance.tuyau), découvertes reportées, changements d'architecture en cours
   // d'ère (champs facultatifs) ; rien à convertir.
   52: (m) => ({ ...m, versionFormat: 53 }),
+  // v53 → v54 (D-261) : évolutions ambitieuses (projet et file d'attente) et déficit de compréhension de la voiture, champs facultatifs
+  // dont l'absence vaut « projet normal » et « voiture comprise » ; rien à convertir (le déficit sera tiré à la prochaine semaine 1).
+  53: (m) => ({ ...m, versionFormat: 54 }),
 };
 
 export function serialiser(monde: Monde): string {

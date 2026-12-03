@@ -38,6 +38,7 @@ export { depenser, enveloppeRestante } from './depenses';
 import { IA_RECHERCHE, SAVOIR } from '../../balance/technique';
 import { forceEcurie, usureSucces } from '../humain/decision';
 import { ecartTempsPct, effetPiece, invaliderVoitures, parametresVoiture, piecesInstallees, type ParametresVoiture } from './physique';
+import { ECART_VOITURE_PAR_POINT } from '../../balance/course';
 import { ajouterPiece, installer, versions } from './pieces';
 
 const borner = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
@@ -168,6 +169,12 @@ function competence(monde: Monde, idEcurie: string, pole: Pole): number {
   if (!equipe.length) return 10;
   // Motivation (phase 4) et usure du succès des cadres (D-140, équilibrage volontaire) : comme la capacité de développement précédente.
   return equipe.reduce((a, p) => a + (p.competences[comp] ?? 10) * (0.7 + 0.6 * (p.etat.motivation / 100)) * (1 - USURE_SUCCES.effetDeveloppement * usureSucces(monde, p).usure), 0) / equipe.length;
+}
+
+/** D-261 : chance de réussite d'une évolution ambitieuse, selon la corrélation du responsable du pôle (lue aussi par l'écran de conception). */
+export function chancePari(monde: Monde, idEcurie: string, pole: Pole): number {
+  const P = PARI_EVOLUTION;
+  return borner(P.chanceBase + P.chanceParPoint * (correlation(monde, idEcurie, pole) - 12), P.chanceMin, P.chanceMax);
 }
 
 /** Corrélation (sur 20) du responsable du pôle : précision de l'estimation. */
@@ -440,10 +447,10 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
     if (pi > predite) { predite = pi; q = qi; }
   }
   q = Math.max(PROJETS.progressionMin, q);
-  // D-261 (prototype) : un projet ambitieux réussit ou déçoit (chance selon la corrélation du responsable du pôle).
+  // D-261 : un projet ambitieux réussit ou déçoit (chance selon la corrélation du responsable du pôle).
   if (p.ambitieux) {
-    const P = PARI_EVOLUTION, cor = correlation(monde, e.id, pole);
-    const chance = borner(P.chanceBase + P.chanceParPoint * (cor - 12), P.chanceMin, P.chanceMax);
+    const cor = correlation(monde, e.id, pole), P = PARI_EVOLUTION;
+    const chance = chancePari(monde, e.id, pole);
     const reussi = tirageLocal(monde, 'monoplaces.pari', p.id).chance(chance);
     q *= reussi ? parametre(monde, 'pari.gainReussite', P.gainReussite) : P.gainDeception;
     ajouterEvenement(monde, {
@@ -870,7 +877,7 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
     for (const x of candidats) {
       if (x.gain < IA_CONCEPTION.gainMin || disponible() < coutTotal(x.t, facteurPaquet(monde))) continue;
       // D-261 (prototype) : l'IA tente une évolution ambitieuse selon sa situation (mêmes règles que le joueur).
-      const pari = parametre(monde, 'pari.actif', 0) > 0 && tirageLocal(monde, 'monoplaces.pari', e.id, x.t, monde.date.annee, monde.date.semaine)
+      const pari = parametre(monde, 'pari.actif', 1) > 0 && tirageLocal(monde, 'monoplaces.pari', e.id, x.t, monde.date.annee, monde.date.semaine)
         .chance(PARI_EVOLUTION.iaBase + (forceEcurie(monde, e.id) <= IA_RECHERCHE.forceDistancee ? PARI_EVOLUTION.iaDistancee : 0) - (forceEcurie(monde, e.id) >= 1 ? PARI_EVOLUTION.iaDominante : 0));
       const prm = { ecurie: e.id, type: x.t, concept: x.concept, ...(pari ? { ambitieux: true } : {}) };
       if (motifRefusProjet(monde, auteur.id, prm)) continue;
@@ -951,6 +958,7 @@ export function motifRefusFile(monde: Monde, auteur: string, prm: Record<string,
   if (typeof concept !== 'number' || !Number.isFinite(concept) || concept < -1 || concept > 1) return 'Concept entre −1 et +1.';
   const essais = prm['essais'];
   if (essais !== undefined && essais !== 'normaux' && essais !== 'renforces') return 'Essais : normaux ou renforcés.';
+  if (prm['ambitieux'] !== undefined && typeof prm['ambitieux'] !== 'boolean') return 'Ambitieux : oui ou non.';
   return null;
 }
 
@@ -963,7 +971,7 @@ export const commandeFileProjets: DefinitionCommande = {
     const action = c.parametres['action'];
     if (action === 'vider') file.length = 0;
     else if (action === 'retirer') file.splice(Number(c.parametres['rang']), 1);
-    else file.push({ type: String(c.parametres['type']), concept: r2(Number(c.parametres['concept'])), ...(c.parametres['essais'] === 'renforces' ? { essais: 'renforces' as const } : {}) });
+    else file.push({ type: String(c.parametres['type']), concept: r2(Number(c.parametres['concept'])), ...(c.parametres['essais'] === 'renforces' ? { essais: 'renforces' as const } : {}), ...(c.parametres['ambitieux'] === true ? { ambitieux: true as const } : {}) });
     if (!file.length) delete e.fileProjets;
   },
 };
@@ -980,7 +988,7 @@ export function lancerFileProjets(monde: Monde): void {
     if (!tp) continue;
     for (let i = 0; i < e.fileProjets.length;) {
       const x = e.fileProjets[i]!;
-      const prm = { ecurie: e.id, type: x.type, concept: x.concept, ...(x.essais ? { essais: x.essais } : {}) };
+      const prm = { ecurie: e.id, type: x.type, concept: x.concept, ...(x.essais ? { essais: x.essais } : {}), ...(x.ambitieux ? { ambitieux: true } : {}) };
       if (motifRefusProjet(monde, tp.id, prm)) { i++; continue; }
       const projet = lancerProjet(monde, tp.id, prm);
       const ev = projet.evenement ? monde.evenements[projet.evenement] : undefined;
@@ -991,7 +999,7 @@ export function lancerFileProjets(monde: Monde): void {
   }
 }
 
-/* ===================================================================== D-261, piste 2 (prototype) : compréhension de la voiture */
+/* ===================================================================== D-261, piste 2 : compréhension de la voiture */
 
 /** Corrélation moyenne des deux pôles (aéro, conception) : capacité de l'équipe à comprendre sa voiture. */
 function correlationEquipe(monde: Monde, idEcurie: string): number {
@@ -1000,7 +1008,7 @@ function correlationEquipe(monde: Monde, idEcurie: string): number {
 
 /** Semaine 1 : déficit de compréhension caché de la voiture de l'année (paramètre `comprehension.actif`). */
 export function tirerComprehension(monde: Monde, ecuries: Ecurie[]): void {
-  if (parametre(monde, 'comprehension.actif', 0) <= 0) return;
+  if (parametre(monde, 'comprehension.actif', 1) <= 0) return;
   const C = COMPREHENSION, r = reglementEnVigueur(monde);
   const reforme = r && r.debut === monde.date.annee ? C.facteurReforme : 1;
   for (const e of ecuries) {
@@ -1010,9 +1018,17 @@ export function tirerComprehension(monde: Monde, ecuries: Ecurie[]): void {
     const brut = Math.max(0, tirageLocal(monde, 'monoplaces.comprehension', e.id, monde.date.annee).normale(C.moyenne * echelle, C.ecart * echelle));
     const d = r2(brut * reforme * Math.max(0, 1 - C.reductionParPoint * (correlationEquipe(monde, e.id) - 12)));
     v.deficitComprehension = d;
+    // L'ingénieur en chef n'annonce qu'une estimation, d'autant plus juste que l'équipe est compétente (texte pour l'écurie du joueur).
+    const cor = correlationEquipe(monde, e.id);
+    const bruit = borner(C.bruitEstimation - C.bruitParPoint * (cor - 12), C.bruitMin, C.bruitMax);
+    const estime = Math.max(0, d * (1 + tirageLocal(monde, 'monoplaces.comprehension', e.id, monde.date.annee, 'estimation').normale(0, bruit)));
+    const dixiemes = Math.round(estime * ECART_VOITURE_PAR_POINT / 100 * C.tempsTourS * 10);
     ajouterEvenement(monde, {
-      type: 'voiture.comprehension', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 1, visibilite: 'prive',
-      contexte: { deficit: d, reforme: reforme > 1, correlation: r2(correlationEquipe(monde, e.id)) },
+      type: 'voiture.comprehension', acteurs: [{ id: e.id, role: 'ecurie' }], importance: e.pilotee ? 2 : 1, visibilite: 'prive',
+      contexte: { deficit: d, estime: r2(estime), reforme: reforme > 1, correlation: r2(cor) },
+      ...(e.pilotee ? { texte: dixiemes >= 1
+        ? `Ingénieur en chef : « Nous ne comprenons pas encore la voiture. Il y a environ ${dixiemes} dixième${dixiemes > 1 ? 's' : ''} au tour à récupérer au fil des courses. »`
+        : 'Ingénieur en chef : « La voiture se comporte comme prévu, nous la comprenons bien. »' } : {}),
     });
   }
   invaliderVoitures(monde);
@@ -1020,12 +1036,21 @@ export function tirerComprehension(monde: Monde, ecuries: Ecurie[]): void {
 
 /** Après chaque Grand Prix : le déficit fond selon la compétence de l'équipe. */
 export function fondreComprehension(monde: Monde): void {
-  if (parametre(monde, 'comprehension.actif', 0) <= 0) return;
+  if (parametre(monde, 'comprehension.actif', 1) <= 0) return;
   const C = COMPREHENSION;
   for (const v of Object.values(table(monde, TABLES.voitures)) as unknown as Voiture[]) {
     if (!v.deficitComprehension) continue;
+    const avant = v.deficitComprehension;
     const fonte = borner(C.fonteBase + C.fonteParPoint * (correlationEquipe(monde, v.ecurie) - 12), C.fonteMin, C.fonteMax);
-    v.deficitComprehension = v.deficitComprehension * (1 - fonte) < 0.01 ? 0 : r2(v.deficitComprehension * (1 - fonte));
+    v.deficitComprehension = avant * (1 - fonte) < 0.01 ? 0 : r2(avant * (1 - fonte));
+    if (avant >= C.seuilCompris && v.deficitComprehension < C.seuilCompris) {
+      const e = ecurieDe(monde, v.ecurie);
+      ajouterEvenement(monde, {
+        type: 'voiture.comprehension_progres', acteurs: [{ id: v.ecurie, role: 'ecurie' }], importance: 1, visibilite: 'prive',
+        contexte: { deficit: v.deficitComprehension, fonte: r2(fonte) },
+        ...(e?.pilotee ? { texte: 'Ingénieur en chef : « Nous comprenons maintenant la voiture : le retard du début de saison est presque rattrapé. »' } : {}),
+      });
+    }
   }
   invaliderVoitures(monde);
 }

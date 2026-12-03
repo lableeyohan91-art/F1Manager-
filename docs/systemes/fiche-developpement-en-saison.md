@@ -1,6 +1,7 @@
 # Fiche — Développement pendant la saison : paquets qui réussissent ou déçoivent, compréhension de la voiture (D-261)
 
-Statut : **proposition, à valider par le porteur**. Aucun code avant validation.
+Statut : **VALIDÉE le 03/12/2026** (D-261), réglage choisi après essais : gain de réussite × 1,8 (au lieu de 2,5) et déficit de compréhension
+× 3 (moyenne 1,8 point, écart 1,5). Rapport : `docs/rapports/d261/rapport.md`.
 
 Origine : D-260 point D. Mesure du 03/12 (`docs/rapports/d260/rapport.md`) : pendant une saison, une voiture gagne ou perd en moyenne
 1 place de rythme ; seules 8 % des écuries gagnent 2 places ou plus ; la 1re saison est figée. Augmenter le gain des évolutions ne change
@@ -73,3 +74,20 @@ joueur contre IA (Audy). Variantes : piste 1 seule, piste 2 seule, les deux.
    d'une déception visible ?
 2. Compréhension : d'accord pour un déficit **caché**, que le joueur ne connaît que par l'estimation de son ingénieur (parfois fausse) ?
 3. Levier « essais renforcés sur la voiture actuelle » : on l'inclut tout de suite, ou plus tard ?
+
+### Réponses du porteur (03/12)
+
+Porteur : « oui on est d'accord, pour le mieux, go ».
+0. Réglage : paris × 1,8 + compréhension × 3 (recommandé après essais) : **oui**.
+1. Gain moyen légèrement supérieur, avec risque de déception visible : **oui**.
+2. Déficit caché, connu par l'estimation de l'ingénieur : **oui**.
+3. Levier « essais renforcés sur la voiture actuelle » : laissé au choix de Claude Code → **plus tard** (mesurer d'abord la mécanique
+   de base en jeu, et ne pas ajouter un arbitrage de plus à l'écran avant d'avoir vu si le joueur comprend le déficit).
+
+### Écarts avec la fiche (version 1.39)
+
+- Le bonus « + 10 % si l'écurie a beaucoup de savoir sur la pièce » (§2) n'est pas codé : la chance dépend seulement de la corrélation.
+- La presse ne parle pas encore des paris et de la compréhension des écuries de l'IA (§2, §3) : événements enregistrés (contexte), sans
+  article. Le goût du risque du directeur technique n'entre pas encore dans le choix de l'IA.
+- Messages au joueur : estimation de l'ingénieur en début de saison (en dixièmes au tour, bruit selon la corrélation), puis un message
+  quand le déficit restant passe sous 0,15 point.

@@ -52,3 +52,9 @@ Objectif : 20 à 30 % (atteint par paris × 1,8, compréhension × 3 ; légèrem
 - 10 graines restent peu : écarts de quelques points non significatifs.
 - **Non mesuré** : l'interface (choix « ambitieux » pour le joueur, message de l'ingénieur sur la compréhension) n'existe pas encore ;
   le joueur contre IA n'est pas mesuré.
+
+## Décision (03/12, D-261 VALIDÉE)
+
+Réglage retenu : paris × 1,8 + compréhension × 3, actifs par défaut en version 1.39 (`PARI_EVOLUTION.gainReussite` = 1,8 ;
+`COMPREHENSION.moyenne` = 1,8, `ecart` = 1,5 : équivalents exacts des paramètres de laboratoire mesurés ci-dessus). Valeurs provisoires :
+à reprendre à la grande campagne d'équilibrage, en surveillant les dominations. Levier « essais renforcés sur la voiture actuelle » : plus tard.
