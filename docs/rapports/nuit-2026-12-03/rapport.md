@@ -103,7 +103,18 @@ punit plus fort (une consigne seule jusqu'à −22 %) et rend la conservation co
 Audy, l'attaque reste gagnante en k3 (peu de points, résultat bruité : place moyenne 15,49 → 15,03) ; l'attaque toute la course reste
 rarement utile ailleurs (1 à 2 circuits) — c'est cohérent avec son rôle (quelques tours pour dépasser), mais à surveiller.
 
-[À COMPLÉTER : k3 en mode joueur simulé]
+**k3 côté joueur (course simulée, 10 saisons)** — tableau complet : `donnees/joueur-simule-k3.md`.
+
+| Consigne | Mercedes avant → k3 | Alpine avant → k3 | Haas avant → k3 | Audy avant → k3 |
+|---|---|---|---|---|
+| Conduite conservatrice | +8 % → +1 % | +55 % → +40 % | +38 % → +17 % | +34 % → +2 % |
+| Pneus conservateurs | +5 % → −3 % | +48 % → +21 % | +28 % → +13 % | +13 % → +21 % |
+| Conduite agressive | −11 % → 0 % | −20 % → +24 % | −16 % → −19 % | −43 % → +5 % |
+| Pneus agressifs | −13 % → +2 % | −20 % → +10 % | −8 % → +6 % | −43 % → +1 % |
+
+L'exploitation **diminue nettement mais ne disparaît pas** chez Alpine et Haas. Chez Alpine, la conservation et l'attaque
+gagnent *toutes les deux* face au neutre (places moyennes 13,40 et 13,42 contre 13,65) : signe d'un fort bruit (l'écurie se bat
+autour de la 10e place, où une place de plus ou de moins fait basculer les points). [À COMPLÉTER : 20 graines de plus]
 
 ## 5. Le joueur
 
