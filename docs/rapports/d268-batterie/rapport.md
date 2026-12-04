@@ -72,13 +72,16 @@ Places gagnées par course et par pilote, par rapport au même joueur sans aucun
 | Stratégie de test | Alpine | Haas | Ordres/saison |
 |---|---|---|---|
 | Batterie : Dépense pour revenir sur la voiture devant (1 à 2,5 s), à la sortie des stands, en fin de course | +0,07 (±0,13) | **−0,32** (±0,13) | ≈ 150 |
-| BATT2 : Dépense seulement à la sortie des stands et en fin de course | voir §4 bis | voir §4 bis | |
+| BATT2 : Dépense seulement à la sortie des stands et en fin de course (batterie gardée pleine pour le mode dépassement) | −0,10 (±0,14) | +0,09 (±0,12) | ≈ 95 |
 | Carburant : pousser la fin de course que la marge permet | −0,06 (±0,09) | **+0,19** (±0,05) | ≈ 35 |
 | Les deux (batterie première version + carburant) | +0,04 (±0,13) | −0,16 (±0,13) | ≈ 190 |
 
 - **Objectif non atteint pour la batterie** : la fiche visait +0,2 à +0,4 place.
   - Dépenser pour se rapprocher **coûte** : on arrive derrière la voiture avec une batterie vide, donc avec un mode dépassement réduit de moitié et sans assistance aux duels.
   - C'est exactement le piège que voulait la fiche (« dépenser trop tôt prive du mode dépassement »). Mais il en ressort qu'un usage simple de la Dépense ne rapporte rien de mesurable. La bonne utilisation reste à trouver, et à vérifier en jeu par le testeur.
+- La seconde stratégie (BATT2) ne fait pas mieux : aucun gain mesurable. Une raison probable : dès que le joueur donne un ordre de
+  batterie, le muret ne gère plus la batterie pour lui (plus de recharge automatique quand elle est basse), alors que le muret seul
+  fait déjà la Dépense de fin de course. À regarder avec le testeur.
 - **Carburant** : +0,19 place chez Haas, dans la cible de la fiche (+0,1 à +0,2), mais rien chez Alpine. **Résultat partiel.**
 
 ## 5. Muret sous la pluie (campagne pluie, 4 graines × 20 Grands Prix, toutes les voitures)
