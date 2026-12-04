@@ -5,14 +5,14 @@
  */
 import { ChoixReaction, lireReaction, type ReactionMoment } from './lecture';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, enDuelDe, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type ConsignesCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, bilanOrdre, enDuelDe, probaSortie, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type ConsignesCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { Portrait } from './Portrait';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
 import { StrategiePlans } from './StrategiePlans';
 import { allureDe, CommandesCourse, type OngletCommandes } from './CommandesCourse';
-import { DEGATS, RESSOURCES } from '../../engine/balance/course';
+import { CONSIGNES, DEGATS, RESSOURCES } from '../../engine/balance/course';
 import { imageDecor, imageFond } from './Fonds';
 import { PreparationCourse, type OngletPrep } from './PreparationCourse';
 
@@ -30,6 +30,17 @@ const VITESSE_DEFAUT = 8;
 const VITESSE_MAX = 0; // code de « maximum »
 /** D-262 : seuils d'alerte (retour en ×1) : pneus à moins de `toursAvantFalaise` tours de la falaise (estimation) ; batterie sous `batterieVide` (part). */
 const ALERTES_COURSE = { toursAvantFalaise: 3, batterieVide: 0.1 };
+/** D-265 : niveaux de risque de sortie annoncés par l'ingénieur (probabilité par tour) : « élevé » à partir de `eleve`, « très élevé » à
+ * partir de `tresEleve` ; en dessous de `faible`, rien n'est dit. Le joueur voit un niveau, jamais le chiffre (D-264). */
+const ALERTES_SORTIE = { faible: 0.002, eleve: 0.01, tresEleve: 0.04 };
+const NIVEAU_SORTIE = ['', 'faible', 'élevé', 'très élevé'] as const;
+/** Niveau de risque de sortie (0 : aucun, 1 faible, 2 élevé, 3 très élevé) d'une voiture au tour en cours. */
+function niveauSortie(ap: ApercuCourse, id: string): number {
+  const v = ap.etat.voitures[id], p = ap.partants.find((x) => x.id === id);
+  if (!v || !p || !v.enCourse) return 0;
+  const pr = probaSortie(v.composes[v.relais] as 'tendre', humidite(ap.etat, Math.max(1, ap.tour)), p.pluiePilote, CONSIGNES.conduite[p.consignes.conduite].incident);
+  return pr >= ALERTES_SORTIE.tresEleve ? 3 : pr >= ALERTES_SORTIE.eleve ? 2 : pr >= ALERTES_SORTIE.faible ? 1 : 0;
+}
 /**
  * D-266 (porteur, 04/12 : « pour l'instant, réduis leur nombre ») : un duel ne repasse en ×1 que s'il compte — l'écart se resserre
  * (l'attaquant a repris plus de `resserrementS` s au défenseur sur les `toursResserrement` derniers tours), la même paire n'a pas eu
@@ -64,6 +75,10 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     if (enDuelDe(b) && !enDuelDe(a)) f.push({ tour: t, alerte: duelCompte(id, apres.etat.ordre[pb - 2] ?? '', id, t), texte: `Duel : ${court(id)} attaque ${court(apres.etat.ordre[pb - 2] ?? '')} — attaque forte et batterie décident (batterie ${Math.round((100 * b.reserve) / RESSOURCES.reserveBatterie)} %)` });
     const poursuivant = apres.etat.ordre[pb];
     if (poursuivant && !nosPilotes.includes(poursuivant) && enDuelDe(apres.etat.voitures[poursuivant]!) && !enDuelDe(avant.etat.voitures[poursuivant] ?? apres.etat.voitures[poursuivant]!)) f.push({ tour: t, alerte: duelCompte(poursuivant, id, id, t), texte: `Duel : ${court(poursuivant)} attaque ${court(id)} — défense « toujours » et batterie pour résister` });
+    // D-265 : sortie de piste due aux pneus (événement avec sa cause) ; risque devenu élevé : retour en ×1, l'ingénieur prévient.
+    if ((b.sorties ?? 0) > (a.sorties ?? 0)) f.push({ tour: t, alerte: true, texte: `${court(id)} sort de la piste : pneus ${LIB_GOMME[b.composes[b.relais] ?? ''] ?? ''} sur piste ${motHumidite(humidite(apres.etat, t))}${b.derniereSortie?.abandon ? ' — accident, abandon' : ' — tête-à-queue, il repart'}` });
+    const nsA = niveauSortie(avant, id), nsB = niveauSortie(apres, id);
+    if (b.enCourse && nsB >= 2 && nsB > nsA) f.push({ tour: t, alerte: true, texte: `Ingénieur de ${court(id)} : « Piste glissante, risque de sortie ${NIVEAU_SORTIE[nsB]} avec ces pneus. »` });
     // D-262 : pneus presque usés, batterie vide : moments de décider (retour en ×1).
     const ta = tableauPilote(avant, id), tbp = tableauPilote(apres, id);
     if (ta && tbp && b.relais === a.relais && tbp.pneus.toursAvantFalaise <= ALERTES_COURSE.toursAvantFalaise && ta.pneus.toursAvantFalaise > ALERTES_COURSE.toursAvantFalaise) f.push({ tour: t, alerte: true, texte: `${court(id)} : pneus presque usés (≈ ${Math.max(0, Math.round(tbp.pneus.toursAvantFalaise))} tours avant la falaise, estimation)` });
@@ -374,6 +389,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                   <h2>🎧 Ingénieur de {nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h2>
                   {/* D-262 : l'ingénieur informe, il ne décide pas (estimations de l'équipe, imparfaites). */}
                   {tb && <p class="petit">Pneus {Math.max(0, Math.round((1 - tb.pneus.usure) * 100))} % (≈ {Math.max(0, Math.round(tb.pneus.toursAvantFalaise))} tours avant la falaise) · carburant {tb.carburantMargeTours >= 0 ? `${tb.carburantMargeTours.toLocaleString('fr-FR')} tours de marge` : `${(-tb.carburantMargeTours).toLocaleString('fr-FR')} tours de manque à cette allure`} · batterie {Math.round((100 * tb.batterie.reserve) / tb.batterie.max)} %</p>}
+                  {(() => { const n = niveauSortie(a, id); return n ? <p class={n >= 2 ? 'alerte petit' : 'petit'}>Risque de sortie avec ces pneus : <strong>{NIVEAU_SORTIE[n]}</strong></p> : null; })()}
                   {sa && <p><strong>Si on rentre maintenant :</strong> ≈ {sec(sa.perteS)} au stand → ressort <strong>{sa.place}e</strong>{sa.devant ? `, ${sec(sa.ecartDevantS!)} derrière ${court(sa.devant)}` : ''}{sa.derriere ? `, ${sec(sa.ecartDerriereS!)} devant ${court(sa.derriere)}` : ''}.{nz?.type === 'sc' ? ' (Peloton qui se resserre : estimation approximative.)' : ''}</p>}
                   <table class="compact">
                     <thead><tr><th></th><th>Pilote</th><th>Écart</th><th>Tendance</th><th>Dernier tour</th><th>Pneus</th></tr></thead>

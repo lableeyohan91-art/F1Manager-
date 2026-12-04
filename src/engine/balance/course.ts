@@ -488,6 +488,32 @@ export const EVALUATION = {
 };
 
 /**
+ * D-265 (porteur, 04/12 : « slicks sous la pluie […] on perd énormément de temps, et puis on est au risque de sortir » ; « d'accord pour
+ * tout ») — sortie de piste avec un pneu inadapté. Probabilité par tour = `base[pneu]` × ((humidité − `seuil[pneu]`) / `echelle`)²
+ * × facteur pilote × facteur de la consigne de conduite (`CONSIGNES.conduite.*.incident`). Facteur pilote : 1 − `parPointPluie` ×
+ * (compétence pluie − `pluieReference`), borné entre `facteurPiloteMin` et `facteurPiloteMax`. Sortie : abandon (accident) avec la
+ * probabilité `partAccident`, sinon perte de `perteMinS` à `perteMaxS` s (tête-à-queue récupéré). Le muret compte la perte moyenne d'une
+ * sortie (`valeurAbandonPct` % du tour pour un abandon) dans sa décision de changer de pneus. Pneus pluie : aucun risque. Valeurs
+ * PROVISOIRES (D-120) ; repère : slicks à l'humidité 0,45 ≈ 3 % par tour (≈ 14 % sur 5 tours), 0,8 ≈ 14 % par tour.
+ */
+export const SORTIE_PNEUS = {
+  /** Probabilité de base par tour (sans unité), à un écart d'humidité égal à `echelle`. */
+  base: { sec: 0.03, intermediaire: 0.015 },
+  /** Humidité (0 à 1) au-dessus de laquelle le pneu devient dangereux. */
+  seuil: { sec: 0.15, intermediaire: 0.65 },
+  /** Écart d'humidité de référence (0 à 1). */
+  echelle: 0.3,
+  /** Baisse du facteur pilote par point de compétence pluie (sur 20) au-dessus de `pluieReference`. */
+  parPointPluie: 0.05, pluieReference: 10, facteurPiloteMin: 0.5, facteurPiloteMax: 1.5,
+  /** Part des sorties qui finissent en abandon (sans unité). */
+  partAccident: 0.25,
+  /** Perte d'une sortie récupérée (s). */
+  perteMinS: 6, perteMaxS: 15,
+  /** Coût d'un abandon dans le calcul du muret (% du tour par tour de risque, équivalent d'environ 30 tours perdus × 100 %). */
+  valeurAbandonPct: 3000,
+};
+
+/**
  * D-203, lot 10 — humidité de la piste (0 sèche → 1 détrempée), averses d'intensité variable, trois familles de pneus. Pendant une
  * averse d'intensité I, l'humidité va vers I de `montee` × l'écart à chaque tour ; sans pluie, elle baisse de `sechage` par tour. Piste
  * « mouillée » (règles anciennes) au-dessus de `seuilMouille`. Pénalité des pneus (% du tour) selon l'humidité h :

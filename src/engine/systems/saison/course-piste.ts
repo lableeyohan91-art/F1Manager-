@@ -5,7 +5,7 @@
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
-import { ARRETS, DEGATS, DUEL, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, DEGATS, DUEL, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, SORTIE_PNEUS, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
@@ -72,6 +72,8 @@ export interface Partant {
   /** 13c-2 : écart de rythme du pilote sous la pluie par rapport au sec (% du tour, positif = plus lent ; compétence pluie, hors
    * ralentissement commun) ; intelligence de course (délai avant de changer de pneus). */
   ecartMeteo?: number; intelligence?: number;
+  /** D-265 : compétence « pluie » du pilote (sur 20) : risque de sortie avec un pneu inadapté à l'humidité. */
+  pluiePilote?: number;
   /** 13c-3 : compétence condition (fatigue) et trait sang-froid (erreurs sous pression en fin de course). */
   condition?: number; sangFroid?: number;
   /** D-256 : point « énergie » du moteur : recharge de la batterie multipliée par (1 + cette valeur). */
@@ -128,6 +130,8 @@ export interface EtatVoiture {
   ordreTour?: number;
   /** D-240 : aileron avant abîmé (accrochage), changement demandé au prochain arrêt, ailerons changés pendant la course. */
   aileronAbime?: boolean; changerAileron?: boolean; ailerons?: number;
+  /** D-265 : sorties de piste dues à un pneu inadapté (nombre), et la dernière (tour, abandon ou non). */
+  sorties?: number; derniereSortie?: { tour: number; abandon: boolean };
   /** D-203, lot 7 : dernier tour où le stratège a évalué une occasion pour cette voiture. */
   evaluationTour?: number;
   /** D-203, lot 2 : usure du train monté (tours équivalents) et sa vie réelle cachée (tours équivalents avant la falaise). */
@@ -341,6 +345,18 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
     if (t > e.tours * (1 - H.finPression) && rang < H.podium && derriere && e.voitures[derriere]!.temps - v.temps < H.ecartPressionS)
       pErr *= Math.max(H.pressionMin, 1 + H.pressionParPoint * (H.sangFroidReference - (p.sangFroid ?? H.sangFroidReference)));
     if (!arret && pErr && f.chance(pErr)) { tourS += NEUTRALISATIONS.erreurPerteMinS + f.suivant() * (NEUTRALISATIONS.erreurPerteMaxS - NEUTRALISATIONS.erreurPerteMinS); v.erreurs++; }
+    // D-265 : sortie de piste avec un pneu inadapté à l'humidité (slicks sur piste mouillée, intermédiaires sur piste détrempée). Flux
+    // propre (`sortie`) pour ne pas décaler les autres tirages ; aucune sortie dans une course projetée (estimations du stratège).
+    const pSortie = e.projection || arret ? 0 : probaSortie(v.composes[v.relais] as Compose, humidite(e, t), p.pluiePilote, CONSIGNES.conduite[p.consignes.conduite].incident);
+    if (pSortie > 0) {
+      const fs = tirage(`${id}|sortie${t}`);
+      if (fs.chance(pSortie)) {
+        const abandon = fs.chance(SORTIE_PNEUS.partAccident);
+        v.sorties = (v.sorties ?? 0) + 1; v.derniereSortie = { tour: t, abandon };
+        if (abandon) { if (p.abandonTour === null || p.abandonTour > t) { p.abandonTour = t; p.abandonCause = 'incident'; } }
+        else tourS += SORTIE_PNEUS.perteMinS + fs.suivant() * (SORTIE_PNEUS.perteMaxS - SORTIE_PNEUS.perteMinS);
+      }
+    }
     // Air perturbé : derrière une voiture à moins de `seuilAirS`, perte proportionnelle à la dépendance du circuit à l'appui.
     if ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS) tourS += circuit.airPerturbe;
     propre.set(id, { fin: v.temps + tourS, arret, tourS });
@@ -795,6 +811,26 @@ export function penaliteHumidite(c: Compose, h: number): number {
   return M.slickPente * Math.max(0, h - M.slickSeuil);
 }
 
+/**
+ * D-265 : probabilité de sortie de piste par tour avec ce pneu à cette humidité (0 avec un pneu adapté ou des pneus pluie). `pluie` :
+ * compétence pluie du pilote (sur 20) ; `conduite` : facteur de risque de la consigne de conduite.
+ */
+export function probaSortie(c: Compose, h: number, pluie = SORTIE_PNEUS.pluieReference, conduite = 1): number {
+  const K = SORTIE_PNEUS;
+  if (c === 'pluie') return 0;
+  const type = c === 'intermediaire' ? 'intermediaire' : 'sec';
+  const ecart = Math.max(0, h - K.seuil[type]);
+  if (ecart <= 0) return 0;
+  const pilote = Math.max(K.facteurPiloteMin, Math.min(K.facteurPiloteMax, 1 - K.parPointPluie * (pluie - K.pluieReference)));
+  return Math.min(1, K.base[type] * (ecart / K.echelle) ** 2 * pilote * conduite);
+}
+
+/** D-265 : perte moyenne attendue d'une sortie de piste (% du tour), comptée par le muret dans le choix des pneus. */
+export function risqueSortiePct(c: Compose, h: number, tempsS: number, pluie?: number, conduite?: number): number {
+  const K = SORTIE_PNEUS, pr = probaSortie(c, h, pluie, conduite);
+  return pr * (K.partAccident * K.valeurAbandonPct + (1 - K.partAccident) * (((K.perteMinS + K.perteMaxS) / 2) / tempsS) * 100);
+}
+
 /** Meilleure famille de pneus pour une humidité (un pneu sec est choisi selon les tours restants). */
 export function meilleurPneu(h: number, reste: number): Compose {
   const sec: Compose = reste <= COMPOSES.tendre.vie ? 'tendre' : reste <= COMPOSES.moyen.vie ? 'moyen' : 'dur';
@@ -816,7 +852,9 @@ function reagirMeteo(e: EtatCourse, v: EtatVoiture, p: Partant, t: number, tirag
   if (!(e.averses?.length || e.changementsMeteo?.length) || p.manuel) return;
   const h = humidite(e, t), cur = v.composes[v.relais] as Compose, reste = e.tours - t;
   const best = meilleurPneu(h, reste);
-  const gain = penaliteHumidite(cur, h) - penaliteHumidite(best, h);
+  // D-265 : le muret compte aussi la perte moyenne due au risque de sortie (le pneu proposé est sûr ou moins risqué).
+  const conduite = CONSIGNES.conduite[p.consignes.conduite].incident;
+  const gain = penaliteHumidite(cur, h) + risqueSortiePct(cur, h, e.tempsS, p.pluiePilote, conduite) - penaliteHumidite(best, h) - risqueSortiePct(best, h, e.tempsS, p.pluiePilote, conduite);
   const adapte = gain < METEO_PISTE.seuilChangement;
   // Arrêt choisi par le joueur : pas de réaction pendant `toursPari` tours (le pari a le temps de se jouer).
   if (v.pariJusqua !== undefined) { if (t <= v.pariJusqua) return; delete v.pariJusqua; }
