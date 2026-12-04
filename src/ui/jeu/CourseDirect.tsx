@@ -30,11 +30,18 @@ const VITESSE_DEFAUT = 8;
 const VITESSE_MAX = 0; // code de « maximum »
 /** D-262 : seuils d'alerte (retour en ×1) : pneus à moins de `toursAvantFalaise` tours de la falaise (estimation) ; batterie sous `batterieVide` (part). */
 const ALERTES_COURSE = { toursAvantFalaise: 3, batterieVide: 0.1 };
+/**
+ * D-266 (porteur, 04/12 : « pour l'instant, réduis leur nombre ») : un duel ne repasse en ×1 que s'il compte — l'écart se resserre
+ * (l'attaquant a repris plus de `resserrementS` s au défenseur sur les `toursResserrement` derniers tours), la même paire n'a pas eu
+ * d'alerte depuis `delaiPaire` tours et le même pilote depuis `delaiPilote` tours. Les autres duels restent dans la liste des faits.
+ * Mesuré (tools/compter-duels.mts, 3 écuries × 3 GP) : 9 à 15 alertes de duel par course → 3 à 6.
+ */
+const ALERTES_DUEL = { toursResserrement: 2, resserrementS: 0.05, delaiPaire: 10, delaiPilote: 5 };
 const TOUR_MIN_MS = 125; // durée d'un tour à la vitesse maximale (8 tours par seconde)
 /** Réaction aux moments importants (neutralisation, météo, arrêt d'un voisin, proposition du stratège). */
 
 /** Ce qui s'est passé entre deux aperçus, vu du joueur (ses pilotes, les neutralisations, la météo, les arrêts de ses adversaires directs). */
-function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: string[], court: (id: string) => string): Fait[] {
+function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: string[], court: (id: string) => string, duelCompte: (attaquant: string, defenseur: string, pilote: string, t: number) => boolean): Fait[] {
   const t = apres.tour, f: Fait[] = [];
   const nz = apres.etat.neutralisations[apres.etat.neutralisations.length - 1];
   if (apres.etat.neutralisations.length > avant.etat.neutralisations.length && nz) f.push({ tour: t, texte: `${TYPE_NZ[nz.type]} (${nz.cause === 'debris' ? 'débris' : `${nz.cause === 'incident' ? 'accident' : 'panne'} de ${court(nz.pilote ?? '')}`})`, alerte: true });
@@ -52,9 +59,9 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     if ((b.consigne?.cede ?? 0) > (a.consigne?.cede ?? 0)) f.push({ tour: t, texte: `${court(id)} laisse passer son coéquipier (consigne d'équipe)` });
     if (b.consigne?.desobeit && !a.consigne?.desobeit) f.push({ tour: t, alerte: true, texte: `${court(id)} refuse la consigne d'équipe (${b.consigne.desobeit.situation === 'attaque' ? 'il attaque son coéquipier' : b.consigne.desobeit.situation === 'ceder' ? 'il ne le laisse pas passer' : 'il ne décale pas son arrêt'}) !` });
     // D-252 : un duel s'ouvre (attaque) ou une voiture ouvre un duel contre nous (défense).
-    if (enDuelDe(b) && !enDuelDe(a)) f.push({ tour: t, alerte: true, texte: `Duel : ${court(id)} attaque ${court(apres.etat.ordre[pb - 2] ?? '')} — attaque forte et batterie décident (batterie ${Math.round((100 * b.reserve) / RESSOURCES.reserveBatterie)} %)` });
+    if (enDuelDe(b) && !enDuelDe(a)) f.push({ tour: t, alerte: duelCompte(id, apres.etat.ordre[pb - 2] ?? '', id, t), texte: `Duel : ${court(id)} attaque ${court(apres.etat.ordre[pb - 2] ?? '')} — attaque forte et batterie décident (batterie ${Math.round((100 * b.reserve) / RESSOURCES.reserveBatterie)} %)` });
     const poursuivant = apres.etat.ordre[pb];
-    if (poursuivant && !nosPilotes.includes(poursuivant) && enDuelDe(apres.etat.voitures[poursuivant]!) && !enDuelDe(avant.etat.voitures[poursuivant] ?? apres.etat.voitures[poursuivant]!)) f.push({ tour: t, alerte: true, texte: `Duel : ${court(poursuivant)} attaque ${court(id)} — défense « toujours » et batterie pour résister` });
+    if (poursuivant && !nosPilotes.includes(poursuivant) && enDuelDe(apres.etat.voitures[poursuivant]!) && !enDuelDe(avant.etat.voitures[poursuivant] ?? apres.etat.voitures[poursuivant]!)) f.push({ tour: t, alerte: duelCompte(poursuivant, id, id, t), texte: `Duel : ${court(poursuivant)} attaque ${court(id)} — défense « toujours » et batterie pour résister` });
     // D-262 : pneus presque usés, batterie vide : moments de décider (retour en ×1).
     const ta = tableauPilote(avant, id), tbp = tableauPilote(apres, id);
     if (ta && tbp && b.relais === a.relais && tbp.pneus.toursAvantFalaise <= ALERTES_COURSE.toursAvantFalaise && ta.pneus.toursAvantFalaise > ALERTES_COURSE.toursAvantFalaise) f.push({ tour: t, alerte: true, texte: `${court(id)} : pneus presque usés (≈ ${Math.max(0, Math.round(tbp.pneus.toursAvantFalaise))} tours avant la falaise, estimation)` });
@@ -120,6 +127,17 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     const g1 = g(a.tour), g0 = g(a.tour - n);
     return g1 !== null && g0 !== null ? (g1 - g0) / n : null;
   };
+  // D-266 : un duel ne déclenche une alerte que s'il compte (écart qui se resserre, délais entre deux alertes).
+  const derniereAlerteDuel = useRef({ paire: new Map<string, number>(), pilote: new Map<string, number>() });
+  const duelCompte = (att: string, def: string, pilote: string, t: number): boolean => {
+    const D = ALERTES_DUEL, x1 = tempsAu(t), x0 = tempsAu(t - D.toursResserrement);
+    if (!x1 || x1[att] === undefined || x1[def] === undefined) return false;
+    if (x0 && x0[att] !== undefined && x0[def] !== undefined && x1[att]! - x1[def]! >= x0[att]! - x0[def]! - D.resserrementS) return false;
+    const r = derniereAlerteDuel.current, cle = `${att}>${def}`;
+    if (t - (r.paire.get(cle) ?? -Infinity) < D.delaiPaire || t - (r.pilote.get(pilote) ?? -Infinity) < D.delaiPilote) return false;
+    r.paire.set(cle, t); r.pilote.set(pilote, t);
+    return true;
+  };
   const sec = (x: number) => `${x.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
   /** Durée d'un tour à l'écran (ms) pour une vitesse. */
   const dureeTour = (x: number) => (x === VITESSE_MAX || !a ? TOUR_MIN_MS : Math.max(TOUR_MIN_MS, (a.tempsS * 1000) / x));
@@ -137,7 +155,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     const nouveaux: Fait[] = [];
     if (p) for (let k = p.tour + 1; k <= a.tour; k++) {
       const x = k === a.tour ? a : apercuGrandPrix(m, gpId, k)!;
-      nouveaux.push(...faitsDuTour(p, x, nosPilotes, court));
+      nouveaux.push(...faitsDuTour(p, x, nosPilotes, court, duelCompte));
       p = x;
     }
     // D-203, lot 9 : bilan vrai de chaque ordre, 5 tours après (et à l'arrivée) : la même course rejouée sans lui.
