@@ -128,9 +128,23 @@ simulation ne réagit à rien) ; avec « Conservation », elle rapporte **plus**
 
 [À COMPLÉTER : tableau joueur-contre-ia — IA, délégué (simulé), joueur attentif, passif]
 
-### Course jouée sans aucun ordre
+### Course jouée sans aucun ordre (réglage actuel)
 
-[À COMPLÉTER]
+Le joueur choisit « Jouer la course » mais ne donne aucun ordre : le plan préparé s'exécute, rien d'automatique (pas de changement de
+pneus sous la pluie). Tableau complet : `donnees/joueur-manuel-actuel.md`.
+
+| Consigne | Mercedes | Alpine | Haas | Audy |
+|---|---|---|---|---|
+| Conduite conservatrice | +12 % | +69 % | +35 % | +20 % |
+| Pneus conservateurs | +8 % | +58 % | +26 % | −6 % |
+| Attaque forte | +9 % | +4 % | +3 % | −2 % |
+| Défense toujours | +4 % | +11 % | +14 % | −23 % |
+| Conduite agressive | −8 % | −11 % | −15 % | −56 % |
+| Tout agressif | −15 % | −17 % | −36 % | −35 % |
+
+Points par saison avec la consigne neutre : Mercedes 390, Alpine 30, Haas 24, Audy 12 — moins qu'en simulation (409, 37, 29, 12) et
+que l'IA (444, 49, 33, 11). C'est voulu : sans ordre, personne ne change les pneus sous la pluie (Mercedes : 14 points par course
+mouillée contre 20 pour l'IA). Même conclusion qu'ailleurs : la conservation est le choix gagnant sans réfléchir.
 
 ## 6. L'IA : muret dynamique à 3 styles
 
