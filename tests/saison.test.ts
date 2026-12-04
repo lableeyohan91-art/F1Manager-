@@ -74,7 +74,10 @@ describe('Phase 3 — saison abstraite', () => {
     // D-249 : deux recruteurs par écurie et leur réservoir (personnes, contrats, relations avec leurs collègues, bornées comme les autres) :
     // 5,67 Mo mesurés ; limite relevée à 5,8 Mo.
     expect(serialiser(m).length).toBeLessThan(5_800_000);
-  }, 90_000); // référence locale ≈ 4 à 7 s
+    // 04/12 : la simulation de 10 saisons prend désormais ≈ 80 s seule (course tour par tour, projections du muret) ; avec 90 s, le test
+    // dépassait quand toute la suite tourne en parallèle. Limite relevée à 180 s (pas de ralentissement mesuré : +3 % avec le correctif
+    // des projections).
+  }, 180_000);
 
   it('tirages locaux : changer la météo d’une course ne change pas l’aléa des autres courses', () => {
     const a = sc.creerMonde(11);
