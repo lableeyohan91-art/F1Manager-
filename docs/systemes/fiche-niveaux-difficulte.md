@@ -90,3 +90,11 @@ les grosses écuries pourraient perdre plus souvent leurs titres. La mesure de l
    autorisé, et l'historique de la partie garde la trace des niveaux joués.
 3. **Niveau par défaut d'une nouvelle partie** : Normal, comme proposé, ou Difficile ?
 4. **Noms des niveaux** : Facile, Normal et Difficile te conviennent ?
+
+### Réponses du porteur (04/12, dictées)
+
+1. **Oui** : le personnel à qui le joueur délègue suit le niveau (« on peut faire ça »).
+2. **Changement autorisé entre chaque week-end de course** (« on peut le changer quand on veut entre chaque week-end de course »).
+3. **Niveau par défaut = le niveau actuel.** Question en retour : le niveau actuel est-il le Normal ou le Difficile ? (« c'est ça la vraie
+   question »). En attente.
+4. **Oui** : 3 niveaux.
