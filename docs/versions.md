@@ -48,3 +48,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.38 | 03/12/2026 | `95a44ef` | Erreurs de développement du personnel selon sa compétence, IA et domaines délégués (D-260, étape B) ; message quand le directeur technique se trompe de concept |
 | 1.39 | 03/12/2026 | `8107115` | Développement pendant la saison (D-261) : évolutions ambitieuses (réussite ou déception), retard de compréhension de la voiture neuve et estimation de l'ingénieur ; format de sauvegarde 54 |
 | 1.40 | 03/12/2026 | `20ef6c4` | Course jouée ou simulée (D-262) : deux boutons, plan simple en simulation, batterie à 3 modes, retour en ×1 sur pneus usés, batterie vide et duels, bouton « Ingénieur » |
+| 1.41 | 04/12/2026 | `36bb89e` | Voiture de sécurité qui n'efface plus les tours de retard ; muret de l'IA à 3 styles avec goût du risque dynamique (D-262, D-263) |
