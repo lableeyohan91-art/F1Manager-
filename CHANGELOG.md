@@ -1285,3 +1285,18 @@ Aucun code à ce stade.
   Des informations, pas des ordres.
 - Mesure : une course simulée fait moins bien que l'IA avec la même voiture (−4 % de points pour Mercedes, −33 % pour Audy ; 0,2 à 0,8
   place par course) ; rapport `docs/rapports/d262/rapport.md`.
+
+## [Voiture de sécurité et muret dynamique, version 1.41] — 04/12/2026
+
+### Corrigé
+- Voiture de sécurité : le regroupement effaçait les tours de retard (une voiture à 3 tours revenait dans le tour du leader). Une voiture
+  doublée ne regagne plus qu'un tour, une seule fois ; aucun sous drapeau rouge (D-263, test ajouté).
+
+### Modifié (D-262, D-263)
+- Muret de l'IA : retour aux 3 styles (prudent, normal, offensif) ; le goût du risque change pendant la saison selon ce que l'écurie peut
+  gagner ou perdre au classement (muret dynamique).
+- Mesure (rapport `docs/rapports/nuit-2026-12-03/rapport.md`) : 7,5 champions différents en 10 saisons (objectif 3–7, **hors objectif**) ;
+  écart de performance 1,41 (objectif 1,5–4, **hors objectif**) ; dominations constructeurs 31 → 25 %.
+
+### Outils
+- Banc complet des consignes de course (`tools/banc-course-complet.mts`) : 24 options, modes IA, course simulée et course jouée.
