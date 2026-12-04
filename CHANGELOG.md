@@ -1358,3 +1358,34 @@ Aucun code à ce stade.
 - Pluie : abandons +0,01 à +0,08 par course pluvieuse, courses sèches inchangées. **Défavorable** : sous une forte pluie (intensité
   0,8), l'IA fait des arrêts en plus. La cause est un défaut ancien du muret (il change de pneus sans compter le coût de l'arrêt face à
   la durée de la pluie), que la nouvelle règle rend plus visible ; à traiter plus tard.
+
+## [Batterie, carburant, mode dépassement, muret sous la pluie, version 1.46] — 04/12/2026
+
+### Ajouté
+- **Mode dépassement automatique, comme le DRS** (D-268) : à moins d'une seconde de la voiture devant au passage de la ligne, +15
+  points de chance de doubler au tour suivant, pour une unité de batterie par tentative (moitié moins avec une batterie trop basse).
+  Il remplace l'ancienne aspiration (+10). **Train** : si la voiture attaquée l'a aussi, il annule celui de l'attaquant. Témoin
+  « ⚡ mode dépass. · train » sur la carte du pilote.
+- Jauge de batterie avec le nombre de tours de Dépense restants ; textes d'aide revus.
+- Le muret de l'IA dépense la batterie dans les derniers tours (l'énergie restante ne sert plus après l'arrivée).
+
+### Modifié
+- Batterie et carburant marqués (fiche validée, D-267) : Dépense −0,5 % du tour pendant ≈ 3 tours ; récupération légère +0,25 %,
+  recharge × 2 ; Pousser −0,4 % (consommation × 1,10) ; Économiser +0,3 % (× 0,92). **Dette d'énergie** : reprendre l'énergie vidée
+  par la Dépense coûte 0,35 % du tour par unité (un cycle vider/remplir reste à peu près neutre ; à confirmer par le porteur).
+- Plus de panne sèche (porteur) : la voiture qui a trop poussé lève le pied.
+- **Muret sous la pluie** (D-269) : il ne change de pneus que si le gain attendu sur la durée prévue de la pluie dépasse le prix de
+  l'arrêt : 14 à 19 arrêts de moins par course sous les averses.
+
+### Corrigé (audit du 04/12)
+- Une course « déjà décidée » dans une partie n'était plus proposée en direct après le chargement d'une autre partie.
+- Ordre des calculs mémorisés du panneau des consignes de course (règle de Preact).
+- Le bruit des décisions du marché est lu dans la balance (copie en dur supprimée, mêmes valeurs).
+
+### Mesures (rapport `docs/rapports/d268-batterie/rapport.md`, audit `docs/rapports/audit-2026-12-04/rapport.md`)
+- Plus aucun réglage de batterie ou de carburant gardé toute la course ne gagne (avant : récupération +14 % chez Alpine, récupération
+  légère +25 % chez Audi). 0 panne sèche sur 5 120 courses ; hiérarchie stable.
+- **Objectif non atteint** : un joueur qui place la Dépense ne gagne rien de mesurable (deux stratégies de test). Carburant poussé en
+  fin de course : +0,19 place chez Haas, rien chez Alpine.
+- **Défavorable** (pluie) : sorties de piste +0,04 à +0,14 par course ; sous une pluie jusqu'à l'arrivée, le joueur qui anticipe garde
+  ≈ 6 places d'avance sur l'automatique.
