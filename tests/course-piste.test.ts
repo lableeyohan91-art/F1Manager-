@@ -146,7 +146,8 @@ describe('Phase 13c-2 — la pluie arrive pendant la course', () => {
   };
   it('toutes les voitures passent à des pneus de pluie (intermédiaires ou pluie) peu après l’arrivée de la pluie', () => {
     const e = pluieAu(10, 1);
-    for (const v of Object.values(e.voitures)) expect(v.composes.some((c) => c === 'pluie' || c === 'intermediaire')).toBe(true);
+    // D-265 : une voiture peut sortir de la piste en slicks avant d'avoir changé (abandon, cause enregistrée) : elle est exclue.
+    for (const v of Object.values(e.voitures)) if (!v.derniereSortie?.abandon) expect(v.composes.some((c) => c === 'pluie' || c === 'intermediaire')).toBe(true);
   });
   it('un pilote à forte intelligence de course réagit en moyenne plus tôt', () => {
     const tourPluie = (ia: number) => {

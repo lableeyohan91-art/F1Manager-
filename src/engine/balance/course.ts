@@ -503,12 +503,16 @@ export const SORTIE_PNEUS = {
   seuil: { sec: 0.15, intermediaire: 0.65 },
   /** Écart d'humidité de référence (0 à 1). */
   echelle: 0.3,
+  /** Le risque croît comme l'écart d'humidité à cette puissance (2 : carré ; quelques gouttes ne coûtent presque rien). */
+  exposant: 2,
   /** Baisse du facteur pilote par point de compétence pluie (sur 20) au-dessus de `pluieReference`. */
   parPointPluie: 0.05, pluieReference: 10, facteurPiloteMin: 0.5, facteurPiloteMax: 1.5,
   /** Part des sorties qui finissent en abandon (sans unité). */
   partAccident: 0.25,
   /** Perte d'une sortie récupérée (s). */
   perteMinS: 6, perteMaxS: 15,
+  /** Perte moyenne d'une sortie récupérée (s), milieu de [perteMinS, perteMaxS] : sert au calcul du muret. */
+  perteMoyenneS: 10.5,
   /** Coût d'un abandon dans le calcul du muret (% du tour par tour de risque, équivalent d'environ 30 tours perdus × 100 %). */
   valeurAbandonPct: 3000,
 };

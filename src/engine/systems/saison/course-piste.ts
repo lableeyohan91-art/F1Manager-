@@ -845,13 +845,13 @@ export function probaSortie(c: Compose, h: number, pluie = SORTIE_PNEUS.pluieRef
   const ecart = Math.max(0, h - K.seuil[type]);
   if (ecart <= 0) return 0;
   const pilote = Math.max(K.facteurPiloteMin, Math.min(K.facteurPiloteMax, 1 - K.parPointPluie * (pluie - K.pluieReference)));
-  return Math.min(1, K.base[type] * (ecart / K.echelle) ** 2 * pilote * conduite);
+  return Math.min(1, K.base[type] * (ecart / K.echelle) ** K.exposant * pilote * conduite);
 }
 
 /** D-265 : perte moyenne attendue d'une sortie de piste (% du tour), comptée par le muret dans le choix des pneus. */
 export function risqueSortiePct(c: Compose, h: number, tempsS: number, pluie?: number, conduite?: number): number {
   const K = SORTIE_PNEUS, pr = probaSortie(c, h, pluie, conduite);
-  return pr * (K.partAccident * K.valeurAbandonPct + (1 - K.partAccident) * (((K.perteMinS + K.perteMaxS) / 2) / tempsS) * 100);
+  return pr * (K.partAccident * K.valeurAbandonPct + (1 - K.partAccident) * (K.perteMoyenneS / tempsS) * 100);
 }
 
 /** Meilleure famille de pneus pour une humidité (un pneu sec est choisi selon les tours restants). */
