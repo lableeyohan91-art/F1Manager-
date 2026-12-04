@@ -922,7 +922,7 @@ export function radar(e: EtatCourse, t: number, horizon: number, bruitEquipe: nu
 }
 
 /**
- * D-268 — rentabilité d'un changement de pneus pour la météo : somme, sur `horizonRadar` + `toursPersistance` tours (bornée aux tours
+ * D-269 — rentabilité d'un changement de pneus pour la météo : somme, sur `horizonRadar` + `toursPersistance` tours (bornée aux tours
  * restants), du gain par tour du pneu `best` sur le pneu monté (pénalité d'humidité et risque de sortie), avec l'humidité prévue par le
  * radar de l'équipe (même lecture que celle montrée au joueur), la dernière prévision étant supposée durer ; rentable si cette somme
  * dépasse la perte d'un arrêt (voie des stands et immobilisation, % du tour).
@@ -965,7 +965,7 @@ function reagirMeteo(e: EtatCourse, v: EtatVoiture, p: Partant, t: number, tirag
     v.changementPrevu = p.planSimple ? t + METEO.delaiMax : t + Math.max(0, Math.min(METEO.delaiMax, Math.round(METEO.delaiBase - METEO.delaiParPoint * ((p.intelligence ?? NOTE_DEFAUT) - NOTE_DEFAUT) + (p.delaiMeteo ?? 0) + f.normale(0, METEO.delaiSigma))));
   }
   if (t < v.changementPrevu || reste <= 0) return;
-  // D-268 : l'arrêt doit être rentable : gain attendu (pénalité et risque de sortie) sur les tours lus au radar, puis supposés durer,
+  // D-269 : l'arrêt doit être rentable : gain attendu (pénalité et risque de sortie) sur les tours lus au radar, puis supposés durer,
   // comparé à la perte d'un arrêt. Sinon le muret attend (il réévalue au tour suivant). Plan simple : pas de radar, la piste du moment
   // est supposée durer.
   if (!rentableMeteo(e, v, p, t, cur, best, conduite)) return;

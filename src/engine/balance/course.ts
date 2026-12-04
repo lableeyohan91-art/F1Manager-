@@ -570,7 +570,7 @@ export const METEO_PISTE = {
   /** D-267 : lien entre les erreurs du radar sur deux tours visés successifs (0 = indépendantes, 1 = identiques ; sans unité). L'erreur
    * d'un tour visé est la même tout au long de la course (seul son écart type diminue en s'approchant). PROVISOIRE (D-120). */
   radarCorrelation: 0.8,
-  /** D-268 (porteur, 04/12 : « oui corrige le muret sous la pluie ») : avant de changer de pneus pour la météo, le muret additionne le
+  /** D-269 (porteur, 04/12 : « oui corrige le muret sous la pluie ») : avant de changer de pneus pour la météo, le muret additionne le
    * gain attendu tour par tour sur les tours que montre son radar, puis sur `toursPersistance` tours de plus (il suppose que la dernière
    * prévision dure), et ne s'arrête que si ce gain dépasse la perte d'un arrêt. Avant : il changeait dès qu'un tour rapportait
    * `seuilChangement`, sans compter le prix de l'arrêt ni la durée des conditions (arrêts en trop intermédiaires ↔ pluie). PROVISOIRE. */
