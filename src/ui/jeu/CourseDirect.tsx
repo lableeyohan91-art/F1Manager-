@@ -82,6 +82,8 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     // D-262 : pneus presque usés, batterie vide : moments de décider (retour en ×1).
     const ta = tableauPilote(avant, id), tbp = tableauPilote(apres, id);
     if (ta && tbp && b.relais === a.relais && tbp.pneus.toursAvantFalaise <= ALERTES_COURSE.toursAvantFalaise && ta.pneus.toursAvantFalaise > ALERTES_COURSE.toursAvantFalaise) f.push({ tour: t, alerte: true, texte: `${court(id)} : pneus presque usés (≈ ${Math.max(0, Math.round(tbp.pneus.toursAvantFalaise))} tours avant la falaise, estimation)` });
+    // D-267 (porteur, 04/12) : pas de panne sèche ; dès que le calcul de carburant devient négatif, l'ingénieur prévient (information).
+    if (ta && tbp && b.enCourse && tbp.carburantMargeTours < 0 && ta.carburantMargeTours >= 0) f.push({ tour: t, alerte: true, texte: `Ingénieur de ${court(id)} : « On devrait faire attention à l'essence. »` });
     if (ta && tbp && tbp.batterie.reserve / tbp.batterie.max <= ALERTES_COURSE.batterieVide && ta.batterie.reserve / ta.batterie.max > ALERTES_COURSE.batterieVide) f.push({ tour: t, alerte: true, texte: `${court(id)} : batterie presque vide (${Math.round((100 * tbp.batterie.reserve) / tbp.batterie.max)} %)` });
     if (b.depassements > a.depassements) f.push({ tour: t, texte: `${court(id)} dépasse ${court(apres.etat.ordre[pb] ?? '')} (${pb}e)` });
     else if (pb > pa && b.relais === a.relais) f.push({ tour: t, texte: `${court(id)} perd ${pb - pa} place${pb - pa > 1 ? 's' : ''} (${pb}e)` + (b.erreurs > a.erreurs ? ' après une erreur' : '') });
