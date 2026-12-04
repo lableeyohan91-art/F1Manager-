@@ -45,7 +45,7 @@ import { AFFICHAGE_TRAFIC, ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, STRAT
 import { victoireSurprise } from './chronique';
 import { debutSeanceS, geneAttendue, humiditesQualif, qualifierChrono, type FenetrePiste, type ResultatQualif } from './qualif-chrono';
 import { apresEssais, choisirStrategie, dotation, objectifChampionnat, philosophie } from './trains';
-import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
+import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, tirerAverses, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
 import { commandeStyleStrategie, stratege } from './stratege';
 import { commandeConsigneEquipe, commandeOrdreCourse, commandePlansCourse, commandeOrdreQualif, commandePlanQualif, commandeRegarderCourse, commandeStrategieCourse, motifConsigneEquipe } from './direct';
@@ -271,23 +271,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
   const tours = toursCourse(circuit), tempsS = tempsTourS(circuit);
   // Phase 13b : perte réelle de la voie des stands du circuit (fiche), sinon valeur par défaut.
   // D-203, lot 10 : averses d'intensité variable (piste qui mouille et sèche progressivement) ; mêmes probabilités qu'en 13c-2.
-  const averses: Averse[] = [];
-  const intensite = () => METEO_PISTE.intensite[0] + fm.suivant() * (METEO_PISTE.intensite[1] - METEO_PISTE.intensite[0]);
-  if (meteoVariable && meteoForcee < 0) {
-    const entre = (a: number, b: number) => Math.round(tours * (a + fm.suivant() * (b - a)));
-    if (gp.pluie) averses.push({ debut: 0, fin: fm.chance(METEO.secheEnCours) ? entre(...METEO.secheEntre) : tours + 1, intensite: METEO_PISTE.intensiteDepart[0] + METEO_PISTE.intensiteDepart[1] * fm.suivant() });
-    else if (fm.chance(pluie * METEO.partArrivee)) {
-      const debut = entre(...METEO.arriveeEntre);
-      const fin = debut + METEO.dureeTours[0] + Math.floor(fm.suivant() * (METEO.dureeTours[1] - METEO.dureeTours[0] + 1));
-      averses.push({ debut, fin, intensite: intensite() });
-    }
-    // Pluie intermittente : une seconde averse, parfois.
-    const derniere = averses[averses.length - 1];
-    if (derniere && derniere.fin < tours && fm.chance(METEO_PISTE.secondeAverse)) {
-      const d2 = derniere.fin + METEO_PISTE.intervalleSeconde[0] + Math.floor(fm.suivant() * (METEO_PISTE.intervalleSeconde[1] - METEO_PISTE.intervalleSeconde[0] + 1));
-      if (d2 < tours) averses.push({ debut: d2, fin: d2 + METEO_PISTE.dureeSeconde[0] + Math.floor(fm.suivant() * (METEO_PISTE.dureeSeconde[1] - METEO_PISTE.dureeSeconde[0] + 1)), intensite: intensite() });
-    }
-  }
+  const averses: Averse[] = meteoVariable && meteoForcee < 0 ? tirerAverses(fm, tours, gp.pluie, pluie) : [];
   // Banc météo (campagne E) : scénario imposé par paramètres d'expérience (en % de la course ; −1 = absent ; intensité `course.pluieIntensite`).
   const debutForce = parametre(monde, 'course.pluieDebutPct', -1), finForce = parametre(monde, 'course.pluieFinPct', -1);
   const iForce = parametre(monde, 'course.pluieIntensite', METEO_PISTE.intensiteDefaut);

@@ -537,9 +537,15 @@ export const METEO_PISTE = {
   slickSeuil: 0.1, slickPente: 20, interSec: 3.5, interSecSeuil: 0.25, interPluie: 10, interPluieSeuil: 0.65, pluieSec: 6, pluieSecSeuil: 0.6,
   usureMauvais: { intermediaire: 2, pluie: 3 } as Record<string, number>, seuilSecPourUsure: { intermediaire: 0.12, pluie: 0.3 } as Record<string, number>,
   seuilChangement: 1.5, horizonRadar: 6, sigmaBase: 0.05, sigmaParTour: 0.04, scenariosRadar: 4,
+  /** D-267 : lien entre les erreurs du radar sur deux tours visés successifs (0 = indépendantes, 1 = identiques ; sans unité). L'erreur
+   * d'un tour visé est la même tout au long de la course (seul son écart type diminue en s'approchant). PROVISOIRE (D-120). */
+  radarCorrelation: 0.8,
   /** Audit externe (H1) : après un arrêt choisi par le joueur, la réaction automatique à la météo attend ce nombre de tours (le temps d'un
    * pari annoncé par le radar), puis reprend si les pneus montés ne conviennent toujours pas. « Garder ces pneus » bloque, lui, jusqu'à ce
    * que la piste corresponde aux pneus. */
   toursPari: 6,
-  intensite: [0.3, 1] as const, secondeAverse: 0.25, intervalleSeconde: [3, 10] as const, dureeSeconde: [4, 12] as const, intensiteDefaut: 0.8,
+  intensite: [0.3, 1] as const, secondeAverse: 0.25,
+  /** D-267 (porteur, 04/12 : moins de revirements ; testeur : « une averse de 5 tours ne laisse pas le temps à un arrêt d'être rentable ») :
+   * éclaircie de 8 à 20 tours avant la seconde averse (avant : 3 à 10), seconde averse de 8 à 20 tours (avant : 4 à 12). PROVISOIRE. */
+  intervalleSeconde: [8, 20] as const, dureeSeconde: [8, 20] as const, intensiteDefaut: 0.8,
 };

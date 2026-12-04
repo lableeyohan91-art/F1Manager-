@@ -787,6 +787,29 @@ export function humidite(e: EtatCourse, t: number): number {
 /** Piste « mouillée » au tour `t` (au-dessus du seuil) : règles qui n'ont besoin que de mouillé / sec. */
 export function meteoAuTour(e: EtatCourse, t: number): boolean { return humidite(e, t) >= METEO_PISTE.seuilMouille; }
 
+/**
+ * D-203, lot 10 — averses d'un Grand Prix (intensité variable : la piste mouille et sèche progressivement). `departPluie` : course partie
+ * sous la pluie (déjà tirée) ; `pluieMois` : probabilité de pluie du mois (climat du circuit), dont une part arrive pendant la course.
+ * Pluie intermittente : une seconde averse, parfois. Tirages dans le flux météo du Grand Prix, dans cet ordre (déterminisme).
+ */
+export function tirerAverses(fm: Flux, tours: number, departPluie: boolean, pluieMois: number): Averse[] {
+  const averses: Averse[] = [];
+  const intensite = () => METEO_PISTE.intensite[0] + fm.suivant() * (METEO_PISTE.intensite[1] - METEO_PISTE.intensite[0]);
+  const entre = (a: number, b: number) => Math.round(tours * (a + fm.suivant() * (b - a)));
+  if (departPluie) averses.push({ debut: 0, fin: fm.chance(METEO.secheEnCours) ? entre(...METEO.secheEntre) : tours + 1, intensite: METEO_PISTE.intensiteDepart[0] + METEO_PISTE.intensiteDepart[1] * fm.suivant() });
+  else if (fm.chance(pluieMois * METEO.partArrivee)) {
+    const debut = entre(...METEO.arriveeEntre);
+    const fin = debut + METEO.dureeTours[0] + Math.floor(fm.suivant() * (METEO.dureeTours[1] - METEO.dureeTours[0] + 1));
+    averses.push({ debut, fin, intensite: intensite() });
+  }
+  const derniere = averses[averses.length - 1];
+  if (derniere && derniere.fin < tours && fm.chance(METEO_PISTE.secondeAverse)) {
+    const d2 = derniere.fin + METEO_PISTE.intervalleSeconde[0] + Math.floor(fm.suivant() * (METEO_PISTE.intervalleSeconde[1] - METEO_PISTE.intervalleSeconde[0] + 1));
+    if (d2 < tours) averses.push({ debut: d2, fin: d2 + METEO_PISTE.dureeSeconde[0] + Math.floor(fm.suivant() * (METEO_PISTE.dureeSeconde[1] - METEO_PISTE.dureeSeconde[0] + 1)), intensite: intensite() });
+  }
+  return averses;
+}
+
 /** Humidité de chaque tour (0 … tours) d'après les averses. */
 export function humiditesCourse(averses: Averse[], tours: number): number[] {
   const M = METEO_PISTE, h: number[] = [];
@@ -840,10 +863,19 @@ export function meilleurPneu(h: number, reste: number): Compose {
 /**
  * Prévision radar de l'humidité pour les `horizon` prochains tours, vue par une équipe : vraie évolution + erreur qui grandit avec
  * l'horizon (× `bruitEquipe`, la qualité du stratège) ; au-delà du radar, persistance de la dernière valeur prévue.
+ * D-267 (bilan du testeur v1.41 : « le radar oscille d'un tour à l'autre, 0,45 puis 0,10 puis 0,43 ») : l'erreur de chaque tour visé
+ * est tirée une fois pour toute la course (même suite de tirages pour une équipe), et liée à celle du tour visé précédent
+ * (`radarCorrelation`) : la prévision d'un même tour ne change plus d'avis à chaque tour ; elle se précise en s'approchant (l'écart type
+ * diminue avec l'horizon). Avant : une erreur nouvelle à chaque tour, pour chaque tour visé.
  */
 export function radar(e: EtatCourse, t: number, horizon: number, bruitEquipe: number, cle: string): number[] {
-  const M = METEO_PISTE, f = new Flux(etatInitialFlux(0, `radar|${cle}|${t}`)), r: number[] = [];
-  for (let j = 1; j <= horizon; j++) r.push(Math.max(0, Math.min(1, humidite(e, t + j) + f.normale(0, (M.sigmaBase + M.sigmaParTour * j) * bruitEquipe))));
+  const M = METEO_PISTE, f = new Flux(etatInitialFlux(0, `radar|${cle}`)), r: number[] = [];
+  const rho = M.radarCorrelation, k = Math.sqrt(1 - rho * rho);
+  let z = f.normale(0, 1);
+  for (let T = 1; T <= t + horizon; T++) {
+    z = rho * z + k * f.normale(0, 1);
+    if (T > t) r.push(Math.max(0, Math.min(1, humidite(e, T) + z * (M.sigmaBase + M.sigmaParTour * (T - t)) * bruitEquipe)));
+  }
   return r;
 }
 
