@@ -53,3 +53,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.43 | 04/12/2026 | `0f8eb5e` | Consignes agressives plus usantes (k7) : l'agressive gardée toute la course ne gagne plus en moyenne (D-263) |
 | 1.44 | 04/12/2026 | `bf123c1` | Projections qui n'usent plus les vrais pneus de la course ; alertes de duel réduites aux duels qui comptent (D-266) |
 | 1.45 | 04/12/2026 | `55d38da` | Sorties de piste avec des pneus inadaptés à la pluie (D-265) ; radar stable, averses espacées, avertissement « Jouer », aileron et essence annoncés (D-267) |
+| 1.46 | 04/12/2026 | `8117c84` | Mode dépassement automatique avec effet train, batterie et carburant marqués, plus de panne sèche (D-268) ; muret qui ne change de pneus sous la pluie que si l'arrêt est rentable (D-269) ; corrections de l'audit |
