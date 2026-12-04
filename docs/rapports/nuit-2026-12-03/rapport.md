@@ -114,7 +114,20 @@ rarement utile ailleurs (1 à 2 circuits) — c'est cohérent avec son rôle (qu
 
 L'exploitation **diminue nettement mais ne disparaît pas** chez Alpine et Haas. Chez Alpine, la conservation et l'attaque
 gagnent *toutes les deux* face au neutre (places moyennes 13,40 et 13,42 contre 13,65) : signe d'un fort bruit (l'écurie se bat
-autour de la 10e place, où une place de plus ou de moins fait basculer les points). [À COMPLÉTER : 20 graines de plus]
+autour de la 10e place, où une place de plus ou de moins fait basculer les points). 
+
+Vérification sur **30 saisons** (graines 1 à 30 ; Alpine et Haas ; course simulée ; `donnees/joueur-simule-30-saisons.md`) :
+
+| Consigne | Alpine actuel → k3 | Haas actuel → k3 |
+|---|---|---|
+| Conduite conservatrice | +40 % (24/30 saisons meilleures) → +13 % (18/30) | +28 % (23/30) → +8 % (15/30) |
+| Pneus conservateurs | +39 % (23/30) → +15 % (16/30) | +33 % (22/30) → +5 % (13/30) |
+| Conduite agressive | −27 % (8/30) → +12 % (15/30) | −26 % (10/30) → −14 % (7/30) |
+| Pneus agressifs | −28 % (4/30) → +1 % (14/30) | −27 % (6/30) → −12 % (8/30) |
+
+Avec k3, la conservation n'est plus meilleure qu'une saison sur deux environ : elle devient un vrai choix, plus une évidence.
+**Reste défavorable** : en simulation, un petit avantage à la conservation subsiste (+5 à +15 %). Si vous le jugez encore trop
+fort, l'étape suivante serait une usure de 0,95 (au lieu de 0,93) pour la conduite conservatrice, à mesurer.
 
 ## 5. Le joueur
 
