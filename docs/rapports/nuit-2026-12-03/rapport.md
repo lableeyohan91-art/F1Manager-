@@ -150,7 +150,20 @@ simulation ne réagit à rien) ; avec « Conservation », elle rapporte **plus**
 
 ### Joueur contre IA (3 saisons × 10 graines, avec le correctif)
 
-[À COMPLÉTER : tableau joueur-contre-ia — IA, délégué (simulé), joueur attentif, passif]
+Même monde, mêmes graines ; l'écurie est menée par l'IA, par un joueur qui délègue tout (courses simulées), par un joueur attentif
+(courses en mode assisté : il suit les conseils recommandés, au plus 4 au choix, et gère la batterie au contact ; moteur poussé), ou
+par un joueur passif (ne délègue rien, ne fait rien). Points par saison (`donnees/joueur-contre-ia-et-styles.md`) :
+
+| Écurie | IA | Joueur qui délègue (simulé) | Joueur attentif | Joueur passif |
+|---|---|---|---|---|
+| Mercedes | 391 | 377 (−4 %) | 360 (−8 %) | 165 |
+| Alpine | 128 | 100 (−22 %) | 139 (+8 %) | 9 |
+| Haas | 46 | 38 (−17 %) | 53 (+16 %) | 5 |
+| Audy | 51 | 45 (−12 %) | 36 (−30 %) | 3 |
+
+Lecture : la simulation rapporte moins que l'IA, comme voulu, mais l'écart est grand chez Alpine et Haas (surtout la pluie, voir §7).
+**Défavorable** : le joueur attentif fait *moins bien* que l'IA chez Mercedes et Audy — suivre les conseils recommandés n'est pas
+toujours payant ; à examiner (conseils trop nombreux ? gestion de la batterie au contact coûteuse ? effort moteur ?).
 
 ### Course jouée sans aucun ordre (réglage actuel)
 
@@ -193,7 +206,18 @@ Campagne complète 10 graines × 10 saisons, muret fixe contre muret dynamique, 
 Lecture : le muret dynamique **ne creuse pas** les écarts (votre exigence) ; il les resserre légèrement. Deux indicateurs sortent de
 leur objectif (champions pilotes, écart de performance) ; à confirmer sur plus de graines avant d'en conclure quoi que ce soit.
 
-[À COMPLÉTER : styles fixes prudent / normal / offensif / dynamique par écurie]
+Style du muret imposé à une écurie (les autres gardent le leur), 3 saisons × 10 graines, points par saison :
+
+| Écurie | Prudent | Normal | Offensif | Dynamique |
+|---|---|---|---|---|
+| Mercedes | 372 | 393 | 388 | 391 |
+| Alpine | 117 | 142 | 128 | 128 |
+| Haas | 36 | 35 | 44 | 46 |
+| Audy | 49 | 50 | 61 | 51 |
+
+Lecture : sans conduite liée au style (retour aux 3 styles), la prudence coûte un peu partout et ne rapporte rien de visible ;
+l'offensif aide les petites écuries (Haas, Audy) et coûte un peu à Alpine. Le dynamique suit cette logique (Haas au niveau de
+l'offensif ; Mercedes au niveau du normal). **Défavorable** : chez Alpine, le dynamique fait −10 % par rapport au normal.
 
 ## 7. Autres constats
 
