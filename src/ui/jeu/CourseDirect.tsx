@@ -37,6 +37,8 @@ const ALERTES_COURSE = { toursAvantFalaise: 3, batterieVide: 0.1 };
  * Mesuré (tools/compter-duels.mts, 3 écuries × 3 GP) : 9 à 15 alertes de duel par course → 3 à 6.
  */
 const ALERTES_DUEL = { toursResserrement: 2, resserrementS: 0.05, delaiPaire: 10, delaiPilote: 5 };
+/** D-267 (porteur, 04/12) : on affiche seulement la perte par tour d'un aileron abîmé (arrondie au dixième), sans calcul de rentabilité. */
+const perteAileronS = (tempsTourS: number) => ((tempsTourS * DEGATS.perteAileronPct) / 100).toFixed(1).replace('.', ',');
 const TOUR_MIN_MS = 125; // durée d'un tour à la vitesse maximale (8 tours par seconde)
 /** Réaction aux moments importants (neutralisation, météo, arrêt d'un voisin, proposition du stratège). */
 
@@ -53,7 +55,7 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     const pa = avant.etat.ordre.indexOf(id) + 1, pb = apres.etat.ordre.indexOf(id) + 1;
     if (b.relais > a.relais) f.push({ tour: t, texte: `${court(id)} s'arrête : pneus ${b.composes[b.relais]} (${pb}e)` });
     // D-240 : aileron avant abîmé dans un accrochage ; changé pendant un arrêt.
-    if (b.aileronAbime && !a.aileronAbime) f.push({ tour: t, alerte: true, texte: `${court(id)} abîme son aileron avant dans un accrochage : il perd du temps à chaque tour (changement possible à l'arrêt)` });
+    if (b.aileronAbime && !a.aileronAbime) f.push({ tour: t, alerte: true, texte: `${court(id)} abîme son aileron avant dans un accrochage : environ ${perteAileronS(apres.tempsS)} s perdues par tour ; le changer à l'arrêt coûte ${DEGATS.changementAileronS} s de plus` });
     if ((b.ailerons ?? 0) > (a.ailerons ?? 0)) f.push({ tour: t, texte: `${court(id)} : aileron avant changé pendant l'arrêt` });
     // D-208 : consigne d'équipe.
     if ((b.consigne?.cede ?? 0) > (a.consigne?.cede ?? 0)) f.push({ tour: t, texte: `${court(id)} laisse passer son coéquipier (consigne d'équipe)` });
@@ -217,7 +219,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
             à rien. Simuler : la stratégie préparée se déroule sans aucune réaction en course (résultat honnête, sans optimisation). */}
         <div class="cartes-mode">
           <button class="carte-mode manuel" onClick={() => { const r = commander(partie, 'course.regarder', { grandPrix: gpId, ecurie: e.id, mode: 'manuel' }); if (r.ok) setMode('manuel'); }}>
-            <strong>Jouer la course</strong><span>Vous êtes le directeur sportif : votre stratégie se déroule, et vous l’adaptez quand vous voulez (arrêts, pneus, allure, batterie). Le jeu repasse en ×1 dès qu’il se passe quelque chose.</span>
+            <strong>Jouer la course</strong><span>Vous êtes le directeur sportif : votre stratégie se déroule, et vous l’adaptez quand vous voulez (arrêts, pneus, allure, batterie). Le jeu repasse en ×1 dès qu’il se passe quelque chose.</span><em class="alerte">Rien ne se fait sans vous : ni pneus pluie, ni arrêt sous voiture de sécurité.</em>
           </button>
           <button class="carte-mode automatique" onClick={terminer}>
             <strong>Simuler la course</strong><span>Votre stratégie prévue se déroule sans réaction en course : pas d’arrêt opportuniste sous voiture de sécurité, pas d’undercut. Résultat dans la moyenne, souvent un peu en dessous.</span>
@@ -287,8 +289,8 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                   {v.aileronAbime && (() => {
                     const reste = (a.partants.find((x) => x.id === id)?.reservesAileron ?? 0) - (v.ailerons ?? 0);
                     return reste > 0
-                      ? <label class="case alerte"><input type="checkbox" checked={aileronStand} onChange={() => setAileronStand(!aileronStand)} /> Aileron avant abîmé : le changer pendant cet arrêt (+{DEGATS.changementAileronS} s, {reste} en réserve)</label>
-                      : <p class="alerte petit">Aileron avant abîmé, et aucun aileron de réserve : il restera abîmé jusqu'à l'arrivée.</p>;
+                      ? <label class="case alerte"><input type="checkbox" checked={aileronStand} onChange={() => setAileronStand(!aileronStand)} /> Aileron avant abîmé (environ {perteAileronS(a.tempsS)} s perdues par tour) : le changer pendant cet arrêt (+{DEGATS.changementAileronS} s, {reste} en réserve)</label>
+                      : <p class="alerte petit">Aileron avant abîmé (environ {perteAileronS(a.tempsS)} s perdues par tour), et aucun aileron de réserve : il restera abîmé jusqu'à l'arrivée.</p>;
                   })()}
                   <p class="muted">Rentrer au tour {ordreSuivant}.{sa ? ` Perte ≈ ${sec(sa.perteS)}, ressort ${sa.place}e.` : ''}</p>
                   <div class="ce-gommes">

@@ -411,7 +411,8 @@ button.lien:hover { text-decoration: underline; }
 .carte-mode { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: rgba(16,19,26,.88); color: var(--text); cursor: pointer; transition: border-color .15s, transform .15s; }
 .carte-mode:hover { border-color: var(--accent); transform: translateY(-2px); }
 .carte-mode strong { font-size: 1.15rem; }
-.carte-mode span:last-child { font-size: .8rem; color: var(--muted); }
+.carte-mode span:not(.badge) { font-size: .8rem; color: var(--muted); }
+.carte-mode em.alerte { font-size: .8rem; font-style: normal; font-weight: 600; color: var(--yellow); }
 .carte-mode.assiste { border-color: var(--accent); }
 
 @media (max-height: 500px) {
