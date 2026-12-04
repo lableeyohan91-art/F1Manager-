@@ -50,3 +50,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.40 | 03/12/2026 | `20ef6c4` | Course jouée ou simulée (D-262) : deux boutons, plan simple en simulation, batterie à 3 modes, retour en ×1 sur pneus usés, batterie vide et duels, bouton « Ingénieur » |
 | 1.41 | 04/12/2026 | `36bb89e` | Voiture de sécurité qui n'efface plus les tours de retard ; muret de l'IA à 3 styles avec goût du risque dynamique (D-262, D-263) |
 | 1.42 | 04/12/2026 | `8ca1fb3` | Recalage des consignes de conduite et de pneus (k6) : la consigne conservatrice ne gagne plus toute la course (D-263) |
+| 1.43 | 04/12/2026 | `0f8eb5e` | Consignes agressives plus usantes (k7) : l'agressive gardée toute la course ne gagne plus en moyenne (D-263) |
