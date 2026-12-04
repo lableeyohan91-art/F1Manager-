@@ -52,3 +52,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.42 | 04/12/2026 | `8ca1fb3` | Recalage des consignes de conduite et de pneus (k6) : la consigne conservatrice ne gagne plus toute la course (D-263) |
 | 1.43 | 04/12/2026 | `0f8eb5e` | Consignes agressives plus usantes (k7) : l'agressive gardée toute la course ne gagne plus en moyenne (D-263) |
 | 1.44 | 04/12/2026 | `bf123c1` | Projections qui n'usent plus les vrais pneus de la course ; alertes de duel réduites aux duels qui comptent (D-266) |
+| 1.45 | 04/12/2026 | `55d38da` | Sorties de piste avec des pneus inadaptés à la pluie (D-265) ; radar stable, averses espacées, avertissement « Jouer », aileron et essence annoncés (D-267) |
