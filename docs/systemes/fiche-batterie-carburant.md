@@ -91,8 +91,7 @@ notre jeu inspiré de 2026. Le porteur veut qu'il soit **automatique, comme le D
 
 ## 5. Coefficients et attributs lus
 
-- Coefficients : `CONSIGNES.batterie`, `CONSIGNES.carburant` et un nouveau bloc `MODE_DEPASSEMENT` (seuil en secondes, bonus de dépassement, coût en unités, part conservée batterie vide, effet train), remplaçant `PISTE.bonusAspiration` ; ancien libellé : (seuil en secondes, bonus de
-  dépassement, coût en unités), dans `src/engine/balance/course.ts`. Tous nommés, commentés, avec leur unité.
+- Coefficients : `CONSIGNES.batterie`, `CONSIGNES.carburant` et un nouveau bloc `MODE_DEPASSEMENT` (seuil en secondes, bonus de dépassement, coût en unités, part conservée batterie vide, effet train), remplaçant `PISTE.bonusAspiration` dans `src/engine/balance/course.ts`. Tous nommés, commentés, avec leur unité.
 - Attributs lus : réserve de la batterie, carburant consommé, écart avec la voiture de devant, point « énergie » du moteur (D-256, déjà
   lu par la recharge).
 - Systèmes lecteurs : course sur la piste (temps au tour, dépassements), muret de l'IA (décisions), interface (jauges, bouton, ingénieur).
