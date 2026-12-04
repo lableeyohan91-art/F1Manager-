@@ -1300,3 +1300,13 @@ Aucun code à ce stade.
 
 ### Outils
 - Banc complet des consignes de course (`tools/banc-course-complet.mts`) : 24 options, modes IA, course simulée et course jouée.
+
+## [Recalage des consignes de conduite et de pneus, version 1.42] — 04/12/2026
+
+### Modifié (D-263)
+- Consignes conservatrices : usure moins réduite (conduite × 0,95, pneus × 0,91) et rythme un peu plus lent (+0,22 et +0,32 % du tour).
+  Consignes agressives : usure × 1,12 (conduite) et × 1,15 (pneus). Objectif du porteur : la consigne conservatrice ne gagne plus quand on
+  la garde toute la course ; elle sert à un moment précis (allonger un relais).
+- Mesure (rapport `docs/rapports/d263-recalage/rapport.md`) : conduite conservatrice toute la course +40 % → −3 % (Alpine), +28 % → −4 %
+  (Haas) ; utile sur 4 à 6 circuits sur 20. **Défavorable** : la conduite agressive gardée toute la course gagne encore parfois (+12 %
+  Alpine, +43 % Audy en mode IA) ; essai en cours.
