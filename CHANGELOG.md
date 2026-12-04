@@ -1318,3 +1318,18 @@ Aucun code à ce stade.
   gagne plus en moyenne (Alpine +12 % → −10 %) ; elle sert à attaquer quelques tours (réglage k7, rapport
   `docs/rapports/d263-recalage/rapport.md` §8).
 - **Défavorable** : Audy (11 points par saison) gagne encore en conduite agressive toute la course (+30 %), à surveiller.
+
+## [Projections corrigées et duels moins nombreux, version 1.44] — 04/12/2026
+
+### Corrigé (bilan du testeur v1.41, D-266)
+- Les projections (« → arrivée », calculs du stratège) copient désormais les trains de pneus : un arrêt imaginé n'use plus les vrais
+  pneus de la course. L'affichage « → arrivée » et les courses réelles n'étaient plus fiables à cause de ce défaut. Test ajouté.
+
+### Modifié
+- Alertes de duel : seulement quand l'écart se resserre de plus de 0,05 s sur 2 tours, au plus une fois tous les 10 tours pour une même
+  paire et tous les 5 tours pour un même pilote. Mesure : de 9 à 15 alertes par course à 3 à 6.
+- Test des 10 saisons : limite de temps portée à 180 s (le test prenait près de 80 s pour une limite de 90 s).
+
+### À noter
+- Les réglages k6 et k7 ont été mesurés avant la correction des projections : une mesure de contrôle est proposée.
+- Fiche « batterie et carburant » ajoutée (à discuter, aucun code).
