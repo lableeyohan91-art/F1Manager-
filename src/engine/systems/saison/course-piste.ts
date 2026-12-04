@@ -5,7 +5,7 @@
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
-import { ARRETS, DEGATS, DUEL, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, SORTIE_PNEUS, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, DEGATS, DUEL, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MODE_DEPASSEMENT, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, SORTIE_PNEUS, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
@@ -52,6 +52,8 @@ export function qualifier(pilotes: Qualifiable[], sigma: number, tirage: (cle: s
 /* ===================================================================== Course */
 
 export interface Partant {
+  /** D-267 : la consigne « Dépense » en cours a été mise par le muret (fin de course), pas avant la course. */
+  batterieIA?: boolean;
   id: string;
   /** D-240 : ailerons avant de réserve disponibles au départ (exemplaires en stock de la version montée). */
   reservesAileron?: number;
@@ -142,6 +144,15 @@ export interface EtatVoiture {
   carburantUtilise?: number;
   /** Audit externe (H1) : dernier tour où la réaction à la météo attend, après un arrêt choisi par le joueur. */
   pariJusqua?: number;
+  /** D-267 : énergie vidée par la « Dépense » et pas encore reprise (unités) ; la reprendre en mode « Normal » coûte du temps. */
+  detteEnergie?: number;
+  /** D-267 : la voiture a le mode dépassement sur ce tour (à moins de MODE_DEPASSEMENT.seuilS de la voiture devant au passage de la ligne). */
+  modeDepassement?: boolean;
+  /** D-267 : train de DRS : la voiture devant a elle aussi le mode dépassement (il annule celui-ci en défense). */
+  train?: boolean;
+  /** D-267 : tentatives de dépassement faites avec le mode dépassement, et parmi elles celles annulées par le train (mesures, interface). */
+  modeTentatives?: number;
+  modeAnnules?: number;
   /** D-234 : la voiture déploie sa batterie sur ce tour (mode « déploiement » et réserve suffisante). */
   deploie?: boolean;
   /** D-208 : consigne d'équipe vécue par cette voiture : places cédées au coéquipier prioritaire, situations déjà tirées (une fois par
@@ -183,6 +194,13 @@ function recharge(p: Partant): number {
   if (p.consignes.batterie === 'deploiement') return 0; // D-234 : en déploiement continu, la batterie ne se recharge pas
   const en = CONSIGNES.batterie[p.consignes.batterie].energie;
   return PISTE.rechargeParTour * (en < 0 ? 1 - en : 1) * (1 + (p.energieMoteur ?? 0));
+}
+
+/** D-267 : recharge de fin de tour, bornée à la réserve ; l'énergie reprise rembourse d'abord la dette de la Dépense. */
+function rechargerBatterie(v: EtatVoiture, p: Partant): void {
+  const avant = Math.max(0, v.reserve);
+  v.reserve = Math.max(0, Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p)));
+  if (v.detteEnergie) v.detteEnergie = Math.max(0, v.detteEnergie - Math.max(0, v.reserve - avant));
 }
 
 /**
@@ -285,7 +303,10 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
   // D-234 : déploiement continu tant que la réserve couvre la dépense du tour ; récupération : on lève le pied pour recharger.
   const mb = p.consignes.batterie, kb = CONSIGNES.batterie[mb];
   v.deploie = mb === 'deploiement' && v.reserve >= kb.energie;
-  const rythmeBatterie = mb === 'conservatrice' || mb === 'recuperation' ? kb.rythme : v.deploie ? kb.rythme : 0;
+  let rythmeBatterie = mb === 'conservatrice' || mb === 'recuperation' ? kb.rythme : v.deploie ? kb.rythme : 0;
+  // D-267 : reprendre l'énergie vidée par la Dépense coûte du temps, quel que soit le mode (dette d'énergie, RESSOURCES.coutDettePct).
+  if (mb !== 'deploiement' && (v.detteEnergie ?? 0) > 0)
+    rythmeBatterie += RESSOURCES.coutDettePct * Math.min(v.detteEnergie!, recharge(p), Math.max(0, RESSOURCES.reserveBatterie - v.reserve));
   const rythme = CONSIGNES.conduite[p.consignes.conduite].rythme + CONSIGNES.pneus[p.consignes.pneus].rythme + CONSIGNES.carburant[p.consignes.carburant].rythme + rythmeBatterie;
   // D-203, lot 10 : humidité de la piste à ce tour ; ralentissement commun, compétence pluie (écart à l'état du départ), pneus.
   const h = humidite(e, t);
@@ -327,6 +348,13 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
   // D-260 (A3) : voitures au contact (à moins de DUEL.ecartS de la voiture devant ou derrière).
   const contact = new Set<string>();
   prevOrdre.forEach((id, i) => { if ((ecartDevant.get(id) ?? Infinity) < DUEL.ecartS) { contact.add(id); if (i > 0) contact.add(prevOrdre[i - 1]!); } });
+  // D-267 : mode dépassement automatique (comme le DRS) : à moins de MODE_DEPASSEMENT.seuilS de la voiture devant au passage de la ligne.
+  // Train : la voiture devant l'a aussi.
+  prevOrdre.forEach((id, i) => {
+    const x = e.voitures[id]!;
+    x.modeDepassement = (ecartDevant.get(id) ?? Infinity) < MODE_DEPASSEMENT.seuilS;
+    x.train = x.modeDepassement && i > 0 && (ecartDevant.get(prevOrdre[i - 1]!) ?? Infinity) < MODE_DEPASSEMENT.seuilS;
+  });
   const propre = new Map<string, { fin: number; arret: boolean; tourS: number }>();
   for (const id of prevOrdre) {
     const v = e.voitures[id]!, p = partants.get(id)!;
@@ -397,7 +425,6 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
         else if (veutPasser && !propre.get(id)!.arret) {
           const pd = partants.get(devant)!;
           const avance = finDevant - fin; // secondes gagnées sur ce tour
-          const aspiration = (ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PISTE.bonusAspiration : 0;
           // 2e banc (nuit du 30/11) : l'assistance aux duels seule gagnait sans contrepartie (12,73 contre 13,17) : elle est active par
           // défaut pour toutes les voitures (absente = oui) ; la couper garde la batterie pour le déploiement.
           const duel = (x: Partant) => x.consignes.batterie === 'agressive' || x.consignes.duel !== false;
@@ -406,6 +433,12 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
           const cout = enDuel ? DUEL.coutBatterie : 1, bonusBat = enDuel ? DUEL.bonusBatterie : PISTE.bonusBatterie;
           const batterie = duel(p) && v.reserve >= cout ? bonusBat : 0;
           const defenseBatterie = duel(pd) && e.voitures[devant]!.reserve >= cout ? bonusBat : 0;
+          // D-267 : mode dépassement (remplace l'aspiration) : réduit de moitié si la batterie, après la dépense du duel, ne le couvre pas ;
+          // train : celui de la voiture devant (si elle l'a) l'annule, sans descendre sous zéro.
+          const vd = e.voitures[devant]!;
+          const modeDe = (x: EtatVoiture, deja: number) => !x.modeDepassement ? 0 : MODE_DEPASSEMENT.bonus * (x.reserve - deja >= MODE_DEPASSEMENT.cout ? 1 : MODE_DEPASSEMENT.partVide);
+          const modeAtt = modeDe(v, batterie ? cout : 0), modeDef = v.modeDepassement ? modeDe(vd, defenseBatterie ? cout : 0) : 0;
+          const mode = Math.max(0, modeAtt - modeDef);
           const agressif = p.consignes.conduite === 'agressive' ? PISTE.bonusAgressif : 0;
           // D-234 : tactiques : agressivité en dépassement de l'attaquant, approche défensive de la voiture devant.
           const ta0 = TACTIQUES.attaque[p.consignes.attaque ?? 'moyenne'], td0 = TACTIQUES.defense[pd.consignes.defense ?? 'neutre'];
@@ -413,11 +446,13 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
           const td = enDuel && td0.bonus > 0 ? { ...td0, bonus: DUEL.bonusDefense } : td0;
           // La facilité du circuit multiplie toute la probabilité (Monaco ≪ Monza, même pour un très bon dépasseur).
           const proba = Math.max(0, Math.min(PISTE.probaMax, circuit.facilite * (PISTE.probaBase + PISTE.probaParSeconde * avance
-            + PISTE.parPointCompetence * (p.depassement - pd.defense) + aspiration + batterie - defenseBatterie + agressif + ta.bonus - td.bonus)));
+            + PISTE.parPointCompetence * (p.depassement - pd.defense) + mode + batterie - defenseBatterie + agressif + ta.bonus - td.bonus)));
           const f = tirage(`${id}|d${t}`);
           passe = f.chance(proba);
           if (batterie) v.reserve -= cout;
-          if (defenseBatterie) e.voitures[devant]!.reserve -= cout;
+          if (defenseBatterie) vd.reserve -= cout;
+          if (modeAtt) { v.reserve = Math.max(0, v.reserve - MODE_DEPASSEMENT.cout); v.modeTentatives = (v.modeTentatives ?? 0) + 1; }
+          if (modeDef) { vd.reserve = Math.max(0, vd.reserve - MODE_DEPASSEMENT.cout); v.modeAnnules = (v.modeAnnules ?? 0) + 1; }
           if (passe) { v.depassements++; } else {
             if (f.chance(Math.min(1, DEGATS.accrochageBase + (agressif ? PISTE.accrochage : 0) + ta.accrochage))) {
               fin += PISTE.perteAccrochageS;
@@ -459,10 +494,10 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
       const mauvais = hh < (METEO_PISTE.seuilSecPourUsure[c] ?? -1) ? (METEO_PISTE.usureMauvais[c] ?? 1) : 1;
       v.usureEq = (v.usureEq ?? 0) + mauvais * facteurConsigneUsure(p.consignes) * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
     }
-    if (v.deploie) v.reserve -= CONSIGNES.batterie.deploiement.energie;
+    if (v.deploie) { v.reserve -= CONSIGNES.batterie.deploiement.energie; v.detteEnergie = (v.detteEnergie ?? 0) + CONSIGNES.batterie.deploiement.energie; }
     // D-260 (A3) : l'assistance en duel active consomme la réserve tant qu'une voiture est au contact (devant ou derrière).
     if ((p.consignes.batterie === 'agressive' || p.consignes.duel !== false) && contact.has(id)) v.reserve -= MURET.veilleDuel;
-    v.reserve = Math.max(0, Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p)));
+    rechargerBatterie(v, p);
     v.carburantUtilise = (v.carburantUtilise ?? 0) + CONSIGNES.carburant[p.consignes.carburant].conso;
     v.tour = t;
     if (p.abandonTour !== null && t >= p.abandonTour) v.enCourse = false;
@@ -490,7 +525,8 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
       const p = partants.get(id);
       if (!p || p.manuel || p.planSimple || p.ordres?.some((o) => o.tour <= 1)) continue;
       const { attaque: _a, defense: _d, duel: _u, ...reste } = p.consignes;
-      p.consignes = { ...reste, batterie: reste.batterie === 'conservatrice' ? 'neutre' : reste.batterie };
+      p.consignes = { ...reste, batterie: reste.batterie === 'conservatrice' || (p.batterieIA && reste.batterie === 'deploiement') ? 'neutre' : reste.batterie };
+      delete p.batterieIA;
     }
     return;
   }
@@ -509,7 +545,13 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     const gapAr = i < ordre.length - 1 ? e.voitures[ordre[i + 1]!]!.temps - v.temps : Infinity;
     const lutte = gapAv < DUEL.ecartLutteS || gapAr < DUEL.ecartS;
     const c = p.consignes;
-    const batterie = c.batterie === 'neutre' || c.batterie === 'conservatrice' ? (!lutte && v.reserve < DUEL.reserveRecharge ? 'conservatrice' : 'neutre') : c.batterie;
+    // D-267 : fin de course : l'énergie restante ne sert plus à rien après l'arrivée : hors lutte, le muret la dépense dans les derniers tours
+    // qu'elle couvre (le joueur peut faire de même avec « Dépense »).
+    const eDep = CONSIGNES.batterie.deploiement.energie, finDepense = !lutte && v.reserve >= eDep && e.tours - t + 1 <= Math.floor(v.reserve / eDep);
+    const batterie = c.batterie === 'neutre' || c.batterie === 'conservatrice' ? (finDepense ? 'deploiement' : !lutte && v.reserve < DUEL.reserveRecharge ? 'conservatrice' : 'neutre')
+      : c.batterie === 'deploiement' && p.batterieIA ? (finDepense ? 'deploiement' : 'neutre') : c.batterie;
+    // Retient que la Dépense vient du muret (et non d'une consigne d'avant-course) pour pouvoir la retirer au tour suivant.
+    p.batterieIA = batterie === 'deploiement' && c.batterie !== 'deploiement' ? true : batterie === 'deploiement' ? p.batterieIA : undefined;
     const muret: Partial<ConsignesCourse> = {
       batterie, duel: lutte,
       attaque: gapAv < DUEL.ecartS ? 'forte' : 'moyenne',
@@ -1045,7 +1087,8 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
     if (arret) { v.relais++; v.tourRelais = 0; v.dernierArret = t; delete v.devantAuArret; delete v.derriereAuArret; nouveauTrain(v, p, tirage); }
     else { v.tourRelais++; v.usureEq = (v.usureEq ?? 0) + PNEUS_VARIABLES.neutralisationUsure; }
     v.deploie = false; // D-234 : pas de déploiement derrière la voiture de sécurité (rien à gagner)
-    v.reserve = Math.max(0, Math.min(RESSOURCES.reserveBatterie, v.reserve + recharge(p)));
+    rechargerBatterie(v, p);
+    v.modeDepassement = false; v.train = false; // D-267 : pas de mode dépassement sous neutralisation
     v.carburantUtilise = (v.carburantUtilise ?? 0) + CONSIGNES.carburant[p.consignes.carburant].conso;
     v.tour = t;
   }

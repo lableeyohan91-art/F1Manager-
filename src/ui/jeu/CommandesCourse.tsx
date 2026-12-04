@@ -5,7 +5,7 @@
  * passent par la commande commune `course.ordre`.
  */
 import { CONSIGNES, DUEL, TACTIQUES } from '../../engine/balance/course';
-import { PISTE, RESSOURCES } from '../../engine/balance/course';
+import { MODE_DEPASSEMENT, PISTE, RESSOURCES } from '../../engine/balance/course';
 import type { ApercuCourse, ConsignesCourse } from '../../engine';
 import { effetConsigne, tableauPilote, type EffetConsigne } from '../../engine';
 import { useMemo } from 'preact/hooks';
@@ -25,10 +25,12 @@ export const allureDe = (c?: Pick<ConsignesCourse, 'conduite' | 'pneus'>) => ALL
 const CARBURANTS = [{ id: 'agressive', lib: 'Pousser', points: 3 }, { id: 'neutre', lib: 'Équilibrer', points: 2 }, { id: 'conservatrice', lib: 'Économiser', points: 1 }] as const;
 // D-262 (porteur, 03/12) : trois modes lisibles pour le joueur ; le mode « récupération » forte reste dans le moteur pour l'IA.
 const BATTERIES = [
-  { id: 'deploiement', lib: 'Dépense', aide: 'Vide la batterie pour aller plus vite (2 à 3 tours), sans recharger.' },
-  { id: 'neutre', lib: 'Normal', aide: 'Recharge normale ; la batterie sert aux duels si l’assistance est cochée.' },
-  { id: 'conservatrice', lib: 'Récupération légère', aide: 'Recharge un peu plus vite, très léger coût en temps (avant une attaque, une fin de course).' },
+  { id: 'deploiement', lib: 'Dépense', aide: 'Vide la batterie pour aller nettement plus vite (environ 3 tours), sans recharger. L’énergie dépensée se reprend ensuite : en Normal, cela coûte un peu de temps ; batterie vide, le mode dépassement ne marche qu’à moitié.' },
+  { id: 'neutre', lib: 'Normal', aide: 'Recharge normale ; la batterie sert aux duels si l’assistance est cochée, et au mode dépassement.' },
+  { id: 'conservatrice', lib: 'Récupération légère', aide: 'Recharge deux fois plus vite contre un peu de temps : à utiliser seul en piste, avant une attaque ou une fin de course.' },
 ] as const;
+/** D-267 : nombre de tours de « Dépense » que couvre la réserve. */
+export const toursDepense = (reserve: number) => Math.floor(reserve / CONSIGNES.batterie.deploiement.energie);
 
 /** Effet en secondes par tour d'un écart de rythme (% du tour) ; flèche et couleur (bleu = plus rapide). */
 function Chrono({ pct, tempsS }: { pct: number; tempsS: number }) {
@@ -130,7 +132,7 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
       )}
       {onglet === 'batterie' && (
         <>
-          <div class="cc-batterie"><span class="cc-jauge"><span style={{ width: `${batterie}%` }} /></span><strong>{batterie} %</strong></div>
+          <div class="cc-batterie"><span class="cc-jauge"><span style={{ width: `${batterie}%` }} /></span><strong>{batterie} %</strong><span class="petit muted">{toursDepense(v.reserve)} tour{toursDepense(v.reserve) > 1 ? 's' : ''} de dépense</span></div>
           <ul class="cc-liste sans-points">
             {BATTERIES.map((x) => {
               const k = CONSIGNES.batterie[x.id];
@@ -147,6 +149,7 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
             })}
           </ul>
           <label class="case"><input type="checkbox" checked={c.duel !== false || c.batterie === 'agressive'} onChange={(x) => ordonner({ duel: (x.target as HTMLInputElement).checked }, (x.target as HTMLInputElement).checked ? 'batterie pour les duels' : 'batterie gardée hors duels')} /> Assistance aux duels : la batterie sert à attaquer et à se défendre (coûte {Math.round(100 / RESSOURCES.reserveBatterie)} % par attaque, {Math.round((100 * DUEL.coutBatterie) / RESSOURCES.reserveBatterie)} % en duel pour +{Math.round(DUEL.bonusBatterie * 100)} pts de chance).</label>
+          <p class="petit muted">Mode dépassement (automatique, comme le DRS) : à moins de {MODE_DEPASSEMENT.seuilS} s de la voiture devant au passage de la ligne, +{Math.round(MODE_DEPASSEMENT.bonus * 100)} pts de chance de doubler au tour suivant, pour {Math.round((100 * MODE_DEPASSEMENT.cout) / RESSOURCES.reserveBatterie)} % de batterie ; batterie vide : moitié moins. Si la voiture devant l’a aussi (train), il ne sert à rien.</p>
           <p class="petit muted">Duel : {DUEL.toursMin} tours de suite à moins de {DUEL.ecartS} s de la voiture devant. Gardez la batterie pour ces moments : une batterie vide en duel, c'est une place qui s'envole.</p>
         </>
       )}

@@ -116,15 +116,20 @@ export const CONSIGNES = {
   // 04/12) : usure relevée pour qu'elle ne gagne pas non plus gardée toute la course (elle sert à attaquer quelques tours). PROVISOIRE (D-120).
   conduite: { agressive: { rythme: -0.22, usure: 1.17, incident: 1.5 }, neutre: { rythme: 0, usure: 1, incident: 1 }, conservatrice: { rythme: 0.22, usure: 0.95, incident: 0.7 } },
   pneus: { agressive: { rythme: -0.27, usure: 1.2 }, neutre: { rythme: 0, usure: 1 }, conservatrice: { rythme: 0.32, usure: 0.91 } },
-  carburant: { agressive: { rythme: -0.12, conso: 1.04 }, neutre: { rythme: 0, conso: 1 }, conservatrice: { rythme: 0.1, conso: 0.97 } },
+  // D-267 (fiche docs/systemes/fiche-batterie-carburant.md, 04/12) : effets assez marqués pour se voir (avant : pousser −0,12 %,
+  // × 1,04 ; économiser +0,1 %, × 0,97). Pousser toute la course oblige à économiser fort en fin de course : ne doit pas gagner.
+  carburant: { agressive: { rythme: -0.4, conso: 1.1 }, neutre: { rythme: 0, conso: 1 }, conservatrice: { rythme: 0.3, conso: 0.92 } },
   batterie: {
-    agressive: { rythme: -0.1, energie: 1 }, neutre: { rythme: 0, energie: 0 }, conservatrice: { rythme: 0.03, energie: -0.5 },
+    // D-267 : « Récupération légère » (conservatrice) : +0,25 % du tour, recharge deux fois plus vite (avant : +0,03 %, × 1,5).
+    agressive: { rythme: -0.1, energie: 1 }, neutre: { rythme: 0, energie: 0 }, conservatrice: { rythme: 0.25, energie: -1 },
     // D-234 (nuit du 30/11, PROVISOIRE) : déploiement continu : rythme gagné à chaque tour tant que la réserve couvre la dépense du tour
     // (énergie, unités de réserve par tour, avant recharge) ; récupération : on lève le pied pour recharger vite (recharge × (1 − énergie)).
     // Calés pour qu'un cycle « vider puis remplir » soit à peu près neutre : l'intérêt est de CHOISIR le moment (attaque, fin de course).
     // 1er banc (nuit du 30/11) : déploiement toute la course gagnant (place moyenne 12,59 contre 12,90 au neutre) : le mode déploiement ne
     // recharge plus (il vide la réserve, puis ne rapporte plus rien) ; rythme −0,15 % sur 2 tours par réserve pleine.
-    deploiement: { rythme: -0.15, energie: 1.5 }, recuperation: { rythme: 0.14, energie: -2 },
+    // D-267 : « Dépense » : −0,5 % du tour (≈ 0,45 s), environ 3 tours d'une réserve pleine (4 unités ÷ 4/3). Récupération forte (IA,
+    // non proposée au joueur) : recharge trois fois plus vite, plus chère que la légère (avant : +0,14 %, moins chère que la légère).
+    deploiement: { rythme: -0.5, energie: 4 / 3 }, recuperation: { rythme: 0.4, energie: -2 },
   },
 } as const;
 
@@ -174,14 +179,35 @@ export const MURET = {
  * Carburant et batterie (fiche §4) : marge de carburant (part de la course) ; perte par tour de carburant manquant (économie forcée,
  * % du tour · tour) ; réserve de batterie (unités) et perte par tour quand elle est vide (recharge forcée, % du tour).
  */
-export const RESSOURCES = { margeCarburant: 0.01, economieParTourManquant: 5, reserveBatterie: 4, rechargeForcee: 0.12, /** D-203 : part finale de la course où se paie l'économie de carburant */ partFinEconomie: 1 / 3 };
+export const RESSOURCES = { margeCarburant: 0.01, economieParTourManquant: 5, reserveBatterie: 4, rechargeForcee: 0.12, /** D-203 : part finale de la course où se paie l'économie de carburant */ partFinEconomie: 1 / 3,
+  /**
+   * D-267 — dette d'énergie : l'énergie vidée par la « Dépense » doit être reprise à la piste. Chaque unité rechargée pour rembourser
+   * cette dette coûte `coutDettePct` % du tour, quel que soit le mode (en récupération légère, en plus de son propre rythme).
+   * Calage : vider une réserve pleine (3 tours à −0,5 % = −1,5 %) puis la remplir en Normal coûte 4 × 0,35 = +1,4 % : un cycle est à
+   * peu près neutre, l'intérêt est de choisir OÙ placer les tours rapides. La remplir vite en récupération légère (4 tours à
+   * 0,25 + 0,35 = +2,4 %) coûte plus : c'est le prix d'avoir la batterie pleine plus tôt (avant une attaque, une fin de course).
+   * Sans cette dette, la recharge normale était gratuite et « Dépense, puis Normal ou récupération, et on recommence » gagnait à coup sûr
+   * (≈ 1 à 4 s par course sans rien décider). PROVISOIRE (D-120).
+   */
+  coutDettePct: 0.35,
+};
+
+/**
+ * D-267 (porteur, 04/12 : « automatique, comme le DRS, avec l'effet train ») — mode dépassement : une voiture à moins de `seuilS` s de
+ * celle de devant au passage de la ligne l'a pour le tour suivant. Il ajoute `bonus` à la probabilité de dépasser (remplace l'ancien bonus
+ * d'aspiration, +0,1) et coûte `cout` unité de batterie à chaque tentative ; batterie trop basse : bonus × `partVide`. Train : la voiture
+ * attaquée qui a elle-même le mode (à moins de `seuilS` s de la voiture devant elle) s'en sert pour se défendre ; son bonus annule celui de
+ * l'attaquant (sans pouvoir descendre sous zéro), et lui coûte aussi `cout`. Mêmes règles pour tous. PROVISOIRE (D-120).
+ */
+export const MODE_DEPASSEMENT = { seuilS: 1, bonus: 0.15, cout: 1, partVide: 0.5 };
 /**
  * 13a bis — charge de carburant au départ (décision de préparation, fiche d'intention §10) : part de la charge « neutre » en plus ou en moins
  * (`charge`), masse de la charge neutre (`masseNeutreKg`, kg : la masse moyenne en course est déjà dans les sensibilités de course) ; une
  * voiture plus légère gagne selon la sensibilité du circuit à la masse ; si le carburant manque de plus de `panneSeuil` (part de la course)
- * malgré l'économie, c'est la panne sèche.
+ * malgré l'économie, c'est la panne sèche. D-267 (porteur, 04/12 : « pas de panne ») : seuil relevé de 0,06 à 0,15, au-dessus du pire cas
+ * possible (charge réduite et « Pousser » toute la course : 0,05 + 0,10 − 0,01 = 0,14) : la voiture qui a trop poussé lève le pied.
  */
-export const CARBURANT = { charge: { reduite: -0.05, neutre: 0, reserve: 0.03 }, masseNeutreKg: 100, panneSeuil: 0.06 };
+export const CARBURANT = { charge: { reduite: -0.05, neutre: 0, reserve: 0.03 }, masseNeutreKg: 100, panneSeuil: 0.15 };
 
 /**
  * Arrêts (fiche §6) : perte dans la voie des stands (s) ; immobilisation = `immobilisationMinS` + (100 − rapidité) × `parPointRapidite`
@@ -292,7 +318,7 @@ export const AFFICHAGE_TRAFIC = { pasAffluenceS: 30, horizonAnnonceMin: 3, seuil
  * Course sur la piste (fiche 13b §3 à §6). Départ : `ecartGrilleS` s par place de grille, ± departParPoint s par point de la compétence
  * « départs » autour de `departReference`, aléa `departSigmaS` (s). Tour : aléa `aleaTourPct` (%) ; air perturbé à moins de `seuilAirS` s :
  * perte `airPerturbeS` × virages rapides du circuit / 3 (s). Dépassement : probabilité = facilité du circuit × (probaBase + probaParSeconde ×
- * avance du tour en s) + parPointCompetence × (dépassement − défense) + aspiration + batterie (attaque, ou défense en sens inverse) + conduite
+ * avance du tour en s) + parPointCompetence × (dépassement − défense) + mode dépassement (MODE_DEPASSEMENT, D-267 ; avant : aspiration) + batterie (attaque, ou défense en sens inverse) + conduite
  * agressive, bornée à `probaMax` ; tentative ratée en conduite agressive : accrochage avec la probabilité `accrochage`, `perteAccrochageS` s.
  * Écart minimal entre deux voitures `ecartMinS` (s). Batterie : une unité par attaque ou défense, recharge `rechargeParTour` unité par tour.
  * Facilité du circuit (multiplie toute la probabilité de dépassement, sans unité) : `faciliteParDifficulte[d − 1]` où d est la difficulté de
@@ -316,7 +342,7 @@ export const PISTE = {
   // D-203, lot 3 : air perturbé 0,25 → 0,4 s ; probaBase 0,05 → 0,02 (une petite avance de rythme ne suffit plus à doubler) ;
   // facilités resserrées (la position en piste vaut plus sur les circuits difficiles ; Monza reste facile).
   aleaTourPct: 0.08, seuilAirS: 1, airPerturbeS: 0.4, ecartMinS: 0.3,
-  probaBase: 0.02, probaParSeconde: 0.5, parPointCompetence: 0.02, bonusAspiration: 0.1, bonusBatterie: 0.12, bonusAgressif: 0.08, probaMax: 0.85,
+  probaBase: 0.02, probaParSeconde: 0.5, parPointCompetence: 0.02, bonusBatterie: 0.12, bonusAgressif: 0.08, probaMax: 0.85,
   accrochage: 0.03, perteAccrochageS: 3, rechargeParTour: 0.5, facileBase: 0.15, facileParPoint: 0.2,
   faciliteParDifficulte: [0.9, 0.55, 0.33, 0.18, 0.07] as readonly number[],
   tenterCollee: 1,
