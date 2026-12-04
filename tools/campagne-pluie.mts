@@ -32,7 +32,7 @@ for (let g = 1; g <= N; g++) {
       const saison = m.tables['saisons'][`ssn_${gp.saison}`];
       const avantP = { ...(m.parametres ?? {}) };
       for (const [nom, sc0] of Object.entries(scenarios)) {
-        m.parametres = { ...avantP, 'course.meteoForcee': sc0.depart, 'course.pluieDebutPct': sc0.debut, 'course.pluieFinPct': sc0.fin };
+        m.parametres = { ...avantP, ...(process.env.INTENSITE ? { 'course.pluieIntensite': Number(process.env.INTENSITE) } : {}), 'course.meteoForcee': sc0.depart, 'course.pluieDebutPct': sc0.debut, 'course.pluieFinPct': sc0.fin };
         const a0 = eng.apercuGrandPrix(m, gp.id, 0); if (!a0) continue;
         const ids = Object.entries(a0.ecuries).filter(([, ec]) => ec === ECURIE).map(([id]) => id);
         const t1 = a0.changementsMeteo[0], t2 = a0.changementsMeteo[1];

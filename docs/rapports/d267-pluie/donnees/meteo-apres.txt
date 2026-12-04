@@ -1,0 +1,10 @@
+Courses tirées : 6000 (20 Grands Prix × 300 graines)
+Courses avec de la pluie : 11.5 % ; dont avec deux averses : 10.6 %
+Éclaircies de moins de 8 tours entre deux averses : 0.0 % (73 éclaircies)
+Revirements sec ↔ mouillé par course pluvieuse : 0.84 ; maximum 4
+Changements du mot affiché par course pluvieuse : 2.32
+Répartition des revirements : 0 : 5638 · 1 : 176 · 2 : 155 · 3 : 30 · 4 : 1
+Courses à 4 revirements ou plus : 1, soit une tous les 300.0 saisons
+Radar (141 courses pluvieuses) : changement moyen de la prévision d'un même tour d'un tour à l'autre 0.023
+Radar : erreur moyenne à 1 tour 0.060, à 3 tours 0.110, à 6 tours 0.178
+Radar : volte-face de la prévision à 3 tours (seuil de la piste mouillée) par course pluvieuse : 1.35

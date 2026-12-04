@@ -94,3 +94,30 @@ Les consignes conservatrices et neutres ne bougent pas (mêmes valeurs que k6).
 **Défavorable** : Audy (11 points par saison) gagne encore en conduite agressive toute la course (+30 % avec k7, 7 saisons sur 10).
 Explication probable : partie en fond de grille, elle profite du bonus de dépassement de la conduite agressive et n'a presque rien à
 perdre. C'est un comportement plausible (une petite écurie qui prend des risques), mais il reste à surveiller.
+
+## 9. Mesure de contrôle de k7 après la correction des projections (04/12, D-267)
+
+Les mesures k5 à k8 ont été faites avant la correction du bug des projections (version 1.44 : une projection usait pour de vrai les
+trains de pneus de la course). Le porteur a demandé de les refaire. Mêmes graines, mêmes écuries, même outil, version 1.44 (k7 + correction).
+Tableaux complets : `donnees/sim-k7-controle.md` et `donnees/ia-k7-controle.md`.
+
+Écart de points par saison avec la consigne neutre, consigne gardée toute la course (avant la correction → après) :
+
+| Consigne | Alpine simulé | Haas simulé | Alpine IA | Haas IA | Mercedes IA | Audy IA |
+|---|---|---|---|---|---|---|
+| Conduite conservatrice | −3 → **−0 %** | −4 → **+1 %** | −15 → −16 % | −18 → −8 % | −4 → −2 % | −21 → +1 % |
+| Pneus conservateurs | −5 → −3 % | −14 → −10 % | −10 → −17 % | −20 → −10 % | −5 → −4 % | −6 → **+10 %** |
+| Conduite agressive | −10 → −10 % | −24 → −20 % | −27 → −27 % | −23 → −5 % | −6 → −1 % | +30 → **+14 %** |
+| Pneus agressifs | −11 → −13 % | −27 → −20 % | −14 → −18 % | −12 → −10 % | −6 → −2 % | −18 → +5 % |
+| Les deux agressives | −17 → −18 % | −23 → −29 % | −25 → −27 % | −19 → −9 % | −6 → −2 % | +22 → +10 % |
+
+**Lecture** : k7 tient. Aucune consigne gardée toute la course ne gagne nettement, sauf chez Audy.
+**Défavorable** :
+- La conduite conservatrice revient à égalité avec le neutre en course simulée (Alpine −0 %, Haas +1 %), au lieu de perdre un peu. Elle
+  ne gagne pas, conformément à l'objectif du porteur, mais elle ne coûte plus rien.
+- Audy (10 à 12 points par saison) gagne encore avec plusieurs consignes en mode IA (+14 % en conduite agressive, +10 % en pneus
+  conservateurs). Cela représente 1 à 2 points par saison, sur 10 saisons : c'est dans le bruit de la mesure, mais à surveiller.
+- Les écarts des équipes IA se sont resserrés (Haas : −20 % → −5 à −10 %) : la correction rend l'IA un peu meilleure dans les cas que
+  la projection faussait.
+
+Conclusion : **pas de recalage**. Mesure indicative (D-120).
