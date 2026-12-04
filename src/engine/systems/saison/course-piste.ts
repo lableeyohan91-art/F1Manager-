@@ -626,7 +626,9 @@ export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit:
   if (e.neutralisation) c.neutralisation = { ...e.neutralisation };
   if (e.humidites) c.humidites = [...e.humidites];
   if (e.changementsMeteo) c.changementsMeteo = [...e.changementsMeteo];
-  for (const [id, v] of Object.entries(e.voitures)) c.voitures[id] = { ...v, plan: [...v.plan], composes: [...v.composes], ...(v.consigne ? { consigne: { ...v.consigne, tirees: [...v.consigne.tirees] } } : {}) };
+  // Audit testeur v1.41 (04/12) : les trains de pneus sont copiés aussi ; sinon un arrêt imaginé dans la projection usait pour de vrai les
+  // trains de la course (affichage « → arrivée » faux, et courses réelles faussées par les projections du stratège).
+  for (const [id, v] of Object.entries(e.voitures)) c.voitures[id] = { ...v, plan: [...v.plan], composes: [...v.composes], ...(v.trains ? { trains: v.trains.map((t) => ({ ...t })) } : {}), ...(v.consigne ? { consigne: { ...v.consigne, tirees: [...v.consigne.tirees] } } : {}) };
   c.projection = true; c.debrisTour = null;
   if (c.changementsMeteo) c.changementsMeteo = c.changementsMeteo.filter((x) => x <= e.tour + 1);
   // Humidité future : ce que montre le radar (quelques tours, avec erreur), puis persistance ; jamais la vraie météo lointaine.

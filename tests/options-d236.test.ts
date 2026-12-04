@@ -44,4 +44,16 @@ describe('D-236 — options de course', () => {
     gp.direct = { ordres: [{ tour: 10, pilote: id, rester: true }] };
     expect(apercuGrandPrix(m, gp.id, 999)).not.toBeNull();
   });
+
+  it('une projection ne touche pas aux trains de pneus de la vraie course (audit testeur v1.41)', () => {
+    const { m, gp, id } = monde();
+    const a = apercuGrandPrix(m, gp.id, 20)!;
+    const avant = JSON.stringify(Object.values(a.etat.voitures).map((v) => v.trains ?? null));
+    const x1 = effetConsigne(a, id, { conduite: 'agressive', pneus: 'agressive' })!.secondes;
+    const x2 = effetConsigne(a, id, { conduite: 'agressive', pneus: 'agressive' })!.secondes;
+    const x3 = effetConsigne(a, id, { conduite: 'agressive', pneus: 'agressive' })!.secondes;
+    expect(JSON.stringify(Object.values(a.etat.voitures).map((v) => v.trains ?? null))).toBe(avant);
+    expect(x2).toBe(x1);
+    expect(x3).toBe(x1);
+  });
 });
