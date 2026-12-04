@@ -1333,3 +1333,28 @@ Aucun code à ce stade.
 ### À noter
 - Les réglages k6 et k7 ont été mesurés avant la correction des projections : une mesure de contrôle est proposée.
 - Fiche « batterie et carburant » ajoutée (à discuter, aucun code).
+
+## [Sorties de piste sous la pluie, radar stable, version 1.45] — 04/12/2026
+
+### Ajouté
+- **Sortie de piste avec des pneus inadaptés** (D-265) : des slicks sur piste mouillée, ou des intermédiaires sur piste détrempée,
+  font courir un risque de sortie à chaque tour (environ 14 % sur 5 tours en slicks sur piste mouillée). 3 sorties sur 4 se rattrapent
+  (6 à 15 s perdues), 1 sur 4 finit en abandon. Le pilote doué sous la pluie et la conduite prudente réduisent le risque. Le muret de
+  l'IA en tient compte. Dans le direct : message de sortie avec sa cause, niveau de risque annoncé par l'ingénieur, retour en ×1.
+- Sous « Jouer la course » : « Rien ne se fait sans vous : ni pneus pluie, ni arrêt sous voiture de sécurité. » (D-267)
+- Aileron abîmé : la perte par tour est affichée (environ), avec le temps du changement ; le joueur décide (D-267).
+- L'ingénieur prévient « On devrait faire attention à l'essence » dès que le carburant ne suffit plus pour finir à cette allure (D-267).
+
+### Modifié (D-267)
+- Radar : il ne change plus d'avis à chaque tour (changement de la prévision d'un même tour : 0,16 → 0,02 ; volte-face par course
+  pluvieuse : 4,4 → 1,4). **Défavorable** : il est un peu moins précis en moyenne (erreur à 3 tours 0,10 → 0,11) et peut se tromper
+  plusieurs tours de suite.
+- Seconde averse : après 8 à 20 tours d'éclaircie (avant : 3 à 10), et longue de 8 à 20 tours (avant : 4 à 12). Éclaircies de moins de
+  8 tours : 71 % → 0 %. La part des courses pluvieuses ne change pas (11,5 %).
+
+### Mesures (rapports `docs/rapports/d267-pluie/rapport.md`, `docs/rapports/d263-recalage/rapport.md` §9)
+- Contrôle des consignes après la correction des projections : le réglage k7 tient, pas de recalage. **Défavorable** : Audy gagne encore
+  un peu en conduite agressive en mode IA (+14 %, 1 à 2 points par saison).
+- Pluie : abandons +0,01 à +0,08 par course pluvieuse, courses sèches inchangées. **Défavorable** : sous une forte pluie (intensité
+  0,8), l'IA fait des arrêts en plus. La cause est un défaut ancien du muret (il change de pneus sans compter le coût de l'arrêt face à
+  la durée de la pluie), que la nouvelle règle rend plus visible ; à traiter plus tard.
