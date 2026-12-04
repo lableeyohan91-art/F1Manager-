@@ -1,6 +1,6 @@
 # Fiche — Batterie et carburant : un vrai effet en course (04/12/2026)
 
-Statut : **validée en grande partie** (D-267) ; reste la question de la panne sèche (§7). Aucun code avant validation.
+Statut : **VALIDÉE** (D-267). Code à venir. Aucun code avant validation.
 
 Demande du porteur (04/12) : « donner un vrai effet, oui » (batterie et carburant en course), après le bilan du testeur (Audy, v1.41,
 3 saisons jouées).
@@ -116,6 +116,6 @@ calage visera un effet du même ordre que les consignes de pneus, pas plus.
 
 1. ~~Ordre de grandeur~~ : **accepté** (porteur, 04/12 : « on gagne une moyenne par tour, au final c'est pas mal »).
 2. ~~Mode dépassement~~ : **oui, automatique comme le DRS, avec l'effet train** (§3.2).
-3. **Panne sèche** (reste à trancher) : si on a trop poussé, la voiture est-elle obligée de lever le pied (fin de course lente, comme aujourd'hui), ou
-   peut-elle vraiment tomber en panne et abandonner ? Ma recommandation : lever le pied obligatoire. C'est moins brutal et plus
-   lisible.
+3. ~~Panne sèche~~ : **pas de panne** (porteur, 04/12). Une voiture qui a trop poussé lève le pied, comme aujourd'hui. Dès que le calcul
+   de carburant devient négatif (l'essence restante ne suffit plus pour finir au rythme actuel), l'ingénieur prévient : « On devrait
+   faire attention à l'essence. » C'est une information, pas un ordre (D-262).
