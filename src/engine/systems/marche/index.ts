@@ -15,7 +15,7 @@
 
 import { causesConnues, dernierFait, noterFaitDepart } from '../humain/causes';
 import { AGE_MINIMAL_F1 } from '../../balance/carriere';
-import { PRIME_CONTINUITE, SEMAINE_FIN_CONTRATS, STAR_NEGOCIATION } from '../../balance/contrats';
+import { PRIME_CONTINUITE, SEMAINE_FIN_CONTRATS, STAR_NEGOCIATION, UTILITE } from '../../balance/contrats';
 import { SOUVENIRS_DEPARTS } from '../../balance/departs';
 import { CANDIDATURES, DEPART_GROUPE, PERSONNEL_MARCHE, RACHAT, RACHAT_EMPLOYEUR, VENTE_SOUS_CONTRAT, CONTRE_ATTAQUE, FENETRE, HORIZON, INERTIE_CONTRAT, MERCATO, OFFRE_MARCHE, PLAN_MARCHE, PREDATEUR, TOURS_MARCHE } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -746,7 +746,7 @@ function repondreAuxOffres(monde: Monde, cloture = false): void {
       const ev = evaluerOffre(monde, p, offre);
       const sousContratIci = !!actuel && actuel.organisation !== o.ecurie && actuel.fin >= o.debut;
       if (sousContratIci && rester !== null) {
-        const bruit = tirageLocal(monde, 'decision', p.id, cle).normale(0, 0.04 + ((p.traits['temperament'] ?? 10) / 20) * 0.1);
+        const bruit = tirageLocal(monde, 'decision', p.id, cle).normale(0, UTILITE.bruitBase + ((p.traits['temperament'] ?? 10) / 20) * UTILITE.bruitTemperament);
         if (ev.ligneRouge?.sens !== 'refus' && ev.utilite - rester - INERTIE_CONTRAT + bruit >= 0) {
           if (!meilleure || ev.utilite > meilleure.u) meilleure = { o, u: ev.utilite, raisons: texteRaisons(ev.raisons) };
         } else refuserOffre(monde, o, ['− préfère honorer son contrat actuel', ...texteRaisons(ev.raisons)]);
