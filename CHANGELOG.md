@@ -1310,3 +1310,11 @@ Aucun code à ce stade.
 - Mesure (rapport `docs/rapports/d263-recalage/rapport.md`) : conduite conservatrice toute la course +40 % → −3 % (Alpine), +28 % → −4 %
   (Haas) ; utile sur 4 à 6 circuits sur 20. **Défavorable** : la conduite agressive gardée toute la course gagne encore parfois (+12 %
   Alpine, +43 % Audy en mode IA) ; essai en cours.
+
+## [Consignes agressives plus usantes, version 1.43] — 04/12/2026
+
+### Modifié (D-263)
+- Consignes agressives : usure × 1,17 (conduite) et × 1,20 (pneus), au lieu de × 1,12 et × 1,15. Gardée toute la course, l'agressive ne
+  gagne plus en moyenne (Alpine +12 % → −10 %) ; elle sert à attaquer quelques tours (réglage k7, rapport
+  `docs/rapports/d263-recalage/rapport.md` §8).
+- **Défavorable** : Audy (11 points par saison) gagne encore en conduite agressive toute la course (+30 %), à surveiller.
