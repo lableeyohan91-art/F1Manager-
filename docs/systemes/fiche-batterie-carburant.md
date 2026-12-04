@@ -1,6 +1,6 @@
 # Fiche — Batterie et carburant : un vrai effet en course (04/12/2026)
 
-Statut : **proposition, à valider par le porteur** (D-266 point 2, conception À DISCUTER). Aucun code avant validation.
+Statut : **validée en grande partie** (D-267) ; reste la question de la panne sèche (§7). Aucun code avant validation.
 
 Demande du porteur (04/12) : « donner un vrai effet, oui » (batterie et carburant en course), après le bilan du testeur (Audy, v1.41,
 3 saisons jouées).
@@ -46,19 +46,30 @@ Calage : un cycle « vider puis remplir » reste **à peu près neutre** en temp
 - pour **résister** dans les derniers tours ;
 - et récupérer quand on est seul en piste.
 
-### 3.2 Mode dépassement (inspiré du règlement 2026)
+### 3.2 Mode dépassement automatique, comme le DRS (porteur, 04/12, D-267)
 
-- Une voiture à **moins d'une seconde** de celle de devant peut activer le **mode dépassement**. Il lui donne un supplément d'énergie
-  pendant un tour, au prix d'une unité de réserve en plus.
-- Effet : **+15 points de chance de dépasser** sur ce tour, en plus de l'assistance automatique du duel.
-- Il ne sert qu'en attaque, et seulement à portée. C'est un vrai moment de décision : l'utiliser maintenant, ou garder la batterie pour
-  la fin de course.
-- L'IA l'utilise selon les mêmes règles.
+**Rappel honnête** : dans le règlement réel de 2026, le DRS (l'aileron arrière qui s'ouvre) disparaît. Il est remplacé par l'**aéro active**
+(toutes les voitures, dans toutes les lignes droites, déjà prise en compte dans les profils de circuits) et par le **mode dépassement**
+(un supplément d'énergie électrique à moins d'une seconde de la voiture de devant). Le mode dépassement joue donc le rôle du DRS dans
+notre jeu inspiré de 2026. Le porteur veut qu'il soit **automatique, comme le DRS**.
+
+- **Déclenchement automatique** : une voiture à **moins d'une seconde** de celle de devant (mesuré au passage de la ligne, comme le DRS)
+  a le mode dépassement pour le tour suivant. Aucun bouton.
+- **Effet** : **+15 points de chance de dépasser** sur ce tour. Il remplace le bonus d'aspiration actuel (+10 points, déjà automatique
+  à moins d'une seconde), qui ne pesait pas assez.
+- **Coût** : il puise dans la batterie (une unité de plus). **Batterie vide = mode dépassement réduit de moitié.** C'est ce qui donne un
+  sens aux choix de batterie : dépenser trop tôt prive du mode dépassement au moment utile.
+- **Train de DRS** : si la voiture attaquée est elle-même à moins d'une seconde de la voiture de devant, elle a aussi le mode
+  dépassement, et son bonus **annule** celui de l'attaquant pour sa défense. Résultat attendu, comme en vrai : une file de voitures
+  à moins d'une seconde les unes des autres, où personne ne double, jusqu'à ce que la tête de la file s'échappe. Dès que la voiture de
+  devant perd le mode (elle sort de la seconde), elle redevient vulnérable.
+- **Mêmes règles pour l'IA et le joueur** : c'est la piste qui décide, pas le muret.
 
 ### 3.3 Ce que voit le joueur
 
 - La jauge de batterie, avec le nombre de tours de dépense restants (« 3 tours de dépense »).
-- Le bouton « Mode dépassement » n'apparaît que quand la voiture est à moins d'une seconde de celle de devant.
+- Un petit témoin « mode dépassement » sur la voiture qui en profite, et l'indication « train » quand plusieurs voitures se suivent à
+  moins d'une seconde.
 
 ## 4. Carburant
 
@@ -80,7 +91,7 @@ Calage : un cycle « vider puis remplir » reste **à peu près neutre** en temp
 
 ## 5. Coefficients et attributs lus
 
-- Coefficients : `CONSIGNES.batterie`, `CONSIGNES.carburant` et un nouveau bloc `MODE_DEPASSEMENT` (seuil en secondes, bonus de
+- Coefficients : `CONSIGNES.batterie`, `CONSIGNES.carburant` et un nouveau bloc `MODE_DEPASSEMENT` (seuil en secondes, bonus de dépassement, coût en unités, part conservée batterie vide, effet train), remplaçant `PISTE.bonusAspiration` ; ancien libellé : (seuil en secondes, bonus de
   dépassement, coût en unités), dans `src/engine/balance/course.ts`. Tous nommés, commentés, avec leur unité.
 - Attributs lus : réserve de la batterie, carburant consommé, écart avec la voiture de devant, point « énergie » du moteur (D-256, déjà
   lu par la recharge).
@@ -104,10 +115,8 @@ calage visera un effet du même ordre que les consignes de pneus, pas plus.
 
 ## 7. Questions au porteur
 
-1. **Ordre de grandeur** : environ 0,45 s par tour en dépense pendant 3 tours, et 0,35 s par tour en poussant le carburant. Ça te
-   paraît juste ?
-2. **Mode dépassement** (activable à moins d'une seconde de la voiture de devant, comme dans le règlement 2026) : on l'ajoute ?
-   Ma recommandation : oui. C'est le « vrai moment » qui manque à la batterie, et il prépare le futur axe des tactiques de dépassement.
-3. **Panne sèche** : si on a trop poussé, la voiture est-elle obligée de lever le pied (fin de course lente, comme aujourd'hui), ou
+1. ~~Ordre de grandeur~~ : **accepté** (porteur, 04/12 : « on gagne une moyenne par tour, au final c'est pas mal »).
+2. ~~Mode dépassement~~ : **oui, automatique comme le DRS, avec l'effet train** (§3.2).
+3. **Panne sèche** (reste à trancher) : si on a trop poussé, la voiture est-elle obligée de lever le pied (fin de course lente, comme aujourd'hui), ou
    peut-elle vraiment tomber en panne et abandonner ? Ma recommandation : lever le pied obligatoire. C'est moins brutal et plus
    lisible.
