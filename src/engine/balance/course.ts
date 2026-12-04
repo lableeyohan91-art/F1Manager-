@@ -112,9 +112,10 @@ export const CONSIGNES = {
   // (+25 à +30 % de points), puis « conduite agressive » (+5 %) au 2e banc ; 13a bis (pneus plus usants) : revu à nouveau avec le
   // balayage des 30 circuits (aucune consigne gagnante en moyenne ; chacune gagne sur certains circuits).
   // D-263 (04/12, réglage k6, rapport docs/rapports/d263-recalage) : la consigne conservatrice ne doit pas gagner en conditions
-  // normales (avant : +28 à +40 % de points toute la course) ; usure rapprochée de 1 et rythme conservateur plus lent. PROVISOIRE (D-120).
-  conduite: { agressive: { rythme: -0.22, usure: 1.12, incident: 1.5 }, neutre: { rythme: 0, usure: 1, incident: 1 }, conservatrice: { rythme: 0.22, usure: 0.95, incident: 0.7 } },
-  pneus: { agressive: { rythme: -0.27, usure: 1.15 }, neutre: { rythme: 0, usure: 1 }, conservatrice: { rythme: 0.32, usure: 0.91 } },
+  // normales (avant : +28 à +40 % de points toute la course) ; usure rapprochée de 1 et rythme conservateur plus lent. Agressive (réglage k7,
+  // 04/12) : usure relevée pour qu'elle ne gagne pas non plus gardée toute la course (elle sert à attaquer quelques tours). PROVISOIRE (D-120).
+  conduite: { agressive: { rythme: -0.22, usure: 1.17, incident: 1.5 }, neutre: { rythme: 0, usure: 1, incident: 1 }, conservatrice: { rythme: 0.22, usure: 0.95, incident: 0.7 } },
+  pneus: { agressive: { rythme: -0.27, usure: 1.2 }, neutre: { rythme: 0, usure: 1 }, conservatrice: { rythme: 0.32, usure: 0.91 } },
   carburant: { agressive: { rythme: -0.12, conso: 1.04 }, neutre: { rythme: 0, conso: 1 }, conservatrice: { rythme: 0.1, conso: 0.97 } },
   batterie: {
     agressive: { rythme: -0.1, energie: 1 }, neutre: { rythme: 0, energie: 0 }, conservatrice: { rythme: 0.03, energie: -0.5 },
