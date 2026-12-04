@@ -66,19 +66,21 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
 }) {
   const p = a.partants.find((x) => x.id === id);
   const v = a.etat.voitures[id];
-  if (!p || !v) return null;
-  const c = consignes ?? p.consignes, tb = tableauPilote(a, id);
-  const al = allureDe(c);
-  const batterie = Math.round((100 * v.reserve) / RESSOURCES.reserveBatterie);
   // D-236 (A) : effets jusqu'à l'arrivée des options de l'onglet affiché (une projection par option, calculée à l'ouverture).
+  // Audit du 04/12 : calculé avant tout retour anticipé (règle des hooks : même ordre d'appel à chaque rendu).
   const effets = useMemo(() => {
     const r: Record<string, EffetConsigne | null> = {};
+    if (!p || !v) return r;
     if (onglet === 'allure') for (const x of ALLURES) r[x.id] = effetConsigne(a, id, { conduite: x.conduite, pneus: x.pneus });
     if (onglet === 'carburant') for (const x of CARBURANTS) r[x.id] = effetConsigne(a, id, { carburant: x.id });
     if (onglet === 'batterie') for (const x of BATTERIES) r[x.id] = effetConsigne(a, id, { batterie: x.id });
     if (onglet === 'tactiques') { for (const k of ['forte', 'moyenne', 'basse'] as const) r[`a-${k}`] = effetConsigne(a, id, { attaque: k }); for (const k of ['toujours', 'neutre', 'rythme'] as const) r[`d-${k}`] = effetConsigne(a, id, { defense: k }); }
     return r;
   }, [a.tour, id, onglet, a]);
+  if (!p || !v) return null;
+  const c = consignes ?? p.consignes, tb = tableauPilote(a, id);
+  const al = allureDe(c);
+  const batterie = Math.round((100 * v.reserve) / RESSOURCES.reserveBatterie);
   const ordreV = a.etat.ordre.filter((k) => a.etat.voitures[k]!.enCourse), iv = ordreV.indexOf(id), devant = iv > 0 ? ordreV[iv - 1] : undefined;
   const ecartDevant = devant && a.tour > 0 ? v.temps - a.etat.voitures[devant]!.temps : Infinity;
   return (

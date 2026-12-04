@@ -73,7 +73,7 @@ export function Jeu() {
 
   const p = partie.current;
   if (!p || !p.monde.joueur) {
-    return <Accueil demarrer={(x, msg) => { partie.current = x; setEcran('tableau'); setMessage(msg ?? null); rafraichir(); window.scrollTo(0, 0); }} />;
+    return <Accueil demarrer={(x, msg) => { coursesDecidees.clear(); /* audit 04/12 : l'ensemble ne doit pas passer d'une partie à l'autre */ partie.current = x; setEcran('tableau'); setMessage(msg ?? null); rafraichir(); window.scrollTo(0, 0); }} />;
   }
 
   const lancer = async (mode: 'semaine' | 'grand_prix' | 'decision') => {
