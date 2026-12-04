@@ -68,3 +68,29 @@ pneus agressifs **4**, conduite agressive 0 (k5 : 1, 4, 4 et 0). Détail : `donn
 
 Appliquer **k6** : conduite conservatrice (rythme +0,22, usure × 0,95), conduite agressive (usure × 1,12), pneus conservateurs (rythme
 +0,32, usure × 0,91), pneus agressifs (usure × 1,15). Ensuite : tests complets, version 1.42.
+
+## 8. Second essai : usure des consignes agressives (k6 appliqué en 1.42 pour le reste)
+
+Porteur, 04/12 : l'agressive sert à attaquer quelques tours (dépasser), en consommant beaucoup de pneus. Gardée toute la course, elle ne
+doit donc pas gagner en moyenne.
+
+| Réglage | Conduite agressive (usure) | Pneus agressifs (usure) |
+|---|---|---|
+| k6 (en jeu, 1.42) | × 1,12 | × 1,15 |
+| **k7 (recommandé)** | **× 1,17** | **× 1,20** |
+| k8 | × 1,22 | × 1,25 |
+
+Écart de points par saison avec la consigne neutre, consigne gardée toute la course :
+
+| Consigne | Alpine simulé k6 / k7 / k8 | Haas simulé k6 / k7 / k8 | Alpine IA k6 / k7 / k8 | Haas IA | Mercedes IA | Audy IA |
+|---|---|---|---|---|---|---|
+| Conduite agressive | +12 / −10 / −24 % | −14 / −24 / −28 % | −11 / −27 / −13 % | −11 / −23 / −26 % | −1 / −6 / −7 % | **+43 / +30 / +20 %** |
+| Pneus agressifs | +1 / −11 / −21 % | −12 / −27 / −23 % | −6 / −14 / −20 % | −5 / −12 / −11 % | −4 / −6 / −9 % | +18 / −18 / −55 % |
+
+Circuits (simulé) où l'agressive fait gagner plus de 0,3 place : k7 conduite 1, pneus 2 ; k8 conduite 0, pneus 1 (k6 : 0 et 4).
+Les consignes conservatrices et neutres ne bougent pas (mêmes valeurs que k6).
+
+**Lecture** : k7 suffit pour que l'agressive perde partout en moyenne, sauf Audy. k8 punit trop (−20 à −55 %) sans régler Audy.
+**Défavorable** : Audy (11 points par saison) gagne encore en conduite agressive toute la course (+30 % avec k7, 7 saisons sur 10).
+Explication probable : partie en fond de grille, elle profite du bonus de dépassement de la conduite agressive et n'a presque rien à
+perdre. C'est un comportement plausible (une petite écurie qui prend des risques), mais il reste à surveiller.
