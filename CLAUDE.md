@@ -27,6 +27,7 @@ Ce fichier est relu au début de chaque session de Claude Code. Il prime sur les
 
 - Toute décision importante est inscrite dans `docs/decisions.md` : date, décision, raison, statut (VALIDÉE / À DISCUTER / ABANDONNÉE).
 - Ne jamais rouvrir une décision VALIDÉE sans le signaler explicitement comme une remise en cause.
+- Tout point laissé en suspens (question, sous-point « à discuter », relecture, mesure à faire) est inscrit dans la liste « Points ouverts » en tête de `docs/decisions.md`, et en sort quand il est réglé (D-270).
 - Mettre à jour `CHANGELOG.md` à chaque livraison.
 - Un terme du glossaire (`docs/glossaire.md`) a un seul sens. Un terme nouveau doit y être ajouté.
 
