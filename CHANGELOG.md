@@ -1495,3 +1495,22 @@ sont marqués « à relire » dans `docs/decisions.md`.
 ### Mesuré
 - IA, 10 graines × 5 saisons : départs avec une pièce abîmée 21,8 % → 19,3 % ; budget de pièces en fin de saison −1,60 → −0,35 M€.
   Équilibre 10 × 10 : écarts de l'ordre du bruit. Rapport : `docs/rapports/d277/rapport.md`.
+
+## [Duels en face-à-face, lot 1, version 1.54] — 05/12/2026
+
+Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-278).
+
+### Ajouté
+- Duels en face-à-face (D-278, lot 1) : à chaque tour de duel, l'attaquant choisit un plan (attaque au freinage, croisement,
+  pression, tout donner) et le défenseur une réponse (couvrir l'intérieur, défendre en sortie, garder son rythme, batterie en défense),
+  à l'aveugle. Chaque plan bat certaines réponses et perd contre d'autres ; la pression pousse le défenseur à la faute ; une voiture
+  nettement plus rapide passe sans duel ; l'attaquant décroche après 5 tours.
+- Course, onglet Tactiques : « En duel : plan d'attaque » et « En duel : réponse en défense » pour chaque pilote (« le pilote décide »
+  par défaut). L'IA choisit par la même règle (style du pilote, tactique, lecture du muret).
+
+### Modifié
+- Le bonus fixe de duel est remplacé par le face-à-face (réglage `DUEL2.actif`).
+
+### Mesuré
+- Banc 6 graines : 52,2 → 45,7 dépassements par course (objectif 30–40 **non atteint**) ; aucun plan dominant ; gain d'un joueur qui
+  choisit bien **non démontré** (il faudra le panneau de duel du lot 2). Rapport : `docs/rapports/d278/rapport.md`.

@@ -87,7 +87,8 @@ la pression accumulée.
 - **Le joueur**, pour ses deux pilotes, dans un **panneau de duel** qui s'ouvre avec l'alerte de duel (la course est déjà remise à
   ×1) : 4 boutons d'attaque ou 4 boutons de défense, plus « Laisser le pilote faire ». Sans réponse avant le tour suivant, le pilote
   décide (pas de pause forcée, à relire).
-- **L'IA et le joueur qui délègue** : même commande (`course.duel`), choisie par une règle lisible :
+- **L'IA et le joueur qui délègue** : même commande (`course.duel`), choisie par une règle lisible. *Écart au lot 1 : pas de commande
+  séparée, le plan et la réponse sont deux consignes de plus (`planDuel`, `reponseDuel`) de la commande de consignes existante.*
   - le pilote penche vers son style (traits **propension au risque** et **tempérament**, déjà dans les données : un pilote risqué
     préfère « Attaque au freinage » et « Tout donner », un pilote calme « Pression » et « Garder son rythme ») ;
   - le muret corrige selon la compétence « stratégie » du stratège (lire l'adversaire : un bon stratège repère la réponse habituelle de
