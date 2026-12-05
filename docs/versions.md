@@ -60,3 +60,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.50 | 05/12/2026 | `cb52d05` | Effet prévu d'un projet juste pour l'aéro : soufflerie et variantes CFD comptées (D-272, point 5) ; fiche des points 2 à 4 à valider |
 | 1.51 | 05/12/2026 | `4ac2029` | Évolution ambitieuse selon l'âge du règlement, déficit de compréhension plafonné et programme de compréhension, attendu du conseil corrigé (D-273) |
 | 1.52 | 05/12/2026 | `a46f7ae` | Réserve pour les casses (protégée, réglable) et bilan du développement pièce par pièce (D-274) |
+| 1.53 | 05/12/2026 | `e7b6961` | Mercato sans changement de titulaire pendant la saison (D-275) ; budget de pièces qui ne devient plus négatif tout seul (D-277) ; fiche des duels (D-278, à relire) |
