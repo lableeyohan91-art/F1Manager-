@@ -34,6 +34,13 @@ export const VALEUR_MARCHE = { min: 0.1, max: 70 };
 /** Semaine d'ouverture des négociations de prolongation (contrats finissant à la fin de l'année). */
 export const SEMAINE_NEGOCIATIONS = 30;
 
+/**
+ * D-275 — « je veux un mercato, pas de changement dans l'année » (porteur, 05/12/2026) : un pilote titulaire ne peut pas quitter son
+ * écurie pendant ces phases du calendrier (présaison et saison, semaines 9 à 48). Ni licenciement, ni rupture à l'amiable, pour le
+ * joueur comme pour l'IA. Les changements se font à l'intersaison, par le marché.
+ */
+export const PHASES_TITULAIRES_FIGES = ['presaison', 'saison'] as const;
+
 /** Semaine où les contrats non prolongés prennent fin et où les postes vacants sont pourvus. */
 export const SEMAINE_FIN_CONTRATS = 50;
 

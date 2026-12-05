@@ -18,7 +18,7 @@ import { idsTries, table, type Monde } from '../../core/monde';
 import { tirageLocal, type Systeme } from '../../core/moteur';
 import { TABLES, type Contrat, type Ecurie, type Personne, type Poste } from '../../model/types';
 import { indexSouvenirs, lireEvenement, relation, type Souvenir } from '../memoire';
-import { candidatPour, contratEmploi, indemniteRupture, liberer, personneDe, pourvoirPostes } from './contrats';
+import { candidatPour, contratEmploi, indemniteRupture, liberer, motifTitulaireFige, personneDe, pourvoirPostes } from './contrats';
 import { indexAnciennete, indexerAnciennete, lassitude, niveauMetier, teamPrincipal } from './decision';
 import { causesConnues, noterFaitDepart } from './causes';
 import { performanceInsuffisante } from './interactions';
@@ -125,6 +125,8 @@ function validerEmployeur(monde: Monde, auteur: string, idPersonne: string): { p
   if (p.id === auteur) return 'Impossible envers soi-même.';
   const c = contratEmploi(monde, p.id);
   if (!c) return 'Aucun contrat en cours.';
+  const fige = motifTitulaireFige(monde, p);
+  if (fige) return fige;
   return { p, tp, c };
 }
 

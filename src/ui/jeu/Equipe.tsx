@@ -3,7 +3,7 @@ import { CarteStands } from './Gestion';
 import { useTelephone } from '../affichage';
 import { useState } from 'preact/hooks';
 import {
-  avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
+  avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
   type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
@@ -294,7 +294,9 @@ function ActionsEmploye({ partie, x, agir }: { partie: Partie; x: Personne; agir
           <button class="btn principal" onClick={() => prolonger(Number(salaire.replace(',', '.')), Number(duree), nego ? 1 : 0)}>Proposer une prolongation</button>
           {!c.nonProlonge && <button class="btn" onClick={() => agir('contrat.ne_pas_prolonger', {}, 'Le contrat ne sera pas prolongé.')}>Ne pas prolonger</button>}
           {/* Bilan joueur du 29/11 : le coût du licenciement est affiché avant de confirmer. */}
-          {!confirmer ? <button class="btn danger" onClick={() => setConfirmer(true)}>Licencier…</button>
+          {/* D-275 : pas de changement de pilote titulaire pendant la saison. */}
+          {motifTitulaireFige(m, x) ? <p class="muted petit">Pilote titulaire : pas de séparation pendant la saison (seulement à l’intersaison, semaines 1 à 8).</p>
+            : !confirmer ? <button class="btn danger" onClick={() => setConfirmer(true)}>Licencier…</button>
             : <button class="btn danger" onClick={() => { setConfirmer(false); agir('contrat.licencier', {}, `Licenciement prononcé (indemnité de ${indemniteRupture(c)} M€ versée).`); }}>Confirmer le licenciement (indemnité {indemniteRupture(c)} M€)</button>}
         </div>
       </div>

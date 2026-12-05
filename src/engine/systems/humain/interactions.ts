@@ -14,7 +14,7 @@ import { idsTries, table, type Entite, type Monde } from '../../core/monde';
 import { tirageLocal, type Moteur, type Systeme } from '../../core/moteur';
 import { TABLES, type Contrat, type Ecurie, type Personne, type Saison } from '../../model/types';
 import { noterContact, lireEvenement, reconcilier, relation, relationBrute } from '../memoire';
-import { contratEmploi, indemniteRupture, liberer, personneDe } from './contrats';
+import { contratEmploi, indemniteRupture, liberer, motifTitulaireFige, personneDe } from './contrats';
 import { motifRefusConseil } from './effectifs';
 import { niveauMetier, teamPrincipal, valeurMarche } from './decision';
 import { domainePoste, iaDecide } from '../joueur/acces';
@@ -193,7 +193,7 @@ export const COMMANDES_INTERACTIONS: DefinitionCommande[] = [
   commande('personnel.discussion_privee', (m, a, p) => void reparer(m, a, p, 'discussionPrivee', false)),
   commande('pilote.statut_n1', (m, a, p, c) => void changerStatutN1(m, a, p, !!c.parametres['accorder']),
     (m, p, c) => (p.poste !== 'pilote_titulaire' ? 'Réservé aux pilotes titulaires.' : !!contratEmploi(m, p.id)?.clauses.statutN1 === !!c.parametres['accorder'] ? 'Rien ne change.' : null)),
-  commande('contrat.licencier', (m, a, p) => void licencier(m, a, p)),
+  commande('contrat.licencier', (m, a, p) => void licencier(m, a, p), (m, p) => motifTitulaireFige(m, p)),
   commande('contrat.repondre_augmentation', (m, a, p, c) => void repondreAugmentation(m, a, p, !!c.parametres['accepter'], !!c.parametres['justification']),
     (m, p) => ((contratEmploi(m, p.id) as Contrat)?.demandeAugmentation === undefined ? 'Aucune demande d’augmentation en attente.' : null)),
 ];

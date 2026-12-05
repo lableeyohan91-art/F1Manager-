@@ -13,6 +13,8 @@ import { engageablePar } from '../juniors/academies';
 import { TABLE_PROMESSES, type Promesse } from './promesses';
 import { POSTES_INDIVIDUALISES } from '../../balance/monde';
 import { courbeAge } from '../../balance/personnages';
+import { PHASES_TITULAIRES_FIGES } from '../../balance/contrats';
+import { phaseDe } from '../../core/calendrier';
 import type { Commande, DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement, type Evenement } from '../../core/evenements';
 import { nouvelIdentifiant } from '../../core/identifiants';
@@ -437,6 +439,13 @@ interface Proposition { ecurie: Ecurie; poste: Poste; salaire: number; decideur:
  * En dernier recours, une personne est générée (réservoir provisoire, avant la phase 6a).
  */
 /** `seulementPersonnel` : ne pourvoit que les postes hors pilotes (les baquets passent par le marché, qui connaît les pré-accords). */
+/** D-275 : un pilote titulaire ne quitte pas son écurie pendant la présaison et la saison. Renvoie le motif de refus, ou null. */
+export function motifTitulaireFige(monde: Monde, p: Personne): string | null {
+  if (p.poste !== 'pilote_titulaire') return null;
+  return (PHASES_TITULAIRES_FIGES as readonly string[]).includes(phaseDe(monde.date))
+    ? 'Pas de changement de pilote titulaire pendant la saison : la séparation se fait à l’intersaison (marché).' : null;
+}
+
 export function pourvoirPostes(monde: Monde, seulementPersonnel = false): void {
   const refusesPar = new Map<string, Set<string>>(); // écurie+poste → candidats qui ont refusé
   const debut = monde.date.semaine >= SEMAINE_FIN_CONTRATS ? monde.date.annee + 1 : monde.date.annee;
