@@ -1,0 +1,189 @@
+APEX Manager v1.41 – Audit du développement de la voiture piloté par le joueur (Audy, 10 saisons, testeur Claude, 04/12/2026)
+
+CE QUI A ÉTÉ FAIT
+- Version testée : v1.41 (commit f73457d du 04/12, après la publication 36bb89e). Partie neuve avec Audy, saison 2027, à chaque fois.
+- Parties SIMULÉES, pas jouées à l'écran : chaque carrière est jouée semaine par semaine avec les commandes du moteur (les mêmes que les
+  boutons). C'est moi qui décide de tout le développement, uniquement avec ce que l'écran montre : pièce conseillée (gain par million),
+  concept conseillé, effet prévu, position de la pièce sur la grille, conseil de soufflerie, chance de réussite d'une évolution
+  ambitieuse, estimation des versions à l'atelier, budget pièces, prochain Grand Prix. Recrutement, infrastructures et courses : laissés
+  par défaut (courses « Simuler »). Usure moteur / électrique / boîte : même règle que l'IA.
+- 145 carrières de 10 saisons, plus 14 de contre-vérification :
+  * 30 parties (graines 1 à 30) pour mon jeu, pour le directeur technique délégué et pour un joueur qui suit l'assistant ;
+  * 10 parties (graines 1 à 10) pour chacune des 5 variantes de mon jeu, et 5 parties « passif » pour le plancher.
+- Les façons de jouer :
+  P   Passif : ne lance rien, répare seulement les casses.
+  D   Délégué au directeur technique (réglage de départ).
+  A   Suit l'assistant : pièce conseillée, concept conseillé, soufflerie conseillée, fabrique chaque version jugée meilleure,
+      dilemmes : recommandation. Ni recherche ni évolution ambitieuse (rien à l'écran ne les conseille).
+  J   MON JEU : comme A, plus : garder l'argent pour fabriquer ce qui sort de conception, garder 1,5 M€ pour les casses à partir de
+      l'été, fabrication accélérée seulement si elle fait gagner un Grand Prix, recherche « saison suivante » (1 emplacement par pôle dès
+      la semaine 20, 2 dès la 36) et recherche « futur règlement » toute l'année quand un règlement est annoncé. Évolutions NORMALES
+      seulement : avec ce qu'affiche l'écran (2 fois plus long et cher, ×1,8 si réussite, ×0,3 si déception, chance ≈ 55 %),
+      l'ambitieuse rapporte en théorie moins qu'une normale. C'est le choix qu'un joueur réfléchi fait en lisant l'écran.
+  J0  J sans recherche.          JR  J avec beaucoup de recherche (1 emplacement toute l'année, 2 dès s20, 3 dès s36).
+  JX  J avec TOUTES les évolutions en ambitieuse.     JA  J avec ambitieuse seulement si la chance affichée est d'au moins 60 %.
+  JS  J avec la soufflerie concentrée (« beaucoup » sur la pièce aéro au plus gros gain, « peu » sur les autres).
+
+VERDICT EN UNE PHRASE
+Oui, la voiture progresse quand je la développe moi-même : elle passe de 8e à 5e-6e en vitesse pure et l'écart avec la meilleure
+voiture fond de 3,4 à 1,1 point. Mais (1) ça ne se transforme presque pas en résultats (Audy reste 8e-9e au championnat), (2) mon jeu
+réfléchi ne fait pas mieux que le directeur technique délégué (571 contre 577 points, 15 parties sur 30), (3) le meilleur choix du jeu
+est de tout lancer en « ambitieuse » (+353 points, 9 parties sur 10), alors que l'écran laisse penser l'inverse, et (4) un joueur actif
+se fait renvoyer une partie sur trois, contre 2 sur 30 pour le délégué et aucune pour le passif.
+
+====================================================================
+1. LE TABLEAU QUI RÉSUME (points constructeurs cumulés d'Audy sur 10 saisons)
+Façon de jouer      | parties | moy. (médiane) | 5 saisons | pire / meilleure | bat le délégué | bat l'assistant | renvoyé
+P  Passif           |   5     |    23  (21)    |   19      |    9 / 48        |  0/5           |  0/5            |  0/5
+D  Délégué          |  30     |   577 (477)    |  145      |  218 / 1286      |   –            | 22/30           |  2/30
+A  Assistant        |  30     |   416 (394)    |  201      |  121 / 883       |  8/30          |   –             | 11/30
+J  MON JEU          |  30     |   571 (515)    |  228      |  249 / 1336      | 15/30          | 22/30           | 10/30
+J0 sans recherche   |  10     |   446 (387)    |  161      |  113 / 963       |  2/10          |  5/10           |  5/10
+JR beaucoup de rech.|  10     |   542 (452)    |  205      |  231 / 1211      |  3/10          |  7/10           |  5/10
+JX tout ambitieux   |  10     |   869 (807)    |  231      |  321 / 1480      |  8/10          |  7/10           |  5/10
+JA ambitieux ≥ 60 % |  10     |   665 (471)    |  223      |  252 / 1803      |  4/10          |  5/10           |  3/10
+JS souffl. concentrée| 10     |   513 (500)    |  215      |  278 / 741       |  4/10          |  6/10           |  5/10
+(Après un renvoi, Audy passe aux mains de l'IA ; ses saisons suivantes restent dans les totaux. Les chiffres « en poste » sont donnés
+plus bas quand ça change la lecture.)
+
+Comparaisons sur les mêmes parties :
+- Mon jeu contre l'assistant : +156 pts, devant 22 fois sur 30. Penser un peu plus loin que l'assistant paie.
+- Mon jeu contre le délégué : −6 pts, devant 15 fois sur 30. Égalité parfaite. Le joueur ne bat pas son directeur technique.
+- Recherche (J contre J0) : +70 pts en moyenne, mais seulement 4 parties sur 10 (médiane −6). Elle évite surtout les effondrements au
+  changement de règlement (2030-2032 : J0 tombe 10e-11e, J reste 9e).
+- Beaucoup de recherche (JR contre J) : +26 pts, 5 sur 10. Ne change rien.
+- Tout ambitieux (JX contre J) : +353 pts, 9 parties sur 10. C'est de loin le choix qui pèse le plus. Voir 3-a.
+- Ambitieux seulement si chance ≥ 60 % (JA contre J) : +149 pts en moyenne, mais 5 sur 10 (médiane +10).
+- Soufflerie concentrée (JS contre J) : −3 pts, 6 sur 10. Ne change rien, comme en v1.30.
+- Part du hasard (10 parties × 7 façons de jouer raisonnables) : la partie explique 43 % des écarts, la façon de jouer 8 %, la rencontre
+  des deux 49 %. En clair : une même façon de jouer réussit très bien dans une partie et rate dans une autre.
+
+====================================================================
+2. EST-CE QUE ÇA PROGRESSE, ET JUSQU'OÙ ? (mon jeu, saisons où je suis encore en poste)
+Saison                         2027 2028 2029 2030 2031 2032 2033 2034 2035 2036
+Rang de la VOITURE (fin de saison) 7,6  5,8  5,2  5,9  7,3  6,3  5,8  5,6  5,5  6,4
+Écart avec la meilleure voiture    3,4  1,9  1,4  1,9  2,4  2,2  1,7  1,3  1,2  1,1   (points d'indice ; toutes parties)
+Rang au CHAMPIONNAT                8,5  8,1  8,7  9,1  9,4  8,8  9,3  9,3  8,9  9,8
+Points moyens                       19   51   54   55   49   74   65   59   67   79
+Encore en poste (sur 30)            30   30   30   30   29   28   26   23   20   20
+
+Ce qu'on voit :
+- La voiture progresse vite la 1re année (de 8e à 6e en vitesse, l'écart avec la meilleure divisé par deux en 2 saisons), puis plafonne
+  autour de 5e-6e. Le changement de règlement (2030-2032 selon les parties) la fait reculer d'une ou deux places, puis elle revient.
+- Jusqu'où : sur 266 saisons jouées en poste, la voiture finit l'année dans le top 3 en vitesse 15 % du temps et 1re 2 % du temps ;
+  14 % des saisons ont au moins une victoire (50 victoires en tout, 0 titre). En 2036, pour les 20 parties où je suis encore là, la
+  voiture est 3e à 11e (médiane 7e).
+- Avec tout en ambitieux (JX), c'est nettement plus haut : voiture top 3 en fin de saison 40 % du temps, 1re 16 %, rang au championnat
+  7,4 en 2036 (contre 8,9), 15 % des saisons dans le top 5 (contre 5 %).
+- Pendant une saison, la voiture bouge enfin (D-261) : sur mes saisons, elle gagne 2 places ou plus entre les 8 premiers et les 8
+  derniers Grands Prix 24 % du temps, en perd 2 ou plus 14 % du temps.
+
+LE PROBLÈME : LA VITESSE NE DEVIENT PAS DES POINTS
+- À vitesse de voiture égale, Audy marque moins de la moitié des points des autres écuries (4 carrières complètes, tous les Grands
+  Prix) :
+  voiture 1re sur le circuit : Audy finit 7,3e en moyenne (8,1 pts par course) – les autres 5,1e (11,9 pts)
+  voiture 4e : Audy 11,3e (2,6 pts) – les autres 8,2e (6,4 pts)
+  voiture 6e : Audy 12,9e (1,8 pt) – les autres 10,2e (4,2 pts)
+- Ce n'est pas Audy, c'est l'écurie DU JOUEUR. Même partie (graines 1 et 2, 2027-2029, tout délégué) : Audy finit 0,4 place derrière
+  sa vitesse quand l'IA la gère, 3,0 places quand c'est le joueur ; Haass passe de +1,0 à +1,9 quand le joueur la prend.
+- Environ la moitié vient du « plan simple » de la course simulée (D-262 : pas de réaction, pneus changés le plus tard possible) :
+  avec le paramètre course.planSimpleJoueur à 0, l'écart d'Audy retombe à +1,6 place et mon jeu gagne +85 pts sur 10 saisons (7 parties
+  sur 10). L'autre moitié reste à trouver (piste : stratège automatique selon le directeur sportif, assistance en duel payante, D-260).
+- Conséquence pour le joueur : il fait le travail au bureau d'études, sa voiture est 4e, et il finit 9e au championnat. C'est le premier
+  frein au plaisir de développer. (Signalé au fil « moteur de course ».)
+
+====================================================================
+3. CE QUI NE VA PAS (du plus grave au moins grave)
+
+a) L'évolution ambitieuse est le meilleur choix du jeu, et l'écran dit le contraire.
+   L'écran annonce : 2 fois plus longue et chère, ×1,8 si réussite, ×0,3 si déception, chance ≈ 55 %. Un joueur qui calcule voit
+   une espérance de ≈ ×1,05 pour 2 fois le temps et l'argent : il ne la choisit jamais. C'est ce que j'ai fait (J).
+   Mesuré (pièces montées) : une normale rapporte 0,060 % du tour en 6,5 semaines ; une ambitieuse réussie 0,144 % (×2,4 et non ×1,8),
+   déçue 0,021 % (×0,35), en 12,4 semaines. Par semaine de conception, l'ambitieuse rapporte un peu MOINS (−7 %), mais elle coûte deux
+   fois moins de fabrication (une version à fabriquer au lieu de deux) : sur une saison, la somme des gains montés est de 0,55 % du tour
+   en tout ambitieux contre 0,45 % en normal. Résultat : JX +353 pts, 9 parties sur 10.
+   Pourquoi ×2,4 au lieu de ×1,8 : la soufflerie. Un projet deux fois plus long reçoit deux fois plus d'heures de vent, et le bonus de
+   soufflerie (D-246/D-247, jusqu'à ×2) grimpe avec le total d'heures. L'écran ne le dit pas.
+   Les chances affichées sont justes (55 % affiché, 52-55 % obtenu ; 62 % affiché, 64 % obtenu).
+   C'est aussi pour ça que le délégué fait jeu égal : il lance 4 ambitieuses sur 7 projets par an.
+   À corriger : soit l'ambitieuse est trop forte, soit l'écran doit annoncer son vrai rendement (avec la soufflerie). Aujourd'hui, le
+   joueur qui lit bien l'écran est puni ; celui qui parie au hasard est récompensé.
+
+b) Le hasard de la « compréhension de la voiture » (D-261) écrase le travail de l'année.
+   Déficit tiré en début de saison (936 saisons de joueur actif en poste, toutes variantes) : moyenne 2,2 points d'indice (3,8 l'année d'un nouveau règlement), jusqu'à
+   13 points. Or l'écart total avec la meilleure voiture n'est que de 1 à 3 points après deux saisons.
+   déficit < 1 point (25 % des saisons) : voiture 4,7e au départ, 8,4e au championnat, 76 pts
+   déficit 1 à 2 (31 %)                : 6,5e, 8,9e, 55 pts
+   déficit 2 à 3 (20 %)                : 8,0e, 9,3e, 44 pts
+   déficit 3 à 5 (17 %)                : 8,9e, 9,6e, 30 pts
+   déficit ≥ 5 (7 %)                   : 9,8e, 10,5e, 11 pts
+   Exemple (graine 5, ma carrière médiane) : voiture 4e en fin 2029, puis déficit de 4,4 points en 2030 : 11e au départ, 11e au
+   championnat ; même chose en 2032 (déficit 5,75, estimé 3,5 par l'ingénieur). En 2034 la voiture finit l'année 1re ; en 2035 elle est
+   1re en vitesse presque toute l'année... et Audy finit 6e (1 victoire) à cause du point 2.
+   L'estimation de l'ingénieur est correcte en moyenne (2,1 annoncé pour 2,2 réel, erreur moyenne 0,7) et le message est clair. Mais le
+   joueur n'a AUCUN levier (les « essais renforcés sur la voiture actuelle » ont été remis à plus tard) : il subit. Avec l'écart type de
+   1,5 et le ×2 des réformes, c'est trop fort pour une écurie de milieu de grille.
+
+c) Le conseil renvoie les joueurs actifs, jamais le passif (déjà signalé en v1.30, pire maintenant).
+   Renvois : passif 0/5, délégué 2/30, assistant 11/30, mon jeu 10/30 (et 3 à 5 sur 10 pour chaque variante active). Presque tous
+   entre 2031 et 2035, après le changement de règlement ou une saison de gros déficit de compréhension.
+   Le message dit : « résultats loin de ce que permet ce que vous avez trouvé en arrivant (… 6e attendu) ». Le passif, lui, finit 11e
+   tous les ans et reçoit un objectif « 13e ou mieux » : jamais inquiété. Un joueur qui a fait monter la voiture à 4e puis prend un
+   déficit de 5 points tombe 11e et est renvoyé l'année suivante, sans avoir rien fait de mal.
+   Pistes : tenir compte du déficit et du nouveau règlement dans l'objectif ; juger sur la vitesse de la voiture (que le joueur maîtrise)
+   plutôt que sur les points (qui dépendent du point 2) ; et ne pas laisser tranquille un joueur qui ne fait rien.
+
+d) Mon jeu réfléchi ne bat pas le directeur technique délégué.
+   571 contre 577 points, 15 parties sur 30. Le délégué est faible au début (145 pts sur 5 saisons contre 228) et fort à la fin (rang
+   8,1-8,3 en 2035-2036 contre 8,9-9,8). La v1.38 a ajouté des erreurs au personnel (D-260 B), et le joueur, lui, n'en fait pas : malgré
+   ça, il ne prend pas l'avantage. Le seul moyen que j'ai trouvé de battre nettement le délégué est le tout ambitieux (8/10), donc un
+   choix que l'écran déconseille.
+
+e) L'effet prévu sous-estime encore l'aéro (amélioré depuis v1.30), et ignore l'ambitieuse.
+   Pièces normales montées : gain obtenu / annoncé = ×1,19 (aéro ×1,30, châssis et suspensions ×0,95) ; c'était ×1,58 en v1.30.
+   Cause inchangée : efficaciteAttendue ne compte pas bonusSoufflerie. Pour une ambitieuse, l'effet prévu reste celui d'une normale
+   (obtenu ×1,78 en moyenne). Le « conseillé » et le choix de l'IA restent faussés en faveur des pièces non aéro.
+
+f) Budget vide en fin de saison : impossible de réparer une casse (non corrigé depuis v1.30).
+   Même en gardant 1,5 M€ « pour les casses » à partir de l'été, la réparation a été refusée (« le budget de développement de l'année ne
+   couvre pas cette fabrication ») dans 27 carrières sur 30 (461 refus en tout) : la recherche, l'usure moteur et les versions en cours
+   finissent par manger la réserve. Le jeu n'a aucune réserve protégée et l'écran ne prévient pas. L'assistant (sans recherche) n'est
+   touché que dans 14 carrières sur 30.
+
+g) Beaucoup de versions conçues ne sont jamais fabriquées : 61 % dans mon jeu (74 % pour l'assistant).
+   Une nouvelle version sort souvent pendant que la précédente est encore à l'atelier ; quand l'atelier se libère, une 3e est déjà
+   conçue. L'argent de conception de ces versions est perdu. Une partie vient de ma règle (je ne fabrique que la dernière version, une à
+   la fois), mais l'écran ne montre pas ce gâchis. Piste : prévenir « une version plus récente arrive dans X jours » au moment de
+   lancer une conception sur une pièce déjà à l'atelier.
+
+h) La soufflerie concentrée ne sert à rien (inchangé) : JS = J (−3 pts, 6/10). Le niveau par projet ne compte qu'en relatif.
+
+====================================================================
+4. CE QUI A CHANGÉ DEPUIS L'AUDIT V1.30
+- Assistant qui conseille une pièce déjà en cours : CORRIGÉ (Voiture.tsx, il prend la meilleure pièce libre).
+- Audy démarre beaucoup plus haut : 8e-9e en vitesse dès 2027 (11e partout en v1.30), 19 pts la 1re saison au lieu de 11.
+- Délégué : lance moins de projets (7 par an) mais surtout des ambitieuses (4 sur 7), ce qui le rend fort en fin de période.
+- Effet prévu : mieux (×1,19 contre ×1,58), toujours sous-estimé pour l'aéro (3-e).
+- Recherche : paie toujours sur 10 saisons (+70 pts) mais moins nettement qu'en v1.30 (+142), et reste muette à l'écran.
+- Renvoi des joueurs actifs : PIRE (1/3 des parties contre 3 à 5 sur 16).
+- Budget pour les casses : NON CORRIGÉ.
+- Nouveau : l'évolution ambitieuse (3-a) et la compréhension de la voiture (3-b), qui créent enfin du mouvement en saison mais
+  dominent tout le reste.
+
+====================================================================
+5. PISTES (dans l'ordre)
+1. Course simulée : retrouver d'où vient le handicap de l'écurie du joueur (2 à 3 places par course à vitesse égale), sinon tout le
+   travail de développement est invisible au classement.
+2. Évolution ambitieuse : la remettre au niveau annoncé (ou annoncer son vrai rendement, soufflerie comprise). Cible raisonnable :
+   un peu mieux qu'une normale en moyenne, pas +60 % de points sur 10 saisons.
+3. Compréhension de la voiture : réduire l'écart du tirage (ou le plafonner, par exemple 3 points, 5 l'année d'une réforme) et donner
+   au joueur le levier prévu (essais renforcés / soufflerie sur la voiture actuelle, au détriment de la suivante).
+4. Conseil d'administration : objectif qui tient compte du règlement et du déficit, et qui ne protège pas le passif.
+5. Effet prévu : ajouter bonusSoufflerie à efficaciteAttendue, et le multiplicateur d'une ambitieuse.
+6. Budget : réserve protégée pour les casses, affichée.
+7. Bilan de fin de saison du développement (ce que chaque pièce a rapporté, ce qu'a coûté le déficit, versions jamais fabriquées) :
+   c'est ce qui permettrait au joueur de voir que ses choix comptent.
+
+Fichiers : apex-audit/dev-v141/ (dev41.mts = la carrière jouée semaine par semaine et ses façons de jouer ; analyse.mjs = les calculs ;
+resultats-carrieres.tar.gz = les 145 carrières, plus les contre-vérifications « sans plan simple » et les résultats complets des
+Grands Prix de 8 carrières ; ecurie-joueur.mts = la mesure « joueur contre IA à vitesse égale »).
