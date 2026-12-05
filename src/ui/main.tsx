@@ -1,14 +1,21 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { App } from './App';
+import type { ComponentType } from 'preact';
 import { Jeu } from './jeu/Jeu';
 import { Secours } from './Secours';
 import './style.css';
 import { adapterAuPaysage, suivreTailleEcran } from './paysage';
 
-/** Phase 10 : l'écran de jeu par défaut ; le diagnostic (outil de conception) à l'adresse #diagnostic. */
+/**
+ * Phase 10 : l'écran de jeu par défaut ; le diagnostic (outil de conception) à l'adresse #diagnostic, **en développement seulement**
+ * (D-271 : il montrait les caractéristiques cachées et modifiait l'état sans commande ; il n'est plus dans la version publiée).
+ */
 function Racine() {
   const [hash, setHash] = useState(location.hash);
+  const [Diagnostic, setDiagnostic] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    if (import.meta.env.DEV && hash.startsWith('#diagnostic') && !Diagnostic) void import('./App').then((x) => setDiagnostic(() => x.App));
+  }, [hash]);
   useEffect(() => {
     const f = () => setHash(location.hash);
     addEventListener('hashchange', f);
@@ -17,7 +24,7 @@ function Racine() {
   // D-177 : le jeu se joue exclusivement en paysage ; en portrait, il est affiché tourné (jeu.css, porteur 30/11).
   return (
     <>
-      <Secours>{hash.startsWith('#diagnostic') ? <App /> : <Jeu />}</Secours>
+      <Secours>{import.meta.env.DEV && hash.startsWith('#diagnostic') && Diagnostic ? <Diagnostic /> : <Jeu />}</Secours>
     </>
   );
 }

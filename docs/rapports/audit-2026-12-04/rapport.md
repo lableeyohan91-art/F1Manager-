@@ -76,7 +76,7 @@ L'audit a été fait par deux relectures indépendantes, en lecture seule. La pr
    - *Remède :* un écran « une erreur est survenue, recharger la dernière sauvegarde » (1 h). **Écran de secours fait le 05/12 (version 1.48).** La question « bloquer la mise en ligne si les contrôles rapides échouent » est **à décider par le porteur**.
 10. **L'outil de diagnostic est livré aux joueurs.**
     - On l'ouvre par l'adresse `#diagnostic`. Il montre les caractéristiques cachées et modifie l'état sans passer par une commande.
-    - *Remède :* le retirer de la version publiée, ou le charger seulement en développement (1 h).
+    - *Remède :* le retirer de la version publiée, ou le charger seulement en développement (1 h). **Fait le 05/12 (version 1.49, D-271).**
 
 ### Mineurs
 

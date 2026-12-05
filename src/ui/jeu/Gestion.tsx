@@ -442,7 +442,7 @@ export function EcranReglages({ partie, nav, quitter, remplacer }: { partie: Par
           <button class="btn principal" onClick={sauver}>Sauvegarder</button>
           <button class="btn" onClick={telecharger}>Télécharger la sauvegarde</button>
           <button class="btn" onClick={quitter}>Quitter vers l’accueil</button>
-          <a class="btn" href="#diagnostic">Diagnostic</a>
+          {import.meta.env.DEV && <a class="btn" href="#diagnostic">Diagnostic</a>}
         </div>
         {msg && <p class="retour">{msg}</p>}
       </div>

@@ -1,6 +1,6 @@
 /**
  * Phase 10 — interface du joueur (docs/systemes/phase-10-joueur.md) : mobile d'abord, utilisable sur ordinateur.
- * Le diagnostic reste accessible à l'adresse #diagnostic.
+ * Le diagnostic est accessible à l'adresse #diagnostic en développement seulement (D-271).
  */
 import { VERSION } from '../version';
 import { useTelephone } from '../affichage';
@@ -323,7 +323,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
               <summary class="muted petit">Options avancées</summary>
               <label class="champ">Graine du monde <input class="num" value={graine} onInput={(x) => setGraine((x.target as HTMLInputElement).value)} /></label>
               <div class="actions">
-                <a class="btn petit" href="#diagnostic">Diagnostic</a>
+                {import.meta.env.DEV && <a class="btn petit" href="#diagnostic">Diagnostic</a>}
                 <button class="btn petit" disabled={!!mesure && mesure.startsWith('Mesure en cours')} onClick={mesurerIci}>Mesurer les performances de cet appareil</button>
               </div>
               {mesure && <p class="num petit" role="status">{mesure}</p>}

@@ -1411,3 +1411,10 @@ Aucun code à ce stade.
 - Écran de secours (audit du 04/12, point 9) : une erreur d'affichage ne laisse plus un écran blanc. Le joueur voit le message, peut
   réessayer l'écran ou recharger le jeu (retour à l'écran titre, « Continuer » reprend la dernière sauvegarde). Vérifié dans le
   navigateur, sur ordinateur et téléphone, avec une erreur provoquée dans une copie de test (non publiée).
+
+## [Diagnostic retiré, relectures validées, version 1.49] — 05/12/2026
+
+### Modifié
+- L'outil de diagnostic (`#diagnostic`) n'est plus dans la version publiée (D-271) : il montrait les caractéristiques cachées et
+  modifiait l'état sans commande. Il reste disponible en développement.
+- Les 12 décisions prises par délégation ou carte blanche sont validées par le porteur (D-271) ; elles sortent des points ouverts.
