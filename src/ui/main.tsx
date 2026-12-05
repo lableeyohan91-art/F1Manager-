@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { App } from './App';
 import { Jeu } from './jeu/Jeu';
+import { Secours } from './Secours';
 import './style.css';
 import { adapterAuPaysage, suivreTailleEcran } from './paysage';
 
@@ -16,7 +17,7 @@ function Racine() {
   // D-177 : le jeu se joue exclusivement en paysage ; en portrait, il est affiché tourné (jeu.css, porteur 30/11).
   return (
     <>
-      {hash.startsWith('#diagnostic') ? <App /> : <Jeu />}
+      <Secours>{hash.startsWith('#diagnostic') ? <App /> : <Jeu />}</Secours>
     </>
   );
 }

@@ -73,7 +73,7 @@ L'audit a été fait par deux relectures indépendantes, en lecture seule. La pr
    - Seuls 2 fichiers de test sur 86 touchent l'interface.
    - Il n'y a pas d'écran de secours en cas d'erreur d'affichage : une erreur donne un écran blanc.
    - La mise en ligne n'attend pas les tests.
-   - *Remède :* un écran « une erreur est survenue, recharger la dernière sauvegarde » (1 h). La question « bloquer la mise en ligne si les contrôles rapides échouent » est **à décider par le porteur**.
+   - *Remède :* un écran « une erreur est survenue, recharger la dernière sauvegarde » (1 h). **Écran de secours fait le 05/12 (version 1.48).** La question « bloquer la mise en ligne si les contrôles rapides échouent » est **à décider par le porteur**.
 10. **L'outil de diagnostic est livré aux joueurs.**
     - On l'ouvre par l'adresse `#diagnostic`. Il montre les caractéristiques cachées et modifie l'état sans passer par une commande.
     - *Remède :* le retirer de la version publiée, ou le charger seulement en développement (1 h).

@@ -33,3 +33,9 @@ tr.cliquable:hover { background: var(--panel-2); }
 .erreur { color: #ff8a80; }
 input, select { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
 table.compact td, table.compact th { white-space: nowrap; padding: 4px 6px; }
+
+/* Audit du 04/12 (point 9) : écran de secours en cas d'erreur d'affichage. */
+.secours { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: #0b0d12; color: #e8eaf0; }
+.secours .carte { max-width: 560px; width: 100%; }
+.secours-message { white-space: pre-wrap; word-break: break-word; font-size: 13px; padding: 8px; border-radius: 6px; background: rgba(255, 255, 255, .06); }
+.secours-boutons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }

@@ -1404,3 +1404,10 @@ Aucun code à ce stade.
 ### Ajouté
 - Test `tests/apercu-sans-effet.test.ts` : les lectures faites par l'écran de course ne modifient ni l'état mémorisé ni le monde.
 - Outil `tools/mesure-apercu.mts` : coût d'un calcul de course selon le tour.
+
+## [Écran de secours, version 1.48] — 05/12/2026
+
+### Ajouté
+- Écran de secours (audit du 04/12, point 9) : une erreur d'affichage ne laisse plus un écran blanc. Le joueur voit le message, peut
+  réessayer l'écran ou recharger le jeu (retour à l'écran titre, « Continuer » reprend la dernière sauvegarde). Vérifié dans le
+  navigateur, sur ordinateur et téléphone, avec une erreur provoquée dans une copie de test (non publiée).
