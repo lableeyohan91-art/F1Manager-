@@ -58,3 +58,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.48 | 05/12/2026 | `211f703` | Écran de secours en cas d'erreur d'affichage (plus d'écran blanc) |
 | 1.49 | 05/12/2026 | `1369ffb` | Outil de diagnostic retiré de la version publiée ; 12 relectures validées (D-271) |
 | 1.50 | 05/12/2026 | `cb52d05` | Effet prévu d'un projet juste pour l'aéro : soufflerie et variantes CFD comptées (D-272, point 5) ; fiche des points 2 à 4 à valider |
+| 1.51 | 05/12/2026 | `4ac2029` | Évolution ambitieuse selon l'âge du règlement, déficit de compréhension plafonné et programme de compréhension, attendu du conseil corrigé (D-273) |
