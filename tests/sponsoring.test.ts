@@ -292,7 +292,9 @@ describe('Phase 11c — opérations exceptionnelles', () => {
     const { m, grande, autrePetite, gps } = apresUneSaison();
     podium(gps[0]!, grande.id, 1);
     proposerOperation(m, grande, gps[0]!);
-    expect(operationsSponsors(m, grande.id)).toHaveLength(0);
+    // Seulement les opérations de la saison testée : une opération légitime d'une saison passée (D-273 : en 2027, l'écurie de tête
+    // de la graine 10 n'était attendue que 4e et a gagné) ne concerne pas ce cas.
+    expect(operationsSponsors(m, grande.id).filter((o) => o.proposeeLe.annee === m.date.annee)).toHaveLength(0);
     if (rangAttenduPublic(m, autrePetite.id) >= 7) {
       podium(gps[0]!, autrePetite.id, 3);
       proposerOperation(m, autrePetite, gps[0]!);
