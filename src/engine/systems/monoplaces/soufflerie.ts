@@ -3,7 +3,7 @@
  * projets aéro et la recherche, efficacité d'une heure. Les heures non utilisées sont perdues (aucun report, aucun transfert).
  */
 
-import { PIECES, SOUFFLERIE, SOUFFLERIE_PILOTEE, type TypePiece } from '../../balance/monoplaces';
+import { PIECES, SOUFFLERIE, SOUFFLERIE_PILOTEE, PROGRAMME_COMPREHENSION, type TypePiece } from '../../balance/monoplaces';
 import { parametre, table, type Monde } from '../../core/monde';
 import { TABLES, type Ecurie, type Finances, type Installation, type Personne, type ProjetConception } from '../../model/types';
 import { restrictionAero } from '../economie';
@@ -50,8 +50,10 @@ export const projetsAero = (liste: ProjetConception[]) => liste.filter((p) => p.
  */
 export function repartirSoufflerie(monde: Monde, e: Ecurie, projetsEcurie: ProjetConception[], fraicheurAero = 1): void {
   const { heures, cfd } = allocationSemaine(monde, e.id);
-  const effH = heures * efficaciteHeure(monde, e.id, 'soufflerie', fraicheurAero);
-  const effC = cfd * efficaciteHeure(monde, e.id, 'cfd', fraicheurAero);
+  // D-273 : le programme de compréhension prend une part de la soufflerie et de la CFD aux projets.
+  const k0 = e.programmeComprehension ? 1 - PROGRAMME_COMPREHENSION.partSoufflerie : 1;
+  const effH = heures * efficaciteHeure(monde, e.id, 'soufflerie', fraicheurAero) * k0;
+  const effC = cfd * efficaciteHeure(monde, e.id, 'cfd', fraicheurAero) * k0;
   const aero = projetsAero(projetsEcurie);
   const total = aero.reduce((a, p) => a + poidsSoufflerie(p), 0);
   if (total <= 0) { for (const p of aero) delete p.heuresSemaine; return; }

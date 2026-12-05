@@ -10,7 +10,7 @@
  */
 
 import {
-  COMPREHENSION, DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, PARI_EVOLUTION, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, RATTRAPAGE_ERE, SOUFFLERIE, SOUFFLERIE_PILOTEE, ESTIMATION_PROJET, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
+  COMPREHENSION, DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, PARI_EVOLUTION, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, RATTRAPAGE_ERE, SOUFFLERIE, SOUFFLERIE_PILOTEE, ESTIMATION_PROJET, PROGRAMME_COMPREHENSION, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
 } from '../../balance/monoplaces';
 import { USURE_SUCCES } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -177,6 +177,22 @@ export function chancePari(monde: Monde, idEcurie: string, pole: Pole): number {
   return borner(P.chanceBase + P.chanceParPoint * (correlation(monde, idEcurie, pole) - 12), P.chanceMin, P.chanceMax);
 }
 
+/** D-273 : multiplicateur du gain d'une évolution ambitieuse réussie, selon l'âge du règlement en vigueur (lu aussi par l'écran). */
+export function gainReussitePari(monde: Monde): number {
+  const P = PARI_EVOLUTION, fixe = parametre(monde, 'pari.gainReussite', Number.NaN);
+  if (Number.isFinite(fixe)) return fixe;
+  const r = reglementEnVigueur(monde);
+  const age = r ? monde.date.annee - r.debut : P.ageMur;
+  const jeunesse = borner((P.ageMur - age) / (P.ageMur - P.ageJeune), 0, 1);
+  return P.gainReussiteMin + (P.gainReussiteMax - P.gainReussiteMin) * jeunesse;
+}
+
+/** D-273 : espérance du multiplicateur d'une évolution ambitieuse (chance de réussite × réussite + reste × déception). */
+export function esperancePari(monde: Monde, idEcurie: string, pole: Pole): number {
+  const c = chancePari(monde, idEcurie, pole);
+  return c * gainReussitePari(monde) + (1 - c) * PARI_EVOLUTION.gainDeception;
+}
+
 /** Corrélation (sur 20) du responsable du pôle : précision de l'estimation. */
 function correlation(monde: Monde, idEcurie: string, pole: Pole): number {
   const p = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((x) => x.statut === 'actif' && x.ecurie === idEcurie && x.poste === COMPETENCE_POLE[pole].poste);
@@ -250,7 +266,7 @@ export function cibleProjet(monde: Monde, e: Ecurie, type: TypePiece): number {
   return f + part * (meilleure - f);
 }
 
-export function efficaciteAttendue(monde: Monde, e: Ecurie, type: TypePiece, concept: number): number {
+export function efficaciteAttendue(monde: Monde, e: Ecurie, type: TypePiece, concept: number, ambitieux = false): number {
   const actuelle = piecesInstallees(monde, e.id).find((x) => x.type === type);
   const base = actuelle?.efficacite ?? EFFICACITE_REFERENCE;
   const f = cibleProjet(monde, e, type);
@@ -258,7 +274,9 @@ export function efficaciteAttendue(monde: Monde, e: Ecurie, type: TypePiece, con
   // devrait recevoir apportent à la fin de conception (mêmes formules) : le bonus des heures de vent, et la meilleure des variantes
   // calculées en CFD (l'équipe garde celle qui paraît la meilleure). Avant : oubliés, d'où un effet prévu de l'aéro nettement sous-estimé.
   const { heures, cfd } = ressourcesPrevues(monde, e, type);
-  const q = progressionAttendue(monde, e, type) + gainVariantesAttendu(monde, e, type, cfd);
+  // D-273 : une évolution ambitieuse est annoncée à son espérance (réussite et déception pondérées par la chance) ; ses heures de vent
+  // comptent par semaine de projet normal, comme en fin de conception, d'où les mêmes ressources qu'un projet normal.
+  const q = (progressionAttendue(monde, e, type) + gainVariantesAttendu(monde, e, type, cfd)) * (ambitieux ? esperancePari(monde, e.id, PIECES[type].pole as Pole) : 1);
   return base + q * Math.max(0, f - base) * bonusSoufflerie(monde, heures) - PROJETS.penaliteConcept * Math.abs(concept - (actuelle?.concept ?? 0));
 }
 
@@ -285,7 +303,7 @@ export function ressourcesPrevues(monde: Monde, e: Ecurie, type: TypePiece, fact
   const enCours = projetsAero(projets(monde, e.id)).reduce((a, p) => a + poidsSoufflerie(p), 0);
   const nouveau = SOUFFLERIE_PILOTEE.poids.normale;
   const semaines = (PIECES[type].conceptionJours * facteurPaquet(monde) * facteurDuree) / 7;
-  const a = allocationSemaine(monde, e.id), part = nouveau / (enCours + nouveau);
+  const a = allocationSemaine(monde, e.id), part = (nouveau / (enCours + nouveau)) * (e.programmeComprehension ? 1 - PROGRAMME_COMPREHENSION.partSoufflerie : 1);
   return { heures: a.heures * efficaciteHeure(monde, e.id, 'soufflerie') * part * semaines, cfd: a.cfd * efficaciteHeure(monde, e.id, 'cfd') * part * semaines };
 }
 
@@ -484,7 +502,7 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
     const cor = correlation(monde, e.id, pole), P = PARI_EVOLUTION;
     const chance = chancePari(monde, e.id, pole);
     const reussi = tirageLocal(monde, 'monoplaces.pari', p.id).chance(chance);
-    q *= reussi ? parametre(monde, 'pari.gainReussite', P.gainReussite) : P.gainDeception;
+    q *= reussi ? gainReussitePari(monde) : P.gainDeception;
     ajouterEvenement(monde, {
       type: 'conception.pari_resultat', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 2, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],
       contexte: { projet: p.id, piece: type, reussi, chance: r2(chance), correlation: cor },
@@ -493,7 +511,9 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   }
   // Phase 12b : choix faits pendant le projet (part du gain obtenue, bonus d'une piste ou d'un matériau) et défaut caché de performance.
   // D-246 : les heures de vent reçues améliorent directement la pièce (équilibrage déclaré ; 0 par défaut tant que le porteur n'a pas choisi).
-  const gain = q * Math.max(0, cibleProjet(monde, e, type) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, p.heures ?? 0);
+  // D-273 : pour une évolution ambitieuse, heures comptées par semaine de projet normal (avant : un projet deux fois plus long recevait deux
+  // fois plus d'heures et la réussite valait × 2,4 au lieu du multiplicateur annoncé).
+  const gain = q * Math.max(0, cibleProjet(monde, e, type) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, (p.heures ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1));
   p.efficacite = r2(base + gain + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)));
   // Phase 12b, expertise : la conception et les essais font gagner du savoir propre au règlement dans les domaines de la pièce.
   apprendre(monde, e.id, type, r?.id, p.joursTotal + SOUFFLERIE.joursParHeure * (p.heures ?? 0) + SOUFFLERIE.joursParUniteCfd * (p.cfd ?? 0));
@@ -570,6 +590,7 @@ export function avancerProjetsConception(monde: Monde): void {
       const d = departementPole(monde, id, pole);
       if (d) evoluerFatigue(d, chargePole(liste, pole));
     }
+    payerProgrammeComprehension(monde, e);
     repartirSoufflerie(monde, e, liste, fraicheur(fatiguePole(monde, id, 'aero')));
     for (const p of liste) avancerProjet(monde, p);
   }
@@ -721,6 +742,63 @@ export const commandeSouffleriePiece: DefinitionCommande = {
     ajouterEvenement(monde, { type: 'conception.soufflerie_projet', acteurs: [{ id: c.auteur, role: 'auteur' }, { id: p.ecurie, role: 'ecurie' }], importance: 1, visibilite: 'prive', contexte: { projet: p.id, piece: p.type, niveau } });
   },
 };
+
+/** Déficit de compréhension (points d'indice) traduit en dixièmes de seconde au tour (message de l'ingénieur, bilan de saison). */
+export function dixiemesComprehension(points: number): number {
+  return Math.round(points * ECART_VOITURE_PAR_POINT / 100 * COMPREHENSION.tempsTourS * 10);
+}
+
+/** D-273 : déficit estimé par l'ingénieur en chef pour la voiture de l'écurie (0 si la voiture est comprise). */
+export function deficitEstime(monde: Monde, idEcurie: string): number {
+  return (Object.values(table(monde, TABLES.voitures)) as unknown as Voiture[]).find((x) => x.ecurie === idEcurie)?.deficitEstime ?? 0;
+}
+
+/** D-273 : fin du programme de compréhension (voiture comprise, budget épuisé, ou décision de l'écurie). */
+function arreterProgrammeComprehension(monde: Monde, e: Ecurie, motif: 'compris' | 'budget' | 'decision', auteur?: string): void {
+  delete e.programmeComprehension;
+  ajouterEvenement(monde, {
+    type: 'comprehension.programme', acteurs: [...(auteur ? [{ id: auteur, role: 'auteur' }] : []), { id: e.id, role: 'ecurie' }], importance: e.pilotee ? 2 : 1, visibilite: 'prive',
+    contexte: { actif: false, motif },
+    ...(e.pilotee ? { texte: motif === 'compris' ? 'Programme de compréhension terminé : la voiture est comprise, la soufflerie retourne aux évolutions.'
+      : motif === 'budget' ? 'Programme de compréhension arrêté : le budget de développement ne couvre plus la semaine.' : 'Programme de compréhension arrêté : la soufflerie retourne aux évolutions.' } : {}),
+  });
+}
+
+/**
+ * D-273 : programme de compréhension de la voiture actuelle (même commande pour le joueur et l'IA). Actif : le déficit fond plus vite,
+ * une part de la soufflerie et de la CFD quitte les projets de pièces, et l'écurie paie chaque semaine.
+ */
+export const commandeProgrammeComprehension: DefinitionCommande = {
+  type: 'comprehension.programme',
+  valider(monde, c) {
+    const e = ecurieDe(monde, String(c.parametres['ecurie'] ?? ''));
+    if (!e || !auteurAutorise(monde, c.auteur, e.id)) return 'Seuls le team principal et le directeur technique décident du programme de compréhension.';
+    if (typeof c.parametres['actif'] !== 'boolean') return 'Programme : actif ou non.';
+    if (c.parametres['actif'] === true) {
+      if (e.programmeComprehension) return 'Le programme de compréhension est déjà en cours.';
+      if (deficitEstime(monde, e.id) < COMPREHENSION.seuilCompris) return 'La voiture est déjà comprise : rien à rattraper.';
+      if (enveloppeRestante(monde, e.id) < PROGRAMME_COMPREHENSION.coutSemaineMEUR) return 'Le budget de développement de l’année ne couvre pas ce programme.';
+    } else if (!e.programmeComprehension) return 'Aucun programme de compréhension en cours.';
+    return null;
+  },
+  appliquer({ monde }, c) {
+    const e = ecurieDe(monde, String(c.parametres['ecurie']))!;
+    if (c.parametres['actif'] !== true) { arreterProgrammeComprehension(monde, e, 'decision', c.auteur); return; }
+    e.programmeComprehension = true;
+    ajouterEvenement(monde, {
+      type: 'comprehension.programme', acteurs: [{ id: c.auteur, role: 'auteur' }, { id: e.id, role: 'ecurie' }], importance: e.pilotee ? 2 : 1, visibilite: 'prive',
+      contexte: { actif: true, estime: deficitEstime(monde, e.id) },
+      ...(e.pilotee ? { texte: `Programme de compréhension lancé : ${Math.round(100 * PROGRAMME_COMPREHENSION.partSoufflerie)} % de la soufflerie travaille sur la voiture actuelle, pour ${PROGRAMME_COMPREHENSION.coutSemaineMEUR.toLocaleString('fr-FR')} M€ par semaine.` } : {}),
+    });
+  },
+};
+
+/** D-273 : coût hebdomadaire du programme de compréhension (arrêt si le budget ne suit plus). */
+function payerProgrammeComprehension(monde: Monde, e: Ecurie): void {
+  if (!e.programmeComprehension) return;
+  if (enveloppeRestante(monde, e.id) < PROGRAMME_COMPREHENSION.coutSemaineMEUR) { arreterProgrammeComprehension(monde, e, 'budget'); return; }
+  depenser(monde, e.id, PROGRAMME_COMPREHENSION.coutSemaineMEUR);
+}
 
 /** Réponse à un dilemme technique : même commande pour le joueur et l'IA. */
 export const commandeDilemme: DefinitionCommande = {
@@ -874,6 +952,9 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
     const voulue = partSouffleriePolitique(monde, e);
     if ((e.souffleriePartRecherche ?? SOUFFLERIE.partRechercheDefaut) !== voulue) commander({ type: 'conception.soufflerie', auteur: auteur.id, parametres: { ecurie: e.id, partRecherche: voulue } });
     decisionsRechercheIA(monde, e, auteur.id, commander);
+    // D-273 : programme de compréhension quand l'ingénieur en chef estime le déficit important (arrêt automatique une fois compris).
+    if (!e.programmeComprehension && deficitEstime(monde, e.id) >= PROGRAMME_COMPREHENSION.seuilIA && enveloppeRestante(monde, e.id) >= PROGRAMME_COMPREHENSION.coutSemaineMEUR)
+      commander({ type: 'comprehension.programme', auteur: auteur.id, parametres: { ecurie: e.id, actif: true } });
     // D-246 : l'IA suit le conseil de son responsable aéro, projet par projet (mêmes commandes que le joueur).
     for (const p of projetsAero(projets(monde, e.id))) {
       const voulu = conseilSoufflerie(monde, p);
@@ -908,9 +989,10 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
       .map((x) => ({ ...x, score: (x.gain + x.bruit) / coutTotal(x.t, facteurPaquet(monde)) })).sort((a, b) => b.score - a.score);
     for (const x of candidats) {
       if (x.gain < IA_CONCEPTION.gainMin || disponible() < coutTotal(x.t, facteurPaquet(monde))) continue;
-      // D-261 (prototype) : l'IA tente une évolution ambitieuse selon sa situation (mêmes règles que le joueur).
+      // D-261 : l'IA tente une évolution ambitieuse (mêmes règles que le joueur).
+      // D-273 : selon l'espérance du pari (même information que l'écran du joueur), avec une part de hasard.
       const pari = parametre(monde, 'pari.actif', 1) > 0 && tirageLocal(monde, 'monoplaces.pari', e.id, x.t, monde.date.annee, monde.date.semaine)
-        .chance(PARI_EVOLUTION.iaBase + (forceEcurie(monde, e.id) <= IA_RECHERCHE.forceDistancee ? PARI_EVOLUTION.iaDistancee : 0) - (forceEcurie(monde, e.id) >= 1 ? PARI_EVOLUTION.iaDominante : 0));
+        .chance(borner(PARI_EVOLUTION.iaBase + PARI_EVOLUTION.iaPente * (esperancePari(monde, e.id, PIECES[x.t].pole as Pole) - 1), PARI_EVOLUTION.iaMin, PARI_EVOLUTION.iaMax));
       const prm = { ecurie: e.id, type: x.t, concept: x.concept, ...(pari ? { ambitieux: true } : {}) };
       if (motifRefusProjet(monde, auteur.id, prm)) continue;
       commander({ type: 'conception.lancer', auteur: auteur.id, parametres: prm });
@@ -1048,18 +1130,21 @@ export function tirerComprehension(monde: Monde, ecuries: Ecurie[]): void {
     if (!v) continue;
     const echelle = parametre(monde, 'comprehension.echelle', 1); // laboratoire : amplitude du déficit
     const brut = Math.max(0, tirageLocal(monde, 'monoplaces.comprehension', e.id, monde.date.annee).normale(C.moyenne * echelle, C.ecart * echelle));
-    const d = r2(brut * reforme * Math.max(0, 1 - C.reductionParPoint * (correlationEquipe(monde, e.id) - 12)));
+    // D-273 : plafonné (un mauvais tirage coûte quelques places en début de saison, plus une saison entière).
+    const d = r2(Math.min(reforme > 1 ? C.plafondReforme : C.plafond, brut * reforme * Math.max(0, 1 - C.reductionParPoint * (correlationEquipe(monde, e.id) - 12))));
     v.deficitComprehension = d;
     // L'ingénieur en chef n'annonce qu'une estimation, d'autant plus juste que l'équipe est compétente (texte pour l'écurie du joueur).
     const cor = correlationEquipe(monde, e.id);
     const bruit = borner(C.bruitEstimation - C.bruitParPoint * (cor - 12), C.bruitMin, C.bruitMax);
     const estime = Math.max(0, d * (1 + tirageLocal(monde, 'monoplaces.comprehension', e.id, monde.date.annee, 'estimation').normale(0, bruit)));
-    const dixiemes = Math.round(estime * ECART_VOITURE_PAR_POINT / 100 * C.tempsTourS * 10);
+    // D-273 : l'estimation est gardée (le joueur la revoit à l'écran, l'IA décide du programme de compréhension avec elle).
+    if (estime > 0) v.deficitEstime = r2(estime); else delete v.deficitEstime;
+    const dixiemes = dixiemesComprehension(estime);
     ajouterEvenement(monde, {
       type: 'voiture.comprehension', acteurs: [{ id: e.id, role: 'ecurie' }], importance: e.pilotee ? 2 : 1, visibilite: 'prive',
       contexte: { deficit: d, estime: r2(estime), reforme: reforme > 1, correlation: r2(cor) },
       ...(e.pilotee ? { texte: dixiemes >= 1
-        ? `Ingénieur en chef : « Nous ne comprenons pas encore la voiture. Il y a environ ${dixiemes} dixième${dixiemes > 1 ? 's' : ''} au tour à récupérer au fil des courses. »`
+        ? `Ingénieur en chef : « Nous ne comprenons pas encore la voiture. Il y a environ ${dixiemes} dixième${dixiemes > 1 ? 's' : ''} au tour à récupérer au fil des courses. »${estime >= PROGRAMME_COMPREHENSION.seuilIA ? ' Un programme de compréhension (onglet Voiture) peut accélérer le rattrapage, au détriment des évolutions.' : ''}`
         : 'Ingénieur en chef : « La voiture se comporte comme prévu, nous la comprenons bien. »' } : {}),
     });
   }
@@ -1073,8 +1158,12 @@ export function fondreComprehension(monde: Monde): void {
   for (const v of Object.values(table(monde, TABLES.voitures)) as unknown as Voiture[]) {
     if (!v.deficitComprehension) continue;
     const avant = v.deficitComprehension;
-    const fonte = borner(C.fonteBase + C.fonteParPoint * (correlationEquipe(monde, v.ecurie) - 12), C.fonteMin, C.fonteMax);
+    const e0 = ecurieDe(monde, v.ecurie);
+    // D-273 : le programme de compréhension fait fondre le déficit plus vite.
+    const fonte = borner(C.fonteBase + C.fonteParPoint * (correlationEquipe(monde, v.ecurie) - 12), C.fonteMin, C.fonteMax) * (e0?.programmeComprehension ? PROGRAMME_COMPREHENSION.facteurFonte : 1);
     v.deficitComprehension = avant * (1 - fonte) < 0.01 ? 0 : r2(avant * (1 - fonte));
+    if (v.deficitEstime !== undefined) { if (v.deficitComprehension > 0) v.deficitEstime = r2(v.deficitEstime * (1 - fonte)); else delete v.deficitEstime; }
+    if (e0?.programmeComprehension && v.deficitComprehension < C.seuilCompris) arreterProgrammeComprehension(monde, e0, 'compris');
     if (avant >= C.seuilCompris && v.deficitComprehension < C.seuilCompris) {
       const e = ecurieDe(monde, v.ecurie);
       ajouterEvenement(monde, {

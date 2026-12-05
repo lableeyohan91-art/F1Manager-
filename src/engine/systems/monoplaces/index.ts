@@ -1,7 +1,7 @@
 /** Phase 12a — monoplaces : physique, pièces, conception (D-170). */
 
 import type { Moteur, Systeme } from '../../core/moteur';
-import { avancerProjetsConception, commandeAnnulerProjet, commandeFileProjets, lancerFileProjets, commandeArchitecture, commandeDilemme, commandeLancerProjet, commandePriorite, commandeRythme, commandeSoufflerie, commandeSouffleriePiece, decisionsConception } from './conception';
+import { avancerProjetsConception, commandeAnnulerProjet, commandeFileProjets, lancerFileProjets, commandeArchitecture, commandeDilemme, commandeLancerProjet, commandeProgrammeComprehension, commandePriorite, commandeRythme, commandeSoufflerie, commandeSouffleriePiece, decisionsConception } from './conception';
 
 export * from './physique';
 export * from './pieces';
@@ -57,7 +57,7 @@ import { systemeReculVoiture } from './recul';
 export function installerMonoplaces(moteur: Moteur): Moteur {
   moteur.ajouterSysteme(systemeMonoplaces);
   moteur.ajouterSysteme(systemeReculVoiture);
-  moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeSouffleriePiece).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite).enregistrer(commandeFileProjets).enregistrer(commandeLancerFabrication).enregistrer(commandeMonterPiece).enregistrer(commandeMonterMeca).enregistrer(commandePreparationMoteur).enregistrer(commandeFournisseurMoteur).enregistrer(commandeChangementArchitecture);
+  moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeSouffleriePiece).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite).enregistrer(commandeFileProjets).enregistrer(commandeLancerFabrication).enregistrer(commandeMonterPiece).enregistrer(commandeMonterMeca).enregistrer(commandePreparationMoteur).enregistrer(commandeFournisseurMoteur).enregistrer(commandeChangementArchitecture).enregistrer(commandeProgrammeComprehension);
   return moteur;
 }
 

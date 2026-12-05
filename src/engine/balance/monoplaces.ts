@@ -246,26 +246,39 @@ export const PAQUETS = { facteur: 1, progressionMax: 0.6 };
 
 /**
  * D-261, piste 1 (VALIDÉ le 03/12, actif par défaut ; paramètre d'expérience `pari.actif` : 0 = désactivé) — projet « ambitieux » : durée et coût de
- * conception × `facteurDuree` ; à la fin de la conception, réussite (gain × `gainReussite`) ou déception (gain × `gainDeception`).
+ * conception × `facteurDuree` ; à la fin de la conception, réussite (gain × multiplicateur de réussite) ou déception (gain × `gainDeception`).
  * Chance de réussite = `chanceBase` + `chanceParPoint` × (corrélation du responsable du pôle − 12), bornée [`chanceMin`, `chanceMax`].
- * IA (et domaine délégué) : probabilité de choisir l'ambitieux = `iaBase`, + `iaDistancee` si l'écurie est distancée, − `iaDominante` si
- * elle mène. Valeurs PROVISOIRES (réglage choisi sur mesure : gain × 1,8 ; × 2,5 essayé, trop fort, rapport docs/rapports/d261).
- * Unités : facteurs sans unité ; chances en probabilité par projet.
+ * D-273 (porteur, 05/12 : « 2a oui ») : le multiplicateur de réussite dépend de la JEUNESSE du règlement en vigueur (il reste beaucoup à
+ * trouver dans un règlement neuf, peu dans un règlement mûr) : `gainReussiteMax` jusqu'à `ageJeune` saisons d'âge (0 = année de la
+ * réforme), `gainReussiteMin` à partir de `ageMur`, linéaire entre les deux (paramètre de laboratoire `pari.gainReussite` : valeur fixe).
+ * IA (et domaine délégué), mêmes informations que le joueur : probabilité de choisir l'ambitieux = `iaBase` + `iaPente` × (espérance du
+ * multiplicateur − 1), bornée [`iaMin`, `iaMax`]. Valeurs PROVISOIRES (banc docs/rapports/d273). Unités : facteurs sans unité ; âges
+ * en saisons ; chances en probabilité par projet.
  */
-export const PARI_EVOLUTION = { facteurDuree: 2, gainReussite: 1.8, gainDeception: 0.3, chanceBase: 0.5, chanceParPoint: 0.025, chanceMin: 0.25, chanceMax: 0.8,
-  iaBase: 0.3, iaDistancee: 0.3, iaDominante: 0.2 };
+export const PARI_EVOLUTION = { facteurDuree: 2, gainReussiteMin: 1.3, gainReussiteMax: 2.3, ageJeune: 1, ageMur: 3, gainDeception: 0.3,
+  chanceBase: 0.5, chanceParPoint: 0.025, chanceMin: 0.25, chanceMax: 0.8, iaBase: 0.3, iaPente: 1, iaMin: 0.05, iaMax: 0.8 };
 /**
  * D-261, piste 2 (VALIDÉ le 03/12, actif par défaut ; paramètre d'expérience `comprehension.actif` : 0 = désactivé) — déficit de compréhension de la
  * voiture neuve (points d'indice de voiture), tiré à la semaine 1 : moyenne `moyenne`, écart type `ecart`, jamais négatif ; × `facteurReforme`
  * l'année d'un nouveau règlement ; × (1 − `reductionParPoint` × (corrélation moyenne des pôles − 12)). Après chaque Grand Prix, il fond
  * de `fonteBase` + `fonteParPoint` × (corrélation − 12) du déficit restant (bornée [`fonteMin`, `fonteMax`]). Valeurs PROVISOIRES
  * (réglage choisi sur mesure : amplitude × 3 de la fiche, soit moyenne 1,8 point et écart 1,5 ; rapport docs/rapports/d261).
+ * D-273 (porteur, 05/12 : « 3a tout, 3b les deux ») : écart type ramené de 1,5 à `ecart` et déficit plafonné à `plafond` points
+ * (`plafondReforme` l'année d'un nouveau règlement) ; avant, jusqu'à 13 points, plus que tout l'écart entre la première et la dernière voiture.
  * Estimation de l'ingénieur (écurie du joueur) : déficit × (1 + bruit normal d'écart type `bruitEstimation` − `bruitParPoint` × (corrélation
  * − 12), borné [`bruitMin`, `bruitMax`]), affiché en dixièmes au tour sur un tour de `tempsTourS` secondes. Message de progrès quand le
  * déficit restant passe sous `seuilCompris` point.
  */
-export const COMPREHENSION = { moyenne: 1.8, ecart: 1.5, facteurReforme: 2, reductionParPoint: 0.03, fonteBase: 0.08, fonteParPoint: 0.01, fonteMin: 0.03, fonteMax: 0.2,
+export const COMPREHENSION = { moyenne: 1.8, ecart: 1, plafond: 3, plafondReforme: 5, facteurReforme: 2, reductionParPoint: 0.03, fonteBase: 0.08, fonteParPoint: 0.01, fonteMin: 0.03, fonteMax: 0.2,
   bruitEstimation: 0.4, bruitParPoint: 0.03, bruitMin: 0.1, bruitMax: 0.7, tempsTourS: 85, seuilCompris: 0.15 };
+/**
+ * D-273 — programme de compréhension de la voiture actuelle (commande `comprehension.programme`, même règle pour le joueur et l'IA) :
+ * tant qu'il est actif, le déficit fond `facteurFonte` fois plus vite après chaque Grand Prix ; en échange, `partSoufflerie` des heures de
+ * soufflerie et de la CFD est retirée aux projets de pièces, et l'écurie paie `coutSemaineMEUR` M€ par semaine sur son budget de
+ * développement. Il s'arrête de lui-même quand la voiture est comprise (déficit sous `COMPREHENSION.seuilCompris`) ou quand le budget ne
+ * couvre plus la semaine. L'IA le lance quand l'estimation de son ingénieur dépasse `seuilIA` points. Valeurs PROVISOIRES.
+ */
+export const PROGRAMME_COMPREHENSION = { facteurFonte: 2, partSoufflerie: 0.4, coutSemaineMEUR: 0.15, seuilIA: 1.5 };
 /**
  * D-248 — rattrapage dans une ère (porteur, 01/12 : « une grosse écurie à 16 passe à 17 en un an ; une moyenne à 12 passe à 15 : forcément
  * elle fait le gap ») : la part de l'écart comblée par un projet est multipliée par 1 + `force` × min(1, retard / `echelle`), le retard

@@ -443,6 +443,10 @@ const MIGRATIONS: Record<number, Migration> = {
   // v53 → v54 (D-261) : évolutions ambitieuses (projet et file d'attente) et déficit de compréhension de la voiture, champs facultatifs
   // dont l'absence vaut « projet normal » et « voiture comprise » ; rien à convertir (le déficit sera tiré à la prochaine semaine 1).
   53: (m) => ({ ...m, versionFormat: 54 }),
+  // v54 → v55 (D-273) : programme de compréhension (Ecurie.programmeComprehension), estimation du déficit (Voiture.deficitEstime), rangs
+  // notés de l'héritage (heritage.rangs, heritage.recalcule) : champs facultatifs dont l'absence vaut « pas de programme », « rien à
+  // estimer » et « pas encore de note » ; rien à convertir.
+  54: (m) => ({ ...m, versionFormat: 55 }),
 };
 
 export function serialiser(monde: Monde): string {

@@ -54,8 +54,8 @@ export function qualitesVoiture(monde: Monde, idEcurie: string, remplacement?: P
 }
 
 /** Effet prévu d'un projet (pièce, orientation) sur les rangs : qualités avant / après, selon l'efficacité attendue. */
-export function effetPrevuProjet(monde: Monde, e: Ecurie, type: TypePiece, concept: number): { avant: QualiteVoiture[]; apres: QualiteVoiture[] } {
-  const apres = avecPiece(monde, e, type, efficaciteAttendue(monde, e, type, concept), concept);
+export function effetPrevuProjet(monde: Monde, e: Ecurie, type: TypePiece, concept: number, ambitieux = false): { avant: QualiteVoiture[]; apres: QualiteVoiture[] } {
+  const apres = avecPiece(monde, e, type, efficaciteAttendue(monde, e, type, concept, ambitieux), concept);
   return { avant: qualitesVoiture(monde, e.id), apres: qualitesVoiture(monde, e.id, apres) };
 }
 

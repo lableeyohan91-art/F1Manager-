@@ -4,7 +4,7 @@
  * de chiffres et d'événements que le moteur garde déjà.
  */
 import { table, TABLES, totalDepenses, totalRecettes, type ComptesAnnee, type Ecurie, type Evenement, type Monde, type Saison } from '../../engine';
-import { financesDe } from '../../engine';
+import { dixiemesComprehension, financesDe } from '../../engine';
 import { meur } from './partie';
 
 export interface BilanSaison {
@@ -17,6 +17,8 @@ export interface BilanSaison {
   finances: { recettes: number; depenses: number; dividendes: number; tresorerie: number | null } | null;
   conseil: { texte: string; ton: 'bien' | 'reserve' | 'mal' }[];
   reculs: string[];
+  /** D-273 : compréhension de la voiture (estimations de l'ingénieur en chef, en dixièmes au tour) et semaines de programme. */
+  comprehension: { debut: number; reforme: boolean; programmes: number } | null;
 }
 
 const rangDans = (valeurs: Record<string, number>, id: string) => Object.entries(valeurs).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).findIndex(([x]) => x === id) + 1;
@@ -50,6 +52,11 @@ export function bilanSaison(m: Monde, annee: number, id: string): BilanSaison | 
     recrutements: evts.filter((x) => (x.type === 'marche.signature' || (x.type === 'recrutement' && x.contexte['ancienneEcurie'] !== id)) && x.date.annee === annee && x.acteurs.some((a) => a.id === id && a.role === 'organisation')).length,
     finances: c ? { recettes: totalRecettes(c), depenses: totalDepenses(c), dividendes: c.dividendes, tresorerie: hist?.tresorerieFin ?? null } : null,
     conseil, reculs: de('voiture.recul').map((x) => x.texte ?? ''),
+    comprehension: (() => {
+      const t = de('voiture.comprehension')[0];
+      if (!t) return null;
+      return { debut: dixiemesComprehension(Number(t.contexte['estime'] ?? 0)), reforme: !!t.contexte['reforme'], programmes: de('comprehension.programme').filter((x) => x.contexte['actif'] === true).length };
+    })(),
   };
 }
 
@@ -63,6 +70,7 @@ export function CarteBilan({ m, annee, ecurie }: { m: Monde; annee: number; ecur
       <ul class="liste-faits">
         <li><strong>{place(b.rang)}</strong> au championnat constructeurs ({b.points} points){b.objectif !== null && <> · objectif du propriétaire : {place(b.objectif)} {b.objectifAtteint ? '✔ atteint' : '✘ manqué'}</>}</li>
         {b.voiture && <li>Voiture : {place(b.voiture.debut)} au début de la saison, {place(b.voiture.fin)} à la fin {b.voiture.fin < b.voiture.debut ? '(progrès)' : b.voiture.fin > b.voiture.debut ? '(recul)' : ''}</li>}
+        {b.comprehension && <li>Compréhension de la voiture : {b.comprehension.debut >= 1 ? `environ ${b.comprehension.debut} dixième${b.comprehension.debut > 1 ? 's' : ''} au tour à récupérer au début de la saison${b.comprehension.reforme ? ' (nouveau règlement)' : ''}, rattrapés au fil des courses` : 'voiture bien comprise dès le début de la saison'}{b.comprehension.programmes ? ` · programme de compréhension lancé ${b.comprehension.programmes} fois` : ''}</li>}
         <li>Pièces montées : {b.pieces}{b.piecesRatees ? ` · projets ratés : ${b.piecesRatees}` : ''}</li>
         <li>Sponsors signés : {b.sponsorsSignes} · recrutements : {b.recrutements}</li>
         {b.finances && <li>Recettes {meur(b.finances.recettes)} · dépenses {meur(b.finances.depenses)}{b.finances.dividendes > 0 ? ` · dividendes pris par le propriétaire ${meur(b.finances.dividendes)}` : ''}{b.finances.tresorerie !== null ? ` · trésorerie en fin d’année ${meur(b.finances.tresorerie)}` : ''}</li>}

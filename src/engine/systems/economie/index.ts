@@ -48,7 +48,7 @@ export * from './probabilites';
 export * from './variantes';
 export * from './crises';
 import { nombreGrandsPrix, regleVotee } from '../politique/acces';
-import { partRecherche } from '../technique/acces';
+import { partRecherche, reglements } from '../technique/acces';
 import { CONFERENCES } from '../../balance/medias';
 import { patienceImage } from '../medias/acces';
 export * from './infrastructures';
@@ -511,7 +511,9 @@ function evaluerTeamPrincipal(monde: Monde, e: Ecurie): void {
     licencierTeamPrincipal(monde, e, tp, joueur, { ecarts, attendu, objectif: av.objectif, rang: rangs[0] });
     return;
   }
-  const grave = (ecarts[0] ?? 0) >= CONSEIL.ecartGrave && patience <= CONSEIL.patienceMaxGrave;
+  // D-273 : une saison de nouveau règlement rebat les cartes ; elle ne déclenche pas seule un avertissement (il faut deux saisons sous l'attendu).
+  const saisonReforme = !!saisons[0] && reglements(monde).some((r) => r.orientation !== 'initial' && r.debut === saisons[0]!.annee);
+  const grave = !saisonReforme && (ecarts[0] ?? 0) >= CONSEIL.ecartGrave && patience <= CONSEIL.patienceMaxGrave;
   const repete = ecarts.length === 2 && ecarts.every((x) => x >= CONSEIL.ecartRepete) && patience <= CONSEIL.patienceMaxRepete;
   if (!(grave || repete)) return;
   // D-215 : une écurie qui remonte nettement (places gagnées entre les deux dernières saisons) n'est pas avertie.
@@ -523,7 +525,7 @@ function evaluerTeamPrincipal(monde: Monde, e: Ecurie): void {
     type: 'conseil.avertissement', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }], importance: joueur ? 5 : 3, visibilite: 'public',
     contexte: { ecarts, attendu, objectif, rang: rangs[0] ?? null },
     texte: joueur
-      ? `Le conseil de ${e.nom} vous adresse un avertissement : les résultats sont loin de ce que permet ce que vous avez trouvé en arrivant (voiture, installations et budget utilisable : ${attendu}e attendu ; ${rangs.length ? `vos dernières saisons : ${rangs.map((r) => `${r}e`).join(', ')}` : 'pas encore de saison complète'}). Objectif de la saison : finir ${objectif}e ou mieux, sinon vous serez remplacé. Une progression d'au moins ${CONSEIL.progressionPlaces} places en une saison suffit à éviter un nouvel avertissement.`
+      ? `Le conseil de ${e.nom} vous adresse un avertissement : les résultats sont loin de ce que permet ${e.heritage?.recalcule ? 'la voiture que vous avez construite' : 'ce que vous avez trouvé en arrivant'} (voiture, installations et budget utilisable : ${attendu}e attendu ; ${rangs.length ? `vos dernières saisons : ${rangs.map((r) => `${r}e`).join(', ')}` : 'pas encore de saison complète'}). Objectif de la saison : finir ${objectif}e ou mieux, sinon vous serez remplacé. Une progression d'au moins ${CONSEIL.progressionPlaces} places en une saison suffit à éviter un nouvel avertissement.`
       : `Le conseil de ${e.nom} avertit son team principal, ${tp.prenom} ${tp.nom} : finir ${objectif}e ou mieux cette saison.`,
   });
 }

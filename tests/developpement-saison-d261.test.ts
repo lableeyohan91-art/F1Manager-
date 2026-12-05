@@ -60,6 +60,6 @@ describe('D-261 — sauvegarde format 54', () => {
     for (const v of voitures(m)) delete v.deficitComprehension;
     const migre = deserialiser(serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":53'));
     expect(migre.versionFormat).toBe(VERSION_FORMAT);
-    expect(VERSION_FORMAT).toBe(54);
+    expect(VERSION_FORMAT).toBeGreaterThanOrEqual(54);
   }, 120_000);
 });

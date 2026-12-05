@@ -152,7 +152,11 @@ export interface Ecurie {
   /** D-215 : avertissement du conseil pour la saison `annee` (objectif : finir `objectif`e ou mieux), adressé au team principal `personne`. */
   avertissementConseil?: { annee: number; objectif: number; personne: string };
   /** D-222 : ce que le team principal `personne` a hérité à son arrivée (année `annee`) : rang de l'écurie (voiture, installations, argent plafonné). */
-  heritage?: { personne: string; annee: number; rang: number };
+  /**
+   * D-222 : héritage du team principal (rang relevé à son arrivée). D-273 : `rangs` = rang noté chaque saison depuis le dernier relevé
+   * (moyenne au renouvellement) ; `recalcule` = l'attendu vient de la voiture construite par ce team principal (texte du conseil).
+   */
+  heritage?: { personne: string; annee: number; rang: number; rangs?: Record<string, number>; recalcule?: boolean };
   /**
    * D-216 (B2) : personnel délégué de l'écurie du joueur : remplacements que l'équipe propose au lieu de les décider (le joueur accepte ou
    * refuse). Effacés à la fin de la saison.
@@ -189,6 +193,8 @@ export interface Ecurie {
   architecturesChangees?: string[];
   /** Phase 12b : part des heures de soufflerie et de CFD réservée à la recherche (le reste va aux projets de pièces). */
   souffleriePartRecherche?: number;
+  /** D-273 : programme de compréhension de la voiture actuelle en cours (lu par la répartition de la soufflerie, la fonte du déficit, les dépenses). */
+  programmeComprehension?: boolean;
   /** Phase 12b : heures effectives de soufflerie consacrées à la recherche depuis le dernier avancement des programmes. */
   heuresRecherche?: number;
   /** File d'attente des projets choisis par le joueur (FILE_PROJETS) : lancés dans l'ordre dès que possible. */
@@ -621,6 +627,8 @@ export interface Voiture {
   verification: string;
   /** D-261 : déficit de compréhension de la voiture de l'année (points d'indice), qui fond course après course. */
   deficitComprehension?: number;
+  /** D-273 : estimation de ce déficit par l'ingénieur en chef (ce que voient le joueur et l'IA), qui fond au même rythme. */
+  deficitEstime?: number;
 }
 
 /**

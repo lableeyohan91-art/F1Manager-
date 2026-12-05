@@ -7,9 +7,9 @@
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  chancePari, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  chancePari, deficitEstime, dixiemesComprehension, esperancePari, gainReussitePari, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
-import { CHANGEMENT_ARCHITECTURE, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PARI_EVOLUTION, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
+import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PARI_EVOLUTION, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -104,6 +104,7 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
           <div class="tech-chiffre"><span class="petit muted">Budget pièces restant</span><strong>{meur(Math.max(0, enveloppeRestante(m, e.id)))}</strong><span class="petit">cette année</span></div>
         </div>
       </div>
+      <CarteComprehension m={m} e={e} delegue={delegue} agir={agir} />
       <div class="carte pleine">
         <h3>Projets en cours</h3>
         {enCours.length === 0 && <p class="muted">Aucun projet en cours.</p>}
@@ -191,7 +192,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
       {msg && <p class="retour">{msg}</p>}
     </div>
   );
-  const effet = effetPrevuProjet(m, e, type, concept);
+  const effet = effetPrevuProjet(m, e, type, concept, ambitieux);
   const def = PIECES[type];
   const kAmb = ambitieux ? PARI_EVOLUTION.facteurDuree : 1;
   const coutConception = def.coutProjetMEUR * kAmb * (essais === 'renforces' ? 1 + ESSAIS_RENFORCES.surcout : 1);
@@ -205,6 +206,11 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
   const occupes = enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length;
   const joursConception = Math.round(def.conceptionJours * kAmb / RYTHMES.vitesse[rythme]);
   const chance = Math.round(100 * chancePari(m, e.id, def.pole as 'aero' | 'conception'));
+  // D-273 : le gain d'une réussite dépend de l'âge du règlement ; l'écran annonce aussi l'espérance du pari.
+  const gainReussite = gainReussitePari(m), esperance = esperancePari(m, e.id, def.pole as 'aero' | 'conception');
+  const nf = (x: number) => x.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  const situationPari = gainReussite >= PARI_EVOLUTION.gainReussiteMax - 1e-9 ? 'règlement encore neuf : il reste beaucoup à trouver'
+    : gainReussite <= PARI_EVOLUTION.gainReussiteMin + 1e-9 ? 'règlement mûr : peu à gagner, le pari est risqué' : 'règlement de deux ans : encore des pistes à explorer';
   const deja = enCours.some((p) => p.type === type);
   const plein = occupes >= emplacements(m, e.id, pole);
   const lancer = () => {
@@ -266,7 +272,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
               </div>
               <div class="tech-choix">
                 <button class={`tech-option ${!ambitieux ? 'actif' : ''}`} onClick={() => setAmbitieux(false)}><strong>Évolution normale</strong><small>gain habituel, peu de surprise</small></button>
-                <button class={`tech-option ${ambitieux ? 'actif' : ''}`} onClick={() => setAmbitieux(true)}><strong>Évolution ambitieuse</strong><small>{PARI_EVOLUTION.facteurDuree} fois plus longue et chère · chance de réussite ≈ {chance} % (selon votre responsable de pôle) · réussite : gain × {PARI_EVOLUTION.gainReussite.toLocaleString('fr-FR')} ; déception : gain × {PARI_EVOLUTION.gainDeception.toLocaleString('fr-FR')}</small></button>
+                <button class={`tech-option ${ambitieux ? 'actif' : ''}`} onClick={() => setAmbitieux(true)}><strong>Évolution ambitieuse</strong><small>{PARI_EVOLUTION.facteurDuree} fois plus longue et chère · {situationPari} · chance de réussite ≈ {chance} % (selon votre responsable de pôle) · réussite : gain × {nf(gainReussite)} ; déception : gain × {nf(PARI_EVOLUTION.gainDeception)} · en moyenne : gain × {nf(esperance)} (l'effet prévu en tient compte)</small></button>
               </div>
               <button class="btn principal" onClick={() => setEtape(3)}>Suivant ›</button>
             </>
@@ -388,6 +394,26 @@ const AIDE_PIECE: Record<TypePiece, string> = {
   fond_plat: 'Le dessous de la voiture : l’effet de sol, la plus grande source d’appui.',
   suspensions: 'Elles tiennent la voiture sur la piste : virages lents, motricité, pneus.',
 };
+
+/**
+ * D-273 : compréhension de la voiture actuelle (estimation de l'ingénieur en chef) et programme de compréhension (même commande que l'IA).
+ * Montrée seulement s'il reste quelque chose à comprendre ou si le programme tourne.
+ */
+function CarteComprehension({ m, e, delegue, agir }: { m: Monde; e: Ecurie; delegue: boolean; agir: (t: string, prm: Record<string, unknown>, ok: string) => unknown }) {
+  const estime = deficitEstime(m, e.id), actif = !!e.programmeComprehension;
+  if (!actif && estime < COMPREHENSION.seuilCompris) return null;
+  const dix = dixiemesComprehension(estime), P = PROGRAMME_COMPREHENSION;
+  return (
+    <div class="carte pleine">
+      <h3>Compréhension de la voiture</h3>
+      <p class="petit">Votre ingénieur en chef estime qu’il reste {dix >= 1 ? <>environ <strong>{dix} dixième{dix > 1 ? 's' : ''} au tour</strong></> : 'moins d’un dixième au tour'} à récupérer en comprenant la voiture. Ce retard fond course après course.</p>
+      <p class="petit muted">Programme de compréhension : le retard fond {P.facteurFonte} fois plus vite, mais {Math.round(100 * P.partSoufflerie)} % de la soufflerie et des simulations quittent les évolutions, et il coûte {meur(P.coutSemaineMEUR)} par semaine sur le budget pièces. Il s’arrête seul quand la voiture est comprise.</p>
+      {delegue ? <p class="petit muted">{actif ? 'Programme en cours, décidé par votre directeur technique.' : 'Votre directeur technique décide du programme.'}</p>
+        : actif ? <button class="btn" onClick={() => agir('comprehension.programme', { ecurie: e.id, actif: false }, 'Programme de compréhension arrêté.')}>Arrêter le programme</button>
+          : <button class="btn principal" onClick={() => agir('comprehension.programme', { ecurie: e.id, actif: true }, 'Programme de compréhension lancé.')}>Lancer le programme de compréhension</button>}
+    </div>
+  );
+}
 
 /** Sous-onglet « Recherche et avenir » (partie voiture) : soufflerie réservée à l'avenir, architecture du futur règlement. */
 export function AvenirVoiture({ partie, nav }: { partie: Partie; nav: Navigation }) {

@@ -23,6 +23,7 @@ import { totalDepenses, totalRecettes } from '../../model/finances';
 import { TABLES, type Contrat, type Ecurie, type Finances, type Installation, type Personne, type Proprietaire, type Saison, type TypeProprietaire } from '../../model/types';
 import { liberer, pourvoirPostes } from '../humain/contrats';
 import { teamPrincipal } from '../humain/decision';
+import { reglements } from '../technique/acces';
 
 const arrondi = (x: number) => Math.round(x * 10) / 10;
 const borner = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
@@ -204,13 +205,27 @@ export function rangAttenduMoyens(monde: Monde, idEcurie: string): number {
   return rangHeritageActuel(monde, idEcurie);
 }
 
-/** D-222 : relève l'héritage d'un nouveau team principal (ou le renouvelle après `ATTENDU.renouvellementAnnees` saisons en poste). */
+/**
+ * D-222 : relève l'héritage d'un nouveau team principal, puis le renouvelle après `ATTENDU.renouvellementAnnees` saisons en poste.
+ * D-273 (porteur, 05/12 : « 4a oui ») : chaque année le rang est noté ; au renouvellement, l'attendu devient la MOYENNE des rangs notés
+ * depuis le dernier relevé (avant : la seule dernière voiture, souvent la meilleure, figée pour 4 ans) ; pas de renouvellement l'année
+ * d'un nouveau règlement ni la saison qui la précède (repoussé après la première saison du nouveau règlement).
+ */
 export function noterHeritage(monde: Monde, e: Ecurie): void {
   const tp = teamPrincipal(monde, e.id);
   if (!tp) return;
-  const h = e.heritage;
-  if (h && h.personne === tp.id && monde.date.annee - h.annee < ATTENDU.renouvellementAnnees) return;
-  e.heritage = { personne: tp.id, annee: monde.date.annee, rang: rangHeritageActuel(monde, e.id) };
+  const h = e.heritage, annee = monde.date.annee;
+  if (!h || h.personne !== tp.id) {
+    const r = rangHeritageActuel(monde, e.id);
+    e.heritage = { personne: tp.id, annee, rang: r, rangs: { [annee]: r } };
+    return;
+  }
+  h.rangs ??= {};
+  if (h.rangs[annee] === undefined) h.rangs[annee] = rangHeritageActuel(monde, e.id);
+  if (annee - h.annee < ATTENDU.renouvellementAnnees) return;
+  if (reglements(monde).some((r) => r.orientation !== 'initial' && (r.statut === 'annonce' || r.statut === 'en_vigueur') && (r.debut === annee || r.debut === annee + 1))) return;
+  const notes = Object.values(h.rangs);
+  e.heritage = { personne: tp.id, annee, rang: Math.round(notes.reduce((a, b) => a + b, 0) / notes.length), rangs: { [annee]: h.rangs[annee]! }, recalcule: true };
 }
 
 /** Lassitude (bilan annuel) : déficits répétés + mauvais résultats + propriétaire impatient → vente possible. */

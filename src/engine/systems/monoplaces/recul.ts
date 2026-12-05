@@ -3,7 +3,7 @@
  * un événement en donne les causes que le moteur connaît (rivaux qui ont conçu plus de pièces, budget réellement dépensé plus bas que
  * prévu, pièces ratées, départs d'ingénieurs, règlement à venir). Mêmes règles pour toutes les écuries.
  */
-import { RECUL_VOITURE } from '../../balance/monoplaces';
+import { PROGRAMME_COMPREHENSION, RECUL_VOITURE } from '../../balance/monoplaces';
 import { rangSemaine } from '../../core/calendrier';
 import { ajouterEvenement } from '../../core/evenements';
 import { table, type Monde } from '../../core/monde';
@@ -35,6 +35,8 @@ export function causesRecul(monde: Monde, e: Ecurie, depuis: number, devantNous:
   const poste = (id: string) => (table(monde, TABLES.personnes)[id] as unknown as Personne | undefined)?.poste ?? '';
   const departs = evts.filter((x) => DEPARTS.has(x.type) && x.acteurs.some((a) => a.id === e.id) && x.acteurs.some((a) => (a.role === 'personne' || a.role === 'auteur') && POSTES_TECHNIQUES.has(poste(a.id))));
   if (departs.length) { causes.push(`Départ${departs.length > 1 ? 's' : ''} d'ingénieurs (${departs.length}).`); ids.push(...departs.map((x) => x.id)); }
+  // D-273 : le programme de compréhension prend une part de la soufflerie aux évolutions (choix de l'écurie).
+  if (e.programmeComprehension) causes.push(`Le programme de compréhension prend ${Math.round(100 * PROGRAMME_COMPREHENSION.partSoufflerie)} % de la soufflerie aux évolutions.`);
   if (reglementAnnonce(monde)) causes.push('Un nouveau règlement est annoncé : une partie du travail des écuries vise déjà la prochaine voiture.');
   if (!causes.length) causes.push('Aucune cause nette repérée : les rivaux ont simplement progressé un peu plus vite.');
   return { causes, evenements: ids };
