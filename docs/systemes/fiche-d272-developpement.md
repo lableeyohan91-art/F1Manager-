@@ -1,7 +1,21 @@
 # D-272 : suite du bilan du testeur (points 2, 3 et 4) — fiche de propositions
 
-Rédigée le 05/12/2026 par Claude Code, **pour validation par le porteur**. Aucune règle de jeu n'est changée tant que le porteur n'a
-pas tranché (CLAUDE.md : fiche, validation, puis code). Le point 5 (effet prévu) est traité à part : il est validé et fait.
+Rédigée le 05/12/2026 par Claude Code. **Validée par le porteur le 05/12/2026** (« 2a oui 3a tout 3b les deux 4a oui 4b non »,
+D-273). Le point 5 (effet prévu) a été traité à part, en 1.50.
+
+### Ce qui a été validé et codé (1.51)
+
+- **2-a** : un seul critère, la **jeunesse du règlement** (question révisée après le banc). Réussite × 2,3 les deux premières
+  saisons d'un règlement, × 1,8 à la 3e, × 1,3 ensuite. Le double comptage de la soufflerie est supprimé. L'écran donne la chance,
+  les deux multiplicateurs et l'espérance ; l'IA choisit avec la même espérance.
+- **3-a « tout »** : plafond (3 points, 5 en année de réforme, écart type 1), programme de compréhension, déficit chiffré par
+  l'ingénieur (message, écran Voiture, bilan de saison).
+- **3-b « les deux »** : le programme prend 40 % des heures de soufflerie **et** 0,15 M€ par semaine. Il double la fonte du déficit.
+- **4-a** : les quatre corrections de l'attendu du conseil.
+- **4-b « non »** : pas d'objectif minimal de progression.
+
+Toutes les valeurs sont **provisoires** (`src/engine/balance/monoplaces.ts` : `PARI_EVOLUTION`, `COMPREHENSION`,
+`PROGRAMME_COMPREHENSION`). Mesures : `docs/rapports/d273/rapport.md`.
 
 Réponses du porteur (05/12) : « 1 on laisse / 2 approfondi, ça doit être mieux seulement circonstanciellement / 3 ah oui c'est
 embêtant / 4 bizarre quand même / 5 prise en compte de la soufflerie ».

@@ -1431,3 +1431,23 @@ Aucun code à ce stade.
 ### Ajouté
 - Fiche à valider `docs/systemes/fiche-d272-developpement.md` (points 2, 3 et 4 du bilan du testeur) avec le banc de l'évolution
   ambitieuse (`tools/banc-ambitieuse.mts`) et la mesure précise prévu / conçu (`tools/diagnostic-prevu-precis.mts`).
+
+## [Évolution ambitieuse, compréhension de la voiture, attendu du conseil, version 1.51] — 05/12/2026
+
+Réponses du porteur à la fiche D-272 : « 2a oui 3a tout 3b les deux 4a oui 4b non » (D-273). Valeurs **provisoires**.
+
+### Modifié
+- Évolution ambitieuse : le gain d'une réussite dépend de l'âge du règlement (× 2,3 les deux premières saisons, × 1,8 à la 3e,
+  × 1,3 ensuite). La soufflerie n'est plus comptée deux fois sur un projet ambitieux. L'écran donne la chance, les deux
+  multiplicateurs et l'espérance ; l'effet prévu tient compte du pari. L'IA choisit avec la même espérance.
+- Compréhension de la voiture : le déficit tiré à l'arrivée d'une voiture neuve est plafonné à 3 points d'indice (5 l'année d'un
+  nouveau règlement). L'ingénieur le chiffre en dixièmes au tour ; le chiffre apparaît sur l'écran Voiture et dans le bilan de saison.
+- Attendu du conseil : au renouvellement (après 4 saisons), il devient la moyenne des rangs notés depuis l'arrivée du team principal ;
+  pas de renouvellement l'année d'un nouveau règlement ni la saison qui la précède ; une saison de réforme seule ne déclenche pas
+  d'avertissement grave ; le message au joueur dit « la voiture que vous avez construite » après un renouvellement.
+
+### Ajouté
+- Programme de compréhension (commande `comprehension.programme`, même règle pour le joueur et l'IA) : le déficit fond deux fois plus
+  vite, contre 40 % des heures de soufflerie et 0,15 M€ par semaine. Il s'arrête seul une fois la voiture comprise ou faute d'argent.
+- Format de sauvegarde 55 (champs facultatifs ; les anciennes sauvegardes se chargent sans conversion).
+- Rapport : `docs/rapports/d273/rapport.md`.
