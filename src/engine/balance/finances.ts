@@ -97,7 +97,8 @@ export const DEVELOPPEMENT_MINIMUM = 15;
 export const BUDGET_IA = { periodesReserve: 3, partExcedentInvesti: 0.35 };
 /** Probabilité de dépasser volontairement le plafond (prise de risque), et ampleur maximale. */
 export const DEPASSEMENT_VOLONTAIRE = { seuilRisque: 14, probabiliteParPoint: 0.04, ampleurMax: 0.04 };
-/** En cours de saison : si la trésorerie de fin d'année projetée est négative, coupe du développement restant. */
+/** En cours de saison : si la trésorerie de fin d'année projetée est négative, coupe de cette part du budget de développement libre
+ * restant (sans unité ; D-277 : avant, la part portait sur le budget de toute l'année, déjà dépensé compris). */
 export const COUPE_EN_COURS = 0.2;
 
 /* ---------------------------------------------------------------- Conseil */

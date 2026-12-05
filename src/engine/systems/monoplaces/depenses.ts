@@ -74,8 +74,22 @@ export function enveloppeRestante(monde: Monde, idEcurie: string): number {
 export function detailBudgetPieces(monde: Monde, idEcurie: string): { libre: number; reserve: number; reserveChoisie: number; limiteParPlafond: boolean } {
   const fi = financesDe(monde, idEcurie);
   const totale = enveloppeTotale(monde, idEcurie);
-  const sansPlafond = fi ? budgetDeveloppementUtile(monde, idEcurie) * (1 - programmes(monde, idEcurie).filter((p) => p.statut === 'actif').reduce((a, p) => a + p.part, 0)) - depenses(fi, monde.date.annee).projetsMEUR : totale;
+  const sansPlafond = fi ? utileDeLAnnee(monde, idEcurie, fi) * (1 - programmes(monde, idEcurie).filter((p) => p.statut === 'actif').reduce((a, p) => a + p.part, 0)) - depenses(fi, monde.date.annee).projetsMEUR : totale;
   return { libre: r2(enveloppeRestante(monde, idEcurie)), reserve: reserveCassesRestante(monde, idEcurie), reserveChoisie: reserveCasses(monde, idEcurie), limiteParPlafond: totale < sansPlafond - 0.005 };
+}
+
+/**
+ * D-277 : budget de développement utile retenu pour l'année. La place sous le plafond est lue au premier calcul de l'année ; elle ne
+ * baisse ensuite que par une décision explicite (coupe du budget, budget réduit par le joueur). Avant, des frais fixes apparus en cours
+ * d'année (surtout la préparation d'un moteur de nouvelle génération, D-259 : +6,9 M€ par saison et par écurie) réduisaient après coup
+ * un budget déjà dépensé : le budget de pièces devenait négatif et la réserve pour les casses disparaissait. Le respect du plafond reste
+ * assuré par le calcul exact de la place restante (`enveloppeTotale`).
+ */
+function utileDeLAnnee(monde: Monde, idEcurie: string, fi: Finances): number {
+  const d = depenses(fi, monde.date.annee);
+  const maintenant = budgetDeveloppementUtile(monde, idEcurie);
+  if (d.utileMEUR === undefined) d.utileMEUR = r2(maintenant);
+  return Math.max(maintenant, Math.min(fi.budget.developpementMEUR, d.utileMEUR));
 }
 
 /** Enveloppe totale encore disponible (réserve pour les casses comprise). */
@@ -83,7 +97,7 @@ function enveloppeTotale(monde: Monde, idEcurie: string): number {
   const fi = financesDe(monde, idEcurie);
   if (!fi) return Infinity;
   const recherche = programmes(monde, idEcurie).filter((p) => p.statut === 'actif').reduce((a, p) => a + p.part, 0);
-  const utile = budgetDeveloppementUtile(monde, idEcurie);
+  const utile = utileDeLAnnee(monde, idEcurie, fi);
   const budget = utile * (1 - recherche) - depenses(fi, monde.date.annee).projetsMEUR;
   // Place réellement restante sous le plafond visé : déjà payé cette année + frais plafonnés des périodes restantes (au niveau actuel,
   // embauches de l'année comprises) + recherche + dépenses engagées non encore payées. Sans cette borne, une écurie qui consomme toute son

@@ -1191,7 +1191,7 @@ export interface Finances {
   /** Audit 5.12 : fait d'entrée dans la dernière crise (cause des suites). */
   evenementCrise?: string;
   /** Phase 12a : dépenses des projets de conception et de fabrication (année en cours, et reste à payer à la prochaine écriture). */
-  depensesTechniques?: { annee: number; projetsMEUR: number; aPayerMEUR: number; /** D-274 : part de la réserve pour les casses déjà utilisée cette année. */ reserveUtiliseeMEUR?: number; /** D-274 : alerte « budget de pièces presque vide » déjà donnée cette année. */ alerteBudget?: boolean };
+  depensesTechniques?: { annee: number; projetsMEUR: number; aPayerMEUR: number; /** D-274 : part de la réserve pour les casses déjà utilisée cette année. */ reserveUtiliseeMEUR?: number; /** D-274 : alerte « budget de pièces presque vide » déjà donnée cette année. */ alerteBudget?: boolean; /** D-277 : budget de développement utile retenu au premier calcul de l'année (lu par `enveloppeTotale`). */ utileMEUR?: number };
   /** D-274 : réserve pour les casses choisie (M€ par saison) ; absente = valeur conseillée. Lue par `enveloppeRestante` et la fabrication. */
   reserveCassesMEUR?: number;
   verification: string;

@@ -109,6 +109,6 @@ describe('D-274 — sauvegarde format 56', () => {
     sc.creerMoteur().avancer(m, 2);
     const migre = deserialiser(serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":55'));
     expect(migre.versionFormat).toBe(VERSION_FORMAT);
-    expect(VERSION_FORMAT).toBe(56);
+    expect(VERSION_FORMAT).toBeGreaterThanOrEqual(56);
   }, 120_000);
 });

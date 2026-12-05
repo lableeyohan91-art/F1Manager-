@@ -15,7 +15,7 @@
 
 import { GENERATIONS_MOTEUR as G_MOTEUR } from '../../balance/monoplaces';
 import { forfaitMecanique } from '../monoplaces/mecanique';
-import { budgetDeveloppementUtile } from '../monoplaces/depenses';
+import { budgetDeveloppementUtile, enveloppeRestante } from '../monoplaces/depenses';
 import {
   ALEA_APPORT, BUDGET_IA, OBJECTIF_PROPRIETAIRE, DIVIDENDES, DIVIDENDES_RESULTATS, PART_DIVIDENDES, CADRES_HORS_PLAFOND, COMMERCIAL, CONSEIL, CONSEIL_CONTRE_OFFRE, COUPE_EN_COURS, COUT_EMPLOYE, DEPASSEMENT_VOLONTAIRE,
   DEVELOPPEMENT_MINIMUM, EFFORT_TECHNIQUE_REFERENCE, MARGE_SECURITE_PLAFOND, FACTEUR_BUDGET_DEV, OPERATIONS_PAR_GP, PART_MARKETING,
@@ -419,12 +419,19 @@ function passerPeriode(monde: Monde, e: Ecurie, fi: Finances): void {
   // Projection de fin d'année : si la trésorerie finirait négative, on coupe le développement restant.
   const periodesRestantes = Math.max(0, n - Math.round((monde.date.semaine / 52) * n));
   const solde = Object.values(recettes).reduce((a, b) => a + b, 0) - Object.values(depenses).reduce((a, b) => a + b, 0);
-  if (fi.tresorerieMEUR + solde * periodesRestantes < 0 && fi.budget.developpementMEUR > DEVELOPPEMENT_MINIMUM) {
+  // D-277 (correction) : la coupe porte sur le budget libre qui reste, pas sur le budget de l'année entière. Avant, couper 20 % du
+  // budget annuel alors que l'essentiel était déjà dépensé rendait le budget de pièces négatif (−1,6 M€ en fin de saison, en moyenne)
+  // et mangeait la réserve pour les casses (D-274) ; le joueur la subissait aussi, sans le voir.
+  const libre = enveloppeRestante(monde, e.id);
+  if (fi.tresorerieMEUR + solde * periodesRestantes < 0 && fi.budget.developpementMEUR > DEVELOPPEMENT_MINIMUM && libre > 0) {
     const avant = fi.budget.developpementMEUR;
-    fi.budget.developpementMEUR = arrondi(Math.max(DEVELOPPEMENT_MINIMUM, avant * (1 - COUPE_EN_COURS)));
-    ajouterEvenement(monde, {
+    const base = Math.min(avant, budgetDeveloppementUtile(monde, e.id));
+    const coupe = (COUPE_EN_COURS * libre) / Math.max(0.05, 1 - partRecherche(monde, e.id));
+    fi.budget.developpementMEUR = arrondi(Math.max(DEVELOPPEMENT_MINIMUM, base - coupe));
+    if (fi.budget.developpementMEUR < avant) ajouterEvenement(monde, {
       type: 'finances.coupe_budget', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 2, visibilite: 'prive',
-      contexte: { avant, apres: fi.budget.developpementMEUR, tresorerie: arrondi(fi.tresorerieMEUR) },
+      contexte: { avant, apres: fi.budget.developpementMEUR, tresorerie: arrondi(fi.tresorerieMEUR), libreAvant: arrondi(libre) },
+      ...(e.pilotee ? { texte: `Trésorerie de fin d'année projetée négative : le budget de développement restant est réduit de ${arrondi(COUPE_EN_COURS * 100)} % (la réserve pour les casses est épargnée).` } : {}),
     });
   }
 

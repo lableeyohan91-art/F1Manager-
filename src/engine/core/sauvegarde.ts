@@ -451,6 +451,8 @@ const MIGRATIONS: Record<number, Migration> = {
   // alerteBudget), relevé du développement de la saison (Voiture.devAnnee, devPrecedent) et coût de conception d'une version
   // (PieceVoiture.coutConceptionMEUR) : tous facultatifs, rien à convertir.
   55: (m) => ({ ...m, versionFormat: 56 }),
+  // D-277 : budget utile retenu pour l'année (champ facultatif, calculé au premier besoin).
+  56: (m) => ({ ...m, versionFormat: 57 }),
 };
 
 export function serialiser(monde: Monde): string {
