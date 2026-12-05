@@ -466,7 +466,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       ...(c.piste!.imposee ? { strategieImposee: true } : {}), ...(avecTrains ? { trains: trainsCourse[c.p.id] ?? [] } : {}),
       ...(consignesEquipe.some((x) => x.ecurie === c.e.id && x.priorite) ? { pDesobeir: probaDesobeir(monde, c.p, c.e.id) } : {}),
       pluiePilote: c.p.competences['pluie'] ?? NOTE_DEFAUT,
-      ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? NOTE_DEFAUT, condition: c.p.competences['condition'] ?? NOTE_DEFAUT, sangFroid: c.p.traits['sangFroid'] ?? NOTE_DEFAUT,
+      ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? NOTE_DEFAUT, condition: c.p.competences['condition'] ?? NOTE_DEFAUT, sangFroid: c.p.traits['sangFroid'] ?? NOTE_DEFAUT, risque: c.p.traits['risque'] ?? NOTE_DEFAUT,
       // `course.erreurs` = 0 : aucune petite erreur (banc d'essai).
       pErreur: parametre(monde, 'course.erreurs', 1) <= 0 ? 0 : (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (NOTE_MAX - (c.p.competences['regularite'] ?? NOTE_DEFAUT))) /* × consigne du tour (course-piste) */
         /* × humidité du tour (course-piste, audit externe M3) */ * (circuit.exigences.risqueAccident / NEUTRALISATIONS.risqueReference),

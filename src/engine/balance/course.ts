@@ -158,6 +158,38 @@ export const TACTIQUES = {
 export const DUEL = { ecartS: 1, toursMin: 2, bonusAttaque: 0.25, bonusBatterie: 0.35, coutBatterie: 2, bonusDefense: 0.22, ecartLutteS: 1.5, reserveRecharge: 2, partDefense: 0.3 };
 
 /**
+ * D-278 (lot 1) — duel en face-à-face, tour par tour (fiche `docs/systemes/fiche-d278-duels.md`). Valeurs PROVISOIRES (D-120), choisies par
+ * délégation (D-276), à caler sur le banc `tools/banc-duels.mts`.
+ * - `actif` : 1 = duel en face-à-face ; 0 = ancien tirage avec bonus de duel (banc d'essai).
+ * - `avanceNetteS` (s par tour) : au-delà de cette avance sur la voiture devant, pas de duel : tirage simple (voiture nettement plus rapide).
+ * - `toursMax` (tours) : au-delà de `DUEL.toursMin` + `toursMax` tours de duel sans résultat, l'attaquant décroche et perd `decrocheS` s.
+ * - `face` : effet du plan contre la réponse, en multiples de `bonusGagnant` (positif) ou de `malusPerdant` (négatif), sans unité.
+ * - `bonusGagnant`, `malusPerdant`, `parCranPression` : points de probabilité (avant la facilité du circuit).
+ * - `pressionMax` (crans) ; `erreurParCran` : chance par cran qu'un défenseur au sang-froid moyen (10/20) fasse une faute qui offre la
+ *   place ; `erreurSangFroid` : variation relative par point de sang-froid sous ou au-dessus de 10 ; `perteErreurS` : temps perdu sur la faute.
+ * - `bonusToutDonner` (points de probabilité) pour `coutToutDonner` unités de batterie ; `annuleBatterie` : part de ce bonus annulée par
+ *   la réponse « batterie en défense » (`coutDefenseBatterie` unités).
+ * - `perteCouvrirS`, `perteSortieS` (s) : temps perdu par le défenseur pour cette réponse.
+ * - `accrochageFreinageCouvert` : chance d'accrochage en plus quand l'attaque au freinage trouve la porte fermée.
+ * - Choix du pilote et du muret (mêmes règles pour le joueur qui délègue et l'IA) : `styleRisque` (variation des poids par point de
+ *   « propension au risque » au-dessus de 10, sur 10) ; `partLecture` × réactivité du muret = chance de contrer le dernier choix de
+ *   l'adversaire ; `poidsTactique` : multiplicateur des plans favorisés par la tactique d'avant-course.
+ */
+export const DUEL2 = {
+  actif: 1, avanceNetteS: 0.6, toursMax: 5, decrocheS: 0.5,
+  face: {
+    freinage: { couvrir: -1, sortie: 1, rythme: 1, batterie: 0.5 },
+    croisement: { couvrir: 1, sortie: -1, rythme: 0.5, batterie: 0 },
+    tout_donner: { couvrir: 0.4, sortie: 0.4, rythme: 0.4, batterie: 0 },
+  },
+  bonusGagnant: 0.2, malusPerdant: 0.2, parCranPression: 0.06, pressionMax: 3,
+  erreurParCran: 0.1, erreurSangFroid: 0.05, perteErreurS: 1.0,
+  bonusToutDonner: 0.2, coutToutDonner: 2, annuleBatterie: 1, coutDefenseBatterie: 1,
+  perteCouvrirS: 0.15, perteSortieS: 0.1, accrochageFreinageCouvert: 0.03,
+  styleRisque: 0.5, partLecture: 0.5, poidsTactique: 2,
+};
+
+/**
  * D-260 (porteur, 03/12 : « la priorité numéro 1, c'est que le joueur ait une plus-value par rapport à l'IA ») — le muret automatique
  * dépend de la compétence « stratégie » du directeur sportif (s = stratégie − STRATEGE.reference), pour toutes les écuries, y compris
  * celle du joueur quand il laisse faire ; une décision donnée par le joueur lui-même n'est pas concernée.

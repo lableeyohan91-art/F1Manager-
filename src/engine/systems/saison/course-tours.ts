@@ -212,6 +212,8 @@ const LEVIERS = ['conduite', 'batterie', 'carburant', 'pneus'] as const;
 export const VALEURS_CONSIGNES: Record<string, readonly unknown[]> = {
   conduite: NIVEAUX, pneus: NIVEAUX, carburant: NIVEAUX, batterie: [...NIVEAUX, 'deploiement', 'recuperation'],
   duel: [true, false], attaque: ['forte', 'moyenne', 'basse'], defense: ['toujours', 'neutre', 'rythme'],
+  // D-278 : plan et réponse en duel (« auto » : le pilote et le muret décident).
+  planDuel: ['auto', 'freinage', 'croisement', 'pression', 'tout_donner'], reponseDuel: ['auto', 'couvrir', 'sortie', 'rythme', 'batterie'],
 };
 /** D-234 : motif de refus d'une consigne (clé et valeur), ou null. */
 export function motifConsigne(k: string, v: unknown): string | null {

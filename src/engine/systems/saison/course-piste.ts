@@ -5,10 +5,10 @@
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
-import { ARRETS, DEGATS, DUEL, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MODE_DEPASSEMENT, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, SORTIE_PNEUS, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, DEGATS, DUEL, DUEL2, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MODE_DEPASSEMENT, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, SORTIE_PNEUS, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
-import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, StyleStrategie } from '../../model/types';
+import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, PlanDuel, ReponseDuel, StyleStrategie } from '../../model/types';
 import { arretEquipe, coutRelaisDepuis, type Compose, type EquipeArret, type Strategie, type Train } from './course-tours';
 
 /* ===================================================================== Qualifications */
@@ -78,6 +78,8 @@ export interface Partant {
   pluiePilote?: number;
   /** 13c-3 : compétence condition (fatigue) et trait sang-froid (erreurs sous pression en fin de course). */
   condition?: number; sangFroid?: number;
+  /** D-278 : propension au risque du pilote (trait, sur 20) : oriente son plan en duel quand personne ne le choisit. */
+  risque?: number;
   /** D-256 : point « énergie » du moteur : recharge de la batterie multipliée par (1 + cette valeur). */
   energieMoteur?: number;
   /** 13d : écurie (pas d'undercut contre son coéquipier), style du stratège, chance par tour de voir une occasion, délai météo ajouté. */
@@ -128,6 +130,9 @@ export interface EtatVoiture {
   toursBloque?: number;
   /** D-252 : tours de suite passés à moins de `DUEL.ecartS` de la voiture devant (duel à partir de `DUEL.toursMin`). */
   duelTours?: number;
+  /** D-278 : crans de pression accumulés sur la voiture devant ; dernier plan joué en attaque, dernière réponse en défense (ce que
+   * l'adversaire a pu voir). */
+  pression?: number; dernierPlan?: PlanDuel; derniereReponse?: ReponseDuel;
   /** D-203 : tour d'un ordre d'arrêt du joueur (il prime sur les règles automatiques pendant ce tour). */
   ordreTour?: number;
   /** D-240 : aileron avant abîmé (accrochage), changement demandé au prochain arrêt, ailerons changés pendant la course. */
@@ -166,6 +171,8 @@ export interface EtatVoiture {
 export type SituationConsigne = 'attaque' | 'ceder' | 'arret';
 export interface EtatCourse {
   tour: number; tours: number; tempsS: number; ordre: string[]; voitures: Record<string, EtatVoiture>;
+  /** D-278 : bilan des tours de duel joués (plan|réponse → tours, places prises), pour la mesure et le récit. */
+  statsDuels?: Record<string, { n: number; passe: number }>;
   /** 13c-1 : neutralisation en cours, neutralisations de la course, tour d'une voiture de sécurité pour débris (null : aucune). */
   neutralisation?: { type: Neutralisation['type']; toursRestants: number };
   neutralisations: Neutralisation[];
@@ -422,7 +429,11 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
         const veutPasser = respecte ? false : PISTE.tenterCollee && !prudent ? true : fin < finDevant;
         let passe = false;
         if (veutPasser && devantAuxStands) passe = true;
-        else if (veutPasser && !propre.get(id)!.arret) {
+        else if (veutPasser && !propre.get(id)!.arret && DUEL2.actif > 0 && enDuelDe(v) && finDevant - fin < DUEL2.avanceNetteS) {
+          // D-278 : duel en face-à-face (plan contre réponse, à l'aveugle), sauf voiture nettement plus rapide (tirage simple, ci-dessous).
+          const r = resoudreDuel(e, v, p, devant, partants.get(devant)!, finDevant - fin, circuit, t, tirage);
+          passe = r.passe; fin += r.perteS;
+        } else if (veutPasser && !propre.get(id)!.arret) {
           const pd = partants.get(devant)!;
           const avance = finDevant - fin; // secondes gagnées sur ce tour
           // 2e banc (nuit du 30/11) : l'assistance aux duels seule gagnait sans contrepartie (12,73 contre 13,17) : elle est active par
@@ -509,6 +520,123 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
 
 /** D-252 : la voiture est en duel avec celle de devant (assez de tours de suite à moins de `DUEL.ecartS`). */
 export function enDuelDe(v: EtatVoiture): boolean { return (v.duelTours ?? 0) >= DUEL.toursMin; }
+
+/* ===================================================================== D-278 : duels en face-à-face */
+
+const PLANS_ATTAQUE: PlanDuel[] = ['freinage', 'croisement', 'pression', 'tout_donner'];
+const REPONSES: ReponseDuel[] = ['couvrir', 'sortie', 'rythme', 'batterie'];
+
+/** Effet d'un plan contre une réponse (points de probabilité, avant la facilité du circuit). */
+export function effetFaceAFace(plan: PlanDuel, rep: ReponseDuel): number {
+  const x = (DUEL2.face as Record<string, Record<ReponseDuel, number>>)[plan]?.[rep] ?? 0;
+  return x > 0 ? x * DUEL2.bonusGagnant : x * DUEL2.malusPerdant;
+}
+
+/** La voiture peut-elle dépenser de la batterie en duel ? (assistance en duel, et réserve suffisante) */
+const batteriePermise = (p: Partant, v: EtatVoiture, cout: number) => (p.consignes.batterie === 'agressive' || p.consignes.duel !== false) && v.reserve >= cout;
+
+function tirerPoids<T extends string>(f: Flux, poids: Record<T, number>): T {
+  const cles = Object.keys(poids) as T[];
+  const total = cles.reduce((a, k) => a + Math.max(0, poids[k]), 0);
+  let x = f.suivant() * total;
+  for (const k of cles) { x -= Math.max(0, poids[k]); if (x < 0) return k; }
+  return cles[cles.length - 1]!;
+}
+
+/** Plan de l'attaquant : celui du joueur s'il l'a fixé, sinon le choix du pilote et du muret (même règle pour tous). */
+function choisirPlan(v: EtatVoiture, p: Partant, vd: EtatVoiture, t: number, tirage: (cle: string) => Flux): PlanDuel {
+  const possible = (x: PlanDuel) => x !== 'tout_donner' || batteriePermise(p, v, DUEL2.coutToutDonner);
+  const choix = p.consignes.planDuel;
+  if (choix && choix !== 'auto' && possible(choix)) return choix;
+  const f = tirage(`${v.id}|P${t}`);
+  // Lecture : le muret a vu la dernière réponse de l'adversaire et joue le plan qui la bat le mieux.
+  if (vd.derniereReponse && f.chance((p.reactionMuret ?? 0) * DUEL2.partLecture)) {
+    const rep = vd.derniereReponse;
+    return PLANS_ATTAQUE.filter((x) => x !== 'pression' && possible(x)).sort((a, b) => effetFaceAFace(b, rep) - effetFaceAFace(a, rep))[0]!;
+  }
+  const r = (((p.risque ?? NOTE_DEFAUT) - NOTE_DEFAUT) / NOTE_DEFAUT) * DUEL2.styleRisque;
+  const att = p.consignes.attaque ?? 'moyenne';
+  const k = DUEL2.poidsTactique;
+  const pleine = (v.pression ?? 0) >= DUEL2.pressionMax;
+  return tirerPoids<PlanDuel>(f, {
+    freinage: (1 + r) * (att === 'forte' ? k : 1),
+    croisement: 1,
+    pression: pleine ? 0 : (1 - r) * (att === 'basse' ? k : att === 'forte' ? 1 / k : 1),
+    tout_donner: possible('tout_donner') ? (1 + r) * (att === 'forte' ? k : 1) : 0,
+  });
+}
+
+/** Réponse du défenseur : celle du joueur s'il l'a fixée, sinon le choix du pilote et du muret. */
+function choisirReponse(vd: EtatVoiture, pd: Partant, v: EtatVoiture, cle: string, tirage: (cle: string) => Flux, finDeCourse: boolean): ReponseDuel {
+  const possible = (x: ReponseDuel) => x !== 'batterie' || batteriePermise(pd, vd, DUEL2.coutDefenseBatterie);
+  const choix = pd.consignes.reponseDuel;
+  if (choix && choix !== 'auto' && possible(choix)) return choix;
+  const f = tirage(cle);
+  if (v.dernierPlan && v.dernierPlan !== 'pression' && f.chance((pd.reactionMuret ?? 0) * DUEL2.partLecture)) {
+    const plan = v.dernierPlan;
+    return REPONSES.filter(possible).sort((a, b) => effetFaceAFace(plan, a) - effetFaceAFace(plan, b))[0]!;
+  }
+  const r = (((pd.risque ?? NOTE_DEFAUT) - NOTE_DEFAUT) / NOTE_DEFAUT) * DUEL2.styleRisque;
+  const def = pd.consignes.defense ?? 'neutre';
+  const k = DUEL2.poidsTactique;
+  return tirerPoids<ReponseDuel>(f, {
+    couvrir: (1 + r) * (def === 'toujours' || finDeCourse ? k : 1),
+    sortie: 1 * (def === 'toujours' ? k : 1),
+    rythme: (1 - r) * (def === 'rythme' ? k : def === 'toujours' ? 1 / k : 1),
+    batterie: possible('batterie') && batteriePermise(PARTANT_NEUTRE, v, DUEL2.coutToutDonner) ? 1 : 0,
+  });
+}
+/** Pour savoir si l'attaquant a encore de quoi « tout donner » (ce que voit le défenseur : sa réserve). */
+const PARTANT_NEUTRE = { consignes: { duel: true } } as unknown as Partant;
+
+/**
+ * D-278 : un tour de duel. Le plan et la réponse sont choisis sans voir le choix de l'autre ; « pression » ne tente rien mais accumule des
+ * crans (faute possible du défenseur selon son sang-froid, bonus pour la prochaine attaque) ; au-delà de la durée maximale, l'attaquant
+ * décroche. Renvoie la réussite et le temps perdu par l'attaquant.
+ */
+function resoudreDuel(e: EtatCourse, v: EtatVoiture, p: Partant, devant: string, pd: Partant, avance: number, circuit: CircuitPiste, t: number, tirage: (cle: string) => Flux): { passe: boolean; perteS: number } {
+  const vd = e.voitures[devant]!;
+  if ((v.duelTours ?? 0) > DUEL.toursMin + DUEL2.toursMax) { v.duelTours = 0; v.pression = 0; return { passe: false, perteS: DUEL2.decrocheS }; }
+  const plan = choisirPlan(v, p, vd, t, tirage);
+  const rep = choisirReponse(vd, pd, v, `${devant}|R${t}|${v.id}`, tirage, e.tours - t + 1 <= e.tours * DUEL.partDefense);
+  v.dernierPlan = plan; vd.derniereReponse = rep;
+  if (rep === 'couvrir') vd.temps += DUEL2.perteCouvrirS;
+  else if (rep === 'sortie') vd.temps += DUEL2.perteSortieS;
+  else if (rep === 'batterie') vd.reserve -= DUEL2.coutDefenseBatterie;
+  const f = tirage(`${v.id}|d${t}`);
+  const noter = (passe: boolean) => { const st = (e.statsDuels ??= {}); const x = (st[`${plan}|${rep}`] ??= { n: 0, passe: 0 }); x.n++; if (passe) x.passe++; };
+  if (plan === 'pression') {
+    v.pression = Math.min(DUEL2.pressionMax, (v.pression ?? 0) + 1);
+    const faute = DUEL2.erreurParCran * v.pression * Math.max(0, 1 + DUEL2.erreurSangFroid * (NOTE_DEFAUT - (pd.sangFroid ?? NOTE_DEFAUT)));
+    // La faute n'offre la place que si le circuit permet d'en profiter (facilité du circuit, comme une attaque).
+    const passe = f.chance(Math.min(1, circuit.facilite * faute));
+    if (passe) { vd.temps += DUEL2.perteErreurS; v.pression = 0; v.depassements++; }
+    noter(passe);
+    return { passe, perteS: 0 };
+  }
+  // Mode dépassement (D-267), comme hors duel : réduit si la batterie ne le couvre plus ; annulé par celui de la voiture devant (train).
+  const coutAtt = plan === 'tout_donner' ? DUEL2.coutToutDonner : 0;
+  const modeDe = (x: EtatVoiture, deja: number) => !x.modeDepassement ? 0 : MODE_DEPASSEMENT.bonus * (x.reserve - deja >= MODE_DEPASSEMENT.cout ? 1 : MODE_DEPASSEMENT.partVide);
+  const modeAtt = modeDe(v, coutAtt), modeDef = v.modeDepassement ? modeDe(vd, 0) : 0;
+  const mode = Math.max(0, modeAtt - modeDef);
+  const toutDonner = plan === 'tout_donner' ? DUEL2.bonusToutDonner * (rep === 'batterie' ? 1 - DUEL2.annuleBatterie : 1) : 0;
+  const agressif = p.consignes.conduite === 'agressive' ? PISTE.bonusAgressif : 0;
+  const proba = Math.max(0, Math.min(PISTE.probaMax, circuit.facilite * (PISTE.probaBase + PISTE.probaParSeconde * avance
+    + PISTE.parPointCompetence * (p.depassement - pd.defense) + mode + effetFaceAFace(plan, rep) + DUEL2.parCranPression * (v.pression ?? 0) + toutDonner + agressif)));
+  v.pression = 0;
+  if (coutAtt) v.reserve -= coutAtt;
+  if (modeAtt) { v.reserve = Math.max(0, v.reserve - MODE_DEPASSEMENT.cout); v.modeTentatives = (v.modeTentatives ?? 0) + 1; }
+  if (modeDef) { vd.reserve = Math.max(0, vd.reserve - MODE_DEPASSEMENT.cout); v.modeAnnules = (v.modeAnnules ?? 0) + 1; }
+  const passe = f.chance(proba);
+  let perteS = 0;
+  if (passe) v.depassements++;
+  else if (f.chance(Math.min(1, DEGATS.accrochageBase + (agressif ? PISTE.accrochage : 0) + (plan === 'freinage' && rep === 'couvrir' ? DUEL2.accrochageFreinageCouvert : 0)))) {
+    perteS = PISTE.perteAccrochageS;
+    if (f.chance(DEGATS.aileronSurAccrochage)) v.aileronAbime = true;
+  }
+  noter(passe);
+  return { passe, perteS };
+}
 
 /**
  * D-252 — consignes de lutte des voitures dont l'équipe décide seule (IA, et joueur qui délègue : ni manuel ni assisté), aux mêmes

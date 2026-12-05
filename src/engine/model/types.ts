@@ -825,7 +825,15 @@ export interface ConsignesCourse {
   defense?: TactiqueDefense;
   /** 13a bis : charge de carburant au départ (absente = neutre). */
   charge?: ChargeCarburant;
+  /** D-278 : plan d'attaque en duel (absent = le pilote et le muret décident). */
+  planDuel?: PlanDuel | 'auto';
+  /** D-278 : réponse en défense en duel (absente = le pilote et le muret décident). */
+  reponseDuel?: ReponseDuel | 'auto';
 }
+/** D-278 : plans de l'attaquant en duel. */
+export type PlanDuel = 'freinage' | 'croisement' | 'pression' | 'tout_donner';
+/** D-278 : réponses du défenseur en duel. */
+export type ReponseDuel = 'couvrir' | 'sortie' | 'rythme' | 'batterie';
 export type ChargeCarburant = 'reduite' | 'neutre' | 'reserve';
 
 export interface ResultatPilote {

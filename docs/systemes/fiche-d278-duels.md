@@ -65,7 +65,7 @@ décision. Le porteur demande de « vraies tactiques » : il faut un choix, un r
 | **Couvrir l'intérieur** | ferme la porte avant le freinage | « Attaque au freinage » | « Croisement » | 0,15 s perdu par tour |
 | **Défendre en sortie** | freine tôt, soigne la sortie | « Croisement » | « Attaque au freinage » | 0,1 s |
 | **Garder son rythme** | ignore l'attaquant | — | « Attaque au freinage » | aucun ; protège ses pneus |
-| **Batterie en défense** | dépense 1 unité en sortie de virage | « Tout donner » | — | 1 unité de batterie |
+| **Batterie en défense** | dépense 1 unité en sortie de virage | « Tout donner » | « Attaque au freinage » (un peu) | 1 unité de batterie |
 
 Le défenseur ne voit pas le plan de l'attaquant. Il voit la même information que le joueur : l'écart, les pneus, la batterie restante,
 la pression accumulée.
