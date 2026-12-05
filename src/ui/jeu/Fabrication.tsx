@@ -6,7 +6,7 @@
  */
 import { useState } from 'preact/hooks';
 import {
-  devisFabrication, emplacements, enveloppeRestante, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, risqueFabrication, surVoiture, table, TABLES, versions,
+  budgetFabrication, coutRemplacementCasse, detailBudgetPieces, devisFabrication, emplacements, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, risqueFabrication, surVoiture, table, TABLES, versions,
   type GrandPrix, type PieceVoiture,
 } from '../../engine';
 import { APPROCHES_FABRICATION, FABRICATION, PIECES, RECHERCHE_PROJETS, TYPES_PIECES, type ApprocheFabrication, type TypePiece } from '../../engine/balance/monoplaces';
@@ -34,7 +34,10 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
   const choisie = liste.find((p) => p.id === version) ?? liste.find((p) => p.conceptionSeule) ?? liste[0];
   const v1 = piecesInstallees(m, e.id, 1).find((p) => p.type === type), v2 = piecesInstallees(m, e.id, 2).find((p) => p.type === type);
   const devis = choisie ? devisFabrication(m, e.id, type, quantite, approche) : null;
-  const budget = enveloppeRestante(m, e.id);
+  // D-274 : budget libre, plus la réserve pour les casses pour la part de la commande qui remplace une pièce cassée.
+  const detail = detailBudgetPieces(m, e.id);
+  const budget = budgetFabrication(m, e.id, type, quantite, approche);
+  const casse = coutRemplacementCasse(m, e.id, type, quantite, approche) > 0;
   const gp = (Object.values(table(m, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => !g.termine).sort((a, b) => a.saison - b.saison || a.semaine - b.semaine)[0];
   const joursGp = gp ? Math.max(0, (gp.saison - m.date.annee) * 364 + (gp.semaine - m.date.semaine) * 7) : null;
   const fab = enCours.find((f) => f.type === type);
@@ -121,11 +124,13 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
                   <tr><td>Dernière pièce</td><td class="num">≈ {Math.ceil(devis.joursTotal)} jours</td></tr>
                   {joursGp !== null && <tr><td>Prochain Grand Prix</td><td class={`num ${devis.joursTotal / quantite > joursGp ? 'alerte' : ''}`}>dans {joursGp} jours</td></tr>}
                   <tr><td>Coût</td><td class="num">{meur(devis.coutMEUR)}</td></tr>
-                  <tr><td>Budget pièces restant</td><td class={`num ${budget < devis.coutMEUR ? 'alerte' : ''}`}>{meur(Math.max(0, budget))}</td></tr>
+                  <tr><td>Budget pièces restant</td><td class={`num ${budget < devis.coutMEUR ? 'alerte' : ''}`}>{meur(Math.max(0, detail.libre))}</td></tr>
+                  <tr><td>Réserve pour les casses</td><td class="num">{meur(detail.reserve)}{casse ? ' · utilisable ici (pièce cassée)' : ' · seulement pour une pièce cassée'}</td></tr>
                   <tr><td>Risque par exemplaire</td><td class="num">{pct(devis.risque)} (atelier fatigué à {Math.round(fatigueAtelier(m, e.id))} %)</td></tr>
                 </tbody>
               </table>
-              {budget < devis.coutMEUR && <p class="alerte petit">Le budget de pièces de l’année ne couvre pas cette fabrication.</p>}
+              {budget < devis.coutMEUR && <p class="alerte petit">Le budget de pièces de l’année ne couvre pas cette fabrication{detail.reserve > 0 && !casse ? ' (la réserve pour les casses ne sert qu’à remplacer une pièce cassée)' : ''}.</p>}
+              {detail.limiteParPlafond && <p class="muted petit">Le budget de pièces est limité par la place qui reste sous le plafond de dépenses : il baisse quand les frais fixes augmentent (embauches, salaires).</p>}
               <div class="actions">
                 <button class="btn principal" disabled={budget < devis.coutMEUR} onClick={() => agir('fabrication.lancer', { ecurie: e.id, piece: choisie.id, quantite, approche }, `Fabrication lancée : ${PIECES[type].libelle.toLowerCase()} v${choisie.version}, ${quantite} exemplaire${quantite > 1 ? 's' : ''}.`)}>✔ Confirmer · {meur(devis.coutMEUR)}</button>
               </div>

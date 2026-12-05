@@ -2,13 +2,14 @@
 import { useState } from 'preact/hooks';
 import {
   projets,
-  budgetMaxJoueur, budgetDeveloppementUtile, candidatsPresidence, previsionFinances, coutChantier, economieReduction, coutImmediat, coutParPersonne, departementDe, DEPARTEMENTS_REGLABLES, niveauRecrues, type Installation, copierMonde, ecuriesActives, profilTechnique, DOMAINES_DELEGATION, equipeStands, estDelegue, federation, financesDe, plafond, programmes,
+  budgetMaxJoueur, budgetDeveloppementUtile, detailBudgetPieces, reserveConseillee, candidatsPresidence, previsionFinances, coutChantier, economieReduction, coutImmediat, coutParPersonne, departementDe, DEPARTEMENTS_REGLABLES, niveauRecrues, type Installation, copierMonde, ecuriesActives, profilTechnique, DOMAINES_DELEGATION, equipeStands, estDelegue, federation, financesDe, plafond, programmes,
   propositions, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
 } from '../../engine';
 import { DOMAINES, LISTE_DOMAINES, ORIENTATIONS, PROGRAMMES } from '../../engine/balance/technique';
 import { ORIENTATIONS_STANDS } from '../../engine/balance/stands';
 import { COUT_INFRASTRUCTURE, DEVELOPPEMENT_MINIMUM, INVESTISSEMENT_ANNUEL_MAX, OBJECTIF_PROPRIETAIRE } from '../../engine/balance/finances';
 import { INSTALLATIONS_COUT, RECRUTEMENT_DEPARTEMENT } from '../../engine/balance/capacites';
+import { RESERVE_CASSES } from '../../engine/balance/monoplaces';
 import { exporter, importer } from '../../platform/navigateur/stockage';
 import { commander, ecurieJoueur, mesurerAppareil, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, saisonCourante, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -245,7 +246,9 @@ export function EcranFinances({ partie, nav }: { partie: Partie; nav: Navigation
   const fi = financesDe(m, e.id);
   const [msg, noter] = useRetour();
   const [montant, setMontant] = useState(fi ? String(Math.round(fi.budget.developpementMEUR)) : '');
+  const [reserve, setReserve] = useState(String(detailBudgetPieces(m, e.id).reserveChoisie).replace('.', ','));
   if (!fi) return <div class="carte">Comptes indisponibles.</div>;
+  const dp = detailBudgetPieces(m, e.id);
   const c = fi.comptes;
   const recettes = c.primes + c.commercial + c.apport + c.sponsors;
   const plafonnees = c.personnelPlafonne + c.departements + c.operations + c.entretien + c.developpement;
@@ -284,6 +287,20 @@ export function EcranFinances({ partie, nav }: { partie: Partie; nav: Navigation
         </label>
         <div class="actions"><button class="btn principal" onClick={() => { noter(commander(partie, 'budget.developpement', { ecurie: e.id, montant: Number(montant.replace(',', '.')) }), 'Budget modifié pour le reste de l’année.'); nav.rafraichir(); }}>Appliquer</button></div>
         <p class="muted petit">Plus de développement = une voiture qui progresse plus vite, mais une trésorerie qui baisse. La voiture progresse selon l’argent réellement payé : un changement agit dès l’écriture comptable suivante (toutes les 4 semaines), et vous pouvez le modifier à tout moment. Si la trésorerie de fin d’année devient négative, la direction financière coupe le développement (même règle que pour l’IA). Dépasser le plafond expose aux sanctions. Le budget est reproposé chaque mois de janvier.</p>
+      </div>
+      {/* D-274 : réserve pour les casses (seul le remplacement d'une pièce cassée peut y puiser). */}
+      <div class="carte">
+        <h3>Réserve pour les casses</h3>
+        <p>Budget de pièces libre : <strong>{meur(Math.max(0, dp.libre))}</strong> · réserve pour les casses : <strong>{meur(dp.reserve)}</strong> restants sur {meur(dp.reserveChoisie)}</p>
+        <p class="muted petit">Les projets, les nouvelles versions, la recherche et le programme de compréhension n’y touchent pas : elle sert seulement à fabriquer une pièce qui remplace une pièce cassée. Ce qui n’est pas utilisé en fin de saison est perdu, comme le reste du budget de l’année. Valeur conseillée : {meur(reserveConseillee(m))} (un aileron avant, des suspensions et un aileron arrière en approche accélérée).</p>
+        {dp.limiteParPlafond && <p class="attention">Le budget de pièces est limité par la place qui reste sous le plafond de dépenses : il baisse quand les frais fixes augmentent (embauches, salaires).</p>}
+        <label class="champ">Réserve (M€ par saison, 0 à {RESERVE_CASSES.maxMEUR})
+          <input class="num" inputMode="decimal" value={reserve} onInput={(v) => setReserve((v.target as HTMLInputElement).value)} />
+        </label>
+        <div class="actions">
+          <button class="btn principal" onClick={() => { noter(commander(partie, 'budget.reserve_casses', { ecurie: e.id, montant: Number(reserve.replace(',', '.')) }), 'Réserve pour les casses modifiée.'); nav.rafraichir(); }}>Appliquer</button>
+          <button class="btn" onClick={() => { setReserve(String(reserveConseillee(m)).replace('.', ',')); noter(commander(partie, 'budget.reserve_casses', { ecurie: e.id, montant: reserveConseillee(m) }), 'Réserve remise à la valeur conseillée.'); nav.rafraichir(); }}>Valeur conseillée</button>
+        </div>
       </div>
       <div class="carte">
         <h3>Années précédentes</h3>

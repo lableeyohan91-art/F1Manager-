@@ -629,6 +629,25 @@ export interface Voiture {
   deficitComprehension?: number;
   /** D-273 : estimation de ce déficit par l'ingénieur en chef (ce que voient le joueur et l'IA), qui fond au même rythme. */
   deficitEstime?: number;
+  /** D-274 : relevé du développement de la saison (une seule saison gardée), lu par le bilan de fin de saison (`developpement.bilan`). */
+  devAnnee?: SuiviDeveloppement;
+  /** D-274 : relevé de la saison précédente, gardé jusqu'à l'émission de son bilan (semaine 1). */
+  devPrecedent?: SuiviDeveloppement;
+}
+
+/**
+ * D-274 : relevé du développement d'une saison, par type de pièce. `debut` : efficacité estimée et concept de la pièce de la voiture 1
+ * en début de saison (pour le gain apporté). Coûts en M€.
+ */
+export interface SuiviDeveloppement {
+  annee: number;
+  debut: Record<string, { efficacite: number; concept: number }>;
+  concues: Record<string, number>;
+  coutConcues: Record<string, number>;
+  fabriquees: Record<string, number>;
+  coutFabriquees: Record<string, number>;
+  departsAbimes: number;
+  cassees: number;
 }
 
 /**
@@ -657,6 +676,8 @@ export interface PieceVoiture {
   stock?: number;
   /** D-237 : la version est conçue mais aucun exemplaire n'a encore été fabriqué. */
   conceptionSeule?: boolean;
+  /** D-274 : coût de conception de la version (M€), lu par le bilan du développement (argent perdu si jamais fabriquée). */
+  coutConceptionMEUR?: number;
   /** D-238 : voitures sur lesquelles cette version, cassée dans un accident, est réparée en urgence (efficacité réduite). */
   abimeeSur?: number[];
   /** D-237 : efficacité estimée par le responsable à la fin de la conception (ce que voient le joueur et l'IA). */
@@ -1170,7 +1191,9 @@ export interface Finances {
   /** Audit 5.12 : fait d'entrée dans la dernière crise (cause des suites). */
   evenementCrise?: string;
   /** Phase 12a : dépenses des projets de conception et de fabrication (année en cours, et reste à payer à la prochaine écriture). */
-  depensesTechniques?: { annee: number; projetsMEUR: number; aPayerMEUR: number };
+  depensesTechniques?: { annee: number; projetsMEUR: number; aPayerMEUR: number; /** D-274 : part de la réserve pour les casses déjà utilisée cette année. */ reserveUtiliseeMEUR?: number; /** D-274 : alerte « budget de pièces presque vide » déjà donnée cette année. */ alerteBudget?: boolean };
+  /** D-274 : réserve pour les casses choisie (M€ par saison) ; absente = valeur conseillée. Lue par `enveloppeRestante` et la fabrication. */
+  reserveCassesMEUR?: number;
   verification: string;
 }
 

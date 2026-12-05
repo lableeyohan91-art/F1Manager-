@@ -41,6 +41,7 @@ import { forceEcurie, teamPrincipal } from '../humain/decision';
 import { proposerPiste } from '../monoplaces/dilemmes';
 import { avantProjets, intensitePercue, programmes, propositions, reglementAnnonce, reglementConnu, reglementEnVigueur, reglements, savoir, savoirApplicable, savoirExistant } from './acces';
 import { fixerArchitectures, intersaison, reconcevoir, tirerComprehension } from '../monoplaces/conception';
+import { emettreBilansDeveloppement, noterDebutDeveloppement } from '../monoplaces/fabrication';
 import { facteurRechercheSoufflerie } from '../monoplaces/soufflerie';
 import { DOMAINES_SOUFFLERIE } from '../../balance/monoplaces';
 import { DATE_DEPART } from '../../balance/monde';
@@ -787,6 +788,8 @@ export const systemeTechnique: Systeme = {
   executer({ monde, date, commanderIA }) {
     initialiserReglement(monde);
     if (date.semaine === 1) {
+      // D-274 : bilan du développement de la saison écoulée, avant que le règlement et la voiture de l'année ne changent les pièces.
+      emettreBilansDeveloppement(monde, ecuriesActives(monde));
       // Entrée en vigueur d'une réforme, sinon évolution mineure ; puis savoir destiné à cette saison.
       if (!entreeEnVigueur(monde)) appliquerEvolutionMineure(monde);
       for (const e of ecuriesActives(monde)) appliquerSaisonSuivante(monde, e);
@@ -794,6 +797,7 @@ export const systemeTechnique: Systeme = {
       if (date.annee > DATE_DEPART.annee) intersaison(monde, ecuriesActives(monde));
       // D-261 (prototype) : déficit de compréhension de la voiture de l'année.
       tirerComprehension(monde, ecuriesActives(monde));
+      noterDebutDeveloppement(monde, ecuriesActives(monde));
     }
     if (date.semaine === 2) {
       vieillirSavoir(monde);

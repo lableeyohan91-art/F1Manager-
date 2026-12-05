@@ -5,7 +5,7 @@
  * directeur technique délégué, il est tranché tout de suite, avec la même information.
  */
 
-import { ALERTES, PIECES, SOUFFLERIE, type TypePiece } from '../../balance/monoplaces';
+import { ALERTES, EVENEMENTS_CONCEPTION, PIECES, SOUFFLERIE, type TypePiece } from '../../balance/monoplaces';
 import { DOMAINES, PISTE_CONCURRENT } from '../../balance/technique';
 import { savoir } from '../technique/acces';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -61,11 +61,28 @@ function choixIA(monde: Monde, d: DilemmeTechnique): string {
   return d.recommandation === 'verifier' && enveloppeRestante(monde, d.ecurie) < ALERTES.verificationMEUR ? 'ralentir' : d.recommandation;
 }
 
+/** D-274 : coût (M€) d'une option de dilemme ; 0 pour une option gratuite. */
+export function coutOption(famille: string, option: string): number {
+  if (famille === 'alerte' && option === 'verifier') return ALERTES.verificationMEUR;
+  if (famille === 'imitation' && option === 'etudier') return PISTE_CONCURRENT.coutMEUR;
+  if (famille === 'piste' && option.startsWith('explorer')) return EVENEMENTS_CONCEPTION.exploreMEUR;
+  if (famille === 'contradiction' && option === 'verifier') return EVENEMENTS_CONCEPTION.verifierMEUR;
+  if (famille === 'materiau' && option === 'essais') return EVENEMENTS_CONCEPTION.essaisMEUR;
+  return 0;
+}
+
+/** D-274 : option gratuite appliquée quand l'option payante choisie n'a plus de budget libre. */
+const OPTION_GRATUITE: Record<string, string> = { alerte: 'ralentir', imitation: 'ignorer', piste: 'refuser', contradiction: 'prudence', materiau: 'conserver' };
+
 /** Applique un choix et clôt le dilemme. */
 export function resoudre(monde: Monde, d: DilemmeTechnique, option: string, auteur: string): void {
   delete table(monde, TABLES.dilemmesTechniques)[d.id];
   const p = projetDe(monde, d.projet);
   let detail = '';
+  // D-274 : une option payante ne touche pas à la réserve pour les casses ; sans budget libre, l'option gratuite est appliquée.
+  const cout = coutOption(d.famille, option);
+  const sansBudget = cout > 0 && enveloppeRestante(monde, d.ecurie) < cout;
+  if (sansBudget) option = OPTION_GRATUITE[d.famille] ?? option;
   if (d.famille === 'imitation') detail = appliquerPiste(monde, d, option);
   else if (p) {
     const pole = PIECES[p.type as TypePiece].pole as Pole;
@@ -83,7 +100,7 @@ export function resoudre(monde: Monde, d: DilemmeTechnique, option: string, aute
   }
   ajouterEvenement(monde, {
     type: 'conception.choix', acteurs: [{ id: d.ecurie, role: 'ecurie' }, ...(auteur !== 'ia' ? [{ id: auteur, role: 'auteur' }] : [])], importance: 1, visibilite: 'prive',
-    contexte: { dilemme: d.id, famille: d.famille, option, detail, delegue: auteur === 'ia' },
+    contexte: { dilemme: d.id, famille: d.famille, option, detail: sansBudget ? `${detail} (faute de budget de pièces)` : detail, delegue: auteur === 'ia', ...(sansBudget ? { sansBudget: true } : {}) },
   });
 }
 

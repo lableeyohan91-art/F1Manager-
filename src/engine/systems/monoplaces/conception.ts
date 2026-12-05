@@ -23,6 +23,7 @@ import {
   TABLES, type Circuit, type Departement, type DilemmeTechnique, type Ecurie, type Finances, type GrandPrix, type Installation, type PieceVoiture, type Personne, type ProjetConception, type Reglement, type Voiture,
 } from '../../model/types';
 import { partRecherche, programmes, reglementAnnonce, reglementEnVigueur, savoir, savoirApplicable, savoirExistant } from '../technique/acces';
+import { noterConception } from './suivi-developpement';
 import { accelerationSoufflerie, allocationSemaine, bonusSoufflerie, efficaciteHeure, poidsSoufflerie, projetsAero, repartirSoufflerie } from './soufflerie';
 import { positionPiece } from './qualites';
 import { usureActive } from './mecanique';
@@ -539,6 +540,7 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   const sigma = (PROJETS.ecartEstimation * (1.5 - correlation(monde, e.id, pole) / 20) * (1 + fatiguePole(monde, e.id, pole) / 100)) / Math.sqrt(1 + (p.heures ?? 0) / SOUFFLERIE.heuresValidation)
     * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1);
   piece.estimee = r2(piece.efficacite + tirageLocal(monde, 'monoplaces.estimation', p.id).normale(0, sigma));
+  noterConception(monde, piece, p.coutMEUR); // D-274 : relevé pour le bilan du développement
   ajouterEvenement(monde, {
     type: 'conception.terminee', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 1, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],
     contexte: { projet: p.id, piece: type, version: piece.version, efficacite: piece.efficacite, estimee: piece.estimee, conception: true },

@@ -1,9 +1,10 @@
 /** Phase 12a — dépenses techniques (projets, fabrication, vérifications), sous le plafond, payées à la prochaine écriture comptable. */
 
-import { table, type Monde } from '../../core/monde';
+import { parametre, table, type Monde } from '../../core/monde';
 import { TABLES, type Ecurie, type Finances } from '../../model/types';
 import { totalPlafonne } from '../../model/finances';
 import { MARGE_SECURITE_PLAFOND, PERIODES_PAR_AN } from '../../balance/finances';
+import { FABRICATION, PAQUETS, PIECES, RESERVE_CASSES } from '../../balance/monoplaces';
 import { depensesFixes } from '../economie/index';
 import { programmes } from '../technique/acces';
 
@@ -32,8 +33,53 @@ export function budgetDeveloppementUtile(monde: Monde, idEcurie: string): number
   return Math.max(0, Math.min(fi.budget.developpementMEUR, place));
 }
 
-/** Enveloppe encore disponible pour les projets cette année (budget de développement hors part de la recherche, moins le déjà dépensé). */
+/** D-274 : réserve pour les casses conseillée (M€) : un exemplaire des pièces les plus souvent cassées, en approche accélérée. */
+export function reserveConseillee(monde: Monde): number {
+  const paquet = parametre(monde, 'conception.paquets', PAQUETS.facteur);
+  return r2(RESERVE_CASSES.piecesConseil.reduce((a, t) => a + PIECES[t].coutUnitaireMEUR, 0) * FABRICATION.approches[RESERVE_CASSES.approcheConseil].cout * paquet);
+}
+
+/** D-274 : réserve pour les casses choisie pour la saison (M€) ; sans choix, la valeur conseillée. */
+export function reserveCasses(monde: Monde, idEcurie: string): number {
+  const fi = financesDe(monde, idEcurie);
+  return fi?.reserveCassesMEUR ?? reserveConseillee(monde);
+}
+
+/** D-274 : part de la réserve pour les casses encore disponible cette année (M€). */
+export function reserveCassesRestante(monde: Monde, idEcurie: string): number {
+  const fi = financesDe(monde, idEcurie);
+  if (!fi) return 0;
+  const utilisee = fi.depensesTechniques?.annee === monde.date.annee ? (fi.depensesTechniques.reserveUtiliseeMEUR ?? 0) : 0;
+  return Math.max(0, r2(reserveCasses(monde, idEcurie) - utilisee));
+}
+
+/** D-274 : une dépense de remplacement de pièce cassée puise d'abord dans la réserve (le reste sur le budget libre). */
+export function utiliserReserveCasses(monde: Monde, idEcurie: string, montant: number): void {
+  const fi = financesDe(monde, idEcurie);
+  if (!fi || montant <= 0) return;
+  const d = depenses(fi, monde.date.annee);
+  d.reserveUtiliseeMEUR = r2((d.reserveUtiliseeMEUR ?? 0) + montant);
+}
+
+/**
+ * Enveloppe encore disponible pour les projets cette année : budget de développement hors part de la recherche, moins le déjà dépensé,
+ * moins (D-274) ce qui reste de la réserve pour les casses. Seul le remplacement d'une pièce cassée peut puiser dans la réserve
+ * (`motifRefusFabrication`).
+ */
 export function enveloppeRestante(monde: Monde, idEcurie: string): number {
+  return enveloppeTotale(monde, idEcurie) - reserveCassesRestante(monde, idEcurie);
+}
+
+/** D-274 : détail du budget de pièces pour l'écran (budget libre, réserve, et place sous le plafond quand elle limite le budget). */
+export function detailBudgetPieces(monde: Monde, idEcurie: string): { libre: number; reserve: number; reserveChoisie: number; limiteParPlafond: boolean } {
+  const fi = financesDe(monde, idEcurie);
+  const totale = enveloppeTotale(monde, idEcurie);
+  const sansPlafond = fi ? budgetDeveloppementUtile(monde, idEcurie) * (1 - programmes(monde, idEcurie).filter((p) => p.statut === 'actif').reduce((a, p) => a + p.part, 0)) - depenses(fi, monde.date.annee).projetsMEUR : totale;
+  return { libre: r2(enveloppeRestante(monde, idEcurie)), reserve: reserveCassesRestante(monde, idEcurie), reserveChoisie: reserveCasses(monde, idEcurie), limiteParPlafond: totale < sansPlafond - 0.005 };
+}
+
+/** Enveloppe totale encore disponible (réserve pour les casses comprise). */
+function enveloppeTotale(monde: Monde, idEcurie: string): number {
   const fi = financesDe(monde, idEcurie);
   if (!fi) return Infinity;
   const recherche = programmes(monde, idEcurie).filter((p) => p.statut === 'actif').reduce((a, p) => a + p.part, 0);

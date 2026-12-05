@@ -140,6 +140,6 @@ describe('D-273 — sauvegarde format 55', () => {
     for (const e of ecuries(m)) { delete e.programmeComprehension; if (e.heritage) { delete e.heritage.rangs; delete e.heritage.recalcule; } }
     const migre = deserialiser(serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":54'));
     expect(migre.versionFormat).toBe(VERSION_FORMAT);
-    expect(VERSION_FORMAT).toBe(55);
+    expect(VERSION_FORMAT).toBeGreaterThanOrEqual(55);
   }, 120_000);
 });

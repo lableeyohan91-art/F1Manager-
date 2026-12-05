@@ -447,6 +447,10 @@ const MIGRATIONS: Record<number, Migration> = {
   // notés de l'héritage (heritage.rangs, heritage.recalcule) : champs facultatifs dont l'absence vaut « pas de programme », « rien à
   // estimer » et « pas encore de note » ; rien à convertir.
   54: (m) => ({ ...m, versionFormat: 55 }),
+  // D-274 : réserve pour les casses (Finances.reserveCassesMEUR, absente = valeur conseillée ; depensesTechniques.reserveUtiliseeMEUR,
+  // alerteBudget), relevé du développement de la saison (Voiture.devAnnee, devPrecedent) et coût de conception d'une version
+  // (PieceVoiture.coutConceptionMEUR) : tous facultatifs, rien à convertir.
+  55: (m) => ({ ...m, versionFormat: 56 }),
 };
 
 export function serialiser(monde: Monde): string {

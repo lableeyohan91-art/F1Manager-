@@ -6,15 +6,16 @@
  * laquelle il apporte un gain estimé (voiture 1 d'abord), sinon il part en réserve. Mêmes règles pour le joueur et l'IA.
  */
 
-import { CASSE, FABRICATION, APPROCHES_FABRICATION, PIECES, type ApprocheFabrication, type TypePiece } from '../../balance/monoplaces';
+import { CASSE, FABRICATION, APPROCHES_FABRICATION, PIECES, RESERVE_CASSES, type ApprocheFabrication, type TypePiece } from '../../balance/monoplaces';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
 import { idsTries, table, type Entite, type Monde } from '../../core/monde';
 import { tirageLocal } from '../../core/moteur';
 import { rangSemaine } from '../../core/calendrier';
-import { TABLES, type Departement, type Ecurie, type Fabrication, type GrandPrix, type PieceVoiture, type Personne } from '../../model/types';
-import { depenser, enveloppeRestante } from './depenses';
+import { TABLES, type Departement, type Ecurie, type Fabrication, type Finances, type GrandPrix, type PieceVoiture, type Personne } from '../../model/types';
+import { depenser, enveloppeRestante, reserveCasses, reserveCassesRestante, utiliserReserveCasses } from './depenses';
 import { evoluerFatigue } from './fatigue';
+import { noterFabrication, suiviDeveloppement, voitureDe } from './suivi-developpement';
 import { invaliderVoitures, parametresVoiture, piecesInstallees } from './physique';
 import { elaguer, monterSur, versions } from './pieces';
 import { avecPiece, circuitsAVenir, ecartMoyen, facteurPaquet, facteurProduction } from './conception';
@@ -63,8 +64,22 @@ export function motifRefusFabrication(monde: Monde, auteur: string, prm: Record<
   const approche = String(prm['approche'] ?? 'normale') as ApprocheFabrication;
   if (!APPROCHES_FABRICATION.includes(approche)) return 'Approche : normale, accélérée ou urgente.';
   if (fabrications(monde, e.id).some((f) => f.type === piece.type)) return 'Une fabrication est déjà en cours sur cette pièce.';
-  if (enveloppeRestante(monde, e.id) < devisFabrication(monde, e.id, piece.type as TypePiece, q, approche).coutMEUR) return 'Le budget de développement de l’année ne couvre pas cette fabrication.';
+  if (budgetFabrication(monde, e.id, piece.type as TypePiece, q, approche) < devisFabrication(monde, e.id, piece.type as TypePiece, q, approche).coutMEUR) return 'Le budget de développement de l’année ne couvre pas cette fabrication.';
   return null;
+}
+
+/**
+ * D-274 : part d'une commande qui remplace des pièces cassées (au plus un exemplaire par voiture abîmée), seule autorisée à puiser dans
+ * la réserve pour les casses.
+ */
+export function coutRemplacementCasse(monde: Monde, idEcurie: string, type: TypePiece, quantite: number, approche: ApprocheFabrication): number {
+  const n = Math.min(quantite, voituresAbimees(monde, idEcurie, type).length);
+  return n > 0 ? devisFabrication(monde, idEcurie, type, n, approche).coutMEUR : 0;
+}
+
+/** D-274 : argent disponible pour une commande : budget libre, plus la réserve pour les casses pour la part qui remplace une casse. */
+export function budgetFabrication(monde: Monde, idEcurie: string, type: TypePiece, quantite: number, approche: ApprocheFabrication): number {
+  return enveloppeRestante(monde, idEcurie) + Math.min(reserveCassesRestante(monde, idEcurie), coutRemplacementCasse(monde, idEcurie, type, quantite, approche));
 }
 
 /** Lance une fabrication : coût payé au lancement (tous les exemplaires). */
@@ -75,11 +90,15 @@ export function lancerFabrication(monde: Monde, auteur: string, prm: Record<stri
   const quantite = Number(prm['quantite']);
   const approche = String(prm['approche'] ?? 'normale') as ApprocheFabrication;
   const d = devisFabrication(monde, idEcurie, type, quantite, approche);
+  // D-274 : le remplacement d'une casse puise d'abord dans la réserve pour les casses.
+  const deReserve = Math.min(reserveCassesRestante(monde, idEcurie), coutRemplacementCasse(monde, idEcurie, type, quantite, approche));
   const f: Fabrication = { id: `fab_${piece.id.replace(/^pce_/, '')}_${monde.date.annee}_${monde.date.semaine}`, ecurie: idEcurie, piece: piece.id, type, quantite, faits: 0, approche, joursRestants: d.joursUnite, joursUnite: d.joursUnite, debut: { ...monde.date }, coutMEUR: d.coutMEUR };
   depenser(monde, idEcurie, d.coutMEUR);
+  utiliserReserveCasses(monde, idEcurie, deReserve);
+  noterFabrication(monde, piece);
   const evt = ajouterEvenement(monde, {
     type: 'fabrication.lancement', acteurs: [{ id: auteur, role: 'auteur' }, { id: idEcurie, role: 'ecurie' }], importance: 1, visibilite: 'prive',
-    contexte: { fabrication: f.id, piece: type, version: piece.version, quantite, approche, cout: d.coutMEUR },
+    contexte: { fabrication: f.id, piece: type, version: piece.version, quantite, approche, cout: d.coutMEUR, ...(deReserve > 0 ? { reserveCasses: Math.round(deReserve * 100) / 100 } : {}) },
     texte: `Fabrication lancée : ${PIECES[type].libelle.toLowerCase()} v${piece.version}, ${quantite} exemplaire${quantite > 1 ? 's' : ''} (approche ${approche === 'acceleree' ? 'accélérée' : approche}).`,
   });
   f.evenement = evt.id;
@@ -136,6 +155,11 @@ export function appliquerCasses(monde: Monde): void {
   const gps = (Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => g.termine && !g.cassesFaites && g.saison === monde.date.annee).sort((a, b) => a.manche - b.manche);
   for (const gp of gps) {
     gp.cassesFaites = true;
+    // D-274 : départs pris avec une pièce abîmée (état au moment de la course, avant les casses de ce Grand Prix).
+    for (const id of new Set(gp.resultats.map((x) => x.ecurie))) {
+      const s = suiviDeveloppement(monde, id);
+      if (s) s.departsAbimes += [1, 2].filter((n) => piecesInstallees(monde, id, n).some((p) => p.abimeeSur?.includes(n))).length;
+    }
     // D-240 : ailerons avant changés pendant la course (réserves consommées) ou encore abîmés à l'arrivée (accrochage).
     for (const r of gp.resultats) {
       const ex = r.explication;
@@ -173,6 +197,8 @@ export function appliquerCasses(monde: Monde): void {
         } else if (!p.abimeeSur?.includes(n)) { p.abimeeSur = [...(p.abimeeSur ?? []), n].sort(); reparees.push(lib); }
       }
       if (!remplacees.length && !reparees.length) continue;
+      const suivi = suiviDeveloppement(monde, e.id);
+      if (suivi) suivi.cassees += remplacees.length + reparees.length;
       invaliderVoitures(monde);
       ajouterEvenement(monde, {
         type: 'fabrication.casse', acteurs: [{ id: e.id, role: 'ecurie' }, { id: r.pilote, role: 'pilote' }], importance: e.pilotee ? 3 : 1, visibilite: 'prive',
@@ -193,6 +219,7 @@ export function joursAvantGP(monde: Monde): number {
 export function avancerFabrications(monde: Monde): void {
   for (const id of idsTries(table(monde, TABLES.ecuries))) {
     const e = ecurieDe(monde, id)!;
+    if (e.statut === 'active') alerterBudgetPieces(monde, e);
     const liste = fabrications(monde, id);
     if (e.statut !== 'active') { for (const f of liste) delete table(monde, TABLES.fabrications)[f.id]; continue; }
     const d = atelier(monde, id);
@@ -281,4 +308,93 @@ export function decisionsFabrication(monde: Monde, commander: (c: { type: string
       if (!motifRefusFabrication(monde, auteur.id, prm)) commander({ type: 'fabrication.lancer', auteur: auteur.id, parametres: prm });
     }
   }
+}
+
+/* ===================================================================== D-274 : bilan du développement */
+
+/** Gain (% du temps au tour, positif = plus rapide) de la pièce actuelle de la voiture 1 par rapport à celle du début de saison. */
+function gainDepuisDebut(monde: Monde, e: Ecurie, type: TypePiece, debut: { efficacite: number; concept: number }): number {
+  const actuelle = piecesInstallees(monde, e.id, 1).find((x) => x.type === type);
+  if (!actuelle) return 0;
+  const circuits = circuitsAVenir(monde);
+  const base = parametresVoiture(monde, e, 1);
+  return ecartMoyen(avecPiece(monde, e, type, debut.efficacite, debut.concept, base, 1), circuits) - ecartMoyen(avecPiece(monde, e, type, actuelle.estimee ?? actuelle.efficacite, actuelle.concept, base, 1), circuits);
+}
+
+/** Semaine 1, après la voiture de l'année : pièces de départ (voiture 1) gardées pour mesurer le gain de la saison. */
+export function noterDebutDeveloppement(monde: Monde, ecuries: Ecurie[]): void {
+  for (const e of ecuries) {
+    const s = suiviDeveloppement(monde, e.id);
+    if (!s) continue;
+    for (const p of piecesInstallees(monde, e.id, 1)) s.debut[p.type] = { efficacite: p.estimee ?? p.efficacite, concept: p.concept };
+  }
+}
+
+/**
+ * Semaine 1, AVANT le règlement et la voiture de l'année : bilan du développement de la saison écoulée, pour chaque écurie (affiché pour
+ * le joueur dans le bilan de saison, gardé pour la mesure pour l'IA). Versions encore « conçues seulement » = jamais fabriquées.
+ */
+export function emettreBilansDeveloppement(monde: Monde, ecuries: Ecurie[]): void {
+  for (const e of ecuries) {
+    const v = voitureDe(monde, e.id);
+    const s = v?.devAnnee?.annee === monde.date.annee - 1 ? v.devAnnee : v?.devPrecedent?.annee === monde.date.annee - 1 ? v.devPrecedent : undefined;
+    if (v) delete v.devPrecedent;
+    if (!s) continue;
+    const pieces: Record<string, { concues: number; fabriquees: number; perdues: number; coutPerduMEUR: number; gain: number }> = {};
+    for (const type of Object.keys(PIECES) as TypePiece[]) {
+      const concues = s.concues[type] ?? 0, fabriquees = s.fabriquees[type] ?? 0;
+      const gain = s.debut[type] ? gainDepuisDebut(monde, e, type, s.debut[type]!) : 0;
+      if (!concues && Math.abs(gain) < 1e-6) continue;
+      pieces[type] = { concues, fabriquees, perdues: Math.max(0, concues - fabriquees), coutPerduMEUR: Math.round(Math.max(0, (s.coutConcues[type] ?? 0) - (s.coutFabriquees[type] ?? 0)) * 100) / 100, gain: Math.round(gain * 1000) / 1000 };
+    }
+    ajouterEvenement(monde, {
+      type: 'developpement.bilan', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 1, visibilite: 'prive',
+      contexte: { annee: s.annee, pieces, departsAbimes: s.departsAbimes, cassees: s.cassees },
+    });
+  }
+}
+
+/* ===================================================================== D-274 : réserve pour les casses */
+
+/** Réglage de la réserve pour les casses (M€ pour la saison) : même commande pour le joueur et l'IA. */
+export const commandeReserveCasses: DefinitionCommande = {
+  type: 'budget.reserve_casses',
+  valider: (monde, c) => {
+    const e = ecurieDe(monde, String(c.parametres['ecurie'] ?? ''));
+    if (!e || e.statut !== 'active') return 'Écurie inconnue.';
+    if (!auteurAutorise(monde, c.auteur, e.id)) return 'Seuls le team principal et le directeur technique règlent la réserve pour les casses.';
+    const x = c.parametres['montant'];
+    if (typeof x !== 'number' || !Number.isFinite(x) || x < 0 || x > RESERVE_CASSES.maxMEUR) return `Réserve : de 0 à ${RESERVE_CASSES.maxMEUR} M€.`;
+    return null;
+  },
+  appliquer: ({ monde }, c) => {
+    const id = String(c.parametres['ecurie']);
+    const fi = (Object.values(table(monde, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === id);
+    if (!fi) return;
+    const avant = reserveCasses(monde, id);
+    fi.reserveCassesMEUR = Math.round(Number(c.parametres['montant']) * 100) / 100;
+    ajouterEvenement(monde, {
+      type: 'budget.reserve_casses', acteurs: [{ id: c.auteur, role: 'auteur' }, { id, role: 'ecurie' }], importance: 1, visibilite: 'prive',
+      contexte: { avant, apres: fi.reserveCassesMEUR },
+      texte: `Réserve pour les casses fixée à ${fi.reserveCassesMEUR.toFixed(2).replace('.', ',')} M€ par saison.`,
+    });
+  },
+};
+
+/** Alerte (une fois par saison, écurie du joueur) : le budget de pièces hors réserve ne couvre plus deux exemplaires de la pièce la plus chère. */
+function alerterBudgetPieces(monde: Monde, e: Ecurie): void {
+  if (!e.pilotee) return;
+  const fi = (Object.values(table(monde, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === e.id);
+  const d = fi?.depensesTechniques;
+  if (!fi || !d || d.annee !== monde.date.annee || d.alerteBudget) return;
+  const seuil = RESERVE_CASSES.alerteExemplaires * Math.max(...Object.values(PIECES).map((p) => p.coutUnitaireMEUR));
+  const libre = enveloppeRestante(monde, e.id);
+  if (libre >= seuil) return;
+  d.alerteBudget = true;
+  const reserve = reserveCassesRestante(monde, e.id);
+  ajouterEvenement(monde, {
+    type: 'budget.pieces_bas', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 3, visibilite: 'prive',
+    contexte: { libre: Math.round(Math.max(0, libre) * 100) / 100, reserve },
+    texte: `Il ne reste presque plus de budget de pièces cette année (${Math.max(0, libre).toFixed(2).replace('.', ',')} M€). La réserve pour les casses (${reserve.toFixed(2).replace('.', ',')} M€) reste disponible pour remplacer une pièce cassée.`,
+  });
 }

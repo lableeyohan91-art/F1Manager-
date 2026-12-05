@@ -228,6 +228,22 @@ export const CASSE = {
   penaliteEfficacite: 2.5,
   reserveSiEnveloppe: 25,
 };
+
+/**
+ * D-274 (porteur, 05/12 : « applique tes reco ») — réserve pour les casses : part du budget de développement de l'année que seuls les
+ * remplacements de pièces cassées peuvent utiliser (projets, nouvelles versions, recherche, programme de compréhension et choix payants
+ * des dilemmes n'y touchent pas). Même règle pour le joueur et l'IA (commande `budget.reserve_casses`). Valeurs PROVISOIRES.
+ * - valeur conseillée (M€) : un exemplaire de chacune des pièces de `piecesConseil` (les plus souvent cassées), en approche `approcheConseil` ;
+ * - `maxMEUR` : réserve maximale réglable (M€ par saison) ; `pasMEUR` : pas de réglage à l'écran (M€) ;
+ * - alerte « budget de pièces presque vide » quand le budget hors réserve passe sous `alerteExemplaires` exemplaires de la pièce la plus chère.
+ */
+export const RESERVE_CASSES = {
+  piecesConseil: ['aileron_avant', 'suspensions', 'aileron_arriere'] as const,
+  approcheConseil: 'acceleree' as const,
+  maxMEUR: 5,
+  pasMEUR: 0.25,
+  alerteExemplaires: 2,
+};
 export type ApprocheFabrication = keyof typeof FABRICATION.approches;
 export const APPROCHES_FABRICATION = Object.keys(FABRICATION.approches) as ApprocheFabrication[];
 

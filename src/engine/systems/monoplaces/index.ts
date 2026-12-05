@@ -24,7 +24,7 @@ import { numeroVoiture } from '../saison/performance';
 import { facteurAbandon } from '../economie/capacites';
 import { table } from '../../core/monde';
 import { TABLES, type Personne } from '../../model/types';
-import { appliquerCasses, avancerFabrications, commandeLancerFabrication, commandeMonterPiece, decisionsFabrication } from './fabrication';
+import { appliquerCasses, avancerFabrications, commandeLancerFabrication, commandeMonterPiece, commandeReserveCasses, decisionsFabrication } from './fabrication';
 
 /** Chaque semaine : avancement des projets (conception, fabrication, installation), puis décisions de l'IA et des DT délégués. */
 export const systemeMonoplaces: Systeme = {
@@ -57,7 +57,7 @@ import { systemeReculVoiture } from './recul';
 export function installerMonoplaces(moteur: Moteur): Moteur {
   moteur.ajouterSysteme(systemeMonoplaces);
   moteur.ajouterSysteme(systemeReculVoiture);
-  moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeSouffleriePiece).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite).enregistrer(commandeFileProjets).enregistrer(commandeLancerFabrication).enregistrer(commandeMonterPiece).enregistrer(commandeMonterMeca).enregistrer(commandePreparationMoteur).enregistrer(commandeFournisseurMoteur).enregistrer(commandeChangementArchitecture).enregistrer(commandeProgrammeComprehension);
+  moteur.commandes.enregistrer(commandeLancerProjet).enregistrer(commandeAnnulerProjet).enregistrer(commandeArchitecture).enregistrer(commandeSoufflerie).enregistrer(commandeSouffleriePiece).enregistrer(commandeRythme).enregistrer(commandeDilemme).enregistrer(commandePriorite).enregistrer(commandeFileProjets).enregistrer(commandeLancerFabrication).enregistrer(commandeMonterPiece).enregistrer(commandeMonterMeca).enregistrer(commandePreparationMoteur).enregistrer(commandeFournisseurMoteur).enregistrer(commandeChangementArchitecture).enregistrer(commandeProgrammeComprehension).enregistrer(commandeReserveCasses);
   return moteur;
 }
 
