@@ -1470,3 +1470,28 @@ Points 6 et 7 du bilan du testeur. Réponse du porteur : « applique tes reco ne
 ### Mesuré
 - IA, 10 graines × 5 saisons : départs avec une pièce réparée en urgence 26,7 % → 21,8 %. Reste élevé : les dépenses imposées
   (moteurs hors quota, fatigue) entament la réserve. Rapport : `docs/rapports/d274/rapport.md`.
+
+## [Mercato sans changement en saison, budget de pièces corrigé, version 1.53] — 05/12/2026
+
+Nuit du 05 au 06/12, **par délégation** du porteur (D-276 : « je dors, applique tes choix en continu ») : les choix faits à sa place
+sont marqués « à relire » dans `docs/decisions.md`.
+
+### Modifié
+- Mercato (D-275, porteur : « je veux un mercato, pas de changement dans l'année ») : un pilote titulaire ne peut plus être licencié
+  ni partir à l'amiable pendant la présaison et la saison (semaines 9 à 48), pour le joueur comme pour l'IA. L'écran Équipe l'explique
+  à la place du bouton « Licencier… ».
+
+### Corrigé
+- Budget de pièces qui devenait négatif sans décision (D-277) :
+  - la coupe de trésorerie retirait 20 % du budget de **toute l'année**, déjà dépensé compris, et touchait aussi le joueur sans
+    message : elle porte désormais sur le budget libre restant, épargne la réserve pour les casses et prévient le joueur ;
+  - des frais fixes apparus en cours d'année (préparation d'un moteur de nouvelle génération) réduisaient après coup un budget déjà
+    dépensé : le budget utile de l'année est retenu au premier calcul ; le plafond reste respecté.
+- Format de sauvegarde 57 (champ facultatif ; les anciennes sauvegardes se chargent sans conversion).
+
+### Ajouté
+- Fiche de conception des duels, avec de vraies tactiques de dépassement (D-278, à relire) : `docs/systemes/fiche-d278-duels.md`.
+
+### Mesuré
+- IA, 10 graines × 5 saisons : départs avec une pièce abîmée 21,8 % → 19,3 % ; budget de pièces en fin de saison −1,60 → −0,35 M€.
+  Équilibre 10 × 10 : écarts de l'ordre du bruit. Rapport : `docs/rapports/d277/rapport.md`.
