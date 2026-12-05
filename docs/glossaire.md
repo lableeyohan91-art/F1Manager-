@@ -113,6 +113,8 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Espérance du pari** | Multiplicateur moyen d'une évolution ambitieuse : chance de réussite × gain d'une réussite + chance d'échec × gain d'une déception. Au-dessus de 1, le pari rapporte en moyenne (D-273). |
 | **Déficit de compréhension** | Points d'indice qu'une voiture neuve perd tant que l'équipe ne la comprend pas ; il fond à chaque Grand Prix (D-261). Plafonné, et estimé par l'ingénieur, en dixièmes au tour (D-273). |
 | **Programme de compréhension** | Effort décidé par une écurie pour comprendre plus vite sa voiture neuve : le déficit fond deux fois plus vite, contre une part des heures de soufflerie et une dépense chaque semaine (D-273). |
+| **Réserve pour les casses** | Part du budget de pièces de l'année que seul le remplacement d'une pièce cassée peut utiliser ; réglable, environ 1 M€ conseillé, perdue si elle n'est pas utilisée (D-274). |
+| **Bilan du développement** | Partie du bilan de saison qui montre, pièce par pièce, les versions conçues, fabriquées, jamais fabriquées (coût de conception perdu) et le gain apporté, avec les casses de la saison (D-274). |
 
 ## Contrats et relations (phase 4)
 

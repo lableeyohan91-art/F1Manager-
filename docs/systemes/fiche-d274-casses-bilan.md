@@ -1,7 +1,24 @@
 # D-274 : réserve pour les casses et bilan du développement (points 6 et 7 du testeur) — fiche à valider
 
-Rédigée le 05/12/2026 par Claude Code, **pour validation par le porteur**. Aucune règle n'est changée tant que le porteur n'a pas tranché
-(CLAUDE.md : fiche, validation, puis code). Source : bilan du testeur v1.41
+Rédigée le 05/12/2026 par Claude Code. **Validée le 05/12/2026** : « applique tes reco ne m'avise pas à la conception » (D-274) :
+réserve protégée et réglable (6-a), valeur conseillée d'environ 1 M€ (6-b), bilan tel que proposé (7-a), **pas** d'alerte au lancement
+d'une conception (7-b).
+
+### Ce qui a été codé (1.52)
+
+- **Réserve** : `RESERVE_CASSES` (`src/engine/balance/monoplaces.ts`), `reserveCasses`, `reserveCassesRestante`, `enveloppeRestante`
+  (budget libre = total − réserve restante) dans `depenses.ts` ; commande `budget.reserve_casses` ; la fabrication n'utilise la réserve
+  que pour un exemplaire par voiture dont la pièce est abîmée (`budgetFabrication`, `coutRemplacementCasse`).
+- **Dépenses automatiques** : le moteur au-delà du quota et le surcoût de fatigue d'un projet restent payés quand même (ce sont les
+  suites de décisions déjà prises) ; s'ils dépassent le budget libre, ils entament la réserve. Les options payantes des dilemmes, sans
+  budget libre, sont remplacées par l'option gratuite (vérifier → ralentir, étudier → ignorer, explorer → refuser, vérifier la CFD →
+  prudence, essais → conserver), avec la mention « faute de budget de pièces ». Le programme de compréhension s'arrête faute de budget
+  libre (règle de D-273).
+- **Alerte** : une fois par saison, pour l'écurie du joueur, quand le budget libre passe sous deux exemplaires de la pièce la plus chère.
+- **Bilan** : événement `developpement.bilan` (semaine 1, pour chaque écurie), affiché dans le bilan de saison du joueur.
+- **Attributs** (tous lus) : `Finances.reserveCassesMEUR` et `depensesTechniques.reserveUtiliseeMEUR` (budget libre, fabrication, écran),
+  `depensesTechniques.alerteBudget` (alerte), `Voiture.devAnnee` / `devPrecedent` et `PieceVoiture.coutConceptionMEUR` (bilan).
+- Format de sauvegarde 56. Source : bilan du testeur v1.41
 (`docs/echanges/2026-12-04-bilan-testeur-developpement-v141.txt`, points f et g, pistes 6 et 7). Les chiffres du testeur datent de la
 v1.41 : ils seront remesurés sur la version actuelle avant et après le code.
 
