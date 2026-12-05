@@ -103,6 +103,6 @@ Places gagnées par course et par pilote, par rapport au même joueur sans aucun
 
 ## 6. À trancher par le porteur
 
-1. **Dette d'énergie** (§1) : la garder ? Sans elle, enchaîner Dépense et recharge rapporte du temps sans rien décider.
-2. **Dépense de fin de course par le muret de l'IA** : la garder ?
-3. **Batterie : objectif « bien placer rapporte » non atteint.** Faut-il des retours du testeur avant de recaler, ou un recalage tout de suite (par exemple un mode dépassement qui ne baisse pas avec la batterie vide) ?
+1. **Dette d'énergie** (§1) : **gardée** (porteur, 05/12).
+2. **Dépense de fin de course par le muret de l'IA** : **gardée** (porteur, 05/12).
+3. **Batterie : objectif « bien placer rapporte » non atteint.** Recalage **reporté** (porteur, 05/12 : « on revient dessus après si besoin »).
