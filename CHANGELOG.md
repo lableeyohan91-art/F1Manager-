@@ -1451,3 +1451,22 @@ Réponses du porteur à la fiche D-272 : « 2a oui 3a tout 3b les deux 4a oui 4b
   vite, contre 40 % des heures de soufflerie et 0,15 M€ par semaine. Il s'arrête seul une fois la voiture comprise ou faute d'argent.
 - Format de sauvegarde 55 (champs facultatifs ; les anciennes sauvegardes se chargent sans conversion).
 - Rapport : `docs/rapports/d273/rapport.md`.
+
+## [Réserve pour les casses, bilan du développement, version 1.52] — 05/12/2026
+
+Points 6 et 7 du bilan du testeur. Réponse du porteur : « applique tes reco ne m'avise pas à la conception » (D-274). Valeurs **provisoires**.
+
+### Ajouté
+- Réserve pour les casses : environ 1 M€ par saison par défaut, réglable dans Finances (0 à 5 M€), même règle pour l'IA. Seul le
+  remplacement d'une pièce cassée peut y puiser ; projets, nouvelles versions, recherche, programme de compréhension et options payantes
+  des dilemmes n'y touchent pas (sans budget libre, un dilemme prend l'option gratuite). Écran Fabrication : budget libre et réserve.
+  Alerte une fois par saison quand le budget de pièces est presque vide. Format de sauvegarde 56.
+- Bilan de saison : développement pièce par pièce (versions conçues, fabriquées, jamais fabriquées avec le coût perdu, gain apporté)
+  et casses de la saison.
+
+### Corrigé
+- Le bilan de saison affichait toujours « Pièces montées : 0 » : remplacé par les versions fabriquées sur les versions conçues.
+
+### Mesuré
+- IA, 10 graines × 5 saisons : départs avec une pièce réparée en urgence 26,7 % → 21,8 %. Reste élevé : les dépenses imposées
+  (moteurs hors quota, fatigue) entament la réserve. Rapport : `docs/rapports/d274/rapport.md`.
