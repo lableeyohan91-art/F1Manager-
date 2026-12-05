@@ -373,6 +373,12 @@ export const SENSIBILITES_MOYENNES = { tempsS: 86.09, niveauAileron: 0, d1: {cla
  *   3) validation (soufflerie) : erreur d'estimation ÷ √(1 + H / `heuresValidation`) ; détection des défauts (12b, fatigue) 1 − exp(−H / `heuresDetection`) ;
  * - recherche aéro (phase 8) : gain × (`rechercheMin` + `rechercheAmplitude` × (1 − exp(−H / `rechercheReference`))), H par période de 4 semaines.
  */
+/**
+ * D-272 (point 5) — estimation d'un projet avant son lancement. `esperanceMaxNormales[n − 1]` : espérance du plus grand de n tirages
+ * normaux centrés réduits (constante mathématique, sans unité), pour n = 1 à `SOUFFLERIE.variantesMax` variantes CFD ; sert à prévoir le
+ * gain de la variante retenue.
+ */
+export const ESTIMATION_PROJET = { esperanceMaxNormales: [0, 0.5642, 0.8463, 1.0294, 1.163, 1.2672, 1.3522, 1.4236] };
 export const SOUFFLERIE = {
   heuresParPeriode: 80, cfdParPeriode: 2000, periodesParAn: 6, semaineMiSaison: 27, amplification: 2,
   qualiteBase: 0.6, qualiteParNiveau: 0.04, competenceBase: 0.6, competenceAmplitude: 0.4,

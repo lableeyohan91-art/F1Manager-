@@ -10,7 +10,7 @@
  */
 
 import {
-  COMPREHENSION, DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, PARI_EVOLUTION, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, RATTRAPAGE_ERE, SOUFFLERIE, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
+  COMPREHENSION, DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, PARI_EVOLUTION, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, RATTRAPAGE_ERE, SOUFFLERIE, SOUFFLERIE_PILOTEE, ESTIMATION_PROJET, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
 } from '../../balance/monoplaces';
 import { USURE_SUCCES } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -23,7 +23,7 @@ import {
   TABLES, type Circuit, type Departement, type DilemmeTechnique, type Ecurie, type Finances, type GrandPrix, type Installation, type PieceVoiture, type Personne, type ProjetConception, type Reglement, type Voiture,
 } from '../../model/types';
 import { partRecherche, programmes, reglementAnnonce, reglementEnVigueur, savoir, savoirApplicable, savoirExistant } from '../technique/acces';
-import { accelerationSoufflerie, bonusSoufflerie, projetsAero, repartirSoufflerie } from './soufflerie';
+import { accelerationSoufflerie, allocationSemaine, bonusSoufflerie, efficaciteHeure, poidsSoufflerie, projetsAero, repartirSoufflerie } from './soufflerie';
 import { positionPiece } from './qualites';
 import { usureActive } from './mecanique';
 import { budgetDeveloppementUtile, depenser, enveloppeRestante } from './depenses';
@@ -254,7 +254,39 @@ export function efficaciteAttendue(monde: Monde, e: Ecurie, type: TypePiece, con
   const actuelle = piecesInstallees(monde, e.id).find((x) => x.type === type);
   const base = actuelle?.efficacite ?? EFFICACITE_REFERENCE;
   const f = cibleProjet(monde, e, type);
-  return base + progressionAttendue(monde, e, type) * Math.max(0, f - base) - PROJETS.penaliteConcept * Math.abs(concept - (actuelle?.concept ?? 0));
+  // D-272 (point 5, porteur 05/12 : « prise en compte de la soufflerie ») : le gain prévu compte ce que la soufflerie et la CFD que la pièce
+  // devrait recevoir apportent à la fin de conception (mêmes formules) : le bonus des heures de vent, et la meilleure des variantes
+  // calculées en CFD (l'équipe garde celle qui paraît la meilleure). Avant : oubliés, d'où un effet prévu de l'aéro nettement sous-estimé.
+  const { heures, cfd } = ressourcesPrevues(monde, e, type);
+  const q = progressionAttendue(monde, e, type) + gainVariantesAttendu(monde, e, type, cfd);
+  return base + q * Math.max(0, f - base) * bonusSoufflerie(monde, heures) - PROJETS.penaliteConcept * Math.abs(concept - (actuelle?.concept ?? 0));
+}
+
+/**
+ * D-272 (point 5) — part de l'écart gagnée en moyenne grâce aux variantes CFD : sur n variantes, l'équipe garde celle dont la PRÉDICTION
+ * est la meilleure ; en moyenne la variante gardée dépasse l'attendu de σexéc × E[max de n tirages normaux] × σexéc / √(σexéc² + σpréd²)
+ * (même σ qu'en fin de conception, essais renforcés non comptés).
+ */
+export function gainVariantesAttendu(monde: Monde, e: Ecurie, type: TypePiece, cfd: number): number {
+  const n = Math.min(SOUFFLERIE.variantesMax, 1 + Math.floor(cfd / SOUFFLERIE.cfdParVariante));
+  const sExec = PROJETS.ecartExecution * Math.exp(-savoirPiece(monde, e.id, type, reglementEnVigueur(monde)) / PROJETS.echelleSavoirExecution);
+  const sPred = SOUFFLERIE.ecartPredictionCfd * (1.5 - correlation(monde, e.id, PIECES[type].pole as Pole) / 20);
+  return sExec * (ESTIMATION_PROJET.esperanceMaxNormales[n - 1] ?? 0) * sExec / Math.sqrt(sExec * sExec + sPred * sPred);
+}
+
+/**
+ * D-272 (point 5) — heures de soufflerie et unités de CFD qu'un nouveau projet de cette pièce devrait recevoir pendant sa conception :
+ * allocation de la semaine (barème et efficacité actuels) partagée avec les projets aéro déjà en conception (niveau « normal » pour le
+ * nouveau), sur la durée de conception, une semaine = 7 jours de travail. Estimation : l'accélération par la soufflerie, la fatigue et
+ * les changements de partage en cours de route sont ignorés. 0 pour une pièce hors du pôle aéro (elle ne reçoit ni vent ni CFD).
+ */
+export function ressourcesPrevues(monde: Monde, e: Ecurie, type: TypePiece, facteurDuree = 1): { heures: number; cfd: number } {
+  if (PIECES[type].pole !== 'aero') return { heures: 0, cfd: 0 };
+  const enCours = projetsAero(projets(monde, e.id)).reduce((a, p) => a + poidsSoufflerie(p), 0);
+  const nouveau = SOUFFLERIE_PILOTEE.poids.normale;
+  const semaines = (PIECES[type].conceptionJours * facteurPaquet(monde) * facteurDuree) / 7;
+  const a = allocationSemaine(monde, e.id), part = nouveau / (enCours + nouveau);
+  return { heures: a.heures * efficaciteHeure(monde, e.id, 'soufflerie') * part * semaines, cfd: a.cfd * efficaciteHeure(monde, e.id, 'cfd') * part * semaines };
 }
 
 /* ===================================================================== Projets */
