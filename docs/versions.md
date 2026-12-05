@@ -56,3 +56,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.46 | 04/12/2026 | `8117c84` | Mode dépassement automatique avec effet train, batterie et carburant marqués, plus de panne sèche (D-268) ; muret qui ne change de pneus sous la pluie que si l'arrêt est rentable (D-269) ; corrections de l'audit |
 | 1.47 | 05/12/2026 | `c845f90` | Écran de course plus réactif (états de la course gardés en mémoire) ; journal des décisions rangé avec la liste des points ouverts (D-270) |
 | 1.48 | 05/12/2026 | `211f703` | Écran de secours en cas d'erreur d'affichage (plus d'écran blanc) |
+| 1.49 | 05/12/2026 | `1369ffb` | Outil de diagnostic retiré de la version publiée ; 12 relectures validées (D-271) |
