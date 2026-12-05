@@ -36,7 +36,7 @@ Ses fichiers sont conservés dans `docs/rapports/d277/donnees/`.
   - le refus d'une consigne invalide ;
   - une course qui enregistre ses duels et reste reproductible.
 
-  Suite complète : voir plus bas.
+  Suite complète : **754 sur 754**.
 - **Banc.** `tools/banc-duels.mts` compte les dépassements avec l'ancien tirage et avec le nouveau, sur les mêmes graines. Il impose
   aussi un plan ou une réponse à une écurie toute une saison, et relève la table des plans.
 

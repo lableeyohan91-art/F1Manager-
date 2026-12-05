@@ -1513,4 +1513,5 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 
 ### Mesuré
 - Banc 6 graines : 52,2 → 45,7 dépassements par course (objectif 30–40 **non atteint**) ; aucun plan dominant ; gain d'un joueur qui
-  choisit bien **non démontré** (il faudra le panneau de duel du lot 2). Rapport : `docs/rapports/d278/rapport.md`.
+  choisit bien **non démontré** (il faudra le panneau de duel du lot 2). Équilibre 10 × 10 : écarts proches du bruit, mais
+  penchant vers un peu plus de dominations (7 % → 12 %). Suite complète 754 sur 754. Rapport : `docs/rapports/d278/rapport.md`.
