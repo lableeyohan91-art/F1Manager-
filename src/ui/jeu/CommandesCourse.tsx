@@ -4,11 +4,35 @@
  * Tactiques (attaque, défense). Chaque option affiche ses effets réels, tirés des coefficients du moteur (rien d'inventé ici). Les ordres
  * passent par la commande commune `course.ordre`.
  */
-import { CONSIGNES, DUEL, TACTIQUES } from '../../engine/balance/course';
+import { CONSIGNES, DUEL, DUEL2, TACTIQUES } from '../../engine/balance/course';
 import { MODE_DEPASSEMENT, PISTE, RESSOURCES } from '../../engine/balance/course';
 import type { ApercuCourse, ConsignesCourse } from '../../engine';
 import { effetConsigne, tableauPilote, type EffetConsigne } from '../../engine';
 import { useMemo } from 'preact/hooks';
+
+/** D-278 : choix en duel (« auto » : le pilote et le muret décident). */
+const PLANS_DUEL = [
+  ['auto', 'Laisser le pilote décider', 'selon son style et la lecture du muret'],
+  ['freinage', 'Attaque au freinage', 'plonge à l’intérieur ; risque d’accrochage si la porte est fermée'],
+  ['croisement', 'Croisement', 'laisse plonger le défenseur et ressort mieux'],
+  ['pression', 'Pression', `colle sans attaquer : la faute du défenseur devient plus probable, la prochaine attaque plus forte (${DUEL2.pressionMax} crans au plus)`],
+  ['tout_donner', 'Tout donner', `${DUEL2.coutToutDonner} unités de batterie d’un coup (+${Math.round(DUEL2.bonusToutDonner * 100)} pts)`],
+] as const;
+const REPONSES_DUEL = [
+  ['auto', 'Laisser le pilote décider', 'selon son style et la lecture du muret'],
+  ['couvrir', 'Couvrir l’intérieur', `ferme la porte (−${DUEL2.perteCouvrirS.toLocaleString('fr-FR')} s par tour)`],
+  ['sortie', 'Défendre en sortie', `freine tôt, soigne la sortie (−${DUEL2.perteSortieS.toLocaleString('fr-FR')} s par tour)`],
+  ['rythme', 'Garder son rythme', 'ne perd rien, protège ses pneus'],
+  ['batterie', 'Batterie en défense', `${DUEL2.coutDefenseBatterie} unité de batterie : annule « Tout donner »`],
+] as const;
+const NOMS_REP: Record<string, string> = { couvrir: 'couvrir', sortie: 'sortie', rythme: 'rythme', batterie: 'batterie' };
+/** « fort contre … / faible contre … », lu dans la table du moteur. */
+function faceTexte(plan: string): string {
+  const f = (DUEL2.face as Record<string, Record<string, number>>)[plan] ?? {};
+  const fort = Object.keys(f).filter((r) => f[r]! > 0).map((r) => NOMS_REP[r]).join(', ');
+  const faible = Object.keys(f).filter((r) => f[r]! < 0).map((r) => NOMS_REP[r]).join(', ');
+  return `fort contre : ${fort || '—'} ; faible contre : ${faible || '—'}`;
+}
 
 export type OngletCommandes = 'allure' | 'carburant' | 'batterie' | 'tactiques';
 
@@ -150,7 +174,7 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
               );
             })}
           </ul>
-          <label class="case"><input type="checkbox" checked={c.duel !== false || c.batterie === 'agressive'} onChange={(x) => ordonner({ duel: (x.target as HTMLInputElement).checked }, (x.target as HTMLInputElement).checked ? 'batterie pour les duels' : 'batterie gardée hors duels')} /> Assistance aux duels : la batterie sert à attaquer et à se défendre (coûte {Math.round(100 / RESSOURCES.reserveBatterie)} % par attaque, {Math.round((100 * DUEL.coutBatterie) / RESSOURCES.reserveBatterie)} % en duel pour +{Math.round(DUEL.bonusBatterie * 100)} pts de chance).</label>
+          <label class="case"><input type="checkbox" checked={c.duel !== false || c.batterie === 'agressive'} onChange={(x) => ordonner({ duel: (x.target as HTMLInputElement).checked }, (x.target as HTMLInputElement).checked ? 'batterie pour les duels' : 'batterie gardée hors duels')} /> Assistance aux duels : la batterie sert à attaquer et à se défendre (coûte {Math.round(100 / RESSOURCES.reserveBatterie)} % par attaque hors duel ; en duel, elle permet « Tout donner » en attaque et « Batterie en défense », onglet Tactiques).</label>
           <p class="petit muted">Mode dépassement (automatique, comme le DRS) : à moins de {MODE_DEPASSEMENT.seuilS} s de la voiture devant au passage de la ligne, +{Math.round(MODE_DEPASSEMENT.bonus * 100)} pts de chance de doubler au tour suivant, pour {Math.round((100 * MODE_DEPASSEMENT.cout) / RESSOURCES.reserveBatterie)} % de batterie ; batterie vide : moitié moins. Si la voiture devant l’a aussi (train), il ne sert à rien.</p>
           <p class="petit muted">Duel : {DUEL.toursMin} tours de suite à moins de {DUEL.ecartS} s de la voiture devant. Gardez la batterie pour ces moments : une batterie vide en duel, c'est une place qui s'envole.</p>
         </>
@@ -164,7 +188,7 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
               return (
                 <li key={k} class={(c.attaque ?? 'moyenne') === k ? 'actif' : ''} onClick={() => ordonner({ attaque: k }, `dépassements : ${lib.toLowerCase()}`)}>
                   <strong>{lib}</strong>
-                  <span class={`eff ${t.bonus > 0 ? 'bon' : t.bonus < 0 ? 'cout' : 'neutre'}`}>dépassement {t.bonus > 0 ? '+' : t.bonus < 0 ? '−' : '='}{t.bonus ? `${Math.round(Math.abs(t.bonus) * 100)} pts` : ''}{t.bonus > 0 ? ` (+${Math.round(DUEL.bonusAttaque * 100)} en duel)` : ''}</span>
+                  <span class={`eff ${t.bonus > 0 ? 'bon' : t.bonus < 0 ? 'cout' : 'neutre'}`}>dépassement {t.bonus > 0 ? '+' : t.bonus < 0 ? '−' : '='}{t.bonus ? `${Math.round(Math.abs(t.bonus) * 100)} pts` : ''}{t.bonus > 0 ? ' (en duel : oriente le plan du pilote)' : ''}</span>
                   <span class={`eff ${t.accrochage > 0 ? 'cout' : 'neutre'}`}>accrochage {t.accrochage ? `+${Math.round(t.accrochage * 100)} %` : '='}</span>
                   <Arrivee x={effets[`a-${k}`]} />
                   <small class="muted">{aide}</small>
@@ -179,7 +203,7 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
               return (
                 <li key={k} class={(c.defense ?? 'neutre') === k ? 'actif' : ''} onClick={() => ordonner({ defense: k }, `défense : ${lib.toLowerCase()}`)}>
                   <strong>{lib}</strong>
-                  <span class={`eff ${t.bonus > 0 ? 'bon' : t.bonus < 0 ? 'cout' : 'neutre'}`}>défense {t.bonus > 0 ? '+' : t.bonus < 0 ? '−' : '='}{t.bonus ? `${Math.round(Math.abs(t.bonus) * 100)} pts` : ''}{t.bonus > 0 ? ` (+${Math.round(DUEL.bonusDefense * 100)} en duel)` : ''}</span>
+                  <span class={`eff ${t.bonus > 0 ? 'bon' : t.bonus < 0 ? 'cout' : 'neutre'}`}>défense {t.bonus > 0 ? '+' : t.bonus < 0 ? '−' : '='}{t.bonus ? `${Math.round(Math.abs(t.bonus) * 100)} pts` : ''}{t.bonus > 0 ? ' (en duel : oriente la réponse du pilote)' : ''}</span>
                   <span class={`eff ${t.perteS > 0 ? 'cout' : 'neutre'}`}>{t.perteS ? `−${t.perteS.toLocaleString('fr-FR')} s par attaque` : 'pas de perte'}</span>
                   <Arrivee x={effets[`d-${k}`]} />
                   <small class="muted">{aide}</small>
@@ -187,6 +211,27 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
               );
             })}
           </ul>
+          {/* D-278 : duel en face-à-face. Les effets affichés viennent de la table du moteur (DUEL2.face). */}
+          <h4>En duel : plan d’attaque</h4>
+          <ul class="cc-liste sans-points">
+            {PLANS_DUEL.map(([k, lib, aide]) => (
+              <li key={k} class={(c.planDuel ?? 'auto') === k ? 'actif' : ''} onClick={() => ordonner({ planDuel: k }, `duel, attaque : ${lib.toLowerCase()}`)}>
+                <strong>{lib}</strong>
+                {k !== 'auto' && k !== 'pression' && <span class="eff neutre">{faceTexte(k)}</span>}
+                <small class="muted">{aide}</small>
+              </li>
+            ))}
+          </ul>
+          <h4>En duel : réponse en défense</h4>
+          <ul class="cc-liste sans-points">
+            {REPONSES_DUEL.map(([k, lib, aide]) => (
+              <li key={k} class={(c.reponseDuel ?? 'auto') === k ? 'actif' : ''} onClick={() => ordonner({ reponseDuel: k }, `duel, défense : ${lib.toLowerCase()}`)}>
+                <strong>{lib}</strong>
+                <small class="muted">{aide}</small>
+              </li>
+            ))}
+          </ul>
+          <p class="petit muted">Chaque tour de duel, le plan de l’attaquant et la réponse du défenseur sont choisis sans voir le choix de l’autre. « Laisser le pilote décider » : son style et la lecture du muret choisissent. Une voiture nettement plus rapide (plus de {DUEL2.avanceNetteS.toLocaleString('fr-FR')} s par tour) passe sans duel ; après {DUEL2.toursMax} tours de duel sans résultat, l’attaquant décroche.</p>
         </>
       )}
       <p class="muted petit">« → arrivée » : estimation de l’équipe si l’option est gardée jusqu’au drapeau à damier (usure, arrêts, trafic ; sans incident). Prend effet au tour {tourEffet}.{onglet === 'tactiques' ? ' « pts » : points de probabilité de réussite d’un dépassement.' : ''}</p>
