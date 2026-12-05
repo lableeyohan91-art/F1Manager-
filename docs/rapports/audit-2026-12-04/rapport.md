@@ -50,6 +50,11 @@ L'audit a été fait par deux relectures indépendantes, en lecture seule. La pr
    - À chaque affichage, l'écran de course rejoue toute la course depuis le départ, sans mémorisation (`CourseDirect.tsx`). Cela fait des milliers de tours simulés pour une course de 57 tours.
    - Sur un téléphone d'entrée de gamme, en vitesse maximale et en fin de course, c'est **le premier risque de saccades**.
    - *Remède :* mémoriser l'aperçu par tour (1 h). À terme, faire avancer la course d'un tour à partir de l'état précédent (½ à 1 jour).
+   - **Fait le 05/12 (version 1.47), et mesuré** : le risque était **surestimé**. Avec un processeur ralenti 6 fois, la lecture à
+     vitesse maximale ne change pas (23 tours en 6,5 s contre 6,6 s) : elle était déjà limitée par la durée minimale d'un tour à
+     l'écran. Le gain réel porte sur les gestes du joueur : ouvrir un panneau au tour 23 prend 34 à 66 ms au lieu de 95 à 175 ms, et
+     ce temps ne grandit plus au fil de la course. Faire avancer la course d'un tour à partir de l'état précédent n'est donc pas utile
+     pour l'instant.
 5. **Le typage des tables du monde est fictif.**
    - Le monde range ses entités dans des tables génériques : environ 710 conversions forcées (`as unknown as`) dans le moteur, et 85 dans l'interface.
    - Le compilateur ne protège donc pas les accès aux entités.

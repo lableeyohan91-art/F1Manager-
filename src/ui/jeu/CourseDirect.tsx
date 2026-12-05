@@ -123,14 +123,24 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const BUDGET_PROPOSITIONS = 4;
   const [, setVersion] = useState(0);
   const precedent = useRef<ApercuCourse | null>(null);
-  const a = apercuGrandPrix(m, gpId, tour);
-  // D-206 : temps cumulés de chaque voiture à la fin des tours déjà vus (derniers tours, tendance des écarts). Aperçus recalculés au besoin.
+  // Audit du 04/12 (point 4) : chaque aperçu rejoue tout le Grand Prix (≈ 60 à 100 ms sur ordinateur en fin de course). Ils sont gardés
+  // en mémoire par tour, tant que rien n'a changé : ni les ordres et choix de course (`gp.direct`), ni aucune commande du monde (compteur
+  // d'événements). Le moindre changement vide la mémoire. Le bilan d'un ordre (`bilanOrdre`) n'y passe pas : il rejoue la course sans l'ordre.
+  const memoire = useRef({ cle: '', apercus: new Map<number, ApercuCourse | null>() });
+  const apercu = (k: number): ApercuCourse | null => {
+    const cle = `${m.compteurs['evt'] ?? 0}|${JSON.stringify(gp.direct ?? null)}`, mem = memoire.current;
+    if (mem.cle !== cle) { mem.cle = cle; mem.apercus.clear(); instantanes.current.clear(); }
+    if (!mem.apercus.has(k)) mem.apercus.set(k, apercuGrandPrix(m, gpId, k));
+    return mem.apercus.get(k)!;
+  };
+  // D-206 : temps cumulés de chaque voiture à la fin des tours déjà vus (derniers tours, tendance des écarts).
   const instantanes = useRef(new Map<number, Record<string, number>>());
+  const a = apercu(tour);
   const tempsAu = (k: number): Record<string, number> | null => {
     if (k < 0) return null;
     let x = instantanes.current.get(k);
     if (!x) {
-      const ap = k === a?.tour ? a : apercuGrandPrix(m, gpId, k);
+      const ap = apercu(k);
       if (!ap) return null;
       x = Object.fromEntries(Object.entries(ap.etat.voitures).map(([id, v]) => [id, v.temps]));
       instantanes.current.set(k, x);
@@ -173,7 +183,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     let p = precedent.current;
     const nouveaux: Fait[] = [];
     if (p) for (let k = p.tour + 1; k <= a.tour; k++) {
-      const x = k === a.tour ? a : apercuGrandPrix(m, gpId, k)!;
+      const x = apercu(k)!;
       nouveaux.push(...faitsDuTour(p, x, nosPilotes, court, duelCompte));
       p = x;
     }

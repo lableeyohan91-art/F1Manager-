@@ -1389,3 +1389,18 @@ Aucun code à ce stade.
   fin de course : +0,19 place chez Haas, rien chez Alpine.
 - **Défavorable** (pluie) : sorties de piste +0,04 à +0,14 par course ; sous une pluie jusqu'à l'arrivée, le joueur qui anticipe garde
   ≈ 6 places d'avance sur l'automatique.
+
+## [Rangement des décisions, écran de course plus réactif, version 1.47] — 05/12/2026
+
+### Modifié
+- Journal des décisions rangé (D-270) : un seul tableau avec une colonne « Statut », et la liste des **points ouverts** en tête de
+  `docs/decisions.md`. Texte des décisions inchangé ; les statuts revus sont listés à part, à confirmer par le porteur.
+- D-268 : dette d'énergie et Dépense de fin de course de l'IA validées par le porteur ; recalage de la batterie reporté.
+- Écran de course (audit du 04/12, point 4) : les états de la course déjà calculés sont gardés en mémoire tant qu'aucun ordre ne
+  change. Mesuré sur un processeur ralenti 6 fois (téléphone d'entrée de gamme), au tour 23 : ouvrir un panneau prend 34 à 66 ms au
+  lieu de 95 à 175 ms. La vitesse de lecture de la course ne change pas (6,5 s contre 6,6 s pour 23 tours) : elle était déjà limitée
+  par la durée minimale d'un tour à l'écran, et non par le calcul.
+
+### Ajouté
+- Test `tests/apercu-sans-effet.test.ts` : les lectures faites par l'écran de course ne modifient ni l'état mémorisé ni le monde.
+- Outil `tools/mesure-apercu.mts` : coût d'un calcul de course selon le tour.
