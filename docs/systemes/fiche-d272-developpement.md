@@ -158,4 +158,32 @@ fabriquer coûte plus cher que concevoir. C'est un sujet à part (point 7 du tes
 
 ## Résultats du banc (point 2)
 
-*(complété après la mesure)*
+Banc du 05/12, mesures **indicatives**. Il porte sur 6 graines × 6 saisons (2027-2032 ; grande réforme en 2031), avec le code de la
+1.50 (effet prévu corrigé). Les données brutes sont dans `docs/rapports/d272/donnees/banc-ambitieuse-*.md`.
+
+Rang constructeurs moyen de l'écurie étudiée, en « jamais » puis « toujours » ambitieuse. Écart négatif = l'ambitieuse fait mieux.
+Entre parenthèses : nombre de graines où « toujours » fait mieux.
+
+| Saison | Tête (meilleure au départ) | Milieu | Queue (dernière au départ) |
+| --- | --- | --- | --- |
+| 2027 (2e année du règlement 2026) | 2,2 → 2,0 (1/6) | 7,0 → 6,8 (1/6) | 9,2 → 9,8 (1/6) |
+| 2028 | 3,2 → 2,5 (2/6) | 7,7 → 7,2 (3/6) | 9,5 → 9,7 (2/6) |
+| 2029 (règlement mûr) | **2,3 → 3,2** (1/6) | 7,0 → 6,5 (2/6) | 9,3 → 9,5 (1/6) |
+| 2030 (règlement mûr) | **4,5 → 5,2** (2/6) | 7,5 → 7,0 (4/6) | 8,0 → 7,2 (2/6) |
+| 2031 (réforme) | **6,3 → 4,8** (3/6) | **9,2 → 7,0** (5/6) | **5,8 → 4,0** (3/6) |
+| 2032 (2e année) | **9,2 → 6,5** (3/6) | 8,8 → 8,3 (3/6) | **6,3 → 4,2** (4/6) |
+| Moyenne sur 6 saisons | 4,61 → 4,03 | 7,86 → 7,14 | 8,03 → 7,39 |
+
+**Lecture** (6 graines : tendances, pas des preuves)
+
+- **Aujourd'hui, l'ambitieuse est payante en moyenne pour tout le monde** : environ 0,6 à 0,7 place de mieux sur 6 saisons, quelle que
+  soit la position de l'écurie. Le constat du testeur est confirmé.
+- **L'avantage est concentré sur la réforme.** En 2031-2032, l'ambitieuse fait gagner 1,5 à 2,7 places, à toutes les écuries. Sur un
+  règlement mûr, elle ne rapporte presque rien. Pour l'écurie de tête, elle **coûte** même (2029-2030 : 0,7 à 0,9 place de moins).
+- **La dernière écurie n'en profite pas au début** (2027-2029 : légèrement moins bien). Elle en profite à la réforme. Le critère
+  « retard sur la meilleure pièce » ne se vérifie donc pas tel quel. Le critère « jeunesse du règlement », lui, est net.
+- **Conséquence pour la proposition** : appuyer d'abord le multiplicateur de réussite sur la **jeunesse du règlement** ; donner au
+  retard un poids secondaire ; et baisser l'avantage général. Le double comptage de la soufflerie explique une partie de cet avantage.
+  La fourchette × 1,3 à × 2,3 reste à caler sur un second banc, une fois les règles écrites.
+- **Question 2-a révisée** : je recommande un seul critère principal, la jeunesse du règlement (fort les deux premières saisons, faible
+  ensuite), plutôt que deux.

@@ -1418,3 +1418,16 @@ Aucun code à ce stade.
 - L'outil de diagnostic (`#diagnostic`) n'est plus dans la version publiée (D-271) : il montrait les caractéristiques cachées et
   modifiait l'état sans commande. Il reste disponible en développement.
 - Les 12 décisions prises par délégation ou carte blanche sont validées par le porteur (D-271) ; elles sortent des points ouverts.
+
+## [Effet prévu juste pour l'aéro, version 1.50] — 05/12/2026
+
+### Modifié
+- Effet prévu d'un projet (D-272, point 5, porteur : « prise en compte de la soufflerie ») : il compte désormais le bonus des heures
+  de soufflerie et le gain des variantes CFD que la pièce devrait recevoir. Pour les pièces aéro normales, l'écart entre le prévu et
+  le conçu passe de +0,49 à +0,11 point d'efficacité ; les pièces mécaniques ne changent pas. L'IA choisit ses projets avec le même
+  calcul. Rapport : `docs/rapports/d272/rapport.md` (équilibre sur 10 graines × 10 saisons : pas d'effet net au-delà du bruit).
+- L'effet prévu d'une évolution ambitieuse reste celui d'une normale : traité avec le point 2 (fiche à valider).
+
+### Ajouté
+- Fiche à valider `docs/systemes/fiche-d272-developpement.md` (points 2, 3 et 4 du bilan du testeur) avec le banc de l'évolution
+  ambitieuse (`tools/banc-ambitieuse.mts`) et la mesure précise prévu / conçu (`tools/diagnostic-prevu-precis.mts`).
