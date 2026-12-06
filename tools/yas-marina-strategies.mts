@@ -9,6 +9,9 @@ import { resolve } from 'node:path';
 const racine = resolve('.');
 const eng = await import(`${racine}/src/engine/index.ts`);
 const { lireDonneesGrille2026 } = await import(`${racine}/src/platform/node/donnees.ts`);
+const balC = await import(`${racine}/src/engine/balance/course.ts`);
+// Variantes de diagnostic : STRAT_<clé>=valeur modifie STRATEGIES_VARIEES (ex. STRAT_parArretOffensif=0).
+for (const [k, v] of Object.entries(process.env)) if (k.startsWith('STRAT_')) (balC.STRATEGIES_VARIEES as Record<string, unknown>)[k.slice(6)] = Number(v);
 const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
 const ng = Number(process.argv[2] ?? 8), ecurie = process.argv[3] ?? 'eq_mclaren';
 const fr = (x: number, d = 2) => x.toFixed(d).replace('.', ',');
@@ -29,7 +32,7 @@ for (let g = 1; g <= ng; g++) {
   const m = sc.creerMonde(g), mo = sc.creerMoteur();
   mo.avancer(m, 2);
   const gps = (Object.values(m.tables['grandsprix']) as any[]).sort((a, b) => a.manche - b.manche);
-  const der = gps[gps.length - 1]; der.circuit = 'cir_yasmarina';
+  const der = gps[gps.length - 1]; der.circuit = process.env.CIRCUIT ?? 'cir_yasmarina';
   let a0: any = null;
   for (let s = 0; s < 80 && !a0; s++) { if (der.termine) break; a0 = eng.apercuGrandPrix(m, der.id, 0); if (!a0) mo.avancer(m, 1); }
   if (!a0) { process.stderr.write(`graine ${g} : course introuvable\n`); continue; }
