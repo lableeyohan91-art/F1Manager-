@@ -63,3 +63,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.53 | 05/12/2026 | `e7b6961` | Mercato sans changement de titulaire pendant la saison (D-275) ; budget de pièces qui ne devient plus négatif tout seul (D-277) ; fiche des duels (D-278, à relire) |
 | 1.54 | 05/12/2026 | `124e3c4` | Duels en face-à-face, lot 1 : plan d'attaque contre réponse en défense, choix dans Tactiques (D-278, à relire) |
 | 1.55 | 06/12/2026 | `1871e69` | Panneau de duel en direct (D-280) ; allers-retours mesurés, objectif de dépassements assoupli (D-279) |
+| 1.56 | 06/12/2026 | `efc2561` | Duels : habitude des pilotes et contres plus forts, bien lire l'adversaire fait gagner des places (D-281) |
