@@ -1515,3 +1515,23 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - Banc 6 graines : 52,2 → 45,7 dépassements par course (objectif 30–40 **non atteint**) ; aucun plan dominant ; gain d'un joueur qui
   choisit bien **non démontré** (il faudra le panneau de duel du lot 2). Équilibre 10 × 10 : écarts proches du bruit, mais
   penchant vers un peu plus de dominations (7 % → 12 %). Suite complète 754 sur 754. Rapport : `docs/rapports/d278/rapport.md`.
+
+## [Panneau de duel en direct, version 1.55] — 06/12/2026
+
+### Ajouté
+- Panneau de duel (D-280, porteur : « 4 et 4, sans pause ») : dans la course en direct, la carte d'un pilote en duel montre
+  l'adversaire, la pression, ce que l'adversaire a joué au dernier tour, et quatre boutons pour choisir le plan (ou la réponse) du tour
+  suivant. Sans choix, le pilote décide ; la course ne s'arrête pas. Même commande que les autres ordres de course.
+- Mesure des allers-retours (D-279) : `tools/mesure-reprises.mts`.
+
+### Modifié
+- Objectif de dépassements assoupli par le porteur (D-279) : environ 46 par course, à condition que ce soient de vrais gains de place.
+- Alertes de duel du journal : elles renvoient au panneau de duel.
+
+### Corrigé
+- Les courses imaginées par le stratège écrivaient dans les relevés de duel de la vraie course (mesure seulement, le jeu n'était pas
+  touché) : la table des plans du rapport D-278 est refaite.
+
+### Mesuré
+- 94 % des dépassements tiennent au moins 2 tours ; 6 % sont repris aussitôt (3 % avec l'ancien tirage). Rapport :
+  `docs/rapports/d279/rapport.md`.

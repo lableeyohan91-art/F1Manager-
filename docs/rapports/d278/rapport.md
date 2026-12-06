@@ -88,22 +88,26 @@ Une écurie de milieu de grille (`eq_alpine`) impose un plan ou une réponse tou
 
 ### Table des plans (toutes les voitures, 4 premières courses de chaque graine)
 
+**Correction du 06/12.** La première version de cette table comptait aussi les courses imaginées par le stratège pour ses
+prévisions, et pas seulement la vraie course : environ dix fois trop de tours de duel. Le défaut ne touchait que la mesure, pas le
+jeu. La table ci-dessous est la version corrigée (`donnees/banc-lot1-v3.md`). Les autres parties du banc ne changent pas.
+
 Chaque case donne la part des tours de duel où l'attaquant passe, avec le nombre de tours entre parenthèses.
 
 | Plan \ réponse | couvrir | sortie | rythme | batterie | ensemble |
 | --- | --- | --- | --- | --- | --- |
-| freinage | 1 % (7343) | 8 % (6318) | 9 % (3834) | 3 % (545) | 5 % |
-| croisement | 8 % (4418) | 2 % (3151) | 5 % (2029) | 1 % (287) | 5 % |
-| pression | 1 % (1121) | 1 % (1087) | 1 % (572) | 2 % (84) | 1 % |
-| tout donner | 4 % (473) | 9 % (485) | 4 % (311) | 1 % (296) | 5 % |
+| freinage | 1 % (586) | 5 % (480) | 3 % (313) | 4 % (23) | 3 % (1402) |
+| croisement | 7 % (374) | 0 % (280) | 2 % (145) | 0 % (11) | 4 % (810) |
+| pression | 3 % (127) | 0 % (108) | 0 % (45) | 0 % (8) | 1 % (288) |
+| tout donner | 5 % (37) | 7 % (30) | 0 % (35) | 0 % (20) | 3 % (122) |
 
 **Lecture**
 
-- La table joue son rôle de « pierre-feuille-ciseaux » : chaque plan a une réponse qui l'arrête (1 à 2 %) et une qui le laisse passer
-  (8 à 9 %). Aucun plan ne gagne plus de 40 % des duels. L'objectif « pas de plan dominant » est tenu.
-- **Défavorable : les duels sont très nombreux.** Il y a environ 1 000 tours de duel par course, parce que la grille roule groupée.
-  La fiche visait 8 à 15 **duels** (paires) par course. Ce nombre n'est pas encore compté, car le banc compte des tours, pas des
-  paires. Pour le panneau du lot 2, il faudra choisir quels duels montrer.
+- La table joue son rôle de « pierre-feuille-ciseaux ». Le freinage passe contre la sortie, mais pas contre « couvrir » (5 % contre
+  1 %). Le croisement passe contre « couvrir », mais pas contre la sortie (7 % contre 0 %). Aucun plan ne domine.
+- **Environ 110 tours de duel par course**, toutes voitures confondues (2 622 sur 24 courses). Chaque tour de duel ne fait passer que
+  3 % des attaquants : un duel se gagne sur plusieurs tours.
+- **Défavorable : les échantillons sont petits** pour « batterie » et « tout donner » (11 à 37 tours) : ces cases sont peu fiables.
 - **Défavorable : la pression** ne passe que dans 1 % des tours, par construction. Sa valeur passe par les fautes qu'elle provoque, et
   le banc ne les isole pas encore.
 
