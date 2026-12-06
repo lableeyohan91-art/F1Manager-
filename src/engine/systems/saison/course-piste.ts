@@ -660,6 +660,8 @@ function resoudreDuel(e: EtatCourse, v: EtatVoiture, p: Partant, devant: string,
     perteS = PISTE.perteAccrochageS;
     if (f.chance(DEGATS.aileronSurAccrochage)) v.aileronAbime = true;
   }
+  // D-282 : la réponse a battu le plan : l'attaquant est repoussé (temps perdu, duel plus près du décrochage).
+  if (!passe && effetFaceAFace(plan, rep) < 0) { perteS += DUEL2.perteContreS; v.duelTours = (v.duelTours ?? 0) + DUEL2.toursContre; }
   noter(passe);
   return { passe, perteS };
 }

@@ -193,6 +193,10 @@ export const DUEL2 = {
   bonusToutDonner: 0.2, coutToutDonner: 2, annuleBatterie: 1, coutDefenseBatterie: 1,
   perteCouvrirS: 0.15, perteSortieS: 0.1, accrochageFreinageCouvert: 0.03,
   styleRisque: 0.5, partLecture: 0.5, poidsTactique: 2,
+  /** D-282 (porteur, 06/12 : piste « B ») : une défense bien lue repousse l'attaquant. Quand la réponse bat le plan et que l'attaquant ne
+   * passe pas, il perd `perteContreS` s (il sort plus souvent de la seconde qui fait le duel) et son duel avance de `toursContre` tours
+   * de plus vers le décrochage. Avant : en défense, lire l'adversaire ne rapportait rien de mesurable (+0,09 place). s ; tours */
+  perteContreS: 0.3, toursContre: 1,
 };
 
 /**
