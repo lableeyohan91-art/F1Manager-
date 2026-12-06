@@ -179,6 +179,9 @@ export const DUEL2 = {
   actif: 1, avanceNetteS: 0.6, toursMax: 5, decrocheS: 0.5,
   /** D-279 (mesure seulement) : une place reprise par la voiture dépassée dans ce nombre de tours compte comme un aller-retour. tours */
   toursReprise: 2,
+  /** D-281 (lot 3) : un pilote qui décide seul rejoue son dernier choix de duel avec cette probabilité (habitude) : c'est ce qui rend la
+   * lecture de l'adversaire utile (joueur avec le panneau, muret de l'IA). Mêmes règles pour tous. probabilité */
+  habitude: 0.6,
   face: {
     freinage: { couvrir: -1, sortie: 1, rythme: 1, batterie: 0.5 },
     croisement: { couvrir: 1, sortie: -1, rythme: 0.5, batterie: 0 },

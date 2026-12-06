@@ -570,6 +570,8 @@ function choisirPlan(v: EtatVoiture, p: Partant, vd: EtatVoiture, t: number, tir
   const choix = duelDuTour(p, t)?.plan ?? p.consignes.planDuel;
   if (choix && choix !== 'auto' && possible(choix)) return choix;
   const f = tirage(`${v.id}|P${t}`);
+  // D-281 : habitude : le pilote rejoue souvent son dernier plan (s'il est encore possible ; « pression » pleine ne se rejoue pas).
+  if (v.dernierPlan && possible(v.dernierPlan) && !(v.dernierPlan === 'pression' && (v.pression ?? 0) >= DUEL2.pressionMax) && f.chance(DUEL2.habitude)) return v.dernierPlan;
   // Lecture : le muret a vu la dernière réponse de l'adversaire et joue le plan qui la bat le mieux.
   if (vd.derniereReponse && f.chance((p.reactionMuret ?? 0) * DUEL2.partLecture)) {
     const rep = vd.derniereReponse;
@@ -593,6 +595,8 @@ function choisirReponse(vd: EtatVoiture, pd: Partant, v: EtatVoiture, cle: strin
   const choix = duelDuTour(pd, t)?.reponse ?? pd.consignes.reponseDuel;
   if (choix && choix !== 'auto' && possible(choix)) return choix;
   const f = tirage(cle);
+  // D-281 : habitude (voir choisirPlan).
+  if (vd.derniereReponse && possible(vd.derniereReponse) && f.chance(DUEL2.habitude)) return vd.derniereReponse;
   if (v.dernierPlan && v.dernierPlan !== 'pression' && f.chance((pd.reactionMuret ?? 0) * DUEL2.partLecture)) {
     const plan = v.dernierPlan;
     return REPONSES.filter(possible).sort((a, b) => effetFaceAFace(plan, a) - effetFaceAFace(plan, b))[0]!;

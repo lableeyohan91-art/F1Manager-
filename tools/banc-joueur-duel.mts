@@ -14,6 +14,8 @@ const racine = resolve('.');
 const eng = await import(`${racine}/src/engine/index.ts`);
 const piste = await import(`${racine}/src/engine/systems/saison/course-piste.ts`);
 const { lireDonneesGrille2026 } = await import(`${racine}/src/platform/node/donnees.ts`);
+const bal = await import(`${racine}/src/engine/balance/course.ts`);
+if (process.env.HABITUDE !== undefined) bal.DUEL2.habitude = Number(process.env.HABITUDE);
 const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
 const ng = Number(process.argv[2] ?? 4), nc = Number(process.argv[3] ?? 8), ecurie = process.argv[4] ?? 'eq_alpine';
 const fr = (x: number, d = 2) => x.toFixed(d).replace('.', ',');
@@ -83,7 +85,7 @@ for (let g = 1; g <= ng; g++) {
 }
 const moy = (x: number[]) => x.reduce((a, b) => a + b, 0) / Math.max(1, x.length);
 const ecartType = (x: number[]) => { const mu = moy(x); return Math.sqrt(moy(x.map((v) => (v - mu) ** 2))); };
-const out = [`# Joueur simulé avec le panneau de duel — ${ng} graines × ${nc} courses, écurie ${ecurie}`, '',
+const out = [`# Joueur simulé avec le panneau de duel — ${ng} graines × ${nc} courses, écurie ${ecurie}, habitude ${bal.DUEL2.habitude}`, '',
   'Place moyenne des deux pilotes à l\'arrivée (plus petit = mieux ; un abandon compte comme une place après la dernière). Points : barème 25-18-15… des deux pilotes.', '',
   '| Joueur | Choix donnés par course | Place moyenne | Écart contre « pilote » | Points par course | Écart de points |', '| --- | --- | --- | --- | --- | --- |'];
 const ref = res['pilote']!;
