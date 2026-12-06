@@ -187,7 +187,8 @@ export const DUEL2 = {
     croisement: { couvrir: 1, sortie: -1, rythme: 0.5, batterie: 0 },
     tout_donner: { couvrir: 0.4, sortie: 0.4, rythme: 0.4, batterie: 0 },
   },
-  bonusGagnant: 0.2, malusPerdant: 0.2, parCranPression: 0.06, pressionMax: 3,
+  // D-281 (lot 3) : 0,2 et 0,2 → 0,8 et 0,4 : avec 0,2, lire l’adversaire ne rapportait rien de mesurable (−0,03 place par course).
+  bonusGagnant: 0.8, malusPerdant: 0.4, parCranPression: 0.06, pressionMax: 3,
   erreurParCran: 0.1, erreurSangFroid: 0.05, perteErreurS: 1.0,
   bonusToutDonner: 0.2, coutToutDonner: 2, annuleBatterie: 1, coutDefenseBatterie: 1,
   perteCouvrirS: 0.15, perteSortieS: 0.1, accrochageFreinageCouvert: 0.03,
