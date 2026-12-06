@@ -115,7 +115,7 @@ RÉSULTATS_EQUILIBRE
 
 | Objectif | État |
 | --- | --- |
-| 30 à 40 dépassements par course | **Non atteint** (45,7) |
+| ~~30 à 40 dépassements par course~~ | Objectif remplacé par D-279 (06/12) : environ 46 acceptés, à condition que ce soient de vrais gains de place, pas des allers-retours (à mesurer) |
 | 8 à 15 duels par course | **Non mesuré** (le banc compte des tours de duel) |
 | +0,5 à +1 place pour un joueur qui choisit bien | **Non démontré** (il faut le panneau, lot 2) |
 | Défense mesurable (> 0,2 place sauvée par course) | **Non mesuré** |
