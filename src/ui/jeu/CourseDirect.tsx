@@ -12,6 +12,7 @@ import { PisteDirect } from './PisteDirect';
 import { MeteoDirect } from './MeteoDirect';
 import { StrategiePlans } from './StrategiePlans';
 import { allureDe, CommandesCourse, toursDepense, type OngletCommandes } from './CommandesCourse';
+import { PanneauDuel } from './PanneauDuel';
 import { CONSIGNES, DEGATS, RESSOURCES } from '../../engine/balance/course';
 import { imageDecor, imageFond } from './Fonds';
 import { PreparationCourse, type OngletPrep } from './PreparationCourse';
@@ -72,9 +73,9 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     if ((b.consigne?.cede ?? 0) > (a.consigne?.cede ?? 0)) f.push({ tour: t, texte: `${court(id)} laisse passer son coéquipier (consigne d'équipe)` });
     if (b.consigne?.desobeit && !a.consigne?.desobeit) f.push({ tour: t, alerte: true, texte: `${court(id)} refuse la consigne d'équipe (${b.consigne.desobeit.situation === 'attaque' ? 'il attaque son coéquipier' : b.consigne.desobeit.situation === 'ceder' ? 'il ne le laisse pas passer' : 'il ne décale pas son arrêt'}) !` });
     // D-252 : un duel s'ouvre (attaque) ou une voiture ouvre un duel contre nous (défense).
-    if (enDuelDe(b) && !enDuelDe(a)) f.push({ tour: t, alerte: duelCompte(id, apres.etat.ordre[pb - 2] ?? '', id, t), texte: `Duel : ${court(id)} attaque ${court(apres.etat.ordre[pb - 2] ?? '')} — attaque forte et batterie décident (batterie ${Math.round((100 * b.reserve) / RESSOURCES.reserveBatterie)} %)` });
+    if (enDuelDe(b) && !enDuelDe(a)) f.push({ tour: t, alerte: duelCompte(id, apres.etat.ordre[pb - 2] ?? '', id, t), texte: `Duel : ${court(id)} attaque ${court(apres.etat.ordre[pb - 2] ?? '')} — choisissez son plan d’attaque dans sa carte (batterie ${Math.round((100 * b.reserve) / RESSOURCES.reserveBatterie)} %)` });
     const poursuivant = apres.etat.ordre[pb];
-    if (poursuivant && !nosPilotes.includes(poursuivant) && enDuelDe(apres.etat.voitures[poursuivant]!) && !enDuelDe(avant.etat.voitures[poursuivant] ?? apres.etat.voitures[poursuivant]!)) f.push({ tour: t, alerte: duelCompte(poursuivant, id, id, t), texte: `Duel : ${court(poursuivant)} attaque ${court(id)} — défense « toujours » et batterie pour résister` });
+    if (poursuivant && !nosPilotes.includes(poursuivant) && enDuelDe(apres.etat.voitures[poursuivant]!) && !enDuelDe(avant.etat.voitures[poursuivant] ?? apres.etat.voitures[poursuivant]!)) f.push({ tour: t, alerte: duelCompte(poursuivant, id, id, t), texte: `Duel : ${court(poursuivant)} attaque ${court(id)} — choisissez sa réponse dans sa carte` });
     // D-265 : sortie de piste due aux pneus (événement avec sa cause) ; risque devenu élevé : retour en ×1, l'ingénieur prévient.
     if ((b.sorties ?? 0) > (a.sorties ?? 0)) f.push({ tour: t, alerte: true, texte: `${court(id)} sort de la piste : pneus ${LIB_GOMME[b.composes[b.relais] ?? ''] ?? ''} sur piste ${motHumidite(humidite(apres.etat, t))}${b.derniereSortie?.abandon ? ' — accident, abandon' : ' — tête-à-queue, il repart'}` });
     const nsA = niveauSortie(avant, id), nsB = niveauSortie(apres, id);
@@ -190,6 +191,8 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     // D-203, lot 9 : bilan vrai de chaque ordre, 5 tours après (et à l'arrivée) : la même course rejouée sans lui.
     (gp.direct?.ordres ?? []).forEach((o, i) => {
       if (!nosPilotes.includes(o.pilote)) return;
+      // D-280 : un choix de duel d'un tour n'a pas de bilan (il y en aurait un par tour de duel).
+      if (o.duelTour && !o.arret && !o.prolonger && !o.garderPneus && !o.consignes && !o.planRestant) return;
       for (const [cle, quand] of [[`${i}|5`, o.tour + 5], [`${i}|fin`, a.tours]] as const) {
         if (bilans.current.has(cle) || a.tour < quand || (cle.endsWith('|5') && quand >= a.tours)) continue;
         bilans.current.add(cle);
@@ -542,7 +545,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
             <section key={id} class={`ce-carte ${v.enCourse ? '' : 'out'}`} style={{ '--ecurie': couleurDe(id) } as Record<string, string>}>
               <div class="ce-carte-tete">
                 <Portrait p={personne(m, id)} couleur="#fff" taille={36} />
-                <div><span class="ce-place">{v.enCourse ? `${place}${place === 1 ? 'er' : 'e'}` : 'Abandon'}</span><span class="ce-pilote">{court(id)}{v.aileronAbime ? <small class="alerte"> ⚠ aileron</small> : null}{v.enCourse && enDuelDe(v) ? <small class="ce-duel" title="Duel avec la voiture devant : attaque forte et batterie décident"> ⚔ attaque</small> : null}{v.enCourse && ordre[place] && enDuelDe(a.etat.voitures[ordre[place]!]!) ? <small class="ce-duel def" title="Duel avec la voiture derrière : défense et batterie décident"> 🛡 défend</small> : null}{v.enCourse && v.modeDepassement ? <small class="ce-duel" title={v.train ? 'Mode dépassement : à moins d’une seconde de la voiture devant ; mais elle l’a aussi (train) : il ne l’aide pas à doubler' : 'Mode dépassement : à moins d’une seconde de la voiture devant, plus de chances de doubler (coûte de la batterie)'}> ⚡ mode dépass.{v.train ? ' · train' : ''}</small> : null}</span></div>
+                <div><span class="ce-place">{v.enCourse ? `${place}${place === 1 ? 'er' : 'e'}` : 'Abandon'}</span><span class="ce-pilote">{court(id)}{v.aileronAbime ? <small class="alerte"> ⚠ aileron</small> : null}{v.enCourse && enDuelDe(v) ? <small class="ce-duel" title="Duel avec la voiture devant : plan d’attaque dans le panneau de duel"> ⚔ attaque</small> : null}{v.enCourse && ordre[place] && enDuelDe(a.etat.voitures[ordre[place]!]!) ? <small class="ce-duel def" title="Duel avec la voiture derrière : réponse dans le panneau de duel"> 🛡 défend</small> : null}{v.enCourse && v.modeDepassement ? <small class="ce-duel" title={v.train ? 'Mode dépassement : à moins d’une seconde de la voiture devant ; mais elle l’a aussi (train) : il ne l’aide pas à doubler' : 'Mode dépassement : à moins d’une seconde de la voiture devant, plus de chances de doubler (coûte de la batterie)'}> ⚡ mode dépass.{v.train ? ' · train' : ''}</small> : null}</span></div>
                 {v.enCourse && tb && (
                   <div class="ce-resume">
                     <span title="Carburant jusqu'à l'arrivée avec la consigne en cours" class={tb.carburantMargeTours >= 0 ? 'ok' : 'ko'}>⛽ {tb.carburantMargeTours >= 0 ? '+' : ''}{tb.carburantMargeTours.toLocaleString('fr-FR')} t.</span>
@@ -550,6 +553,9 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                   </div>
                 )}
               </div>
+              {/* D-280 : panneau de duel (sans pause ; sans choix, le pilote décide). */}
+              <PanneauDuel a={a} id={id} ordres={gp.direct?.ordres ?? []} tourSuivant={ordreSuivant} court={court}
+                choisir={(dt, texte) => { ordonner(id, { duelTour: dt }, texte); }} />
               {v.enCourse && tb && (
                 <div class="ce-jauges">
                   <button class="ce-jauge" onClick={() => ouvrir('stand', id)} title="Pneus : changer au prochain passage">

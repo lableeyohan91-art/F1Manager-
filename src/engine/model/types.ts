@@ -784,7 +784,10 @@ export interface Neutralisation { type: 'sc' | 'vsc' | 'rouge'; tour: number; to
  * Phase 13e : ordre donné en direct pour un pilote, appliqué au début du tour `tour` : rentrer au stand à la fin de ce tour pour chausser
  * `arret`, ou changer des consignes.
  */
-export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie' | 'intermediaire'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; /** D-236 : rester en piste ce tour (proposition du stratège refusée). */ rester?: boolean; /** D-240 : changer l'aileron avant au prochain arrêt (une réserve est consommée). */ aileron?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant' | 'duel' | 'attaque' | 'defense'>>;
+export interface OrdreCourse { tour: number; pilote: string; arret?: 'tendre' | 'moyen' | 'dur' | 'pluie' | 'intermediaire'; /** rester dehors : retarder le prochain arrêt prévu de ce nombre de tours */ prolonger?: number; /** garder ces pneus malgré la météo (jusqu'au prochain ordre d'arrêt) */ garderPneus?: boolean; /** D-236 : rester en piste ce tour (proposition du stratège refusée). */ rester?: boolean; /** D-240 : changer l'aileron avant au prochain arrêt (une réserve est consommée). */ aileron?: boolean; consignes?: Partial<Pick<ConsignesCourse, 'conduite' | 'pneus' | 'batterie' | 'carburant' | 'duel' | 'attaque' | 'defense' | 'planDuel' | 'reponseDuel'>>;
+  /** D-280 : choix du panneau de duel pour ce seul tour (plan si le pilote attaque, réponse s'il défend) ; le tour suivant, sans nouveau
+   * choix, le pilote décide (ou la consigne de duel permanente). */
+  duelTour?: { plan?: PlanDuel; reponse?: ReponseDuel };
   /** D-234 : nouvelle fin de course : `arretDans` tours encore sur les pneus actuels (0 : pas d'autre arrêt, jusqu'à l'arrivée), puis les
    * relais `composes` / `relais` (somme = tours restants). */
   planRestant?: { arretDans: number; composes: string[]; relais: number[] } }

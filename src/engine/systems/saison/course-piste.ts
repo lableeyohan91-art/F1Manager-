@@ -173,6 +173,9 @@ export interface EtatCourse {
   tour: number; tours: number; tempsS: number; ordre: string[]; voitures: Record<string, EtatVoiture>;
   /** D-278 : bilan des tours de duel joués (plan|réponse → tours, places prises), pour la mesure et le récit. */
   statsDuels?: Record<string, { n: number; passe: number }>;
+  /** D-279 : dépassements en piste (hors arrêts et consignes d'équipe) et allers-retours : place reprise par la voiture dépassée dans
+   * les `DUEL2.toursReprise` tours. `derniers` : dernier tour où « attaquant>défenseur » a eu lieu (une entrée par paire). */
+  reprises?: { passes: number; reprises: number; derniers: Record<string, number> };
   /** 13c-1 : neutralisation en cours, neutralisations de la course, tour d'une voiture de sécurité pour débris (null : aucune). */
   neutralisation?: { type: Neutralisation['type']; toursRestants: number };
   neutralisations: Neutralisation[];
@@ -474,6 +477,7 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
             if (td.perteS > 0) { e.voitures[devant]!.temps += td.perteS; e.voitures[devant]!.usureEq = (e.voitures[devant]!.usureEq ?? 0) + td.usure; }
           }
         }
+        if (passe && !devantAuxStands) noterDepassement(e, id, devant, t);
         if (passe) {
           // Passe la voiture devant, puis celles, juste devant, qui sont aussi dans la voie des stands et en ressortent derrière elle
           // (avant : une voiture restait bloquée derrière une autre qui s'arrêtait, et perdait tout un arrêt sans s'arrêter).
@@ -519,6 +523,15 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
 }
 
 /** D-252 : la voiture est en duel avec celle de devant (assez de tours de suite à moins de `DUEL.ecartS`). */
+/** D-279 : compte un dépassement en piste et, s'il reprend une place perdue il y a peu, un aller-retour. */
+function noterDepassement(e: EtatCourse, attaquant: string, defenseur: string, t: number): void {
+  if (e.projection) return; // course imaginée par le stratège : elle partage le relevé de la vraie course
+  const r = (e.reprises ??= { passes: 0, reprises: 0, derniers: {} });
+  r.passes++;
+  const avant = r.derniers[`${defenseur}>${attaquant}`];
+  if (avant !== undefined && t - avant <= DUEL2.toursReprise) r.reprises++;
+  r.derniers[`${attaquant}>${defenseur}`] = t;
+}
 export function enDuelDe(v: EtatVoiture): boolean { return (v.duelTours ?? 0) >= DUEL.toursMin; }
 
 /* ===================================================================== D-278 : duels en face-à-face */
@@ -543,10 +556,18 @@ function tirerPoids<T extends string>(f: Flux, poids: Record<T, number>): T {
   return cles[cles.length - 1]!;
 }
 
+/** D-280 : choix du panneau de duel donné pour le tour `t` (le dernier ordre de ce tour l'emporte). */
+function duelDuTour(p: Partant, t: number): OrdreCourse['duelTour'] {
+  let r: OrdreCourse['duelTour'];
+  for (const o of p.ordres ?? []) if (o.tour === t && o.duelTour) r = { ...r, ...o.duelTour };
+  return r;
+}
+
 /** Plan de l'attaquant : celui du joueur s'il l'a fixé, sinon le choix du pilote et du muret (même règle pour tous). */
 function choisirPlan(v: EtatVoiture, p: Partant, vd: EtatVoiture, t: number, tirage: (cle: string) => Flux): PlanDuel {
   const possible = (x: PlanDuel) => x !== 'tout_donner' || batteriePermise(p, v, DUEL2.coutToutDonner);
-  const choix = p.consignes.planDuel;
+  // D-280 : un choix du panneau de duel pour ce tour passe avant la consigne permanente.
+  const choix = duelDuTour(p, t)?.plan ?? p.consignes.planDuel;
   if (choix && choix !== 'auto' && possible(choix)) return choix;
   const f = tirage(`${v.id}|P${t}`);
   // Lecture : le muret a vu la dernière réponse de l'adversaire et joue le plan qui la bat le mieux.
@@ -567,9 +588,9 @@ function choisirPlan(v: EtatVoiture, p: Partant, vd: EtatVoiture, t: number, tir
 }
 
 /** Réponse du défenseur : celle du joueur s'il l'a fixée, sinon le choix du pilote et du muret. */
-function choisirReponse(vd: EtatVoiture, pd: Partant, v: EtatVoiture, cle: string, tirage: (cle: string) => Flux, finDeCourse: boolean): ReponseDuel {
+function choisirReponse(vd: EtatVoiture, pd: Partant, v: EtatVoiture, cle: string, tirage: (cle: string) => Flux, finDeCourse: boolean, t: number): ReponseDuel {
   const possible = (x: ReponseDuel) => x !== 'batterie' || batteriePermise(pd, vd, DUEL2.coutDefenseBatterie);
-  const choix = pd.consignes.reponseDuel;
+  const choix = duelDuTour(pd, t)?.reponse ?? pd.consignes.reponseDuel;
   if (choix && choix !== 'auto' && possible(choix)) return choix;
   const f = tirage(cle);
   if (v.dernierPlan && v.dernierPlan !== 'pression' && f.chance((pd.reactionMuret ?? 0) * DUEL2.partLecture)) {
@@ -598,13 +619,14 @@ function resoudreDuel(e: EtatCourse, v: EtatVoiture, p: Partant, devant: string,
   const vd = e.voitures[devant]!;
   if ((v.duelTours ?? 0) > DUEL.toursMin + DUEL2.toursMax) { v.duelTours = 0; v.pression = 0; return { passe: false, perteS: DUEL2.decrocheS }; }
   const plan = choisirPlan(v, p, vd, t, tirage);
-  const rep = choisirReponse(vd, pd, v, `${devant}|R${t}|${v.id}`, tirage, e.tours - t + 1 <= e.tours * DUEL.partDefense);
+  const rep = choisirReponse(vd, pd, v, `${devant}|R${t}|${v.id}`, tirage, e.tours - t + 1 <= e.tours * DUEL.partDefense, t);
   v.dernierPlan = plan; vd.derniereReponse = rep;
   if (rep === 'couvrir') vd.temps += DUEL2.perteCouvrirS;
   else if (rep === 'sortie') vd.temps += DUEL2.perteSortieS;
   else if (rep === 'batterie') vd.reserve -= DUEL2.coutDefenseBatterie;
   const f = tirage(`${v.id}|d${t}`);
-  const noter = (passe: boolean) => { const st = (e.statsDuels ??= {}); const x = (st[`${plan}|${rep}`] ??= { n: 0, passe: 0 }); x.n++; if (passe) x.passe++; };
+  // Les courses projetées (stratège) partagent ces relevés avec la vraie course (copie légère) : elles n'y écrivent rien.
+  const noter = (passe: boolean) => { if (e.projection) return; const st = (e.statsDuels ??= {}); const x = (st[`${plan}|${rep}`] ??= { n: 0, passe: 0 }); x.n++; if (passe) x.passe++; };
   if (plan === 'pression') {
     v.pression = Math.min(DUEL2.pressionMax, (v.pression ?? 0) + 1);
     const faute = DUEL2.erreurParCran * v.pression * Math.max(0, 1 + DUEL2.erreurSangFroid * (NOTE_DEFAUT - (pd.sangFroid ?? NOTE_DEFAUT)));

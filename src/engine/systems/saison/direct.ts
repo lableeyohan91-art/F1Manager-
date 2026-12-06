@@ -27,6 +27,13 @@ export function motifRefusOrdre(monde: Monde, auteur: string, prm: Record<string
   if (prm['prolonger'] !== undefined && (!Number.isInteger(Number(prm['prolonger'])) || Number(prm['prolonger']) < 1 || Number(prm['prolonger']) > 20)) return 'Rester dehors : de 1 à 20 tours.';
   const consignes = (prm['consignes'] ?? {}) as Record<string, unknown>;
   for (const [k, v] of Object.entries(consignes)) { const m = motifConsigne(k, v); if (m) return m; }
+  // D-280 : choix du panneau de duel pour ce seul tour.
+  const dt = prm['duelTour'] as { plan?: unknown; reponse?: unknown } | undefined;
+  if (dt !== undefined) {
+    if (!dt || (dt.plan === undefined && dt.reponse === undefined)) return 'Duel : un plan ou une réponse.';
+    if (dt.plan !== undefined && (dt.plan === 'auto' || motifConsigne('planDuel', dt.plan))) return 'Plan de duel : freinage, croisement, pression ou tout donner.';
+    if (dt.reponse !== undefined && (dt.reponse === 'auto' || motifConsigne('reponseDuel', dt.reponse))) return 'Réponse en duel : couvrir, sortie, rythme ou batterie.';
+  }
   // D-234 : nouvelle fin de course (plan restant) : tours sur les pneus actuels, puis relais ; somme = tours restants à partir de ce tour.
   const pr = prm['planRestant'] as { arretDans?: unknown; composes?: unknown; relais?: unknown } | undefined;
   if (pr !== undefined) {
@@ -39,7 +46,7 @@ export function motifRefusOrdre(monde: Monde, auteur: string, prm: Record<string
     const reste = tours - tour + 1;
     if ((pr.composes.length ? n : 0) + rel.reduce((a, b) => a + b, 0) !== (pr.composes.length ? reste : 0)) return `Le plan doit couvrir les ${reste} tours restants.`;
   }
-  if (prm['arret'] === undefined && prm['prolonger'] === undefined && prm['garderPneus'] === undefined && prm['rester'] === undefined && prm['aileron'] === undefined && pr === undefined && !Object.keys(consignes).length) return 'Ordre vide.';
+  if (prm['arret'] === undefined && prm['prolonger'] === undefined && prm['garderPneus'] === undefined && prm['rester'] === undefined && prm['aileron'] === undefined && pr === undefined && dt === undefined && !Object.keys(consignes).length) return 'Ordre vide.';
   return null;
 }
 
@@ -57,12 +64,14 @@ export const commandeOrdreCourse: DefinitionCommande = {
     if (c.parametres['aileron']) o.aileron = true;
     const consignes = c.parametres['consignes'] as OrdreCourse['consignes'] | undefined;
     if (consignes && Object.keys(consignes).length) o.consignes = consignes;
+    const dt = c.parametres['duelTour'] as OrdreCourse['duelTour'] | undefined;
+    if (dt) o.duelTour = { ...(dt.plan ? { plan: dt.plan } : {}), ...(dt.reponse ? { reponse: dt.reponse } : {}) };
     const pr = c.parametres['planRestant'] as OrdreCourse['planRestant'] | undefined;
     if (pr) o.planRestant = { arretDans: Number(pr.arretDans), composes: pr.composes.map(String), relais: pr.relais.map(Number) };
     (gp.direct ??= { ordres: [] }).ordres.push(o);
     ajouterEvenement(monde, {
       type: 'course.ordre', acteurs: [{ id: String(c.parametres['ecurie']), role: 'ecurie' }, { id: o.pilote, role: 'pilote' }, { id: c.auteur, role: 'decideur' }],
-      importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, tour: o.tour, ...(o.arret ? { arret: o.arret } : {}), ...(o.prolonger ? { prolonger: o.prolonger } : {}), ...(o.consignes ?? {}) },
+      importance: 1, visibilite: 'prive', contexte: { grandPrix: gp.id, tour: o.tour, ...(o.arret ? { arret: o.arret } : {}), ...(o.prolonger ? { prolonger: o.prolonger } : {}), ...(o.consignes ?? {}), ...(o.duelTour ? { duelPlan: o.duelTour.plan ?? '', duelReponse: o.duelTour.reponse ?? '' } : {}) },
     });
   },
 };

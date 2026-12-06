@@ -11,14 +11,14 @@ import { effetConsigne, tableauPilote, type EffetConsigne } from '../../engine';
 import { useMemo } from 'preact/hooks';
 
 /** D-278 : choix en duel (« auto » : le pilote et le muret décident). */
-const PLANS_DUEL = [
+export const PLANS_DUEL = [
   ['auto', 'Laisser le pilote décider', 'selon son style et la lecture du muret'],
   ['freinage', 'Attaque au freinage', 'plonge à l’intérieur ; risque d’accrochage si la porte est fermée'],
   ['croisement', 'Croisement', 'laisse plonger le défenseur et ressort mieux'],
   ['pression', 'Pression', `colle sans attaquer : la faute du défenseur devient plus probable, la prochaine attaque plus forte (${DUEL2.pressionMax} crans au plus)`],
   ['tout_donner', 'Tout donner', `${DUEL2.coutToutDonner} unités de batterie d’un coup (+${Math.round(DUEL2.bonusToutDonner * 100)} pts)`],
 ] as const;
-const REPONSES_DUEL = [
+export const REPONSES_DUEL = [
   ['auto', 'Laisser le pilote décider', 'selon son style et la lecture du muret'],
   ['couvrir', 'Couvrir l’intérieur', `ferme la porte (−${DUEL2.perteCouvrirS.toLocaleString('fr-FR')} s par tour)`],
   ['sortie', 'Défendre en sortie', `freine tôt, soigne la sortie (−${DUEL2.perteSortieS.toLocaleString('fr-FR')} s par tour)`],

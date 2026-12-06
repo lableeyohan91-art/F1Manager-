@@ -177,6 +177,8 @@ export const DUEL = { ecartS: 1, toursMin: 2, bonusAttaque: 0.25, bonusBatterie:
  */
 export const DUEL2 = {
   actif: 1, avanceNetteS: 0.6, toursMax: 5, decrocheS: 0.5,
+  /** D-279 (mesure seulement) : une place reprise par la voiture dépassée dans ce nombre de tours compte comme un aller-retour. tours */
+  toursReprise: 2,
   face: {
     freinage: { couvrir: -1, sortie: 1, rythme: 1, batterie: 0.5 },
     croisement: { couvrir: 1, sortie: -1, rythme: 0.5, batterie: 0 },

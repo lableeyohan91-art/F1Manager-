@@ -885,3 +885,18 @@ button.lien:hover { text-decoration: underline; }
 @keyframes sablier { 0%, 40% { transform: rotate(0); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
 .jeu-bandeau.calcul { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .sablier { animation: none; } }
+
+/* D-280 : panneau de duel dans la carte du pilote (course en direct). */
+.ce-panneau-duel { margin-top: 4px; display: flex; flex-direction: column; gap: 4px; }
+.ce-pd-bloc { padding: 4px 6px; border-radius: 8px; border: 1px solid #ffb020; background: rgba(255, 176, 32, .08); display: flex; flex-direction: column; gap: 3px; }
+.ce-pd-bloc.def { border-color: #6fb6ff; background: rgba(111, 182, 255, .08); }
+.ce-pd-bloc small { font-size: .72rem; line-height: 1.2; }
+.ce-pd-tete { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: .85rem; }
+.ce-pd-pression { display: inline-flex; gap: 3px; }
+.ce-pd-pression i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid currentColor; display: inline-block; }
+.ce-pd-pression i.plein { background: #ffb020; border-color: #ffb020; }
+.ce-pd-choix { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+.jeu .ce-pd-choix .btn, .jeu .ce-pd-choix .btn.principal { padding: 3px 0; font-family: var(--font); font-size: .72rem; min-width: 0; text-transform: none; letter-spacing: 0; box-shadow: none; }
+/* Une carte en duel prend sa hauteur naturelle (la colonne défile) : le panneau n'est jamais coupé. */
+.ce-carte:has(.ce-panneau-duel) { flex: 0 0 auto; }
+.ce-panneau-duel { flex: 0 0 auto; padding: 0 4px 4px; }
