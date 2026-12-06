@@ -111,3 +111,48 @@ Tous les indicateurs sont dans `donnees/equilibrage-comparaison.md`. La référe
 - **La défense seule n'est pas isolée.** Le lecteur attaque et défend à la fois.
 - Le panneau dit maintenant « Il a joué … (il le refait souvent) », pour que le joueur comprenne pourquoi la lecture marche.
 - Tests : suite complète **755 sur 755**.
+
+## Mesure complémentaire : écurie de tête, attaque seule, défense seule (06/12)
+
+Porteur : « go ». Même joueur simulé, mêmes 6 graines × 10 courses, avec deux joueurs de plus : **« attaque »**, qui lit
+l'adversaire seulement quand il attaque, et **« défense »**, qui le lit seulement quand il défend. Dans l'autre rôle, le pilote décide.
+Données : `donnees/joueur-duel-roles-alpine.md`, `donnees/joueur-duel-roles-mercedes.md`, `donnees/defense-alpine.md`.
+
+| Joueur | Alpine (milieu de grille) | Mercedes (tête de grille) |
+| --- | --- | --- |
+| lit partout | −0,42 (± 0,10) | +0,04 (± 0,11) : rien |
+| attaque seule | −0,26 (± 0,06) | −0,02 (± 0,04) : rien |
+| défense seule | +0,09 (± 0,10) : rien | +0,08 (± 0,11) : rien |
+| hasard | +0,39 (± 0,13) | +0,11 (± 0,14) : rien |
+
+(Place moyenne contre « le pilote décide » ; négatif = places gagnées.)
+
+**Lecture**
+
+- **Le gain vient de l'attaque.** En défense, lire l'adversaire ne rapporte rien de mesurable. **Objectif de la fiche D-278
+  « défense mesurable, plus de 0,2 place sauvée par course » : non atteint.**
+- **Une écurie de tête ne gagne rien, et ne perd rien non plus en jouant au hasard.** Elle est rarement en duel : une voiture nettement
+  plus rapide passe sans duel (D-279), et devant, elle a de l'avance. Ce n'est pas un défaut : le panneau de duel est un outil du
+  milieu de grille.
+
+**Pourquoi la défense ne rapporte rien** (`donnees/defense-alpine.md`, tours où une voiture d'Alpine est attaquée)
+
+- Un bon contre en défense marche **tour par tour** : quand la réponse bat le plan, la place n'est perdue que dans 5 % des tours,
+  contre 10 % quand le plan bat la réponse.
+- Mais le défenseur qui lit **ne devine juste que dans 43 % des tours, contre 33 % quand le pilote décide seul**. Il y a trois
+  raisons :
+  1. l'attaquant de l'IA lit aussi la dernière réponse de la défense et change de plan pour la battre ;
+  2. le premier tour d'un duel ne donne rien à lire ;
+  3. la pression n'a pas de contre.
+- Dix points de plus de bonnes réponses, sur un écart de cinq points de perte : la place sauvée est trop petite pour se voir. Au total,
+  la voiture perd sa place dans 7,5 % des tours de défense, que le joueur lise ou non.
+- En attaque, le même écart joue beaucoup plus fort : un bon contre ajoute 0,8 point de probabilité, un mauvais n'en retire que 0,4.
+  Comme la chance de passer ne descend pas sous zéro, la défense a peu à gagner.
+
+**Pistes (non appliquées, décision du porteur)**
+
+- **A. Ne rien changer.** La défense reste passive, et le panneau sert surtout à attaquer.
+- **B. Une défense bien lue repousse l'attaquant.** Quand la réponse bat le plan, l'attaquant perd quelques dixièmes et sort plus
+  vite du duel. La défense sauverait des tours de duel, et pas seulement le tour en cours.
+- **C. Durcir le contre en défense** (malus 0,4 → 0,8). C'est l'effet le plus faible : la chance de passer est déjà proche de zéro
+  quand la défense contre.
