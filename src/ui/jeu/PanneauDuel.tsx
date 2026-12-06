@@ -50,7 +50,7 @@ export function PanneauDuel({ a, id, ordres, tourSuivant, court, choisir }: {
                 {Array.from({ length: DUEL2.pressionMax }, (_, k) => <i key={k} class={k < pression ? 'plein' : ''} />)}
               </span>
             </div>
-            <small class="muted">{vu ? `Il a joué « ${NOM[vu]} ».` : 'Rien à lire encore.'} {actuel ? `Tour ${tourSuivant} : ${NOM[actuel]}.` : `Tour ${tourSuivant} : le pilote décide.`}</small>
+            <small class="muted" title={`Les pilotes ont leurs habitudes : un pilote qui décide seul rejoue son dernier choix ${Math.round(DUEL2.habitude * 10)} fois sur 10.`}>{vu ? `Il a joué « ${NOM[vu]} » (il le refait souvent).` : 'Rien à lire encore.'} {actuel ? `Tour ${tourSuivant} : ${NOM[actuel]}.` : `Tour ${tourSuivant} : le pilote décide.`}</small>
             <div class="ce-pd-choix">
               {options.map(([k, lib, aide]) => (
                 <button key={k} class={`btn petit ${actuel === k ? 'principal' : ''}`} title={`${lib} : ${aide}`}
