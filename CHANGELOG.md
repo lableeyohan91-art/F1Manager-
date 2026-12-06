@@ -1535,3 +1535,15 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Mesuré
 - 94 % des dépassements tiennent au moins 2 tours ; 6 % sont repris aussitôt (3 % avec l'ancien tirage). Rapport :
   `docs/rapports/d279/rapport.md`.
+
+## [Duels : bien choisir fait gagner des places, version 1.56] — 06/12/2026
+
+### Modifié
+- Calage des duels (D-281, lot 3) : un pilote qui décide seul a ses **habitudes** (il rejoue son dernier choix 6 fois sur 10), et un
+  bon contre pèse beaucoup plus (le mauvais choix aussi). Mêmes règles pour le joueur et l'IA.
+- Panneau de duel : « Il a joué … (il le refait souvent) ».
+
+### Mesuré
+- Joueur simulé qui lit l'adversaire avec le panneau : +0,42 place par course (avant : rien) ; joueur qui clique au hasard : −0,39.
+  Dépassements +19 %, 95 % tiennent. Équilibre 10 × 10 plutôt favorable (titres ouverts 35 % → 43 %). Rapport :
+  `docs/rapports/d281/rapport.md`.
