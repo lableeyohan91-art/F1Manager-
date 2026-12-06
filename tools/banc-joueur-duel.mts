@@ -5,7 +5,8 @@
  *  - « pilote » : aucun choix, le pilote décide (référence) ;
  *  - « lecteur » : à chaque tour de duel, le joueur regarde ce que l'adversaire a joué au tour d'avant et choisit ce qui le contre
  *    (table DUEL2.face), par la commande du panneau (`course.ordre`, `duelTour`) ;
- *  - « hasard » : un choix au hasard à chaque tour de duel (flux déterministe propre au banc).
+ *  - « hasard » : un choix au hasard à chaque tour de duel (flux déterministe propre au banc) ;
+ *  - « attaque » / « defense » (variable STYLES) : le lecteur, mais dans un seul rôle, pour isoler l'attaque et la défense.
  * La course est rejouée tour par tour (aperçu) pour décider comme un joueur qui regarde : rien n'est écrit dans le monde, seuls les
  * ordres le sont ; le résultat est lu dans l'aperçu du dernier tour.
  */
@@ -21,14 +22,17 @@ for (const [k, v] of Object.entries(process.env)) if (k.startsWith('DUEL2_')) (b
 const variante = Object.entries(process.env).filter(([k]) => k.startsWith('DUEL2_')).map(([k, v]) => `${k.slice(6)} ${v}`).join(', ');
 const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
 const ng = Number(process.argv[2] ?? 4), nc = Number(process.argv[3] ?? 8), ecurie = process.argv[4] ?? 'eq_alpine';
+// STYLES=pilote,lecteur,attaque,defense : « attaque » et « defense » lisent l'adversaire dans un seul rôle (l'autre est laissé au pilote).
+const STYLES = (process.env.STYLES ?? 'pilote,lecteur,hasard').split(',') as Style[];
 const fr = (x: number, d = 2) => x.toFixed(d).replace('.', ',');
 const PLANS = ['freinage', 'croisement', 'pression', 'tout_donner'] as const, REPS = ['couvrir', 'sortie', 'rythme', 'batterie'] as const;
+type Style = 'pilote' | 'lecteur' | 'hasard' | 'attaque' | 'defense';
 type Gp = { id: string; termine: boolean; manche: number; direct?: { ordres: unknown[] } };
 
 /** Petit générateur déterministe pour le joueur « hasard » (hors moteur). */
 const hasard = (cle: string) => { let h = 2166136261; for (const c of cle) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
 
-function jouer(m: any, mo: any, gp: Gp, nos: string[], tp: string, style: 'pilote' | 'lecteur' | 'hasard', tours: number) {
+function jouer(m: any, mo: any, gp: Gp, nos: string[], tp: string, style: Style, tours: number) {
   const sauve = gp.direct ? JSON.parse(JSON.stringify(gp.direct)) : undefined;
   let choix = 0;
   if (style !== 'pilote') for (let t = 1; t < tours; t++) {
@@ -38,14 +42,14 @@ function jouer(m: any, mo: any, gp: Gp, nos: string[], tp: string, style: 'pilot
       const v = a.etat.voitures[id], i = ordre.indexOf(id);
       if (!v?.enCourse) continue;
       const duelTour: Record<string, string> = {};
-      if (i > 0 && eng.enDuelDe(v)) {
+      if (i > 0 && eng.enDuelDe(v) && style !== 'defense') {
         const adv = a.etat.voitures[ordre[i - 1]!];
         if (style === 'hasard') duelTour['plan'] = PLANS[Math.floor(hasard(`${gp.id}|${id}|P${t}`) * 4)]!;
         else if (adv.derniereReponse) duelTour['plan'] = (['freinage', 'croisement', 'tout_donner'] as const).filter((p) => p !== 'tout_donner' || v.reserve >= 2)
           .sort((x, y) => piste.effetFaceAFace(y, adv.derniereReponse) - piste.effetFaceAFace(x, adv.derniereReponse))[0]!;
       }
       const derriere = ordre[i + 1], vd = derriere ? a.etat.voitures[derriere] : undefined;
-      if (vd?.enCourse && eng.enDuelDe(vd)) {
+      if (vd?.enCourse && eng.enDuelDe(vd) && style !== 'attaque') {
         if (style === 'hasard') duelTour['reponse'] = REPS[Math.floor(hasard(`${gp.id}|${id}|R${t}`) * 4)]!;
         else if (vd.dernierPlan && vd.dernierPlan !== 'pression') duelTour['reponse'] = [...REPS].sort((x, y) => piste.effetFaceAFace(vd.dernierPlan, x) - piste.effetFaceAFace(vd.dernierPlan, y))[0]!;
       }
@@ -78,7 +82,7 @@ for (let g = 1; g <= ng; g++) {
     const tours = eng.apercuGrandPrix(m, gp.id, 0)!.tours;
     const nos = (eng.apercuGrandPrix(m, gp.id, 0)!.partants as { id: string }[]).map((p) => p.id).filter((id) => (eng.apercuGrandPrix(m, gp!.id, 0)!.ecuries as Record<string, string>)[id] === ecurie);
     const tp = eng.teamPrincipal(m, ecurie)!.id;
-    for (const style of ['pilote', 'lecteur', 'hasard'] as const) {
+    for (const style of STYLES) {
       const r = jouer(m, mo, gp, nos, tp, style, tours);
       const x = (res[style] ??= { place: [], pts: [], choix: [] }); x.place.push(r.place); x.pts.push(r.pts); x.choix.push(r.choix);
     }
