@@ -1,0 +1,11 @@
+tendre: 0, moyen: 0, dur: 0
+courses 48 | stratégies distinctes 4.48 | pneus de départ distincts 2.40 | courses où toute la grille part sur le même pneu 2 | courses ≥3 stratégies 37 | départs tendre 19 % moyen 22 % dur 59 %
+tendre: -0.1, moyen: 0, dur: 0.2
+courses 48 | stratégies distinctes 4.42 | pneus de départ distincts 2.52 | courses où toute la grille part sur le même pneu 1 | courses ≥3 stratégies 38 | départs tendre 20 % moyen 26 % dur 54 %
+tendre: -0.1, moyen: 0, dur: 0.35
+courses 48 | stratégies distinctes 4.54 | pneus de départ distincts 2.56 | courses où toute la grille part sur le même pneu 0 | courses ≥3 stratégies 38 | départs tendre 22 % moyen 33 % dur 46 %
+tendre: -0.1, moyen: 0, dur: 0.5
+courses 48 | stratégies distinctes 4.60 | pneus de départ distincts 2.58 | courses où toute la grille part sur le même pneu 0 | courses ≥3 stratégies 38 | départs tendre 20 % moyen 36 % dur 45 %
+tendre: -0.1, moyen: 0, dur: 0.35
+
+[exited with code 0]
