@@ -65,3 +65,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.55 | 06/12/2026 | `1871e69` | Panneau de duel en direct (D-280) ; allers-retours mesurés, objectif de dépassements assoupli (D-279) |
 | 1.56 | 06/12/2026 | `efc2561` | Duels : habitude des pilotes et contres plus forts, bien lire l'adversaire fait gagner des places (D-281) |
 | 1.57 | 07/12/2026 | `1211b1e` | Le stratège compte la place perdue en piste à chaque arrêt : moins de deux arrêts là où l'on double mal (D-283) |
+| 1.58 | 07/12/2026 | `3b9f5f0` | Le stratège évite les premiers relais trop courts là où l'on double mal (D-284, 4 s) |
