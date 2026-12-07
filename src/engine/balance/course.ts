@@ -307,14 +307,19 @@ export const TRAINS = {
  * D-213 — stratégies variées : le stratège choisit parmi les stratégies estimées à moins de `toleranceS` s de la meilleure ; préférence
  * (s retirées au coût estimé) : `parArretOffensif` × philosophie par arrêt en plus (offensive > 0 : plus d'arrêts ; prudente < 0 : moins),
  * `tendreDepartOffensif` × philosophie pour un départ en tendres, `departDurFondGrille` pour un départ en durs à partir de la place
- * `fondGrille`, `parArretDepassementDur` par arrêt en plus quand dépasser est très difficile (facilité < `faciliteDure`), erreur du stratège
+ * `fondGrille`, erreur du stratège
  * d'écart type `bruitParCompetence` × son erreur habituelle (s). Philosophie de l'écurie : base stable (écart type `philosophieSigma`), dérive
  * d'une saison à l'autre (`deriveSaison`), et objectif au championnat (seconde moitié de saison) : place à prendre (écart à la place devant ≤
  * `ecartPointsObjectif` points) → +`objectifAttaque` ; place à défendre (poursuivant à ≤ `ecartPointsObjectif` points, place devant hors de
  * portée) → −`objectifDefense` ; style du stratège : offensif +`philosophieStyle`, prudent −`philosophieStyle`. Valeurs PROVISOIRES (D-120).
  */
 export const STRATEGIES_VARIEES = {
-  toleranceS: 1, parArretOffensif: 4, tendreDepartOffensif: 3, departDurFondGrille: 4, fondGrille: 15, parArretDepassementDur: 3, faciliteDure: 0.3,
+  toleranceS: 1, parArretOffensif: 4, tendreDepartOffensif: 3, departDurFondGrille: 4, fondGrille: 15,
+  /** D-283 (porteur, 07/12 : « oui ») : coût de la place perdue en piste à chaque arrêt, ajouté au coût estimé de la stratégie : on ressort
+   * derrière des voitures plus lentes, d'autant plus coûteuses qu'on double mal. coutPlaceParArretS × (1 − facilité du circuit), s par arrêt.
+   * Remplace `parArretDepassementDur` (3 s par arrêt en plus, seulement si la facilité était < 0,3) : sans lui, le stratège choisissait
+   * trop souvent deux arrêts là où l'on double mal (Albert Park, Singapour, Spielberg, Yas Marinna). PROVISOIRE (D-120). */
+  coutPlaceParArretS: 8,
   bruitParCompetence: 0.5, philosophieSigma: 0.6, deriveSaison: 0.3, ecartPointsObjectif: 15, objectifAttaque: 0.5, objectifDefense: 0.5, philosophieStyle: 0.5,
   /** D-213 bis (plan par écurie) : la seconde voiture quitte la base de l'écurie si elle lui coûte plus que ceci de plus que sa meilleure (s) */ separationS: 6,
 };

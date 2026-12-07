@@ -64,11 +64,13 @@ export interface ContexteChoix {
  */
 export function choisirStrategie(possibles: readonly Strategie[], ctx: ContexteChoix, f: Flux): Strategie | null {
   if (!possibles.length) return null;
-  const K = STRATEGIES_VARIEES, s = (x: Strategie) => (x.cout / 100) * ctx.tempsTourS;
-  const meilleur = s(possibles[0]!), arretsMin = Math.min(...possibles.map((x) => x.relais.length));
+  // D-283 : chaque arrêt coûte aussi la place perdue en piste, selon la facilité de dépasser.
+  const K = STRATEGIES_VARIEES, s = (x: Strategie) => (x.cout / 100) * ctx.tempsTourS + K.coutPlaceParArretS * (1 - ctx.facilite) * (x.relais.length - 1);
+  const tri = [...possibles].sort((a, b) => s(a) - s(b));
+  const meilleur = s(tri[0]!), arretsMin = Math.min(...possibles.map((x) => x.relais.length));
   const sigma = K.bruitParCompetence * ctx.erreur;
   let choix: Strategie | null = null, best = Infinity;
-  for (const x of possibles) {
+  for (const x of tri) {
     // Tirage pour chaque candidat, même hors tolérance : le nombre de tirages ne dépend pas du résultat (déterminisme lisible).
     const bruit = f.normale(0, sigma);
     if (s(x) > meilleur + K.toleranceS + 2 * sigma) continue;
@@ -77,7 +79,6 @@ export function choisirStrategie(possibles: readonly Strategie[], ctx: ContexteC
     score -= K.parArretOffensif * ctx.philosophie * arretsEnPlus;
     if (x.composes[0] === 'tendre') score -= K.tendreDepartOffensif * ctx.philosophie;
     if (x.composes[0] === 'dur' && ctx.place >= K.fondGrille) score -= K.departDurFondGrille;
-    if (ctx.facilite < K.faciliteDure) score += K.parArretDepassementDur * arretsEnPlus;
     if (score < best) { best = score; choix = x; }
   }
   return choix;
