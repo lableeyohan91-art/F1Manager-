@@ -693,7 +693,15 @@ function consignesDuelIA(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     // D-262 : course simulée de l'écurie du joueur (plan simple) : pas de gestion de la lutte non plus.
     if (!p || p.manuel || p.planSimple) return;
     const fixes = new Set<string>();
-    for (const o of p.ordres ?? []) if (o.tour <= t && o.consignes) for (const k of Object.keys(o.consignes)) fixes.add(k);
+    let derniereBatterie: string | undefined;
+    for (const o of [...(p.ordres ?? [])].sort((a, b) => a.tour - b.tour)) {
+      if (o.tour > t || !o.consignes) continue;
+      for (const k of Object.keys(o.consignes)) fixes.add(k);
+      if (o.consignes.batterie !== undefined) derniereBatterie = o.consignes.batterie;
+    }
+    // D-286 : un ordre « Normal » rend la batterie au muret (recharge quand elle est basse, Dépense des derniers tours) ; avant, le moindre
+    // ordre de batterie coupait cette gestion jusqu'à l'arrivée, et bien placer la Dépense ne rapportait rien.
+    if (derniereBatterie === 'neutre') fixes.delete('batterie');
     // D-260 (A2) : le muret ne réagit pas à chaque tour ; sans réaction, il garde les consignes du tour précédent (un tour de retard).
     if (p.reactionMuret !== undefined && !e.projection && !tirage(`${id}|m${t}`).chance(p.reactionMuret)) return;
     const gapAv = i > 0 ? v.temps - e.voitures[ordre[i - 1]!]!.temps : Infinity;

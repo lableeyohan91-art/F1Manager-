@@ -50,7 +50,7 @@ const CARBURANTS = [{ id: 'agressive', lib: 'Pousser', points: 3 }, { id: 'neutr
 // D-262 (porteur, 03/12) : trois modes lisibles pour le joueur ; le mode « récupération » forte reste dans le moteur pour l'IA.
 const BATTERIES = [
   { id: 'deploiement', lib: 'Dépense', aide: 'Vide la batterie pour aller nettement plus vite (environ 3 tours), sans recharger. L’énergie dépensée se reprend ensuite : en Normal, cela coûte un peu de temps ; batterie vide, le mode dépassement ne marche qu’à moitié.' },
-  { id: 'neutre', lib: 'Normal', aide: 'Recharge normale ; la batterie sert aux duels si l’assistance est cochée, et au mode dépassement.' },
+  { id: 'neutre', lib: 'Normal', aide: 'Le muret gère la batterie : recharge normale (plus forte quand elle est basse), Dépense dans les derniers tours qu’elle couvre ; elle sert aux duels si l’assistance est cochée, et au mode dépassement.' },
   { id: 'conservatrice', lib: 'Récupération légère', aide: 'Recharge deux fois plus vite contre un peu de temps : à utiliser seul en piste, avant une attaque ou une fin de course.' },
 ] as const;
 /** D-267 : nombre de tours de « Dépense » que couvre la réserve. */
