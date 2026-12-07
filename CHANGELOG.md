@@ -1547,3 +1547,17 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - Joueur simulé qui lit l'adversaire avec le panneau : +0,42 place par course (avant : rien) ; joueur qui clique au hasard : −0,39.
   Dépassements +19 %, 95 % tiennent. Équilibre 10 × 10 plutôt favorable (titres ouverts 35 % → 43 %). Rapport :
   `docs/rapports/d281/rapport.md`.
+
+## [Stratège : moins de deux arrêts là où l'on double mal, version 1.57] — 07/12/2026
+
+### Modifié
+- Le stratège compte la **place perdue en piste** à chaque arrêt, d'autant plus qu'on double mal sur le circuit (D-283). Il choisit
+  moins souvent deux arrêts à Albert Park, Yas Marinna, Mexico, Spa ou Montréal. Même règle pour toutes les écuries.
+
+### Mesuré
+- Sur les 21 circuits, le stratège ne perd plus de places, en moyenne, face à un arrêt unique imposé (+0,18 → 0,00). Singapour et
+  Spielberg restent mal joués. Équilibre 10 × 10 : la dernière écurie revient dans l'objectif ; moins de fins de saison disputées
+  entre écuries différentes (40 % → 27 %). Rapport : `docs/rapports/d283/rapport.md`.
+- Duels : en défense, lire l'adversaire ne rapporte rien. La piste « une défense bien lue repousse l'attaquant » a été mesurée sans
+  effet net, puis abandonnée (D-282) : le jeu n'a pas changé.
+

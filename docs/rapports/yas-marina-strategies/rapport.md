@@ -79,7 +79,7 @@ perdue en piste** : on ressort derrière des voitures plus lentes, et à Yas Mar
 - Le défaut touche toutes les écuries (même règle) et le joueur qui laisse faire son stratège. Il ne touche pas le joueur qui choisit
   sa stratégie.
 
-**Correction proposée (non appliquée, décision du porteur)** : le stratège ajoute à chaque arrêt de plus un **coût de place perdue**,
+**Correction proposée** (appliquée le 07/12 avec 8 s : D-283, `docs/rapports/d283/rapport.md`) : le stratège ajoute à chaque arrêt de plus un **coût de place perdue**,
 qui grandit quand on double difficilement (par exemple 8 s × (1 − facilité du circuit) : 0,8 s à Monza, 3,6 s à Yas Marinna, 6,6 s à
 Albert Park, 7,4 s à Monaco). Il remplacerait la correction à seuil actuelle. Le coefficient serait calé au banc, puis vérifié par la
 campagne d'équilibre (D-076).
