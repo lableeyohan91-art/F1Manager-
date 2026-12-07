@@ -284,6 +284,7 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Livrée** | Couleurs et motif de la voiture d'une écurie (principale, secondaire, ailerons, motif, numéros, casque) ; donnée d'affichage, lue par aucune formule (D-214). |
 | **Train de pneus** | Jeu de quatre pneus d'un composé, compté pour le week-end (D-213) : dotation par pilote, usé par les essais libres, les sorties de qualification et les relais de course ; un train usé garde son usure (tours-équivalents). |
 | **Envol** | Temps gagné ou perdu au départ selon le pneu monté (le tendre accroche mieux, le dur moins bien), en plus de la place sur la grille et de la compétence « départs ». Connu du stratège, qui compte aussi les places ainsi perdues (D-285). |
+| **Coup précoce** | Offre lancée par une écurie de l'IA hors du pic du mercato (avant la semaine 26), rare, pour un pilote d'exception et pour la saison suivante (D-287). |
 | **Philosophie de stratégie** | Préférence d'une écurie pour des stratégies offensives (plus d'arrêts, tendres au départ) ou prudentes (D-213) : base stable, dérive d'une saison à l'autre, objectif au championnat, style du stratège. |
 | **Vie réelle d'un train** | Nombre de tours avant la falaise propre à un train de pneus, inconnu de l'équipe (vie nominale ± 10 %), raccourci par l'air perturbé, l'attaque et la chaleur (D-203). |
 | **Humidité de la piste** | État de la piste de 0 (sèche) à 1 (détrempée), qui monte sous une averse et baisse ensuite ; elle décide du meilleur pneu (D-203). |
