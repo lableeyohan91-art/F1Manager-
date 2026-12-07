@@ -24,6 +24,8 @@ const STRATS: Record<string, Strat> = {
   '1 arrêt décalé (dur long puis moyen)': { composes: ['dur', 'moyen'], parts: [0.65] },
   '2 arrêts (tendre, moyen, tendre)': { composes: ['tendre', 'moyen', 'tendre'], parts: [0.27, 0.36] },
 };
+// PLANS='{"nom": {"composes": [...], "parts": [...]}, ...}' remplace les plans imposés (le stratège de l'équipe reste en tête).
+if (process.env.PLANS) { for (const k of Object.keys(STRATS)) if (STRATS[k]) delete STRATS[k]; Object.assign(STRATS, JSON.parse(process.env.PLANS)); }
 const res: Record<string, { place: number[]; ecartS: number[] }> = {};
 const parCas: Record<string, Record<string, number[]>> = {};
 const nCas: Record<string, number> = {};
