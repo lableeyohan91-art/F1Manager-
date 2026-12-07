@@ -1,0 +1,21 @@
+coups précoces : 19 sur 4×6 saisons (0.79 par saison)
+{ acceptee: 12, refusee: 5, expiree: 2 }
+graine 1 2027 s16 eq_redbull → Noris : acceptee
+graine 1 2027 s20 eq_alpine → Hadjard : acceptee
+graine 1 2028 s12 eq_williams → Hammilton : acceptee
+graine 1 2028 s20 eq_redbull → Leclerq : refusee
+graine 1 2029 s10 eq_redbull → Antoneli : acceptee
+graine 1 2031 s24 eq_ferrari → Antoneli : refusee
+graine 1 2032 s12 eq_racingbulls → Janssens : refusee
+graine 2 2027 s10 eq_mclaren → Russel : acceptee
+graine 2 2029 s20 eq_ferrari → Hadjard : acceptee
+graine 2 2031 s14 eq_audi → Hadjard : acceptee
+graine 3 2027 s24 eq_ferrari → Noris : expiree
+graine 3 2027 s24 eq_mclaren → Hammilton : expiree
+graine 3 2028 s14 eq_alpine → Antoneli : refusee
+graine 3 2028 s14 eq_williams → Antoneli : acceptee
+graine 4 2027 s14 eq_mclaren → Hammilton : acceptee
+graine 4 2027 s20 eq_ferrari → Noris : acceptee
+graine 4 2028 s10 eq_williams → Hammilton : refusee
+graine 4 2029 s14 eq_haas → Antoneli : acceptee
+graine 4 2030 s18 eq_mclaren → Piastry : acceptee

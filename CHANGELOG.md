@@ -1588,3 +1588,19 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
   arrêt unique imposé (−0,28 place). Un peu moins de stratégies différentes par course (4,48 → 4,13). Équilibre 10 × 10 : plus de
   titres ouverts avant la dernière manche (35 → 42 %), mais une série sur dix avec 5 titres constructeurs consécutifs.
   Rapport : `docs/rapports/d285/rapport.md`.
+
+## [Coups précoces au mercato, « Normal » rend la batterie au muret, version 1.60] — 07/12/2026
+
+### Ajouté
+- Mercato : hors de l'été, une écurie de l'IA peut maintenant tenter, rarement, de signer un pilote d'exception pour la saison
+  suivante (D-287, à relire). Le joueur n'est plus seul à agir au printemps. Environ 0,8 tentative par saison, 12 réussies sur 19.
+
+### Modifié
+- Course : un ordre de batterie « Normal » rend la gestion de la batterie au muret (recharge, Dépense des derniers tours) ; avant,
+  le moindre ordre la coupait jusqu'à l'arrivée (D-286, à relire).
+
+### Mesuré
+- D-286 : aucun gain ni perte de places mesurable ; ce n'était pas la cause du point ouvert D-268. Rapport `docs/rapports/d286/rapport.md`.
+- D-287 : indemnités de rachat plus élevées (0,7 → 4,7 M€ par saison) ; une star rejoint toujours très rarement une écurie du
+  fond. Équilibre 10 × 10 : plus de saisons serrées (10 → 17 %), mais 2 séries sur 10 dépassent 7 champions différents.
+  Rapport : `docs/rapports/d287/rapport.md`.
