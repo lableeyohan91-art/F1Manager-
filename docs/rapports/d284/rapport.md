@@ -100,3 +100,36 @@ Avec 10 graines, ces écarts restent indicatifs : un changement de 2 à 5 points
 - Les départs en durs sont trop fréquents (59 %). Point ouvert inscrit, à mesurer avant tout réglage.
 - Écart encore positif à Yas Marinna et Mexico sur le banc de 30 courses. Il faut 100 courses pour savoir si c'est réel.
 - Les décisions prises en course (`replanifier`) ne comptent toujours pas la place perdue : seul le choix d'avant-course est corrigé.
+
+## 7. Mesures complémentaires (après publication de la 1.58)
+
+### Les circuits encore négatifs, sur 100 courses (`donnees/verif-100/`)
+
+| Circuit | Stratège | Meilleur arrêt unique imposé | Écart sur 100 courses | Écart sur 30 courses |
+| --- | --- | --- | --- | --- |
+| Albert Park | 6,34 | 6,61 | −0,27 | +0,41 |
+| Interlagos | 5,74 | 5,95 | −0,21 | +0,60 |
+| Mexico | 4,62 | 4,12 | **+0,50** | +0,70 |
+| Yas Marinna | 5,32 | 4,86 | **+0,46** | +1,20 |
+
+À Albert Park et à Interlagos, l'écart venait du bruit. À Mexico et à Yas Marinna, il est réel :
+- à Yas Marinna, le stratège choisit encore deux arrêts dans 46 % des cas ;
+- à Mexico, il part presque toujours en tendres puis passe aux moyens. Le départ en moyens puis durs fait mieux, surtout avec une neutralisation.
+
+### Départ en moyens ou en durs (6 circuits, 50 courses chacun, courses sèches ; `donnees/pneus-depart/`)
+
+| Plan imposé | Place moyenne |
+| --- | --- |
+| moyen → dur, arrêt à 40 % | 5,86 |
+| **stratège de l'équipe** (surtout dur → moyen) | 5,94 |
+| dur → moyen, arrêt à 55 % | 5,97 |
+| dur → moyen, arrêt à 65 % | 6,84 |
+| moyen → dur, arrêt à 30 % | 7,18 |
+| moyen → dur, arrêt à 55 % | 7,27 |
+| dur → moyen, arrêt à 40 % | 8,29 |
+
+Chacun avec son bon moment d'arrêt, partir en moyens ou partir en durs revient au même dans le jeu (5,86 contre 5,97, une différence dans le bruit). Les départs en durs fréquents (59 %) ne coûtent donc pas de places.
+
+Le constat de la section 3 (« partir en moyens fait mieux sur 16 circuits sur 21 ») venait des plans imposés, qui s'arrêtaient à des moments différents (45 % contre 65 %). Ce n'était pas l'effet du pneu.
+
+La question restante relève du réalisme et non de la performance : en F1, le moyen domine au départ. Dans le jeu, le pneu dur n'a pas de défaut qui le rende moins intéressant au départ.
