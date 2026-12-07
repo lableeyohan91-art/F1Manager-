@@ -323,8 +323,9 @@ export const STRATEGIES_VARIEES = {
   /** D-284 (porteur, 07/12 : « oui go ») : un premier relais court fait ressortir dans le trafic des voitures qui ne se sont pas encore
    * arrêtées ; s'arrêter tard laisse rouler en air libre. Pénalité ajoutée au coût estimé : premierRelaisCourtS × (1 − facilité du circuit)
    * × max(0, 1 − premier relais ÷ (partPremierRelais × tours)). s ; part de la course. Avant : à Singapour, partir en tendres et s'arrêter
-   * tôt coûtait environ 1,8 place contre un départ en durs et un arrêt tard, que le stratège voyait à égalité. PROVISOIRE (D-120). */
-  premierRelaisCourtS: 8, partPremierRelais: 0.5,
+   * tôt coûtait environ 1,8 place contre un départ en durs et un arrêt tard, que le stratège voyait à égalité. Calage : 4 s plutôt que 8 s,
+   * car à 8 s toute la grille partait sur le même pneu dans 17 courses sèches sur 48 (2 à 4 s, 0 avant). PROVISOIRE (D-120). */
+  premierRelaisCourtS: 4, partPremierRelais: 0.5,
   bruitParCompetence: 0.5, philosophieSigma: 0.6, deriveSaison: 0.3, ecartPointsObjectif: 15, objectifAttaque: 0.5, objectifDefense: 0.5, philosophieStyle: 0.5,
   /** D-213 bis (plan par écurie) : la seconde voiture quitte la base de l'écurie si elle lui coûte plus que ceci de plus que sa meilleure (s) */ separationS: 6,
 };

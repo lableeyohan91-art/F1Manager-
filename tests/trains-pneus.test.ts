@@ -151,16 +151,21 @@ describe('D-213 — trains et stratégies en course', () => {
 
   it('sur une saison, les pneus de départ varient (plusieurs stratégies par course)', () => {
     const m = sc.creerMonde(2), mo = sc.creerMoteur();
-    let courses = 0, variees = 0;
-    while (courses < 4) {
+    // D-284 : le stratège évite désormais les premiers relais courts là où l'on double mal, ce qui resserre un peu les choix
+    // (Albert Park, Shanghai : 2 stratégies bien réparties). On regarde donc 8 courses : jamais une seule stratégie, au moins 3 dans 5 d'entre elles.
+    let courses = 0, variees = 0, uniques = 0;
+    while (courses < 8) {
       mo.avancerUneSemaine(m);
       const gp = (Object.values(table(m, TABLES.grandsPrix)) as unknown as GrandPrix[]).find((x) => x.saison === m.date.annee && x.semaine === m.date.semaine && !x.termine);
       if (!gp) continue;
       const a = apercuGrandPrix(m, gp.id, 0);
       if (!a || a.pluie) continue;
       courses++;
-      if (new Set(a.etat.ordre.map((id) => a.etat.voitures[id]!.composes.join('-'))).size >= 3) variees++;
+      const n = new Set(a.etat.ordre.map((id) => a.etat.voitures[id]!.composes.join('-'))).size;
+      if (n >= 3) variees++;
+      if (n < 2) uniques++;
     }
-    expect(variees).toBeGreaterThanOrEqual(3);
+    expect(uniques).toBe(0);
+    expect(variees).toBeGreaterThanOrEqual(5);
   });
 });
