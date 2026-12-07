@@ -44,8 +44,8 @@ Circuits touchés (8 s) :
 **Lecture**
 
 - Le stratège ne perd plus de places, en moyenne, face à un arrêt unique imposé (+0,18 → 0,00).
-- **Défavorable / non résolu** : Singapour (+1,5 place) et Spielberg (+1,3) restent mal joués. À Singapour, l'ancienne correction
-  s'appliquait déjà ; les deux arrêts y viennent sans doute de l'usure estimée des pneus, pas de la place. Non cherché.
+- **Défavorable / non résolu** : Singapour (+1,5 place) et Spielberg (+1,3) restent mal joués. Voir la section « Singapour et
+  Spielberg » plus bas : ce n'est pas une question de nombre d'arrêts.
 - La place moyenne de McLaren ne bouge pas (4,93) : toutes les écuries changent en même temps, et ce qu'une gagne, une autre le perd.
 - Chaque circuit repose sur 10 à 20 courses. Le « meilleur des trois arrêts uniques » est choisi après coup, ce qui l'avantage. Les
   écarts de moins d'une place sont dans le bruit.
@@ -90,3 +90,36 @@ Tous les indicateurs sont dans `donnees/equilibrage-comparaison.md`. La référe
   deux arrêts n'y sont plus candidats : le test est déplacé sur un circuit où l'on double facilement (0,9).
 - Nouveau test : là où l'on double mal, le stratège s'arrête moins souvent.
 - Suite complète : 754 sur 755 avant cette adaptation. Le seul échec était ce test. Le fichier corrigé passe (11 sur 11).
+
+## Singapour et Spielberg (07/12, porteur : « continue »)
+
+Mesure refaite sur **150 graines** (au lieu de 30) : `donnees/singapour-150.md`, `donnees/spielberg-150.md`.
+
+**Avant le départ, le stratège prévoit un seul arrêt.** Sur les courses sèches et calmes de Singapour, toutes les voitures de McLaren ont fait
+un seul arrêt, comme prévu. Les 31 % de plans à deux arrêts ou plus viennent des courses sous la pluie et des neutralisations.
+
+Place de McLaren à Singapour selon la course :
+
+| Stratégie | Sec, sans neutralisation (20 courses) | Sec, avec neutralisation (79) | Pluie (51) |
+| --- | --- | --- | --- |
+| Stratège de l'équipe | 5,60 | 5,99 | **6,09** |
+| 1 arrêt tôt (tendre puis dur) | 6,08 | 6,32 | 11,77 |
+| 1 arrêt classique (moyen puis dur) | 4,17 | **5,61** | 11,37 |
+| 1 arrêt décalé (dur long puis moyen) | **3,77** | 5,94 | 11,06 |
+| 2 arrêts | 10,57 | 10,36 | 12,17 |
+
+**Lecture**
+
+- **À Singapour, le problème est le moment de l'arrêt, pas leur nombre.** Le stratège part le plus souvent en tendres et s'arrête tôt :
+  tendre puis dur, 129 pilotes sur 300. Il finit comme « 1 arrêt tôt » imposé (5,6 et 6,1). Partir en durs et s'arrêter tard
+  rapporte environ **1,8 place**.
+- Son calcul voit ces stratégies à égalité : 103,1 s contre 103,4 s pour Piastri. En course, s'arrêter tôt sur un circuit où l'on ne
+  double pas fait ressortir dans le trafic des voitures qui ne se sont pas encore arrêtées. S'arrêter tard laisse rouler en air libre.
+  C'est la leçon de McLaren à Abou Dabi.
+- Le calcul du stratège ne connaît pas cet effet. La place perdue de D-283 est la même pour un arrêt tôt ou tard.
+- **Spielberg** : l'écart tombe à +0,5 place sur 51 courses. Le stratège fait à peu près aussi bien que le meilleur arrêt unique
+  (moyen puis dur, 5,29 contre 5,80). C'est proche du bruit.
+- Remarque : le départ en tendres est aussi poussé par la philosophie offensive des écuries (`tendreDepartOffensif`).
+
+**Piste (non appliquée, décision du porteur)** : tenir compte du **moment** de l'arrêt dans le choix du stratège. Par exemple, une
+pénalité pour un premier relais court sur un circuit où l'on double mal, à caler au banc.
