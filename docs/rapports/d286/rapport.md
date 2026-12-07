@@ -13,7 +13,7 @@ C'était l'hypothèse avancée pour expliquer le point ouvert D-268 : un joueur 
 ## 2. Méthode
 
 - Outil : `tools/banc-batterie-joueur.mts`, avec les écuries Alpine et Haas.
-- Graines 1 à 6, 6 saisons simulées par graine (paramètre de l'outil). Environ 210 à 220 résultats de pilote par écurie.
+- Graines 1 à 6, une saison par graine. Environ 210 à 220 résultats de pilote par écurie (abandons exclus).
 - « Avant » : copie du dépôt au commit 87d6474. « Après » : code avec D-286. Mêmes graines.
 - Variantes :
   - BASE : aucun ordre ;

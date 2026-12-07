@@ -17,6 +17,13 @@ export const FENETRE = { debut: 26, fin: 48, pas: 2, cloture: 49 };
  */
 export const MERCATO = { ouvertToutLAnnee: 1, delaiOffreSemaines: 8 };
 
+/**
+ * D-287 (à relire) — coups précoces : hors du pic, de la semaine `semaineMin` à FENETRE.debut − 1, tous les FENETRE.pas semaines,
+ * une écurie de l'IA peut tenter (probabilité `probabilite`, sans unité, par écurie et par passage) une offre pour la saison suivante
+ * à un pilote d'exception (rang < `rangMax` dans le vivier), au plus `offresParSaison` offre(s) par saison. Fiche fiche-mercato-hors-pic.md.
+ */
+export const COUPS_PRECOCES = { semaineMin: 10, probabilite: 0.05, rangMax: 5, offresParSaison: 1 };
+
 /** Nombre de tours de négociation d'une offre (offre, contre-offre, offre finale). */
 export const TOURS_MARCHE = 3;
 

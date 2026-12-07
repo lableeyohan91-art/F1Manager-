@@ -17,7 +17,7 @@ import { causesConnues, dernierFait, noterFaitDepart } from '../humain/causes';
 import { AGE_MINIMAL_F1 } from '../../balance/carriere';
 import { PRIME_CONTINUITE, SEMAINE_FIN_CONTRATS, STAR_NEGOCIATION, UTILITE } from '../../balance/contrats';
 import { SOUVENIRS_DEPARTS } from '../../balance/departs';
-import { CANDIDATURES, DEPART_GROUPE, PERSONNEL_MARCHE, RACHAT, RACHAT_EMPLOYEUR, VENTE_SOUS_CONTRAT, CONTRE_ATTAQUE, FENETRE, HORIZON, INERTIE_CONTRAT, MERCATO, OFFRE_MARCHE, PLAN_MARCHE, PREDATEUR, TOURS_MARCHE } from '../../balance/marche';
+import { CANDIDATURES, DEPART_GROUPE, PERSONNEL_MARCHE, RACHAT, RACHAT_EMPLOYEUR, VENTE_SOUS_CONTRAT, CONTRE_ATTAQUE, COUPS_PRECOCES, FENETRE, HORIZON, INERTIE_CONTRAT, MERCATO, OFFRE_MARCHE, PLAN_MARCHE, PREDATEUR, TOURS_MARCHE } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement, type Evenement } from '../../core/evenements';
 import { nouvelIdentifiant } from '../../core/identifiants';
@@ -845,6 +845,36 @@ function ciblesPour(monde: Monde, e: Ecurie, tp: Personne, debut: number, liste:
 
 type Commander = (c: { type: string; auteur: string; parametres: Record<string, unknown> }) => { ok: true } | { ok: false; motif: string };
 
+/**
+ * D-287 — coups précoces hors du pic : rare, réservé aux pilotes d'exception, même commande que le joueur. Les coups déjà tentés se
+ * lisent dans les offres elles-mêmes (offre de l'écurie lancée cette année avant le pic) : aucun champ ni format de sauvegarde nouveau.
+ */
+function coupsPrecoces(monde: Monde, liste: Personne[], commander: Commander): void {
+  const { annee, semaine } = monde.date;
+  const debut = annee + 1;
+  const exception = liste.slice(0, COUPS_PRECOCES.rangMax);
+  for (const e of ecuriesActives(monde)) {
+    if (!iaDecide(e, 'pilotes')) continue;
+    const tp = teamPrincipal(monde, e.id);
+    if (!tp) continue;
+    if (!tirageLocal(monde, 'marche.precoce', e.id, annee, semaine).chance(COUPS_PRECOCES.probabilite)) continue;
+    const faits = offresMarche(monde).filter((o) => o.ecurie === e.id && o.debut === debut && o.annee === annee && o.semaine < FENETRE.debut).length;
+    if (faits >= COUPS_PRECOCES.offresParSaison) continue;
+    const enCours = offresMarche(monde).filter((o) => o.ecurie === e.id && o.debut === debut && (o.statut === 'en_attente' || o.statut === 'contre_offre')).length;
+    if (besoinsPour(monde, e.id, debut) - enCours <= 0) continue;
+    const cibles = ciblesPour(monde, e, tp, debut, exception);
+    const meilleurLibre = cibles.find((c) => !c.debauchage)?.score ?? -Infinity;
+    for (const c of cibles) {
+      if (c.debauchage && c.score < meilleurLibre + PLAN_MARCHE.ecartDebauchage) continue;
+      if (offresMarche(monde).some((o) => o.ecurie === e.id && o.personne === c.p.id && o.statut !== 'expiree' && o.statut !== 'retiree')) continue;
+      const ex = clauseExigee(monde, c.p, e.id);
+      const r = commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: c.p.id, salaire: arrondi(c.salaire), duree: c.duree, debut, ...(ex ? { clauseSortie: ex } : {}) } });
+      if (!r.ok && /capacité/.test(r.motif)) continue;
+      break; // une seule tentative par passage
+    }
+  }
+}
+
 function planIA(monde: Monde, liste: Personne[], commander: Commander): void {
   const annee = monde.date.annee;
   for (const e of ecuriesActives(monde)) {
@@ -1084,7 +1114,11 @@ export const systemeMarche: Systeme = {
     if (!toutLAnnee && date.semaine === FENETRE.cloture) { cloturerFenetre(monde); return; }
     // D-193 : hors du pic de l'IA, le marché reste ouvert : réponses aux offres et expiration, tous les FENETRE.pas semaines.
     if (toutLAnnee && !enPicIA(monde)) {
-      if (date.semaine % FENETRE.pas === 0) { reponsesEmployeursIA(monde, (c) => commanderIA(c)); repondreAuxOffres(monde); expirerOffres(monde); }
+      if (date.semaine % FENETRE.pas === 0) {
+        reponsesEmployeursIA(monde, (c) => commanderIA(c)); repondreAuxOffres(monde); expirerOffres(monde);
+        // D-287 : coups précoces de l'IA, avant le pic de l'été.
+        if (date.semaine >= COUPS_PRECOCES.semaineMin && date.semaine < FENETRE.debut) coupsPrecoces(monde, vivier(monde), (c) => commanderIA(c));
+      }
       return;
     }
     if (date.semaine < FENETRE.debut || date.semaine > FENETRE.fin || (date.semaine - FENETRE.debut) % FENETRE.pas !== 0) return;
