@@ -49,7 +49,8 @@ describe('D-213 — trains de pneus du week-end', () => {
 
   it('choix de stratégie : déterministe, proche de la meilleure ; une écurie offensive s’arrête plus souvent', () => {
     const possibles = strategiesPossibles(57, 1.2, 22);
-    const ctx = { philosophie: 0, place: 5, facilite: 0.5, erreur: 1, tempsTourS: 90 };
+    // D-283 : circuit où l'on double facilement (la place perdue à l'arrêt y coûte peu), pour que plusieurs plans restent candidats.
+    const ctx = { philosophie: 0, place: 5, facilite: 0.9, erreur: 1, tempsTourS: 90 };
     const a = choisirStrategie(possibles, ctx, flux('x')), b = choisirStrategie(possibles, ctx, flux('x'));
     expect(a).toEqual(b);
     expect(((a!.cout - possibles[0]!.cout) / 100) * 90).toBeLessThan(20);
@@ -59,6 +60,16 @@ describe('D-213 — trains de pneus du week-end', () => {
       arretsPru += choisirStrategie(possibles, { ...ctx, philosophie: -1.5 }, flux(`o${g}`))!.relais.length;
     }
     expect(arretsOff).toBeGreaterThan(arretsPru);
+  });
+
+  it('D-283 : là où l’on double mal, le stratège s’arrête moins souvent (place perdue à chaque arrêt)', () => {
+    const possibles = strategiesPossibles(57, 1.2, 22);
+    let facile = 0, difficile = 0;
+    for (let g = 0; g < 60; g++) {
+      facile += choisirStrategie(possibles, { philosophie: 0, place: 5, facilite: 0.9, erreur: 1, tempsTourS: 90 }, flux(`d${g}`))!.relais.length;
+      difficile += choisirStrategie(possibles, { philosophie: 0, place: 5, facilite: 0.07, erreur: 1, tempsTourS: 90 }, flux(`d${g}`))!.relais.length;
+    }
+    expect(difficile).toBeLessThan(facile);
   });
 
   it('objectif au championnat : place à prendre, à défendre, ou aucun', () => {
