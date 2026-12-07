@@ -5,7 +5,7 @@
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
-import { ARRETS, DEGATS, DUEL, DUEL2, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MODE_DEPASSEMENT, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, SORTIE_PNEUS, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { ARRETS, DEGATS, ENVOL, DUEL, DUEL2, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MODE_DEPASSEMENT, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, SORTIE_PNEUS, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, PlanDuel, ReponseDuel, StyleStrategie } from '../../model/types';
@@ -267,7 +267,8 @@ export function initialiserCourse(grille: string[], partants: Partant[], tours: 
   grille.forEach((id, i) => {
     const p = parId.get(id)!;
     const f = tirage(`${id}|depart`);
-    const depart = i * PISTE.ecartGrilleS - PISTE.departParPoint * (p.depart - PISTE.departReference) + f.normale(0, PISTE.departSigmaS);
+    const depart = i * PISTE.ecartGrilleS - PISTE.departParPoint * (p.depart - PISTE.departReference) + f.normale(0, PISTE.departSigmaS)
+      + (ENVOL[p.strategie.composes[0] ?? ''] ?? 0); // D-285 : envol selon le pneu de départ
     voitures[id] = { id, temps: Math.max(0, depart), tour: 0, relais: 0, tourRelais: 0, reserve: RESSOURCES.reserveBatterie, enCourse: true, depassements: 0, positionsGagnees: 0, erreursArret: 0, plan: [...p.strategie.relais], erreurs: 0, composes: [...p.strategie.composes], decisions: 0, ...(p.trains ? { trains: p.trains.map((t) => ({ ...t })) } : {}) };
   });
   const ordre = [...grille].sort((a, b) => voitures[a]!.temps - voitures[b]!.temps || grille.indexOf(a) - grille.indexOf(b));

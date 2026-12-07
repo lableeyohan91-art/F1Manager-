@@ -240,10 +240,10 @@ export function strategiesProposees(a: ApercuCourse, id: string): StrategiePropo
   if (!p) return [];
   const f = p.fEstime ?? p.fReel;
   const perte = (((a.etat.perteVoieS ?? ARRETS.perteVoieS) + arretEquipe(p.equipe).immobilisationS) / a.tempsS) * 100;
-  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => coutStrategie(s, f, perte, p.trains);
+  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => coutStrategie(s, f, perte, p.trains, a.tempsS);
   if (p.trains && !a.pluie) {
     // D-213 : avec les trains qui restent ; la recommandée est le choix du stratège (préférences de l'écurie comprises).
-    const possibles = strategiesPossibles(a.tours, f, perte, p.trains);
+    const possibles = strategiesPossibles(a.tours, f, perte, p.trains, a.tempsS);
     const equipe = p.strategieImposee ? possibles[0] : p.strategie;
     const liste: { nom: string; composes: string[]; relais: number[] }[] = equipe ? [{ nom: 'Recommandée par le stratège', composes: [...equipe.composes], relais: [...equipe.relais] }] : [];
     const n1 = possibles.find((x) => x.relais.length === 2), n2 = possibles.find((x) => x.relais.length === 3);
@@ -305,7 +305,7 @@ export function evaluerPlans(a: ApercuCourse, id: string, plans: { nom: string; 
   if (!p) return [];
   const f = p.fEstime ?? p.fReel;
   const perte = (((a.etat.perteVoieS ?? ARRETS.perteVoieS) + arretEquipe(p.equipe).immobilisationS) / a.tempsS) * 100;
-  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => coutStrategie(s, f, perte, p.trains);
+  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => coutStrategie(s, f, perte, p.trains, a.tempsS);
   const ref = strategiesProposees(a, id).map((s) => cout(s));
   const couts = plans.map((s) => (motifStrategie(a.tours, s.composes, s.relais, a.pluie) ? Infinity : cout(s)));
   const best = Math.min(...ref, ...couts.filter(Number.isFinite));

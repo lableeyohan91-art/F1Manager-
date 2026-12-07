@@ -1,4 +1,4 @@
-# Fiche : le pneu de départ compte à l'envol (D-285, à valider)
+# Fiche : le pneu de départ compte à l'envol (D-285, VALIDÉE le 07/12)
 
 07/12/2026. Rédaction : Claude Code. Porteur : « B » (rendre le dur moins intéressant au départ). **Aucun code avant validation.**
 

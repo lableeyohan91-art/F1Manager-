@@ -313,6 +313,13 @@ export const TRAINS = {
  * `ecartPointsObjectif` points) → +`objectifAttaque` ; place à défendre (poursuivant à ≤ `ecartPointsObjectif` points, place devant hors de
  * portée) → −`objectifDefense` ; style du stratège : offensif +`philosophieStyle`, prudent −`philosophieStyle`. Valeurs PROVISOIRES (D-120).
  */
+/**
+ * D-285 (porteur, 07/12 : « oui ok, un peu au départ le tendre ») : envol selon le pneu monté au départ, en s ajoutées à l'écart de
+ * départ (une place de grille = `PISTE.ecartGrilleS`). Le tendre accroche mieux à l'envol, le dur, froid et plein d'essence, moins bien.
+ * Connu du stratège (coût estimé des stratégies) et affiché sur les cartes du joueur. Objectifs : moyen en tête des pneus de départ,
+ * dur ≤ 30 %, tendre 10–30 % (courses sèches). PROVISOIRE (D-120). */
+export const ENVOL: Readonly<Record<string, number>> = { tendre: -0.1, moyen: 0, dur: 0.35 };
+
 export const STRATEGIES_VARIEES = {
   toleranceS: 1, parArretOffensif: 4, tendreDepartOffensif: 3, departDurFondGrille: 4, fondGrille: 15,
   /** D-283 (porteur, 07/12 : « oui ») : coût de la place perdue en piste à chaque arrêt, ajouté au coût estimé de la stratégie : on ressort

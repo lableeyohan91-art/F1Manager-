@@ -4,7 +4,7 @@
  * (voiture, pilote, forme, aléa) déjà existante. Unités : % du temps au tour de référence du circuit.
  */
 import { VOITURE_REFERENCE } from '../../balance/profil';
-import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, COURSE_TOURS, PNEUS_COURSE, RESSOURCES } from '../../balance/course';
+import { ARRETS, CARBURANT, COMPOSES, ENVOL, CONSIGNES, COURSE_TOURS, PNEUS_COURSE, RESSOURCES } from '../../balance/course';
 import type { Circuit, ConsignesCourse } from '../../model/types';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
@@ -79,10 +79,15 @@ export function usuresTrains(composes: readonly Compose[], trains?: readonly Tra
 }
 
 /** D-213 : coût estimé d'une stratégie avec les trains du pilote (un train manquant : le plus usé est remonté). */
-export function coutStrategie(s: { composes: readonly string[]; relais: readonly number[] }, f: number, perteArret: number, trains?: readonly Train[]): number {
+export function coutStrategie(s: { composes: readonly string[]; relais: readonly number[] }, f: number, perteArret: number, trains?: readonly Train[], tempsTourS?: number): number {
   const cs = s.composes as Compose[];
   const u = usuresTrains(cs, trains) ?? cs.map((c) => usuresDisponibles(trains, c).at(-1) ?? 0);
-  return s.relais.reduce((x, l, i) => x + coutRelaisDepuis(cs[i]!, l, f, u[i]!), 0) + perteArret * (s.relais.length - 1);
+  return s.relais.reduce((x, l, i) => x + coutRelaisDepuis(cs[i]!, l, f, u[i]!), 0) + perteArret * (s.relais.length - 1) + envolPct(cs[0]!, tempsTourS);
+}
+
+/** D-285 : envol du pneu de départ, en % du tour (0 sans temps au tour : anciens calculs inchangés). */
+export function envolPct(compose: string, tempsTourS?: number): number {
+  return tempsTourS ? ((ENVOL[compose] ?? 0) / tempsTourS) * 100 : 0;
 }
 
 /**
@@ -90,7 +95,7 @@ export function coutStrategie(s: { composes: readonly string[]; relais: readonly
  * différents au moins), la meilleure répartition des tours, chaque relais montant le train le moins usé encore libre de son composé. Sans
  * trains (`trains` absent) : trains neufs à volonté (ancien calcul). Triées du moins coûteux au plus coûteux.
  */
-export function strategiesPossibles(tours: number, f: number, perteArret: number, trains?: readonly Train[]): Strategie[] {
+export function strategiesPossibles(tours: number, f: number, perteArret: number, trains?: readonly Train[], tempsTourS?: number): Strategie[] {
   const secs: Compose[] = ['tendre', 'moyen', 'dur'];
   const res: Strategie[] = [];
   const min = ARRETS.relaisMin, pas = ARRETS.pasRecherche;
@@ -102,7 +107,7 @@ export function strategiesPossibles(tours: number, f: number, perteArret: number
       const u = offsets(cs);
       if (!u) continue;
       let best: Strategie | null = null;
-      const garder = (relais: number[]) => { const cout = relais.reduce((x, l, i) => x + coutRelaisDepuis(cs[i]!, l, f, u[i]!), 0) + perteArret * (relais.length - 1); if (!best || cout < best.cout - 1e-9) best = { composes: [...cs], relais: [...relais], cout }; };
+      const garder = (relais: number[]) => { const cout = relais.reduce((x, l, i) => x + coutRelaisDepuis(cs[i]!, l, f, u[i]!), 0) + perteArret * (relais.length - 1) + envolPct(cs[0]!, tempsTourS); if (!best || cout < best.cout - 1e-9) best = { composes: [...cs], relais: [...relais], cout }; };
       if (cs.length === 2) for (let l1 = min; l1 <= tours - min; l1++) garder([l1, tours - l1]);
       else for (let l1 = min; l1 <= tours - 2 * min; l1 += pas) for (let l2 = min; l1 + l2 <= tours - min; l2 += pas) garder([l1, l2, tours - l1 - l2]);
       if (best) res.push(best);

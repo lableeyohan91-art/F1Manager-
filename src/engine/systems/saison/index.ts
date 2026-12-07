@@ -425,7 +425,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       const base = new Map<string, readonly string[]>();
       for (const c of [...calcul].sort((x, y) => grille!.indexOf(x.p.id) - grille!.indexOf(y.p.id))) {
         if (c.piste!.imposee) continue;
-        const possibles = strategiesPossibles(tours, c.piste!.fEstime, c.piste!.perteArret, trainsCourse[c.p.id]);
+        const possibles = strategiesPossibles(tours, c.piste!.fEstime, c.piste!.perteArret, trainsCourse[c.p.id], tempsS);
         const b = planEcurie ? base.get(c.e.id) : undefined;
         const meme = b ? possibles.find((x) => x.composes.join() === b.join()) : undefined;
         let choix = meme && possibles[0] && ((meme.cout - possibles[0].cout) / 100) * tempsS <= STRATEGIES_VARIEES.separationS ? meme : undefined;
