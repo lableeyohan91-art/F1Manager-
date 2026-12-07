@@ -64,3 +64,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.54 | 05/12/2026 | `124e3c4` | Duels en face-à-face, lot 1 : plan d'attaque contre réponse en défense, choix dans Tactiques (D-278, à relire) |
 | 1.55 | 06/12/2026 | `1871e69` | Panneau de duel en direct (D-280) ; allers-retours mesurés, objectif de dépassements assoupli (D-279) |
 | 1.56 | 06/12/2026 | `efc2561` | Duels : habitude des pilotes et contres plus forts, bien lire l'adversaire fait gagner des places (D-281) |
+| 1.57 | 07/12/2026 | `1211b1e` | Le stratège compte la place perdue en piste à chaque arrêt : moins de deux arrêts là où l'on double mal (D-283) |
