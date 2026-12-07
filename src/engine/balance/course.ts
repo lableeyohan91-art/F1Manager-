@@ -320,6 +320,11 @@ export const STRATEGIES_VARIEES = {
    * Remplace `parArretDepassementDur` (3 s par arrêt en plus, seulement si la facilité était < 0,3) : sans lui, le stratège choisissait
    * trop souvent deux arrêts là où l'on double mal (Albert Park, Singapour, Spielberg, Yas Marinna). PROVISOIRE (D-120). */
   coutPlaceParArretS: 8,
+  /** D-284 (porteur, 07/12 : « oui go ») : un premier relais court fait ressortir dans le trafic des voitures qui ne se sont pas encore
+   * arrêtées ; s'arrêter tard laisse rouler en air libre. Pénalité ajoutée au coût estimé : premierRelaisCourtS × (1 − facilité du circuit)
+   * × max(0, 1 − premier relais ÷ (partPremierRelais × tours)). s ; part de la course. Avant : à Singapour, partir en tendres et s'arrêter
+   * tôt coûtait environ 1,8 place contre un départ en durs et un arrêt tard, que le stratège voyait à égalité. PROVISOIRE (D-120). */
+  premierRelaisCourtS: 8, partPremierRelais: 0.5,
   bruitParCompetence: 0.5, philosophieSigma: 0.6, deriveSaison: 0.3, ecartPointsObjectif: 15, objectifAttaque: 0.5, objectifDefense: 0.5, philosophieStyle: 0.5,
   /** D-213 bis (plan par écurie) : la seconde voiture quitte la base de l'écurie si elle lui coûte plus que ceci de plus que sa meilleure (s) */ separationS: 6,
 };

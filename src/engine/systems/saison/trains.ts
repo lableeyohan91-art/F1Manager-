@@ -65,7 +65,9 @@ export interface ContexteChoix {
 export function choisirStrategie(possibles: readonly Strategie[], ctx: ContexteChoix, f: Flux): Strategie | null {
   if (!possibles.length) return null;
   // D-283 : chaque arrêt coûte aussi la place perdue en piste, selon la facilité de dépasser.
-  const K = STRATEGIES_VARIEES, s = (x: Strategie) => (x.cout / 100) * ctx.tempsTourS + K.coutPlaceParArretS * (1 - ctx.facilite) * (x.relais.length - 1);
+  // D-284 : un premier relais court fait ressortir dans le trafic (pénalité d'autant plus forte qu'on double mal).
+  const court = (x: Strategie) => { const tours = x.relais.reduce((a, b) => a + b, 0); return Math.max(0, 1 - x.relais[0]! / (STRATEGIES_VARIEES.partPremierRelais * tours)); };
+  const K = STRATEGIES_VARIEES, s = (x: Strategie) => (x.cout / 100) * ctx.tempsTourS + (1 - ctx.facilite) * (K.coutPlaceParArretS * (x.relais.length - 1) + K.premierRelaisCourtS * court(x));
   const tri = [...possibles].sort((a, b) => s(a) - s(b));
   const meilleur = s(tri[0]!), arretsMin = Math.min(...possibles.map((x) => x.relais.length));
   const sigma = K.bruitParCompetence * ctx.erreur;
