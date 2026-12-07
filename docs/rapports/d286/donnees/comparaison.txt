@@ -1,0 +1,8 @@
+eq_alpine BATT2 avant: +0.13 place (±0.12) sur 220 courses-pilote
+eq_alpine BATT2 apres: +0.06 place (±0.12) sur 220 courses-pilote
+eq_alpine BATT avant: -0.15 place (±0.17) sur 220 courses-pilote
+eq_alpine BATT apres: -0.14 place (±0.16) sur 220 courses-pilote
+eq_haas BATT2 avant: -0.23 place (±0.12) sur 211 courses-pilote
+eq_haas BATT2 apres: -0.34 place (±0.11) sur 211 courses-pilote
+eq_haas BATT avant: -0.27 place (±0.16) sur 211 courses-pilote
+eq_haas BATT apres: -0.34 place (±0.14) sur 211 courses-pilote
