@@ -1561,3 +1561,17 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - Duels : en défense, lire l'adversaire ne rapporte rien. La piste « une défense bien lue repousse l'attaquant » a été mesurée sans
   effet net, puis abandonnée (D-282) : le jeu n'a pas changé.
 
+
+## [Stratège : moins d'arrêts trop tôt là où l'on double mal, version 1.58] — 07/12/2026
+
+### Modifié
+- Le stratège évite les **premiers relais trop courts** sur les circuits où l'on double mal (D-284). En s'arrêtant tôt, on ressort
+  dans le trafic des voitures qui ne se sont pas encore arrêtées. Même règle pour toutes les écuries ; la stratégie choisie par le
+  joueur n'est pas touchée.
+
+### Mesuré
+- Sur 4 circuits difficiles (100 courses chacun), le stratège gagne 0,3 place en moyenne. À Singapour, il passe de 5,5 à 4,6.
+  Sur tout le calendrier, l'effet reste dans le bruit de la mesure.
+- La variété des stratégies est conservée (une pénalité plus forte faisait partir toute la grille sur le même pneu). Les départs en
+  durs augmentent (50 → 59 %) : point ouvert. Équilibre 10 × 10 : plus de fins de saison disputées entre écuries (27 → 33 %), un
+  peu moins de séries dans l'objectif pour le nombre de champions (100 → 80 %). Rapport : `docs/rapports/d284/rapport.md`.
