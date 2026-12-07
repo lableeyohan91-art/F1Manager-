@@ -3,7 +3,7 @@
  * libres, choix et usure d'un train. Fonctions pures : l'état des trains se déduit des programmes, des sorties et des arrêts (rien de stocké
  * dans la sauvegarde, sauf les choix du joueur).
  */
-import { STRATEGIES_VARIEES, TRAINS } from '../../balance/course';
+import { ENVOL, PISTE, STRATEGIES_VARIEES, TRAINS } from '../../balance/course';
 import type { Flux } from '../../core/hasard';
 import type { Circuit, ProgrammeEssais } from '../../model/types';
 import type { Compose, Strategie, Train } from './course-tours';
@@ -67,7 +67,9 @@ export function choisirStrategie(possibles: readonly Strategie[], ctx: ContexteC
   // D-283 : chaque arrêt coûte aussi la place perdue en piste, selon la facilité de dépasser.
   // D-284 : un premier relais court fait ressortir dans le trafic (pénalité d'autant plus forte qu'on double mal).
   const court = (x: Strategie) => { const tours = x.relais.reduce((a, b) => a + b, 0); return Math.max(0, 1 - x.relais[0]! / (STRATEGIES_VARIEES.partPremierRelais * tours)); };
-  const K = STRATEGIES_VARIEES, s = (x: Strategie) => (x.cout / 100) * ctx.tempsTourS + (1 - ctx.facilite) * (K.coutPlaceParArretS * (x.relais.length - 1) + K.premierRelaisCourtS * court(x));
+  // D-285 : les places perdues (ou gagnées) à l'envol se reprennent d'autant plus mal qu'on double mal (même coût par place que D-283).
+  const envolPlaces = (x: Strategie) => (ENVOL[x.composes[0] ?? ''] ?? 0) / PISTE.ecartGrilleS;
+  const K = STRATEGIES_VARIEES, s = (x: Strategie) => (x.cout / 100) * ctx.tempsTourS + (1 - ctx.facilite) * (K.coutPlaceParArretS * (x.relais.length - 1 + K.envolPlaceFacteur * envolPlaces(x)) + K.premierRelaisCourtS * court(x));
   const tri = [...possibles].sort((a, b) => s(a) - s(b));
   const meilleur = s(tri[0]!), arretsMin = Math.min(...possibles.map((x) => x.relais.length));
   const sigma = K.bruitParCompetence * ctx.erreur;

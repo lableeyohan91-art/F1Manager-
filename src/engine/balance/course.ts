@@ -333,6 +333,9 @@ export const STRATEGIES_VARIEES = {
    * tôt coûtait environ 1,8 place contre un départ en durs et un arrêt tard, que le stratège voyait à égalité. Calage : 4 s plutôt que 8 s,
    * car à 8 s toute la grille partait sur le même pneu dans 17 courses sèches sur 48 (2 à 4 s, 0 avant). PROVISOIRE (D-120). */
   premierRelaisCourtS: 4, partPremierRelais: 0.5,
+  /** D-285 : le stratège compte les places perdues ou gagnées à l'envol (envol ÷ `PISTE.ecartGrilleS`) comme des places perdues à
+   * un arrêt (`coutPlaceParArretS` × (1 − facilité)), multipliées par ce facteur (sans unité ; 0 = seulement le temps de l'envol). PROVISOIRE (D-120). */
+  envolPlaceFacteur: 0.25,
   bruitParCompetence: 0.5, philosophieSigma: 0.6, deriveSaison: 0.3, ecartPointsObjectif: 15, objectifAttaque: 0.5, objectifDefense: 0.5, philosophieStyle: 0.5,
   /** D-213 bis (plan par écurie) : la seconde voiture quitte la base de l'écurie si elle lui coûte plus que ceci de plus que sa meilleure (s) */ separationS: 6,
 };
