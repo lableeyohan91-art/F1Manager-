@@ -93,3 +93,19 @@ Avec 10 graines, ces écarts restent indicatifs. Aucun recalage (D-095).
 
 - Yas Marinna : deux arrêts trop fréquents (+1,30 place sur 30 courses, +0,46 sur 100 courses en 1.58). À traiter ensuite.
 - La baisse du nombre de stratégies différentes par course (4,48 → 4,13) est à surveiller.
+
+## 7. Yas Marinna, après la publication (100 courses, McLaren ; `donnees/yas-100/`)
+
+Question : pourquoi le stratège y perd-il encore des places ?
+
+- **L'usure estimée est juste**, à 0,4 % près.
+- **Sur le papier, deux arrêts ne coûtent que 3,4 s de plus qu'un seul** (contre 11 s à Bakou). Le bonus des stratèges offensifs (D-213, `parArretOffensif`) suffit alors à les faire choisir.
+
+| Course sèche et calme | Stratège | Meilleur arrêt unique imposé | Écart | Plans à 2 arrêts |
+| --- | --- | --- | --- | --- |
+| 1.59 | 5,22 | 4,42 | +0,80 | 51 % |
+| Sans bonus offensif (essai) | 5,22 | 4,68 | +0,54 | 16 % |
+
+Sans le bonus, les deux arrêts deviennent rares, mais le stratège ne gagne rien en course calme : il part alors en tendres puis durs, à peine meilleur. Il ne gagne qu'avec une neutralisation (5,18 → 4,86).
+
+**Rien n'est changé.** Le bonus offensif sert la variété des stratégies sur tout le calendrier, et le retirer ne règle pas Yas Marinna. Le défaut reste ouvert ; il est mesuré, sans recalage (D-095).

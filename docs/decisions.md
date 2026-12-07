@@ -39,7 +39,7 @@ Cette liste est la seule source des questions en attente. Quand un point est ré
 
 | Décision | Ce qui reste |
 | --- | --- |
-| D-284 / D-285 | Stratège encore perdant à Yas Marinna (deux arrêts trop fréquents : +1,30 place sur 30 courses en 1.59, +0,46 sur 100 en 1.58). Stratégies différentes par course en baisse avec D-285 (4,48 → 4,13) : à surveiller |
+| D-284 / D-285 | Stratège encore perdant à Yas Marinna (+0,80 place sur 100 courses calmes, 1.59). Cause cherchée : ce n'est ni l'usure estimée (juste), ni seulement le bonus offensif (sans lui, les deux arrêts passent de 51 à 16 % mais la place ne bouge pas). Rien changé ; rapport D-285 §7. Stratégies différentes par course en baisse avec D-285 (4,48 → 4,13) : à surveiller |
 | D-268 | Batterie : un joueur qui place bien la Dépense ne gagne rien de mesurable. Recalage **reporté** (porteur, 05/12 : « on revient dessus après si besoin ») |
 | D-266 / D-278 / D-281 | Duels : lots 1 à 3 faits (v1.56). Mesuré le 06/12 : une écurie de tête ne gagne rien au panneau (rarement en duel) ; la défense seule ne rapporte rien (objectif « défense > 0,2 place » **non atteint**) : piste B mesurée sans effet puis abandonnée (D-282) ; le porteur garde la piste A : la défense reste passive. Reste à mesurer le nombre de duels par course ; surveiller les remontées d'une saison à l'autre (14,3 → 13,1) et la dernière écurie qui marque des points (93 %, objectif ≤ 90 %). Rapports : `docs/rapports/d278/`, `d279/`, `d281/` |
 | D-193 | Mercato toute l'année, pas encore fait : IA active hors du pic de l'été, cercle « je gagne, j'attire les meilleurs pilotes » (le remplacement d'un titulaire en cours de saison est écarté par D-275) |
