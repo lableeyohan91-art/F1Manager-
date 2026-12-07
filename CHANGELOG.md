@@ -1575,3 +1575,16 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - La variété des stratégies est conservée (une pénalité plus forte faisait partir toute la grille sur le même pneu). Les départs en
   durs augmentent (50 → 59 %) : point ouvert. Équilibre 10 × 10 : plus de fins de saison disputées entre écuries (27 → 33 %), un
   peu moins de séries dans l'objectif pour le nombre de champions (100 → 80 %). Rapport : `docs/rapports/d284/rapport.md`.
+
+## [Le pneu de départ compte à l'envol, version 1.59] — 07/12/2026
+
+### Modifié
+- Au départ, les pneus tendres accrochent un peu mieux (−0,1 s) et les durs moins bien (+0,35 s, environ une place et demie)
+  (D-285). Le stratège le sait et compte les places ainsi perdues. La plupart des voitures partent maintenant en moyens, comme en
+  F1 ; les durs restent un choix de fond de grille. Même règle pour le joueur, dont les cartes de stratégie en tiennent compte.
+
+### Mesuré
+- Départs : tendre 28 %, moyen 52 %, dur 20 % (avant : 19 / 22 / 59 %). Sur les 21 circuits, le stratège bat maintenant le meilleur
+  arrêt unique imposé (−0,28 place). Un peu moins de stratégies différentes par course (4,48 → 4,13). Équilibre 10 × 10 : plus de
+  titres ouverts avant la dernière manche (35 → 42 %), mais une série sur dix avec 5 titres constructeurs consécutifs.
+  Rapport : `docs/rapports/d285/rapport.md`.
