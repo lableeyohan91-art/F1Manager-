@@ -65,5 +65,5 @@ Rien ne justifie un recalage (D-095).
 
 ## 5. Points ouverts
 
-- Les 5 % de chance et les 63 % de succès sont **provisoires**. Si le porteur trouve que trop de grosses signatures se font au printemps, on baisse la probabilité.
+- Les 5 % de chance sont **gardés** (08/12, porteur : « comme tu le sens »). Raison : environ une grosse signature précoce tous les deux ans, ce qui est proche de la vraie F1, où certaines annonces tombent dès l'hiver. Valeur provisoire, à revoir lors de la campagne d'équilibrage du marché.
 - L'indemnité de rachat multipliée par 6 est à surveiller lors de la campagne d'équilibrage du marché.
