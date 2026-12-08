@@ -29,8 +29,8 @@ for (const pluie of [false, true]) {
       const forme = EFFET_FORME_MAX * Math.max(-1, Math.min(1, (p.etat.confiance - CONFIANCE_REFERENCE) / (100 - CONFIANCE_REFERENCE)));
       const fu = eng.facteurUsure(c, p.competences['gestionPneus'] ?? 10, 16, eng.CONSIGNES_NEUTRES);
       const st = eng.meilleureStrategie(tours, fu, ((21 + 2.5) / tempsS) * 100, pluie);
-      const res = eng.courirTours(tours, st, fu, eng.CONSIGNES_NEUTRES, tempsS, undefined, () => false);
-      return { p, t: -(pilote + forme) + res.total };
+      // D-289 : l'ancien modèle au temps total est retiré ; coût moyen par tour de la stratégie (pneus et arrêts, consignes neutres).
+      return { p, t: -(pilote + forme) + st.cout / tours };
     });
     const sigma = ALEA_SIGMA * (pluie ? MULTIPLICATEUR_ALEA_PLUIE : 1);
     for (let k = 0; k < N; k++) {

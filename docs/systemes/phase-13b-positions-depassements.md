@@ -106,7 +106,7 @@ qualifications dans les résultats. Migration et test.
 ## 11. Mise en œuvre (28/11, carte blanche — valeurs PROVISOIRES, D-120)
 
 Code : `src/engine/systems/saison/course-piste.ts` ; coefficients `PISTE` et `QUALIFS` dans `src/engine/balance/course.ts` ; branché dans
-`simulerGrandPrix` (paramètre d'expérience `course.piste`, 1 par défaut, 0 = classement au temps total de la 13a).
+`simulerGrandPrix` (le paramètre d'expérience `course.piste`, qui permettait de revenir au classement au temps total de la 13a, est retiré par D-289).
 
 - **Qualifications** : Q1 (toutes), Q2, Q3 (10) ; 2 tours lancés par séance ; voiture de qualification (sensibilités de qualification) ;
   aléa de tour 0,12 % ; erreur selon la régularité ; piste qui s'améliore. La **forme du week-end** (aléa de course) compte aussi en

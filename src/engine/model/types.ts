@@ -858,11 +858,11 @@ export interface ResultatPilote {
    */
   explication?: {
     voiture: number; pilote: number; forme: number; alea: number; affinite?: number; nouveaute?: number; pression?: number;
-    /** Phase 13a : part des pneus, du carburant, de la batterie, des consignes et des arrêts (en % du tour, moyenne de la course). */
+    /** Phase 13a : part des pneus, du carburant, de la batterie, des consignes et des arrêts (% du tour). Plus écrits depuis D-289 (ancien modèle retiré) ; présents seulement dans les anciennes sauvegardes, aucun écran ne les lit. */
     pneus?: number; carburant?: number; batterie?: number; consignes?: number; arrets?: number;
     /** D-240 : ailerons avant changés pendant la course ; aileron avant encore abîmé à l'arrivée. */
     ailerons?: number; aileronAbime?: boolean;
-    /** Phase 13a : stratégie suivie, composés dans l'ordre en initiales (T tendre, M moyen, D dur, P pluie ; « M-D »), et nombre de tours. */
+    /** Phase 13a : stratégie suivie, composés dans l'ordre en initiales (T tendre, M moyen, D dur, P pluie ; « M-D ») ; nombre de tours (plus écrit depuis D-289). */
     strategie?: string; tours?: number;
     /** Phase 13b : place sur la grille de départ et dépassements réussis en course. */
     grille?: number; depassements?: number;

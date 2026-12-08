@@ -1,10 +1,10 @@
 /**
- * Phase 13a (D-192, fiche docs/systemes/phase-13a-ressources-au-tour.md) — la course tour par tour : pneus, carburant, batterie, consignes,
- * stratégie et arrêts. Fonctions pures (aucun état modifié) : la simulation du Grand Prix les appelle et garde la base de rythme
- * (voiture, pilote, forme, aléa) déjà existante. Unités : % du temps au tour de référence du circuit.
+ * Phase 13a (D-192, fiche docs/systemes/phase-13a-ressources-au-tour.md) — outils de la course tour par tour : usure des pneus, coût des
+ * relais et des stratégies, choix de la stratégie, équipe des stands, consignes de course (commande commune). Fonctions pures (aucun état
+ * modifié). Unités : % du temps au tour de référence du circuit. D-289 : la course « au temps total » de la 13a (`courirTours`) est
+ * retirée ; la course se joue sur la piste (course-piste.ts).
  */
-import { VOITURE_REFERENCE } from '../../balance/profil';
-import { ARRETS, CARBURANT, COMPOSES, ENVOL, CONSIGNES, COURSE_TOURS, PNEUS_COURSE, RESSOURCES } from '../../balance/course';
+import { ARRETS, COMPOSES, ENVOL, CONSIGNES, COURSE_TOURS, PNEUS_COURSE } from '../../balance/course';
 import type { Circuit, ConsignesCourse } from '../../model/types';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
@@ -161,51 +161,6 @@ export interface EquipeArret { rapidite: number; precision: number; fatigue: num
 export function arretEquipe(eq: EquipeArret | undefined): { immobilisationS: number; pErreur: number } {
   const r = eq?.rapidite ?? ARRETS.defaut, p = eq?.precision ?? ARRETS.defaut, fat = eq?.fatigue ?? 0;
   return { immobilisationS: ARRETS.immobilisationMinS + (100 - r) * ARRETS.parPointRapidite + fat * ARRETS.parPointFatigue, pErreur: Math.max(0, (100 - p) * ARRETS.erreurParPoint) };
-}
-
-export interface ResultatTours {
-  /** Moyenne par tour (en % du tour) de chaque composante. */
-  pneus: number; carburant: number; batterie: number; consignes: number; arrets: number;
-  total: number; tours: number; composes: Compose[]; erreursArret: number;
-  /** 13a bis : panne sèche (le carburant manque au-delà de ce que l'économie peut rattraper). */
-  panneSeche: boolean;
-}
-
-/**
- * Course d'un pilote, tour par tour : suit la stratégie de son écurie (`strategie`), ses consignes, sa vraie usure (`fReel`), son carburant
- * et sa batterie ; `chances` fournit les tirages (erreurs aux arrêts), dans l'ordre des arrêts.
- */
-export function courirTours(tours: number, strategie: Strategie, fReel: number, c: ConsignesCourse, tempsS: number, eq: EquipeArret | undefined, chance: (p: number) => boolean, d1MasseS = 0, perteVoieS: number = ARRETS.perteVoieS): ResultatTours {
-  let pneus = 0, carburant = 0, batterie = 0, consignes = 0, arrets = 0, erreurs = 0;
-  const rythme = CONSIGNES.conduite[c.conduite].rythme + CONSIGNES.pneus[c.pneus].rythme + CONSIGNES.carburant[c.carburant].rythme;
-  // Pneus : relais de la stratégie avec la vraie usure.
-  strategie.relais.forEach((l, i) => { pneus += coutRelais(strategie.composes[i]!, l, fReel); });
-  // Arrêts.
-  const { immobilisationS, pErreur } = arretEquipe(eq);
-  for (let k = 1; k < strategie.relais.length; k++) {
-    let s = perteVoieS + immobilisationS;
-    if (chance(pErreur)) { s += ARRETS.perteErreurS; erreurs++; }
-    arrets += (s / tempsS) * 100;
-  }
-  // Carburant : consommation selon la consigne, charge prévue au rythme neutre + marge ; le manque se paie par une économie forcée.
-  // 13a bis : charge de départ (plus légère = plus rapide sur toute la course, selon la sensibilité du circuit à la masse, s par % de masse).
-  const charge = CARBURANT.charge[c.charge ?? 'neutre'];
-  const conso = tours * CONSIGNES.carburant[c.carburant].conso;
-  const manque = Math.max(0, conso - tours * (1 + RESSOURCES.margeCarburant + charge));
-  const deltaKg = charge * CARBURANT.masseNeutreKg;
-  carburant = manque * RESSOURCES.economieParTourManquant + tours * ((d1MasseS * (deltaKg / (VOITURE_REFERENCE.masseKg / 100))) / tempsS) * 100;
-  const panneSeche = manque / tours > CARBURANT.panneSeuil;
-  // Batterie : réserve dépensée (ou rechargée) tour par tour ; à vide, recharge forcée.
-  let reserve = RESSOURCES.reserveBatterie;
-  const b = CONSIGNES.batterie[c.batterie];
-  for (let t = 0; t < tours; t++) {
-    if (b.energie > 0 && reserve < b.energie) { batterie += RESSOURCES.rechargeForcee; reserve += 1; continue; }
-    batterie += b.rythme;
-    reserve = Math.min(RESSOURCES.reserveBatterie, reserve - b.energie);
-  }
-  consignes = rythme * tours;
-  const total = pneus + carburant + batterie + consignes + arrets;
-  return { pneus: pneus / tours, carburant: carburant / tours, batterie: batterie / tours, consignes: consignes / tours, arrets: arrets / tours, total: total / tours, tours, composes: strategie.composes, erreursArret: erreurs, panneSeche };
 }
 
 /* ===================================================================== Commande commune */

@@ -3,10 +3,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  arretEquipe, CONSIGNES_NEUTRES, courirTours, coutRelais, creerScenarioGrille2026, deserialiser, facteurUsure, meilleureStrategie, serialiser, table,
+  arretEquipe, CONSIGNES_NEUTRES, coutRelais, creerScenarioGrille2026, deserialiser, facteurUsure, meilleureStrategie, serialiser, table,
   TABLES, teamPrincipal, toursCourse, VERSION_FORMAT, type Circuit, type Ecurie, type GrandPrix, type Personne,
 } from '../src/engine';
-import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, RESSOURCES } from '../src/engine/balance/course';
+import { COMPOSES } from '../src/engine/balance/course';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
@@ -38,31 +38,15 @@ describe('Phase 13a — pneus et stratégie', () => {
   });
 });
 
-describe('Phase 13a — ressources et arrêts', () => {
-  const s = meilleureStrategie(55, 1, 25, false);
-  const sans = () => false;
-  it('carburant agressif toute la course : économie forcée qui coûte plus que le gain ; neutre : aucun manque', () => {
-    const n = courirTours(55, s, 1, CONSIGNES_NEUTRES, 90, undefined, sans);
-    expect(n.carburant).toBe(0);
-    const a = courirTours(55, s, 1, { ...CONSIGNES_NEUTRES, carburant: 'agressive' }, 90, undefined, sans);
-    expect(a.carburant).toBeGreaterThan(0);
-    expect(a.carburant + a.consignes).toBeGreaterThan(0); // le gain de rythme ne compense pas l'économie forcée
-  });
-  it('batterie agressive : rapide tant que la réserve tient, puis recharge forcée ; au total, pas de gain massif', () => {
-    const a = courirTours(55, s, 1, { ...CONSIGNES_NEUTRES, batterie: 'agressive' }, 90, undefined, sans);
-    expect(Math.abs(a.batterie)).toBeLessThan(RESSOURCES.rechargeForcee);
-  });
+describe('Phase 13a — arrêts', () => {
   it('équipe des stands : rapide et précise = arrêts plus courts et sans erreur', () => {
     expect(arretEquipe({ rapidite: 95, precision: 95, fatigue: 0 }).immobilisationS).toBeLessThan(arretEquipe({ rapidite: 40, precision: 40, fatigue: 50 }).immobilisationS);
     expect(arretEquipe({ rapidite: 95, precision: 100, fatigue: 0 }).pErreur).toBe(0);
-    const err = courirTours(55, s, 1, CONSIGNES_NEUTRES, 90, { rapidite: 50, precision: 0, fatigue: 0 }, () => true);
-    const ok = courirTours(55, s, 1, CONSIGNES_NEUTRES, 90, { rapidite: 50, precision: 0, fatigue: 0 }, sans);
-    expect(err.arrets - ok.arrets).toBeCloseTo((ARRETS.perteErreurS / 90) * 100 * (s.relais.length - 1) / 55, 5);
   });
 });
 
 describe('Phase 13a — dans le jeu', () => {
-  it('les Grands Prix sont courus tour par tour (stratégie, arrêts dans l’explication) ; consignes par la commande commune', () => {
+  it('les Grands Prix sont courus sur la piste (stratégie dans l’explication) ; consignes par la commande commune', () => {
     const m = sc.creerMonde(2), mo = sc.creerMoteur();
     mo.avancer(m, 3);
     const e = table(m, TABLES.ecuries)['eq_alpine'] as unknown as Ecurie;
@@ -76,8 +60,8 @@ describe('Phase 13a — dans le jeu', () => {
     const gp = (Object.values(table(m, TABLES.grandsPrix)) as unknown as GrandPrix[]).find((g) => g.termine)!;
     const r = gp.resultats.find((x) => x.pilote === pilote.id)!;
     expect(r.explication?.strategie?.length).toBeGreaterThanOrEqual(1);
-    expect(r.explication?.tours).toBeGreaterThanOrEqual(40);
-    expect(r.explication?.consignes).toBeCloseTo(CONSIGNES.conduite.agressive.rythme + CONSIGNES.pneus.conservatrice.rythme, 5);
+    // D-289 : l'ancien modèle au temps total est retiré : ses composantes ne sont plus écrites.
+    for (const k of ['pneus', 'carburant', 'batterie', 'consignes', 'arrets', 'tours']) expect(r.explication).not.toHaveProperty(k);
   }, 120_000);
 
   it('format 36 : une sauvegarde v35 se charge et la partie avance', () => {
@@ -100,16 +84,6 @@ describe('13a bis — pneus, carburant, sensibilités de course', () => {
   it('circuit très dégradant : deux arrêts ou plus ; peu dégradant : un seul', () => {
     expect(meilleureStrategie(57, facteurUsure(circuit(5), 12, 16, CONSIGNES_NEUTRES), 26, false).relais.length).toBeGreaterThanOrEqual(3);
     expect(meilleureStrategie(57, facteurUsure(circuit(1), 12, 16, CONSIGNES_NEUTRES), 26, false).relais.length).toBe(2);
-  });
-  it('charge réduite : plus rapide grâce à la masse, mais l’économie forcée coûte ; réduite + carburant agressif : panne sèche', () => {
-    const s = meilleureStrategie(55, 1, 25, false);
-    const n = courirTours(55, s, 1, CONSIGNES_NEUTRES, 90, undefined, () => false, 0.25);
-    const r = courirTours(55, s, 1, { ...CONSIGNES_NEUTRES, charge: 'reduite', carburant: 'conservatrice' }, 90, undefined, () => false, 0.25);
-    expect(n.panneSeche).toBe(false);
-    expect(r.panneSeche).toBe(false);
-    expect(r.carburant).toBeLessThan(n.carburant); // plus léger, et la consigne conservatrice couvre presque le manque
-    const p = courirTours(55, s, 1, { ...CONSIGNES_NEUTRES, charge: 'reduite', carburant: 'agressive' }, 90, undefined, () => false, 0.25);
-    expect(p.panneSeche).toBe(CARBURANT.charge.reduite * -1 + (CONSIGNES.carburant.agressive.conso - 1) - RESSOURCES.margeCarburant > CARBURANT.panneSeuil);
   });
   it('les Grands Prix lisent les sensibilités de course ; celles de qualification sont gardées', () => {
     const m = sc.creerMonde(1);

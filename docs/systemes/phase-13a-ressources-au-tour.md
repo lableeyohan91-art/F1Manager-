@@ -6,6 +6,10 @@
 > Fiche d'intention : `docs/echanges/2026-11-23-intention-phase-13-courses.md` (§4 les quatre leviers, §5 les pneus et le carburant).
 > Statut : conception validée par carte blanche ; **à relire avec le porteur**. Valeurs PROVISOIRES (D-120).
 
+> **08/12/2026, D-289** : le classement « au temps total » décrit ici (fonction `courirTours`) est **retiré**. La course se joue
+> entièrement sur la piste (`phase-13b-positions-depassements.md`). Restent en service : l'usure, le coût des relais, le choix de
+> stratégie, l'équipe des stands et les consignes, que la course sur la piste utilise.
+
 ## 1. Ce qui change
 
 Avant : une course = un seul tirage (voiture + pilote + forme + aléa), sans pneus, carburant, batterie ni arrêt.

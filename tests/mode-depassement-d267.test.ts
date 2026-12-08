@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { Flux, etatInitialFlux } from '../src/engine/core/hasard';
-import { CARBURANT, CONSIGNES, MODE_DEPASSEMENT, RESSOURCES } from '../src/engine/balance/course';
+import { CONSIGNES, MODE_DEPASSEMENT, RESSOURCES } from '../src/engine/balance/course';
 import { courirSurPiste, type Partant } from '../src/engine/systems/saison/course-piste';
 import { CONSIGNES_NEUTRES, meilleureStrategie } from '../src/engine/systems/saison/course-tours';
 import type { ConsignesCourse } from '../src/engine/model/types';
@@ -22,14 +22,12 @@ function partants(n: number, pas: number, c0: Partial<ConsignesCourse> = {}, man
 const courir = (ps: Partant[], g: number) => courirSurPiste(ps.map((p) => p.id), ps, 50, 90, { facilite: 0.5, airPerturbe: 0.2, perteVoieS: 20 }, 0, tirage(g));
 
 describe('D-267 — batterie, carburant et mode dépassement', () => {
-  it('valeurs de la fiche : Dépense ≈ 0,45 s pendant ≈ 3 tours, récupération légère × 2, carburant marqué, pas de panne sèche', () => {
+  it('valeurs de la fiche : Dépense ≈ 0,45 s pendant ≈ 3 tours, récupération légère × 2, carburant marqué', () => {
     expect(CONSIGNES.batterie.deploiement.rythme).toBe(-0.5);
     expect(Math.floor(RESSOURCES.reserveBatterie / CONSIGNES.batterie.deploiement.energie)).toBe(3);
     expect(1 - CONSIGNES.batterie.conservatrice.energie).toBe(2);
     expect(CONSIGNES.carburant.agressive).toEqual({ rythme: -0.4, conso: 1.1 });
     expect(CONSIGNES.carburant.conservatrice).toEqual({ rythme: 0.3, conso: 0.92 });
-    // Pire cas : charge réduite et « Pousser » toute la course : toujours sous le seuil de panne (la voiture lève le pied).
-    expect(-CARBURANT.charge.reduite + (CONSIGNES.carburant.agressive.conso - 1) - RESSOURCES.margeCarburant).toBeLessThan(CARBURANT.panneSeuil);
   });
   it('cycle « vider puis remplir » à peu près neutre grâce à la dette d’énergie', () => {
     const k = CONSIGNES.batterie.deploiement, tours = RESSOURCES.reserveBatterie / k.energie;

@@ -1610,3 +1610,13 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Modifié
 - L'aide de la consigne de batterie « Normal » précise que c'est en général le meilleur choix : le muret gère déjà la batterie presque
   au mieux, les autres consignes servent aux cas particuliers (D-288). Rien ne change dans la course elle-même.
+
+## [Un seul modèle de course, version 1.62] — 08/12/2026
+
+### Retiré
+- L'ancien modèle de course « au temps total » (phase 13a), qui tournait encore en coulisses avant chaque course sans rien décider
+  (D-289). Il ne remplissait que des détails jamais affichés, et un mode de secours que plus aucun outil n'utilisait. Les deux
+  coefficients qu'il était seul à lire sont retirés avec lui.
+
+### Mesuré
+- Résultats des courses identiques avant et après sur 2 graines × 2 saisons (82 Grands Prix). Les sauvegardes ne changent pas de format.

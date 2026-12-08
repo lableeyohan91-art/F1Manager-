@@ -215,9 +215,9 @@ export const MURET = {
 
 /**
  * Carburant et batterie (fiche §4) : marge de carburant (part de la course) ; perte par tour de carburant manquant (économie forcée,
- * % du tour · tour) ; réserve de batterie (unités) et perte par tour quand elle est vide (recharge forcée, % du tour).
+ * % du tour · tour) ; réserve de batterie (unités). D-289 : la perte de la « recharge forcée » (`rechargeForcee`) n'était lue que par l'ancien modèle, retirée.
  */
-export const RESSOURCES = { margeCarburant: 0.01, economieParTourManquant: 5, reserveBatterie: 4, rechargeForcee: 0.12, /** D-203 : part finale de la course où se paie l'économie de carburant */ partFinEconomie: 1 / 3,
+export const RESSOURCES = { margeCarburant: 0.01, economieParTourManquant: 5, reserveBatterie: 4, /** D-203 : part finale de la course où se paie l'économie de carburant */ partFinEconomie: 1 / 3,
   /**
    * D-267 — dette d'énergie : l'énergie vidée par la « Dépense » doit être reprise à la piste. Chaque unité rechargée pour rembourser
    * cette dette coûte `coutDettePct` % du tour, quel que soit le mode (en récupération légère, en plus de son propre rythme).
@@ -241,11 +241,10 @@ export const MODE_DEPASSEMENT = { seuilS: 1, bonus: 0.15, cout: 1, partVide: 0.5
 /**
  * 13a bis — charge de carburant au départ (décision de préparation, fiche d'intention §10) : part de la charge « neutre » en plus ou en moins
  * (`charge`), masse de la charge neutre (`masseNeutreKg`, kg : la masse moyenne en course est déjà dans les sensibilités de course) ; une
- * voiture plus légère gagne selon la sensibilité du circuit à la masse ; si le carburant manque de plus de `panneSeuil` (part de la course)
- * malgré l'économie, c'est la panne sèche. D-267 (porteur, 04/12 : « pas de panne ») : seuil relevé de 0,06 à 0,15, au-dessus du pire cas
- * possible (charge réduite et « Pousser » toute la course : 0,05 + 0,10 − 0,01 = 0,14) : la voiture qui a trop poussé lève le pied.
+ * voiture plus légère gagne selon la sensibilité du circuit à la masse. Pas de panne sèche (D-267, porteur 04/12 : « pas de panne ») : la
+ * voiture qui a trop poussé lève le pied ; le seuil `panneSeuil` de l'ancien modèle est retiré avec lui (D-289).
  */
-export const CARBURANT = { charge: { reduite: -0.05, neutre: 0, reserve: 0.03 }, masseNeutreKg: 100, panneSeuil: 0.15 };
+export const CARBURANT = { charge: { reduite: -0.05, neutre: 0, reserve: 0.03 }, masseNeutreKg: 100 };
 
 /**
  * Arrêts (fiche §6) : perte dans la voie des stands (s) ; immobilisation = `immobilisationMinS` + (100 − rapidité) × `parPointRapidite`
