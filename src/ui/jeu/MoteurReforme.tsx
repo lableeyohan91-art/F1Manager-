@@ -44,7 +44,7 @@ export function CarteMoteurs({ partie }: { partie: Partie }) {
           <p class="petit">À son arrivée, les cartes sont rebattues : chaque moteur neuf part d'une base commune, plus l'avance de sa préparation, plus le hasard du pari technique.</p>
           {prep && (
             <>
-              <p class="petit">Préparation de {prep.motoriste.nom} : <strong>{prep.points.toFixed(2).replace('.', ',')} point{prep.points >= 2 ? 's' : ''} d'avance</strong>{prep.risqueEchec > 0 ? ` · risque d'échec ${Math.round(prep.risqueEchec * 100)} %` : ''}. Payé sous le plafond budgétaire : chaque million mis dans le moteur manque au développement de la voiture.</p>
+              <p class="petit">Préparation de {prep.motoriste.nom} : <strong>{prep.points.toFixed(2).replace('.', ',')} point{prep.points >= 2 ? 's' : ''} d'avance</strong>{prep.risqueEchec > 0 ? ` · risque d'échec ${Math.round(prep.risqueEchec * 100)} %` : ''}. Payé sur la trésorerie, hors plafond budgétaire (les motoristes ont leur propre budget) : la voiture n'y perd rien, mais la caisse si.</p>
               <ul class="cc-liste sans-points">
                 {EFFORTS.map(([x, lib, aide]) => (
                   <li key={x} class={prep.effort === x ? 'actif' : ''} onClick={() => faire('moteur.preparation', { effort: x, ...(prep.orientation ? { orientation: prep.orientation } : {}) })} role="button">

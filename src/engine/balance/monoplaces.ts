@@ -608,8 +608,10 @@ export const GENERATIONS_MOTEUR = {
   efforts: { aucun: { coutMEUR: 0, gainParAn: 0 }, prudent: { coutMEUR: 15, gainParAn: 0.6 }, soutenu: { coutMEUR: 35, gainParAn: 1.4 }, maximal: { coutMEUR: 60, gainParAn: 2.4 } } as Record<EffortMoteur, { coutMEUR: number; gainParAn: number }>,
   echecMaximal: 0.4, perteEchec: 0.5,
   tresorerieParCout: 2, partsIA: { maximal: 0.4, soutenu: 0.45 },
-  /** D-259 : la préparation se paie sous le plafond budgétaire (true) ou en dehors (false, comportement de D-253). */
-  programmeSousPlafond: true,
+  /** D-259 : la préparation se paie sous le plafond budgétaire (true) ou en dehors (false, comportement de D-253). D-291 (remise en cause
+   * de D-259, point 1, porteur 08/12) : hors plafond, sur la trésorerie du motoriste, comme le plafond moteur séparé de la vraie F1 ; sous
+   * le plafond, elle privait les motoristes de la moitié de leur développement pendant deux saisons et inversait la hiérarchie. */
+  programmeSousPlafond: false,
   maxEcuries: 3, erreurRumeur: 0.6, pointsParMEUR: 0.05, bonusFidelite: 0.5, tresorerieParPrix: 1, seuilChangement: 1,
   prix: { base: 6, parPoint: 0.75, niveauReference: 18, min: 3, max: 11 },
   facteurPrixEffort: { aucun: 0.9, prudent: 1, soutenu: 1.15, maximal: 1.3 } as Record<EffortMoteur, number>,

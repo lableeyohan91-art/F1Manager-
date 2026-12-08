@@ -10,8 +10,11 @@ export const PROJETS_PAR_POLE = 3;
  * Vitesse d'un projet selon les ingénieurs du pôle qui y travaillent : × (ingénieurs affectés / `reference`)^`exposant`, bornée à
  * [`vitesseMin`, `vitesseMax`] (rendement décroissant). Les ingénieurs se répartissent entre les projets en conception du pôle, un projet
  * prioritaire recevant `poidsPrioritaire` parts.
+ * D-291 (campagne D-290, lot 1) : exposant 0,6 → 0,85 et vitesse maximale 1,8 → 2,5. Avant, un grand département coûtait sous le plafond
+ * 25 à 40 M€ de plus par an qu'un petit sans rapporter autant : les petites écuries développaient plus, et l'ordre des voitures
+ * s'inversait en 10 saisons (rapport docs/rapports/campagne-p13/lot-1/). Sans unité.
  */
-export const INGENIEURS = { reference: 45, exposant: 0.6, vitesseMin: 0.5, vitesseMax: 1.8, poidsPrioritaire: 2 };
+export const INGENIEURS = { reference: 45, exposant: 0.85, vitesseMin: 0.5, vitesseMax: 2.5, poidsPrioritaire: 2 };
 
 /** Essais renforcés d'un projet : coût de conception × (1 + `surcout`) ; aléa d'exécution et erreur d'estimation × `facteurIncertitude`. */
 export const ESSAIS_RENFORCES = { surcout: 0.5, facteurIncertitude: 0.5 };
