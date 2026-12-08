@@ -1604,3 +1604,9 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - D-287 : indemnités de rachat plus élevées (0,7 → 4,7 M€ par saison) ; une star rejoint toujours très rarement une écurie du
   fond. Équilibre 10 × 10 : plus de saisons serrées (10 → 17 %), mais 2 séries sur 10 dépassent 7 champions différents.
   Rapport : `docs/rapports/d287/rapport.md`.
+
+## [La batterie reste au muret, version 1.61] — 08/12/2026
+
+### Modifié
+- L'aide de la consigne de batterie « Normal » précise que c'est en général le meilleur choix : le muret gère déjà la batterie presque
+  au mieux, les autres consignes servent aux cas particuliers (D-288). Rien ne change dans la course elle-même.
