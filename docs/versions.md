@@ -70,3 +70,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.60 | 07/12/2026 | `49ecc85` | Coups précoces de l'IA au mercato (D-287) ; « Normal » rend la batterie au muret (D-286) |
 | 1.61 | 08/12/2026 | `b20502b` | La batterie reste au muret : l'aide de « Normal » le dit (D-288) |
 | 1.62 | 08/12/2026 | `1223b55` | Un seul modèle de course : l'ancien modèle au temps total est retiré (D-289) |
+| 1.63 | 08/12/2026 | `e341963` | Lot 1 de la campagne : préparation moteur hors plafond, ingénieurs plus utiles, la hiérarchie ne s'inverse plus (D-291) |
