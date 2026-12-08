@@ -7,7 +7,9 @@
  *   CARB : le joueur pousse le carburant dans la fin de course que sa marge permet (consommation × 1,10), Équilibrer avant ;
  *   LES2 : BATT et CARB ensemble ;
  *   BATT2 : Dépense seulement au tour de sortie des stands (undercut) et dans les derniers tours que la réserve couvre (pas pour se
- *           rapprocher : la batterie reste pleine pour le mode dépassement et les duels).
+ *           rapprocher : la batterie reste pleine pour le mode dépassement et les duels) ;
+ *   FIN : Dépense seulement dans les derniers tours que la réserve couvre ; « Normal » avant, donc le muret garde la batterie pour les
+ *         duels (piste du rapport D-286).
  * Usage : npx tsx tools/banc-batterie-joueur.mts <écurie> <variante> <graine> <nb graines> [nb de Grands Prix par graine] > sortie.json
  */
 import { resolve } from 'node:path';
@@ -38,11 +40,11 @@ function course(m: any, gp: any): number {
       const v = a.etat.voitures[id]; if (!v?.enCourse) continue;
       const i = o.indexOf(id), restants = a0.tours - k;
       const av = i > 0 ? v.temps - a.etat.voitures[o[i - 1]].temps : Infinity;
-      if (V === 'BATT' || V === 'LES2' || V === 'BATT2') {
+      if (V === 'BATT' || V === 'LES2' || V === 'BATT2' || V === 'FIN') {
         const fin = restants <= Math.floor(v.reserve / eDep) && v.reserve >= eDep;
-        const rapproche = V !== 'BATT2' && av >= rapprocheMinS && av <= rapprocheMaxS && v.reserve >= plein;
-        const sortieStands = v.dernierArret === k && v.reserve >= eDep;
-        const encours = V !== 'BATT2' && bat.get(id) === 'deploiement' && v.reserve >= eDep && (av >= rapprocheMinS || fin);
+        const rapproche = V !== 'BATT2' && V !== 'FIN' && av >= rapprocheMinS && av <= rapprocheMaxS && v.reserve >= plein;
+        const sortieStands = V !== 'FIN' && v.dernierArret === k && v.reserve >= eDep;
+        const encours = V !== 'BATT2' && V !== 'FIN' && bat.get(id) === 'deploiement' && v.reserve >= eDep && (av >= rapprocheMinS || fin);
         const voulu = fin || rapproche || sortieStands || encours ? 'deploiement' : 'neutre';
         if ((bat.get(id) ?? 'neutre') !== voulu) { ordres.push({ tour: k + 1, pilote: id, consignes: { batterie: voulu } }); bat.set(id, voulu); }
       }
