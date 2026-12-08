@@ -68,3 +68,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.58 | 07/12/2026 | `3b9f5f0` | Le stratège évite les premiers relais trop courts là où l'on double mal (D-284, 4 s) |
 | 1.59 | 07/12/2026 | `521d08d` | Le pneu de départ compte à l'envol : la plupart des voitures partent en moyens (D-285) |
 | 1.60 | 07/12/2026 | `49ecc85` | Coups précoces de l'IA au mercato (D-287) ; « Normal » rend la batterie au muret (D-286) |
+| 1.61 | 08/12/2026 | `b20502b` | La batterie reste au muret : l'aide de « Normal » le dit (D-288) |
