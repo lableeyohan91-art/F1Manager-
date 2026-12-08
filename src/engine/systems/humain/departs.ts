@@ -197,9 +197,10 @@ export const systemeDeparts: Systeme = {
         continue;
       }
       if (d?.refusee) {
-        // Refus : une envie très forte peut mener à la démission ; sinon la demande s'efface quand l'envie retombe.
+        // Refus : une envie très forte peut mener à la démission ; sinon la demande s'efface quand l'envie retombe, mais pas avant la
+        // saison suivante (08/12 : sinon une envie proche du seuil relançait la même demande deux mois plus tard, la même saison).
         if (envie >= DEMANDES_DEPART.seuilDemission && f.chance(DEMANDES_DEPART.probaDemission)) { demissionner(monde, p, c); invalider(); }
-        else if (envie < DEMANDES_DEPART.seuilDemande) delete c.demandeDepart;
+        else if (envie < DEMANDES_DEPART.seuilDemande && d.depuis.annee < date.annee) delete c.demandeDepart;
         continue;
       }
       if (envie >= DEMANDES_DEPART.seuilDemande && f.chance(DEMANDES_DEPART.probaDemande)) {
