@@ -50,3 +50,23 @@ Données brutes : `donnees/`. Comparaison : `donnees/comparaison.txt`.
 ## 5. Suite
 
 Le point ouvert D-268 reste ouvert. Nouvelle piste à mesurer plus tard : la Dépense placée par le joueur (sortie des stands, rapprochement) vide la batterie au moment où les duels en auraient besoin. Le bon geste serait plutôt de garder la batterie pour les duels, ce que le muret fait déjà seul. Si c'est confirmé, la batterie serait surtout un outil de défense ou d'attaque en duel, pas un levier de rythme. C'est un choix de conception pour le porteur, pas une simple correction.
+
+## 6. Complément (08/12) : la piste « la Dépense prive les duels »
+
+Nouvelle variante FIN au banc : le joueur ne met la Dépense que dans les derniers tours que la réserve couvre, et laisse « Normal » avant. Le muret garde donc la batterie pour les duels. Mêmes graines, même code (1.60).
+
+| Écurie | FIN | BATT2 | BATT | Ordres donnés (FIN / BATT2 / BATT) |
+|---|---|---|---|---|
+| Alpine | −0,07 (±0,09) | +0,06 (±0,12) | −0,14 (±0,16) | 143 / 549 / 1048 |
+| Haas | −0,10 (±0,09) | −0,34 (±0,11) | −0,34 (±0,14) | 138 / 584 / 1095 |
+
+Points marqués avec FIN : Alpine 235 (BASE 231), Haas 160 (BASE 171). Données : `donnees/apres-*-FIN.json`.
+
+**Lecture.**
+- FIN revient au même que ne rien faire : deux tiers des courses sont identiques à BASE. Le muret dépense déjà seul la batterie en fin de course.
+- Chez Haas, plus le joueur intervient tôt (sortie des stands, rapprochement), plus il perd : environ −0,3 place. La piste est donc en partie confirmée : une Dépense hors fin de course coûte, parce qu'elle prive les duels de batterie.
+- **Conclusion : le muret gère déjà la batterie presque au mieux. Aujourd'hui, aucun ordre de batterie du joueur ne le bat.**
+
+**Question de conception pour le porteur (rien n'est changé).** Faut-il qu'un joueur habile puisse battre le muret avec la batterie ?
+- (a) Non : la batterie reste un système délégué, les ordres servent aux cas particuliers. **Recommandé** : le muret est aussi celui de l'IA, et l'affaiblir reviendrait à créer un écart caché entre joueur et IA.
+- (b) Oui : il faudrait donner au joueur une information que le muret n'exploite pas, par exemple un duel à venir annoncé. C'est un chantier de conception, pas un réglage.
