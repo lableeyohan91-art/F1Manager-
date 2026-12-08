@@ -1620,3 +1620,21 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 
 ### Mesuré
 - Résultats des courses identiques avant et après sur 2 graines × 2 saisons (82 Grands Prix). Les sauvegardes ne changent pas de format.
+
+## [Lot 1 : la hiérarchie des voitures ne s'inverse plus, version 1.63] — 08/12/2026
+
+### Modifié
+- La préparation du moteur de la génération suivante se paie **hors plafond budgétaire**, sur la trésorerie du motoriste, comme le
+  plafond moteur séparé de la vraie F1 (D-291, remise en cause du point 1 de D-259). Sous le plafond, elle privait Mercedes, Red Bull,
+  Ferrari et Audi de la moitié de leur développement pendant deux saisons. L'aide de l'écran Moteur le dit.
+- Un grand département d'ingénieurs accélère davantage les projets (D-291) : il coûtait 25 à 40 M€ de plus par an sous le plafond sans
+  rapporter autant.
+
+### Corrigé
+- Une même demande de départ à l'amiable pouvait revenir deux mois après un refus, la même saison. Le refus reste désormais en
+  mémoire jusqu'à la saison suivante.
+
+### Mesuré
+- Corrélation entre l'ordre des voitures de 2027 et celui de 2036 (12 graines) : −0,31 → −0,04. Avant, l'ordre s'inversait (Mercedes
+  1re → 9e en moyenne en 10 saisons).
+- Non atteint : écart 1re–dernière voiture toujours autour de 1,2 % (objectif 1,5 %). Rapport : `docs/rapports/campagne-p13/lot-1/`.
