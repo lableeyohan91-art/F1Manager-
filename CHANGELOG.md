@@ -1676,3 +1676,11 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Modifié
 - Nouvelle image de l'écran d'accueil, fournie par le porteur : monoplace noire et vert citron dans la voie des stands, sous la pluie.
 - Le style vert citron (lueur au pied des panneaux, boutons, numéro de version) s'applique aussi à l'écran d'accueil (porteur, 09/12).
+
+## [Lot 2 de la campagne : la course, mesures seulement] — 09/12/2026
+
+### Mesuré (aucun réglage changé, D-293)
+- Hasard en course réaliste et stable ; la meilleure voiture du circuit gagne plus souvent (27 → 38 %) depuis la nouvelle ère.
+- Variété des stratégies stable (4,08 par course). Duels : aucun plan imposé ne bat le choix du pilote.
+- Stratège à Yas Marinna toujours perdant (+0,80 place en course calme) ; la correction essayée dégradait d'autres circuits : écartée.
+  Rapport : `docs/rapports/campagne-p13/lot-2/rapport.md`.

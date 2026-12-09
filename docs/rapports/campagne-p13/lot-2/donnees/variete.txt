@@ -1,0 +1,1 @@
+courses 48 | stratégies distinctes 4.08 | pneus de départ distincts 2.56 | courses où toute la grille part sur le même pneu 0 | courses ≥3 stratégies 36 | départs tendre 27 % moyen 52 % dur 21 %
