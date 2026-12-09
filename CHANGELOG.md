@@ -1707,3 +1707,19 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - Erreurs plus petites ou gêne du trafic divisée par deux en qualification : aucun effet sur le nombre d'écuries victorieuses
   (5,7 par saison dans tous les cas). Réglages actuels conservés ; la cause est la proximité des voitures.
   Rapport : `docs/rapports/campagne-p13/lot-2/rapport.md`, section 6.
+
+## [Campagne D-290, lot 3 : économie, version 1.70] — 09/12/2026
+
+### Modifié
+- Haas : l'apport annuel de son propriétaire passe de 60 à 90 M€ (D-294). Elle était la seule écurie prisonnière du fond de grille
+  (22 saisons sur 120 au développement minimum) ; elle n'y descend plus et monte parfois dans le top 3. Elle reste la plus pauvre
+  des petites écuries.
+- Prix des moteurs clients conservé (5 à 8 M€ par an) : aucune écurie n'est incapable de payer (point D-254 fermé).
+
+### Mesuré
+- Indicateur défavorable : l'écart entre la première et la dernière voiture baisse (1,49 → 1,33 % du tour, objectif 1,5 – 4 %).
+  Problème de fond (voitures trop proches) inscrit en point ouvert. Cadillac : montée crédible, rien à corriger.
+  Rapport : `docs/rapports/campagne-p13/lot-3/rapport.md`.
+
+### Tests
+- Le test du recrutement part d'un département sans mouvement en cours (l'IA de Haas, plus riche, recrute plus tôt).
