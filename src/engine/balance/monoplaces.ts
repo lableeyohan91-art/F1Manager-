@@ -151,8 +151,11 @@ export const INDICE_PHYSIQUE = { base: 15, notePneusReference: 14, poidsPneusDir
  * `partFondamentalReforme` : sous une grande réforme, part du savoir FONDAMENTAL comptée pour les pièces qu'elle touche (le reste vient
  * de la recherche menée sur ce règlement). 1 = tout le savoir de fond compte (12a d'origine) ; 0,3 adopté avec V5 (porteur, 25/11/2026).
  * `echelleSavoir` 30 → 12 (V1, adopté avec V5) : le savoir sature plus vite, l'avance des écuries qui en ont beaucoup se tasse.
+ * D-292 (porteur, 09/12 : « améliorer le potentiel des voitures et le baisser beaucoup plus d'une génération à l'autre ») : `etendue`
+ * 14 → 18 et `echelleSavoir` 12 → 18 (plus de potentiel, qui sature moins vite), avec une coupe de réforme doublée (RECONCEPTION) :
+ * écart 1re–dernière voiture 1,20 → 1,51 % (12 graines × 10 saisons). Points d'efficacité.
  */
-export const FRONTIERE = { min: 5, etendue: 14, echelleSavoir: 12, margeDepart: 1, partMaxDepart: 0.95, partFondamentalReforme: 0.3 };
+export const FRONTIERE = { min: 5, etendue: 18, echelleSavoir: 18, margeDepart: 1, partMaxDepart: 0.95, partFondamentalReforme: 0.3 };
 
 /**
  * Projets de conception (fiche §6, conception simplifiée de la 12a : rythme normal, sans événement) :
@@ -311,7 +314,7 @@ export const RATTRAPAGE_ERE = { forceDefaut: 2, echelle: 3 }; // porteur (01/12)
  * efficacité = min + (1 − I) × (efficacité − min) + I × qualité × (frontière − min) (min : FRONTIERE.min),
  * qualité = `qualiteBase` + `qualiteSavoir` × (1 − exp(−S / FRONTIERE.echelleSavoir)) + exécution incertaine. Absolu, jamais relatif à la grille.
  */
-export const RECONCEPTION = { qualiteBase: 0.35, qualiteSavoir: 0.45, coupeReforme: 3 };
+export const RECONCEPTION = { qualiteBase: 0.35, qualiteSavoir: 0.45, coupeReforme: 6 }; // D-292 : coupe 3 → 6 points (chute plus forte à chaque génération)
 /*
  * `coupeReforme` (points d'efficacité, D-175, chantier 3) : une GRANDE réforme retire en plus I × coupeReforme à chaque pièce touchée
  * (l'équivalent d'une coupe d'appui ou d'une nouvelle motorisation imposée par le règlement) ; jamais sous FRONTIERE.min. La frontière, elle,
