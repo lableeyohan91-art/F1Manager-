@@ -1751,3 +1751,18 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Modifié
 - Carte du team principal : l'écurie n'apparaît plus à l'étape du manager (son nom n'est pas encore choisi).
 - Sur téléphone, le fil des étapes affiche le nom de chaque étape au lieu des icônes.
+
+## [Visage du team principal, livrée APEX par défaut, version 1.74] — 09/12/2026
+
+### Ajouté
+- Choix du visage du team principal (six portraits) à l'étape du manager, gardé dans la sauvegarde et affiché dans le jeu (D-297).
+- Nouvelle image de fond : le stand avant le départ (courses, qualifications, chargement).
+
+### Modifié
+- Étape « Votre voiture » : la voiture porte d'office la livrée de l'accueil (blanc, vert citron, noir) ; bouton « Modifier la livrée »
+  pour ouvrir l'éditeur, qui n'affiche plus qu'une palette à la fois (choix de la partie à colorer).
+- Étape « C'est parti » : récapitulatif compact et emplacements de sauvegarde en tuiles.
+- Sur téléphone, ces deux étapes tiennent à l'écran sans faire défiler.
+
+### Format
+- Sauvegarde au format 58 (migration depuis 57, sans changement des parties en cours).
