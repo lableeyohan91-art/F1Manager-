@@ -72,7 +72,30 @@ Lecture :
 
 ## 4. Indicateurs d'ensemble (30 graines × 10 saisons, mêmes graines que la référence 1.65)
 
-*(à compléter : mesure en cours)*
+Tableau complet (tous les indicateurs) : `donnees/equilibrage-haas90.md` ; référence : lot 1 (`../lot-1/donnees/nouvelle-ere/d292.md`).
+
+| Indicateur | Objectif | Référence 1.65 | Haas à 90 M€ | Sens |
+|---|---|---|---|---|
+| Écart 1re–dernière voiture (% du tour) | 1,5 – 4 | 1,49 | **1,33** | défavorable (plus loin de l'objectif) |
+| Écuries victorieuses par saison | 2 – 5 | 5,7 | 5,8 | défavorable (bruit probable) |
+| Vainqueurs différents par saison | 3 – 8 | 7,8 | 7,9 | neutre |
+| Part des victoires de l'écurie dominante | 35 – 80 % | 40 % | 39 % | neutre |
+| Champions pilotes différents sur 10 saisons | 3 – 7 | 5,6 | 6,1 | défavorable (plus de champions) |
+| Champions constructeurs différents sur 10 saisons | — | 5,2 | 5,3 | neutre |
+| Plus longue série de titres constructeurs | — | 2,6 | 2,8 | neutre |
+| Dernière écurie marque au moins 1 point | 40 – 90 % | 76 % | 84 % | favorable (dans l'objectif) |
+| Corrélation voiture ↔ points constructeurs | — | 0,67 | 0,64 | neutre |
+| Remontées de 3 places ou plus par saison | — | 13,0 | 13,6 | neutre |
+| Titre encore ouvert avant la dernière manche | — | 37 % | 41 % | favorable |
+| Dominations (≥ 120 points) | — | 13 % | 10 % | neutre |
+| Domination constructeurs (≥ 150 points) | — | 22 % | 18 % | neutre |
+| Taux d'abandon | 5 – 15 % | 7 % | 7 % | neutre |
+| Coéquipiers : écart à l'arrivée | — | 0,43 | 0,43 | neutre |
+
+Lecture : rien ne se dérègle, mais **l'écart entre la première et la dernière voiture diminue** (1,49 → 1,33 %), ce qui éloigne un
+peu plus un objectif déjà non atteint depuis le lot 1. C'est logique : Haas était très souvent la dernière voiture, loin derrière ;
+elle se rapproche du peloton. Autrement dit, une partie de l'écart « dans l'objectif » venait d'une écurie condamnée. **Objectif
+d'écart toujours non atteint** ; à reprendre au lot 4 ou dans une décision à part (D-291 : aucun levier simple ne l'y amène).
 
 ## 5. Cadillac (30 parties × 10 saisons, avant correction de Haas — `donnees/cadillac-30x10.md`)
 
