@@ -316,7 +316,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string, nouvell
     if (!confirme && slots?.[emplacement]) { setEcraser(true); return; }
     // D-300 : pilote lié à l'ancien team principal et profils étudiés par le directeur sportif (departs.csv).
     const dep = sc().departs?.find((x) => x.ecurie === choix);
-    const r = commander(p, 'joueur.prendre_ecurie', { ecurie: choix, prenom, nom: nomManager, nationalite, age, portrait, ...(dep?.piloteLie ? { piloteLie: dep.piloteLie } : {}), ...(dep?.listeCourte ? { listeCourte: dep.listeCourte } : {}) });
+    const r = commander(p, 'joueur.prendre_ecurie', { ecurie: choix, prenom, nom: nomManager, nationalite, age, portrait, ...(dep?.pilotePart ? { pilotePart: dep.pilotePart } : {}), ...(dep?.listeCourte ? { listeCourte: dep.listeCourte } : {}) });
     if (!r.ok) { setErreur(r.motif); return; }
     const e = ecurieJoueur(p.monde)!;
     const prm: Record<string, unknown> = { ecurie: choix, livree };

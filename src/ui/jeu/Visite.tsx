@@ -24,7 +24,7 @@ interface Contexte {
   gp?: { circuit: string; date: string };
   budget?: string; plafond: string;
   /** D-300 : baquet libéré à la prise de fonction (pilote parti avec l'ancien team principal), à pourvoir par le joueur. */
-  baquet?: { parti?: string; coequipier?: string; annee: number };
+  baquet?: { parti?: string; retraite?: boolean; coequipier?: string; annee: number };
 }
 
 interface Etape { ecran: Ecran; texte: (c: Contexte) => string; /** Étape montrée seulement si la condition est vraie. */ si?: (c: Contexte) => boolean }
@@ -36,7 +36,7 @@ export const ETAPES_VISITE: Etape[] = [
   // inventé.
   { ecran: 'tableau', texte: (c) => `Salut ${c.prenom}, bienvenue chez ${c.ecurie} ! Moi, c'est ${c.ds}, ${c.titre} : le dimanche, je serai à côté de toi au muret. ${c.ancien ? `Tu arrives en pleine tempête : le conseil vient de remercier ton prédécesseur, et c'est à toi qu'il confie les clés.` : `Le propriétaire t'a confié les clés.`} Je te fais le tour du propriétaire ?` },
   { ecran: 'tableau', texte: (c) => `${c.objectif ? `Le propriétaire attend ${c.objectif} cette saison. ` : ''}Ici, c'est ton bureau. Tu y vois le prochain Grand Prix, notre classement et les décisions qui t'attendent. Le bouton « Continuer » fait avancer le temps jusqu'au prochain rendez-vous : rien ne bouge tant que tu ne cliques pas.` },
-  { ecran: 'equipe', texte: (c) => `${c.baquet ? `Côté pilotes, il y a urgence : ${c.baquet.parti ? `le contrat de ${c.baquet.parti} était lié à la présence de ton prédécesseur, il est parti avec lui, pour de bon` : 'un baquet est vide'}. ${c.baquet.coequipier ? `Il nous reste ${c.baquet.coequipier}.` : ''}` : c.pilotes.length >= 2 ? `Nos pilotes : ${c.pilotes[0]} et ${c.pilotes[1]}.` : 'Nos pilotes et tout le personnel sont ici.'} Tu suis leur moral, leurs contrats et toute l'équipe. Un pilote heureux va plus vite : pense à lui parler de temps en temps.` },
+  { ecran: 'equipe', texte: (c) => `${c.baquet ? `Côté pilotes, il y a urgence : ${!c.baquet.parti ? 'un baquet est vide' : `le contrat de ${c.baquet.parti} était lié à la présence de ton prédécesseur : il est parti avec lui${c.baquet.retraite ? ' et en a profité pour raccrocher le casque' : ', pour de bon'}`}. ${c.baquet.coequipier ? `Il nous reste ${c.baquet.coequipier}.` : ''}` : c.pilotes.length >= 2 ? `Nos pilotes : ${c.pilotes[0]} et ${c.pilotes[1]}.` : 'Nos pilotes et tout le personnel sont ici.'} Tu suis leur moral, leurs contrats et toute l'équipe. Un pilote heureux va plus vite : pense à lui parler de temps en temps.` },
   { ecran: 'technique', texte: (c) => `La voiture. ${c.piece ? `Sur la grille, notre point faible, c'est ${c.piece.libelle} (${c.piece.rang}e sur ${c.piece.nombre}).` : 'Ici, tu vois où chaque pièce se situe face aux autres écuries.'} Tu lances ici les nouvelles pièces ; chaque projet coûte de l'argent et du temps à la soufflerie, alors choisis bien.` },
   { ecran: 'calendrier', texte: (c) => `${c.gp ? `Premier rendez-vous : le Grand Prix de ${c.gp.circuit}, ${c.gp.date}.` : 'Tous nos rendez-vous de la saison sont ici.'} Avant chaque course, tu choisis la stratégie. Pendant la course, tu peux tout piloter en direct, ou me laisser faire.` },
   { ecran: 'finances', texte: (c) => `Le nerf de la guerre : ${c.budget ? `${c.budget} de budget de développement cette année, sous un plafond de ${c.plafond}` : `un plafond de dépenses de ${c.plafond}`}. Les sponsors paient selon nos résultats. Si on dépense tout en janvier, on finira la saison avec une voiture de l'an dernier.` },
@@ -83,7 +83,7 @@ export function contexteVisite(m: Monde): Contexte {
     gp: gp ? { circuit: nomCircuit(m, gp.circuit), date: `le ${dateCourse({ annee: gp.saison, semaine: gp.semaine })}` } : undefined,
     budget: fi && fi.budget.developpementMEUR > 0 ? meur(fi.budget.developpementMEUR) : undefined, plafond: meur(plafond(m)),
     ...(m.joueur?.baquet && baquetAuJoueur(m, e.id) && placesLibres(m, e.id, 'pilote_titulaire', m.date.annee) > 0
-      ? { baquet: { annee: m.joueur.baquet.annee, ...(m.joueur.baquet.parti ? { parti: nom(personne(m, m.joueur.baquet.parti)) } : {}), ...(pilotes[0] ? { coequipier: pilotes[0] } : {}) } } : {}),
+      ? { baquet: { annee: m.joueur.baquet.annee, ...(m.joueur.baquet.parti ? { parti: nom(personne(m, m.joueur.baquet.parti)), retraite: personne(m, m.joueur.baquet.parti)?.statut === 'retraite' } : {}), ...(pilotes[0] ? { coequipier: pilotes[0] } : {}) } } : {}),
   };
 }
 

@@ -17,22 +17,26 @@ const personne = (m: Monde, id: string) => table(m, TABLES.personnes)[id] as unk
 
 function partie(graine = 3) {
   const m = sc.creerMonde(graine), moteur = sc.creerMoteur();
-  const r = executerCommandeJoueur(moteur, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: 'eq_audi', prenom: 'Camille', nom: 'Essai', piloteLie: depart.piloteLie, listeCourte: depart.listeCourte } });
+  const r = executerCommandeJoueur(moteur, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: 'eq_audi', prenom: 'Camille', nom: 'Essai', pilotePart: depart.pilotePart, listeCourte: depart.listeCourte } });
   expect(r.ok).toBe(true);
   return { m, moteur };
 }
 
 describe('D-300 — baquet libéré à la prise de fonction', () => {
-  it('les données du départ citent le pilote lié et trois profils prioritaires', () => {
-    expect(depart.piloteLie).toBe('per_hulkenbergh');
+  it('grille 2027 du porteur : pilote lié et trois profils prioritaires', () => {
+    expect(depart.pilotePart).toBe('per_hulkenbergh');
+    const m = sc.creerMonde(3);
+    expect(personne(m, 'per_hulkenbergh').ecurie).toBe('eq_audi');
+    expect(personne(m, 'per_okon').statut).toBe('libre');
+    expect(personne(m, 'per_camaro').ecurie).toBe('eq_haas');
     expect(depart.listeCourte).toEqual(['per_pourchere', 'per_okon', 'per_schumaker']);
   });
 
-  it('le pilote lié part sans retour possible ; cinq profils connus à fond, prioritaires en tête', () => {
+  it('le pilote lié part avec l’ancien team principal, puis prend sa retraite ; cinq profils connus à fond', () => {
     const { m } = partie();
     const h = personne(m, 'per_hulkenbergh');
-    expect(h.statut).toBe('libre');
-    expect(h.dernierDepart?.motif).toBe('clause_liee');
+    expect(h.statut).toBe('retraite');
+    expect(Object.values(m.evenements).some((x) => x.type === 'contrat.fin' && x.contexte['motif'] === 'clause_liee')).toBe(true);
     const b = m.joueur!.baquet!;
     expect(b.parti).toBe('per_hulkenbergh');
     expect(b.liste.slice(0, 3)).toEqual(['per_pourchere', 'per_okon', 'per_schumaker']);
@@ -40,15 +44,15 @@ describe('D-300 — baquet libéré à la prise de fonction', () => {
     for (const id of b.liste) expect((table(m, TABLES.connaissances)[`eq_audi:${id}`] as unknown as { niveau: number }).niveau).toBe(BAQUET_LIBERE.niveauConnaissance);
   });
 
-  it('le choix bloque le temps ; une offre en cours le débloque ; le pilote parti refuse de revenir', () => {
+  it('le choix bloque le temps ; une offre en cours le débloque ; un retraité ne revient pas', () => {
     const { m, moteur } = partie();
     const bloque = () => decisionsEnAttente(m).some((d) => d.type === 'baquet_libre' && d.bloquante);
     expect(bloque()).toBe(true);
     const tp = teamPrincipal(m, 'eq_audi')!;
     const offre = (pers: string) => moteur.commandes.executer(m, { type: 'marche.offre', auteur: tp.id, source: 'exterieur', parametres: { ecurie: 'eq_audi', personne: pers, salaire: 2, duree: 1, debut: m.date.annee } });
     expect(offre('per_hulkenbergh').ok).toBe(false);
-    expect(offre('per_okon').ok).toBe(false); // sous contrat ailleurs : pas d'arrivée immédiate
-    expect(offre('per_pourchere').ok).toBe(true);
+    expect(offre('per_okon').ok).toBe(true); // grille 2027 : libre
+    expect(bloque()).toBe(false);
     expect(bloque()).toBe(false);
   });
 
@@ -59,10 +63,10 @@ describe('D-300 — baquet libéré à la prise de fonction', () => {
     expect(titulaires).toHaveLength(1);
   });
 
-  it('sans paramètres, la prise de fonction ne touche pas aux pilotes (ancien comportement)', () => {
+  it('sans paramètres, pas de baquet réservé au joueur (ancien comportement)', () => {
     const m = sc.creerMonde(3), moteur = sc.creerMoteur();
-    expect(executerCommandeJoueur(moteur, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: 'eq_audi', prenom: 'Camille', nom: 'Essai' } }).ok).toBe(true);
-    expect(personne(m, 'per_hulkenbergh').statut).toBe('actif');
+    expect(executerCommandeJoueur(moteur, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: 'eq_williams', prenom: 'Camille', nom: 'Essai' } }).ok).toBe(true);
+    expect(personne(m, 'per_albonn').statut).toBe('actif');
     expect(m.joueur!.baquet).toBeUndefined();
   });
 

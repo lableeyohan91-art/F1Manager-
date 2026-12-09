@@ -109,12 +109,13 @@ possibilité de le réengager.
 
 ### 6.1 Ce qui est codé (1.75)
 
-- **Données.** `departs.csv` gagne deux colonnes facultatives : `piloteLie` (pilote dont le contrat tombe avec l'ancien team principal)
+- **Données.** `departs.csv` gagne deux colonnes facultatives : `pilotePart` (pilote dont le contrat tombe avec l'ancien team principal)
   et `listeCourte` (profils prioritaires, séparés par des virgules). Identifiants vérifiés au chargement. Ajout dans `personnes.csv` d'un
   pilote inspiré d'un pilote réel, nom altéré (D-042), libre au départ.
-- **Moteur, à la prise de fonction** (`joueur.prendre_ecurie`, paramètres facultatifs `piloteLie` et `listeCourte`) : le contrat du
-  pilote lié prend fin, motif nouveau `clause_liee` (contrat rompu, sans indemnité). Retour **interdit pour toujours** dans cette écurie
-  (`disponibilite` du marché et ligne rouge de la décision). Les profils de la liste, complétés par les meilleurs pilotes libres
+- **Moteur, à la prise de fonction** (`joueur.prendre_ecurie`, paramètres facultatifs `pilotePart` et `listeCourte`) : le contrat du
+  pilote lié prend fin, motif nouveau `clause_liee` (contrat rompu, sans indemnité), **puis il prend sa retraite** (porteur, 09/12 :
+  « c'est toujours un contrat lié, mais après ce départ on le met à la retraite »). Un retour dans cette écurie reste interdit pour
+  toujours (`disponibilite` du marché et ligne rouge), au cas où il sortirait de sa retraite. Les profils de la liste, complétés par les meilleurs pilotes libres
   (niveau ≥ 12) jusqu'à 5, sont **connus à fond** (connaissance 1, qui décroît ensuite comme toute connaissance hors mission).
   Coefficients : `BAQUET_LIBERE` (`src/engine/balance/joueur.ts`).
 - **Décision bloquante** `baquet_libre` (« Choisir notre pilote 2027 ») tant que le baquet est vide et qu'aucune offre n'attend de
@@ -132,10 +133,9 @@ possibilité de le réengager.
 
 ### 6.2 Critique
 
-- **Le pilote inspiré d'Ocon est sous contrat avec une autre écurie** dans nos données : il ne peut pas arriver cette saison (règle du
-  marché : seule une personne sans contrat arrive tout de suite). Il figure dans les rapports, marqué « pas disponible cette saison ».
-  Pour le rendre recrutable tout de suite, il faudrait soit le passer libre dans les données, soit permettre un rachat immédiat avant le
-  premier Grand Prix (changement de règle, pour l'IA aussi) : question posée au porteur.
+- **Grille de départ 2027** (porteur, 09/12, liste fournie) : le pilote inspiré d'Ocon est libre au départ (il pouvait ne pas arriver
+  cette saison, étant sous contrat), remplacé chez Haass par un nouveau pilote inspiré d'un pilote réel (nom altéré, contrat 2027–2028).
+  Les autres écuries étaient déjà conformes à cette liste.
 - Les deux profils ajoutés automatiquement sont des pilotes libres générés : ils changent d'une partie à l'autre et peuvent être mieux
   notés que les trois prioritaires. C'est honnête (le directeur sportif dit ce qu'il voit), mais à savoir.
 - L'ajout d'un pilote dans `personnes.csv` change le monde de toutes les graines : les mesures d'équilibrage ne sont plus comparables

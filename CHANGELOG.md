@@ -1779,12 +1779,13 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Ajouté
 - En début de partie, le directeur sportif présente l'écurie : une tuile avec son visage, « Suivant » ou « Passer la présentation »,
   visite des écrans principaux ; à revoir depuis les Réglages (D-300).
-- Le contrat de Nico Hülkenbergh était lié à l'ancien team principal : il part avec lui, pour de bon. Première tâche du joueur :
+- Le contrat de Nico Hülkenbergh était lié à l'ancien team principal : il part avec lui, puis prend sa retraite. Première tâche du joueur :
   choisir notre second pilote. Décision bloquante tant qu'aucune offre n'est partie, annoncée par la visite.
 - Rapports de recrutement sur l'écran Marché : cinq profils déjà étudiés (trois prioritaires, connus à fond), note globale,
   recommandation, niveau et potentiel en étoiles, colonnes Pour et Contre, transfert, comparaison avec notre effectif. On peut aussi
   contacter n'importe quel autre pilote.
-- Nouveau pilote libre dans les données (inspiré d'un pilote réel, nom altéré).
+- Grille de départ 2027 : Esteban Okon est libre au départ, remplacé chez Haass par un nouveau pilote (nom altéré) ; un autre pilote
+  libre s'ajoute aux données (nom altéré).
 
 ### Modifié
 - Le recrutement d'urgence ne pourvoit plus ce baquet à la place du joueur avant le début de la saison.

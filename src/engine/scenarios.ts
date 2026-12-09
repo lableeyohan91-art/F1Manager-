@@ -29,8 +29,8 @@ import { installerSponsoring } from './systems/economie/sponsoring';
 /** D-185 : départs proposés au joueur (V1 : écurie imposée selon le mode choisi), lus dans `departs.csv` (données, jamais dans le code). */
 export interface DepartPropose {
   mode: string; ecurie: string; libelle: string; description: string;
-  /** D-300 : pilote dont le contrat était lié à l'ancien team principal (il part avec lui, pour de bon). Facultatif. */
-  piloteLie?: string;
+  /** D-300 : pilote parti avant la prise de fonction (retraité, ou titulaire dont le contrat tombe avec l'ancien team principal). Facultatif. */
+  pilotePart?: string;
   /** D-300 : profils déjà étudiés par le directeur sportif pour le baquet libéré (identifiants, par priorité). Facultatif. */
   listeCourte?: string[];
 }
@@ -98,8 +98,8 @@ function lireDeparts(fichiers: FichiersDonnees, ecuries: Set<string>, personnes?
   const res: DepartPropose[] = lireCsv('departs.csv', texte, ['mode', 'ecurie', 'libelle', 'description']).map((l) => {
     const d: DepartPropose = { mode: r.texte(l, 'mode'), ecurie: r.texte(l, 'ecurie'), libelle: r.texte(l, 'libelle'), description: r.texte(l, 'description') };
     // D-300 : colonnes facultatives (pilote lié au départ de l'ancien team principal, profils étudiés séparés par des virgules).
-    const lie = r.texte(l, 'piloteLie', false).trim();
-    if (lie) d.piloteLie = lie;
+    const lie = r.texte(l, 'pilotePart', false).trim();
+    if (lie) d.pilotePart = lie;
     const liste = r.texte(l, 'listeCourte', false).split(',').map((x) => x.trim()).filter(Boolean);
     if (liste.length) d.listeCourte = liste;
     return d;
@@ -107,7 +107,7 @@ function lireDeparts(fichiers: FichiersDonnees, ecuries: Set<string>, personnes?
   const ids = personnes ?? new Set<string>();
   const inconnues = [
     ...r.problemes, ...res.filter((d) => !ecuries.has(d.ecurie)).map((d) => `departs.csv : écurie inconnue ${d.ecurie}`),
-    ...(personnes ? res.flatMap((d) => [d.piloteLie, ...(d.listeCourte ?? [])].filter((x): x is string => !!x && !ids.has(x)).map((x) => `departs.csv : personne inconnue ${x}`)) : []),
+    ...(personnes ? res.flatMap((d) => [d.pilotePart, ...(d.listeCourte ?? [])].filter((x): x is string => !!x && !ids.has(x)).map((x) => `departs.csv : personne inconnue ${x}`)) : []),
   ];
   if (inconnues.length) throw new ErreurDonnees(inconnues);
   return res;

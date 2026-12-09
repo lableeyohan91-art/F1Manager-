@@ -216,7 +216,7 @@ export function probabiliteRetraite(monde: Monde, p: Personne): number {
   return borner(pr, 0, 1);
 }
 
-function prendreRetraite(monde: Monde, p: Personne, motif: string): void {
+export function prendreRetraite(monde: Monde, p: Personne, motif: string): void {
   const c = contratActif(monde, p);
   if (c) liberer(monde, p, c, 'demission');
   // D-167 : une retraite surprise annule un contrat signé pour la suite (l'écurie le sait tout de suite, pas à la saison suivante).

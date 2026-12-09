@@ -84,7 +84,7 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
   return (
     <div class="carte rapports-pilotes">
       <h3>Rapports de recrutement{ds ? ` · ${nom(ds)}` : ''}</h3>
-      <p class="muted petit">{parti ? `${nom(parti)} est parti avec l’ancien team principal. ` : ''}Notre second pilote {b.annee} est à choisir : voici les profils déjà étudiés. Tu peux aussi contacter quelqu’un d’autre si tu as d’autres idées (liste plus bas).</p>
+      <p class="muted petit">{parti ? `${nom(parti)} est parti avec l’ancien team principal${parti.statut === 'retraite' ? ', puis a pris sa retraite' : ''}. ` : ''}Notre second pilote {b.annee} est à choisir : voici les profils déjà étudiés. Tu peux aussi contacter quelqu’un d’autre si tu as d’autres idées (liste plus bas).</p>
       <div class="onglets rapports-onglets">
         {rapports.map((x, i) => <button key={x.x.id} class={`btn ${x === r ? 'actif' : ''}`} onClick={() => setVu(i)}><span class={`lettre-reco l-${x.lettre[0]}`}>{x.lettre}</span> {nom(x.x)}</button>)}
       </div>
