@@ -71,6 +71,35 @@ déconseille.
 
 - Écuries victorieuses par saison : 5,7 (objectif 2 à 5). L'audit du 02/12 montre que cela vient surtout des voitures proches et
   des qualifications, pas du hasard de course. Seul levier identifié côté course : réduire la taille des erreurs et de la gêne en
-  qualification (1,5 % → 0,8 % du tour pour une erreur). **Non essayé : à décider par le porteur.**
+  qualification. **Essayé le 09/12 (section 6) : aucun effet, écarté.**
 - Stratège à Yas Marinna : +0,80 place en course calme, documenté, non corrigé.
 - Vainqueurs partis au-delà de la 5e place : 5 %, contre environ 10 % dans la vraie F1.
+
+## 6. Essai : erreurs et gêne plus petites en qualification (09/12, demandé par le porteur)
+
+Deux variantes, mesurées sur les mêmes graines que la référence 1.65 (30 graines × 10 saisons), plus 800 GP isolés :
+
+- **A** : une erreur en qualification coûte 0,8 % du tour au lieu de 1,5 % (`QUALIFS.perteErreur` 1,5 → 0,8) ;
+- **B** : la gêne par le trafic est divisée par deux (`QUALIF_CHRONO.perteTraficMin` 0,2 → 0,1, `perteTraficMax` 1 → 0,5,
+  `perteRapideMax` 0,3 → 0,15).
+
+| Indicateur | Référence 1.65 | A (erreur 0,8 %) | B (gêne ÷ 2) |
+|---|---|---|---|
+| Pole pour la meilleure voiture + pilote (800 GP) | 33 % | 33 % | 30 % |
+| Écuries victorieuses par course isolée (800 GP) | 5,3 | 5,3 | 5,1 |
+| Écuries victorieuses par saison (30 × 10) | 5,7 | 5,7 | 5,7 |
+| Part des victoires de l'écurie dominante | 40 % | 41 % | 40 % |
+| Changements de leader du championnat | 3,3 | 3,4 | 3,6 |
+| Victoires inattendues par saison | 2,8 | 2,8 | 2,9 |
+| Champions pilotes différents sur 10 saisons | 5,6 | 5,7 | 6,0 |
+| Champions constructeurs différents sur 10 saisons | 5,2 | 5,0 | 5,3 |
+| Titre encore ouvert avant la dernière manche | 37 % | 32 % | 36 % |
+| Dominations (≥ 120 points d'avance) | 13 % | 13 % | 11 % |
+| Domination constructeurs (≥ 150 points) | 22 % | 24 % | 19 % |
+
+Tableaux complets : `donnees/qualif-erreur-0-8.md` et `donnees/qualif-gene-moitie.md`.
+
+**Conclusion** : aucune des deux variantes ne réduit le nombre d'écuries victorieuses (5,7 dans les trois cas) ; les petites
+différences restantes sont du bruit de mesure. Les erreurs et la gêne en qualification ne sont **pas** la cause : c'est la
+proximité des voitures (lot 1) qui fait gagner beaucoup d'écuries. **Réglages actuels conservés.** L'objectif « 2 à 5 écuries
+victorieuses par saison » reste **non atteint** (5,7).

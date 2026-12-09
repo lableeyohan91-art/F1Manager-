@@ -1700,3 +1700,10 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Tests
 - La vérification en ligne échouait depuis la 1.64 sur 5 tests, par lenteur de la machine de GitHub (ils passent ici) : temps limite
   doublé pour 4 tests longs, et seuil du test de vitesse des ailerons porté de 200 à 400 ms (220 ms mesurés en ligne). Aucun test retiré.
+
+## [Campagne D-290, lot 2 : essai des qualifications] — 09/12/2026
+
+### Mesuré (rien changé)
+- Erreurs plus petites ou gêne du trafic divisée par deux en qualification : aucun effet sur le nombre d'écuries victorieuses
+  (5,7 par saison dans tous les cas). Réglages actuels conservés ; la cause est la proximité des voitures.
+  Rapport : `docs/rapports/campagne-p13/lot-2/rapport.md`, section 6.
