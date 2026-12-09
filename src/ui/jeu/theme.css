@@ -115,12 +115,12 @@
 /*
  * Style « start-up » du 09/12 (porteur : image de référence noir minuit / blanc pur / vert citron ; « tout sauf la police ») :
  * lueur verte discrète au pied des panneaux, étiquettes et états en bulles arrondies, jauges et courbes en vert citron.
- * Seulement dans le jeu : l'écran d'accueil reste tel quel (porteur, 09/12). La police « sport auto » (Barlow Condensed) est gardée. Le rouge reste réservé aux dangers.
+ * Jeu et écran d'accueil (porteur, 09/12 : « remets en vert l'accueil »). La police « sport auto » (Barlow Condensed) est gardée. Le rouge reste réservé aux dangers.
  */
-.jeu:not(.accueil) .carte { background: radial-gradient(90% 55% at 50% 118%, rgba(var(--accent-rgb),.16), transparent 70%), rgba(21,21,23,.86); }
-.jeu:not(.accueil) .carte.alerte-carte { background: radial-gradient(90% 60% at 50% 115%, rgba(var(--accent-rgb),.22), transparent 70%), rgba(21,21,23,.86); }
-.jeu:not(.accueil) .btn.principal:hover:not(:disabled) { box-shadow: 0 4px 22px rgba(var(--accent-rgb),.45); }
-.jeu:not(.accueil) .btn:not(.principal):not(.danger):hover:not(:disabled) { border-color: rgba(var(--accent-rgb),.55); }
+.jeu .carte { background: radial-gradient(90% 55% at 50% 118%, rgba(var(--accent-rgb),.16), transparent 70%), rgba(21,21,23,.86); }
+.jeu .carte.alerte-carte { background: radial-gradient(90% 60% at 50% 115%, rgba(var(--accent-rgb),.22), transparent 70%), rgba(21,21,23,.86); }
+.jeu .btn.principal:hover:not(:disabled) { box-shadow: 0 4px 22px rgba(var(--accent-rgb),.45); }
+.jeu .btn:not(.principal):not(.danger):hover:not(:disabled) { border-color: rgba(var(--accent-rgb),.55); }
 
 /* Étiquettes et états : bulles arrondies (« Fait », « En cours », « Brouillon »). */
 .jeu .etiquette, .badge { border-radius: 999px; padding: 2px 9px; }

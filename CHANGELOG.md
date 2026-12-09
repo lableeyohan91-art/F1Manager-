@@ -1670,3 +1670,9 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Corrigé
 - Depuis la 1.64, les demandes bloquantes, les messages d'erreur et les pièces en alerte s'affichaient en vert citron (l'ancien
   rouge de l'accent) : ils repassent en rouge. Le numéro de version en jeu passe en vert citron.
+
+## [Accueil en vert, version 1.67] — 09/12/2026
+
+### Modifié
+- Nouvelle image de l'écran d'accueil, fournie par le porteur : monoplace noire et vert citron dans la voie des stands, sous la pluie.
+- Le style vert citron (lueur au pied des panneaux, boutons, numéro de version) s'applique aussi à l'écran d'accueil (porteur, 09/12).
