@@ -26,7 +26,7 @@ Cette liste est la seule source des questions en attente. Quand un point est ré
 | D-079 | Portraits des personnages inspirés de personnes réelles : fictifs pour tous, ou style non photoréaliste ? | Avant la phase 15 |
 | D-039 | Option : importer des résultats réels comme résultats de Grand Prix | Plus tard |
 | D-264 | Niveaux de difficulté : le niveau actuel du jeu est-il « Normal » ou « Difficile » ? (**en veille** jusqu'à la clôture du jeu, porteur : « je vais le tester avant ») | Avant la clôture |
-| D-239 | L'IA doit-elle compter le coût des casses dans le choix d'un pilote (régularité, sang-froid) ? À concevoir puis mesurer | Après la campagne d'équilibrage |
+| D-239 | L'IA doit-elle compter le coût des casses dans le choix d'un pilote (régularité, sang-froid) ? À concevoir puis mesurer. **Note du porteur (09/12)** : une note « casse » visible, distincte du niveau (« un génie qui casse des voitures et coûte cher », « un pilote un peu moins fort qui ne casse jamais », « un jeune à gros potentiel qui fait plus d'accidents au début ») : l'afficher dans les fiches et les rapports de recrutement, avec le coût des casses ; la part d'erreurs due à l'inexpérience reste à concevoir | Après la campagne d'équilibrage |
 
 ### 2. Décidé, mais pas encore fait ou à surveiller
 
