@@ -1723,3 +1723,9 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 
 ### Tests
 - Le test du recrutement part d'un département sans mouvement en cours (l'IA de Haas, plus riche, recrute plus tôt).
+
+## [Accueil vert avec la monoplace APEX, version 1.71] — 09/12/2026
+
+### Modifié
+- Écran d'accueil (à l'essai, porteur, 09/12) : nouvelle image (monoplace blanche et vert citron au garage, piste mouillée) et menus
+  dans le même vert citron que le reste du jeu. Le rouge de la 1.69 est retiré ; l'image précédente reste dans l'historique.
