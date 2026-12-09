@@ -196,6 +196,30 @@ const drapeau = (code: string) => { const iso = NATIONS.find((x) => x[0] === cod
 type EtapeAccueil = 'titre' | 'charger' | 'preparation' | 'manager' | 'depart' | 'ecurie' | 'voiture' | 'recap';
 const ETAPES_CREATION: EtapeAccueil[] = ['manager', 'depart', 'ecurie', 'voiture', 'recap'];
 const LIB_ETAPE: Partial<Record<EtapeAccueil, string>> = { manager: 'Votre manager', depart: 'Votre départ', ecurie: 'Votre écurie', voiture: 'Votre voiture', recap: 'C’est parti' };
+// Refonte du 09/12 (porteur) : écran de création sur l'image du garage, étapes reliées par un fil, titre en deux tons, panneau vitré.
+const TITRE_ETAPE: Partial<Record<EtapeAccueil, [string, string, string]>> = {
+  manager: ['Créez votre', 'manager', 'Incarnez le team principal d’une écurie de Formule 1 et écrivez votre propre légende.'],
+  depart: ['Choisissez votre', 'départ', 'Fond de grille ou milieu de grille : l’écurie est imposée par le départ choisi.'],
+  ecurie: ['Votre', 'écurie', 'Vous reprenez l’écurie avec son usine, son budget et son personnel. Donnez-lui le nom de votre choix.'],
+  voiture: ['Votre', 'voiture', 'Choisissez les couleurs, le motif et les numéros de vos deux monoplaces.'],
+  recap: ['C’est', 'parti', 'Vérifiez votre équipe, choisissez où sauvegarder la partie, puis lancez la saison.'],
+};
+const PANNEAU_ETAPE: Partial<Record<EtapeAccueil, [string, string]>> = {
+  manager: ['Votre identité', 'Définissez votre identité de team principal.'],
+  depart: ['Mode de départ', 'Choisissez le niveau de votre écurie.'],
+  ecurie: ['Identité de l’écurie', 'Le nom affiché partout dans le jeu.'],
+  voiture: ['Livrée', 'Couleurs, motif et numéros.'],
+  recap: ['Sauvegarde', 'Où enregistrer la partie ?'],
+};
+const svg = (d: string) => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d} /></svg>;
+const ICONE_ETAPE: Partial<Record<EtapeAccueil, preact.JSX.Element>> = {
+  manager: svg('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'),
+  depart: svg('M5 6l6 6-6 6M13 6l6 6-6 6'),
+  ecurie: svg('M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'),
+  voiture: svg('M2 15h3l2-4h7l4 2h4v2M2 15v2h3M19 17h3M7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0M15 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0'),
+  recap: svg('M5 21V4M5 4h13l-2 4 2 4H5'),
+};
+const ICONE_FAIT = svg('M5 12.5l4.5 4.5L19 7');
 
 function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void }) {
   const [etape, setEtape] = useState<EtapeAccueil>('titre');
@@ -238,6 +262,8 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
         const g = Number.parseInt(graine, 10);
         apercu.current = { monde: sc().creerMonde(Number.isInteger(g) ? g : 1), moteur: sc().creerMoteur() };
         setChoix(null); setLivree(null);
+        const unique = sc().departs?.length === 1 ? sc().departs![0]!.ecurie : null;
+        if (unique) choisirDepart(unique);
         setEmplacement(slots ? (EMPLACEMENTS.find((e) => !slots[e]) ?? null) : EMPLACEMENTS[0]);
         setEtape('manager');
       } catch (x) { setErreur(String(x)); setEtape('titre'); }
@@ -267,9 +293,12 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
     ecurie: motifEcurie, voiture: motifVoiture,
     recap: !emplacement ? 'Choisissez un emplacement de sauvegarde.' : null,
   };
-  const i = ETAPES_CREATION.indexOf(etape);
-  const suivante = () => { setErreur(null); setEtape(ETAPES_CREATION[i + 1]!); };
-  const precedente = () => { setErreur(null); setEtape(i > 0 ? ETAPES_CREATION[i - 1]! : 'titre'); };
+  // Porteur (09/12) : un seul départ proposé (departs.csv) = choisi d'office, l'étape « Votre départ » disparaît.
+  const departUnique = sc().departs?.length === 1 ? sc().departs![0]!.ecurie : null;
+  const etapes = ETAPES_CREATION.filter((x) => x !== 'depart' || !departUnique);
+  const i = etapes.indexOf(etape);
+  const suivante = () => { setErreur(null); setEtape(etapes[i + 1]!); };
+  const precedente = () => { setErreur(null); setEtape(i > 0 ? etapes[i - 1]! : 'titre'); };
 
   const commencer = async (confirme = false) => {
     const p = apercu.current;
@@ -350,96 +379,121 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
           </div>
         )}
         {etape === 'preparation' && <div class="carte">Préparation du monde (histoire 2010–2026)…</div>}
-        {i >= 0 && m && (
-          <>
-            <ol class="etapes-creation">{ETAPES_CREATION.map((x, k) => <li key={x} class={k === i ? 'actif' : k < i ? 'fait' : ''}>{LIB_ETAPE[x]}</li>)}</ol>
-            {etape === 'manager' && (
-              <div class="creation-manager">
-                {/* Refonte du 29/11 (porteur) : carte du manager à gauche, réglages à droite, sans portrait. */}
-                <div class="carte-manager">
-                  <span class="poste-manager">Team principal</span>
-                  <strong class="nom-manager">{prenom.trim() || 'Prénom'} {nomManager.trim() || 'Nom'}</strong>
-                  <span class="drapeau-manager">{drapeau(nationalite)} {NATIONS.find((x) => x[0] === nationalite)?.[2] ?? nationalite}</span>
-                  <span class="muted">Âge : {age}</span>
+        {i >= 0 && m && (() => {
+          const [t1, t2, sousTitre] = TITRE_ETAPE[etape]!;
+          const [p1, p2] = PANNEAU_ETAPE[etape]!;
+          return (
+          <div class="creation" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,9,10,.82) 0%, rgba(8,9,10,.45) 40%, rgba(8,9,10,.7) 70%, rgba(8,9,10,.88) 100%), linear-gradient(0deg, rgba(8,9,10,.6), rgba(8,9,10,0) 40%), url(${import.meta.env.BASE_URL}images/creation.webp)` }}>
+            <header class="creation-entete">
+              <span class="creation-marque">APEX <i>/</i> <small>Manager</small></span>
+              <span class="creation-partie">Nouvelle partie <i>///</i></span>
+            </header>
+            {/* Fil conducteur : les étapes faites et l'étape en cours sont reliées par un trait allumé ; la suite reste en pointillé. */}
+            <ol class="fil-etapes">
+              {etapes.map((x, k) => (
+                <li key={x} class={`${k === i ? 'actif' : k < i ? 'fait' : ''}`} aria-current={k === i ? 'step' : undefined}>
+                  {k > 0 && <span class="fil-trait" aria-hidden="true" />}
+                  <span class="fil-pastille">{k < i ? ICONE_FAIT : ICONE_ETAPE[x]}<span class="fil-lib">{LIB_ETAPE[x]}</span></span>
+                </li>
+              ))}
+            </ol>
+            <div class={`creation-grille ${etape === 'voiture' ? 'large' : ''}`}>
+              <div class="creation-gauche">
+                <div class="creation-titre">
+                  <h1>{t1} <em>{t2}</em></h1>
+                  <p>{sousTitre}</p>
                 </div>
-                <div class="reglages-manager">
-                  <div class="bloc-manager">
-                    <h3>Nom</h3>
+                {etape !== 'voiture' && (
+                  <div class="carte-manager">
+                    {/* Refonte du 29/11 (porteur) : sans portrait. */}
+                    <span class="poste-manager">Team principal <i>///</i></span>
+                    <strong class="nom-manager">{prenom.trim() || 'Prénom'} {nomManager.trim() || 'Nom'}</strong>
+                    <span class="drapeau-manager">{drapeau(nationalite)} {NATIONS.find((x) => x[0] === nationalite)?.[2] ?? nationalite}</span>
+                    <span class="muted">Âge : {age}</span>
+                    {ecurieChoisie && <span class="ecurie-manager">{livree && <span class="pastille-ecurie" style={{ background: livree.principale }} />}{nomEcurieSaisi.trim() || ecurieChoisie.nom}</span>}
+                  </div>
+                )}
+              </div>
+              <section class="panneau-creation">
+                <div class="panneau-tete">
+                  <span class="panneau-icone">{ICONE_ETAPE[etape]}</span>
+                  <div><h2>{p1}</h2><p><i>/</i> {p2}</p></div>
+                </div>
+                {etape === 'manager' && (
+                  <div class="panneau-champs">
                     <div class="ligne-champs">
                       <label class="champ">Prénom <input value={prenom} maxLength={30} placeholder="Prénom…" onInput={(x) => setPrenom((x.target as HTMLInputElement).value)} /></label>
                       <label class="champ">Nom <input value={nomManager} maxLength={30} placeholder="Nom…" onInput={(x) => setNomManager((x.target as HTMLInputElement).value)} /></label>
                     </div>
-                  </div>
-                  <div class="bloc-manager ligne-champs">
-                    <label class="champ">Nationalité <select value={nationalite} onChange={(x) => setNationalite((x.target as HTMLSelectElement).value)}>{NATIONS.map(([c, , n]) => <option key={c} value={c}>{drapeau(c)} {n}</option>)}</select></label>
-                    <label class="champ">Âge <input class="num" type="number" min={MANAGER_JOUEUR.ageMin} max={MANAGER_JOUEUR.ageMax} value={age} onInput={(x) => setAge(Math.round(Number((x.target as HTMLInputElement).value) || MANAGER_JOUEUR.age))} />
-                      <span class="muted petit">de {MANAGER_JOUEUR.ageMin} à {MANAGER_JOUEUR.ageMax} ans</span></label>
-                  </div>
-                </div>
-              </div>
-            )}
-            {etape === 'depart' && (
-              <div class="liste-cartes">
-                {/* D-185 : le joueur choisit un mode de départ (données : departs.csv) ; l'écurie est imposée par ce mode. */}
-                {(sc().departs ?? ecuriesActives(m).map((e) => ({ mode: e.id, ecurie: e.id, libelle: `Prestige ${e.prestige}/20`, description: '' }))).map((d) => {
-                  const e = ecuriesActives(m).find((x) => x.id === d.ecurie);
-                  if (!e) return null;
-                  const fi = financesDe(m, e.id);
-                  return (
-                    <button key={d.mode} class={`carte-choix ${choix === e.id ? 'actif' : ''}`} onClick={() => choisirDepart(e.id)}>
-                      <strong>{d.libelle} : {e.nom}</strong>
-                      {d.description && <span class="muted">{d.description}</span>}
-                      <span class="muted">Budget {meur(e.budgetMEUR)}{fi ? ` · trésorerie ${meur(fi.tresorerieMEUR)}` : ''}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            {etape === 'ecurie' && ecurieChoisie && (
-              <div class="carte pleine">
-                <h2 style={{ marginTop: 0 }}>Votre écurie</h2>
-                <p class="muted petit">Vous reprenez {ecurieChoisie.nom}, avec son usine, son budget et son personnel. Donnez-lui le nom de votre choix.</p>
-                <div class="ligne-champs">
-                  <label class="champ">Nom de l’écurie <input value={nomEcurieSaisi} maxLength={30} onInput={(x) => setNomEcurieSaisi((x.target as HTMLInputElement).value)} /></label>
-                  <label class="champ">Nom court <input value={nomCourtSaisi} maxLength={12} onInput={(x) => setNomCourtSaisi((x.target as HTMLInputElement).value)} /></label>
-                </div>
-                {motifEcurie && <p class="erreur petit">{motifEcurie}</p>}
-              </div>
-            )}
-            {etape === 'voiture' && livree && (
-              <div class="carte pleine">
-                <h2 style={{ marginTop: 0 }}>Votre voiture</h2>
-                <EditeurLivree livree={livree} changer={setLivree} vue={vue} changerVue={setVue} />
-                {motifVoiture && <p class="erreur petit">{motifVoiture}</p>}
-              </div>
-            )}
-            {etape === 'recap' && livree && ecurieChoisie && (
-              <div class="carte pleine">
-                <h2 style={{ marginTop: 0 }}>{nomEcurieSaisi}</h2>
-                <VoitureLivree livree={livree} vue="cote" />
-                <p>Manager : <strong>{prenom} {nomManager}</strong> · départ : {sc().departs?.find((d) => d.ecurie === choix)?.libelle ?? ecurieChoisie.nom}</p>
-                <h3>Où sauvegarder la partie ?</h3>
-                {EMPLACEMENTS.map((e, k) => ligneSlot(e, k, (x) => { setEmplacement(x); setEcraser(false); }, emplacement === e ? 'Choisi' : 'Choisir'))}
-                {ecraser && emplacement && (
-                  <div class="carte attention" role="alertdialog">
-                    <p><strong>L’emplacement {EMPLACEMENTS.indexOf(emplacement) + 1} contient déjà une partie.</strong> Elle sera remplacée par la nouvelle.</p>
-                    <div class="actions">
-                      <button class="btn principal" onClick={() => { setEcraser(false); void commencer(true); }}>Remplacer et commencer</button>
-                      <button class="btn" onClick={() => setEcraser(false)}>Annuler</button>
+                    <div class="ligne-champs">
+                      <label class="champ">Nationalité <select value={nationalite} onChange={(x) => setNationalite((x.target as HTMLSelectElement).value)}>{NATIONS.map(([c, , n]) => <option key={c} value={c}>{drapeau(c)} {n}</option>)}</select></label>
+                      <label class="champ">Âge <input class="num" type="number" min={MANAGER_JOUEUR.ageMin} max={MANAGER_JOUEUR.ageMax} value={age} onInput={(x) => setAge(Math.round(Number((x.target as HTMLInputElement).value) || MANAGER_JOUEUR.age))} />
+                        <span class="muted petit">de {MANAGER_JOUEUR.ageMin} à {MANAGER_JOUEUR.ageMax} ans</span></label>
                     </div>
                   </div>
                 )}
-              </div>
-            )}
-            <div class="actions collant">
-              <button class="btn" onClick={precedente}>{i === 0 ? 'Retour au menu' : 'Précédent'}</button>
-              {etape !== 'recap'
-                ? <button class="btn principal" disabled={!!peutAvancer[etape]} title={peutAvancer[etape] ?? ''} onClick={suivante}>Suivant ▸</button>
-                : <button class="btn principal" disabled={!!peutAvancer.recap} onClick={() => void commencer()}>Commencer la partie</button>}
+                {etape === 'depart' && (
+                  <div class="liste-cartes">
+                    {/* D-185 : le joueur choisit un mode de départ (données : departs.csv) ; l'écurie est imposée par ce mode. */}
+                    {(sc().departs ?? ecuriesActives(m).map((e) => ({ mode: e.id, ecurie: e.id, libelle: `Prestige ${e.prestige}/20`, description: '' }))).map((d) => {
+                      const e = ecuriesActives(m).find((x) => x.id === d.ecurie);
+                      if (!e) return null;
+                      const fi = financesDe(m, e.id);
+                      return (
+                        <button key={d.mode} class={`carte-choix ${choix === e.id ? 'actif' : ''}`} onClick={() => choisirDepart(e.id)}>
+                          <strong>{d.libelle} : {e.nom}</strong>
+                          {d.description && <span class="muted">{d.description}</span>}
+                          <span class="muted">Budget {meur(e.budgetMEUR)}{fi ? ` · trésorerie ${meur(fi.tresorerieMEUR)}` : ''}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {etape === 'ecurie' && ecurieChoisie && (
+                  <div class="panneau-champs">
+                    <div class="ligne-champs">
+                      <label class="champ">Nom de l’écurie <input value={nomEcurieSaisi} maxLength={30} onInput={(x) => setNomEcurieSaisi((x.target as HTMLInputElement).value)} /></label>
+                      <label class="champ">Nom court <input value={nomCourtSaisi} maxLength={12} onInput={(x) => setNomCourtSaisi((x.target as HTMLInputElement).value)} /></label>
+                    </div>
+                    <p class="muted petit">Vous reprenez {ecurieChoisie.nom}. Budget {meur(ecurieChoisie.budgetMEUR)}{financesDe(m, ecurieChoisie.id) ? ` · trésorerie ${meur(financesDe(m, ecurieChoisie.id)!.tresorerieMEUR)}` : ''}.</p>
+                    {motifEcurie && <p class="erreur petit">{motifEcurie}</p>}
+                  </div>
+                )}
+                {etape === 'voiture' && livree && (
+                  <>
+                    <EditeurLivree livree={livree} changer={setLivree} vue={vue} changerVue={setVue} />
+                    {motifVoiture && <p class="erreur petit">{motifVoiture}</p>}
+                  </>
+                )}
+                {etape === 'recap' && livree && ecurieChoisie && (
+                  <div class="panneau-champs">
+                    <h3 class="recap-ecurie">{nomEcurieSaisi}</h3>
+                    <VoitureLivree livree={livree} vue="cote" />
+                    <p class="muted petit">Manager : <strong>{prenom} {nomManager}</strong> · départ : {sc().departs?.find((d) => d.ecurie === choix)?.libelle ?? ecurieChoisie.nom}</p>
+                    {EMPLACEMENTS.map((e, k) => ligneSlot(e, k, (x) => { setEmplacement(x); setEcraser(false); }, emplacement === e ? 'Choisi' : 'Choisir'))}
+                    {ecraser && emplacement && (
+                      <div class="carte attention" role="alertdialog">
+                        <p><strong>L’emplacement {EMPLACEMENTS.indexOf(emplacement) + 1} contient déjà une partie.</strong> Elle sera remplacée par la nouvelle.</p>
+                        <div class="actions">
+                          <button class="btn principal" onClick={() => { setEcraser(false); void commencer(true); }}>Remplacer et commencer</button>
+                          <button class="btn" onClick={() => setEcraser(false)}>Annuler</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+                <div class="actions-creation">
+                  <button class="btn" onClick={precedente}>‹ {i === 0 ? 'Retour au menu' : 'Précédent'}</button>
+                  {etape !== 'recap'
+                    ? <button class="btn principal" disabled={!!peutAvancer[etape]} title={peutAvancer[etape] ?? ''} onClick={suivante}>Suivant ›</button>
+                    : <button class="btn principal" disabled={!!peutAvancer.recap} onClick={() => void commencer()}>Commencer la partie ›</button>}
+                </div>
+                {erreur && <p class="erreur">{erreur}</p>}
+              </section>
             </div>
-            {erreur && <p class="erreur">{erreur}</p>}
-          </>
-        )}
+          </div>
+          );
+        })()}
       </main>
     </div>
   );

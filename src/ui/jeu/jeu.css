@@ -900,3 +900,92 @@ button.lien:hover { text-decoration: underline; }
 /* Une carte en duel prend sa hauteur naturelle (la colonne défile) : le panneau n'est jamais coupé. */
 .ce-carte:has(.ce-panneau-duel) { flex: 0 0 auto; }
 .ce-panneau-duel { flex: 0 0 auto; padding: 0 4px 4px; }
+
+/* ------------------------------------------------------------------------------------------------------------------------------
+   Refonte du 09/12 (porteur, v1.72) : création de partie sur l'image du garage (public/images/creation.webp). En-tête APEX / Manager,
+   étapes reliées par un fil conducteur (trait allumé jusqu'à l'étape en cours, pointillé ensuite), titre en deux tons à gauche avec
+   la carte du team principal, panneau vitré à droite qui porte les réglages et les boutons. */
+.creation { position: relative; min-height: calc(100 * var(--vh)); box-sizing: border-box; background-size: cover; background-position: center;
+  padding: 14px calc(3 * var(--vw) + env(safe-area-inset-right)) 18px calc(3 * var(--vw) + env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.creation::after { content: ''; position: absolute; right: -40px; bottom: -10px; width: 220px; height: 120px; pointer-events: none; opacity: .55;
+  background: repeating-linear-gradient(-60deg, transparent 0 18px, rgba(var(--accent-rgb), .55) 18px 24px, transparent 24px 40px);
+  mask-image: linear-gradient(110deg, transparent 30%, #000 80%); -webkit-mask-image: linear-gradient(110deg, transparent 30%, #000 80%); }
+.creation > * { position: relative; z-index: 1; }
+.creation-entete { display: flex; justify-content: space-between; align-items: center; }
+.creation-marque { font-family: var(--titre); font-weight: 700; font-style: italic; font-size: 1.35rem; letter-spacing: .06em; color: #fff; }
+.creation-marque i { color: var(--accent); margin: 0 4px; }
+.creation-marque small { font-size: .62rem; font-style: normal; font-weight: 500; letter-spacing: .4em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+.creation-partie { font-family: var(--titre); font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.8); }
+.creation-partie i, .poste-manager i, .panneau-tete p i { color: var(--accent); font-style: normal; letter-spacing: -.05em; margin-left: 6px; }
+.panneau-tete p i { margin: 0 4px 0 0; }
+
+/* Fil conducteur des étapes. */
+.fil-etapes { display: flex; align-items: center; list-style: none; margin: 0 auto; padding: 0; width: min(100%, 860px); }
+.fil-etapes li { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+.fil-etapes li:first-child { flex: 0 0 auto; }
+.fil-trait { flex: 1; height: 0; border-top: 2px dashed rgba(255,255,255,.22); margin: 0 6px; min-width: 10px; }
+.fil-etapes li.fait .fil-trait, .fil-etapes li.actif .fil-trait { border-top: 2px solid var(--accent); box-shadow: 0 0 8px rgba(var(--accent-rgb), .7); }
+.fil-pastille { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; border-radius: 999px; white-space: nowrap; font-size: .76rem;
+  border: 1px solid rgba(255,255,255,.2); background: rgba(10,11,12,.55); color: rgba(255,255,255,.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.fil-etapes li.fait .fil-pastille { border-color: rgba(var(--accent-rgb), .7); color: #fff; }
+.fil-etapes li.fait .fil-pastille svg { color: var(--accent); }
+.fil-etapes li.actif .fil-pastille { border: 1.5px solid var(--accent); color: #fff; font-weight: 600; background: rgba(var(--accent-rgb), .14);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .12), 0 0 16px rgba(var(--accent-rgb), .45); }
+.fil-etapes li.actif .fil-pastille svg { color: var(--accent); }
+
+/* Grille : titre et carte à gauche, panneau vitré à droite. */
+.creation-grille { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 1.25fr); gap: calc(3 * var(--vw)); align-items: start; flex: 1; width: min(100%, 1180px); margin: 0 auto; }
+.creation-grille.large { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.creation-gauche { display: flex; flex-direction: column; gap: 18px; }
+.creation-titre h1 { font-family: var(--titre); font-style: italic; font-weight: 800; text-transform: uppercase; font-size: clamp(1.6rem, 3.4vw, 2.7rem); letter-spacing: .03em;
+  line-height: 1; margin: 6px 0 10px; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+.creation-titre h1 em { color: var(--accent); font-style: italic; }
+.creation-titre h1::after { content: ''; display: block; width: 44px; height: 3px; margin-top: 10px; background: var(--accent); transform: skewX(-20deg); }
+.creation-titre p { margin: 0; font-size: .86rem; line-height: 1.5; color: rgba(240,242,246,.85); max-width: 46ch; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.creation-grille.large .creation-titre p { display: none; }
+.creation .carte-manager { min-height: 0; gap: 4px; padding: 16px 18px; max-width: 380px; border-radius: 14px; border: 1px solid rgba(var(--accent-rgb), .75);
+  background: linear-gradient(135deg, rgba(20,22,20,.78), rgba(10,11,12,.6)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), .25), inset 0 0 24px rgba(var(--accent-rgb), .05); }
+.creation .poste-manager { align-self: flex-start; font-family: var(--titre); font-weight: 700; font-style: italic; font-size: .7rem; letter-spacing: .1em;
+  color: var(--sur-accent); background: var(--accent); padding: 2px 10px; transform: skewX(-12deg); margin-bottom: 4px; }
+.creation .poste-manager i { color: var(--sur-accent); }
+.creation .nom-manager { font-family: var(--titre); font-style: italic; font-weight: 700; font-size: 1.6rem; color: #fff; }
+.creation .drapeau-manager { font-size: .92rem; }
+.ecurie-manager { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1); font-weight: 600; }
+
+/* Panneau vitré. */
+.panneau-creation { background: rgba(14,15,16,.72); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 16px 18px; backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px); box-shadow: 0 10px 40px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panneau-tete { display: flex; align-items: center; gap: 10px; }
+.panneau-icone { display: inline-flex; color: rgba(255,255,255,.85); }
+.panneau-icone svg { width: 20px; height: 20px; }
+.panneau-tete h2 { margin: 0; font-family: var(--titre); text-transform: uppercase; letter-spacing: .14em; font-size: 1rem; color: #fff; }
+.panneau-tete p { margin: 2px 0 0; font-size: .76rem; font-style: italic; color: rgba(255,255,255,.6); }
+.panneau-champs .champ { color: rgba(255,255,255,.78); }
+.panneau-creation input, .panneau-creation select { background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); border-radius: 8px; color: #fff; }
+.panneau-creation input:focus, .panneau-creation select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .25); }
+.recap-ecurie { margin: 0; font-family: var(--titre); font-style: italic; text-transform: uppercase; letter-spacing: .06em; font-size: 1.3rem; }
+.actions-creation { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+.jeu .actions-creation .btn { border-radius: 8px; padding: 9px 18px; background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.22); }
+.jeu .actions-creation .btn.principal { font-style: italic; font-weight: 800; letter-spacing: .12em; padding: 10px 30px; border-radius: 6px; transform: skewX(-10deg);
+  background: linear-gradient(180deg, #d4ff4a, #b2e01c); border-color: #c6f432; box-shadow: 0 0 18px rgba(var(--accent-rgb), .45); }
+.jeu .actions-creation .btn.principal:disabled { box-shadow: none; }
+
+/* Petits écrans et téléphone à l'horizontale : tout tient en hauteur, libellés des étapes réduits à l'étape en cours. */
+@media (max-width: 760px), (max-height: 520px) {
+  .creation { padding-top: 8px; padding-bottom: 10px; gap: 8px; }
+  .creation-entete { display: none; }
+  .fil-pastille { padding: 4px 9px; }
+  .fil-etapes li:not(.actif) .fil-lib { display: none; }
+  .creation-titre h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .creation-titre h1::after { margin-top: 6px; }
+  .creation-titre p { font-size: .76rem; }
+  .creation-gauche { gap: 10px; }
+  .creation .carte-manager { padding: 10px 14px; }
+  .creation .nom-manager { font-size: 1.25rem; }
+  .panneau-creation { padding: 10px 14px; gap: 6px; }
+  .panneau-tete p { display: none; }
+}
+@media (max-width: 560px) { .creation-grille { grid-template-columns: minmax(0, 1fr); } .creation-titre p { display: none; } }
+.creation-grille { align-content: start; }
+.panneau-creation .voiture-livree { max-width: 100%; height: auto; display: block; }

@@ -1736,3 +1736,12 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - Marché des pilotes, stars et retraites conformes. Clauses de sortie sans effet.
 - Les compétences utiles des cadres techniques convergent entre écuries (écart 6,7 → 3,8 en 10 saisons) : une cause de la grille trop
   serrée. Deux leviers essayés sans effet, écartés ; étude à part proposée. Rapport : `docs/rapports/campagne-p13/lot-4/rapport.md`.
+
+## [Création de partie refaite, départ Audi d'office, version 1.72] — 09/12/2026
+
+### Modifié
+- Écran de création de partie (porteur, 09/12, D-296) : image du garage en fond, en-tête APEX / Manager, étapes reliées par un fil
+  conducteur (trait allumé jusqu'à l'étape en cours, pointillé ensuite), titre en deux tons, carte du team principal à gauche (avec
+  l'écurie), panneau vitré à droite avec les réglages et les boutons. Même cadre pour les quatre étapes.
+- L'étape « Votre départ » est retirée : un seul départ proposé pour l'instant (Audi, fond de grille), choisi d'office. La ligne
+  Alpine est retirée de `departs.csv` ; la remettre rétablit le choix (remise en cause partielle de D-185, signalée).
