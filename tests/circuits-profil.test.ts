@@ -79,11 +79,11 @@ describe('Phase 11b — état du calage (24/11/2026, à améliorer : voir le rap
     expect(ecart).toBeLessThan(20);
   });
 
-  it('le calcul d’un tour reste léger (moins de 200 ms pour le choix des ailerons, soit 17 profils)', () => {
+  it('le calcul d’un tour reste léger (moins de 400 ms pour le choix des ailerons, soit 17 profils)', () => {
     const t = lire('cir_suzuka');
     const t0 = performance.now();
     appuiNaturel(t, avecAilerons(VOITURE_REFERENCE, 0), cond('cir_suzuka'));
-    expect(performance.now() - t0).toBeLessThan(200);
+    expect(performance.now() - t0).toBeLessThan(400); // 200 → 400 ms le 09/12 : 220 ms mesurés sur la machine en ligne, plus lente (porteur : « allonge les temps »)
   });
 });
 

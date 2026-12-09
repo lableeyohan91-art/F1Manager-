@@ -133,3 +133,10 @@
 
 /* Jauges : remplissage vert citron avec un léger halo. */
 .chargement-barre span { box-shadow: 0 0 10px rgba(var(--accent-rgb),.7); }
+
+/*
+ * Écran d'accueil en rouge (porteur, 09/12 : « retour à l'écran ancien d'accueil, image voiture rouge en gros et mes menus en rouge ») :
+ * l'accueil et la nouvelle partie gardent le rouge d'avant la 1.64 ; le reste du jeu est en vert citron.
+ */
+.jeu.accueil { --accent: #e10600; --accent-rgb: 225,6,0; --sur-accent: #ffffff; }
+.jeu.accueil .btn.principal { background: linear-gradient(180deg, #ff2a1f, #c40500); border-color: #e10600; color: #fff; box-shadow: 0 2px 10px rgba(225,6,0,.35); }

@@ -188,5 +188,5 @@ describe('Phase 8 — format et déterminisme', () => {
     expect(Object.keys(table(a, TABLES.evolutionsMineures)).length).toBeLessThanOrEqual(10);
     const personnes = Object.values(table(a, TABLES.personnes)) as unknown as Personne[];
     expect(personnes.length).toBeGreaterThan(0);
-  }, 240_000);
+  }, 480_000); // temps limite doublé le 09/12 : la machine de vérification en ligne est plus lente (porteur : « allonge les temps »)
 });

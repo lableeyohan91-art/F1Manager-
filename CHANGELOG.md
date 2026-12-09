@@ -1690,3 +1690,13 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Modifié
 - L'écran d'accueil redevient celui de la 1.66 (porteur, 09/12 : « remets le menu d'avant ») : image de la monoplace rouge et blanche
   au garage, numéro de version en jaune. Le style vert du jeu (1.66) est gardé. L'image proposée en 1.67 reste dans l'historique.
+
+## [Accueil en rouge, version 1.69] — 09/12/2026
+
+### Modifié
+- L'écran d'accueil et la nouvelle partie reprennent le rouge d'avant la 1.64 (bouton principal, trait sous le titre), avec la monoplace
+  rouge et blanche (porteur, 09/12). Le reste du jeu garde le vert citron.
+
+### Tests
+- La vérification en ligne échouait depuis la 1.64 sur 5 tests, par lenteur de la machine de GitHub (ils passent ici) : temps limite
+  doublé pour 4 tests longs, et seuil du test de vitesse des ailerons porté de 200 à 400 ms (220 ms mesurés en ligne). Aucun test retiré.

@@ -37,7 +37,7 @@ describe('Audit de la phase 7 — sponsors et apport commercial', () => {
       for (const p of personnes(m)) if (p.statut !== 'retraite' && p.sponsorPersonnel && p.sponsorPersonnel.jusqua >= annee) compte.set(p.sponsorPersonnel.sponsor, (compte.get(p.sponsorPersonnel.sponsor) ?? 0) + 1);
       for (const [id, n] of compte) expect({ id, n }).toEqual({ id, n: 1 });
     }
-  }, 120_000);
+  }, 240_000); // temps limite doublé le 09/12 : la machine de vérification en ligne est plus lente (porteur : « allonge les temps »)
 
   it('priorité 2 et D-131 : apport réel — place libre, ou remplacement rentable d’un sponsor moins généreux, jamais gratuit', () => {
     const m = sc.creerMonde(1);

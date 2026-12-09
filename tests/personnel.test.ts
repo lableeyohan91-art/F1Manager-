@@ -87,7 +87,7 @@ describe('Phase 7b — personnel technique', () => {
     const autre = (Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]).find((e) => e.id !== resp.ecurie && e.statut === 'active')!;
     const ev = evaluerOffre(m, resp, { organisation: autre.id, decideur: teamPrincipal(m, autre.id)!.id, poste: 'directeur_technique', salaireMEUR: 5, dureeAnnees: 2, promesses: [], prolongation: false });
     expect(ev.raisons.some((r) => r.libelle === 'poste plus important' && r.contribution > 0)).toBe(true);
-  }, 60_000);
+  }, 120_000); // temps limite doublé le 09/12 : la machine de vérification en ligne est plus lente (porteur : « allonge les temps »)
 
   it('une sauvegarde au format 15 est migrée (table des candidatures créée)', () => {
     const m = sc.creerMonde(1);
