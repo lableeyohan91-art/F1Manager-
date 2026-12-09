@@ -54,6 +54,8 @@ describe('D-181 — recruter et réduire (commande commune)', () => {
     expect(cmd(2).ok).toBe(false); // campagne trop petite
     expect(cmd(1000).ok).toBe(false);
     expect(moteur.commandes.executer(m, { type: 'departement.effectif', auteur: tp.id, source: 'exterieur', parametres: { ecurie: e, departement: 'marketing', nombre: 10 } }).ok).toBe(false);
+    // D-294 : l'IA de Haas (apport 90 M€) peut avoir lancé son propre recrutement dans les premières semaines ; le test part d'un département sans mouvement en cours.
+    delete d.mouvement;
     const avant = d.effectif, depAvant = fi.comptes.departements, coh = d.cohesion;
     expect(cmd(30, { profil: 'confirmes' }).ok).toBe(true);
     expect(fi.comptes.departements - depAvant).toBeCloseTo(30 * RECRUTEMENT_DEPARTEMENT.fraisParPersonne * RECRUTEMENT_DEPARTEMENT.fraisConfirmes, 5);
