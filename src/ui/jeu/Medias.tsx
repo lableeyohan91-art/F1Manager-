@@ -10,6 +10,7 @@ import { commander, ecurieJoueur, faitsVisibles, membres, nom, nomEcurie, person
 import { ListeFaits, type Ecran, type Navigation } from './Jeu';
 import { CATEGORIES_JUNIORS } from '../../engine/balance/juniors';
 import { CarteBilan } from './Bilan';
+import { dateJeu } from './dates';
 
 /** Libellé d'une image publique (−100 à 100). */
 export function libelleImage(v: number | undefined): string {
@@ -67,7 +68,7 @@ function ConferenceEnAttente({ partie, nav }: { partie: Partie; nav: Navigation 
     <div class="carte attention">
       <h3>La presse vous interroge</h3>
       <p><strong>« {LIBELLES_QUESTIONS[c.question]} »</strong>{sujet ? <span class="muted"> ({sujet})</span> : null}</p>
-      <p class="muted petit">Réponse attendue avant la semaine {c.echeance.semaine} ; sinon, le service de communication esquivera.</p>
+      <p class="muted petit">Réponse attendue avant le {dateJeu(c.echeance)} ; sinon, le service de communication esquivera.</p>
       <ul class="liste-decisions">
         {c.options.map((o) => {
           const [ip] = IMAGE_PAR_REPONSE[o] ?? [0, 0];
@@ -108,7 +109,7 @@ function ListeArticles({ liste, mediasParId }: { liste: Article[]; mediasParId: 
             <li key={y.id} class={`${y.id === a.id ? 'actif' : ''} ${y.importance >= 4 ? 'fort' : ''}`} onClick={() => setChoisi(y.id)}>
               <span class="boite-titre">{y.titre}</span>
               <span class="boite-meta"><span class="muted">De : {md?.nom ?? 'Presse'}{x.length > 1 ? ` (+${x.length - 1})` : ''}</span><span class={`boite-genre g-${y.genre}`}>{genre(y)}</span></span>
-              <span class="muted petit">{y.date.annee}, sem. {y.date.semaine}</span>
+              <span class="muted petit">{dateJeu(y.date)}</span>
             </li>
           );
         })}
@@ -116,7 +117,7 @@ function ListeArticles({ liste, mediasParId }: { liste: Article[]; mediasParId: 
       <article class="boite-detail">
         <header class={`boite-source depeche ${principal?.type ?? 'reference'}`}>
           <span class="depeche-source"><span class="depeche-logo">{sigle(principal?.nom ?? 'Presse')}</span></span>
-          <div><strong>{principal?.nom ?? 'Presse'}</strong><span class="muted petit"> · {genre(a)} · {a.date.annee}, sem. {a.date.semaine}</span>
+          <div><strong>{principal?.nom ?? 'Presse'}</strong><span class="muted petit"> · {genre(a)} · {dateJeu(a.date)}</span>
             <div class="petit">{sources.map((md, i) => <span key={md.id}>{i ? ', ' : ''}{md.nom} <span title="Fiabilité du média">{etoiles(md.fiabilite)}</span></span>)}</div></div>
         </header>
         <h3>{a.titre}</h3>
@@ -238,7 +239,7 @@ export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigati
             </ul>
             {actif && (
               <article class={`boite-detail mail-detail ${actif.type}`}>
-                <p class="muted petit"><span class={`mail-type ${actif.type}`}>{LIB_TYPE[actif.type]}</span> · De : {actif.de}{actif.fiabilite ? <> · fiabilité {etoiles(actif.fiabilite)}</> : null} · {actif.date.annee}, sem. {actif.date.semaine}</p>
+                <p class="muted petit"><span class={`mail-type ${actif.type}`}>{LIB_TYPE[actif.type]}</span> · De : {actif.de}{actif.fiabilite ? <> · fiabilité {etoiles(actif.fiabilite)}</> : null} · {dateJeu(actif.date)}</p>
                 <h3><TexteLie m={m} texte={actif.titre} sujets={actif.sujets} nav={nav} /></h3>
                 {actif.texte && actif.texte !== actif.titre && <p><TexteLie m={m} texte={actif.texte} sujets={actif.sujets} nav={nav} /></p>}
                 {actif.reprisPar?.length ? <p class="muted petit">Également repris par : {[...new Set(actif.reprisPar)].join(', ')}.</p> : null}

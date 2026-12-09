@@ -8,7 +8,7 @@ import { estDelegue, lireMeca, penaliteSiNeuf, usureActive } from '../../engine'
 import { MECANIQUE, TYPES_MECA } from '../../engine/balance/monoplaces';
 import { commander, ecurieJoueur, type Partie } from './partie';
 
-const couleurVie = (x: number) => (x >= MECANIQUE.seuilPerte ? 'var(--green)' : x >= MECANIQUE.seuilRisque ? 'var(--yellow)' : 'var(--accent)');
+const couleurVie = (x: number) => (x >= MECANIQUE.seuilPerte ? 'var(--bon)' : x >= MECANIQUE.seuilRisque ? 'var(--moyen)' : 'var(--mauvais)');
 
 export function BlocMecanique({ partie, voiture }: { partie: Partie; voiture: number }) {
   const m = partie.monde, e = ecurieJoueur(m)!;

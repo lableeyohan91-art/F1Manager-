@@ -3,7 +3,8 @@
  * (bilan de carrière, réputation, attendre des offres, prendre sa retraite). Toutes les actions passent par les commandes du moteur.
  */
 import { useState } from 'preact/hooks';
-import { exigenceEcurie, formaterDate, reputationManager, semainesRestantes, table, TABLES, type Ecurie } from '../../engine';
+import { dateJeu } from './dates';
+import { exigenceEcurie, reputationManager, semainesRestantes, table, TABLES, type Ecurie } from '../../engine';
 import { CARRIERE_MANAGER } from '../../engine/balance/joueur';
 import { BandeauEcran, FondEcran } from './Fonds';
 import { commander, meur, nom, nomEcurie, personne, type Partie } from './partie';
@@ -69,7 +70,7 @@ export function EcranSansPoste({ partie, rafraichir, attendre, occupe }: { parti
   return (
     <div class="jeu">
       <FondEcran nom="conseil" />
-      <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>{nom(personne(m, j.personne))} — sans poste</strong><span class="muted">{formaterDate(m.date)}</span></div>
+      <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>{nom(personne(m, j.personne))} — sans poste</strong><span class="muted">{dateJeu(m.date)}</span></div>
         <div class="jeu-avance"><button class="btn principal" disabled={occupe} onClick={attendre}>Attendre des offres ▸</button></div>
       </header>
       <main class="jeu-page">

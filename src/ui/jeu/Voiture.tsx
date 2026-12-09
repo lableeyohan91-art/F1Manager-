@@ -13,6 +13,7 @@ import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRIC
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
+import { dateJeu } from './dates';
 
 const LIB_OPTION: Record<string, string> = {
   ralentir: 'Ralentir le rythme', verifier: 'Financer une vérification', maintenir: 'Maintenir le calendrier',
@@ -24,7 +25,7 @@ const LIB_OPTION: Record<string, string> = {
 const LIB_RYTHME: Record<string, string> = { allege: 'allégé', normal: 'normal', intensif: 'intensif' };
 /** D-246 : niveaux de soufflerie d'un projet aéro. */
 const LIB_SOUFFLERIE: Record<NiveauSoufflerie, string> = { aucune: 'Aucune', peu: 'Peu', normale: 'Normale', beaucoup: 'Beaucoup' };
-const couleurFatigue = (f: number) => (f < 30 ? 'var(--green)' : f < 55 ? 'var(--yellow)' : 'var(--accent)');
+const couleurFatigue = (f: number) => (f < 30 ? 'var(--bon)' : f < 55 ? 'var(--moyen)' : 'var(--mauvais)');
 
 const libConcept = (t: TypePiece, c: number) => (c > 0.15 ? PIECES[t].conceptPlus : c < -0.15 ? PIECES[t].conceptMoins : 'équilibré');
 
@@ -463,7 +464,7 @@ function ArchitectureActuelle({ partie, delegue, agir }: { partie: Partie; deleg
       <p class="petit">Votre concept : <strong>{mienne ?? '—'}</strong>{moi !== undefined ? ` (efficacité moyenne des pièces concernées : ${moi.toFixed(1).replace('.', ',')})` : ''}.</p>
       <p class="muted petit">Ce que vous voyez chez les autres (efficacité moyenne des pièces concernées) :</p>
       <ul class="liste-faits">{obs.map((x) => <li key={x.famille}><strong>{x.famille}</strong> : {x.efficacite.toFixed(1).replace('.', ',')} ({x.ecuries} écurie{x.ecuries > 1 ? 's' : ''}){x.famille === mienne ? ' — la vôtre' : ''}</li>)}</ul>
-      {ch ? <p class="petit">🔧 Chantier en cours vers « {ch.famille} » : fin en semaine {ch.finSemaine} de {ch.finAnnee}.</p>
+      {ch ? <p class="petit">🔧 Chantier en cours vers « {ch.famille} » : fin le {dateJeu({ annee: ch.finAnnee, semaine: ch.finSemaine })}.</p>
         : e.architecturesChangees?.includes(r.id) ? <p class="muted petit">Vous avez déjà changé d’architecture sous ce règlement.</p>
         : !delegue && (
           <>

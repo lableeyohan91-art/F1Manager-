@@ -3,7 +3,8 @@
  * secours et de petites informations (manager, écurie, couleur, date de jeu, date réelle) pour la liste « Charger une partie ».
  * Reprise de l'existant : l'ancienne sauvegarde unique devient l'emplacement 1, l'« ancienne partie » l'emplacement 2.
  */
-import { formaterDate, type Monde } from '../../engine';
+import { type Monde } from '../../engine';
+import { dateJeu } from './dates';
 import { chargerAvecSecours, copierAvecSecours, enregistrer, enregistrerInfos, existe, lireInfos, supprimer } from '../../platform/navigateur/stockage';
 import { ecurieJoueur, nom, personne, type Partie } from './partie';
 import { couleurEcurie } from './Livree';
@@ -17,7 +18,7 @@ export interface InfosEmplacement { manager: string; ecurie: string; couleur: st
 
 function infosDe(m: Monde): InfosEmplacement {
   const e = ecurieJoueur(m);
-  return { manager: m.joueur ? nom(personne(m, m.joueur.personne)) : '—', ecurie: e?.nom ?? '—', couleur: e ? couleurEcurie(e) : '#888888', date: formaterDate(m.date), enregistreLe: Date.now() };
+  return { manager: m.joueur ? nom(personne(m, m.joueur.personne)) : '—', ecurie: e?.nom ?? '—', couleur: e ? couleurEcurie(e) : '#888888', date: dateJeu(m.date), enregistreLe: Date.now() };
 }
 
 /** Sauvegarde la partie dans son emplacement (le premier par défaut). Renvoie la taille compressée (octets). */

@@ -1766,5 +1766,10 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - Étape « C'est parti » : récapitulatif compact et emplacements de sauvegarde en tuiles.
 - Sur téléphone, ces deux étapes tiennent à l'écran sans faire défiler.
 
+- Dates affichées en jours (« lun. 16 mars 2026 », dimanche pour une course) au lieu des numéros de semaine ; le temps avance
+  toujours d'une semaine (D-299).
+- Couleurs des niveaux : vert quand on est bien, orange entre les deux, rouge quand on est en retard (le retard s'affichait en vert
+  citron depuis la 1.71).
+
 ### Format
 - Sauvegarde au format 58 (migration depuis 57, sans changement des parties en cours).

@@ -3,9 +3,10 @@
  * Le diagnostic est accessible à l'adresse #diagnostic en développement seulement (D-271).
  */
 import { VERSION } from '../version';
+import { dateCourse, dateJeu } from './dates';
 import { useTelephone } from '../affichage';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, formaterDate, messagesMarche, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Monde, type Scenario } from '../../engine';
+import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, messagesMarche, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Monde, type Scenario } from '../../engine';
 import { fichiersGrille2026 } from '../donnees';
 import { MANAGER_JOUEUR } from '../../engine/balance/joueur';
 import { chargerAvecSecours, demanderStockagePersistant } from '../../platform/navigateur/stockage';
@@ -79,13 +80,13 @@ export function Jeu() {
 
   const lancer = async (mode: 'semaine' | 'grand_prix' | 'decision') => {
     setMessage(null);
-    setCalcul(`Semaine ${p.monde.date.semaine} · ${p.monde.date.annee}`);
+    setCalcul(dateJeu(p.monde.date));
     const debut = performance.now();
     // Laisser l'écran afficher le sablier avant le premier calcul (sinon rien ne bouge pendant la première semaine).
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
     const articlesAvant = new Set(Object.keys(table(p.monde, TABLES.articles)));
     const gpAvant = new Set((Object.values(table(p.monde, TABLES.grandsPrix)) as unknown as { id: string; termine?: boolean }[]).filter((g) => g.termine).map((g) => g.id));
-    const r = await avancer(p, mode, (n) => setCalcul(`${formaterDate(p.monde.date)} — ${n} semaine${n > 1 ? 's' : ''} simulée${n > 1 ? 's' : ''}`), 52, PAUSE_SEMAINE_MS);
+    const r = await avancer(p, mode, (n) => setCalcul(`${dateJeu(p.monde.date)} — ${n} semaine${n > 1 ? 's' : ''} simulée${n > 1 ? 's' : ''}`), 52, PAUSE_SEMAINE_MS);
     // Une avance très courte reste visible un instant (sinon l'écran semble ne pas réagir).
     const reste = DUREE_MIN_AVANCE_MS - (performance.now() - debut);
     if (reste > 0) await new Promise((r2) => setTimeout(r2, reste));
@@ -137,7 +138,7 @@ export function Jeu() {
         <span class="marque" />
         <div class="jeu-titre">
           <strong>{e.nom}</strong>
-          <span class="muted">{formaterDate(p.monde.date)} · v{VERSION}</span>
+          <span class="muted">{dateJeu(p.monde.date)} · v{VERSION}</span>
         </div>
         <Indicateurs partie={p} />
         <div class="jeu-avance">
@@ -158,7 +159,7 @@ export function Jeu() {
         </button>
       </nav>
       <main class="jeu-page">
-        {!fiche && !courseDirect && <BandeauEcran nom={fond} titre={ecran === 'tableau' ? e.nom : titreEcran} sous={ecran === 'tableau' ? `${formaterDate(p.monde.date)} · ${nom(personne(p.monde, p.monde.joueur.personne))}, team principal` : `${e.nom} · ${formaterDate(p.monde.date)}`} />}
+        {!fiche && !courseDirect && <BandeauEcran nom={fond} titre={ecran === 'tableau' ? e.nom : titreEcran} sous={ecran === 'tableau' ? `${dateJeu(p.monde.date)} · ${nom(personne(p.monde, p.monde.joueur.personne))}, team principal` : `${e.nom} · ${dateJeu(p.monde.date)}`} />}
         {fiche ? <FichePersonne partie={p} id={fiche} nav={nav} retour={() => setFiche(null)} /> : (
           <>
             {courseDirect && !qualifVue && <QualifDirect partie={p} gpId={courseDirect} terminer={() => { setQualifVue(true); window.scrollTo(0, 0); }} />}
@@ -611,7 +612,7 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
             </div>
           )}
           {gp && <div class="mini-trace"><TraceStatique circuit={gp.circuit} /></div>}
-          {gp ? <p>{nomCircuit(m, gp.circuit)} <span class="muted">· manche {gp.manche}, semaine {gp.semaine}</span></p> : <p class="muted">{grandsPrix(m).length ? 'Aucun d’ici la fin de saison.' : 'Le calendrier de la saison sera publié la semaine prochaine.'}</p>}
+          {gp ? <p>{nomCircuit(m, gp.circuit)} <span class="muted">· manche {gp.manche}, {dateCourse({ annee: gp.saison, semaine: gp.semaine })}</span></p> : <p class="muted">{grandsPrix(m).length ? 'Aucun d’ici la fin de saison.' : 'Le calendrier de la saison sera publié la semaine prochaine.'}</p>}
           {derniers && <p class="muted">Dernier : {nomCircuit(m, derniers.circuit)}, vainqueur {nom(personne(m, derniers.resultats.find((r) => r.position === 1)?.pilote ?? ''))}</p>}
           {derniers?.changementsMeteo?.length ? <p class="muted petit">Météo : départ {derniers.pluie ? 'sous la pluie' : 'au sec'}, puis {derniers.changementsMeteo.map((t, i) => `${(derniers.pluie ? i % 2 === 0 : i % 2 === 1) ? 'piste qui sèche' : 'pluie'} au tour ${t}`).join(', ')}.</p> : null}
           {derniers?.neutralisations?.length ? <p class="muted petit">Neutralisations : {derniers.neutralisations.map((n) => `${({ sc: 'voiture de sécurité', vsc: 'VSC', rouge: 'drapeau rouge' })[n.type]} au tour ${n.tour} (${n.cause === 'debris' ? 'débris' : `${n.cause === 'incident' ? 'accident' : 'panne'} de ${nom(personne(m, n.pilote ?? ''))}`})`).join(' ; ')}</p> : null}
@@ -644,7 +645,7 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
                 <div>
                   <strong>{d.titre}</strong>
                   <div class="muted">{d.detail}</div>
-                  <div class="muted petit">{d.echeance ? `Avant la semaine ${d.echeance.semaine}. ` : ''}{d.consequence}</div>
+                  <div class="muted petit">{d.echeance ? `Avant le ${dateJeu(d.echeance)}. ` : ''}{d.consequence}</div>
                 </div>
               </li>
             ))}
@@ -725,7 +726,7 @@ export function ListeFaits({ faits }: { faits: { id: string; date: { annee: numb
   if (!faits.length) return <p class="muted">Aucun fait pour l’instant.</p>;
   return (
     <ul class="liste-faits">
-      {faits.map((f) => <li key={f.id} class={f.importance >= 4 ? 'fort' : ''}><span class="muted petit">{f.date.annee} · sem. {f.date.semaine}</span> {f.texte}</li>)}
+      {faits.map((f) => <li key={f.id} class={f.importance >= 4 ? 'fort' : ''}><span class="muted petit">{dateJeu(f.date)}</span> {f.texte}</li>)}
     </ul>
   );
 }
@@ -738,7 +739,7 @@ function FinDePartie({ partie, recommencer }: { partie: Partie; recommencer: () 
   return (
     <div class="jeu">
       <FondEcran nom="conseil" />
-      <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>Fin de carrière</strong><span class="muted">{formaterDate(m.date)}</span></div></header>
+      <header class="jeu-entete"><span class="marque" /><div class="jeu-titre"><strong>Fin de carrière</strong><span class="muted">{dateJeu(m.date)}</span></div></header>
       <main class="jeu-page">
         <div class="carte">
           <h2 style={{ marginTop: 0 }}>{fin?.texte ?? 'Vous avez quitté la tête de l’écurie.'}</h2>

@@ -22,6 +22,7 @@ import { AtelierFabrication, ProjetsRecherche } from './Fabrication';
 import { CarteMoteurs } from './MoteurReforme';
 import { CartePersonnalisation } from './Livree';
 import { VERSION } from '../version';
+import { dateCourse, dateJeu } from './dates';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
@@ -87,7 +88,7 @@ function CarteCapacites({ partie, nav }: { partie: Partie; nav: Navigation }) {
           return <tr key={t}><td>{LIB_DEP[t]}</td><td class="num">{x.effectif}</td><td class="num">{x.niveauMoyen}</td>
             <td class="num">{x.cohesion}{x.cohesionHabituelle !== undefined && x.cohesion < x.cohesionHabituelle ? ` (habituelle ${x.cohesionHabituelle})` : ''}</td>
             <td class="muted petit">{ROLE_DEP[t]}</td>
-            <td class="petit">{x.mouvement ? `${x.mouvement.nombre > 0 ? '+' : ''}${x.mouvement.nombre} en semaine ${x.mouvement.effet.semaine}` : '—'}</td></tr>;
+            <td class="petit">{x.mouvement ? `${x.mouvement.nombre > 0 ? '+' : ''}${x.mouvement.nombre} le ${dateJeu(x.mouvement.effet)}` : '—'}</td></tr>;
         })}</tbody>
       </table></div>
       <Delegation partie={partie} domaine="personnel" nav={nav} />
@@ -342,7 +343,7 @@ export function EcranChampionnat({ partie }: { partie: Partie }) {
             {gps.map((g) => {
               const v = g.resultats.find((r) => r.position === 1);
               const miens = g.resultats.filter((r) => r.ecurie === e.id).map((r) => (r.position ? `P${r.position}` : 'abandon')).join(', ');
-              return <li key={g.id}><strong>{g.manche}. {nomCircuit(m, g.circuit)}</strong> <span class="muted">sem. {g.semaine}{g.pluie ? ' · pluie' : ''}</span>{g.termine ? <div class="muted petit">Vainqueur {nom(personne(m, v?.pilote ?? ''))} · vos pilotes : {miens || '—'}</div> : null}</li>;
+              return <li key={g.id}><strong>{g.manche}. {nomCircuit(m, g.circuit)}</strong> <span class="muted">{dateCourse({ annee: g.saison, semaine: g.semaine }, false)}{g.pluie ? ' · pluie' : ''}</span>{g.termine ? <div class="muted petit">Vainqueur {nom(personne(m, v?.pilote ?? ''))} · vos pilotes : {miens || '—'}</div> : null}</li>;
             })}
           </ul>
         )}
@@ -469,7 +470,7 @@ export function EcranReglages({ partie, nav, quitter, remplacer }: { partie: Par
         <input type="file" accept=".sav" aria-label="Fichier de sauvegarde" onChange={(e) => void lireFichier((e.target as HTMLInputElement).files?.[0])} />
         {importe && (
           <div class="carte attention">
-            <p>Partie trouvée : <strong>{nomEcurie(importe, importe.joueur!.ecurie)}</strong>, {importe.date.annee}, semaine {importe.date.semaine}.</p>
+            <p>Partie trouvée : <strong>{nomEcurie(importe, importe.joueur!.ecurie)}</strong>, {dateJeu(importe.date)}.</p>
             <p class="muted petit">La partie en cours sera remplacée à l’écran. Sa dernière sauvegarde reste en place tant que vous ne sauvegardez pas.</p>
             <div class="actions">
               <button class="btn principal" onClick={() => { remplacer(importe); setImporte(null); }}>Remplacer la partie en cours</button>

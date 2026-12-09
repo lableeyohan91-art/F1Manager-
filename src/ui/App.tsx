@@ -1,5 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
-import { creerScenarioGrille2026, ErreurDonnees, formaterDate, verifierCoherence, type Monde, type Moteur } from '../engine';
+import { dateJeu } from './jeu/dates';
+import { creerScenarioGrille2026, ErreurDonnees, verifierCoherence, type Monde, type Moteur } from '../engine';
 import { VueBilan, VueSaisons, VueVoitures } from './diagnostic/Saisons';
 import { BacASable } from './diagnostic/Humain';
 import { VueFinances } from './diagnostic/Finances';
@@ -95,7 +96,7 @@ export function App() {
           <label class="muted" style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
             <input type="checkbox" checked={developpeur} onChange={() => setDeveloppeur(!developpeur)} /> mode développeur
           </label>
-          {monde && <span class="muted">{formaterDate(monde.date)} · {personnes(monde).length} personnes</span>}
+          {monde && <span class="muted">{dateJeu(monde.date)} · {personnes(monde).length} personnes</span>}
         </div>
 
         {erreur && <div class="carte erreur"><h3>Données invalides</h3><pre style={{ whiteSpace: 'pre-wrap' }}>{erreur}</pre></div>}

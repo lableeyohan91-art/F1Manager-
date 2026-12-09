@@ -20,7 +20,7 @@ const PLAN: { type: TypePiece; x: number; y: number; cote: 'g' | 'd'; rang: 0 | 
 ];
 /** Niveau affiché d'une pièce (efficacité × 10 : 100 = voiture de référence). */
 const niveau = (eff: number) => Math.round((eff / EFFICACITE_REFERENCE) * 100);
-const couleurNiveau = (n: number) => (n >= 100 ? 'var(--green)' : n >= 85 ? 'var(--yellow)' : 'var(--accent)');
+const couleurNiveau = (n: number) => (n >= 100 ? 'var(--bon)' : n >= 85 ? 'var(--moyen)' : 'var(--mauvais)');
 
 function rangSur(m: Monde, e: Ecurie, c: Circuit): number {
   const indices = ecuriesActives(m).map((x) => ({ id: x.id, v: indiceSurCircuit(m, x, c) })).sort((a, b) => b.v - a.v);
@@ -28,8 +28,8 @@ function rangSur(m: Monde, e: Ecurie, c: Circuit): number {
 }
 
 /** Couleur d'un rang sur la grille (vert : premier tiers ; jaune : milieu ; rouge : dernier tiers). */
-export const couleurRang = (r: number, n: number) => (r <= Math.ceil(n / 3) ? 'var(--green)' : r > n - Math.ceil(n / 3) ? 'var(--accent)' : 'var(--yellow)');
-const COULEUR_MOT: Record<string, string> = { 'en avance': 'var(--green)', 'dans la moyenne': 'var(--yellow)', 'en retard': 'var(--accent)' };
+export const couleurRang = (r: number, n: number) => (r <= Math.ceil(n / 3) ? 'var(--bon)' : r > n - Math.ceil(n / 3) ? 'var(--mauvais)' : 'var(--moyen)');
+const COULEUR_MOT: Record<string, string> = { 'en avance': 'var(--bon)', 'dans la moyenne': 'var(--moyen)', 'en retard': 'var(--mauvais)' };
 
 /** Refonte Technique (fiche-onglet-technique.md) : qualités de la voiture classées sur la grille, ★ pour le prochain circuit. */
 export function QualitesVoiture({ m, idEcurie }: { m: Monde; idEcurie: string }) {

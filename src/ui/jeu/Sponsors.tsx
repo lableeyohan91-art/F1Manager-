@@ -6,6 +6,7 @@ import {
 } from '../../engine';
 import { commander, ecurieJoueur, meur, nom, nomCircuit, personne, type Partie } from './partie';
 import type { Navigation } from './Jeu';
+import { dateJeu } from './dates';
 
 const nomSponsor = (m: Monde, id: string) => (table(m, TABLES.sponsors)[id] as unknown as Sponsor | undefined)?.nom ?? 'Sponsor';
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -53,7 +54,7 @@ export function Sponsors({ partie, nav }: { partie: Partie; nav: Navigation }) {
       {offres.map((o) => (
         <div class="carte" key={o.id}>
           <h3>Offre : {nomSponsor(m, o.sponsor)} <span class="badge">{o.rang === 'titre' ? 'titre' : 'principal'}</span></h3>
-          <p class="muted">Réponse attendue avant la semaine {o.echeance.semaine}. Sans réponse, votre directeur commercial choisit.</p>
+          <p class="muted">Réponse attendue avant le {dateJeu(o.echeance)}. Sans réponse, votre directeur commercial choisit.</p>
           {conflitSecteur(m, o) && <p class="alerte">Signature impossible : un sponsor du même secteur est déjà sous contrat (exclusivité).</p>}
           {!conflitSecteur(m, o) && emplacementsLibres(m, e.id, o.annee)[o.rang] <= 0 && <p class="alerte">Signature impossible : plus de place libre à ce rang.</p>}
           {o.variantes.map((v) => (

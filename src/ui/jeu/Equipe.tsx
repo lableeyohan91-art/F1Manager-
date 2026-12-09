@@ -25,6 +25,7 @@ function situation(m: Partie['monde'], x: Personne): string {
 import type { Navigation } from './Jeu';
 import { Image } from './Medias';
 import { Portrait } from './Portrait';
+import { dateJeu } from './dates';
 
 const LIB_COMPETENCES: Record<string, string> = {
   freinage: 'Freinage', viragesLents: 'Virages lents', viragesRapides: 'Virages rapides', motricite: 'Motricité', depassement: 'Dépassement', defense: 'Défense',
@@ -562,7 +563,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
             {messages.length > 0 && (
               <div class="carte">
                 <h3>📨 Messages du marché</h3>
-                <ul class="liste-faits">{messages.slice(0, 40).map((f) => <li key={f.id}><span class="muted petit">{f.date.annee} · sem. {f.date.semaine}</span> {f.texte}</li>)}</ul>
+                <ul class="liste-faits">{messages.slice(0, 40).map((f) => <li key={f.id}><span class="muted petit">{dateJeu(f.date)}</span> {f.texte}</li>)}</ul>
               </div>
             )}
           </>
@@ -623,7 +624,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
       {messages.length > 0 && (
         <div class="carte">
           <h3>📨 Boîte de réception du marché</h3>
-          <ul class="liste-faits">{messages.slice(0, 30).map((f) => <li key={f.id}><span class="muted petit">{f.date.annee} · sem. {f.date.semaine}</span> {f.texte}</li>)}</ul>
+          <ul class="liste-faits">{messages.slice(0, 30).map((f) => <li key={f.id}><span class="muted petit">{dateJeu(f.date)}</span> {f.texte}</li>)}</ul>
         </div>
       )}
       <div class="carte">

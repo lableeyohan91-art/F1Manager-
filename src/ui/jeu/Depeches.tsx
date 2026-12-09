@@ -3,6 +3,7 @@
  * joueur, ou les grands titres) s'affichent un à un, comme un fil d'actualité. Affichage seulement : les articles viennent du moteur.
  */
 import { useState } from 'preact/hooks';
+import { dateCourse, dateJeu } from './dates';
 import { articles, ecurieDuJoueur, medias, table, TABLES, texteArticle, type Article, type Ecurie, type Finances, type GrandPrix, type Media, type Monde, type Personne, type Saison } from '../../engine';
 
 export interface Post { pseudo: string; texte: string; jaime: number }
@@ -59,7 +60,7 @@ export function reactionsSupporters(m: Monde, gpAvant: Set<string>): Depeche | n
     return { pseudo: PSEUDOS[(h >>> 3) % PSEUDOS.length]!, texte: modele.replace('{p}', nom(r.pilote)).replace('{e}', ec.nom).replace('{r}', String(r.position ?? '')), jaime: 40 + ((h >>> 5) % 900) * (cle === 'victoire' ? 9 : cle === 'podium' ? 4 : 1) + i };
   });
   const meilleur = nos.filter((r) => r.position).sort((a, b) => a.position! - b.position!)[0];
-  return { titre: meilleur ? `${nom(meilleur.pilote)} ${meilleur.position}${meilleur.position === 1 ? 'er' : 'e'} : les supporters réagissent` : 'Les supporters réagissent', texte: '', media: 'Réseaux sociaux', type: 'social', date: `${gp.saison} · manche ${gp.manche}`, posts };
+  return { titre: meilleur ? `${nom(meilleur.pilote)} ${meilleur.position}${meilleur.position === 1 ? 'er' : 'e'} : les supporters réagissent` : 'Les supporters réagissent', texte: '', media: 'Réseaux sociaux', type: 'social', date: `${dateCourse({ annee: gp.saison, semaine: gp.semaine })} · manche ${gp.manche}`, posts };
 }
 
 /**
@@ -117,7 +118,7 @@ export function resultatGrandPrix(m: Monde, gpAvant: Set<string>): Depeche | nul
   const meilleur = nos.filter((r) => r.position).sort((a, b) => a.position! - b.position!)[0];
   // Moments forts : victoire, aucune arrivée, course sous la pluie, sinon l'arrêt au stand.
   const image = meilleur?.position === 1 ? VICTOIRE[hache(gp.id) % VICTOIRE.length]! : !meilleur ? 'moments-02' : gp.pluie || gp.changementsMeteo?.length ? 'moments-03' : 'moments-04';
-  return { titre: meilleur ? `Résultat : ${nom(meilleur.pilote)} ${meilleur.position}${meilleur.position === 1 ? 'er' : 'e'}` : 'Résultat : week-end sans arrivée', texte: '', media: 'Votre équipe', type: 'resultat', date: `${gp.saison} · manche ${gp.manche}`, lignes, image };
+  return { titre: meilleur ? `Résultat : ${nom(meilleur.pilote)} ${meilleur.position}${meilleur.position === 1 ? 'er' : 'e'}` : 'Résultat : week-end sans arrivée', texte: '', media: 'Votre équipe', type: 'resultat', date: `${dateCourse({ annee: gp.saison, semaine: gp.semaine })} · manche ${gp.manche}`, lignes, image };
 }
 
 /** Les dépêches à montrer : articles parus depuis `avant` (identifiants déjà vus), au plus 3, les plus importants d'abord. */
@@ -136,7 +137,7 @@ export function nouvellesDepeches(m: Monde, avant: Set<string>): Depeche[] {
       const t = texteArticle(a);
       // Image du moment seulement quand l'article parle de notre écurie ou de nos gens, et que c'est un fait (pas une rumeur).
       const image = a.genre === 'fait' && a.sujets.some((x) => nous.has(x)) ? momentDuFait(m.evenements[a.source]?.type, a.source) : undefined;
-      return { titre: a.titre, texte: t !== a.titre ? t : '', media: md?.nom ?? 'Presse', type: md?.type ?? 'reference', date: `${a.date.annee} · sem. ${a.date.semaine}`, ...(image ? { image } : {}) };
+      return { titre: a.titre, texte: t !== a.titre ? t : '', media: md?.nom ?? 'Presse', type: md?.type ?? 'reference', date: dateJeu(a.date), ...(image ? { image } : {}) };
     });
 }
 

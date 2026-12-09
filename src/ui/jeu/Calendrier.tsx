@@ -4,11 +4,12 @@
  * des fabrications, fenêtre du marché. Un clic sur une ligne mène à l'écran concerné. Affichage seulement.
  */
 import { useState } from 'preact/hooks';
-import { decisionsEnAttente, fabrications, moisDeSemaine, projets, type DecisionEnAttente } from '../../engine';
+import { decisionsEnAttente, fabrications, projets, type DecisionEnAttente } from '../../engine';
 import { FENETRE } from '../../engine/balance/marche';
 import { PIECES, type TypePiece } from '../../engine/balance/monoplaces';
 import { ecurieJoueur, grandsPrix, nom, nomCircuit, personne, type Partie } from './partie';
 import type { Ecran, Navigation } from './Jeu';
+import { dateCourse, dateJeu, moisJeu } from './dates';
 
 type Genre = 'course' | 'echeance' | 'technique' | 'marche';
 interface Ligne { semaine: number; genre: Genre; titre: string; detail?: string; vers?: Ecran; passe?: boolean; urgente?: boolean }
@@ -50,7 +51,7 @@ export function EcranCalendrier({ partie, nav }: { partie: Partie; nav: Navigati
   const visibles = lignes.filter((l) => passees || l.semaine >= maintenant || (l.genre === 'course' && l.semaine >= maintenant - 4)).sort((a, b) => a.semaine - b.semaine || a.genre.localeCompare(b.genre));
   const groupes = new Map<string, Ligne[]>();
   for (const l of visibles) {
-    const cle = vue === 'mois' ? MOIS[moisDeSemaine(l.semaine) - 1]! : `Semaine ${l.semaine}${l.semaine === maintenant ? ' (cette semaine)' : ''}`;
+    const cle = vue === 'mois' ? MOIS[moisJeu({ annee, semaine: l.semaine }) - 1]! : `Semaine du ${dateJeu({ annee, semaine: l.semaine }, false)}${l.semaine === maintenant ? ' (cette semaine)' : ''}`;
     groupes.set(cle, [...(groupes.get(cle) ?? []), l]);
   }
   return (
@@ -70,7 +71,7 @@ export function EcranCalendrier({ partie, nav }: { partie: Partie; nav: Navigati
           <ul class="cal-liste">
             {ls.map((l, i) => (
               <li key={i} class={`cal-ligne ${l.genre} ${l.passe ? 'passe' : ''} ${l.urgente ? 'urgente' : ''}`} onClick={() => l.vers && nav.aller(l.vers)} role="button">
-                <span class="cal-type">{LIB_GENRE[l.genre]}{vue === 'mois' ? ` · sem. ${l.semaine}` : ''}</span>
+                <span class="cal-type">{LIB_GENRE[l.genre]}{` · ${(l.genre === 'course' ? dateCourse : dateJeu)({ annee, semaine: l.semaine }, false)}`}</span>
                 <span class="cal-titre">{l.titre}</span>
                 {l.detail && <span class="cal-detail muted petit">{l.detail}</span>}
               </li>

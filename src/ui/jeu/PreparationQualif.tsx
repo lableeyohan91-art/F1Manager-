@@ -22,7 +22,7 @@ import { couleurRang } from './Garage';
 type OngletQualif = 'attentes' | 'voitures' | 'circuit';
 /** Niveau affiché d'une pièce (efficacité × 10 : 100 = voiture de référence), comme l'écran Garage. */
 const niveau = (eff: number) => Math.round((eff / EFFICACITE_REFERENCE) * 100);
-const couleurNiveau = (n: number) => (n >= 100 ? 'var(--green)' : n >= 85 ? 'var(--yellow)' : 'var(--accent)');
+const couleurNiveau = (n: number) => (n >= 100 ? 'var(--bon)' : n >= 85 ? 'var(--moyen)' : 'var(--mauvais)');
 const NOTE_MAX_FIABILITE = 20;
 
 export function PreparationQualif({ partie, gpId, nosPilotes, humiditeDepart, commencer, simuler }: {
