@@ -1757,6 +1757,8 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Ajouté
 - Choix du visage du team principal (six portraits) à l'étape du manager, gardé dans la sauvegarde et affiché dans le jeu (D-297).
 - Nouvelle image de fond : le stand avant le départ (courses, qualifications, chargement).
+- Images des moments forts dans les dépêches de notre écurie : victoire, abandon, pluie, arrêt au stand, signature, nouveau sponsor,
+  crise, titre (D-298).
 
 ### Modifié
 - Étape « Votre voiture » : la voiture porte d'office la livrée de l'accueil (blanc, vert citron, noir) ; bouton « Modifier la livrée »

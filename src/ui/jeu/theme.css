@@ -133,3 +133,7 @@
 
 /* Jauges : remplissage vert citron avec un léger halo. */
 .chargement-barre span { box-shadow: 0 0 10px rgba(var(--accent-rgb),.7); }
+/* Moments forts (D-298) : l'image du moment remplace l'aplat coloré du média, logo et date en bas. */
+.depeche.avec-image { grid-template-columns: minmax(260px, 42%) 1fr; }
+.depeche.avec-image .depeche-source { background-size: cover; background-position: center; justify-content: flex-end; min-height: 220px; }
+@media (max-height: 500px) { .depeche.avec-image { grid-template-columns: 38% 1fr; } .depeche.avec-image .depeche-source { min-height: 170px; } .depeche.avec-image .depeche-logo { font-size: 1rem; padding: 6px 9px; } }

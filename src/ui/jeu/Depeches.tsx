@@ -6,7 +6,27 @@ import { useState } from 'preact/hooks';
 import { articles, ecurieDuJoueur, medias, table, TABLES, texteArticle, type Article, type Ecurie, type Finances, type GrandPrix, type Media, type Monde, type Personne, type Saison } from '../../engine';
 
 export interface Post { pseudo: string; texte: string; jaime: number }
-export interface Depeche { titre: string; texte: string; media: string; type: string; date: string; posts?: Post[]; lignes?: string[] }
+export interface Depeche { titre: string; texte: string; media: string; type: string; date: string; posts?: Post[]; lignes?: string[]; image?: string }
+
+/*
+ * Moments forts (D-298, porteur 09/12 : « rendre tout plus vivant ») : images fournies par le porteur, dans public/images/moments/,
+ * montrées dans la dépêche quand le fait touche notre écurie. Affichage seulement ; choix stable (dérivé de l'identifiant).
+ */
+export const imageMoment = (nom: string) => `${import.meta.env.BASE_URL}images/moments/${nom}.webp`;
+const VICTOIRE = ['moments-01', 'moments-01b'];
+/** Type d'événement du moteur → image du moment (les autres faits n'en ont pas). */
+const MOMENT_PAR_FAIT: Record<string, string> = {
+  'titre.constructeurs': 'moments-08', 'titre.pilotes': 'moments-08',
+  'gp.abandon': 'moments-02',
+  'marche.signature': 'moments-05', 'negociation.accord': 'moments-05',
+  'sponsor.offre_signee': 'moments-06', 'sponsor.signer': 'moments-06',
+  'conseil.avertissement': 'moments-07', 'finances.crise': 'moments-07',
+};
+function momentDuFait(type: string | undefined, id: string): string | undefined {
+  if (!type) return undefined;
+  if (type === 'gp.victoire' || type === 'gp.victoire_surprise') return VICTOIRE[hache(id) % VICTOIRE.length];
+  return MOMENT_PAR_FAIT[type];
+}
 
 /*
  * Réactions des supporters (30/11) : après un Grand Prix couru pendant la simulation, quelques messages façon réseau social, tirés du
@@ -95,7 +115,9 @@ export function resultatGrandPrix(m: Monde, gpAvant: Set<string>): Depeche | nul
     }
   }
   const meilleur = nos.filter((r) => r.position).sort((a, b) => a.position! - b.position!)[0];
-  return { titre: meilleur ? `Résultat : ${nom(meilleur.pilote)} ${meilleur.position}${meilleur.position === 1 ? 'er' : 'e'}` : 'Résultat : week-end sans arrivée', texte: '', media: 'Votre équipe', type: 'resultat', date: `${gp.saison} · manche ${gp.manche}`, lignes };
+  // Moments forts : victoire, aucune arrivée, course sous la pluie, sinon l'arrêt au stand.
+  const image = meilleur?.position === 1 ? VICTOIRE[hache(gp.id) % VICTOIRE.length]! : !meilleur ? 'moments-02' : gp.pluie || gp.changementsMeteo?.length ? 'moments-03' : 'moments-04';
+  return { titre: meilleur ? `Résultat : ${nom(meilleur.pilote)} ${meilleur.position}${meilleur.position === 1 ? 'er' : 'e'}` : 'Résultat : week-end sans arrivée', texte: '', media: 'Votre équipe', type: 'resultat', date: `${gp.saison} · manche ${gp.manche}`, lignes, image };
 }
 
 /** Les dépêches à montrer : articles parus depuis `avant` (identifiants déjà vus), au plus 3, les plus importants d'abord. */
@@ -112,7 +134,9 @@ export function nouvellesDepeches(m: Monde, avant: Set<string>): Depeche[] {
     .map((a) => {
       const md = ms.get(a.media);
       const t = texteArticle(a);
-      return { titre: a.titre, texte: t !== a.titre ? t : '', media: md?.nom ?? 'Presse', type: md?.type ?? 'reference', date: `${a.date.annee} · sem. ${a.date.semaine}` };
+      // Image du moment seulement quand l'article parle de notre écurie ou de nos gens, et que c'est un fait (pas une rumeur).
+      const image = a.genre === 'fait' && a.sujets.some((x) => nous.has(x)) ? momentDuFait(m.evenements[a.source]?.type, a.source) : undefined;
+      return { titre: a.titre, texte: t !== a.titre ? t : '', media: md?.nom ?? 'Presse', type: md?.type ?? 'reference', date: `${a.date.annee} · sem. ${a.date.semaine}`, ...(image ? { image } : {}) };
     });
 }
 
@@ -126,8 +150,8 @@ export function Depeches({ liste, fermer }: { liste: Depeche[]; fermer: () => vo
   const suivant = () => (i + 1 < liste.length ? setI(i + 1) : fermer());
   return (
     <div class="depeches" onClick={suivant} role="dialog" aria-label="Dépêches des médias">
-      <div key={i} class={`depeche ${d.type}`} onClick={(x) => x.stopPropagation()}>
-        <div class="depeche-source"><span class="depeche-logo">{logo(d.media)}</span><strong>{d.media}</strong><small>{d.date}</small></div>
+      <div key={i} class={`depeche ${d.type}${d.image ? ' avec-image' : ''}`} onClick={(x) => x.stopPropagation()}>
+        <div class="depeche-source" style={d.image ? { backgroundImage: `linear-gradient(180deg, rgba(8,10,14,.15) 40%, rgba(8,10,14,.85)), url(${imageMoment(d.image)})` } : undefined}><span class="depeche-logo">{logo(d.media)}</span><strong>{d.media}</strong><small>{d.date}</small></div>
         <div class="depeche-corps">
           <h3>{d.titre}</h3>
           {d.texte && <p>{d.texte}</p>}
