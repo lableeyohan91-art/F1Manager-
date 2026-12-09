@@ -78,3 +78,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.68 | 09/12/2026 | `35a92d3` | Retour à l'écran d'accueil de la 1.66 |
 | 1.69 | 09/12/2026 | `13b55aa` | Accueil en rouge (menus d'avant la 1.64), temps limites des tests lents allongés |
 | 1.70 | 09/12/2026 | `480e6e6` | Haas à 90 M€ d'apport (lot 3, économie), prix des moteurs clients conservé |
+| 1.71 | 09/12/2026 | `4d47f1d` | Accueil en vert citron avec la monoplace APEX (à l'essai) |
