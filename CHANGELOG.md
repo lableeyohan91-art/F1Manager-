@@ -1658,3 +1658,15 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - 30 graines × 10 saisons, comparé à la 1.64 : écart 1re–dernière voiture 1,24 → 1,49 % (objectif 1,5 %, atteint une saison
   sur deux), écuries victorieuses 6,0 → 5,7 par saison. Défavorable : dominations 9 → 13 %, dernière écurie qui marque
   83 → 76 %. Rapport : `docs/rapports/campagne-p13/lot-1/nouvelle-ere.md`.
+
+## [Style « start-up » dans le jeu, version 1.66] — 09/12/2026
+
+### Modifié
+- Dans le jeu seulement (l'écran d'accueil reste tel quel, porteur 09/12) : lueur vert citron discrète au pied des panneaux,
+  étiquettes en bulles arrondies, états des offres en bulles (acceptée en vert citron plein, en attente, contre-proposition,
+  refusée), boutons qui s'éclairent en vert au survol. La police « sport auto » est gardée (choix du porteur).
+- Les derniers fonds bleutés deviennent gris neutres (cartes, fiche du manager, pièces de la voiture, barres).
+
+### Corrigé
+- Depuis la 1.64, les demandes bloquantes, les messages d'erreur et les pièces en alerte s'affichaient en vert citron (l'ancien
+  rouge de l'accent) : ils repassent en rouge. Le numéro de version en jeu passe en vert citron.

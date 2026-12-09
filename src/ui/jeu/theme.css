@@ -70,7 +70,7 @@
 .boite-liste li.fort .boite-titre { font-weight: 700; }
 .boite-titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .boite-meta { display: flex; justify-content: space-between; gap: 6px; font-size: .78rem; }
-.boite-genre { font-family: var(--titre); text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; padding: 1px 8px; border-radius: 999px; background: #2a3039; color: #c9cfd8; }
+.boite-genre { font-family: var(--titre); text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; padding: 1px 8px; border-radius: 999px; background: #2a2a2e; color: #d6d6db; }
 .boite-genre.g-rumeur { background: #4a3a10; color: #f5d36b; } .boite-genre.g-scandale { background: #5a1111; color: #ff9a9a; }
 .boite-detail { padding: 4px 6px; animation: surgit .25s ease; }
 .boite-detail h3 { font-family: var(--titre); font-size: 1.6rem; line-height: 1.15; margin: 14px 0 8px; }
@@ -111,3 +111,25 @@
 
 /* Portraits (visages génériques, ou casque en attendant). */
 .portrait { border-radius: 50%; border: 2px solid; object-fit: cover; background: #232327; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+
+/*
+ * Style « start-up » du 09/12 (porteur : image de référence noir minuit / blanc pur / vert citron ; « tout sauf la police ») :
+ * lueur verte discrète au pied des panneaux, étiquettes et états en bulles arrondies, jauges et courbes en vert citron.
+ * Seulement dans le jeu : l'écran d'accueil reste tel quel (porteur, 09/12). La police « sport auto » (Barlow Condensed) est gardée. Le rouge reste réservé aux dangers.
+ */
+.jeu:not(.accueil) .carte { background: radial-gradient(90% 55% at 50% 118%, rgba(var(--accent-rgb),.16), transparent 70%), rgba(21,21,23,.86); }
+.jeu:not(.accueil) .carte.alerte-carte { background: radial-gradient(90% 60% at 50% 115%, rgba(var(--accent-rgb),.22), transparent 70%), rgba(21,21,23,.86); }
+.jeu:not(.accueil) .btn.principal:hover:not(:disabled) { box-shadow: 0 4px 22px rgba(var(--accent-rgb),.45); }
+.jeu:not(.accueil) .btn:not(.principal):not(.danger):hover:not(:disabled) { border-color: rgba(var(--accent-rgb),.55); }
+
+/* Étiquettes et états : bulles arrondies (« Fait », « En cours », « Brouillon »). */
+.jeu .etiquette, .badge { border-radius: 999px; padding: 2px 9px; }
+.etat-offre { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--muted); }
+.etat-offre.en_attente { border-color: #4a4a52; color: var(--text); }
+.etat-offre.acceptee { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); font-weight: 700; }
+.etat-offre.contre_offre { border-color: var(--yellow); color: var(--yellow); }
+.etat-offre.refusee, .etat-offre.expiree { border-color: rgba(225,6,0,.6); color: #ff8a80; }
+.etat-offre.retiree { color: var(--muted); }
+
+/* Jauges : remplissage vert citron avec un léger halo. */
+.chargement-barre span { box-shadow: 0 0 10px rgba(var(--accent-rgb),.7); }

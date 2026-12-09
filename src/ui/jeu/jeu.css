@@ -49,8 +49,8 @@
 .liste-decisions, .liste-personnes, .liste-faits { list-style: none; margin: 0; padding: 0; }
 .liste-decisions li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .liste-decisions li.urgente strong { color: var(--yellow); }
-.liste-decisions li.bloquante strong { color: var(--accent); } /* D-168 : demande bloquante */
-.liste-decisions li.bloquante .etiquette { border-color: var(--accent); color: var(--accent); }
+.liste-decisions li.bloquante strong { color: var(--danger); } /* D-168 : demande bloquante */
+.liste-decisions li.bloquante .etiquette { border-color: var(--danger); color: #ff6b6b; }
 .etiquette { flex: none; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; height: fit-content; }
 .liste-personnes li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; min-height: 48px; }
 .liste-personnes .droite { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
@@ -241,7 +241,7 @@ button.lien:hover { text-decoration: underline; }
 
 /* Refonte du 29/11 : création du manager (carte à gauche, réglages à droite). */
 .creation-manager { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 12px; }
-.carte-manager { background: linear-gradient(160deg, #2a3340, #161b22); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 220px; }
+.carte-manager { background: linear-gradient(160deg, #26262b, #141416); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 220px; }
 .poste-manager { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: var(--muted); }
 .nom-manager { font-size: 1.5rem; }
 .drapeau-manager { font-size: 1.05rem; }
@@ -259,12 +259,12 @@ button.lien:hover { text-decoration: underline; }
 .garage-chiffres strong { font-size: 1.6rem; }
 .garage-barres { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .garage-barres li { display: grid; grid-template-columns: 7.5em 1fr 2.2em; align-items: center; gap: 8px; }
-.barre { height: 8px; background: #2b323c; border-radius: 4px; overflow: hidden; }
+.barre { height: 8px; background: #2b2b30; border-radius: 4px; overflow: hidden; }
 .barre span { display: block; height: 100%; border-radius: 4px; }
 .garage-plateau { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0; background: radial-gradient(ellipse at 50% 45%, #f4f6f8 0%, #d9dee4 70%, #c9cfd6 100%); border-radius: var(--radius); padding: 10px; }
 .garage-liens { height: 100%; min-height: 300px; max-height: 640px; width: auto; display: block; align-self: stretch; }
 .garage-colonne { display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
-.carte-piece { background: #1b2129; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.25); color: var(--text); }
+.carte-piece { background: #1b1b1f; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.25); color: var(--text); }
 .titre-piece { padding: 4px 10px; color: #10151b; font-weight: 700; font-size: .9rem; }
 .corps-piece { display: flex; justify-content: space-around; padding: 6px 4px; }
 .corps-piece > div { display: flex; flex-direction: column; align-items: center; }
@@ -279,7 +279,7 @@ button.lien:hover { text-decoration: underline; }
 .fond-ecran::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,12,16,.80) 0%, rgba(10,12,16,.90) 45%, rgba(10,12,16,.95) 100%); }
 @keyframes fond-entree { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
 .jeu { background: transparent; }
-.jeu .carte { background: rgba(22,26,32,.84); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.jeu .carte { background: rgba(21,21,23,.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .jeu-entete { background: rgba(11,11,12,.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .bandeau-ecran { grid-column: 1 / -1; min-height: 120px; border-radius: var(--radius); margin: 10px 0 2px; background-size: cover; background-position: center 40%;
   display: flex; align-items: flex-end; padding: 14px 18px; border: 1px solid var(--line); overflow: hidden; animation: bandeau-entree .6s ease both; position: relative; }
@@ -408,7 +408,7 @@ button.lien:hover { text-decoration: underline; }
 .choix-mode h1 { margin: 0 0 4px; font-size: 2rem; text-transform: uppercase; letter-spacing: .04em; }
 .sur-titre { margin: 0; color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; }
 .cartes-mode { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-.carte-mode { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: rgba(16,19,26,.88); color: var(--text); cursor: pointer; transition: border-color .15s, transform .15s; }
+.carte-mode { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: rgba(17,17,19,.88); color: var(--text); cursor: pointer; transition: border-color .15s, transform .15s; }
 .carte-mode:hover { border-color: var(--accent); transform: translateY(-2px); }
 .carte-mode strong { font-size: 1.15rem; }
 .carte-mode span:not(.badge) { font-size: .8rem; color: var(--muted); }
@@ -495,7 +495,7 @@ button.lien:hover { text-decoration: underline; }
 .ce-prevus { margin: 0; padding-left: 16px; font-size: .72rem; color: var(--yellow); }
 .jeu .ce-menu .btn.ce-envoyer { font-size: .78rem; letter-spacing: 0; padding: 6px 10px; width: auto; }
 .ce-menu .ce-puce { padding: 3px 7px; font-size: .68rem; }
-.version { font-size: .8em; font-weight: 700; color: var(--yellow); letter-spacing: 0; margin-left: 4px; }
+.version { font-size: .8em; font-weight: 700; color: var(--accent); letter-spacing: 0; margin-left: 4px; }
 /* Porteur (30/11, v1.4) : écran titre en pleine page et centré (pas de barre latérale ici : pas de marge réservée à gauche) ; marge
    égale des deux côtés pour l'encoche de la caméra. */
 .jeu.accueil { --bord: max(env(safe-area-inset-left), env(safe-area-inset-right)); padding-left: var(--bord); padding-right: var(--bord); }
@@ -619,7 +619,7 @@ button.lien:hover { text-decoration: underline; }
 .telephone .tech-trois { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 .telephone .tech-trois > .carte:nth-child(2) { display: none; }
 .telephone .tech-etape { padding: 5px; font-size: .78rem; min-width: 0; }
-.carte.retour.erreur { color: var(--accent); border-color: var(--accent); }
+.carte.retour.erreur { color: #ff6b6b; border-color: var(--danger); }
 /* ------------------------------------------------------------------------------------------------------------------------------
    D-234 : stratégie en plans A à D (frise) et commandes de course (allure, carburant, batterie, tactiques). */
 .frise { width: 100%; height: 120px; display: block; }
@@ -779,7 +779,7 @@ button.lien:hover { text-decoration: underline; }
 .prep-pieces { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .prep-pieces th { text-align: left; color: var(--muted); font-weight: 500; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .prep-pieces td { padding: 6px; border-bottom: 1px solid #222a36; }
-.prep-pieces td.alerte { color: var(--accent); }
+.prep-pieces td.alerte { color: #ff6b6b; }
 .prep-hierarchie { list-style: none; margin: 0 0 8px; padding: 0; columns: 2; column-gap: 16px; font-size: .85rem; }
 .prep-hierarchie li { padding: 3px 6px; border-radius: 6px; break-inside: avoid; }
 .prep-hierarchie li.nous { background: #2a1416; font-weight: 700; }
