@@ -399,7 +399,7 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     // Audit de la phase 10 : seulement tant que le marché permet d'agir (avant : affiché jusqu'en semaine 49, échéance dépassée).
     if (libres > 0 && monde.date.semaine <= FENETRE.fin) {
       const ech = { annee, semaine: FENETRE.fin };
-      res.push({ type: 'poste_vacant', titre: `${libres > 1 ? `${libres} places` : 'Une place'} à pourvoir en ${suivante} : ${String(poste).replace(/_/g, ' ')}`, detail: `Marché ouvert de la semaine ${FENETRE.debut} à la semaine ${FENETRE.fin}.`, consequence: 'Sans recrutement, un remplaçant est engagé d’office en fin de saison.', echeance: ech, urgente: urgente(ech), bloquante: false, poste: poste as Poste });
+      res.push({ type: 'poste_vacant', titre: `${libres > 1 ? `${libres} places` : 'Une place'} à pourvoir en ${suivante} : ${String(poste).replace(/_/g, ' ')}`, detail: MERCATO.ouvertToutLAnnee ? 'Le marché est ouvert toute l’année ; les autres écuries recrutent surtout de l’été à l’automne.' : 'Recrutement possible pendant l’ouverture du marché.', consequence: 'Sans recrutement, un remplaçant est engagé d’office en fin de saison.', echeance: ech, urgente: urgente(ech), bloquante: false, poste: poste as Poste });
     }
   }
   // D-216 (B1) : offres de rachat de nos contrats (pilotes ou personnel non délégués) : bloquantes, comme une demande de départ.

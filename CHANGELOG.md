@@ -1789,6 +1789,7 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 
 ### Modifié
 - Le recrutement d'urgence ne pourvoit plus ce baquet à la place du joueur avant le début de la saison.
+- Textes du marché en dates au lieu des numéros de semaine (ouverture, fermeture, places à pourvoir).
 
 ### Format
 - Sauvegarde au format 59 (migration depuis 58, sans changement des parties en cours).

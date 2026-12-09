@@ -26,6 +26,7 @@ import type { Navigation } from './Jeu';
 import { Image } from './Medias';
 import { Portrait } from './Portrait';
 import { CarteProfilsEtudies } from './RapportsPilotes';
+import { FENETRE } from '../../engine/balance/marche';
 import { dateJeu } from './dates';
 
 const LIB_COMPETENCES: Record<string, string> = {
@@ -410,7 +411,7 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
         {refusPrec && <p class="alerte">Son écurie a refusé {refusPrec.indemniteMEUR} M€ : {refusPrec.prixAnnonceMEUR !== null ? <>elle en veut environ <strong>{refusPrec.prixAnnonceMEUR} M€</strong>.</> : 'il n’est pas à vendre.'}</p>}
         <label class="champ">Indemnité proposée (M€) <input type="number" min={d.indemniteMEUR} step="0.5" value={indemnite || String(d.indemniteMEUR)} onInput={(v) => setIndemnite((v.target as HTMLInputElement).value)} /></label>
       </>}
-      {!enFenetre(m) && <p class="muted">Le marché est fermé : il ouvre en semaine 26 et ferme en semaine 48.</p>}
+      {!enFenetre(m) && <p class="muted">Le marché est fermé : il ouvre le {dateJeu({ annee: m.date.annee, semaine: FENETRE.debut }, false)} et ferme le {dateJeu({ annee: m.date.annee, semaine: FENETRE.fin }, false)}.</p>}
       {enFenetre(m) && <p class="muted petit">Le marché est ouvert toute l’année ; les autres écuries sont surtout actives de fin juin à fin novembre. Une offre sans réponse expire au bout de 8 semaines.</p>}
       <div class="ligne-champs">
         <label class="champ">Salaire (M€/an) <input class="num" inputMode="decimal" value={salaire} onInput={(z) => setSalaire((z.target as HTMLInputElement).value)} /></label>
@@ -491,7 +492,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
           {([['base', 'Base de données'], ['offres', `Offres en cours${enCours.length + aTraiter ? ` (${enCours.length + aTraiter})` : ''}`], ['historique', 'Historique']] as const).map(([v, l]) => (
             <button key={v} class={`btn ${vueMarche === v ? 'actif' : ''} ${v === 'offres' && aTraiter ? 'alerte-onglet' : ''}`} onClick={() => { setVueMarche(v); setChoisi(null); }}>{l}</button>
           ))}
-          <span class="muted petit marche-etat">{enFenetre(m) ? 'Marché ouvert : effet la saison suivante.' : 'Marché fermé (ouverture semaine 26).'}</span>
+          <span class="muted petit marche-etat">{enFenetre(m) ? 'Marché ouvert : effet la saison suivante.' : `Marché fermé (ouverture le ${dateJeu({ annee: m.date.annee, semaine: FENETRE.debut }, false)}).`}</span>
         </div>
         {msg && <div class="carte"><p class="retour">{msg}</p></div>}
         {vueMarche === 'base' && !choisi && <CarteProfilsEtudies partie={partie} ouvrir={(id) => { setFiltre('pilote_titulaire'); setChoisi(id); }} />}
