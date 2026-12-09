@@ -75,3 +75,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.65 | 09/12/2026 | `d67fa29` | Nouvelle ère plus marquée : plafond plus haut, chute plus forte à chaque réforme (D-292) |
 | 1.66 | 09/12/2026 | `deea267` | Style « start-up » dans le jeu : lueur verte, bulles, rouge rendu aux erreurs |
 | 1.67 | 09/12/2026 | `1db1e80` | Accueil en vert citron, nouvelle image de fond |
+| 1.68 | 09/12/2026 | `35a92d3` | Retour à l'écran d'accueil de la 1.66 |
