@@ -1684,3 +1684,9 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - Variété des stratégies stable (4,08 par course). Duels : aucun plan imposé ne bat le choix du pilote.
 - Stratège à Yas Marinna toujours perdant (+0,80 place en course calme) ; la correction essayée dégradait d'autres circuits : écartée.
   Rapport : `docs/rapports/campagne-p13/lot-2/rapport.md`.
+
+## [Retour à l'accueil précédent, version 1.68] — 09/12/2026
+
+### Modifié
+- L'écran d'accueil redevient celui de la 1.66 (porteur, 09/12 : « remets le menu d'avant ») : image de la monoplace rouge et blanche
+  au garage, numéro de version en jaune. Le style vert du jeu (1.66) est gardé. L'image proposée en 1.67 reste dans l'historique.
