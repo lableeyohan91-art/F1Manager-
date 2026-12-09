@@ -1729,3 +1729,10 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Modifié
 - Écran d'accueil (à l'essai, porteur, 09/12) : nouvelle image (monoplace blanche et vert citron au garage, piste mouillée) et menus
   dans le même vert citron que le reste du jeu. Le rouge de la 1.69 est retiré ; l'image précédente reste dans l'historique.
+
+## [Campagne D-290, lot 4 : marché et carrières] — 09/12/2026
+
+### Mesuré (rien changé)
+- Marché des pilotes, stars et retraites conformes. Clauses de sortie sans effet.
+- Les compétences utiles des cadres techniques convergent entre écuries (écart 6,7 → 3,8 en 10 saisons) : une cause de la grille trop
+  serrée. Deux leviers essayés sans effet, écartés ; étude à part proposée. Rapport : `docs/rapports/campagne-p13/lot-4/rapport.md`.
