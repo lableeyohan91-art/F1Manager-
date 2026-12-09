@@ -10,7 +10,7 @@ import { MOTIFS_LIVREE } from '../../engine';
 
 /** Palette rapide (12 couleurs) ; le sélecteur libre permet toutes les autres. */
 export const PALETTE_LIVREE = ['#c62828', '#e8505b', '#ad1457', '#6a1b9a', '#283593', '#1565c0', '#00acc1', '#6fd3c0', '#2e7d32',
-  '#f9a825', '#ef6c00', '#212121', '#9e9e9e', '#ffffff'];
+  '#f9a825', '#ef6c00', '#c6f432', '#212121', '#9e9e9e', '#ffffff'];
 /** Couleurs de secours des écuries sans livrée (palette neutre, dans l'ordre des identifiants). */
 const SECOURS = ['#e6194b', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', '#46f0f0', '#f032e6', '#bcf60c', '#fabebe', '#008080', '#e6beff'];
 export const LIBELLES_MOTIF: Record<MotifLivree, string> = {
@@ -19,6 +19,7 @@ export const LIBELLES_MOTIF: Record<MotifLivree, string> = {
 };
 /** Préréglages (inventés, aucune livrée réelle). */
 export const PREREGLAGES: { nom: string; l: Omit<Livree, 'numeros' | 'casque'> }[] = [
+  { nom: 'APEX', l: { principale: '#f2f3f4', secondaire: '#c6f432', tertiaire: '#111214', ailerons: '#111214', motif: 'laterales' } },
   { nom: 'Rouge course', l: { principale: '#c62828', secondaire: '#ffffff', tertiaire: '#212121', ailerons: '#212121', motif: 'vague' } },
   { nom: 'Nuit', l: { principale: '#14213d', secondaire: '#00acc1', tertiaire: '#ffffff', ailerons: '#0b0f1a', motif: 'diagonale' } },
   { nom: 'Menthe', l: { principale: '#6fd3c0', secondaire: '#212121', tertiaire: '#ffffff', ailerons: '#6fd3c0', motif: 'deuxTons' } },
@@ -35,11 +36,12 @@ export function livreeDefaut(e?: Ecurie): Livree {
 }
 
 /**
- * Porteur (01/12) : par défaut, la voiture créée en début de partie ressemble à celle de l'écran d'accueil (rouge profond, blanc nacré,
- * noir, ailerons rouges) ; on peut toujours la personnaliser.
+ * Porteur (01/12, puis 09/12) : par défaut, la voiture créée en début de partie ressemble à celle de l'écran d'accueil (aujourd'hui
+ * blanche, vert citron et noire) ; on peut toujours la personnaliser.
  */
 export function livreeAccueil(e?: Ecurie): Livree {
-  return { principale: '#9b1c1f', secondaire: '#ececee', tertiaire: '#17181b', ailerons: '#9b1c1f', motif: 'vague', casque: '#ececee', numeros: e?.livree?.numeros ?? [21, 22] };
+  // Porteur (09/12) : la voiture de l'accueil, blanche, vert citron et noire (préréglage « APEX »).
+  return { ...PREREGLAGES[0]!.l, casque: '#c6f432', numeros: e?.livree?.numeros ?? [21, 22] };
 }
 
 /** Couleur principale d'une écurie (sa livrée, ou une couleur neutre stable). */
@@ -141,12 +143,20 @@ function CarteCouleur({ libelle, valeur, changer }: { libelle: string; valeur: s
   );
 }
 
+type PartieLivree = 'principale' | 'secondaire' | 'tertiaire' | 'ailerons' | 'casque';
+const PARTIES: { cle: PartieLivree; lib: string }[] = [
+  { cle: 'principale', lib: 'Primaire' }, { cle: 'secondaire', lib: 'Secondaire' }, { cle: 'tertiaire', lib: 'Tertiaire' },
+  { cle: 'ailerons', lib: 'Garniture' }, { cle: 'casque', lib: 'Casque' },
+];
+
 /** Éditeur de livrée : studio (aperçu en direct), styles à faire défiler, préréglages, 4 couleurs, casque, numéros, aléatoire. */
 export function EditeurLivree({ livree, changer, vue, changerVue }: { livree: Livree; changer: (l: Livree) => void; vue: 'cote' | 'dessus'; changerVue: (v: 'cote' | 'dessus') => void }) {
   const maj = (x: Partial<Livree>) => changer({ ...livree, ...x });
   const num = livree.numeros ?? [21, 22];
   const i = MOTIFS_LIVREE.indexOf(livree.motif);
   const style = (d: number) => maj({ motif: MOTIFS_LIVREE[(i + d + MOTIFS_LIVREE.length) % MOTIFS_LIVREE.length]! });
+  const [partie, setPartie] = useState<PartieLivree>('principale');
+  const couleurDe = (k: PartieLivree) => (k === 'tertiaire' ? livree.tertiaire ?? livree.secondaire : livree[k]);
   return (
     <div class="editeur-livree">
       <div class="colonne-studio">
@@ -172,13 +182,18 @@ export function EditeurLivree({ livree, changer, vue, changerVue }: { livree: Li
         {PREREGLAGES.map((p) => <button key={p.nom} type="button" class="prereglage" title={p.nom} onClick={() => maj({ ...p.l })}><span style={{ background: p.l.principale }} /><span style={{ background: p.l.secondaire }} /><span style={{ background: p.l.tertiaire }} /></button>)}
       </div>
       </div>
+      {/* Porteur (09/12) : une seule palette à la fois (on choisit la partie à peindre), pour que l'éditeur tienne sur un écran de
+          téléphone sans faire défiler. */}
       <div class="couleurs-livree">
-        <CarteCouleur libelle="Primaire" valeur={livree.principale} changer={(c) => maj({ principale: c })} />
-        <CarteCouleur libelle="Secondaire" valeur={livree.secondaire} changer={(c) => maj({ secondaire: c })} />
-        <CarteCouleur libelle="Tertiaire" valeur={livree.tertiaire ?? livree.secondaire} changer={(c) => maj({ tertiaire: c })} />
-        <CarteCouleur libelle="Garniture (ailerons)" valeur={livree.ailerons} changer={(c) => maj({ ailerons: c })} />
-        <CarteCouleur libelle="Casque" valeur={livree.casque} changer={(c) => maj({ casque: c })} />
-        <div class="carte-couleur">
+        <div class="choix-partie" role="tablist" aria-label="Partie à peindre">
+          {PARTIES.map((x) => (
+            <button key={x.cle} type="button" role="tab" aria-selected={partie === x.cle} class={`puce-partie ${partie === x.cle ? 'actif' : ''}`} onClick={() => setPartie(x.cle)}>
+              <span class="pastille" style={{ background: couleurDe(x.cle) }} />{x.lib}
+            </button>
+          ))}
+        </div>
+        <CarteCouleur libelle={PARTIES.find((x) => x.cle === partie)!.lib} valeur={couleurDe(partie)} changer={(c) => maj({ [partie]: c })} />
+        <div class="carte-couleur numeros-livree">
           <span class="petit">Numéros</span>
           <div class="numeros">
             {[0, 1].map((k) => <input key={k} class="num" type="number" min={2} max={99} aria-label={`Numéro de la voiture ${k + 1}`} value={num[k]} onInput={(x) => { const v = Math.round(Number((x.target as HTMLInputElement).value) || 0); const nn: [number, number] = [num[0], num[1]]; nn[k] = v; maj({ numeros: nn }); }} />)}

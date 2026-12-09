@@ -237,6 +237,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
   const [nomCourtSaisi, setNomCourtSaisi] = useState('');
   const [livree, setLivree] = useState<Livree | null>(null);
   const [vue, setVue] = useState<'cote' | 'dessus'>('cote');
+  const [editionLivree, setEditionLivree] = useState(false);
   const [emplacement, setEmplacement] = useState<Emplacement | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [mesure, setMesure] = useState<string | null>(null);
@@ -474,16 +475,43 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
                 )}
                 {etape === 'voiture' && livree && (
                   <>
-                    <EditeurLivree livree={livree} changer={setLivree} vue={vue} changerVue={setVue} />
+                    {/* Porteur (09/12) : par défaut, la voiture de l'accueil ; l'éditeur ne s'ouvre qu'avec « Modifier ». */}
+                    {editionLivree
+                      ? <EditeurLivree livree={livree} changer={setLivree} vue={vue} changerVue={setVue} />
+                      : (
+                        <div class="apercu-livree">
+                          <div class="studio"><VoitureLivree livree={livree} vue="cote" /></div>
+                          <div class="apercu-livree-pied">
+                            <span class="muted petit">Numéros {livree.numeros?.[0]} et {livree.numeros?.[1]}</span>
+                            <button class="btn" onClick={() => setEditionLivree(true)}>✎ Modifier la livrée</button>
+                          </div>
+                        </div>
+                      )}
                     {motifVoiture && <p class="erreur petit">{motifVoiture}</p>}
                   </>
                 )}
                 {etape === 'recap' && livree && ecurieChoisie && (
-                  <div class="panneau-champs">
-                    <h3 class="recap-ecurie">{nomEcurieSaisi}</h3>
-                    <VoitureLivree livree={livree} vue="cote" />
-                    <p class="muted petit">Manager : <strong>{prenom} {nomManager}</strong> · départ : {sc().departs?.find((d) => d.ecurie === choix)?.libelle ?? ecurieChoisie.nom}</p>
-                    {EMPLACEMENTS.map((e, k) => ligneSlot(e, k, (x) => { setEmplacement(x); setEcraser(false); }, emplacement === e ? 'Choisi' : 'Choisir'))}
+                  <div class="panneau-champs recap-creation">
+                    {/* Porteur (09/12) : tout tient sur l'écran du téléphone : voiture et résumé côte à côte, emplacements en tuiles. */}
+                    <div class="recap-tete">
+                      <VoitureLivree livree={livree} vue="cote" />
+                      <div>
+                        <h3 class="recap-ecurie">{nomEcurieSaisi}</h3>
+                        <p class="muted petit">Manager : <strong>{prenom} {nomManager}</strong><br />Départ : {sc().departs?.find((d) => d.ecurie === choix)?.libelle ?? ecurieChoisie.nom}</p>
+                      </div>
+                    </div>
+                    <div class="tuiles-emplacements" role="radiogroup" aria-label="Emplacement de sauvegarde">
+                      {EMPLACEMENTS.map((e, k) => {
+                        const x = slots?.[e];
+                        return (
+                          <button key={e} type="button" role="radio" aria-checked={emplacement === e} class={`tuile-emplacement ${emplacement === e ? 'actif' : ''}`} onClick={() => { setEmplacement(e); setEcraser(false); }}>
+                            <strong>Emplacement {k + 1}</strong>
+                            <span class="muted petit">{x ? `${x.manager} · ${x.date}` : 'Libre'}</span>
+                            {x && <span class="petit occupe">sera remplacée</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
                     {ecraser && emplacement && (
                       <div class="carte attention" role="alertdialog">
                         <p><strong>L’emplacement {EMPLACEMENTS.indexOf(emplacement) + 1} contient déjà une partie.</strong> Elle sera remplacée par la nouvelle.</p>

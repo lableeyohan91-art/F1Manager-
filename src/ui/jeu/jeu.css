@@ -1002,3 +1002,44 @@ button.lien:hover { text-decoration: underline; }
 .choix-visage .rond { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(var(--accent-rgb), .7); background: rgba(10,11,12,.7); color: var(--accent);
   font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0; }
 @media (max-width: 760px), (max-height: 520px) { .creation .carte-manager.avec-visage { min-height: 150px; } }
+/* Porteur (09/12) : « Votre voiture » et « C'est parti » tiennent sur l'écran d'un téléphone sans faire défiler. */
+.apercu-livree .studio { padding: 6px 10px; }
+.apercu-livree .studio .voiture-livree { max-height: calc(36 * var(--vh)); }
+.apercu-livree-pied { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+.choix-partie { display: flex; flex-wrap: wrap; gap: 4px; }
+.puce-partie { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(0,0,0,.3); color: rgba(255,255,255,.75); font-size: .74rem; cursor: pointer; }
+.puce-partie .pastille { width: 12px; height: 12px; cursor: inherit; }
+.puce-partie.actif { border-color: var(--accent); color: #fff; box-shadow: 0 0 8px rgba(var(--accent-rgb), .35); }
+.couleurs-livree { grid-template-columns: 1fr; gap: 6px; align-content: start; }
+.numeros-livree { flex-direction: row; align-items: center; gap: 8px; }
+.numeros-livree .numeros input { min-height: 32px; width: 64px; }
+.recap-tete { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: center; }
+.recap-tete p { margin: 4px 0 0; }
+.tuiles-emplacements { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tuile-emplacement { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.3); color: #fff; min-width: 0; }
+.tuile-emplacement span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tuile-emplacement.actif { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .25), 0 0 12px rgba(var(--accent-rgb), .3); }
+.tuile-emplacement .occupe { color: var(--yellow, #f9a825); }
+@media (max-width: 760px), (max-height: 520px) {
+  .creation-grille.large .creation-titre { display: none; }
+  .editeur-livree { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; }
+  .editeur-livree .studio { padding: 4px 8px 6px; }
+  .editeur-livree .studio .voiture-livree { max-height: calc(30 * var(--vh)); margin-bottom: 4px; }
+  .editeur-livree .studio .voiture-livree.vue-dessus { height: calc(30 * var(--vh)); }
+  .barre-studio { padding: 3px 6px; gap: 4px; }
+  .barre-studio .btn.petit { padding: 3px 8px; font-size: .7rem; min-height: 0; }
+  .defileur .rond { width: 26px; height: 26px; font-size: 1rem; }
+  .defileur strong { min-width: 80px; font-size: .8rem; }
+  .prereglage span { width: 11px; height: 20px; }
+  .carte-couleur { padding: 6px; gap: 4px; }
+  .grande-pastille { height: 24px; }
+  .pastille { width: 14px; height: 14px; }
+  .creation-grille:has(.recap-creation) .carte-manager, .creation-grille:has(.recap-creation) .creation-titre p { display: none; }
+  .recap-creation .voiture-livree { max-height: calc(24 * var(--vh)); }
+  .tuile-emplacement { padding: 6px 8px; }
+  .tuile-emplacement strong { font-size: .9rem; white-space: nowrap; }
+  .actions-creation { margin-top: 2px; padding-top: 8px; }
+  .jeu .actions-creation .btn { padding: 6px 14px; }
+}
