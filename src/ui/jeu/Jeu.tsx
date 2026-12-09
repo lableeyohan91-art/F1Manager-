@@ -4,6 +4,7 @@
  */
 import { VERSION } from '../version';
 import { dateCourse, dateJeu } from './dates';
+import { Visite } from './Visite';
 import { useTelephone } from '../affichage';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, messagesMarche, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Monde, type Scenario } from '../../engine';
@@ -63,6 +64,8 @@ export function Jeu() {
   const [depeches, setDepeches] = useState<Depeche[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [plus, setPlus] = useState(false);
+  // D-300 : visite guidée par le directeur sportif, au début d'une nouvelle partie (ou relancée depuis les Réglages).
+  const [visite, setVisite] = useState(false);
   const [courseDirect, setCourseDirect] = useState<string | null>(null);
   // D-209 : d'abord les qualifications regardées (ou passées), puis la course.
   const [qualifVue, setQualifVue] = useState(false);
@@ -75,7 +78,7 @@ export function Jeu() {
 
   const p = partie.current;
   if (!p || !p.monde.joueur) {
-    return <Accueil demarrer={(x, msg) => { coursesDecidees.clear(); /* audit 04/12 : l'ensemble ne doit pas passer d'une partie à l'autre */ partie.current = x; setEcran('tableau'); setMessage(msg ?? null); rafraichir(); window.scrollTo(0, 0); }} />;
+    return <Accueil demarrer={(x, msg, nouvelle) => { setVisite(!!nouvelle); coursesDecidees.clear(); /* audit 04/12 : l'ensemble ne doit pas passer d'une partie à l'autre */ partie.current = x; setEcran('tableau'); setMessage(msg ?? null); rafraichir(); window.scrollTo(0, 0); }} />;
   }
 
   const lancer = async (mode: 'semaine' | 'grand_prix' | 'decision') => {
@@ -134,6 +137,7 @@ export function Jeu() {
       <FondEcran nom={fond} />
       {calcul && <Chargement texte={calcul} />}
       {!calcul && depeches.length > 0 && <Depeches liste={depeches} fermer={() => setDepeches([])} />}
+      {!calcul && visite && !courseDirect && <Visite partie={p} nav={nav} fermer={() => { setVisite(false); nav.aller('tableau'); }} />}
       <header class="jeu-entete">
         <span class="marque" />
         <div class="jeu-titre">
@@ -143,8 +147,8 @@ export function Jeu() {
         <Indicateurs partie={p} />
         <div class="jeu-avance">
           <button class="btn reglages" onClick={() => nav.aller('reglages')} title="Réglages : sauvegarde, import, mesure des performances" aria-label="Réglages">⚙</button>
-          <button class="btn" disabled={!!calcul} onClick={() => lancer('semaine')} title="Avancer d'une semaine">+1 sem.</button>
-          <button class="btn principal" disabled={!!calcul} onClick={() => lancer('decision')} title="Avancer jusqu'à la prochaine décision">{calcul ? <span class="sablier">⏳</span> : 'Continuer ▸'}</button>
+          <button class="btn" disabled={!!calcul || visite} onClick={() => lancer('semaine')} title="Avancer d'une semaine">+1 sem.</button>
+          <button class="btn principal" disabled={!!calcul || visite} onClick={() => lancer('decision')} title="Avancer jusqu'à la prochaine décision">{calcul ? <span class="sablier">⏳</span> : 'Continuer ▸'}</button>
         </div>
       </header>
       {(calcul || message) && <div class={`jeu-bandeau ${calcul ? 'calcul' : ''}`} role={calcul ? 'status' : undefined}>{calcul ? <><span class="sablier" aria-hidden="true">⏳</span> {calcul}</> : message}</div>}
@@ -175,7 +179,7 @@ export function Jeu() {
             {!courseDirect && ecran === 'championnat' && <EcranChampionnat partie={p} />}
             {!courseDirect && ecran === 'circuits' && <EcranCircuits partie={p} />}
             {!courseDirect && ecran === 'direction' && <EcranDirection partie={p} nav={nav} />}
-            {!courseDirect && ecran === 'reglages' && <EcranReglages partie={p} nav={nav} quitter={() => { partie.current = null; rafraichir(); }} remplacer={(m) => { partie.current = { monde: m, moteur: sc().creerMoteur() }; setMessage('Partie importée. Sauvegardez-la dans Réglages pour la garder.'); nav.aller('tableau'); }} />}
+            {!courseDirect && ecran === 'reglages' && <EcranReglages partie={p} nav={nav} quitter={() => { partie.current = null; rafraichir(); }} remplacer={(m) => { partie.current = { monde: m, moteur: sc().creerMoteur() }; setMessage('Partie importée. Sauvegardez-la dans Réglages pour la garder.'); nav.aller('tableau'); }} revoirVisite={() => setVisite(true)} />}
           </>
         )}
       </main>
@@ -223,7 +227,7 @@ const ICONE_ETAPE: Partial<Record<EtapeAccueil, preact.JSX.Element>> = {
 };
 const ICONE_FAIT = svg('M5 12.5l4.5 4.5L19 7');
 
-function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void }) {
+function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string, nouvelle?: boolean) => void }) {
   const [etape, setEtape] = useState<EtapeAccueil>('titre');
   const [graine, setGraine] = useState(String(1 + Math.floor(Math.random() * 99999)));
   const [prenom, setPrenom] = useState('');
@@ -321,7 +325,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
     p.emplacement = emplacement;
     void demanderStockagePersistant();
     const ok = await sauvegarderPartie(p).then(() => true, () => false);
-    demarrer(p, ok ? undefined : 'Attention : la nouvelle partie n’a pas pu être sauvegardée (espace de stockage ?).');
+    demarrer(p, ok ? undefined : 'Attention : la nouvelle partie n’a pas pu être sauvegardée (espace de stockage ?).', true);
   };
 
   const date = (x: InfosEmplacement) => (x.enregistreLe ? new Date(x.enregistreLe).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '');

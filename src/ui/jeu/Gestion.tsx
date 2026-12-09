@@ -419,7 +419,7 @@ export function EcranDirection({ partie, nav }: { partie: Partie; nav: Navigatio
 
 /* ------------------------------------------------------------------ Réglages et mesure */
 
-export function EcranReglages({ partie, nav, quitter, remplacer }: { partie: Partie; nav: Navigation; quitter: () => void; remplacer: (m: Monde) => void }) {
+export function EcranReglages({ partie, nav, quitter, remplacer, revoirVisite }: { partie: Partie; nav: Navigation; quitter: () => void; remplacer: (m: Monde) => void; revoirVisite?: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [importe, setImporte] = useState<Monde | null>(null);
   /** Audit de la phase 10 : import d'une sauvegarde téléchargée (format vérifié et migré par le moteur), avec confirmation. */
@@ -459,6 +459,7 @@ export function EcranReglages({ partie, nav, quitter, remplacer }: { partie: Par
         <div class="actions">
           <button class="btn principal" onClick={sauver}>Sauvegarder</button>
           <button class="btn" onClick={telecharger}>Télécharger la sauvegarde</button>
+          {revoirVisite && <button class="btn" onClick={revoirVisite}>Revoir la présentation</button>}
           <button class="btn" onClick={quitter}>Quitter vers l’accueil</button>
           {import.meta.env.DEV && <a class="btn" href="#diagnostic">Diagnostic</a>}
         </div>

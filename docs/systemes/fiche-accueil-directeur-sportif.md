@@ -1,4 +1,4 @@
-# Fiche de conception — accueil par le directeur sportif (D-300, à valider)
+# Fiche de conception — accueil par le directeur sportif (D-300, validée le 09/12 ; § 6 à valider)
 
 Demande du porteur (09/12) : « quand on commence une partie, dès qu'on la lance, il vient nous voir (fenêtre / tuile qui s'ouvre avec sa
 tête et il nous parle) ; je te laisse faire le storytelling ; en gros : salut, bienvenue à toi, je te fais le tour du propriétaire ? une
@@ -44,8 +44,8 @@ chiffre, préparée d'avance.
   propriétaire, finances, position des pièces, premier Grand Prix) et change d'écran comme le ferait un clic.
 - **Portrait :** celui que le jeu donne déjà au directeur sportif (visages du personnel, `public/images/portraits/`). Un portrait dédié
   plus grand pourra venir plus tard si le porteur génère des images.
-- **« Déjà vue » :** retenu dans l'emplacement de sauvegarde (côté interface), pour ne pas changer le format de sauvegarde du moteur. Une
-  partie importée d'avant la 1.75 ne montre pas la visite (le joueur la connaît déjà).
+- **« Déjà vue » :** rien à retenir : la visite s'ouvre seulement au clic sur « Commencer la partie » (jamais au chargement d'une
+  partie), et à la demande depuis les Réglages. Aucun changement du format de sauvegarde.
 - **Téléphone :** la tuile prend le bas de l'écran (au plus un tiers de la hauteur en paysage, 844 × 390), l'écran visité reste visible
   au-dessus. Vérifié par captures PC et téléphone.
 - **Tests :** textes remplis sans accolade restante, cas sans données, « déjà vue » respecté, passer / précédent / suivant.
@@ -64,3 +64,37 @@ chiffre, préparée d'avance.
    le Marché des pilotes ?
 2. Le **texte** te va-t-il, ou tu veux un ton différent (plus sérieux, plus drôle) ?
 3. Veux-tu un **portrait dédié** au directeur sportif, plus grand et plus travaillé que les visages actuels ? Je rédige alors le prompt.
+
+## 6. Suite demandée le 09/12 (à valider) : l'ancien team principal et le baquet libre
+
+Porteur (09/12) : « l'ancien team principal nous a quittés (sur un coup de tête, ou ses résultats n'ont pas été bons, comme tu veux) ; et
+le contrat de [pilote de l'écurie] était lié à sa présence : ta première tâche va donc être de décider, dès ton premier jour, qui sera
+notre pilote aux côtés de [coéquipier] cette année ».
+
+**Fait (interface seulement) :** à l'étape 1, le directeur sportif dit que le conseil vient de remercier ton prédécesseur. Le moteur
+fait déjà partir l'ancien team principal (fin de contrat voulue par l'employeur, indemnité versée). Le prédécesseur n'est pas nommé :
+le personnage peut être inspiré d'une personne réelle, et l'on ne prête pas à une personne réelle un renvoi inventé.
+
+**À valider : le baquet libéré (change le jeu, pas seulement l'affichage).**
+
+1. Données : `departs.csv` gagne une colonne « pilote lié » (identifiant du pilote dont le contrat tombe avec l'ancien team principal).
+   Aucun nom dans le code. Vide pour un départ sans cette histoire.
+2. Moteur, à la prise de fonction : le contrat de ce pilote prend fin (clause liée à l'ancien team principal : sans indemnité). Il devient
+   libre : il peut être réengagé par le joueur, ou signer ailleurs plus tard.
+3. Une **décision bloquante** apparaît dans l'accueil : « Choisir notre second pilote ». Le temps n'avance pas tant qu'un pilote n'a pas
+   signé (comme les autres décisions bloquantes, D-168).
+4. Le directeur sportif l'annonce à la fin de la visite (étape 8) : « Ta première tâche : décider dès aujourd'hui qui sera notre pilote
+   aux côtés de [coéquipier] cette année. » Le bouton « C'est parti » ouvre alors le marché.
+5. Choix proposés : le marché normal (pilotes libres, pilote de réserve, juniors), avec le pilote libéré en tête de liste. Les
+   négociations suivent les règles habituelles (le joueur et l'IA utilisent les mêmes commandes).
+6. Mesure : les outils de mesure joueur contre IA partent de cette prise de fonction ; leurs résultats changeront (le profil automatique
+   devra choisir un pilote). Mesure avant / après à faire (D-076).
+
+**Critique :** début de partie plus dur (un pilote expérimenté en moins tant qu'on n'a pas signé), mais c'est une vraie première
+décision, avec un enjeu. Risque : un joueur qui ne connaît pas encore le marché bloque ; d'où le pilote libéré en tête de liste et la
+possibilité de le réengager.
+
+**Questions au porteur :**
+1. Le pilote libéré peut-il être **réengagé** (il accepterait, mais plus cher), ou il part pour de bon ?
+2. Qui proposer : **tout le marché**, ou une **courte liste de 3 ou 4 pilotes** préparée par le directeur sportif ?
+3. Le temps est-il bien **bloqué** tant que le choix n'est pas fait ?
