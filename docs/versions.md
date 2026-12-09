@@ -72,3 +72,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.62 | 08/12/2026 | `1223b55` | Un seul modèle de course : l'ancien modèle au temps total est retiré (D-289) |
 | 1.63 | 08/12/2026 | `e341963` | Lot 1 de la campagne : préparation moteur hors plafond, ingénieurs plus utiles, la hiérarchie ne s'inverse plus (D-291) |
 | 1.64 | 09/12/2026 | `2be2e0e` | Nouvelles couleurs : noir minuit, blanc pur, vert citron |
+| 1.65 | 09/12/2026 | `d67fa29` | Nouvelle ère plus marquée : plafond plus haut, chute plus forte à chaque réforme (D-292) |
