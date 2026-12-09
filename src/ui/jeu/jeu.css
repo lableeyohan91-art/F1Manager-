@@ -976,7 +976,10 @@ button.lien:hover { text-decoration: underline; }
   .creation { padding-top: 8px; padding-bottom: 10px; gap: 8px; }
   .creation-entete { display: none; }
   .fil-pastille { padding: 4px 9px; }
-  .fil-etapes li:not(.actif) .fil-lib { display: none; }
+  /* Porteur (09/12) : sur téléphone, le nom des étapes plutôt que les icônes. */
+  .fil-pastille svg { display: none; }
+  .fil-pastille { font-size: .72rem; padding: 4px 10px; }
+  .fil-trait { margin: 0 4px; min-width: 6px; }
   .creation-titre h1 { font-size: 1.5rem; margin: 0 0 6px; }
   .creation-titre h1::after { margin-top: 6px; }
   .creation-titre p { font-size: .76rem; }

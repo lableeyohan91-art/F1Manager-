@@ -1745,3 +1745,9 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
   l'écurie), panneau vitré à droite avec les réglages et les boutons. Même cadre pour les quatre étapes.
 - L'étape « Votre départ » est retirée : un seul départ proposé pour l'instant (Audi, fond de grille), choisi d'office. La ligne
   Alpine est retirée de `departs.csv` ; la remettre rétablit le choix (remise en cause partielle de D-185, signalée).
+
+## [Création de partie : retouches, version 1.73] — 09/12/2026
+
+### Modifié
+- Carte du team principal : l'écurie n'apparaît plus à l'étape du manager (son nom n'est pas encore choisi).
+- Sur téléphone, le fil des étapes affiche le nom de chaque étape au lieu des icônes.

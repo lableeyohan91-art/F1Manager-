@@ -410,7 +410,8 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
                     <strong class="nom-manager">{prenom.trim() || 'Prénom'} {nomManager.trim() || 'Nom'}</strong>
                     <span class="drapeau-manager">{drapeau(nationalite)} {NATIONS.find((x) => x[0] === nationalite)?.[2] ?? nationalite}</span>
                     <span class="muted">Âge : {age}</span>
-                    {ecurieChoisie && <span class="ecurie-manager">{livree && <span class="pastille-ecurie" style={{ background: livree.principale }} />}{nomEcurieSaisi.trim() || ecurieChoisie.nom}</span>}
+                    {/* Porteur (09/12) : pas d'écurie sur la carte à l'étape du manager (son nom n'est pas encore choisi). */}
+                    {ecurieChoisie && etape !== 'manager' && <span class="ecurie-manager">{livree && <span class="pastille-ecurie" style={{ background: livree.principale }} />}{nomEcurieSaisi.trim() || ecurieChoisie.nom}</span>}
                   </div>
                 )}
               </div>
