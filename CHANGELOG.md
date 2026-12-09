@@ -1774,6 +1774,16 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Format
 - Sauvegarde au format 58 (migration depuis 57, sans changement des parties en cours).
 
+## [Choix du second pilote : offre et bandeau, version 1.76] — 09/12/2026
+
+### Corrigé (contrôle de nuit du 09/12)
+- Pendant le choix du second pilote, le formulaire d'offre vise la saison en cours par défaut (avant : l'année suivante, qui ne
+  pourvoyait pas le baquet).
+- Le bandeau d'arrêt dit ce qui bloque (« Choisir notre pilote 2027 : … ») au lieu de proposer « ne pas répondre », impossible ici.
+
+### Documentation
+- Portraits de journalistes fournis par le porteur, rangés pour plus tard (`docs/echanges/journalistes/`).
+
 ## [Accueil par le directeur sportif, choix du second pilote, version 1.75] — 09/12/2026
 
 ### Ajouté
@@ -1797,8 +1807,6 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Corrigé
 - Si le pilote visé fait une contre-proposition, « Choisir notre pilote » le dit (nom, somme demandée) au lieu de redemander une offre
   (trouvé par le contrôle de nuit du 09/12).
-- Pendant ce choix, le formulaire d'offre vise la saison en cours par défaut (avant : l'année suivante, qui ne pourvoyait pas le baquet).
-- Le bandeau d'arrêt dit ce qui bloque (« Choisir notre pilote 2027 : … ») au lieu de proposer « ne pas répondre », impossible ici.
 
 ### Format
 - Sauvegarde au format 59 (migration depuis 58, sans changement des parties en cours).
