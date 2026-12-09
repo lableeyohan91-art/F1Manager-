@@ -62,3 +62,11 @@ export const CARRIERE_MANAGER = {
   semaineOffresEnPoste: 49, ecartMieuxDotee: 2,
   dureeContratAnnees: 3,
 };
+
+/**
+ * D-300 — baquet libéré à la prise de fonction (pilote dont le contrat était lié à l'ancien team principal) :
+ * - `tailleListe` : nombre de profils étudiés proposés par le directeur sportif (ceux des données d'abord, puis les meilleurs pilotes libres) ;
+ * - `niveauConnaissance` : connaissance (0 à 1, sans unité) que l'écurie a de ces profils au départ (« étudiés à fond ») ;
+ * - `noteMinimale` : niveau métier minimal (1 à 20) d'un pilote libre ajouté pour compléter la liste.
+ */
+export const BAQUET_LIBERE = { tailleListe: 5, niveauConnaissance: 1, noteMinimale: 12 };

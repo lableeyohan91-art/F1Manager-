@@ -414,7 +414,8 @@ export interface Clauses {
 }
 
 /** Phase 8d-2 : rupture négociée à l'initiative de l'employeur ou de la personne. */
-export type MotifFinContrat = 'echeance' | 'non_prolonge' | 'licenciement' | 'demission' | 'rachat' | 'rupture_employeur' | 'rupture_personne';
+/** D-300 : « clause_liee » : contrat lié à la présence d'un dirigeant, qui prend fin avec son départ (sans indemnité, sans retour possible). */
+export type MotifFinContrat = 'echeance' | 'non_prolonge' | 'licenciement' | 'demission' | 'rachat' | 'rupture_employeur' | 'rupture_personne' | 'clause_liee';
 
 export interface Contrat {
   id: string;

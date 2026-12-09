@@ -27,7 +27,13 @@ import { installerMedias } from './systems/medias';
 import { installerSponsoring } from './systems/economie/sponsoring';
 
 /** D-185 : départs proposés au joueur (V1 : écurie imposée selon le mode choisi), lus dans `departs.csv` (données, jamais dans le code). */
-export interface DepartPropose { mode: string; ecurie: string; libelle: string; description: string }
+export interface DepartPropose {
+  mode: string; ecurie: string; libelle: string; description: string;
+  /** D-300 : pilote dont le contrat était lié à l'ancien team principal (il part avec lui, pour de bon). Facultatif. */
+  piloteLie?: string;
+  /** D-300 : profils déjà étudiés par le directeur sportif pour le baquet libéré (identifiants, par priorité). Facultatif. */
+  listeCourte?: string[];
+}
 
 export interface Scenario {
   nom: string;
@@ -76,7 +82,7 @@ export function creerScenarioGrille2026(fichiers: FichiersDonnees): Scenario {
   const donnees = chargerDonnees(fichiers);
   const couleurs = lireCouleurs(fichiers, new Set(donnees.ecuries.map((e) => e.id)));
   return {
-    departs: lireDeparts(fichiers, new Set(donnees.ecuries.map((e) => e.id))),
+    departs: lireDeparts(fichiers, new Set(donnees.ecuries.map((e) => e.id)), new Set(donnees.personnes.map((p) => p.id))),
     nom: 'grille-2026',
     description: 'Départ en 2027 avec la grille inspirée de 2026 (data/grille-2026).',
     creerMonde: (graine) => appliquerCouleurs(construireMonde(graine, donnees, 'grille-2026'), couleurs),
@@ -85,14 +91,24 @@ export function creerScenarioGrille2026(fichiers: FichiersDonnees): Scenario {
 }
 
 /** D-185 : lecture de `departs.csv` (facultatif) ; chaque écurie doit exister. */
-function lireDeparts(fichiers: FichiersDonnees, ecuries: Set<string>): DepartPropose[] | undefined {
+function lireDeparts(fichiers: FichiersDonnees, ecuries: Set<string>, personnes?: Set<string>): DepartPropose[] | undefined {
   const texte = fichiers['departs.csv'];
   if (texte === undefined) return undefined;
   const r = new Lecteur('departs.csv');
-  const res = lireCsv('departs.csv', texte, ['mode', 'ecurie', 'libelle', 'description']).map((l) => ({
-    mode: r.texte(l, 'mode'), ecurie: r.texte(l, 'ecurie'), libelle: r.texte(l, 'libelle'), description: r.texte(l, 'description'),
-  }));
-  const inconnues = [...r.problemes, ...res.filter((d) => !ecuries.has(d.ecurie)).map((d) => `departs.csv : écurie inconnue ${d.ecurie}`)];
+  const res: DepartPropose[] = lireCsv('departs.csv', texte, ['mode', 'ecurie', 'libelle', 'description']).map((l) => {
+    const d: DepartPropose = { mode: r.texte(l, 'mode'), ecurie: r.texte(l, 'ecurie'), libelle: r.texte(l, 'libelle'), description: r.texte(l, 'description') };
+    // D-300 : colonnes facultatives (pilote lié au départ de l'ancien team principal, profils étudiés séparés par des virgules).
+    const lie = r.texte(l, 'piloteLie', false).trim();
+    if (lie) d.piloteLie = lie;
+    const liste = r.texte(l, 'listeCourte', false).split(',').map((x) => x.trim()).filter(Boolean);
+    if (liste.length) d.listeCourte = liste;
+    return d;
+  });
+  const ids = personnes ?? new Set<string>();
+  const inconnues = [
+    ...r.problemes, ...res.filter((d) => !ecuries.has(d.ecurie)).map((d) => `departs.csv : écurie inconnue ${d.ecurie}`),
+    ...(personnes ? res.flatMap((d) => [d.piloteLie, ...(d.listeCourte ?? [])].filter((x): x is string => !!x && !ids.has(x)).map((x) => `departs.csv : personne inconnue ${x}`)) : []),
+  ];
   if (inconnues.length) throw new ErreurDonnees(inconnues);
   return res;
 }

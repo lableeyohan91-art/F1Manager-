@@ -314,7 +314,9 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string, nouvell
     const p = apercu.current;
     if (!p || !choix || !livree || !emplacement) return;
     if (!confirme && slots?.[emplacement]) { setEcraser(true); return; }
-    const r = commander(p, 'joueur.prendre_ecurie', { ecurie: choix, prenom, nom: nomManager, nationalite, age, portrait });
+    // D-300 : pilote lié à l'ancien team principal et profils étudiés par le directeur sportif (departs.csv).
+    const dep = sc().departs?.find((x) => x.ecurie === choix);
+    const r = commander(p, 'joueur.prendre_ecurie', { ecurie: choix, prenom, nom: nomManager, nationalite, age, portrait, ...(dep?.piloteLie ? { piloteLie: dep.piloteLie } : {}), ...(dep?.listeCourte ? { listeCourte: dep.listeCourte } : {}) });
     if (!r.ok) { setErreur(r.motif); return; }
     const e = ecurieJoueur(p.monde)!;
     const prm: Record<string, unknown> = { ecurie: choix, livree };
@@ -548,7 +550,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string, nouvell
 /* ------------------------------------------------------------------ Tableau de bord */
 
 const LIB_DECISION: Record<DecisionEnAttente['type'], string> = {
-  rachat: 'Rachat', proposition_personnel: 'Personnel', contre_offre: 'Négociation', augmentation: 'Augmentation', depart: 'Départ', fin_contrat: 'Contrat',
+  baquet_libre: 'Pilote', rachat: 'Rachat', proposition_personnel: 'Personnel', contre_offre: 'Négociation', augmentation: 'Augmentation', depart: 'Départ', fin_contrat: 'Contrat',
   poste_vacant: 'Recrutement', offre_marche: 'Marché', vote_reglement: 'Règlement', election: 'Fédération', vote_federation: 'Fédération', conference: 'Presse',
   offre_sponsor: 'Sponsor', operation_sponsor: 'Sponsor', dilemme_technique: 'Technique', a_fabriquer: 'Fabrication', piece_abimee: 'Casse', element_use: 'Mécanique', preparation_moteur: 'Moteur',
 };
@@ -556,7 +558,7 @@ const LIB_DECISION: Record<DecisionEnAttente['type'], string> = {
 function cibleDecision(d: DecisionEnAttente, nav: Navigation) {
   if (d.type === 'offre_sponsor' || d.type === 'operation_sponsor') return () => nav.aller('finances');
   if (d.type === 'dilemme_technique' || d.type === 'a_fabriquer' || d.type === 'piece_abimee' || d.type === 'element_use' || d.type === 'preparation_moteur') return () => nav.aller('technique');
-  if (d.type === 'rachat' || d.type === 'proposition_personnel') return () => nav.aller('marche');
+  if (d.type === 'rachat' || d.type === 'proposition_personnel' || d.type === 'baquet_libre') return () => nav.aller('marche');
   if (d.personne && d.type !== 'offre_marche' && d.type !== 'conference') return () => nav.ouvrirPersonne(d.personne!);
   if (d.type === 'poste_vacant' || d.type === 'offre_marche') return () => nav.aller('marche');
   if (d.type === 'conference') return () => nav.aller('actualites');

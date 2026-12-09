@@ -1,4 +1,4 @@
-# Fiche de conception — accueil par le directeur sportif (D-300, validée le 09/12 ; § 6 à valider)
+# Fiche de conception — accueil par le directeur sportif (D-300, validée le 09/12, § 6 compris)
 
 Demande du porteur (09/12) : « quand on commence une partie, dès qu'on la lance, il vient nous voir (fenêtre / tuile qui s'ouvre avec sa
 tête et il nous parle) ; je te laisse faire le storytelling ; en gros : salut, bienvenue à toi, je te fais le tour du propriétaire ? une
@@ -65,7 +65,7 @@ chiffre, préparée d'avance.
 2. Le **texte** te va-t-il, ou tu veux un ton différent (plus sérieux, plus drôle) ?
 3. Veux-tu un **portrait dédié** au directeur sportif, plus grand et plus travaillé que les visages actuels ? Je rédige alors le prompt.
 
-## 6. Suite demandée le 09/12 (à valider) : l'ancien team principal et le baquet libre
+## 6. Suite demandée le 09/12 (validée, codée en 1.75) : l'ancien team principal et le baquet libre
 
 Porteur (09/12) : « l'ancien team principal nous a quittés (sur un coup de tête, ou ses résultats n'ont pas été bons, comme tu veux) ; et
 le contrat de [pilote de l'écurie] était lié à sa présence : ta première tâche va donc être de décider, dès ton premier jour, qui sera
@@ -98,3 +98,46 @@ possibilité de le réengager.
 1. Le pilote libéré peut-il être **réengagé** (il accepterait, mais plus cher), ou il part pour de bon ?
 2. Qui proposer : **tout le marché**, ou une **courte liste de 3 ou 4 pilotes** préparée par le directeur sportif ?
 3. Le temps est-il bien **bloqué** tant que le choix n'est pas fait ?
+
+**Réponses du porteur (09/12) :**
+1. « Il part pour de bon » : le pilote libéré ne peut pas être réengagé par l'écurie.
+2. « Nous avons déjà étudié certains profils qu'on te propose (Pourchaire, Ocon, Schumacher en priorité, mets-en 5, connaissance d'eux à
+   fond) et ajoute : tu peux aussi contacter quelqu'un si tu as d'autres idées. »
+3. « Oui, on fait ça via le tuto du directeur sportif si on fait le choix de la présentation, soit par décision importante sinon. »
+4. Ajout : « des fiches rapport à la FM26, avec les notes et une colonne conseils avec les + et les − » (capture d'un rapport de
+   recrutement à l'appui).
+
+### 6.1 Ce qui est codé (1.75)
+
+- **Données.** `departs.csv` gagne deux colonnes facultatives : `piloteLie` (pilote dont le contrat tombe avec l'ancien team principal)
+  et `listeCourte` (profils prioritaires, séparés par des virgules). Identifiants vérifiés au chargement. Ajout dans `personnes.csv` d'un
+  pilote inspiré d'un pilote réel, nom altéré (D-042), libre au départ.
+- **Moteur, à la prise de fonction** (`joueur.prendre_ecurie`, paramètres facultatifs `piloteLie` et `listeCourte`) : le contrat du
+  pilote lié prend fin, motif nouveau `clause_liee` (contrat rompu, sans indemnité). Retour **interdit pour toujours** dans cette écurie
+  (`disponibilite` du marché et ligne rouge de la décision). Les profils de la liste, complétés par les meilleurs pilotes libres
+  (niveau ≥ 12) jusqu'à 5, sont **connus à fond** (connaissance 1, qui décroît ensuite comme toute connaissance hors mission).
+  Coefficients : `BAQUET_LIBERE` (`src/engine/balance/joueur.ts`).
+- **Décision bloquante** `baquet_libre` (« Choisir notre pilote 2027 ») tant que le baquet est vide et qu'aucune offre n'attend de
+  réponse : une offre en cours laisse le temps avancer (la réponse vient au passage suivant du marché) ; un refus rebloque.
+- **Filet de sécurité** (recrutement d'urgence, qui sinon titularise le réserviste ou génère un pilote) : il ne pourvoit pas ce baquet
+  à la place du joueur pendant l'intersaison et la présaison ; il reprend la main une fois la saison lancée.
+- **Visite** : l'étape 3 (équipe) raconte le départ du pilote ; une étape « Marché » s'ajoute (seulement si un baquet est à pourvoir) ;
+  la dernière étape donne la première tâche. Sans visite, la décision bloquante de l'accueil mène au marché.
+- **Rapports de recrutement** (écran Marché, en tête) : un onglet par profil avec sa note globale (lettre A à D), puis l'entête (âge,
+  situation, expérience, salaire estimé), la recommandation du directeur sportif, la connaissance, le niveau et le potentiel en étoiles
+  avec une phrase, le transfert (disponible ou non, indemnité), les colonnes **Pour** et **Contre** (phrases tirées des compétences, de
+  l'âge, de l'expérience, du contrat) et la comparaison avec notre effectif. Organisation d'un rapport de recruteur, style d'APEX.
+  Affichage seulement : seuils de texte rangés dans `src/ui/jeu/RapportsPilotes.tsx`, lus par aucune formule.
+- **Sauvegarde** : format 59 (champ facultatif `EtatJoueur.baquet`, motif `clause_liee`), migration et test.
+
+### 6.2 Critique
+
+- **Le pilote inspiré d'Ocon est sous contrat avec une autre écurie** dans nos données : il ne peut pas arriver cette saison (règle du
+  marché : seule une personne sans contrat arrive tout de suite). Il figure dans les rapports, marqué « pas disponible cette saison ».
+  Pour le rendre recrutable tout de suite, il faudrait soit le passer libre dans les données, soit permettre un rachat immédiat avant le
+  premier Grand Prix (changement de règle, pour l'IA aussi) : question posée au porteur.
+- Les deux profils ajoutés automatiquement sont des pilotes libres générés : ils changent d'une partie à l'autre et peuvent être mieux
+  notés que les trois prioritaires. C'est honnête (le directeur sportif dit ce qu'il voit), mais à savoir.
+- L'ajout d'un pilote dans `personnes.csv` change le monde de toutes les graines : les mesures d'équilibrage ne sont plus comparables
+  graine à graine avec celles d'avant la 1.75 (D-076). Effet attendu faible (un pilote libre de niveau moyen).
+- Les outils de mesure joueur contre IA ne passent pas les nouveaux paramètres : ils gardent l'ancien départ (pilote lié en place).

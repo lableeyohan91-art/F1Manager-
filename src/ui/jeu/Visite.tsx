@@ -5,7 +5,7 @@
  * le ferait un clic ; elle ne modifie rien.
  */
 import { useEffect, useState } from 'preact/hooks';
-import { financesDe, plafond, positionPiece, type Monde, type Personne } from '../../engine';
+import { baquetAuJoueur, financesDe, placesLibres, plafond, positionPiece, type Monde, type Personne } from '../../engine';
 import { PIECES, TYPES_PIECES } from '../../engine/balance/monoplaces';
 import { dateCourse } from './dates';
 import { imagePortrait, PRENOMS_FEMININS } from './Portrait';
@@ -23,23 +23,26 @@ interface Contexte {
   piece?: { libelle: string; rang: number; nombre: number };
   gp?: { circuit: string; date: string };
   budget?: string; plafond: string;
+  /** D-300 : baquet libéré à la prise de fonction (pilote parti avec l'ancien team principal), à pourvoir par le joueur. */
+  baquet?: { parti?: string; coequipier?: string; annee: number };
 }
 
-interface Etape { ecran: Ecran; texte: (c: Contexte) => string }
+interface Etape { ecran: Ecran; texte: (c: Contexte) => string; /** Étape montrée seulement si la condition est vraie. */ si?: (c: Contexte) => boolean }
 
-/** Les 8 étapes de la visite (texte validé par le porteur le 09/12, D-300). */
+/** Les étapes de la visite (texte validé par le porteur le 09/12, D-300) ; l'étape du marché n'apparaît que si un baquet est à pourvoir. */
 export const ETAPES_VISITE: Etape[] = [
   // Porteur (09/12) : « ajoute du narratif : l'ancien team principal nous a quittés… ». Raison neutre, celle du moteur (le conseil met
   // fin à son contrat), et sans le nommer : le personnage peut être inspiré d'une personne réelle, à qui l'on ne prête pas un renvoi
   // inventé.
   { ecran: 'tableau', texte: (c) => `Salut ${c.prenom}, bienvenue chez ${c.ecurie} ! Moi, c'est ${c.ds}, ${c.titre} : le dimanche, je serai à côté de toi au muret. ${c.ancien ? `Tu arrives en pleine tempête : le conseil vient de remercier ton prédécesseur, et c'est à toi qu'il confie les clés.` : `Le propriétaire t'a confié les clés.`} Je te fais le tour du propriétaire ?` },
   { ecran: 'tableau', texte: (c) => `${c.objectif ? `Le propriétaire attend ${c.objectif} cette saison. ` : ''}Ici, c'est ton bureau. Tu y vois le prochain Grand Prix, notre classement et les décisions qui t'attendent. Le bouton « Continuer » fait avancer le temps jusqu'au prochain rendez-vous : rien ne bouge tant que tu ne cliques pas.` },
-  { ecran: 'equipe', texte: (c) => `${c.pilotes.length >= 2 ? `Nos pilotes : ${c.pilotes[0]} et ${c.pilotes[1]}.` : 'Nos pilotes et tout le personnel sont ici.'} Tu suis leur moral, leurs contrats et toute l'équipe. Un pilote heureux va plus vite : pense à lui parler de temps en temps.` },
+  { ecran: 'equipe', texte: (c) => `${c.baquet ? `Côté pilotes, il y a urgence : ${c.baquet.parti ? `le contrat de ${c.baquet.parti} était lié à la présence de ton prédécesseur, il est parti avec lui, pour de bon` : 'un baquet est vide'}. ${c.baquet.coequipier ? `Il nous reste ${c.baquet.coequipier}.` : ''}` : c.pilotes.length >= 2 ? `Nos pilotes : ${c.pilotes[0]} et ${c.pilotes[1]}.` : 'Nos pilotes et tout le personnel sont ici.'} Tu suis leur moral, leurs contrats et toute l'équipe. Un pilote heureux va plus vite : pense à lui parler de temps en temps.` },
   { ecran: 'technique', texte: (c) => `La voiture. ${c.piece ? `Sur la grille, notre point faible, c'est ${c.piece.libelle} (${c.piece.rang}e sur ${c.piece.nombre}).` : 'Ici, tu vois où chaque pièce se situe face aux autres écuries.'} Tu lances ici les nouvelles pièces ; chaque projet coûte de l'argent et du temps à la soufflerie, alors choisis bien.` },
   { ecran: 'calendrier', texte: (c) => `${c.gp ? `Premier rendez-vous : le Grand Prix de ${c.gp.circuit}, ${c.gp.date}.` : 'Tous nos rendez-vous de la saison sont ici.'} Avant chaque course, tu choisis la stratégie. Pendant la course, tu peux tout piloter en direct, ou me laisser faire.` },
   { ecran: 'finances', texte: (c) => `Le nerf de la guerre : ${c.budget ? `${c.budget} de budget de développement cette année, sous un plafond de ${c.plafond}` : `un plafond de dépenses de ${c.plafond}`}. Les sponsors paient selon nos résultats. Si on dépense tout en janvier, on finira la saison avec une voiture de l'an dernier.` },
   { ecran: 'actualites', texte: () => `La presse, les agents et les sponsors t'écrivent ici. Certains messages attendent une réponse : si tu ne réponds pas, quelqu'un décide à ta place.` },
-  { ecran: 'tableau', texte: (c) => `Voilà, tu sais l'essentiel. Le reste, tu l'apprendras en roulant. Je suis au muret si tu as besoin de moi. Allez, on va leur montrer qui est ${c.ecurie} !` },
+  { ecran: 'marche', si: (c) => !!c.baquet, texte: (c) => `Le marché des transferts. On a déjà étudié certains profils pour remplacer ${c.baquet?.parti ?? 'notre pilote'} : nos rapports sont en haut de l'écran, avec les notes et mes conseils, les + et les −. Tu peux aussi contacter quelqu'un d'autre si tu as d'autres idées.` },
+  { ecran: 'tableau', texte: (c) => c.baquet ? `Voilà, tu sais l'essentiel. Ta première tâche, c'est aujourd'hui, dès ton premier jour : décider qui sera notre pilote aux côtés de ${c.baquet.coequipier ?? 'notre titulaire'} en ${c.baquet.annee}. Le temps ne repartira pas tant qu'une offre n'est pas partie. Je suis au muret si tu as besoin de moi. Allez, on va leur montrer qui est ${c.ecurie} !` : `Voilà, tu sais l'essentiel. Le reste, tu l'apprendras en roulant. Je suis au muret si tu as besoin de moi. Allez, on va leur montrer qui est ${c.ecurie} !` },
 ];
 
 /** Le guide : directeur sportif en poste, sinon directeur technique (fiche § 4). */
@@ -79,26 +82,30 @@ export function contexteVisite(m: Monde): Contexte {
     pilotes, piece,
     gp: gp ? { circuit: nomCircuit(m, gp.circuit), date: `le ${dateCourse({ annee: gp.saison, semaine: gp.semaine })}` } : undefined,
     budget: fi && fi.budget.developpementMEUR > 0 ? meur(fi.budget.developpementMEUR) : undefined, plafond: meur(plafond(m)),
+    ...(m.joueur?.baquet && baquetAuJoueur(m, e.id) && placesLibres(m, e.id, 'pilote_titulaire', m.date.annee) > 0
+      ? { baquet: { annee: m.joueur.baquet.annee, ...(m.joueur.baquet.parti ? { parti: nom(personne(m, m.joueur.baquet.parti)) } : {}), ...(pilotes[0] ? { coequipier: pilotes[0] } : {}) } } : {}),
   };
 }
 
 export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigation; fermer: () => void }) {
   const [i, setI] = useState(0);
   const m = partie.monde;
-  const etape = ETAPES_VISITE[i]!;
+  const ctx = contexteVisite(m);
+  const etapes = ETAPES_VISITE.filter((x) => !x.si || x.si(ctx));
+  const etape = etapes[Math.min(i, etapes.length - 1)]!;
   useEffect(() => { nav.aller(etape.ecran); }, [i]);
   const g = guideVisite(m);
   const femme = !!g && PRENOMS_FEMININS.has(g.prenom);
   const dedie = femme ? PORTRAITS_DEDIES.f : PORTRAITS_DEDIES.h;
   const img = dedie ? `${import.meta.env.BASE_URL}images/personnages/${dedie}.webp` : g ? imagePortrait(g) : null;
-  const derniere = i === ETAPES_VISITE.length - 1;
+  const derniere = i >= etapes.length - 1;
   return (
     <div class="visite" role="dialog" aria-label="Présentation de l'écurie par le directeur sportif">
       <div class="visite-tuile">
         <div class="visite-visage">{img ? <img src={img} alt="" /> : <span aria-hidden="true">👤</span>}</div>
         <div class="visite-corps">
-          <div class="visite-tete"><strong>{g ? nom(g) : 'Votre équipe'}</strong><span class="muted petit">{g?.poste === 'directeur_technique' ? (femme ? 'Directrice technique' : 'Directeur technique') : femme ? 'Directrice sportive' : 'Directeur sportif'} · {i + 1} / {ETAPES_VISITE.length}</span></div>
-          <p key={i} class="visite-texte">{etape.texte(contexteVisite(m))}</p>
+          <div class="visite-tete"><strong>{g ? nom(g) : 'Votre équipe'}</strong><span class="muted petit">{g?.poste === 'directeur_technique' ? (femme ? 'Directrice technique' : 'Directeur technique') : femme ? 'Directrice sportive' : 'Directeur sportif'} · {i + 1} / {etapes.length}</span></div>
+          <p key={i} class="visite-texte">{etape.texte(ctx)}</p>
           <div class="visite-actions">
             {!derniere && <button class="btn" onClick={fermer}>{i === 0 ? 'Passer la présentation' : 'Passer'}</button>}
             <span class="actions">

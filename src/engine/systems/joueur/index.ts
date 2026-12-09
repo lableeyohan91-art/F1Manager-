@@ -16,7 +16,7 @@ import { gainSurVoiture } from '../monoplaces/fabrication';
 import { MECANIQUE, TYPES_MECA } from '../../balance/monoplaces';
 import { PIECES, type TypePiece } from '../../balance/monoplaces';
 import type { PieceVoiture } from '../../model/types';
-import { BUDGET_JOUEUR, DELEGATION_RECHERCHE_DEFAUT, DELEGATION_STANDS_DEFAUT, DELEGATIONS_DEFAUT, MANAGER_JOUEUR, URGENCE_SEMAINES } from '../../balance/joueur';
+import { BAQUET_LIBERE, BUDGET_JOUEUR, DELEGATION_RECHERCHE_DEFAUT, DELEGATION_STANDS_DEFAUT, DELEGATIONS_DEFAUT, MANAGER_JOUEUR, URGENCE_SEMAINES } from '../../balance/joueur';
 import { DEVELOPPEMENT_MINIMUM } from '../../balance/finances';
 import { COMPETENCES_PAR_POSTE, COMPETENCES_TRANSVERSALES } from '../../balance/personnages';
 import { DEMANDE_AUGMENTATION, SEMAINE_FIN_CONTRATS, SEMAINE_NEGOCIATIONS } from '../../balance/contrats';
@@ -27,18 +27,19 @@ import { FENETRE } from '../../balance/marche';
 import type { Commande, DefinitionCommande, ResultatCommande } from '../../core/commandes';
 import { ajouterSemaines, rangSemaine, type DateJeu } from '../../core/calendrier';
 import { ajouterEvenement } from '../../core/evenements';
-import { idsTries, table, type Monde } from '../../core/monde';
+import { idsTries, table, type Entite, type Monde } from '../../core/monde';
 import type { Moteur, Systeme } from '../../core/moteur';
-import { TABLES, type Contrat, type Ecurie, type Personne, type Poste } from '../../model/types';
+import { TABLES, type Connaissance, type Contrat, type Ecurie, type Personne, type Poste } from '../../model/types';
 import { genererPersonne } from '../../generation/construction';
-import { contratEmploi, creerContrat, deciderProlongation, liberer, nePasProlonger, pourvoirPostes, TABLE_NEGOCIATIONS, type NegociationEnCours } from '../humain/contrats';
+import { baquetAuJoueur, contratEmploi, creerContrat, deciderProlongation, liberer, nePasProlonger, pourvoirPostes, TABLE_NEGOCIATIONS, type NegociationEnCours } from '../humain/contrats';
 import { repondreAugmentation } from '../humain/interactions';
 import { repondreDepart } from '../humain/departs';
 import { commandePersonnaliserEcurie } from './livree';
 import { commandePrendrePoste, commandeRefuserOffre, commandeRetraiteManager, systemeCarriereJoueur } from './carriere';
 import { offresMarche, reprendreProlongationsPilotes } from '../marche';
 import { MERCATO } from '../../balance/marche';
-import { teamPrincipal, valeurMarche } from '../humain/decision';
+import { niveauMetier, teamPrincipal, valeurMarche } from '../humain/decision';
+import { assezAgePourLaF1 } from '../carriere/profil';
 import { placesLibres } from '../humain/effectifs';
 import { financesDe, offresSponsors, operationsSponsors, plafond } from '../economie';
 import { equipeStands } from '../stands';
@@ -92,6 +93,14 @@ export const commandePrendreEcurie: DefinitionCommande = {
     if (portrait !== undefined && (typeof portrait !== 'string' || !MANAGER_JOUEUR.portrait.test(portrait))) return 'Visage du manager inconnu.';
     const age = c.parametres['age'];
     if (age !== undefined && (!Number.isInteger(age) || (age as number) < MANAGER_JOUEUR.ageMin || (age as number) > MANAGER_JOUEUR.ageMax)) return `Âge : de ${MANAGER_JOUEUR.ageMin} à ${MANAGER_JOUEUR.ageMax} ans.`;
+    // D-300 : pilote lié à l'ancien team principal (titulaire de l'écurie) et profils étudiés (liste courte d'identifiants).
+    const lie = c.parametres['piloteLie'];
+    if (lie !== undefined) {
+      const pl = typeof lie === 'string' ? personneDe(monde, lie) : undefined;
+      if (!pl || pl.ecurie !== e.id || pl.poste !== 'pilote_titulaire' || pl.statut !== 'actif') return 'Le pilote lié doit être un titulaire de l’écurie.';
+    }
+    const liste = c.parametres['listeCourte'];
+    if (liste !== undefined && (!Array.isArray(liste) || liste.length > BAQUET_LIBERE.tailleListe || liste.some((x) => typeof x !== 'string'))) return `Profils étudiés : ${BAQUET_LIBERE.tailleListe} identifiants au plus.`;
     return null;
   },
   appliquer({ monde }, c) {
@@ -123,14 +132,43 @@ export const commandePrendreEcurie: DefinitionCommande = {
     // L'ancien team principal part (rupture à l'initiative de l'employeur : indemnité versée, comme pour l'IA).
     if (ancien && ancienContrat) liberer(monde, ancien, ancienContrat, 'rupture_employeur', [arrivee.id]);
     creerContrat(monde, p, e.id, 'team_principal', annee, MANAGER_JOUEUR.dureeContratAnnees, ancienContrat?.salaireMEUR ?? valeurMarche(monde, p), false);
+    const baquet = libererBaquet(monde, e, c.parametres['piloteLie'], c.parametres['listeCourte'], arrivee.id);
     e.pilotee = true;
     e.delegations = { ...DELEGATIONS_DEFAUT, stands: DELEGATION_STANDS_DEFAUT };
     e.delegationRecherche = DELEGATION_RECHERCHE_DEFAUT;
     const eq = equipeStands(monde, e.id);
     if (eq) eq.delegation = DELEGATION_STANDS_DEFAUT;
-    monde.joueur = { personne: p.id, ecurie: e.id, depuis: { ...monde.date }, etat: 'actif', saisons: [], carriere: [{ ecurie: e.id, debut: annee }] };
+    monde.joueur = { personne: p.id, ecurie: e.id, depuis: { ...monde.date }, etat: 'actif', saisons: [], carriere: [{ ecurie: e.id, debut: annee }], ...(baquet ? { baquet } : {}) };
   },
 };
+
+/**
+ * D-300 : le contrat du pilote lié à l'ancien team principal prend fin avec son départ (sans indemnité, sans retour). Le directeur sportif
+ * a déjà étudié des profils pour le remplacer : ceux des données d'abord (s'ils sont encore pilotes), puis les meilleurs pilotes libres,
+ * jusqu'à BAQUET_LIBERE.tailleListe ; l'écurie les connaît à fond (estimations exactes au marché).
+ */
+function libererBaquet(monde: Monde, e: Ecurie, lie: unknown, listeBrute: unknown, cause: string): EtatJoueurBaquet | undefined {
+  const pl = typeof lie === 'string' ? personneDe(monde, lie) : undefined;
+  const cl = pl ? contratEmploi(monde, pl.id) : undefined;
+  if (!pl || !cl || cl.organisation !== e.id) return undefined;
+  liberer(monde, pl, cl, 'clause_liee', [cause]);
+  const pilote = (p: Personne | undefined): p is Personne => !!p && !p.joueur && p.statut !== 'retraite' && p.id !== pl.id && p.ecurie !== e.id && p.poste.startsWith('pilote') && assezAgePourLaF1(monde, p);
+  const liste = (Array.isArray(listeBrute) ? listeBrute : []).map((x) => personneDe(monde, String(x))).filter(pilote).map((p) => p.id);
+  const libres = idsTries(table(monde, TABLES.personnes)).map((id) => personneDe(monde, id)).filter(pilote)
+    .filter((p) => p.statut === 'libre' && !liste.includes(p.id) && niveauMetier(p) >= BAQUET_LIBERE.noteMinimale)
+    .sort((a, b) => niveauMetier(b) - niveauMetier(a) || (a.id < b.id ? -1 : 1));
+  for (const p of libres) { if (liste.length >= BAQUET_LIBERE.tailleListe) break; liste.push(p.id); }
+  const t = table(monde, TABLES.connaissances);
+  for (const id of liste) {
+    const cle = `${e.id}:${id}`;
+    const k = (t[cle] as unknown as Connaissance | undefined) ?? { id: cle, ecurie: e.id, personne: id, niveau: 0 };
+    k.niveau = BAQUET_LIBERE.niveauConnaissance;
+    t[cle] = k as unknown as Entite;
+  }
+  return { annee: monde.date.annee, parti: pl.id, liste };
+}
+
+type EtatJoueurBaquet = NonNullable<NonNullable<Monde['joueur']>['baquet']>;
 
 function validerJoueur(monde: Monde, auteur: string, idEcurie: string): string | null {
   if (!monde.joueur || monde.joueur.etat !== 'actif') return 'Aucune écurie dirigée par le joueur.';
@@ -273,7 +311,7 @@ export const commandeIgnorerDemande: DefinitionCommande = {
 /* ------------------------------------------------------------------ Décisions en attente (consultation) */
 
 export interface DecisionEnAttente {
-  type: 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur';
+  type: 'baquet_libre' | 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur';
   /** Phase 11c : offre de contrat ou opération exceptionnelle d'un sponsor. */
   offreSponsor?: string;
   /** D-216 (B1) : offre de rachat d'un de nos contrats, en attente de notre accord. */
@@ -313,6 +351,15 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
   const contrats = (Object.values(table(monde, TABLES.contrats)) as unknown as Contrat[]).filter((c) => c.organisation === idEcurie && c.type === 'emploi');
   const negos = table(monde, TABLE_NEGOCIATIONS) as unknown as Record<string, NegociationEnCours>;
   const tp = teamPrincipal(monde, idEcurie);
+  // D-300 : baquet libéré à la prise de fonction : choix bloquant tant qu'aucune offre n'attend de réponse (une offre en cours laisse
+  // avancer le temps, la réponse vient au passage suivant du marché).
+  if (baquetAuJoueur(monde, idEcurie) && placesLibres(monde, idEcurie, 'pilote_titulaire', annee) > 0) {
+    const enCours = offresMarche(monde).some((o) => o.ecurie === idEcurie && o.poste === 'pilote_titulaire' && o.debut === annee && o.statut === 'en_attente');
+    if (!enCours) {
+      const parti = monde.joueur?.baquet?.parti ? personneDe(monde, monde.joueur.baquet.parti) : undefined;
+      res.push({ type: 'baquet_libre', titre: `Choisir notre pilote ${annee}`, detail: `${parti ? `${nomDe(parti)} est parti avec l’ancien team principal. ` : ''}Le directeur sportif a étudié des profils : faites une offre à l’un d’eux, ou à un autre pilote libre.`, consequence: 'Le temps ne peut pas avancer tant qu’aucune offre n’est en cours.', urgente: true, bloquante: true, poste: 'pilote_titulaire' });
+    }
+  }
   for (const c of contrats) {
     if (c.statut !== 'actif') continue;
     const p = personneDe(monde, c.personne);

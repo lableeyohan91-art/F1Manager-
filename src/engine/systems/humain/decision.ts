@@ -142,6 +142,8 @@ export function ligneRouge(monde: Monde, p: Personne, o: Offre): Evaluation['lig
   // Audit des phases 10–11 (cause des départs répétés de la chronique) : on ne revient pas aussitôt dans l'écurie qu'on vient de quitter
   // (départ à l'amiable, démission, licenciement, non-prolongation) ; avant, le recrutement d'urgence la réembauchait la même semaine.
   const d = p.dernierDepart;
+  // D-300 : un pilote parti avec l'ancien team principal (contrat lié) ne revient jamais dans cette écurie.
+  if (d && d.organisation === o.organisation && d.motif === 'clause_liee') return { sens: 'refus', libelle: 'est parti pour de bon' };
   if (d && d.organisation === o.organisation && monde.date.annee - d.annee <= RETOUR_APRES_DEPART.saisons) return { sens: 'refus', libelle: 'vient de quitter cette écurie' };
   if ((p.traits['remiseEnQuestion'] ?? 10) > UTILITE.remiseEnQuestionMaxLigneRouge) return undefined;
   const fort = (v: string) => (p.valeurs[v] ?? 0) >= UTILITE.seuilLigneRouge;

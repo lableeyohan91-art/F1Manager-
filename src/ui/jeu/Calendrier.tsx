@@ -17,7 +17,7 @@ const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 
 const LIB_GENRE: Record<Genre, string> = { course: 'Course', echeance: 'Échéance', technique: 'Technique', marche: 'Marché' };
 /** Écran ouvert par une décision (mêmes destinations que le tableau de bord). */
 const ECRAN_DECISION: Partial<Record<DecisionEnAttente['type'], Ecran>> = {
-  fin_contrat: 'equipe', augmentation: 'equipe', depart: 'equipe', contre_offre: 'equipe', poste_vacant: 'marche', offre_marche: 'marche', rachat: 'marche',
+  baquet_libre: 'marche', fin_contrat: 'equipe', augmentation: 'equipe', depart: 'equipe', contre_offre: 'equipe', poste_vacant: 'marche', offre_marche: 'marche', rachat: 'marche',
   proposition_personnel: 'marche', vote_reglement: 'direction', election: 'direction', vote_federation: 'direction', conference: 'actualites',
   offre_sponsor: 'finances', operation_sponsor: 'finances', dilemme_technique: 'technique', a_fabriquer: 'technique', piece_abimee: 'technique', element_use: 'technique', preparation_moteur: 'technique',
 };

@@ -392,7 +392,7 @@ function payerIndemniteRupture(monde: Monde, c: Contrat): number {
 function liberer(monde: Monde, p: Personne, c: Contrat, motif: Contrat['motifFin'], causes: string[] = []): Evenement {
   // Phase 8d-2 : une rupture négociée verse l'indemnité convenue (inscrite dans les clauses) ; une démission, aucune.
   if (motif === 'licenciement' || motif === 'rupture_employeur' || motif === 'rupture_personne') payerIndemniteRupture(monde, c);
-  c.statut = motif === 'licenciement' || motif === 'rupture_employeur' || motif === 'rupture_personne' || motif === 'demission' ? 'rompu' : 'termine';
+  c.statut = motif === 'licenciement' || motif === 'rupture_employeur' || motif === 'rupture_personne' || motif === 'demission' || motif === 'clause_liee' ? 'rompu' : 'termine';
   c.motifFin = motif;
   const ancienne = p.ecurie;
   p.statut = 'libre';
@@ -446,6 +446,12 @@ export function motifTitulaireFige(monde: Monde, p: Personne): string | null {
     ? 'Pas de changement de pilote titulaire pendant la saison : la séparation se fait à l’intersaison (marché).' : null;
 }
 
+/** D-300 : baquet libéré à la prise de fonction, encore à pourvoir par le joueur lui-même (avant le début de la saison). */
+export function baquetAuJoueur(monde: Monde, idEcurie: string): boolean {
+  const b = monde.joueur?.baquet;
+  return !!b && monde.joueur!.etat === 'actif' && monde.joueur!.ecurie === idEcurie && b.annee === monde.date.annee && phaseDe(monde.date) !== 'saison' && phaseDe(monde.date) !== 'finDeSaison';
+}
+
 export function pourvoirPostes(monde: Monde, seulementPersonnel = false): void {
   const refusesPar = new Map<string, Set<string>>(); // écurie+poste → candidats qui ont refusé
   const debut = monde.date.semaine >= SEMAINE_FIN_CONTRATS ? monde.date.annee + 1 : monde.date.annee;
@@ -462,6 +468,8 @@ export function pourvoirPostes(monde: Monde, seulementPersonnel = false): void {
       const dejaVise = new Set<string>();
       for (const poste of postesVacants(monde, e)) {
         if (seulementPersonnel && poste.startsWith('pilote')) continue;
+        // D-300 : le baquet libéré à la prise de fonction est le choix du joueur ; le filet de sécurité n'intervient qu'une fois la saison lancée.
+        if (poste === 'pilote_titulaire' && baquetAuJoueur(monde, e.id)) continue;
         vacants++;
         // Promesse d'académie à tenir (6b-2) : le jeune promis prend le baquet libéré pour lui, s'il est toujours disponible.
         if (poste === 'pilote_titulaire') {
@@ -530,6 +538,7 @@ export function pourvoirPostes(monde: Monde, seulementPersonnel = false): void {
   for (const e of ecuriesActives(monde)) {
     for (const poste of postesVacants(monde, e)) {
       if (seulementPersonnel && poste.startsWith('pilote')) continue;
+      if (poste === 'pilote_titulaire' && baquetAuJoueur(monde, e.id)) continue; // D-300 : choix du joueur
       const p = genererPersonne(monde, poste, e, 'actif');
       // Jalon A (correction) : même règle d'effectif que les recrutements ordinaires (un successeur déjà signé borne l'intérim).
       creerContrat(monde, p, e.id, poste, debut, Math.max(1, Math.min(2, dureeMaxEffectif(monde, e.id, p.id, poste, debut - 1))), valeurMarche(monde, p), false);

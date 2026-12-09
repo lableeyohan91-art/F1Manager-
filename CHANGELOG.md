@@ -1773,3 +1773,21 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 
 ### Format
 - Sauvegarde au format 58 (migration depuis 57, sans changement des parties en cours).
+
+## [Accueil par le directeur sportif, choix du second pilote, version 1.75] — 09/12/2026
+
+### Ajouté
+- En début de partie, le directeur sportif présente l'écurie : une tuile avec son visage, « Suivant » ou « Passer la présentation »,
+  visite des écrans principaux ; à revoir depuis les Réglages (D-300).
+- Le contrat de Nico Hülkenbergh était lié à l'ancien team principal : il part avec lui, pour de bon. Première tâche du joueur :
+  choisir notre second pilote. Décision bloquante tant qu'aucune offre n'est partie, annoncée par la visite.
+- Rapports de recrutement sur l'écran Marché : cinq profils déjà étudiés (trois prioritaires, connus à fond), note globale,
+  recommandation, niveau et potentiel en étoiles, colonnes Pour et Contre, transfert, comparaison avec notre effectif. On peut aussi
+  contacter n'importe quel autre pilote.
+- Nouveau pilote libre dans les données (inspiré d'un pilote réel, nom altéré).
+
+### Modifié
+- Le recrutement d'urgence ne pourvoit plus ce baquet à la place du joueur avant le début de la saison.
+
+### Format
+- Sauvegarde au format 59 (migration depuis 58, sans changement des parties en cours).

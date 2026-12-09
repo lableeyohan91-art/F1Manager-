@@ -455,6 +455,8 @@ const MIGRATIONS: Record<number, Migration> = {
   56: (m) => ({ ...m, versionFormat: 57 }),
   // D-297 : visage choisi pour le manager du joueur (Personne.portrait, facultatif ; absent = visage attribué d'office) : rien à convertir.
   57: (m) => ({ ...m, versionFormat: 58 }),
+  // D-300 : baquet libéré à la prise de fonction (EtatJoueur.baquet, facultatif) et motif de fin « clause_liee » : rien à convertir.
+  58: (m) => ({ ...m, versionFormat: 59 }),
 };
 
 export function serialiser(monde: Monde): string {

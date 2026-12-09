@@ -13,7 +13,7 @@ import type { Evenement } from './evenements';
 import type { Commande } from './commandes';
 
 /** Version actuelle du format de sauvegarde. Toute modification de structure l'incrémente (+ migration). */
-export const VERSION_FORMAT = 58;
+export const VERSION_FORMAT = 59;
 
 /** Version du jeu (informative). */
 export const VERSION_JEU = '0.1.0';
@@ -101,6 +101,11 @@ export interface EtatJoueur {
   refus?: { ecurie: string; annee: number }[];
   /** Phase 14 : date depuis laquelle le manager est sans poste (filet des offres). */
   sansPosteDepuis?: DateJeu;
+  /**
+   * D-300 : baquet libéré à la prise de fonction (pilote parti avec l'ancien team principal) : saison concernée, pilote parti et profils
+   * étudiés par le directeur sportif. Lu par les décisions en attente (choix bloquant) et par le recrutement d'urgence (qui laisse le choix au joueur).
+   */
+  baquet?: { annee: number; parti?: string; liste: string[] };
 }
 
 /** Phase 14 : offre d'un poste de team principal au manager joueur. */

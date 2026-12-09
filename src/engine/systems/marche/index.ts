@@ -253,6 +253,8 @@ export function disponibilite(monde: Monde, p: Personne, e: Ecurie, debut: numbe
     if (!p.poste.startsWith('pilote')) return 'Seul un pilote peut occuper un baquet de titulaire.';
     if (debut - p.anneeNaissance < AGE_MINIMAL_F1) return `Trop jeune pour la F1 à cette date (âge minimal ${AGE_MINIMAL_F1} ans).`;
   } else if (!candidatPour(p, poste)) return `Cette personne n’a pas le profil pour le poste de ${poste.replace(/_/g, ' ')}.`;
+  // D-300 : parti avec l'ancien team principal (contrat lié à sa présence) : ne reviendra pas.
+  if (p.dernierDepart?.motif === 'clause_liee' && p.dernierDepart.organisation === e.id) return 'Parti avec l’ancien team principal : il ne reviendra pas dans l’écurie.';
   if (idx ? idx.signe.has(p.id) : contratSigne(monde, p.id)) return 'Cette personne a déjà signé ailleurs pour la suite.';
   const c = idx ? idx.emploi.get(p.id) : contratEmploi(monde, p.id);
   if (c && c.organisation === e.id && p.poste === poste) return 'Déjà à ce poste dans l’écurie : passer par une prolongation.';

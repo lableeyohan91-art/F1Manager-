@@ -1,0 +1,133 @@
+/**
+ * D-300 (porteur, 09/12 : « des fiches rapport à la FM26, avec les notes et une colonne conseils avec les + et les − », capture d'un
+ * rapport de recrutement à l'appui) : profils étudiés par le directeur sportif pour le baquet libéré. Même organisation qu'un rapport de
+ * recruteur (note globale, niveau et potentiel, pour / contre, transfert, comparaison avec l'effectif), dans le style d'APEX.
+ * Affichage seulement : lit les compétences (connues à fond), le contrat et l'estimation du potentiel ; les seuils ci-dessous ne règlent
+ * que le texte des conseils, jamais une formule du moteur.
+ */
+import { useState } from 'preact/hooks';
+import { baquetAuJoueur, contratEmploi, contratSigne, indemniteExigee, niveauMetier, placesLibres, potentielEstime, valeurMarche, type Personne } from '../../engine';
+import { ecurieJoueur, meur, nom, nomEcurie, personne, type Partie } from './partie';
+import { Portrait } from './Portrait';
+import { guideVisite } from './Visite';
+
+/** Une phrase « pour » et une « contre » par compétence de pilote. */
+const PHRASES: Record<string, [string, string]> = {
+  freinage: ['Freine très tard et gagne du temps à chaque gros freinage.', 'Perd du temps dans les zones de freinage.'],
+  viragesLents: ['Redoutable dans les virages lents et les épingles.', 'Moins efficace dans les virages lents.'],
+  viragesRapides: ['Très engagé dans les grandes courbes rapides.', 'Manque d’engagement dans les virages rapides.'],
+  motricite: ['Excellente motricité en sortie de virage.', 'Patine en sortie de virage : motricité perfectible.'],
+  regularite: ['Pilote très régulier, tour après tour.', 'Irrégulier sur la durée d’une course.'],
+  depassement: ['Dépasseur opportuniste et efficace.', 'A du mal à finir ses dépassements.'],
+  defense: ['Défend sa position avec intelligence.', 'Se laisse dépasser trop facilement.'],
+  pluie: ['Brillant sous la pluie.', 'Mal à l’aise quand la piste est mouillée.'],
+  gestionPneus: ['Ménage ses pneus : des relais longs possibles.', 'Use ses pneus trop vite.'],
+  departs: ['Excellent aux départs.', 'Départs souvent moyens.'],
+  retourTechnique: ['Retours techniques précis : il aide à développer la voiture.', 'Retours techniques peu exploitables par les ingénieurs.'],
+  condition: ['Condition physique irréprochable.', 'Condition physique juste en fin de course.'],
+  intelligenceCourse: ['Lit très bien la course et ses stratégies.', 'Prend parfois de mauvaises décisions en course.'],
+};
+/** Seuils du texte des conseils (notes sur 20, âges en ans) et note globale (lettre). */
+const CONSEIL = { forte: 16, faible: 13, ecartProgression: 1.5, ageDeclin: 33, ageJeune: 23, experience: 3, poidsNiveau: 0.6 };
+const LETTRES: [number, string][] = [[17, 'A'], [16.3, 'A-'], [15.7, 'B+'], [15.2, 'B'], [14.7, 'B-'], [14.2, 'C+'], [13.5, 'C'], [0, 'D']];
+
+/** Étoiles (0 à 5) d'une note sur 20 : l'échelle commence à `ETOILES.zero` pour séparer les pilotes de F1 (tous entre 12 et 20). */
+const ETOILES = { zero: 8, parEtoile: 2.4 };
+const etoiles = (n: number) => { const e = Math.max(0, Math.min(5, Math.round((n - ETOILES.zero) / ETOILES.parEtoile))); return '★'.repeat(e) + '☆'.repeat(5 - e); };
+const classeNote = (n: number) => (n >= 16 ? 'note-bon' : n >= 14 ? 'note-moyen' : 'note-mauvais');
+const libelleNiveau = (n: number) => (n >= 17 ? 'Parmi les meilleurs de la grille' : n >= 15.5 ? 'Solide pilote de F1' : n >= 14 ? 'Au niveau de la F1' : 'Juste pour la F1');
+const libellePotentiel = (n: number) => (n >= 17.5 ? 'Peut devenir champion du monde' : n >= 16 ? 'Peut gagner des Grands Prix' : n >= 14.5 ? 'Peut s’installer en F1' : 'Plafond limité');
+
+interface Rapport { x: Personne; dispo: boolean; niveau: number; potentiel: number; marge: number; lettre: string; avis: string; pour: string[]; contre: string[]; situation: string; indemnite?: number }
+
+function rapport(partie: Partie, x: Personne): Rapport {
+  const m = partie.monde, e = ecurieJoueur(m)!;
+  const niveau = niveauMetier(x), est = potentielEstime(m, e.id, x), age = m.date.annee - x.anneeNaissance;
+  const c = contratEmploi(m, x.id), signe = contratSigne(m, x.id);
+  const dispo = !c && !signe && x.statut === 'libre';
+  const comp = Object.entries(x.competences).filter(([k]) => PHRASES[k]).sort((a, b) => b[1] - a[1]);
+  const pour = comp.filter(([, v]) => v >= CONSEIL.forte).slice(0, 4).map(([k]) => PHRASES[k]![0]);
+  const contre = [...comp].reverse().filter(([, v]) => v <= CONSEIL.faible).slice(0, 3).map(([k]) => PHRASES[k]![1]);
+  if (dispo) pour.push('Libre de tout contrat : il peut arriver tout de suite.');
+  if (est.centre - niveau >= CONSEIL.ecartProgression) pour.push('Encore une belle marge de progression.');
+  const saisons = x.carriere?.saisonsF1 ?? 0;
+  if (saisons >= CONSEIL.experience) pour.push(`Expérimenté : ${saisons} saisons en F1.`);
+  else if (saisons === 0) contre.push('N’a jamais couru en F1 : il lui faudra du temps pour s’adapter.');
+  if (age >= CONSEIL.ageDeclin) contre.push(`À ${age} ans, le déclin peut venir vite.`);
+  else if (age <= CONSEIL.ageJeune && saisons < CONSEIL.experience) contre.push('Encore jeune : il fera des erreurs de débutant.');
+  if (signe) contre.push(`A déjà signé avec ${nomEcurie(m, signe.organisation)} pour ${signe.debut}.`);
+  else if (c) contre.push(`Sous contrat avec ${nomEcurie(m, c.organisation)} jusqu’en ${c.fin} : pas d’arrivée possible cette saison.`);
+  const score = CONSEIL.poidsNiveau * niveau + (1 - CONSEIL.poidsNiveau) * est.centre;
+  const lettre = LETTRES.find(([s]) => score >= s)![1];
+  const avis = !dispo ? 'Pas disponible cette saison : à garder en tête pour plus tard.'
+    : score >= 16 ? 'Serait une excellente recrue, tout de suite.' : est.centre - niveau >= CONSEIL.ecartProgression ? 'Serait une très bonne recrue pour l’avenir.'
+    : score >= 14.7 ? 'Serait une bonne recrue.' : 'Une solution correcte, sans plus.';
+  const situation = signe ? `a signé avec ${nomEcurie(m, signe.organisation)}` : c ? `${nomEcurie(m, c.organisation)} · contrat jusqu’en ${c.fin}` : 'Libre';
+  return { x, dispo, niveau, potentiel: est.centre, marge: est.demiLargeur, lettre, avis, pour, contre, situation, ...(c && !signe ? { indemnite: indemniteExigee(m, c, e, m.date.annee + 1) } : {}) };
+}
+
+/** Carte du Marché : affichée tant que le baquet libéré à la prise de fonction attend le choix du joueur. */
+export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir: (id: string) => void }) {
+  const m = partie.monde, e = ecurieJoueur(m);
+  const b = m.joueur?.baquet;
+  const [vu, setVu] = useState(0);
+  if (!e || !b || !baquetAuJoueur(m, e.id) || placesLibres(m, e.id, 'pilote_titulaire', m.date.annee) <= 0) return null;
+  const rapports = b.liste.map((id) => personne(m, id)).filter((x): x is Personne => !!x && x.statut !== 'retraite').map((x) => rapport(partie, x));
+  if (!rapports.length) return null;
+  const r = rapports[Math.min(vu, rapports.length - 1)]!;
+  const ds = guideVisite(m);
+  const parti = b.parti ? personne(m, b.parti) : undefined;
+  // Comparaison avec l'effectif : nos titulaires et les profils étudiés, par niveau.
+  const nos = (Object.values(m.tables['personnes'] ?? {}) as unknown as Personne[]).filter((p) => p.ecurie === e.id && p.statut === 'actif' && p.poste === 'pilote_titulaire');
+  const compares = [...nos.map((p) => ({ p, est: potentielEstime(m, e.id, p).centre, notre: true })), ...rapports.map((x) => ({ p: x.x, est: x.potentiel, notre: false }))]
+    .sort((a, z) => niveauMetier(z.p) - niveauMetier(a.p));
+  return (
+    <div class="carte rapports-pilotes">
+      <h3>Rapports de recrutement{ds ? ` · ${nom(ds)}` : ''}</h3>
+      <p class="muted petit">{parti ? `${nom(parti)} est parti avec l’ancien team principal. ` : ''}Notre second pilote {b.annee} est à choisir : voici les profils déjà étudiés. Tu peux aussi contacter quelqu’un d’autre si tu as d’autres idées (liste plus bas).</p>
+      <div class="onglets rapports-onglets">
+        {rapports.map((x, i) => <button key={x.x.id} class={`btn ${x === r ? 'actif' : ''}`} onClick={() => setVu(i)}><span class={`lettre-reco l-${x.lettre[0]}`}>{x.lettre}</span> {nom(x.x)}</button>)}
+      </div>
+      <div class={`rapport ${r.dispo ? '' : 'indispo'}`}>
+        <div class="rapport-entete">
+          <Portrait p={r.x} taille={56} />
+          <div><strong class="rapport-nom">{nom(r.x)}</strong><div class="muted petit">Pilote de {m.date.annee - r.x.anneeNaissance} ans · {r.x.nationalite}</div></div>
+          <div class="rapport-case"><span class="muted petit">Situation</span><span>{r.situation}</span></div>
+          <div class="rapport-case"><span class="muted petit">Expérience</span><span>{r.x.carriere?.saisonsF1 ?? 0} saison(s) en F1</span></div>
+          <div class="rapport-case"><span class="muted petit">Salaire estimé</span><span>≈ {meur(valeurMarche(m, r.x))} par an</span></div>
+        </div>
+        <div class="rapport-reco">
+          <span class={`lettre-reco grande l-${r.lettre[0]}`}>{r.lettre}</span>
+          <div><span class="muted petit">Recommandation{ds ? ` de ${nom(ds)}` : ''}</span><div>{r.avis}</div></div>
+          <div class="rapport-connaissance"><span class="muted petit">Connaissances</span><div>Étudié à fond ●</div></div>
+          <button class="btn principal" onClick={() => ouvrir(r.x.id)}>{r.dispo ? 'Faire une offre ›' : 'Voir la fiche ›'}</button>
+        </div>
+        <div class="rapport-corps">
+          <div class="rapport-col">
+            <h4>Niveau actuel</h4>
+            <div class="etoiles">{etoiles(r.niveau)}</div><p class="petit">{libelleNiveau(r.niveau)} (<strong class={classeNote(r.niveau)}>{Math.round(r.niveau)}</strong>/20)</p>
+            <h4>Potentiel</h4>
+            <div class="etoiles">{etoiles(r.potentiel)}</div><p class="petit">{libellePotentiel(r.potentiel)} (<strong class={classeNote(r.potentiel)}>{Math.round(r.potentiel)}</strong> ± {Math.round(r.marge)})</p>
+            <h4>Transfert</h4>
+            <p class="petit">{r.dispo ? 'Disponible tout de suite, sans indemnité.' : r.indemnite !== undefined ? `Pas avant ${m.date.annee + 1} · indemnité demandée ≈ ${meur(r.indemnite)}` : 'Indisponible.'}</p>
+          </div>
+          <div class="rapport-col">
+            <h4 class="pour">👍 Pour</h4>
+            <ul class="rapport-points">{r.pour.length ? r.pour.map((t) => <li key={t} class="plus">{t}</li>) : <li class="muted">Rien qui sorte du lot.</li>}</ul>
+            <h4 class="contre">👎 Contre</h4>
+            <ul class="rapport-points">{r.contre.length ? r.contre.map((t) => <li key={t} class="moins">{t}</li>) : <li class="muted">Pas de point faible marqué.</li>}</ul>
+          </div>
+          <div class="rapport-col">
+            <h4>Comparaison avec l’effectif</h4>
+            <table class="rapport-compare">
+              <thead><tr><th>Pilote</th><th>Niveau</th><th>Potentiel</th></tr></thead>
+              <tbody>{compares.map(({ p, est, notre }) => (
+                <tr key={p.id} class={p.id === r.x.id ? 'choisi' : ''}><td>{nom(p)}{notre ? ' (chez nous)' : ''}</td><td class="etoiles">{etoiles(niveauMetier(p))}</td><td class="etoiles">{etoiles(est)}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

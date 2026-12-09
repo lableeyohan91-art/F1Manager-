@@ -25,6 +25,7 @@ function situation(m: Partie['monde'], x: Personne): string {
 import type { Navigation } from './Jeu';
 import { Image } from './Medias';
 import { Portrait } from './Portrait';
+import { CarteProfilsEtudies } from './RapportsPilotes';
 import { dateJeu } from './dates';
 
 const LIB_COMPETENCES: Record<string, string> = {
@@ -493,6 +494,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
           <span class="muted petit marche-etat">{enFenetre(m) ? 'Marché ouvert : effet la saison suivante.' : 'Marché fermé (ouverture semaine 26).'}</span>
         </div>
         {msg && <div class="carte"><p class="retour">{msg}</p></div>}
+        {vueMarche === 'base' && !choisi && <CarteProfilsEtudies partie={partie} ouvrir={(id) => { setFiltre('pilote_titulaire'); setChoisi(id); }} />}
         {vueMarche === 'base' && (
           <div class={choisi ? 'tel-deux-colonnes tel-marche' : 'marche-pleine'}>
             <div class="tel-liste">
@@ -573,6 +575,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
   }
   return (
     <>
+      <CarteProfilsEtudies partie={partie} ouvrir={(id) => nav.ouvrirPersonne(id)} />
       <div class="carte">
         <p class="muted petit">{enFenetre(m) ? 'Le marché est ouvert toute l’année (les autres écuries surtout de fin juin à fin novembre). Les contrats signés prennent effet la saison suivante.' : 'Le marché est fermé (ouverture en semaine 26). Vous pouvez déjà repérer des cibles.'}</p>
         <div class="onglets">

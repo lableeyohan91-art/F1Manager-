@@ -158,3 +158,35 @@
   .visite-actions .btn { padding: 5px 10px; font-size: .8rem; }
   .jeu:has(.visite) .jeu-page { padding-bottom: 170px; }
 }
+
+/* D-300 : rapports de recrutement des profils étudiés par le directeur sportif (note, pour / contre, comparaison). */
+.rapports-onglets { flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.lettre-reco { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; border-radius: 11px; font-weight: 700; font-size: 12px; color: #111; padding: 0 5px; }
+.lettre-reco.grande { min-width: 42px; height: 42px; border-radius: 21px; font-size: 16px; }
+.lettre-reco.l-A { background: var(--bon); } .lettre-reco.l-B { background: #b5e550; } .lettre-reco.l-C { background: var(--moyen); } .lettre-reco.l-D { background: var(--mauvais); }
+.rapport { border: 1px solid var(--bord, #333); border-radius: 8px; overflow: hidden; }
+.rapport.indispo { opacity: 0.8; }
+.rapport-entete { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 10px 12px; background: rgba(255,255,255,0.04); }
+.rapport-nom { font-size: 17px; }
+.rapport-case { display: flex; flex-direction: column; padding-left: 14px; border-left: 1px solid var(--bord, #333); font-size: 13px; }
+.rapport-reco { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 10px 12px; background: rgba(34,197,94,0.08); }
+.rapport-reco .btn { margin-left: auto; }
+.rapport-connaissance { padding-left: 14px; border-left: 1px solid var(--bord, #333); }
+.rapport-connaissance div { color: var(--bon); }
+.rapport-corps { display: grid; grid-template-columns: 1fr 1.4fr 1.1fr; }
+.rapport-col { padding: 10px 12px; border-right: 1px solid var(--bord, #333); }
+.rapport-col:last-child { border-right: 0; }
+.rapport-col h4 { margin: 8px 0 4px; font-size: 13px; }
+.rapport-col h4.pour { color: var(--bon); } .rapport-col h4.contre { color: var(--mauvais); }
+.etoiles { color: #f5c542; letter-spacing: 1px; white-space: nowrap; }
+.rapport-points { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.rapport-points li { padding: 3px 0; }
+.rapport-compare { width: 100%; font-size: 12px; border-collapse: collapse; }
+.rapport-compare th { text-align: left; opacity: 0.7; font-weight: 500; }
+.rapport-compare td { padding: 3px 2px; }
+.rapport-compare tr.choisi td { background: rgba(255,255,255,0.07); font-weight: 600; }
+.note-bon { color: var(--bon); } .note-moyen { color: var(--moyen); } .note-mauvais { color: var(--mauvais); }
+@media (max-width: 900px) {
+  .rapport-corps { grid-template-columns: 1fr 1fr; }
+  .rapport-col:last-child { grid-column: 1 / -1; border-top: 1px solid var(--bord, #333); }
+}
