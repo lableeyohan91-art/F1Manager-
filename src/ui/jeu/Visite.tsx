@@ -12,8 +12,8 @@ import { imagePortrait, PRENOMS_FEMININS } from './Portrait';
 import { ecurieJoueur, meur, nom, nomCircuit, personne, prochainGP, type Partie } from './partie';
 import type { Ecran, Navigation } from './Jeu';
 
-/** Portraits dédiés au directeur sportif (images du porteur, `public/images/personnages/`) ; vide tant qu'elles ne sont pas fournies. */
-const PORTRAITS_DEDIES: { h?: string; f?: string } = {};
+/** Portraits dédiés au directeur sportif (images du porteur, 09/12, `public/images/personnages/`). */
+const PORTRAITS_DEDIES: { h?: string; f?: string } = { h: 'ds-h', f: 'ds-f' };
 
 interface Contexte {
   prenom: string; ecurie: string; ds: string; titre: string; objectif?: string;
@@ -35,7 +35,7 @@ export const ETAPES_VISITE: Etape[] = [
   // fin à son contrat), et sans le nommer : le personnage peut être inspiré d'une personne réelle, à qui l'on ne prête pas un renvoi
   // inventé.
   { ecran: 'tableau', texte: (c) => `Salut ${c.prenom}, bienvenue chez ${c.ecurie} ! Moi, c'est ${c.ds}, ${c.titre} : le dimanche, je serai à côté de toi au muret. ${c.ancien ? `Tu arrives en pleine tempête : le conseil vient de remercier ton prédécesseur, et c'est à toi qu'il confie les clés.` : `Le propriétaire t'a confié les clés.`} Je te fais le tour du propriétaire ?` },
-  { ecran: 'tableau', texte: (c) => `${c.objectif ? `Le propriétaire attend ${c.objectif} cette saison. ` : ''}Ici, c'est ton bureau. Tu y vois le prochain Grand Prix, notre classement et les décisions qui t'attendent. Le bouton « Continuer » fait avancer le temps jusqu'au prochain rendez-vous : rien ne bouge tant que tu ne cliques pas.` },
+  { ecran: 'tableau', texte: (c) => `${c.objectif ? `Le propriétaire attend ${c.objectif} cette saison. ` : ''}Ici, c'est ton bureau. Tu y vois le prochain Grand Prix, notre classement et les décisions qui t'attendent. Le bouton « Continuer » fait avancer le temps de 7 jours (tu peux changer ça dans les Réglages) ; il s'arrête plus tôt si une pièce, une recherche ou une décision t'attend. Rien ne bouge tant que tu ne cliques pas.` },
   { ecran: 'equipe', texte: (c) => `${c.baquet ? `Côté pilotes, il y a urgence : ${!c.baquet.parti ? 'un baquet est vide' : `le contrat de ${c.baquet.parti} était lié à la présence de ton prédécesseur : il est parti avec lui${c.baquet.retraite ? ' et en a profité pour raccrocher le casque' : ', pour de bon'}`}. ${c.baquet.coequipier ? `Il nous reste ${c.baquet.coequipier}.` : ''}` : c.pilotes.length >= 2 ? `Nos pilotes : ${c.pilotes[0]} et ${c.pilotes[1]}.` : 'Nos pilotes et tout le personnel sont ici.'} Tu suis leur moral, leurs contrats et toute l'équipe. Un pilote heureux va plus vite : pense à lui parler de temps en temps.` },
   { ecran: 'technique', texte: (c) => `La voiture. ${c.piece ? `Sur la grille, notre point faible, c'est ${c.piece.libelle} (${c.piece.rang}e sur ${c.piece.nombre}).` : 'Ici, tu vois où chaque pièce se situe face aux autres écuries.'} Tu lances ici les nouvelles pièces ; chaque projet coûte de l'argent et du temps à la soufflerie, alors choisis bien.` },
   { ecran: 'calendrier', texte: (c) => `${c.gp ? `Premier rendez-vous : le Grand Prix de ${c.gp.circuit}, ${c.gp.date}.` : 'Tous nos rendez-vous de la saison sont ici.'} Avant chaque course, tu choisis la stratégie. Pendant la course, tu peux tout piloter en direct, ou me laisser faire.` },

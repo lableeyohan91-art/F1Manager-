@@ -18,7 +18,7 @@ import { BilanCarriere, CarteOffresManager, EcranSansPoste } from './Carriere';
 import { BandeauEcran, Chargement, fondPour, FondEcran, imageFond } from './Fonds';
 /** D-215 : semaines de la nouvelle saison pendant lesquelles le bilan de la précédente reste en tête de l'accueil. */
 const SEMAINES_BILAN = 8;
-import { avancer, commander, coursesDecidees, mesurerAppareil, ecurieJoueur, faitsVisibles, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, prochainGP, saisonCourante, type ArretAvance, type Partie } from './partie';
+import { avancer, commander, lireModeContinuer, coursesDecidees, mesurerAppareil, ecurieJoueur, faitsVisibles, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, prochainGP, saisonCourante, type ArretAvance, type Partie } from './partie';
 import { EcranEquipe, EcranMarche, FichePersonne } from './Equipe';
 import { EcranActualites, EcranArchives, Image, nombreNonLus } from './Medias';
 import { EcranChampionnat, EcranDirection, EcranFinances, EcranReglages, EcranTechnique } from './Gestion';
@@ -100,7 +100,7 @@ export function Jeu() {
     setDepeches([...(resultat ? [resultat] : []), ...nouvellesDepeches(p.monde, articlesAvant), ...(reactions ? [reactions] : [])]);
     const textes: Record<ArretAvance, string> = {
       course: '🏁 C’est la semaine du Grand Prix : regardez la course en direct ou laissez-la se simuler (tableau de bord).',
-      bloquante: '❗ Une demande attend votre réponse : répondez-y (ou choisissez « ne pas répondre ») pour continuer.', decision: 'Arrêt : une décision vous attend.', urgence: 'Arrêt : l’échéance d’une décision approche.', derniere_chance: 'Arrêt : dernière semaine pour répondre à une décision.', marche: 'Le marché des transferts est ouvert.', message_marche: '📨 Nouveau message du marché des transferts (voir la boîte de réception).',
+      bloquante: '❗ Une demande attend votre réponse : répondez-y (ou choisissez « ne pas répondre ») pour continuer.', decision: 'Arrêt : une décision vous attend.', urgence: 'Arrêt : l’échéance d’une décision approche.', derniere_chance: 'Arrêt : dernière semaine pour répondre à une décision.', marche: 'Le marché des transferts est ouvert.', message_marche: '📨 Nouveau message du marché des transferts (voir la boîte de réception).', technique: '🔧 Du nouveau à l’usine : pièce ou recherche terminée, pièce montée, incident ou casse (voir Actualités et Technique).',
       grand_prix: 'Grand Prix couru.', fin_de_saison: 'Fin de saison.',
       fin_de_partie: 'Vous avez quitté votre poste : vous êtes sans poste et attendez des offres.', limite: 'Une saison s’est écoulée.', semaine: '',
     };
@@ -147,8 +147,8 @@ export function Jeu() {
         <Indicateurs partie={p} />
         <div class="jeu-avance">
           <button class="btn reglages" onClick={() => nav.aller('reglages')} title="Réglages : sauvegarde, import, mesure des performances" aria-label="Réglages">⚙</button>
-          <button class="btn" disabled={!!calcul || visite} onClick={() => lancer('semaine')} title="Avancer d'une semaine">+1 sem.</button>
-          <button class="btn principal" disabled={!!calcul || visite} onClick={() => lancer('decision')} title="Avancer jusqu'à la prochaine décision">{calcul ? <span class="sablier">⏳</span> : 'Continuer ▸'}</button>
+          {/* D-301 : « Continuer » avance de 7 jours, sauf réglage contraire (Réglages : jusqu'au prochain événement, ou au Grand Prix). */}
+          <button class="btn principal" disabled={!!calcul || visite} onClick={() => { const mc = lireModeContinuer(); lancer(mc === 'evenement' ? 'decision' : mc); }} title={lireModeContinuer() === 'semaine' ? 'Avancer de 7 jours' : lireModeContinuer() === 'grand_prix' ? 'Avancer jusqu’au prochain Grand Prix' : 'Avancer jusqu’au prochain événement important'}>{calcul ? <span class="sablier">⏳</span> : 'Continuer ▸'}</button>
         </div>
       </header>
       {(calcul || message) && <div class={`jeu-bandeau ${calcul ? 'calcul' : ''}`} role={calcul ? 'status' : undefined}>{calcul ? <><span class="sablier" aria-hidden="true">⏳</span> {calcul}</> : message}</div>}

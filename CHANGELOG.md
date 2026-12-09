@@ -1790,6 +1790,9 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Modifié
 - Le recrutement d'urgence ne pourvoit plus ce baquet à la place du joueur avant le début de la saison.
 - Textes du marché en dates au lieu des numéros de semaine (ouverture, fermeture, places à pourvoir).
+- « Continuer » avance de 7 jours (le bouton « +1 sem. » disparaît) ; réglage pour avancer jusqu'au prochain événement important ou
+  jusqu'au prochain Grand Prix ; le jeu s'arrête aussi quand une pièce ou une recherche est terminée, une découverte, une pièce montée,
+  un incident ou une casse (D-301).
 
 ### Format
 - Sauvegarde au format 59 (migration depuis 58, sans changement des parties en cours).

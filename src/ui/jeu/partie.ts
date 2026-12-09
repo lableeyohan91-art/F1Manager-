@@ -5,7 +5,7 @@
 import { FENETRE } from '../../engine/balance/marche';
 import { rangSemaine } from '../../engine/core/calendrier';
 import { exporter } from '../../platform/navigateur/stockage';
-import {
+import { numeroEvenement,
   copierMonde, decisionsEnAttente, domainePoste, executerCommandeJoueur, iaDecide, managerJoueur, messagesMarche, serialiser, table, TABLES,
   type DecisionEnAttente, type Ecurie, type Evenement, type GrandPrix, type Monde, type Moteur, type Personne, type ResultatCommande, type Saison,
 } from '../../engine';
@@ -76,7 +76,7 @@ export function faitsVisibles(m: Monde, portee: 'ecurie' | 'paddock', limite = 8
 /** Phase 13e : Grands Prix pour lesquels le joueur a choisi (regarder ou simuler) ; la partie ne s'y arrête plus. */
 export const coursesDecidees = new Set<string>();
 
-export type ArretAvance = 'course' | 'bloquante' | 'decision' | 'urgence' | 'derniere_chance' | 'marche' | 'message_marche' | 'grand_prix' | 'fin_de_saison' | 'fin_de_partie' | 'limite' | 'semaine';
+export type ArretAvance = 'course' | 'bloquante' | 'decision' | 'urgence' | 'derniere_chance' | 'marche' | 'message_marche' | 'technique' | 'grand_prix' | 'fin_de_saison' | 'fin_de_partie' | 'limite' | 'semaine';
 
 /**
  * Avance le temps semaine par semaine, en rendant la main à l'écran entre deux semaines (calcul par tranches, D-147).
@@ -117,6 +117,8 @@ export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decis
     if (maintenant.some((d) => derniereChance(d) && !derniereChanceAvant.has(cle(d)))) return { arret: 'derniere_chance', semaines: n, msParSemaine: total / n };
     if (maintenant.some((d) => !avant.has(cle(d)))) return { arret: 'decision', semaines: n, msParSemaine: total / n };
     if (messagesAArreter(m, evtAvant).length) return { arret: 'message_marche', semaines: n, msParSemaine: total / n };
+    // D-301 : une pièce ou une recherche terminée, une découverte, une pièce montée, un incident ou une casse arrêtent l'avance.
+    if (evenementsTechniques(m, evtAvant).length) return { arret: 'technique', semaines: n, msParSemaine: total / n };
     if (mode === 'grand_prix' && m.date.annee === annee && grandsPrix(m).filter((g) => g.termine).length > gpAvant) return { arret: 'grand_prix', semaines: n, msParSemaine: total / n };
     // Une décision déjà connue dont l'échéance approche : on s'arrête aussi (le joueur ne la laisse pas filer sans le savoir).
     if (maintenant.some((d) => d.urgente && !urgentesAvant.has(cle(d)))) return { arret: 'urgence', semaines: n, msParSemaine: total / n };
@@ -126,6 +128,28 @@ export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decis
     await new Promise((r) => setTimeout(r, Math.max(0, pauseMs - (performance.now() - t0))));
   }
   return { arret: 'limite', semaines: n, msParSemaine: total / n };
+}
+
+/** D-301 : faits techniques de notre écurie qui arrêtent l'avance du temps (porteur, 09/12 : « une pièce, une recherche : bam, ça arrête »). */
+export const TYPES_ARRET_TECHNIQUE = ['conception.terminee', 'recherche.terminee', 'recherche.decouverte', 'fabrication.montee', 'conception.incident', 'fabrication.casse'] as const;
+
+export function evenementsTechniques(m: Monde, apres: number) {
+  const e = ecurieJoueur(m);
+  if (!e) return [];
+  return Object.entries(m.evenements).filter(([id, ev]) => numeroEvenement(id) > apres && (TYPES_ARRET_TECHNIQUE as readonly string[]).includes(ev.type) && ev.acteurs.some((a) => a.id === e.id && a.role === 'ecurie')).map(([, ev]) => ev);
+}
+
+/**
+ * D-301 (porteur, 09/12 : « 7 jours max, sauf via une option dans les Réglages ») : ce que fait « Continuer ». Réglage propre au navigateur
+ * (la sauvegarde ne change pas) ; lecture et écriture protégées (navigation privée, stockage bloqué).
+ */
+export type ModeContinuer = 'semaine' | 'evenement' | 'grand_prix';
+const CLE_CONTINUER = 'apex.continuer';
+export function lireModeContinuer(): ModeContinuer {
+  try { const v = localStorage.getItem(CLE_CONTINUER); return v === 'evenement' || v === 'grand_prix' ? v : 'semaine'; } catch { return 'semaine'; }
+}
+export function ecrireModeContinuer(v: ModeContinuer): void {
+  try { localStorage.setItem(CLE_CONTINUER, v); } catch { /* réglage non retenu : on garde la semaine par défaut */ }
 }
 
 /**

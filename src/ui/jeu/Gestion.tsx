@@ -11,7 +11,7 @@ import { COUT_INFRASTRUCTURE, DEVELOPPEMENT_MINIMUM, INVESTISSEMENT_ANNUEL_MAX, 
 import { INSTALLATIONS_COUT, RECRUTEMENT_DEPARTEMENT } from '../../engine/balance/capacites';
 import { RESERVE_CASSES } from '../../engine/balance/monoplaces';
 import { exporter, importer } from '../../platform/navigateur/stockage';
-import { commander, ecurieJoueur, mesurerAppareil, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, saisonCourante, type Partie } from './partie';
+import { commander, ecrireModeContinuer, ecurieJoueur, lireModeContinuer, mesurerAppareil, type ModeContinuer, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, saisonCourante, type Partie } from './partie';
 import type { Navigation } from './Jeu';
 import { sauvegarderPartie } from './emplacements';
 import { Sponsors } from './Sponsors';
@@ -436,6 +436,7 @@ export function EcranReglages({ partie, nav, quitter, remplacer, revoirVisite }:
     }
   };
   const [mesure, setMesure] = useState<string | null>(null);
+  const [modeContinuer, setModeContinuer] = useState<ModeContinuer>(lireModeContinuer());
   const sauver = async () => {
     try { const o = await sauvegarderPartie(partie); setMsg(`Partie sauvegardée (${Math.round(o / 1024)} Ko compressés).`); } catch (x) { setMsg(`Échec de la sauvegarde : ${String(x)}`); }
   };
@@ -464,6 +465,17 @@ export function EcranReglages({ partie, nav, quitter, remplacer, revoirVisite }:
           {import.meta.env.DEV && <a class="btn" href="#diagnostic">Diagnostic</a>}
         </div>
         {msg && <p class="retour">{msg}</p>}
+      </div>
+      <div class="carte">
+        <h3>Avance du temps</h3>
+        <label class="petit">Le bouton « Continuer » avance :{' '}
+          <select value={modeContinuer} onChange={(v) => { const x = (v.target as HTMLSelectElement).value as ModeContinuer; setModeContinuer(x); ecrireModeContinuer(x); nav.rafraichir(); }}>
+            <option value="semaine">de 7 jours (conseillé)</option>
+            <option value="evenement">jusqu’au prochain événement important</option>
+            <option value="grand_prix">jusqu’au prochain Grand Prix</option>
+          </select>
+        </label>
+        <p class="muted petit">Quel que soit le choix, le jeu s’arrête dès qu’une décision vous attend, qu’un message du marché arrive, qu’une pièce ou une recherche est terminée, qu’une pièce est montée ou casse, et la semaine de chaque Grand Prix. Réglage propre à cet appareil.</p>
       </div>
       <div class="carte">
         <h3>Importer une sauvegarde</h3>
