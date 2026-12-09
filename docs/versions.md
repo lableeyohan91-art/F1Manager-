@@ -83,3 +83,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.73 | 09/12/2026 | `7b8017b` | Création de partie : noms des étapes sur téléphone, écurie absente à l'étape du manager |
 | 1.74 | 09/12/2026 | `bbe9fe1` | Visage du team principal, livrée APEX par défaut, moments forts, dates en jours, couleurs vert/orange/rouge |
 | 1.75 | 09/12/2026 | `4e77b88` | Visite de l'écurie par le directeur sportif (portraits), choix du second pilote avec rapports de recrutement, grille 2027, « Continuer » de 7 jours avec arrêts et réglage |
+| 1.76 | 09/12/2026 | `20804a8` | Choix du second pilote : offre pour la saison en cours par défaut, bandeau d'arrêt explicite |
