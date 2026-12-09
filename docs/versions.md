@@ -80,3 +80,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.70 | 09/12/2026 | `480e6e6` | Haas à 90 M€ d'apport (lot 3, économie), prix des moteurs clients conservé |
 | 1.71 | 09/12/2026 | `4d47f1d` | Accueil en vert citron avec la monoplace APEX (à l'essai) |
 | 1.72 | 09/12/2026 | `48a4561` | Création de partie refaite (fil des étapes, image du garage), départ Audi d'office |
+| 1.73 | 09/12/2026 | `7b8017b` | Création de partie : noms des étapes sur téléphone, écurie absente à l'étape du manager |
