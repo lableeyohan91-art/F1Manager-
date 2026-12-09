@@ -364,7 +364,13 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     if (!enCours) {
       const parti = monde.joueur?.baquet?.parti ? personneDe(monde, monde.joueur.baquet.parti) : undefined;
       const raison = parti ? `${nomDe(parti)} est parti avec l’ancien team principal${parti.statut === 'retraite' ? ', puis a pris sa retraite' : ''}. ` : '';
-      res.push({ type: 'baquet_libre', titre: `Choisir notre pilote ${annee}`, detail: `${raison}Le directeur sportif a étudié des profils : faites une offre à l’un d’eux, ou à un autre pilote libre.`, consequence: 'Le temps ne peut pas avancer tant qu’aucune offre n’est en cours.', urgente: true, bloquante: true, poste: 'pilote_titulaire' });
+      // Contrôle de nuit (09/12) : un pilote qui fait une contre-proposition n'a pas répondu ; le joueur doit le savoir ici même.
+      const contre = offresMarche(monde).find((o) => o.ecurie === idEcurie && o.poste === 'pilote_titulaire' && o.debut === annee && o.statut === 'contre_offre');
+      const cp = contre ? personneDe(monde, contre.personne) : undefined;
+      const detail = cp && contre
+        ? `${raison}${nomDe(cp)} fait une contre-proposition : il demande ${contre.salaireDemande ?? '?'} M€ par an (votre offre : ${contre.salaireMEUR} M€). Faites-lui une nouvelle offre, ou faites une offre à un autre pilote.`
+        : `${raison}Le directeur sportif a étudié des profils : faites une offre à l’un d’eux, ou à un autre pilote libre.`;
+      res.push({ type: 'baquet_libre', titre: `Choisir notre pilote ${annee}`, detail, consequence: 'Le temps ne peut pas avancer tant qu’aucune offre n’est en cours.', urgente: true, bloquante: true, poste: 'pilote_titulaire', ...(cp ? { personne: cp.id } : {}) });
     }
   }
   for (const c of contrats) {

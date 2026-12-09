@@ -56,6 +56,19 @@ describe('D-300 — baquet libéré à la prise de fonction', () => {
     expect(bloque()).toBe(false);
   });
 
+  it('contre-proposition : le choix reste bloquant et le dit (pilote, somme demandée)', () => {
+    const { m, moteur } = partie();
+    const tp = teamPrincipal(m, 'eq_audi')!;
+    expect(moteur.commandes.executer(m, { type: 'marche.offre', auteur: tp.id, source: 'exterieur', parametres: { ecurie: 'eq_audi', personne: 'per_okon', salaire: 2, duree: 1, debut: m.date.annee } }).ok).toBe(true);
+    const o = Object.values(table(m, TABLES.offres)).find((x) => (x as unknown as { personne: string }).personne === 'per_okon') as unknown as { statut: string; salaireDemande?: number };
+    o.statut = 'contre_offre'; o.salaireDemande = 9.5;
+    const d = decisionsEnAttente(m).find((x) => x.type === 'baquet_libre')!;
+    expect(d.bloquante).toBe(true);
+    expect(d.detail).toContain('Okon');
+    expect(d.detail).toContain('9.5 M€');
+    expect(d.personne).toBe('per_okon');
+  });
+
   it('le recrutement d’urgence ne pourvoit pas le baquet à la place du joueur avant la saison', () => {
     const { m } = partie();
     pourvoirPostes(m);

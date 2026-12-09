@@ -1794,5 +1794,9 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
   jusqu'au prochain Grand Prix ; le jeu s'arrête aussi quand une pièce ou une recherche est terminée, une découverte, une pièce montée,
   un incident ou une casse (D-301).
 
+### Corrigé
+- Si le pilote visé fait une contre-proposition, « Choisir notre pilote » le dit (nom, somme demandée) au lieu de redemander une offre
+  (trouvé par le contrôle de nuit du 09/12).
+
 ### Format
 - Sauvegarde au format 59 (migration depuis 58, sans changement des parties en cours).
