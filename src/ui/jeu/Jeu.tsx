@@ -104,7 +104,9 @@ export function Jeu() {
       grand_prix: 'Grand Prix couru.', fin_de_saison: 'Fin de saison.',
       fin_de_partie: 'Vous avez quitté votre poste : vous êtes sans poste et attendez des offres.', limite: 'Une saison s’est écoulée.', semaine: '',
     };
-    setMessage(textes[r.arret] || null);
+    // Contrôle de nuit (09/12) : le choix du second pilote (D-300) n'a pas de « ne pas répondre » ; le bandeau dit ce qui bloque.
+    const baquet = r.arret === 'bloquante' ? decisionsEnAttente(p.monde).find((d) => d.bloquante && d.type === 'baquet_libre') : undefined;
+    setMessage(baquet ? `❗ ${baquet.titre} : ${baquet.detail}` : textes[r.arret] || null);
     // Audit 10.10 : un échec de la sauvegarde automatique est signalé (avant : ignoré en silence).
     // Bilan joueur n°2 (30/11 : « 41 semaines perdues à la fermeture du navigateur ») : sauvegarde automatique après chaque Grand Prix
     // couru et au moins toutes les AUTOSAUVEGARDE_SEMAINES semaines, en plus de la fin de saison (avant : seulement une fois par an).

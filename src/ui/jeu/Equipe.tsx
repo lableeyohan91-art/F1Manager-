@@ -3,7 +3,7 @@ import { CarteStands } from './Gestion';
 import { useTelephone } from '../affichage';
 import { useState } from 'preact/hooks';
 import {
-  avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
+  baquetAuJoueur, placesLibres, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
   type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
@@ -376,7 +376,9 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
   const [n1, setN1] = useState(false);
   // D-216 (F) : une personne sans contrat peut arriver tout de suite (remplaçant d'urgence).
   const sansContrat = x.statut === 'libre' && !contratEmploi(m, x.id) && !contratSigne(m, x.id);
-  const [maintenant, setMaintenant] = useState(false);
+  // Contrôle de nuit (09/12) : pendant le choix du second pilote (D-300), l'offre vise la saison en cours par défaut ; une offre pour
+  // l'année suivante ne pourvoirait pas le baquet libéré.
+  const [maintenant, setMaintenant] = useState(sansContrat && baquetAuJoueur(m, e.id) && placesLibres(m, e.id, 'pilote_titulaire', m.date.annee) > 0);
   const refusStar = postesPossibles[0] === 'pilote_titulaire' ? motifRefusStar(m, x, e.id) : null;
   // D-219 bis : une star à la limite impose sa clause de sortie (présélectionnée ; on ne peut pas l'assouplir).
   const imposee = postesPossibles[0] === 'pilote_titulaire' ? clauseExigee(m, x, e.id) : null;

@@ -1797,6 +1797,8 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Corrigé
 - Si le pilote visé fait une contre-proposition, « Choisir notre pilote » le dit (nom, somme demandée) au lieu de redemander une offre
   (trouvé par le contrôle de nuit du 09/12).
+- Pendant ce choix, le formulaire d'offre vise la saison en cours par défaut (avant : l'année suivante, qui ne pourvoyait pas le baquet).
+- Le bandeau d'arrêt dit ce qui bloque (« Choisir notre pilote 2027 : … ») au lieu de proposer « ne pas répondre », impossible ici.
 
 ### Format
 - Sauvegarde au format 59 (migration depuis 58, sans changement des parties en cours).
