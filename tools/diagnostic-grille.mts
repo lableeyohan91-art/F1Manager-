@@ -28,7 +28,8 @@ for (let g = 1; g <= N; g++) {
     const tit = new Set(ps.filter((p) => p.statut === 'actif' && p.poste === 'pilote_titulaire').map((p) => `${p.ecurie}|${p.id}`));
     if (prec) parSaison.push([...tit].filter((x) => !prec!.has(x)).length);
     prec = tit;
-    for (const p of ps) if (SUIVIS.includes(p.nom) && p.statut !== 'retraite') ((niveaux[p.nom] ??= {})[m.date.annee] ??= []).push(eng.niveauMetier(p));
+    // Nuit du 09/12 : seulement tant qu'il est pilote (un reconverti en directeur sportif a un niveau de dirigeant, pas de pilote).
+    for (const p of ps) if (SUIVIS.includes(p.nom) && p.statut !== 'retraite' && p.poste.startsWith('pilote')) ((niveaux[p.nom] ??= {})[m.date.annee] ??= []).push(eng.niveauMetier(p));
   }
   changements.push(parSaison);
   process.stderr.write(`graine ${g}\n`);
