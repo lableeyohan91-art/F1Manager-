@@ -1638,3 +1638,11 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 - Corrélation entre l'ordre des voitures de 2027 et celui de 2036 (12 graines) : −0,31 → −0,04. Avant, l'ordre s'inversait (Mercedes
   1re → 9e en moyenne en 10 saisons).
 - Non atteint : écart 1re–dernière voiture toujours autour de 1,2 % (objectif 1,5 %). Rapport : `docs/rapports/campagne-p13/lot-1/`.
+
+## [Nouvelles couleurs, version 1.64] — 09/12/2026
+
+### Modifié
+- Palette de l'interface (porteur, 09/12) : fond **noir minuit** (#0B0B0C), texte **blanc pur** (#FFFFFF), accent **vert citron**
+  (#C6F432) pour les boutons principaux, les sélections et la ligne de son écurie. Le texte posé sur le vert citron est noir, pour rester
+  lisible. Les gris bleutés deviennent des gris neutres. Le rouge est gardé pour ce qui signale un danger : alertes, messages
+  bloquants, pneus tendres, falaise d'usure.

@@ -17,17 +17,17 @@
 
 /* Boutons : pastilles ; le bouton principal en capitales condensées. */
 .jeu .btn { border-radius: 999px; padding: 7px 16px; transition: background .15s, border-color .15s, transform .1s; }
-.jeu .btn:hover:not(:disabled) { border-color: #4a5260; }
+.jeu .btn:hover:not(:disabled) { border-color: #4a4a52; }
 .jeu .btn:active:not(:disabled) { transform: translateY(1px); }
-.jeu .btn.principal { font-family: var(--titre); text-transform: uppercase; letter-spacing: .06em; font-size: 1rem; background: linear-gradient(180deg, #ff2a1f, #c40500); box-shadow: 0 2px 10px rgba(225,6,0,.35); }
+.jeu .btn.principal { font-family: var(--titre); text-transform: uppercase; letter-spacing: .06em; font-size: 1rem; background: linear-gradient(180deg, #d4ff4a, #b2e01c); color: var(--sur-accent); border-color: #c6f432; box-shadow: 0 2px 12px rgba(var(--accent-rgb),.3); }
 .jeu .btn.danger { background: #5a1111; border-color: #8a1c1c; }
 
 /* Barre du haut : nom de l'écurie, indicateurs, Continuer. */
 .jeu-entete { gap: 8px; }
 .jeu-titre strong { font-family: var(--titre); text-transform: uppercase; letter-spacing: .06em; font-size: 1.1rem; }
 .indicateurs { display: flex; gap: 6px; margin-right: 6px; }
-.indicateur { display: flex; align-items: center; gap: 6px; background: #12161c; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 6px; white-space: nowrap; }
-.indicateur .ico { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #222934; font-size: .8rem; }
+.indicateur { display: flex; align-items: center; gap: 6px; background: #141416; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 6px; white-space: nowrap; }
+.indicateur .ico { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #232327; font-size: .8rem; }
 .indicateur strong { font-family: var(--titre); font-size: 1rem; letter-spacing: .03em; }
 .indicateur .ok { color: var(--green); } .indicateur .ko { color: #ff6b6b; }
 .jeu-avance .btn.principal { padding: 8px 22px; font-size: 1.05rem; }
@@ -46,12 +46,12 @@
 .jeu .etiquette { font-family: var(--titre); letter-spacing: .06em; }
 
 /* Dépêches des médias après une simulation (une à la fois, comme un fil d'actualité). */
-.depeches { position: fixed; inset: 0; z-index: 950; background: rgba(6,8,11,.78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: chargement-entree .25s ease forwards; }
+.depeches { position: fixed; inset: 0; z-index: 950; background: rgba(5,5,6,.8); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: chargement-entree .25s ease forwards; }
 .depeche { display: grid; grid-template-columns: 210px 1fr; width: min(820px, 100%); min-height: 220px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: surgit .3s ease; }
 .depeche-source { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; color: #fff; }
 .depeche-logo { font-family: var(--titre); font-weight: 700; font-size: 1.7rem; letter-spacing: .02em; line-height: 1; padding: 10px 14px; border: 2px solid rgba(255,255,255,.85); border-radius: 6px; }
 .depeche-source small { opacity: .85; }
-.depeche-corps { background: #171b22; padding: 22px 26px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.depeche-corps { background: #18181b; padding: 22px 26px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
 .depeche-corps h3 { margin: 0; font-family: var(--titre); font-size: 1.5rem; line-height: 1.15; }
 .depeche-corps p { margin: 0; color: #c9cfd8; }
 .depeche-pied { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
@@ -66,7 +66,7 @@
 .boite-liste { list-style: none; margin: 0; padding: 0; max-height: calc(70 * var(--vh)); overflow-y: auto; border-right: 1px solid var(--line); padding-right: 6px; }
 .boite-liste li { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 10px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.04); }
 .boite-liste li:hover { background: rgba(255,255,255,.04); }
-.boite-liste li.actif { background: rgba(225,6,0,.18); box-shadow: inset 3px 0 0 var(--accent); }
+.boite-liste li.actif { background: rgba(var(--accent-rgb),.14); box-shadow: inset 3px 0 0 var(--accent); }
 .boite-liste li.fort .boite-titre { font-weight: 700; }
 .boite-titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .boite-meta { display: flex; justify-content: space-between; gap: 6px; font-size: .78rem; }
@@ -75,7 +75,7 @@
 .boite-detail { padding: 4px 6px; animation: surgit .25s ease; }
 .boite-detail h3 { font-family: var(--titre); font-size: 1.6rem; line-height: 1.15; margin: 14px 0 8px; }
 .boite-detail p { color: #c9cfd8; line-height: 1.5; }
-.boite-source { display: flex; align-items: center; gap: 12px; border-radius: 12px; overflow: hidden; background: #1b2029; grid-template-columns: none; min-height: 0; box-shadow: none; animation: none; }
+.boite-source { display: flex; align-items: center; gap: 12px; border-radius: 12px; overflow: hidden; background: #1b1b1e; grid-template-columns: none; min-height: 0; box-shadow: none; animation: none; }
 .boite-source .depeche-source { padding: 10px 14px; align-self: stretch; }
 .boite-source .depeche-logo { font-size: 1.2rem; padding: 6px 10px; }
 @media (max-height: 500px) { .boite-messages { min-height: 0; } .boite-liste { max-height: calc(62 * var(--vh)); } .boite-detail h3 { font-size: 1.25rem; } }
@@ -86,7 +86,7 @@
 /* Réactions des supporters (dépêche « réseaux sociaux »). */
 .depeche.social .depeche-source { background: linear-gradient(160deg, #10324a, #1d8ac9); }
 .posts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: calc(46 * var(--vh)); overflow-y: auto; }
-.posts li { background: #1f252f; border-radius: 10px; padding: 7px 10px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.posts li { background: #1f1f23; border-radius: 10px; padding: 7px 10px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
 .posts strong { color: #5ec8e5; font-size: .82rem; grid-column: 1 / -1; }
 .posts span { font-size: .9rem; color: #e3e7ec; }
 .posts small { color: #ff7a8a; align-self: end; font-size: .75rem; }
@@ -101,13 +101,13 @@
 }
 
 /* Avant-course : objectif du sponsor titre. */
-.objectif-sponsor { margin: 10px 0 4px; background: rgba(16,19,26,.85); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.objectif-sponsor { margin: 10px 0 4px; background: rgba(17,17,19,.85); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
 .objectif-sponsor > strong { font-family: var(--titre); text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; }
 .objectif-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
-.objectif-option { display: flex; flex-direction: column; gap: 1px; align-items: flex-start; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--line); background: #10131a; color: var(--text); cursor: pointer; }
+.objectif-option { display: flex; flex-direction: column; gap: 1px; align-items: flex-start; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--line); background: #111113; color: var(--text); cursor: pointer; }
 .objectif-option span { font-weight: 700; } .objectif-option small { font-size: .72rem; }
 .objectif-option.actif { border-color: var(--yellow); }
 @media (max-height: 430px) { .objectif-option { padding: 3px 6px; } .choix-mode { padding: 8px 20px; } .cartes-mode { margin-top: 6px; } .carte-mode { padding: 8px 10px; } }
 
 /* Portraits (visages génériques, ou casque en attendant). */
-.portrait { border-radius: 50%; border: 2px solid; object-fit: cover; background: #222934; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.portrait { border-radius: 50%; border: 2px solid; object-fit: cover; background: #232327; flex: none; display: inline-flex; align-items: center; justify-content: center; }
