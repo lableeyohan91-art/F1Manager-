@@ -28,6 +28,7 @@ import { EcranCalendrier } from './Calendrier';
 import './jeu.css';
 import './theme.css';
 import { Depeches, nouvellesDepeches, reactionsSupporters, resultatGrandPrix, type Depeche } from './Depeches';
+import { NB_VISAGES_MANAGER, imageManager } from './Portrait';
 
 export type Ecran = 'tableau' | 'actualites' | 'equipe' | 'marche' | 'technique' | 'calendrier' | 'finances' | 'championnat' | 'circuits' | 'archives' | 'direction' | 'reglages';
 /**
@@ -228,6 +229,9 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
   const [nomManager, setNomManager] = useState('');
   const [nationalite, setNationalite] = useState('FRA');
   const [age, setAge] = useState(MANAGER_JOUEUR.age);
+  const [visage, setVisage] = useState(1);
+  const portrait = `manager-${String(visage).padStart(2, '0')}`;
+  const changerVisage = (d: number) => setVisage((v) => ((v - 1 + d + NB_VISAGES_MANAGER) % NB_VISAGES_MANAGER) + 1);
   const [choix, setChoix] = useState<string | null>(null);
   const [nomEcurieSaisi, setNomEcurieSaisi] = useState('');
   const [nomCourtSaisi, setNomCourtSaisi] = useState('');
@@ -304,7 +308,7 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
     const p = apercu.current;
     if (!p || !choix || !livree || !emplacement) return;
     if (!confirme && slots?.[emplacement]) { setEcraser(true); return; }
-    const r = commander(p, 'joueur.prendre_ecurie', { ecurie: choix, prenom, nom: nomManager, nationalite, age });
+    const r = commander(p, 'joueur.prendre_ecurie', { ecurie: choix, prenom, nom: nomManager, nationalite, age, portrait });
     if (!r.ok) { setErreur(r.motif); return; }
     const e = ecurieJoueur(p.monde)!;
     const prm: Record<string, unknown> = { ecurie: choix, livree };
@@ -404,8 +408,16 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string) => void
                   <p>{sousTitre}</p>
                 </div>
                 {etape !== 'voiture' && (
-                  <div class="carte-manager">
-                    {/* Refonte du 29/11 (porteur) : sans portrait. */}
+                  <div class="carte-manager avec-visage">
+                    {/* D-297 (porteur, 09/12) : visage du manager à choisir (remet en cause le « sans portrait » du 29/11). */}
+                    <img class="visage-manager" src={imageManager(portrait)} alt="" />
+                    {etape === 'manager' && (
+                      <div class="choix-visage">
+                        <button class="rond" aria-label="Visage précédent" onClick={() => changerVisage(-1)}>‹</button>
+                        <span>{visage}/{NB_VISAGES_MANAGER}</span>
+                        <button class="rond" aria-label="Visage suivant" onClick={() => changerVisage(1)}>›</button>
+                      </div>
+                    )}
                     <span class="poste-manager">Team principal <i>///</i></span>
                     <strong class="nom-manager">{prenom.trim() || 'Prénom'} {nomManager.trim() || 'Nom'}</strong>
                     <span class="drapeau-manager">{drapeau(nationalite)} {NATIONS.find((x) => x[0] === nationalite)?.[2] ?? nationalite}</span>

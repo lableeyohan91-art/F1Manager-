@@ -992,3 +992,13 @@ button.lien:hover { text-decoration: underline; }
 @media (max-width: 560px) { .creation-grille { grid-template-columns: minmax(0, 1fr); } .creation-titre p { display: none; } }
 .creation-grille { align-content: start; }
 .panneau-creation .voiture-livree { max-width: 100%; height: auto; display: block; }
+/* D-297 (porteur, 09/12) : visage du manager à droite de la carte, fondu vers le texte ; flèches pour en changer. */
+.creation .carte-manager.avec-visage { position: relative; overflow: hidden; min-height: 210px; padding-right: 46%; justify-content: center; }
+.visage-manager { position: absolute; right: 0; top: 0; height: 100%; width: 48%; object-fit: cover; object-position: center 20%; pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 35%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%); }
+.carte-manager.avec-visage > :not(.visage-manager) { position: relative; z-index: 1; }
+.choix-visage { position: absolute !important; right: 10px; bottom: 8px; display: flex; align-items: center; gap: 8px; font-size: .75rem; color: #fff;
+  background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 3px; }
+.choix-visage .rond { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(var(--accent-rgb), .7); background: rgba(10,11,12,.7); color: var(--accent);
+  font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0; }
+@media (max-width: 760px), (max-height: 520px) { .creation .carte-manager.avec-visage { min-height: 150px; } }

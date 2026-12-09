@@ -24,7 +24,11 @@ export const DELEGATION_STANDS_DEFAUT = true;
  * - durée du premier contrat (saisons).
  */
 /** Manager du joueur : couches cachées neutres, âge par défaut et bornes de l'âge choisi à la création (ans). */
-export const MANAGER_JOUEUR = { trait: 10, valeur: 10, competence: 12, age: 45, ageMin: 28, ageMax: 70, dureeContratAnnees: 3 };
+export const MANAGER_JOUEUR = {
+  trait: 10, valeur: 10, competence: 12, age: 45, ageMin: 28, ageMax: 70, dureeContratAnnees: 3,
+  /** D-297 : forme d'un visage de manager valide (« manager-01 »…) ; les images elles-mêmes sont dans l'interface. */
+  portrait: /^manager-\d{2}$/,
+};
 
 /** Budget de développement fixé par le joueur (commande `budget.developpement`) : borne haute en multiple du plafond budgétaire. */
 export const BUDGET_JOUEUR = { maxEnPartDuPlafond: 1 };

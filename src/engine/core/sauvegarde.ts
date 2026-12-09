@@ -453,6 +453,8 @@ const MIGRATIONS: Record<number, Migration> = {
   55: (m) => ({ ...m, versionFormat: 56 }),
   // D-277 : budget utile retenu pour l'année (champ facultatif, calculé au premier besoin).
   56: (m) => ({ ...m, versionFormat: 57 }),
+  // D-297 : visage choisi pour le manager du joueur (Personne.portrait, facultatif ; absent = visage attribué d'office) : rien à convertir.
+  57: (m) => ({ ...m, versionFormat: 58 }),
 };
 
 export function serialiser(monde: Monde): string {

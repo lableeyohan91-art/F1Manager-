@@ -50,6 +50,6 @@ describe('D-277 — budget de pièces', () => {
     sc.creerMoteur().avancer(m, 2);
     const migre = deserialiser(serialiser(m).replace(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":56'));
     expect(migre.versionFormat).toBe(VERSION_FORMAT);
-    expect(VERSION_FORMAT).toBe(57);
+    expect(VERSION_FORMAT).toBeGreaterThanOrEqual(57);
   }, 120_000);
 });

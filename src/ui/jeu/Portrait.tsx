@@ -24,9 +24,14 @@ const PRENOMS_FEMININS = new Set(('Aino Ana Anna Ashley Ava Beatriz Brooke Camil
 
 const hache = (x: string) => { let h = 11; for (const c of x) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
-type Visage = Pick<Personne, 'id' | 'poste'> & { prenom?: string };
+type Visage = Pick<Personne, 'id' | 'poste'> & { prenom?: string; portrait?: string };
+
+/** D-297 : visages proposés au joueur pour son manager (public/images/managers/manager-01 … manager-NN). */
+export const NB_VISAGES_MANAGER = 6;
+export const imageManager = (portrait: string) => `${import.meta.env.BASE_URL}images/managers/${portrait}.webp`;
 
 export function imagePortrait(p: Visage): string | null {
+  if (p.portrait) return imageManager(p.portrait);
   const metier = p.poste.startsWith('pilote') ? 'pilote' : 'personnel';
   const femme = !!p.prenom && PRENOMS_FEMININS.has(p.prenom);
   const l = VISAGES[metier][femme ? 'f' : 'h'];
@@ -38,6 +43,7 @@ export function imagePortrait(p: Visage): string | null {
 /** Portrait rond (ou casque), à la couleur de l'écurie. */
 export function Portrait({ p, couleur, taille = 40 }: { p: Visage | undefined; couleur?: string; taille?: number }) {
   const img = p ? imagePortrait(p) : null;
-  const style = { width: `${taille}px`, height: `${taille}px`, borderColor: couleur ?? 'var(--line)' };
+  // D-297 : les visages du manager sont en hauteur (buste) : le rond se centre sur le visage.
+  const style = { width: `${taille}px`, height: `${taille}px`, borderColor: couleur ?? 'var(--line)', ...(p?.portrait ? { objectFit: 'cover' as const, objectPosition: 'center 22%' } : {}) };
   return img ? <img class="portrait" src={img} alt="" style={style} loading="lazy" /> : <span class="portrait casque" style={{ ...style, fontSize: `${taille * 0.55}px` }} aria-hidden="true">⛑</span>;
 }

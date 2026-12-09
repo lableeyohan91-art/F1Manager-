@@ -228,6 +228,11 @@ export interface Personne {
   id: string;
   /** Phase 10 : le manager incarné par le joueur (ses décisions ne sont jamais prises par l'IA). */
   joueur?: boolean;
+  /**
+   * D-297 : visage choisi par le joueur pour son manager (« manager-01 » à « manager-NN », images de l'interface). Affichage seulement :
+   * lu par l'interface (portrait), par aucune formule du moteur. Absent = visage attribué d'office.
+   */
+  portrait?: string;
   /** Audit des phases 10–11 : dernier départ d'une écurie (hors échéance normale), lu par le refus d'y revenir aussitôt. */
   dernierDepart?: { organisation: string; annee: number; motif: string };
   /** Phase 11 : image publique (−100 à 100, absente = 0). Lue par la valeur commerciale et les candidats (via l'écurie). */
