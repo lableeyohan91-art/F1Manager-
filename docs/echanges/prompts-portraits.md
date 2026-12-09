@@ -30,3 +30,21 @@ Envoyez-les avec leur nom de fichier : je les recadre, les compresse et les bran
 
 Le visage suit le prénom ; au départ d'une partie, 15 membres du personnel ont un prénom féminin et un seul visage de femme existe.
 Même prompt que B, femmes de 30 à 65 ans, origines variées, avec ou sans lunettes ou casque audio.
+
+## E. Portraits du manager à choisir (09/12) — manager-01.png à manager-08.png
+
+Porteur, 09/12 : un choix de visage pour le team principal, sur la carte de gauche de l'écran « Votre manager » (remet en cause le
+« sans portrait » du 29/11, à la demande du porteur). Images propres au manager, distinctes des visages du personnel.
+
+> Portrait d'un team principal d'écurie de Formule 1, **personnage inventé**, ne ressemblant à aucune personne réelle. Cadrage buste
+> (tête et épaules, haut du torse), tourné de trois quarts vers la droite, regard au loin, air déterminé et calme. Veste d'équipe
+> softshell noire, col montant, fines bandes vert citron (#c6f432) sur les épaules, **aucun logo, aucun texte, aucune marque**.
+> Lumière de fin de journée venant de la gauche (orangé chaud) et contre-jour froid vert citron sur le côté droit du visage, comme dans un
+> garage de circuit le soir. **Fond transparent** (PNG). Style : illustration réaliste de jeu vidéo de course, détaillée, netteté sur le
+> visage. Format portrait 1024 × 1536. Aucun texte.
+> Une image par personnage, en variant : 1. homme 45 ans, européen, cheveux bruns courts, barbe de trois jours ; 2. femme 40 ans,
+> européenne, cheveux châtains attachés ; 3. homme 55 ans, cheveux gris, lunettes fines ; 4. homme 38 ans, origine africaine, crâne rasé ;
+> 5. femme 50 ans, origine asiatique, carré noir ; 6. homme 60 ans, origine latino-américaine, cheveux poivre et sel, moustache ;
+> 7. femme 35 ans, origine moyen-orientale, cheveux longs bruns ; 8. homme 32 ans, cheveux blonds, rasé de près.
+
+Envoyez-les avec leur nom de fichier (manager-01 à manager-08) : je les recadre, les compresse et les branche.
