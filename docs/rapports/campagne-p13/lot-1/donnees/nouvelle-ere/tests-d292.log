@@ -1,0 +1,10 @@
+
+ RUN  v4.1.12 /home/user/f1manager-
+
+
+ Test Files  96 passed (96)
+      Tests  760 passed (760)
+   Start at  09:28:33
+   Duration  1171.88s (transform 8.26s, setup 0ms, import 29.42s, tests 3473.09s, environment 10ms)
+
+code 0

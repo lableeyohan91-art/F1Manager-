@@ -1646,3 +1646,15 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
   (#C6F432) pour les boutons principaux, les sélections et la ligne de son écurie. Le texte posé sur le vert citron est noir, pour rester
   lisible. Les gris bleutés deviennent des gris neutres. Le rouge est gardé pour ce qui signale un danger : alertes, messages
   bloquants, pneus tendres, falaise d'usure.
+
+## [Nouvelle ère plus marquée, version 1.65] — 09/12/2026
+
+### Modifié
+- La meilleure voiture possible monte plus haut (plafond du savoir 14 → 18 points), mais s'atteint plus lentement (D-292).
+- À chaque grande réforme, les voitures perdent deux fois plus (coupe 3 → 6 points × intensité) : une nouvelle ère rebat
+  vraiment les cartes (D-292, remise en cause de D-171 et de D-175).
+
+### Mesuré
+- 30 graines × 10 saisons, comparé à la 1.64 : écart 1re–dernière voiture 1,24 → 1,49 % (objectif 1,5 %, atteint une saison
+  sur deux), écuries victorieuses 6,0 → 5,7 par saison. Défavorable : dominations 9 → 13 %, dernière écurie qui marque
+  83 → 76 %. Rapport : `docs/rapports/campagne-p13/lot-1/nouvelle-ere.md`.
