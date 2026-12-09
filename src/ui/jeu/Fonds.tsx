@@ -21,8 +21,8 @@ export const FONDS: Record<string, string[]> = {
   circuits: ['piste', 'pluie', 'depart'],
   direction: ['conseil', 'reglement'],
   reglages: ['bureau-nuit'],
-  course: ['muret', 'stand-nuit', 'stand-crepuscule'],
-  qualif: ['depart', 'piste'],
+  course: ['stand-depart', 'muret', 'stand-nuit', 'stand-crepuscule'],
+  qualif: ['stand-depart', 'depart', 'piste'],
   fin: ['conseil'],
 };
 
@@ -34,7 +34,7 @@ const DECORS = new Set(['cir_spa', 'cir_albert', 'cir_austin', 'cir_bakou', 'cir
 export const imageDecor = (circuit: string) => (DECORS.has(circuit) ? `${import.meta.env.BASE_URL}images/circuits/${circuit}.webp` : null);
 
 /** Images de l'écran de chargement (action et piste). */
-const CHARGEMENT = ['piste', 'stand-nuit', 'pluie', 'depart', 'stand-crepuscule', 'muret', 'atelier', 'soufflerie-nuit', 'stand-jour', 'paddock'];
+const CHARGEMENT = ['stand-depart', 'piste', 'stand-nuit', 'pluie', 'depart', 'stand-crepuscule', 'muret', 'atelier', 'soufflerie-nuit', 'stand-jour', 'paddock'];
 
 const CONSEILS = [
   'Une offre sans réponse expire au bout de 8 semaines.',
