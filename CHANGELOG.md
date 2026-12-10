@@ -1848,3 +1848,14 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
   campagne d'équilibrage (joueur face à l'IA).
 
 Interface seulement : moteur et format de sauvegarde inchangés.
+
+## [Pause de la visite pendant le choix du pilote, version 1.79] — 10/12/2026
+
+### Modifié
+- **Visite du directeur sportif** (porteur : « ça va trop vite, laisse-nous choisir le pilote et après on passe au bureau ») : après
+  la liste de tous les pilotes, la visite se met en pause. La grande tuile devient un petit bandeau en bas à droite (« Prends ton
+  temps… ») et l'écran reste entièrement utilisable : rapports, fiches, offres. Le bouton « Montre-moi le bureau › » reprend la visite
+  (bureau, technique, calendrier, finances, messages) ; il s'active dès qu'une offre est partie (avant, le temps ne peut de toute façon
+  pas avancer). « Passer la visite » reste possible. 17 étapes avec un baquet à pourvoir (8 sans, inchangé).
+
+Interface seulement : moteur et format de sauvegarde inchangés.

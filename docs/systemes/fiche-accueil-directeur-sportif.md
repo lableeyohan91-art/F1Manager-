@@ -199,3 +199,12 @@ ouvrent la fiche du premier profil étudié si le joueur a cliqué « Suivant »
 page (un contour posé sur la case elle-même était coupé par les colonnes qui défilent, sur téléphone). La bulle de réponse est retenue par
 l'appareil (pas dans la sauvegarde). Tests : `tests/visite-tutoriel.test.ts` ; contrôle dans le navigateur (PC 1366 × 768, téléphone
 844 × 390) : parcours complet, avance automatique aux trois actions, bulle « refus » et bulle « accord » vues, aucune erreur.
+
+### 7.5 Pause avant le bureau (D-305, 1.79)
+
+Porteur (10/12) : « ça va trop vite, laisse-nous choisir le pilote et après on passe au bureau ». Après l'étape « tous les pilotes sont
+dans cette liste », la visite se met en pause : un bandeau compact (visage du directeur sportif, une phrase, trois boutons : « ‹ »,
+« Passer la visite », « Montre-moi le bureau › ») remplace la tuile, en bas à droite, sans assombrir l'écran. Le joueur lit les
+rapports, ouvre les fiches et envoie ses offres librement. La suite n'est possible qu'une fois une offre partie (sinon le bouton
+indique « Offre à envoyer… »). Contrôle dans le navigateur (téléphone 844 × 390 sans offre : bouton inactif ; PC 1366 × 768 avec offre :
+reprise sur « Ici, c'est ton bureau »), aucune erreur.
