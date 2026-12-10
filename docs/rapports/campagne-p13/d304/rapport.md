@@ -125,7 +125,16 @@ Points de l'IA par saison, avant puis après :
   - `donnees/delegation-18-graines.txt`.
 - Trésorerie : aucun écart systématique entre variantes. PASSIF garde le plus d'argent parce qu'il ne dépense rien.
 
-## 6. Ce qui reste à décider (porteur)
+## 6. Tests et taille des sauvegardes
+
+- Suite complète : 784 tests passent.
+  - 2 tests ont dépassé leur limite de temps parce que la machine faisait tourner la mesure en même temps. Relancés seuls, ils passent.
+  - 1 vrai écart : la sauvegarde de 10 saisons (graine 3) pèse 6,36 Mo, contre 6,22 Mo avant la correction, sur le même monde, et une limite de 6,3 Mo.
+- La correction n'enregistre aucune donnée nouvelle. La différence vient du déroulé de la partie : relations +0,07 Mo, articles +0,01 Mo, contrats et souvenirs.
+- Limite relevée à 6,45 Mo, comme lors des relèvements précédents.
+- **Défavorable** : la marge de taille se réduit encore. L'optimisation des sauvegardes notée en phase 6b reste à faire.
+
+## 7. Ce qui reste à décider (porteur)
 
 - **Point 3 de D-304 : l'objectif de +10 % pour le joueur qui suit les conseils.**
   - Situation : environ +3 % mesuré.

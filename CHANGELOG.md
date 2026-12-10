@@ -1859,3 +1859,21 @@ Interface seulement : moteur et format de sauvegarde inchangés.
   pas avancer). « Passer la visite » reste possible. 17 étapes avec un baquet à pourvoir (8 sans, inchangé).
 
 Interface seulement : moteur et format de sauvegarde inchangés.
+
+## [Batterie pleine sans pénalité, version 1.80] — 10/12/2026
+
+### Modifié
+- **Batterie (D-304)** : « Récupération légère » et « Récupération » ne coûtent plus de temps quand la batterie est pleine. Le coût
+  de rythme est proportionnel à la part de recharge supplémentaire qui rentre vraiment dans la batterie (pleine : rien ; vide : coût
+  entier). Même règle pour le joueur et l'IA, aucun coefficient changé. L'écran de course affiche « Batterie pleine » (onglet Batterie)
+  et « ⚡ pleine » sur la fiche du pilote.
+- Mesure avant/après (Haas, 6 graines × 20 GP) : gérer la batterie au feeling en plus des conseils coûtait −0,29 place par course,
+  il coûte −0,14 ; le piège est réduit, pas supprimé. Haas marque un peu moins de points dans tous les profils (la correction profite
+  aussi aux autres écuries). Rapport : `docs/rapports/campagne-p13/d304/rapport.md`.
+- **Enquête délégation** : l'écart du joueur qui délègue tout face à l'IA vient du plan simple des courses simulées (D-262, voulu) ;
+  accepter les propositions de remplacement du personnel ne change rien. Outil `tools/apparie-delegation.py`, variante `DELEGUE_OUI`
+  dans `tools/joueur-contre-ia.mts`.
+- Test : limite de taille de la sauvegarde de 10 saisons relevée de 6,3 à 6,45 Mo (6,36 Mo mesurés, 6,22 avant ; aucune donnée
+  ajoutée, le déroulé de la partie change).
+
+Format de sauvegarde inchangé.
