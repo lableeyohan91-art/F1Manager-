@@ -119,3 +119,18 @@ calage visera un effet du même ordre que les consignes de pneus, pas plus.
 3. ~~Panne sèche~~ : **pas de panne** (porteur, 04/12). Une voiture qui a trop poussé lève le pied, comme aujourd'hui. Dès que le calcul
    de carburant devient négatif (l'essence restante ne suffit plus pour finir au rythme actuel), l'ingénieur prévient : « On devrait
    faire attention à l'essence. » C'est une information, pas un ordre (D-262).
+
+## 8. D-304 (10/12) : « Récupération légère » gratuite quand la batterie est pleine
+
+Constat du lot 5 (`docs/rapports/campagne-p13/lot-5/rapport.md`, §3) : en « Récupération légère », le pilote levait le pied à chaque
+tour (+0,25 % du tour), **même batterie pleine**, alors qu'il n'y avait rien à recharger. Piège caché pour le joueur.
+
+Règle nouvelle (moteur de course, `partUtileRecuperation`) : le coût de rythme d'un mode de récupération (légère ou forte) est
+multiplié par la **part utile** de la recharge en plus :
+
+- part utile = (place libre dans la batterie − recharge normale du tour) ÷ (recharge en plus du mode), bornée entre 0 et 1 ;
+- batterie pleine (ou presque, la recharge normale suffit) : **0**, aucun coût ;
+- batterie basse : **1**, coût entier, comme avant.
+
+Aucun coefficient nouveau. Même règle pour l'IA et le joueur. À l'écran (consignes de course, onglet Batterie, et carte du pilote en
+direct) : « Batterie pleine ». Mesure avant/après : rapport D-304.

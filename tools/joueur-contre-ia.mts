@@ -65,7 +65,7 @@ for (let g = g0; g < g0 + ng; g++) {
     for (const d of DOMAINES) eng.executerCommandeJoueur(mo, m, { type: 'joueur.deleguer', auteur: tp, parametres: { ecurie: ID, domaine: d, actif: V !== 'PASSIF' } });
   }
   const saisons: any[] = [];
-  const vus = new Set<string>(); const courses2: any[] = [];
+  const vus = new Set<string>(); const courses2: any[] = []; const propVues = new Set<string>();
   let ordresTotal = 0, courses = 0;
   const debut = m.date.annee;
   while (m.date.annee < debut + S) {
@@ -92,6 +92,15 @@ for (let g = g0; g < g0 + ng; g++) {
       const tp = eng.teamPrincipal(m, ID)?.id;
       if (choix && tp) eng.executerCommandeJoueur(mo, m, { type: 'equipe.binome', auteur: tp, parametres: { ecurie: ID, pilote: p.id, ingenieur: choix.id } });
     }
+    // D-304 (enquête délégation) : propositions de remplacement du personnel (D-216 B2) laissées par l'équipe déléguée. DELEGUE n'y
+    // répond jamais (« sans réponse, rien ne change ») ; DELEGUE_OUI les accepte toutes, chaque semaine.
+    const ecJ = m.tables['ecuries'][ID] as any;
+    for (const pp of [...(ecJ?.propositionsPersonnel ?? [])]) {
+      const cle = `${pp.annee}:${pp.poste}:${pp.personne}`;
+      if (!propVues.has(cle)) propVues.add(cle);
+      const tp = eng.teamPrincipal(m, ID)?.id;
+      if (V === 'DELEGUE_OUI' && tp) eng.executerCommandeJoueur(mo, m, { type: 'personnel.proposition', auteur: tp, parametres: { ecurie: ID, poste: pp.poste, accepter: true } });
+    }
     mo.avancerUneSemaine(m);
     // 03/12 (porteur : progression course par course) : chaque Grand Prix couru, places des deux pilotes, rang constructeurs après la
     // course et rang de la voiture sur le circuit.
@@ -114,7 +123,7 @@ for (let g = g0; g < g0 + ng; g++) {
       }
     }
   }
-  sortie.push({ graine: g, ecurie: ID, variante: V, saisons, ordresParCourse: courses ? ordresTotal / courses : 0, courses: courses2, joueur: m.joueur?.etat ?? null });
+  sortie.push({ graine: g, ecurie: ID, variante: V, saisons, ordresParCourse: courses ? ordresTotal / courses : 0, propositionsPersonnel: propVues.size, courses: courses2, joueur: m.joueur?.etat ?? null });
   console.error(`graine ${g} terminée`);
 }
 console.log(JSON.stringify(sortie));
