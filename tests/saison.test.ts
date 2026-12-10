@@ -73,7 +73,9 @@ describe('Phase 3 — saison abstraite', () => {
     // bornés par l'élagage), usure mécanique (état par voiture, pénalités publiques) : 5,358 Mo mesurés ; limite relevée à 5,4 Mo.
     // D-249 : deux recruteurs par écurie et leur réservoir (personnes, contrats, relations avec leurs collègues, bornées comme les autres) :
     // 5,67 Mo mesurés ; limite relevée à 5,8 Mo.
-    expect(serialiser(m).length).toBeLessThan(5_800_000);
+    // D-302 : 22 ingénieurs de piste et leur vivier (personnes, contrats, relations, souvenirs, bornés comme les autres) et la table des
+    // binômes : 6,22 Mo mesurés ; limite relevée à 6,3 Mo (hausse signalée dans docs/rapports/2026-12-10-ingenieurs-piste-lot1.md).
+    expect(serialiser(m).length).toBeLessThan(6_300_000);
     // 04/12 : la simulation de 10 saisons prend désormais ≈ 80 s seule (course tour par tour, projections du muret) ; avec 90 s, le test
     // dépassait quand toute la suite tourne en parallèle. Limite relevée à 180 s (pas de ralentissement mesuré : +3 % avec le correctif
     // des projections).

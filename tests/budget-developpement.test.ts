@@ -36,6 +36,9 @@ describe('Rapport de joueur externe — budget de développement', () => {
     // Les deux budgets dépassent la place sous le plafond : le budget utilisable est le même, aux frais fixes près, qui divergent un peu
     // d'une partie à l'autre (embauches, recruteurs D-249) : tolérance 0,5 M€.
     expect(haut.utile).toBeGreaterThanOrEqual(bas.utile - 0.5);
-    expect(haut.pieces).toBeGreaterThanOrEqual(bas.pieces);
+    // 10/12 (D-302) : les deux budgets donnent le même budget utilisable, donc le nombre de pièces ne diffère que par le hasard des deux
+    // parties (mesuré, graines 1 à 3 : avant 87/89, 81/81, 85/85 ; après 93/91, 79/79, 84/84). Tolérance de 3 pièces : le défaut
+    // surveillé (moitié moins de pièces avec plus de budget) reste détecté.
+    expect(haut.pieces).toBeGreaterThanOrEqual(bas.pieces - 3);
   }, 900_000); // mesuré le 29/11 : ancien code 52 pièces à 110 M€ contre 26 à 185 M€ ; corrigé 53 contre 57
 });

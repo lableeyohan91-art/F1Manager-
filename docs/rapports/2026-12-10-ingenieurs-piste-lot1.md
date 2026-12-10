@@ -70,3 +70,14 @@ moins de 0,05 %). Un pilote **sans ingénieur** (1,3) perd ≈ 0,02 % du tour de
 
 Toutes les valeurs (`src/engine/balance/ingenieurs.ts`) sont provisoires (D-120) : effet ±25 %, pénalité sans ingénieur ×1,3, gain de
 synergie 2 par Grand Prix, érosion de 20 % par saison de séparation.
+
+## 6. Tests ajustés (suite complète : 775/780 au premier passage, puis 780/780)
+
+| Test | Cause | Ajustement |
+| --- | --- | --- |
+| `baquet-libere` (format) | le format passe de 59 à 60 | compare au format courant |
+| `saison` (taille après 10 saisons) | 6,22 Mo pour une limite de 5,8 Mo (hausse du §4) | limite relevée à 6,3 Mo, comme pour les recruteurs (D-249) |
+| `budget-developpement` | les deux budgets testés ont le même budget utilisable : seul le hasard sépare le nombre de pièces (graines 1 à 3, avant : 87/89, 81/81, 85/85 ; après : 93/91, 79/79, 84/84) | tolérance de 3 pièces ; le défaut surveillé (moitié moins de pièces) reste détecté |
+| `sponsoring` (2 tests) | avec les tirages décalés, Audy fait un vrai podium en mai 2028 et a déjà eu l'opération de la saison (une seule par saison) | le scénario retire cette opération avant de tester le mécanisme |
+
+Aucun de ces échecs ne venait d'un défaut du jeu.

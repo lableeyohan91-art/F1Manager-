@@ -255,6 +255,9 @@ describe('Phase 11c — opérations exceptionnelles', () => {
         signerSponsor(m, s, e, 'principal', 10, 2028, false);
       }
     }
+    // Scénario : aucune opération encore proposée à la petite écurie cette saison (10/12 : depuis D-302, Audy fait un vrai podium en
+    // mai 2028 avec cette graine et a déjà eu l'opération de la saison, une seule par saison ; on la retire pour tester le mécanisme).
+    for (const o of operationsSponsors(m, petite.id)) if (o.proposeeLe.annee === 2028) delete table(m, TABLES.operationsSponsors)[o.id];
     const saison = table(m, TABLES.saisons)['ssn_2028'] as unknown as Saison;
     const gps = saison.calendrier.map((id) => table(m, TABLES.grandsPrix)[id] as unknown as GrandPrix).filter((g) => g.termine);
     return { m, moteur, petite, autrePetite, grande, gps, tp: teamPrincipal(m, petite.id)! };

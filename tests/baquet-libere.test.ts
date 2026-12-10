@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   creerScenarioGrille2026, decisionsEnAttente, deserialiser, executerCommandeJoueur, pourvoirPostes, serialiser, table, TABLES, teamPrincipal,
-  type Monde, type Personne,
+  type Monde, type Personne, VERSION_FORMAT,
 } from '../src/engine';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 import { BAQUET_LIBERE } from '../src/engine/balance/joueur';
@@ -91,6 +91,6 @@ describe('D-300 — baquet libéré à la prise de fonction', () => {
     ancien.entete.versionFormat = 58;
     ancien.monde.versionFormat = 58;
     delete ancien.monde.joueur['baquet'];
-    expect(deserialiser(JSON.stringify(ancien)).versionFormat).toBe(59);
+    expect(deserialiser(JSON.stringify(ancien)).versionFormat).toBe(VERSION_FORMAT); // D-302 : format 60 depuis
   });
 });
