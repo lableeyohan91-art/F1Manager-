@@ -549,7 +549,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                 {v.enCourse && tb && (
                   <div class="ce-resume">
                     <span title="Carburant jusqu'à l'arrivée avec la consigne en cours" class={tb.carburantMargeTours >= 0 ? 'ok' : 'ko'}>⛽ {tb.carburantMargeTours >= 0 ? '+' : ''}{tb.carburantMargeTours.toLocaleString('fr-FR')} t.</span>
-                    <span title="Batterie">⚡ {Math.round((100 * tb.batterie.reserve) / tb.batterie.max)} %</span>
+                    <span title="Batterie">⚡ {tb.batterie.reserve >= tb.batterie.max ? 'pleine' : `${Math.round((100 * tb.batterie.reserve) / tb.batterie.max)} %`}</span>
                   </div>
                 )}
               </div>

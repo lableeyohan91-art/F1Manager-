@@ -158,7 +158,8 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
       )}
       {onglet === 'batterie' && (
         <>
-          <div class="cc-batterie"><span class="cc-jauge"><span style={{ width: `${batterie}%` }} /></span><strong>{batterie} %</strong><span class="petit muted">{toursDepense(v.reserve)} tour{toursDepense(v.reserve) > 1 ? 's' : ''} de dépense</span></div>
+          <div class="cc-batterie"><span class="cc-jauge"><span style={{ width: `${batterie}%` }} /></span><strong>{batterie} %</strong><span class="petit muted">{toursDepense(v.reserve)} tour{toursDepense(v.reserve) > 1 ? 's' : ''} de dépense</span>{batterie >= 100 && <span class="eff bon">Batterie pleine</span>}</div>
+          {batterie >= 100 && <p class="petit muted">Batterie pleine : en « Récupération légère », le pilote ne lève pas le pied (rien à reprendre), donc ne perd pas de temps. Il ne ralentit que lorsqu’il y a de l’énergie à recharger.</p>}
           <ul class="cc-liste sans-points">
             {BATTERIES.map((x) => {
               const k = CONSIGNES.batterie[x.id];

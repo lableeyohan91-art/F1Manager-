@@ -206,6 +206,18 @@ function recharge(p: Partant): number {
   return PISTE.rechargeParTour * (en < 0 ? 1 - en : 1) * (1 + (p.energieMoteur ?? 0));
 }
 
+/**
+ * D-304 (lot 5, piège de la batterie) — part utile d'un mode de récupération (« Récupération légère », récupération forte) : le pilote ne
+ * lève le pied que pour l'énergie qu'il peut vraiment reprendre en plus de la recharge normale. Batterie pleine : 0 (aucun coût de rythme) ;
+ * presque pleine : coût au prorata. Avant : +0,25 % du tour à chaque tour, même batterie pleine.
+ */
+export function partUtileRecuperation(reserve: number, p: Partant): number {
+  const enMode = recharge(p), normale = PISTE.rechargeParTour * (1 + (p.energieMoteur ?? 0)), bonus = enMode - normale;
+  if (bonus <= 0) return 1;
+  const place = Math.max(0, RESSOURCES.reserveBatterie - Math.max(0, reserve));
+  return Math.max(0, Math.min(1, (place - normale) / bonus));
+}
+
 /** D-267 : recharge de fin de tour, bornée à la réserve ; l'énergie reprise rembourse d'abord la dette de la Dépense. */
 function rechargerBatterie(v: EtatVoiture, p: Partant): void {
   const avant = Math.max(0, v.reserve);
@@ -314,7 +326,7 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
   // D-234 : déploiement continu tant que la réserve couvre la dépense du tour ; récupération : on lève le pied pour recharger.
   const mb = p.consignes.batterie, kb = CONSIGNES.batterie[mb];
   v.deploie = mb === 'deploiement' && v.reserve >= kb.energie;
-  let rythmeBatterie = mb === 'conservatrice' || mb === 'recuperation' ? kb.rythme : v.deploie ? kb.rythme : 0;
+  let rythmeBatterie = mb === 'conservatrice' || mb === 'recuperation' ? kb.rythme * partUtileRecuperation(v.reserve, p) : v.deploie ? kb.rythme : 0;
   // D-267 : reprendre l'énergie vidée par la Dépense coûte du temps, quel que soit le mode (dette d'énergie, RESSOURCES.coutDettePct).
   if (mb !== 'deploiement' && (v.detteEnergie ?? 0) > 0)
     rythmeBatterie += RESSOURCES.coutDettePct * Math.min(v.detteEnergie!, recharge(p), Math.max(0, RESSOURCES.reserveBatterie - v.reserve));
