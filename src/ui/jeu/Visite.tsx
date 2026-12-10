@@ -57,6 +57,11 @@ interface Etape {
    * réduite à un bandeau discret ; le joueur choisit son pilote à son rythme, puis demande la suite (une offre doit être partie).
    */
   pause?: boolean;
+  /**
+   * D-312 : étape montrée dans le bandeau discret de la pause (le joueur garde la main) ; elle passe seule à la suivante quand l'action
+   * attendue est faite (`attendre`).
+   */
+  discret?: boolean;
 }
 
 const avecBaquet = (c: Contexte) => !!c.baquet;
@@ -72,16 +77,13 @@ export const ETAPES_VISITE: Etape[] = [
   // inventé.
   { ecran: 'tableau', scene: 'moments/moments-07', texte: (c) => `Salut ${c.prenom}, bienvenue chez ${c.ecurie} ! Moi, c'est ${c.ds}, ${c.titre} : le dimanche, je serai à côté de toi au muret. ${c.ancien ? `Tu arrives en pleine tempête : le conseil vient de remercier ton prédécesseur, et c'est à toi qu'il confie les clés.` : `Le propriétaire t'a confié les clés.`} Je te fais le tour du propriétaire ?` },
   // --- D-303 : le choix du pilote, guidé.
-  { si: avecBaquet, scene: 'moments/moments-07', texte: (c) => `Côté pilotes, il y a urgence : ${!c.baquet!.parti ? 'un baquet est vide' : `le contrat de ${c.baquet!.parti} était lié à la présence de ton prédécesseur : il est parti avec lui${c.baquet!.retraite ? ' et en a profité pour raccrocher le casque' : ', pour de bon'}`}. ${c.baquet!.coequipier ? `Il nous reste ${c.baquet!.coequipier}. ` : ''}La première chose à faire, c'est donc de choisir ton pilote.` },
-  { ecran: 'marche', si: avecBaquet, cible: 'rapports', texte: (c) => `L'équipe de recrutement t'a préparé des rapports sur ${c.baquet!.profils.length > 1 ? `${c.baquet!.profils.length} pilotes` : 'un pilote'}, étudiés à fond. Chacun a sa lettre de recommandation, de A (on fonce) à D (bof).` },
-  { ecran: 'marche', si: (c) => (c.baquet?.profils.length ?? 0) > 1, cible: 'rapports-onglets', attendre: 'onglet', texte: () => `Chaque ligne est un pilote, avec sa lettre. Clique sur un nom : son rapport complet s'ouvre dans une fenêtre.` },
-  { ecran: 'marche', si: avecBaquet, cible: 'rapport', rapportParDefaut: true, texte: () => `Comment lire un rapport : le niveau d'aujourd'hui, le potentiel (avec sa marge : on n'est jamais sûr à 100 %), les + et les −, et à droite la comparaison avec nos pilotes. Les flèches en haut passent d'un pilote à l'autre. Regarde aussi la situation : libre tout de suite, ou sous contrat ailleurs (il faudra payer son écurie).` },
-  { ecran: 'marche', si: avecBaquet, cible: 'faire-offre', rapportParDefaut: true, attendre: 'fiche', texte: () => `Un profil te plaît ? Clique sur « Faire une offre » : ça ouvre sa fiche.` },
-  { si: avecBaquet, cible: 'fiche', ficheParDefaut: true, texte: () => `Sa fiche : son niveau sur 20, le potentiel estimé par nos ingénieurs, sa situation et sa valeur sur le marché, c'est-à-dire à peu près le salaire qu'il attend.` },
-  { si: avecBaquet, cible: 'formulaire-offre', ficheParDefaut: true, texte: () => `Ton offre : le salaire par an et la durée du contrat. Il compare ton offre à ce qu'il vaut : trop bas, il refuse ou fait une contre-proposition. Promettre le statut de n°1 peut le convaincre, mais il faudra tenir parole.` },
-  { si: avecBaquet, cible: 'envoyer-offre', ficheParDefaut: true, attendre: 'offre', texte: () => `Quand tu es prêt, envoie l'offre. La réponse viendra dans les semaines qui suivent.` },
-  { ecran: 'marche', si: avecBaquet, cible: 'cibles', texte: (c) => `${c.baquet!.offre ? `Offre envoyée à ${c.baquet!.offre}. ` : ''}Tu as quelqu'un d'autre en tête ? Tous les pilotes sont dans cette liste : tu peux faire une offre à n'importe lequel, même en dehors de nos rapports.` },
-  { si: avecBaquet, pause: true, texte: (c) => c.baquet!.offre ? `Prends ton temps : compare les rapports, fais d'autres offres si tu veux. Quand tu es prêt, je te montre ton bureau.` : `Prends ton temps pour choisir ton pilote : lis les rapports, ouvre les fiches, puis envoie ton offre. Ensuite, je te montre ton bureau.` },
+  { si: avecBaquet, scene: 'moments/moments-07', texte: (c) => `Côté pilotes, il y a urgence : ${!c.baquet!.parti ? 'un baquet est vide' : `le contrat de ${c.baquet!.parti} était lié à la présence de ton prédécesseur : il est parti avec lui${c.baquet!.retraite ? ' et en a profité pour raccrocher le casque' : ', pour de bon'}`}. ${c.baquet!.coequipier ? `Il nous reste ${c.baquet!.coequipier}. ` : ''}Première chose à faire : choisir ton pilote. L'équipe de recrutement a étudié à fond ${c.baquet!.profils.length > 1 ? `${c.baquet!.profils.length} pilotes` : 'un pilote'} pour toi : je t'emmène voir leurs rapports.` },
+  // D-312 (porteur, 10/12 : « trop d'étapes ; 3 maximum avant de pouvoir cliquer ; laisser le joueur consulter les profils, puis
+  // expliquer l'offre quand il clique sur Faire une offre, en synthétisant ») : après les deux images, le joueur a la main ; le directeur
+  // sportif parle dans un bandeau discret, et l'explication suivante ne vient que quand le joueur agit.
+  { ecran: 'marche', si: avecBaquet, cible: 'rapports', discret: true, attendre: 'fiche', texte: () => `Voici les rapports. Clique sur un nom pour lire le sien ; les flèches passent d'un pilote à l'autre. Un profil te plaît ? « Faire une offre ».` },
+  { si: avecBaquet, cible: 'formulaire-offre', discret: true, attendre: 'offre', texte: () => `Ton offre : un salaire par an et une durée. Il la compare à ce qu'il attend (sa valeur sur le marché, sur sa fiche) : trop bas, il refuse ou fait une contre-proposition. Lui promettre le statut de n°1 aide, mais il faudra tenir parole. Envoie quand tu es prêt : il répondra dans les semaines qui suivent.` },
+  { si: avecBaquet, pause: true, texte: (c) => c.baquet!.offre ? `Offre envoyée à ${c.baquet!.offre}. Tu peux en faire d'autres, même à un pilote absent de nos rapports : tous sont dans la liste du Marché. Quand tu es prêt, je te montre ton bureau.` : `Prends ton temps pour choisir ton pilote : lis les rapports, puis envoie ton offre. Ensuite, je te montre ton bureau.` },
   // --- La visite des écrans (D-300).
   { ecran: 'tableau', texte: (c) => `${c.objectif ? `Le propriétaire attend ${c.objectif} cette saison. ` : ''}Ici, c'est ton bureau. Tu y vois le prochain Grand Prix, notre classement et les décisions qui t'attendent. Le bouton « Continuer » fait avancer le temps de 7 jours (tu peux changer ça dans les Réglages) ; il s'arrête plus tôt si une pièce, une recherche ou une décision t'attend. Rien ne bouge tant que tu ne cliques pas.` },
   { ecran: 'equipe', si: sansBaquet, texte: (c) => `${c.pilotes.length >= 2 ? `Nos pilotes : ${c.pilotes[0]} et ${c.pilotes[1]}.` : 'Nos pilotes et tout le personnel sont ici.'} Tu suis leur moral, leurs contrats et toute l'équipe. Un pilote heureux va plus vite : pense à lui parler de temps en temps.` },
@@ -208,6 +210,7 @@ export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigatio
     const t = setInterval(() => setAOffre(offresBaquet(partie.monde).length > 0), 400);
     return () => clearInterval(t);
   }, [i]);
+  if (etape.discret) return <Pause partie={partie} texte={etape.texte(ctx)} retour={i > 0 ? () => setI(i - 1) : undefined} fermer={fermer} />;
   if (etape.pause) return <Pause partie={partie} texte={etape.texte({ ...ctx, ...(ctx.baquet && aOffre && !ctx.baquet.offre ? { baquet: { ...ctx.baquet, offre: dernierOffre(m) } } : {}) })} pret={aOffre} suite={suivant} retour={() => setI(i - 1)} fermer={fermer} />;
   return <Tuile partie={partie} etape={`${i + 1} / ${etapes.length}`} texte={etape.texte(ctx)} cle={i} cadre={cadre} scene={etape.scene}>
     {!derniere && <button class="btn" onClick={fermer}>{i === 0 ? 'Passer la présentation' : 'Passer'}</button>}
@@ -219,7 +222,7 @@ export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigatio
 }
 
 /** D-305 : bandeau de pause (visage, phrase, « Montre-moi le bureau »), en bas à droite, sans cacher l'écran. */
-function Pause({ partie, texte, pret, suite, retour, fermer }: { partie: Partie; texte: string; pret: boolean; suite: () => void; retour: () => void; fermer: () => void }) {
+function Pause({ partie, texte, pret, suite, retour, fermer }: { partie: Partie; texte: string; pret?: boolean; suite?: () => void; retour?: () => void; fermer: () => void }) {
   const g = guideVisite(partie.monde);
   const femme = !!g && PRENOMS_FEMININS.has(g.prenom);
   const dedie = femme ? PORTRAITS_DEDIES.f : PORTRAITS_DEDIES.h;
@@ -230,9 +233,10 @@ function Pause({ partie, texte, pret, suite, retour, fermer }: { partie: Partie;
       <div class="visite-pause-corps">
         <p class="petit">{texte}</p>
         <div class="visite-pause-actions">
-          <button class="btn" onClick={retour} title="Revoir l'explication précédente">‹</button>
+          {retour && <button class="btn" onClick={retour} title="Revoir l'explication précédente">‹</button>}
           <button class="btn" onClick={fermer}>Passer la visite</button>
-          <button class="btn principal" disabled={!pret} onClick={suite} title={pret ? '' : 'Envoie d’abord une offre à un pilote'}>{pret ? 'Montre-moi le bureau ›' : 'Offre à envoyer…'}</button>
+          {/* D-312 : sans `suite`, bandeau d'explication : la visite avance seule quand le joueur a fait l'action. */}
+          {suite && <button class="btn principal" disabled={!pret} onClick={suite} title={pret ? '' : 'Envoie d’abord une offre à un pilote'}>{pret ? 'Montre-moi le bureau ›' : 'Offre à envoyer…'}</button>}
         </div>
       </div>
     </div>

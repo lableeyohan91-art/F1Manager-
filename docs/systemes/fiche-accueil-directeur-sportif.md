@@ -226,3 +226,11 @@ voiture), sans l'interface derrière ; « Suivant » mène au Marché. Sans baqu
 
 D-310 (porteur, 10/12, 1.83) : les deux étapes gardent l'image de bienvenue (salle du conseil) ; pas d'image de signature pour
 l'instant.
+
+### 7.8 Tutoriel raccourci (D-312, 1.83)
+
+Porteur (10/12) : « trop d'étapes, 3 maximum avant de pouvoir cliquer ». Avec un baquet à pourvoir : (1) bienvenue et (2) pilote parti,
+rapports préparés, sur l'image ; (3) le Marché, le joueur a la main, le directeur sportif parle dans le bandeau discret de la pause ;
+(4) à l'ouverture du formulaire d'offre seulement, une bulle unique explique l'offre ; (5) après l'envoi, la pause jusqu'au bureau ; puis
+la visite des écrans (inchangée). Les étapes en bandeau (`discret`) avancent seules quand l'action attendue est faite.
+

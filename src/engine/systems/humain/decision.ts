@@ -6,7 +6,7 @@
  */
 
 import { COMPETENCES_TRANSVERSALES, courbeAge } from '../../balance/personnages';
-import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, STAR_NEGOCIATION, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
+import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_EXPERIENCE_F1, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, STAR_NEGOCIATION, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
 import { tirageLocal } from '../../core/moteur';
 import { TABLES, type Carriere, type Contrat, type Ecurie, type Palmares, type Personne, type Saison } from '../../model/types';
@@ -63,7 +63,11 @@ export function valeurMarche(monde: Monde, p: Personne): number {
   else if (a < courbe.progressionJusqua) facteurAge = 1 + 0.03 * Math.max(0, potentielEstime(monde, null, p).centre - niveau);
   const titres = (Object.values(table(monde, TABLES.palmares)) as unknown as Palmares[]).filter((x) => x.championPilote === p.id).length;
   const palmares = 1 + Math.min(PRIME_PALMARES.plafond, PRIME_PALMARES.parTitre * titres);
-  return borner(ref * Math.pow(CROISSANCE_SALAIRE_PAR_POINT, niveau - 15) * facteurAge * palmares, VALEUR_MARCHE.min, VALEUR_MARCHE.max);
+  // D-311 : un débutant en F1 coûte moins, un pilote expérimenté fait valoir sa carrière.
+  const saisons = p.carriere?.saisonsF1 ?? 0;
+  const experience = p.poste !== 'pilote_titulaire' && p.poste !== 'pilote_reserve' ? 1
+    : saisons === 0 ? PRIME_EXPERIENCE_F1.facteurDebutant : 1 + Math.min(PRIME_EXPERIENCE_F1.plafond, PRIME_EXPERIENCE_F1.parSaison * saisons);
+  return borner(ref * Math.pow(CROISSANCE_SALAIRE_PAR_POINT, niveau - 15) * facteurAge * palmares * experience, VALEUR_MARCHE.min, VALEUR_MARCHE.max);
 }
 
 export function ecurie(monde: Monde, id: string): Ecurie | undefined {

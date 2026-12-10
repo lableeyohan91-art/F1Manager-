@@ -25,24 +25,23 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     const { m } = partie();
     const { c, liste } = etapes(m);
     expect(c.baquet?.profils.length).toBeGreaterThan(1);
-    expect(liste.map((e) => e.cible ?? '-')).toEqual(['-', '-', 'rapports', 'rapports-onglets', 'rapport', 'faire-offre', 'fiche', 'formulaire-offre', 'envoyer-offre', 'cibles', '-', '-', '-', '-', '-', '-', 'continuer']);
-    // D-305 : pause juste après la liste des pilotes, avant le bureau.
-    expect(liste.findIndex((e) => e.pause)).toBe(10);
-    expect(liste[11]!.ecran).toBe('tableau');
-    expect(liste.filter((e) => e.attendre).map((e) => e.attendre)).toEqual(['onglet', 'fiche', 'offre']);
-    // D-308 : les deux étapes d'arrivée sur une image plein écran, sans l'interface ; le marché vient ensuite.
+    expect(liste.map((e) => e.cible ?? '-')).toEqual(['-', '-', 'rapports', 'formulaire-offre', '-', '-', '-', '-', '-', '-', 'continuer']);
+    // D-312 : deux images, puis le joueur a la main dès la 3e étape (bandeau discret) ; l'explication de l'offre vient quand il ouvre
+    // le formulaire, puis la pause jusqu'au bureau.
     expect(liste.slice(0, 2).every((e) => e.scene)).toBe(true);
     expect(liste[2]!.ecran).toBe('marche');
-    // D-306 : le rapport est dans une fenêtre ; les étapes qui le montrent l'ouvrent si le joueur ne l'a pas fait.
-    expect(liste.filter((e) => e.rapportParDefaut).map((e) => e.cible)).toEqual(['rapport', 'faire-offre']);
-    // Les étapes de la fiche ne changent pas d'écran (le joueur y est déjà, ou la visite ouvre la fiche du premier profil).
-    expect(liste.filter((e) => e.ficheParDefaut).every((e) => !e.ecran)).toBe(true);
+    expect(liste.slice(2, 4).every((e) => e.discret)).toBe(true);
+    expect(liste.filter((e) => e.attendre).map((e) => e.attendre)).toEqual(['fiche', 'offre']);
+    expect(liste.findIndex((e) => e.pause)).toBe(4);
+    expect(liste[5]!.ecran).toBe('tableau');
+    expect(liste.some((e) => e.texte(c).includes('A (on fonce)'))).toBe(false);
     for (const e of liste) {
       const t = e.texte(c);
       expect(t).not.toMatch(/undefined|null|NaN|\{|\}/);
       expect(t.length).toBeGreaterThan(20);
     }
     expect(liste[1]!.texte(c)).toContain('choisir ton pilote');
+    expect(liste[1]!.texte(c)).toContain('étudié à fond');
     expect(liste.at(-1)!.texte(c)).toContain('Le temps ne repartira pas');
   });
 

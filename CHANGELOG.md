@@ -1901,7 +1901,7 @@ Interface seulement : moteur et format de sauvegarde inchangés.
 
 Interface seulement : moteur et format de sauvegarde inchangés.
 
-## [Image de bienvenue et deux pilotes B+ pour Audy, version 1.83] — 10/12/2026
+## [Tutoriel raccourci, deux pilotes B+ pour Audy, salaire selon l'expérience, version 1.83] — 10/12/2026
 
 ### Modifié
 - **Visite d'arrivée (D-310)** : l'étape « choisir ton pilote » garde l'image de bienvenue (salle du conseil) ; l'image de signature
@@ -1911,4 +1911,10 @@ Interface seulement : moteur et format de sauvegarde inchangés.
   niveau actuel un peu sous Bortoletto, très régulier, gros potentiel (un peu sous Hadjard et Antoneli). Sur 20 parties : Okon B+
   18 fois, Pourchère B+ 13 fois (l'estimation du potentiel d'un jeune reste incertaine).
 
-Moteur et format de sauvegarde inchangés ; seules les données de départ de ces deux pilotes changent.
+- **Tutoriel raccourci (D-312)** : deux bulles sur l'image, puis le joueur a la main sur le Marché ; le directeur sportif parle dans un
+  bandeau discret. L'offre n'est expliquée (en une bulle) qu'à l'ouverture du formulaire. La lettre de A à D n'est plus expliquée.
+- **Salaire selon l'expérience en F1 (D-311, règle pour tous)** : un débutant en F1 vaut 40 % de moins sur le marché, un pilote
+  expérimenté +3 % par saison (jusqu'à +25 %). Okon ≈ 14,2 M€/an, Pourchère ≈ 6,1 M€/an. Le rapport souligne la grande expérience et
+  ne dit plus que les retours techniques « aident à développer la voiture ». Saisons 2021-2022 de Schumaker ajoutées aux données.
+
+Format de sauvegarde inchangé. Mesure du marché avant/après : `docs/rapports/d311/`.

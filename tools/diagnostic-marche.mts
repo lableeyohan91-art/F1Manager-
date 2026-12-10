@@ -10,6 +10,7 @@ const eng = await import(`${racine}/src/engine/index.ts`);
 const { lireDonneesGrille2026 } = await import(`${racine}/src/platform/node/donnees.ts`);
 const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
 const t = { saisons: 0, signPilotes: 0, signPersonnel: 0, debPilotes: 0, debPersonnel: 0, indemnites: 0, refusEmployeur: 0, accordEmployeur: 0, contreAttaques: 0, stars: 0, starsFond: 0, starsMoinsPaye: 0, salaireMoyen: 0, avecClause: 0, clausesDeclenchees: 0, departsClause: 0 };
+const x = { debutants: 0, salDebutants: 0, veterans: 0, salVeterans: 0, masse: 0, treso: 0, negatives: 0, parties: 0 };
 for (let g = 1; g <= N; g++) {
   const m = sc.creerMonde(g);
   const mo = sc.creerMoteur();
@@ -31,6 +32,12 @@ for (let g = 1; g <= N; g++) {
         const pers = e.acteurs.find((a: any) => a.role === 'personne')?.id;
         const org = e.acteurs.find((a: any) => a.role === 'organisation')?.id;
         if (pilote) { t.signPilotes++; t.salaireMoyen += Number(e.contexte.salaire ?? 0); } else t.signPersonnel++;
+        // D-311 : débutants (jamais en F1) et pilotes de grande expérience (7 saisons ou plus) signés, et leur salaire.
+        if (pilote) {
+          const sf1 = (eng.table(m, eng.TABLES.personnes) as any)[pers]?.carriere?.saisonsF1 ?? 0;
+          if (sf1 === 0) { x.debutants++; x.salDebutants += Number(e.contexte.salaire ?? 0); }
+          if (sf1 >= 7) { x.veterans++; x.salVeterans += Number(e.contexte.salaire ?? 0); }
+        }
         if (e.contexte.debauchage) { if (pilote) t.debPilotes++; else t.debPersonnel++; t.indemnites += Number(e.contexte.indemnite ?? 0); }
         const ct = (eng.table(m, eng.TABLES.contrats) as any)[e.contexte.contrat];
         if (pilote && ct?.clauses?.sortieResultats) t.avecClause++;
@@ -51,6 +58,12 @@ for (let g = 1; g <= N; g++) {
       if (e.type === 'marche.clause_sortie') t.clausesDeclenchees++;
     }
   }
+  // D-311 : fin de partie : masse salariale des titulaires par écurie, trésorerie des écuries.
+  const ecs = (Object.values(eng.table(m, eng.TABLES.ecuries)) as any[]).filter((e) => e.statut === 'active');
+  const titul = (Object.values(eng.table(m, eng.TABLES.contrats)) as any[]).filter((c) => c.type === 'emploi' && c.statut === 'actif' && c.poste === 'pilote_titulaire');
+  x.masse += titul.reduce((a, c) => a + c.salaireMEUR, 0) / Math.max(1, ecs.length);
+  const tr = ecs.map((e) => eng.financesDe(m, e.id)?.tresorerieMEUR ?? 0);
+  x.treso += tr.reduce((a, b) => a + b, 0) / Math.max(1, tr.length); x.negatives += tr.filter((v) => v < 0).length; x.parties++;
   t.saisons += S;
   process.stderr.write(`graine ${g} faite\n`);
 }
@@ -72,3 +85,10 @@ console.log(`| Signatures avec clause de sortie imposée | ${parS(t.avecClause)}
 console.log(`| Clauses déclenchées (pas les podiums) | ${parS(t.clausesDeclenchees)} |`);
 console.log(`| Départs grâce à une clause | ${parS(t.departsClause)} |`);
 console.log(`| Salaire moyen signé, pilotes (M€) | ${t.signPilotes ? (t.salaireMoyen / t.signPilotes).toFixed(1) : '—'} |`);
+console.log(`| Signatures de débutants (jamais en F1) par saison | ${parS(x.debutants)} |`);
+console.log(`| Salaire moyen signé, débutants (M€) | ${x.debutants ? (x.salDebutants / x.debutants).toFixed(1) : '—'} |`);
+console.log(`| Signatures de pilotes de grande expérience (7 saisons ou plus) par saison | ${parS(x.veterans)} |`);
+console.log(`| Salaire moyen signé, grande expérience (M€) | ${x.veterans ? (x.salVeterans / x.veterans).toFixed(1) : '—'} |`);
+console.log(`| Salaires des titulaires par écurie en fin de partie (M€/an) | ${(x.masse / x.parties).toFixed(1)} |`);
+console.log(`| Trésorerie moyenne des écuries en fin de partie (M€) | ${(x.treso / x.parties).toFixed(1)} |`);
+console.log(`| Écuries en trésorerie négative en fin de partie (par partie) | ${(x.negatives / x.parties).toFixed(2)} |`);

@@ -27,12 +27,12 @@ const PHRASES: Record<string, [string, string]> = {
   pluie: ['Brillant sous la pluie.', 'Mal à l’aise quand la piste est mouillée.'],
   gestionPneus: ['Ménage ses pneus : des relais longs possibles.', 'Use ses pneus trop vite.'],
   departs: ['Excellent aux départs.', 'Départs souvent moyens.'],
-  retourTechnique: ['Retours techniques précis : il aide à développer la voiture.', 'Retours techniques peu exploitables par les ingénieurs.'],
+  retourTechnique: ['Retours techniques précis : il trouve vite les bons réglages aux essais libres.', 'Retours techniques peu exploitables : réglages plus longs à trouver aux essais libres.'],
   condition: ['Condition physique irréprochable.', 'Condition physique juste en fin de course.'],
   intelligenceCourse: ['Lit très bien la course et ses stratégies.', 'Prend parfois de mauvaises décisions en course.'],
 };
 /** Seuils du texte des conseils (notes sur 20, âges en ans) et note globale (lettre). */
-const CONSEIL = { forte: 16, faible: 13, ecartProgression: 1.5, ageDeclin: 33, ageJeune: 23, experience: 3, poidsNiveau: 0.6 };
+const CONSEIL = { forte: 16, faible: 13, ecartProgression: 1.5, ageDeclin: 33, ageJeune: 23, experience: 3, grandeExperience: 7, poidsNiveau: 0.6 };
 const LETTRES: [number, string][] = [[17, 'A'], [16.3, 'A-'], [15.7, 'B+'], [15.2, 'B'], [14.7, 'B-'], [14.2, 'C+'], [13.5, 'C'], [0, 'D']];
 
 /** Étoiles (0 à 5) d'une note sur 20 : l'échelle commence à `ETOILES.zero` pour séparer les pilotes de F1 (tous entre 12 et 20). */
@@ -55,8 +55,10 @@ function rapport(partie: Partie, x: Personne): Rapport {
   if (dispo) pour.push('Libre de tout contrat : il peut arriver tout de suite.');
   if (est.centre - niveau >= CONSEIL.ecartProgression) pour.push('Encore une belle marge de progression.');
   const saisons = x.carriere?.saisonsF1 ?? 0;
-  if (saisons >= CONSEIL.experience) pour.push(`Expérimenté : ${saisons} saisons en F1.`);
-  else if (saisons === 0) contre.push('N’a jamais couru en F1 : il lui faudra du temps pour s’adapter.');
+  // D-311 (porteur : « on souligne son expertise ») : une longue carrière se dit, et elle se paie (valeur de marché).
+  if (saisons >= CONSEIL.grandeExperience) pour.push(`Grande expérience : ${saisons} saisons en F1. Il connaît tous les circuits et sait tirer le maximum d’un week-end ; il le sait et demande un salaire en conséquence.`);
+  else if (saisons >= CONSEIL.experience) pour.push(`Expérimenté : ${saisons} saisons en F1.`);
+  else if (saisons === 0) { contre.push('N’a jamais couru en F1 : il lui faudra du temps pour s’adapter.'); if (dispo) pour.push('Prêt à beaucoup pour courir en F1 : il demande un salaire modeste.'); }
   if (age >= CONSEIL.ageDeclin) contre.push(`À ${age} ans, le déclin peut venir vite.`);
   else if (age <= CONSEIL.ageJeune && saisons < CONSEIL.experience) contre.push('Encore jeune : il fera des erreurs de débutant.');
   if (signe) contre.push(`A déjà signé avec ${nomEcurie(m, signe.organisation)} pour ${signe.debut}.`);

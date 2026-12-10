@@ -26,6 +26,14 @@ export const CROISSANCE_SALAIRE_PAR_POINT = 1.32;
 /** Prime de palmarès sur la valeur de marché : + par titre de champion, plafonnée. */
 export const PRIME_PALMARES = { parTitre: 0.15, plafond: 1.0 };
 
+/**
+ * D-311 (porteur, 10/12) : expérience en F1 et valeur de marché d'un pilote (titulaire ou réserve). Un pilote qui n'a jamais couru en F1
+ * est prêt à beaucoup pour y entrer (`facteurDebutant`, sans unité : la valeur est multipliée par ce facteur) ; un pilote expérimenté
+ * fait valoir sa carrière (+`parSaison` par saison en F1, sans unité, plafonné à +`plafond`). PROVISOIRE (D-120), mesuré dans
+ * docs/rapports/d311/.
+ */
+export const PRIME_EXPERIENCE_F1 = { facteurDebutant: 0.6, parSaison: 0.03, plafond: 0.25 };
+
 /** Baisse de salaire : pénalité d'utilité par fraction de baisse par rapport au salaire actuel (au-delà de 10 %). */
 export const PENALITE_BAISSE_SALAIRE = 0.6;
 
