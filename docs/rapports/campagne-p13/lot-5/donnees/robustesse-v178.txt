@@ -1,0 +1,8 @@
+graine 1 : actif, carrière [{"ecurie":"eq_cadillac","debut":2027}]
+graine 2 : actif, carrière [{"ecurie":"eq_audi","debut":2027}]
+graine 3 : actif, carrière [{"ecurie":"eq_cadillac","debut":2027}]
+graine 4 : actif, carrière [{"ecurie":"eq_cadillac","debut":2027}]
+# Robustesse joueur — 4 graines × 6 saisons
+
+- Pertes de poste : 0 ; nouveaux postes pris : 0 ; semaines sans poste : 0 ; semaines avec une offre en poste : 125
+- Anomalies : 0
