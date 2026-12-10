@@ -16,7 +16,7 @@ def ind(p):
             'ordres / course': p.get('ordresParCourse', 0)}
 for eq in sorted({k[1] for k in res}):
     print(f'\n### {eq}\n')
-    cles = sorted([k for k in res if k[1] == eq], key=lambda k: (k[0], ['IA', 'DELEGUE', 'MOTEUR', 'AVERTI', 'PASSIF'].index(k[2])))
+    cles = sorted([k for k in res if k[1] == eq], key=lambda k: (k[0], ['IA', 'DELEGUE', 'MOTEUR', 'AVERTI', 'CONSEILS', 'PASSIF'].index(k[2])))
     noms = [f'{k[2]}{" (erreurs IA)" if k[0] == "err" else ""}' for k in cles]
     print('| Indicateur | ' + ' | '.join(noms) + ' |'); print('|---' * (len(cles) + 1) + '|')
     tab = {k: [ind(p) for p in res[k].values()] for k in cles}
@@ -26,7 +26,7 @@ for eq in sorted({k[1] for k in res}):
     # Écart apparié avec l'IA (même graine) : points par saison.
     for et in ('base', 'err'):
         ref = res.get((et, eq, 'IA'), {})
-        for v in ['DELEGUE', 'MOTEUR', 'AVERTI', 'PASSIF']:
+        for v in ['DELEGUE', 'MOTEUR', 'AVERTI', 'CONSEILS', 'PASSIF']:
             x = res.get((et, eq, v), {})
             g = sorted(set(ref) & set(x))
             if not g: continue
