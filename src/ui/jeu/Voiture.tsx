@@ -109,7 +109,7 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
       <div class="carte pleine">
         <h3>Projets en cours</h3>
         {enCours.length === 0 && <p class="muted">Aucun projet en cours.</p>}
-        <ul class="tech-projets">
+        <ul class="tech-projets" data-visite="projets-en-cours">
           {enCours.map((p) => {
             const t = p.type as TypePiece, fab = p.fabricationJoursRestants !== undefined;
             return (
@@ -238,7 +238,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
                 {TYPES_PIECES.map((t) => {
                   const pos = positionPiece(m, e.id, t), occupe = enCours.some((p) => p.type === t);
                   return (
-                    <li key={t} class={`${t === type ? 'choisi' : ''}`} onClick={() => choisirPiece(t)}>
+                    <li key={t} data-visite={`projet-${t}`} class={`${t === type ? 'choisi' : ''}`} onClick={() => choisirPiece(t)}>
                       <strong>{PIECES[t].libelle}{occupe ? ' ❗' : ''}</strong>
                       <span class="petit muted">{pos ? `${pos.rang}e sur ${pos.nombre} · ${pos.mot}` : ''}{occupe ? ' · projet déjà en cours' : ''}</span>
                       <span class="petit">{conseils[t].gain > 0.005 ? `≈ ${secondes(conseils[t].gain)} par tour à gagner` : 'peu à gagner'}{t === meilleure && conseils[t].gain > 0.005 ? <span class="badge">conseillé</span> : null}</span>
@@ -259,7 +259,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
               {def.pole === 'aero' ? (
                 <>
                   <p class="petit muted">Ces heures sont partagées entre vos projets aéro en cours ({occupes} sur ce pôle) selon le niveau de soufflerie de chacun. « Beaucoup » sur une pièce en retard : elle reçoit plus d’heures (meilleure pièce, estimation plus juste) ; les autres en reçoivent moins.</p>
-                  <div class="tech-choix quatre">
+                  <div class="tech-choix quatre" data-visite="soufflerie">
                     {NIVEAUX_SOUFFLERIE.map((n) => {
                       const c = conseilSouffleriePiece(m, e.id, type), conseille = c === n, actif = (niveauSouff ?? c) === n;
                       return <button key={n} class={`tech-option ${actif ? 'actif' : ''}`} onClick={() => setNiveauSouff(n)}><strong>Soufflerie : {LIB_SOUFFLERIE[n].toLowerCase()}</strong>{conseille ? <small class="badge">conseillé</small> : null}</button>;

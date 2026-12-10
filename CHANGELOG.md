@@ -1903,6 +1903,12 @@ Interface seulement : moteur et format de sauvegarde inchangés.
 
 ## [Tutoriel raccourci, deux pilotes B+ pour Audy, salaire selon l'expérience, version 1.83] — 10/12/2026
 
+- **Tutoriel du directeur technique (D-313)** : après l'offre au pilote, le directeur sportif présente James Kay, le directeur
+  technique. Il demande si tu pilotes le développement ou s'il s'en charge, te fait cliquer « Continuer » (le budget de l'année est
+  fixé après la première semaine), te fait commander deux ailerons avant de rechange, puis te guide sur ton premier projet (la pièce la
+  plus en retard, soufflerie « Beaucoup ») ou te présente ses projets. La visite des six écrans du bureau est retirée. Aucune règle du
+  jeu ne change.
+
 ### Modifié
 - **Visite d'arrivée (D-310)** : l'étape « choisir ton pilote » garde l'image de bienvenue (salle du conseil) ; l'image de signature
   est retirée pour l'instant.

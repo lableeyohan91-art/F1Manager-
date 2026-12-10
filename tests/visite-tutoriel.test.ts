@@ -3,7 +3,7 @@
  * pilote d'abord), les cases à encadrer, les étapes qui attendent une action, les textes remplis, et la bulle de la première réponse.
  */
 import { describe, expect, it } from 'vitest';
-import { creerScenarioGrille2026, executerCommandeJoueur, table, TABLES, teamPrincipal, type Monde, type OffreMarche } from '../src/engine';
+import { creerScenarioGrille2026, executerCommandeJoueur, projets, table, TABLES, teamPrincipal, versions, type Monde, type OffreMarche } from '../src/engine';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 import { contexteVisite, ETAPES_VISITE, offresBaquet, reponseBaquet } from '../src/ui/jeu/Visite';
 
@@ -25,15 +25,24 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     const { m } = partie();
     const { c, liste } = etapes(m);
     expect(c.baquet?.profils.length).toBeGreaterThan(1);
-    expect(liste.map((e) => e.cible ?? '-')).toEqual(['-', '-', 'rapports', 'formulaire-offre', '-', '-', '-', '-', '-', '-', 'continuer']);
+    // D-313 : après l'offre, le directeur technique (option A) : qui pilote le développement, « Continuer », fabrication, développement
+    // (guidé ou présenté selon la délégation), bulle de fin ; la visite des écrans du bureau est retirée.
+    expect(liste.map((e) => e.cible ?? '-')).toEqual(['-', '-', 'rapports', 'formulaire-offre', '-', '-', 'continuer', 'fab-commande', 'soufflerie', 'projets-en-cours', '-']);
     // D-312 : deux images, puis le joueur a la main dès la 3e étape (bandeau discret) ; l'explication de l'offre vient quand il ouvre
     // le formulaire, puis la pause jusqu'au bureau.
     expect(liste.slice(0, 2).every((e) => e.scene)).toBe(true);
     expect(liste[2]!.ecran).toBe('marche');
     expect(liste.slice(2, 4).every((e) => e.discret)).toBe(true);
-    expect(liste.filter((e) => e.attendre).map((e) => e.attendre)).toEqual(['fiche', 'offre']);
+    expect(liste.filter((e) => e.attendre).map((e) => e.attendre)).toEqual(['fiche', 'offre', 'semaine', 'fabrication', 'projet']);
     expect(liste.findIndex((e) => e.pause)).toBe(4);
-    expect(liste[5]!.ecran).toBe('tableau');
+    expect(liste[5]!.choix).toBe('delegation');
+    expect(liste.slice(5).every((e) => e.dt)).toBe(true);
+    expect(liste.slice(0, 5).some((e) => e.dt)).toBe(false);
+    // Une seule des deux étapes de développement est montrée, selon la délégation.
+    expect(liste[8]!.sauter!({ ...c, delegue: false })).toBe(false);
+    expect(liste[9]!.sauter!({ ...c, delegue: false })).toBe(true);
+    expect(liste[8]!.sauter!({ ...c, delegue: true })).toBe(true);
+    expect(liste[8]!.clics!(c)).toEqual(['tech-nouveau', `projet-${c.piece!.type}`]);
     expect(liste.some((e) => e.texte(c).includes('A (on fonce)'))).toBe(false);
     for (const e of liste) {
       const t = e.texte(c);
@@ -42,16 +51,38 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     }
     expect(liste[1]!.texte(c)).toContain('choisir ton pilote');
     expect(liste[1]!.texte(c)).toContain('étudié à fond');
-    expect(liste.at(-1)!.texte(c)).toContain('Le temps ne repartira pas');
+    expect(c.piece?.type).toBe('aileron_avant');
+    expect(liste[5]!.texte(c)).toContain(c.dt);
+    expect(liste.at(-1)!.texte(c)).toContain('Recherche et avenir');
+    expect(liste.at(-1)!.texte(c)).toContain('Bonne saison');
   });
 
-  it('sans baquet à pourvoir : la visite d’origine (8 étapes), sans tutoriel', () => {
+  it('sans baquet à pourvoir : l’accueil, puis directement le directeur technique (D-313)', () => {
     const { m } = partie(false);
     const { c, liste } = etapes(m);
     expect(c.baquet).toBeUndefined();
-    expect(liste).toHaveLength(8);
-    expect(liste.map((e) => e.ecran)).toEqual(['tableau', 'tableau', 'equipe', 'technique', 'calendrier', 'finances', 'actualites', 'tableau']);
-    expect(liste.some((e) => e.attendre)).toBe(false);
+    expect(liste).toHaveLength(7);
+    expect(liste.map((e) => e.ecran ?? '-')).toEqual(['tableau', 'technique', '-', 'technique', '-', '-', 'technique']);
+    expect(liste.filter((e) => e.attendre).map((e) => e.attendre)).toEqual(['semaine', 'fabrication', 'projet']);
+  });
+
+  it('D-313 : le déroulé tient dans le moteur (budget après la 1re semaine, réserve d’aileron avant, projet ou délégation)', () => {
+    for (const delegue of [false, true]) {
+      const { m, moteur } = partie();
+      const tp = teamPrincipal(m, 'eq_audi')!.id;
+      const cmd = (type: string, parametres: Record<string, unknown>) => moteur.commandes.executer(m, { type, auteur: tp, source: 'exterieur', parametres });
+      expect(cmd('joueur.deleguer', { ecurie: 'eq_audi', domaine: 'recherche', actif: delegue }).ok).toBe(true);
+      const aileron = () => versions(m, 'eq_audi', 'aileron_avant').at(-1)!;
+      // Semaine 1 : budget pas encore fixé, la fabrication est refusée (d'où le « Continuer » demandé par la visite).
+      expect(cmd('fabrication.lancer', { ecurie: 'eq_audi', piece: aileron().id, quantite: 2, approche: 'normale' }).ok).toBe(false);
+      moteur.avancerUneSemaine(m);
+      expect(aileron().stock).toBe(1); // une seule rechange pour les deux voitures (D-238)
+      expect(cmd('fabrication.lancer', { ecurie: 'eq_audi', piece: aileron().id, quantite: 2, approche: 'normale' }).ok).toBe(true);
+      const nb = projets(m, 'eq_audi').filter((p) => p.type === 'aileron_avant').length;
+      // Délégué : le directeur technique a lancé ses projets, dont l'aileron avant ; sinon, aucun : le joueur lance le premier.
+      expect(nb).toBe(delegue ? 1 : 0);
+      expect(contexteVisite(m).delegue).toBe(delegue);
+    }
   });
 
   it('offre envoyée : la fin de la visite la cite ; la bulle vient à la première réponse, une seule', () => {
@@ -61,7 +92,7 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     expect(offresBaquet(m)).toHaveLength(1);
     const { c, liste } = etapes(m);
     expect(c.baquet?.offre).toContain('Okon');
-    expect(liste.at(-1)!.texte(c)).toContain('je reviens te voir');
+    expect(liste.at(-1)!.texte(c)).toContain('Okon répond');
     expect(reponseBaquet(m)).toBeNull(); // pas encore de réponse
     const o = offresBaquet(m)[0]! as OffreMarche;
     const textes: Record<string, string> = {};

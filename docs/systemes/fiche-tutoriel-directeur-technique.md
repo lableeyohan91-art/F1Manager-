@@ -1,6 +1,6 @@
 # Fiche de conception — tutoriel du directeur technique (D-313)
 
-Statut : **À DISCUTER** (10/12/2026). Suite du tutoriel du directeur sportif (D-303, D-310, D-312).
+Statut : **VALIDÉE** (10/12/2026, réponses du porteur et option A au § 7). Suite du tutoriel du directeur sportif (D-303, D-310, D-312).
 
 ## 1. Intention du porteur (10/12/2026)
 
@@ -92,3 +92,24 @@ Sans baquet à pourvoir (autre départ, sans pilote à choisir) : le directeur s
 3. **Recherche** (préparer les saisons suivantes) : une phrase dans la bulle de fin, ou rien pour l'instant ?
 4. **Image** : bulle d'arrivée du directeur technique sur l'écran Technique (comme maintenant), ou une image d'usine plein écran
    (à générer : je peux écrire le prompt) et un portrait dédié du directeur technique ?
+
+## 7. Réponses du porteur et déroulé retenu (10/12/2026)
+
+Réponses : 1 oui (après le premier « Continuer ») ; 2 (a) visite du bureau supprimée ; 3 une phrase sur la recherche ; 4 écran
+Technique pour l'instant.
+
+**Découverte en codant** : le développement est **délégué par défaut** au directeur technique (`DELEGATION_RECHERCHE_DEFAUT`, phase 8b) :
+au premier « Continuer », il lance seul 5 projets, dont l'aileron avant, et tant que la délégation est active le joueur ne peut ni lancer
+un projet ni régler la soufflerie. Trois options ont été proposées ; le porteur a choisi **l'option A** :
+
+1. (directeur sportif, bandeau) offre envoyée → « je te présente James Kay » ;
+2. (directeur technique, bulle, semaine 1) présentation et **question : « le développement, tu le pilotes ou tu me le laisses ? »**
+   (boutons « Je le pilote » / « Je te le laisse » = commande existante `joueur.deleguer`) ;
+3. (bandeau, « Continuer » encadré et seul utilisable) le budget est fixé après la première semaine : « Continuer » avance d'une semaine ;
+4. (bandeau, Fabrication, aileron avant) stock et commande de 2 exemplaires, attend la fabrication lancée ;
+5. si le joueur pilote : (bandeau, Nouveau projet ouvert sur la pièce la plus en retard) soufflerie « Beaucoup », attend le projet lancé ;
+   si délégué : (bandeau, Projets en cours) présentation de ses projets, bouton « Suite » ;
+6. (bulle de fin) durée du projet, la recherche en une phrase, « Continuer », retour du directeur sportif à la réponse du pilote.
+
+La visite garde son étape pendant le « Continuer » (état tenu par l'écran de jeu). Une dépêche de presse peut s'afficher après la
+semaine : le joueur la ferme, le bandeau est dessous. Vérifié au navigateur (téléphone, deux chemins, 0 erreur).

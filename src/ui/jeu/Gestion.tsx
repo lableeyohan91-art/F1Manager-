@@ -148,7 +148,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
       <DilemmesTechniques partie={partie} nav={nav} />
       <div class="onglets tech-onglets">
         {([['voiture', '🏎️ Voiture'], ['projets', `🔧 Projets en cours (${projets(m, e.id).length})`], ['nouveau', '＋ Nouveau projet'], ['fabrication', '🏭 Fabrication'], ['avenir', '🔬 Recherche et avenir']] as const).map(([v, l]) => (
-          <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => { setVue(v); if (v === 'nouveau') setPiece(undefined); }}>{l}</button>
+          <button key={v} data-visite={`tech-${v}`} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => { setVue(v); if (v === 'nouveau') setPiece(undefined); }}>{l}</button>
         ))}
       </div>
       {vue === 'voiture' && (

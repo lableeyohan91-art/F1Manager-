@@ -9,11 +9,11 @@
  */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { baquetAuJoueur, financesDe, placesLibres, plafond, positionPiece, TABLES, table, type Monde, type OffreMarche, type Personne } from '../../engine';
+import { baquetAuJoueur, estDelegue, fabrications, financesDe, projets, rangSemaine, placesLibres, plafond, positionPiece, TABLES, table, type Monde, type OffreMarche, type Personne } from '../../engine';
 import { PIECES, TYPES_PIECES } from '../../engine/balance/monoplaces';
 import { dateCourse } from './dates';
 import { imagePortrait, PRENOMS_FEMININS } from './Portrait';
-import { ecurieJoueur, meur, nom, nomCircuit, personne, prochainGP, type Partie } from './partie';
+import { commander, ecurieJoueur, meur, nom, nomCircuit, personne, prochainGP, type Partie } from './partie';
 import type { Ecran, Navigation } from './Jeu';
 
 /** Portraits dédiés au directeur sportif (images du porteur, 09/12, `public/images/personnages/`). */
@@ -24,15 +24,17 @@ interface Contexte {
   /** Team principal remplacé par le joueur (événement `joueur.prise_de_fonction`). */
   ancien?: string;
   pilotes: string[];
-  piece?: { libelle: string; rang: number; nombre: number };
+  piece?: { type: string; libelle: string; rang: number; nombre: number; aero: boolean };
   gp?: { circuit: string; date: string };
   budget?: string; plafond: string;
   /** D-300 : baquet libéré à la prise de fonction (pilote parti avec l'ancien team principal), à pourvoir par le joueur. */
+  /** D-313 : directeur technique (nom, titre), développement délégué, durée estimée du dernier projet lancé (semaines). */
+  dt: string; dtTitre: string; delegue: boolean; projetSemaines?: number;
   baquet?: { parti?: string; retraite?: boolean; coequipier?: string; annee: number; profils: string[]; offre?: string };
 }
 
 /** D-303 : ce que l'étape attend du joueur, relu régulièrement ; l'étape suivante vient seule quand c'est fait. */
-type Attente = 'onglet' | 'fiche' | 'offre';
+type Attente = 'onglet' | 'fiche' | 'offre' | 'semaine' | 'fabrication' | 'projet';
 
 interface Etape {
   /** Écran ouvert par l'étape (sans écran : on reste où l'on est, par exemple sur la fiche ouverte par le joueur). */
@@ -62,6 +64,16 @@ interface Etape {
    * attendue est faite (`attendre`).
    */
   discret?: boolean;
+  /** D-313 : c'est le directeur technique qui parle (sinon le directeur sportif). */
+  dt?: boolean;
+  /** D-313 : boutons de réponse à la place de « Suivant » ('delegation' : qui pilote le développement). */
+  choix?: 'delegation';
+  /** D-313 : étape passée si la condition est vraie au moment où elle arrive (la liste, elle, est fixée à l'ouverture). */
+  sauter?: (c: Contexte) => boolean;
+  /** D-313 : cases cliquées par la visite, dans l'ordre, à l'arrivée sur l'étape (comme le ferait le joueur : onglet, pièce). */
+  clics?: (c: Contexte) => string[];
+  /** D-313 : bandeau discret avec un bouton pour passer à la suite (étape sans action attendue). */
+  bouton?: string;
 }
 
 const avecBaquet = (c: Contexte) => !!c.baquet;
@@ -83,17 +95,17 @@ export const ETAPES_VISITE: Etape[] = [
   // sportif parle dans un bandeau discret, et l'explication suivante ne vient que quand le joueur agit.
   { ecran: 'marche', si: avecBaquet, cible: 'rapports', discret: true, attendre: 'fiche', texte: () => `Voici les rapports. Clique sur un nom pour lire le sien ; les flèches passent d'un pilote à l'autre. Un profil te plaît ? « Faire une offre ».` },
   { si: avecBaquet, cible: 'formulaire-offre', discret: true, attendre: 'offre', texte: () => `Ton offre : un salaire par an et une durée. Il la compare à ce qu'il attend (sa valeur sur le marché, sur sa fiche) : trop bas, il refuse ou fait une contre-proposition. Lui promettre le statut de n°1 aide, mais il faudra tenir parole. Envoie quand tu es prêt : il répondra dans les semaines qui suivent.` },
-  { si: avecBaquet, pause: true, texte: (c) => c.baquet!.offre ? `Offre envoyée à ${c.baquet!.offre}. Tu peux en faire d'autres, même à un pilote absent de nos rapports : tous sont dans la liste du Marché. Quand tu es prêt, je te montre ton bureau.` : `Prends ton temps pour choisir ton pilote : lis les rapports, puis envoie ton offre. Ensuite, je te montre ton bureau.` },
-  // --- La visite des écrans (D-300).
-  { ecran: 'tableau', texte: (c) => `${c.objectif ? `Le propriétaire attend ${c.objectif} cette saison. ` : ''}Ici, c'est ton bureau. Tu y vois le prochain Grand Prix, notre classement et les décisions qui t'attendent. Le bouton « Continuer » fait avancer le temps de 7 jours (tu peux changer ça dans les Réglages) ; il s'arrête plus tôt si une pièce, une recherche ou une décision t'attend. Rien ne bouge tant que tu ne cliques pas.` },
-  { ecran: 'equipe', si: sansBaquet, texte: (c) => `${c.pilotes.length >= 2 ? `Nos pilotes : ${c.pilotes[0]} et ${c.pilotes[1]}.` : 'Nos pilotes et tout le personnel sont ici.'} Tu suis leur moral, leurs contrats et toute l'équipe. Un pilote heureux va plus vite : pense à lui parler de temps en temps.` },
-  { ecran: 'technique', texte: (c) => `La voiture. ${c.piece ? `Sur la grille, notre point faible, c'est ${c.piece.libelle} (${c.piece.rang}e sur ${c.piece.nombre}).` : 'Ici, tu vois où chaque pièce se situe face aux autres écuries.'} Tu lances ici les nouvelles pièces ; chaque projet coûte de l'argent et du temps à la soufflerie, alors choisis bien.` },
-  { ecran: 'calendrier', texte: (c) => `${c.gp ? `Premier rendez-vous : le Grand Prix de ${c.gp.circuit}, ${c.gp.date}.` : 'Tous nos rendez-vous de la saison sont ici.'} Avant chaque course, tu choisis la stratégie. Pendant la course, tu peux tout piloter en direct, ou me laisser faire.` },
-  { ecran: 'finances', texte: (c) => `Le nerf de la guerre : ${c.budget ? `${c.budget} de budget de développement cette année, sous un plafond de ${c.plafond}` : `un plafond de dépenses de ${c.plafond}`}. Les sponsors paient selon nos résultats. Si on dépense tout en janvier, on finira la saison avec une voiture de l'an dernier.` },
-  { ecran: 'actualites', texte: () => `La presse, les agents et les sponsors t'écrivent ici. Certains messages attendent une réponse : si tu ne réponds pas, quelqu'un décide à ta place.` },
-  { ecran: 'tableau', cible: 'continuer', texte: (c) => !c.baquet ? `Voilà, tu sais l'essentiel. Le reste, tu l'apprendras en roulant. Je suis au muret si tu as besoin de moi. Allez, on va leur montrer qui est ${c.ecurie} !`
-    : c.baquet.offre ? `Voilà, tu sais l'essentiel. Ton offre à ${c.baquet.offre} est partie : appuie sur « Continuer », et je reviens te voir dès qu'il répond. Allez, on va leur montrer qui est ${c.ecurie} !`
-    : `Voilà, tu sais l'essentiel. Il reste ta première tâche : décider qui sera notre pilote aux côtés de ${c.baquet.coequipier ?? 'notre titulaire'} en ${c.baquet.annee}. Le temps ne repartira pas tant qu'une offre n'est pas partie. Allez, on va leur montrer qui est ${c.ecurie} !` },
+  { si: avecBaquet, pause: true, texte: (c) => c.baquet!.offre ? `Offre envoyée à ${c.baquet!.offre}. Tu peux en faire d'autres, même à un pilote absent de nos rapports : tous sont dans la liste du Marché. Quand tu es prêt, je te présente ${c.dt}, notre ${c.dtTitre}.` : `Prends ton temps pour choisir ton pilote : lis les rapports, puis envoie ton offre. Ensuite, je te présente ${c.dt}, notre ${c.dtTitre}.` },
+  // --- D-313 (porteur, 10/12 : « le directeur sportif passe la main au directeur technique » ; « présenter au mieux les mécaniques
+  // existantes » ; option A) : la visite des écrans du bureau est retirée ; le directeur technique demande d'abord qui pilote le
+  // développement (délégation existante : sans réponse, il lance ses projets au premier « Continuer »), puis, la semaine passée (le budget
+  // de l'année n'est fixé qu'après la première semaine), fabrication d'une réserve et premier développement.
+  { ecran: 'technique', dt: true, choix: 'delegation', texte: (c) => `Bonjour ${c.prenom}, moi c'est ${c.dt}, ${c.dtTitre}. Bienvenue à l'usine ! ${c.gp ? `Premier Grand Prix : ${c.gp.circuit}, ${c.gp.date}. ` : ''}Une question d'abord : le développement de la voiture (quelles pièces redessiner, quand, avec combien de soufflerie), tu le pilotes toi-même, ou tu me le laisses ? Tu pourras changer d'avis à tout moment.` },
+  { dt: true, cible: 'continuer', discret: true, attendre: 'semaine', texte: () => `Le budget de l'année est fixé après la première semaine. Clique sur « Continuer » : le temps avance d'une semaine, et on se retrouve à l'atelier.` },
+  { ecran: 'technique', dt: true, clics: () => ['tech-fabrication', 'fab-aileron_avant'], cible: 'fab-commande', discret: true, attendre: 'fabrication', texte: () => `Notre stock : chaque pièce est montée sur les deux voitures, avec une seule de rechange pour les deux. Au premier accident, l'aileron avant casse presque à coup sûr. La commande est prête : 2 exemplaires, un de plus pour chaque voiture, en approche normale (15 jours, prêts bien avant la première course). Confirme-la.` },
+  { dt: true, sauter: (c) => c.delegue, clics: (c) => (c.piece ? ['tech-nouveau', `projet-${c.piece.type}`] : ['tech-nouveau']), cible: 'soufflerie', discret: true, attendre: 'projet', texte: (c) => `C'est commandé ; les autres pièces se fabriquent de la même façon, quand tu veux. Maintenant, le développement : nos ingénieurs redessinent une pièce, puis on la fabrique. ${c.piece ? `On est ${c.piece.rang}e sur ${c.piece.nombre} sur ${c.piece.libelle} : c'est par là qu'on commence.` : ''} ${c.piece?.aero ? `Mets « Beaucoup » de soufflerie : ce projet recevra plus d'heures que les autres, la pièce sera meilleure. Puis « Suivant » jusqu'à « Confirmer ».` : `Suis les étapes jusqu'à « Confirmer ».`}` },
+  { dt: true, sauter: (c) => !c.delegue, clics: () => ['tech-projets'], cible: 'projets-en-cours', discret: true, bouton: 'Suite ›', texte: (c) => `C'est commandé ; les autres pièces se fabriquent de la même façon, quand tu veux. Le développement, c'est moi qui m'en occupe : voici mes projets de la saison${c.piece ? `, dont ${c.piece.libelle}, notre point faible (${c.piece.rang}e sur ${c.piece.nombre})` : ''}. Je règle leur soufflerie au mieux. Tu peux reprendre la main ici quand tu veux.` },
+  { ecran: 'technique', dt: true, texte: (c) => `${!c.delegue && c.projetSemaines ? `Projet lancé : il sera conçu dans ${c.projetSemaines} semaine${c.projetSemaines > 1 ? 's' : ''} environ ; ensuite, il faudra le fabriquer, comme tout à l'heure. ` : ''}Dans « Recherche et avenir », on prépare aussi la voiture de l'an prochain. Le reste (calendrier, finances, messages), tu le découvriras en jouant : « Continuer » s'arrête dès qu'une pièce, une course ou une décision t'attend.${c.baquet?.offre ? ` Et dès que ${c.baquet.offre} répond, ${c.ds} revient te voir.` : ''} Bonne saison !` },
 ];
 
 /** D-303 : offres du joueur pour le baquet à pourvoir (pilote titulaire de la saison du baquet), de la plus ancienne à la plus récente. */
@@ -112,6 +124,13 @@ export function guideVisite(m: Monde): Personne | undefined {
   const equipe = Object.values(m.tables['personnes'] ?? {}) as unknown as Personne[];
   const au = (poste: string) => equipe.find((p) => p.ecurie === e.id && p.statut === 'actif' && p.poste === poste);
   return au('directeur_sportif') ?? au('directeur_technique');
+}
+
+/** D-313 : le directeur technique de l'écurie du joueur (sinon le guide habituel). */
+export function directeurTechnique(m: Monde): Personne | undefined {
+  const e = ecurieJoueur(m);
+  if (!e) return undefined;
+  return (Object.values(m.tables['personnes'] ?? {}) as unknown as Personne[]).find((p) => p.ecurie === e.id && p.statut === 'actif' && p.poste === 'directeur_technique') ?? guideVisite(m);
 }
 
 /** Nom du pilote de la dernière offre envoyée pour le baquet (D-303). */
@@ -134,13 +153,18 @@ export function contexteVisite(m: Monde): Contexte {
   let piece: Contexte['piece'];
   for (const t of TYPES_PIECES) {
     const pos = positionPiece(m, e.id, t);
-    if (pos && (!piece || pos.rang > piece.rang)) piece = { libelle: ARTICLE_PIECE[t] + PIECES[t].libelle.toLowerCase(), rang: pos.rang, nombre: pos.nombre };
+    if (pos && (!piece || pos.rang > piece.rang)) piece = { type: t, libelle: ARTICLE_PIECE[t] + PIECES[t].libelle.toLowerCase(), rang: pos.rang, nombre: pos.nombre, aero: PIECES[t].pole === 'aero' };
   }
   const gp = prochainGP(m);
   const arrivee = Object.values(m.evenements).find((x) => x.type === 'joueur.prise_de_fonction' && x.acteurs.some((a) => a.id === j?.id));
   const idAncien = arrivee?.acteurs.find((a) => a.role === 'remplace')?.id;
   const femme = !!g && PRENOMS_FEMININS.has(g.prenom);
+  const dt = directeurTechnique(m);
+  const dernierProjet = projets(m, e.id).filter((p) => !p.recherche).at(-1);
   return {
+    dt: dt ? nom(dt) : 'ton directeur technique', dtTitre: dt && PRENOMS_FEMININS.has(dt.prenom) ? 'directrice technique' : 'directeur technique',
+    delegue: estDelegue(m, e, 'recherche'),
+    ...(dernierProjet ? { projetSemaines: Math.max(1, Math.round(dernierProjet.joursRestants / 7)) } : {}),
     prenom: j?.prenom ?? 'patron', ecurie: e.nom, ds: g ? nom(g) : 'ton équipe',
     titre: g?.poste === 'directeur_technique' ? (femme ? 'ta directrice technique' : 'ton directeur technique') : femme ? 'ta directrice sportive' : 'ton directeur sportif',
     ancien: idAncien ? nom(personne(m, idAncien)) : undefined,
@@ -153,17 +177,30 @@ export function contexteVisite(m: Monde): Contexte {
   };
 }
 
-export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigation; fermer: () => void }) {
-  const [i, setI] = useState(0);
+/**
+ * D-313 : état de la visite gardé par l'écran de jeu, pour qu'elle survive au « Continuer » (la visite est retirée de l'écran pendant
+ * le calcul de la semaine) : étape en cours, liste des étapes fixée à l'ouverture, semaine de départ d'une attente « semaine ».
+ */
+export interface EtatVisite { i: number; etapes?: Etape[]; semaineDepart?: number }
+
+export function Visite({ partie, nav, fermer, etat, permettreContinuer }: { partie: Partie; nav: Navigation; fermer: () => void; etat: EtatVisite; permettreContinuer: (oui: boolean) => void }) {
+  const [i, setIEtat] = useState(etat.i);
+  const setI = (k: number | ((x: number) => number)) => setIEtat((x) => { const n = typeof k === 'function' ? k(x) : k; etat.i = n; return n; });
   const m = partie.monde;
   const ctx = contexteVisite(m);
   // D-303 : la liste des étapes est fixée à l'ouverture (l'offre envoyée en cours de visite ne doit pas décaler la numérotation).
-  const [etapes] = useState(() => ETAPES_VISITE.filter((x) => !x.si || x.si(ctx)));
+  const [etapes] = useState(() => (etat.etapes ??= ETAPES_VISITE.filter((x) => !x.si || x.si(ctx))));
   const etape = etapes[Math.min(i, etapes.length - 1)]!;
   const derniere = i >= etapes.length - 1;
   const suivant = () => setI((k) => Math.min(k + 1, etapes.length - 1));
+  // D-313 : étape sans objet (selon un choix fait pendant la visite) : on passe à la suivante.
+  const saute = !!etape.sauter?.(ctx);
+  useEffect(() => { if (saute) suivant(); }, [i, saute]);
+  // D-313 : le bouton « Continuer » n'est utilisable que pendant l'étape qui l'attend.
+  useEffect(() => { permettreContinuer(etape.attendre === 'semaine'); return () => permettreContinuer(false); }, [i]);
   // Changement d'écran ; sur les étapes de la fiche, ouverture de celle du premier profil étudié si le joueur n'en a ouvert aucune.
   useEffect(() => {
+    if (saute) return;
     if (etape.ecran) nav.aller(etape.ecran);
     else if (etape.ficheParDefaut && !document.querySelector('[data-visite="fiche"]') && ctx.baquet?.profils[0]) nav.ouvrirPersonne(ctx.baquet.profils[0]);
   }, [i]);
@@ -173,14 +210,26 @@ export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigatio
   const [cadre, setCadre] = useState<Cadre | null>(null);
   useEffect(() => {
     fait.current = false;
+    if (saute) return;
     let marque: Element | null = null, defile = false, ongletDepart: string | null = null, dernier = '', rapportOuvert = false;
     const offresDepart = offresBaquet(partie.monde).length;
+    const idEcurie = ecurieJoueur(partie.monde)?.id ?? '';
+    const fabsDepart = fabrications(partie.monde, idEcurie).length;
+    const projetsDepart = projets(partie.monde, idEcurie).length + (ecurieJoueur(partie.monde)?.fileProjets?.length ?? 0);
+    if (etape.attendre === 'semaine' && etat.semaineDepart === undefined) etat.semaineDepart = rangSemaine(partie.monde.date);
+    const clics = etape.clics?.(contexteVisite(partie.monde)) ?? [];
+    let k = 0;
     const placer = () => {
       const c = marque ? cadreVisible(marque) : null;
-      const k = c ? `${c.top}|${c.left}|${c.width}|${c.height}` : '';
-      if (k !== dernier) { dernier = k; setCadre(c); }
+      const cle = c ? `${c.top}|${c.left}|${c.width}|${c.height}` : '';
+      if (cle !== dernier) { dernier = cle; setCadre(c); }
     };
     const tic = () => {
+      // D-313 : clics de la visite (onglet, pièce), un par passage, dès que la case est à l'écran.
+      if (k < clics.length) {
+        const c = document.querySelector<HTMLElement>(`[data-visite="${clics[k]}"]`);
+        if (c) { c.click(); k++; }
+      }
       if (etape.rapportParDefaut && !rapportOuvert && !document.querySelector('[data-visite="rapport"]')) {
         const ligne = document.querySelector<HTMLButtonElement>('[data-visite="rapports-onglets"] button');
         if (ligne) { ligne.click(); rapportOuvert = true; }
@@ -190,19 +239,23 @@ export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigatio
       if (el && !defile) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); defile = true; }
       placer();
       if (fait.current || !etape.attendre) return;
+      const mo = partie.monde;
       let ok = false;
       if (etape.attendre === 'onglet') {
         const vu = document.querySelector('[data-visite="rapports-onglets"]')?.getAttribute('data-vu') ?? null;
         if (ongletDepart === null) ongletDepart = vu; else ok = !!vu && vu !== ongletDepart;
       } else if (etape.attendre === 'fiche') ok = !!document.querySelector('[data-visite="formulaire-offre"]');
-      else ok = offresBaquet(partie.monde).length > offresDepart;
+      else if (etape.attendre === 'semaine') ok = rangSemaine(mo.date) > (etat.semaineDepart ?? Infinity);
+      else if (etape.attendre === 'fabrication') ok = fabrications(mo, idEcurie).length > fabsDepart;
+      else if (etape.attendre === 'projet') ok = projets(mo, idEcurie).length + (ecurieJoueur(mo)?.fileProjets?.length ?? 0) > projetsDepart;
+      else ok = offresBaquet(mo).length > offresDepart;
       if (ok) { fait.current = true; suivant(); }
     };
     tic();
     const t = setInterval(tic, 250);
     window.addEventListener('scroll', placer, true); window.addEventListener('resize', placer);
     return () => { clearInterval(t); window.removeEventListener('scroll', placer, true); window.removeEventListener('resize', placer); marque?.classList.remove('visite-cible'); setCadre(null); };
-  }, [i]);
+  }, [i, saute]);
   // D-305 : pause pendant le choix du pilote ; la suite n'est possible qu'une fois une offre partie (le temps ne peut pas avancer avant).
   const [aOffre, setAOffre] = useState(() => offresBaquet(m).length > 0);
   useEffect(() => {
@@ -210,25 +263,35 @@ export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigatio
     const t = setInterval(() => setAOffre(offresBaquet(partie.monde).length > 0), 400);
     return () => clearInterval(t);
   }, [i]);
-  if (etape.discret) return <Pause partie={partie} texte={etape.texte(ctx)} retour={i > 0 ? () => setI(i - 1) : undefined} fermer={fermer} />;
-  if (etape.pause) return <Pause partie={partie} texte={etape.texte({ ...ctx, ...(ctx.baquet && aOffre && !ctx.baquet.offre ? { baquet: { ...ctx.baquet, offre: dernierOffre(m) } } : {}) })} pret={aOffre} suite={suivant} retour={() => setI(i - 1)} fermer={fermer} />;
-  return <Tuile partie={partie} etape={`${i + 1} / ${etapes.length}`} texte={etape.texte(ctx)} cle={i} cadre={cadre} scene={etape.scene}>
+  const qui = etape.dt ? directeurTechnique(m) : undefined;
+  if (saute) return null;
+  // D-313 : pas de retour en arrière depuis les étapes du directeur technique (la semaine écoulée ne se rejoue pas).
+  if (etape.discret) return <Pause partie={partie} qui={qui} texte={etape.texte(ctx)} retour={i > 0 && !etape.dt ? () => setI(i - 1) : undefined} fermer={fermer} {...(etape.bouton ? { pret: true, suite: suivant, libelle: etape.bouton } : {})} />;
+  if (etape.pause) return <Pause partie={partie} texte={etape.texte({ ...ctx, ...(ctx.baquet && aOffre && !ctx.baquet.offre ? { baquet: { ...ctx.baquet, offre: dernierOffre(m) } } : {}) })} pret={aOffre} suite={suivant} libelle="Suite ›" retour={() => setI(i - 1)} fermer={fermer} />;
+  const deleguer = (actif: boolean) => {
+    const e = ecurieJoueur(m);
+    if (e) commander(partie, 'joueur.deleguer', { ecurie: e.id, domaine: 'recherche', actif });
+    nav.rafraichir(); suivant();
+  };
+  return <Tuile partie={partie} qui={qui} etape={`${i + 1} / ${etapes.length}`} texte={etape.texte(ctx)} cle={i} cadre={cadre} scene={etape.scene}>
     {!derniere && <button class="btn" onClick={fermer}>{i === 0 ? 'Passer la présentation' : 'Passer'}</button>}
     <span class="actions">
-      {i > 0 && <button class="btn" onClick={() => setI(i - 1)}>‹ Précédent</button>}
-      <button class="btn principal" onClick={() => (derniere ? fermer() : suivant())}>{derniere ? "C'est parti ›" : 'Suivant ›'}</button>
+      {i > 0 && !etape.dt && <button class="btn" onClick={() => setI(i - 1)}>‹ Précédent</button>}
+      {etape.choix === 'delegation' ? (
+        <>
+          <button class="btn" onClick={() => deleguer(true)}>Je te le laisse</button>
+          <button class="btn principal" onClick={() => deleguer(false)}>Je le pilote</button>
+        </>
+      ) : <button class="btn principal" onClick={() => (derniere ? fermer() : suivant())}>{derniere ? "C'est parti ›" : 'Suivant ›'}</button>}
     </span>
   </Tuile>;
 }
 
-/** D-305 : bandeau de pause (visage, phrase, « Montre-moi le bureau »), en bas à droite, sans cacher l'écran. */
-function Pause({ partie, texte, pret, suite, retour, fermer }: { partie: Partie; texte: string; pret?: boolean; suite?: () => void; retour?: () => void; fermer: () => void }) {
-  const g = guideVisite(partie.monde);
-  const femme = !!g && PRENOMS_FEMININS.has(g.prenom);
-  const dedie = femme ? PORTRAITS_DEDIES.f : PORTRAITS_DEDIES.h;
-  const img = dedie ? `${import.meta.env.BASE_URL}images/personnages/${dedie}.webp` : g ? imagePortrait(g) : null;
+/** D-305 : bandeau de pause (visage, phrase, bouton de suite), en bas à droite, sans cacher l'écran. */
+function Pause({ partie, qui, texte, pret, suite, libelle, retour, fermer }: { partie: Partie; qui?: Personne; texte: string; pret?: boolean; suite?: () => void; libelle?: string; retour?: () => void; fermer: () => void }) {
+  const { img, role } = visage(partie.monde, qui);
   return (
-    <div class="visite-pause" role="status" aria-label="Le directeur sportif attend">
+    <div class="visite-pause" role="status" aria-label={`${role} attend`}>
       <div class="visite-pause-visage">{img ? <img src={img} alt="" /> : <span aria-hidden="true">👤</span>}</div>
       <div class="visite-pause-corps">
         <p class="petit">{texte}</p>
@@ -236,11 +299,21 @@ function Pause({ partie, texte, pret, suite, retour, fermer }: { partie: Partie;
           {retour && <button class="btn" onClick={retour} title="Revoir l'explication précédente">‹</button>}
           <button class="btn" onClick={fermer}>Passer la visite</button>
           {/* D-312 : sans `suite`, bandeau d'explication : la visite avance seule quand le joueur a fait l'action. */}
-          {suite && <button class="btn principal" disabled={!pret} onClick={suite} title={pret ? '' : 'Envoie d’abord une offre à un pilote'}>{pret ? 'Montre-moi le bureau ›' : 'Offre à envoyer…'}</button>}
+          {suite && <button class="btn principal" disabled={!pret} onClick={suite} title={pret ? '' : 'Envoie d’abord une offre à un pilote'}>{pret ? libelle ?? 'Suite ›' : 'Offre à envoyer…'}</button>}
         </div>
       </div>
     </div>
   );
+}
+
+/** Visage et rôle de la personne qui parle : portraits dédiés du directeur sportif, portrait du personnage sinon (D-313). */
+function visage(m: Monde, qui?: Personne): { g?: Personne; img: string | null; role: string; femme: boolean } {
+  const g = qui ?? guideVisite(m);
+  const femme = !!g && PRENOMS_FEMININS.has(g.prenom);
+  const dt = g?.poste === 'directeur_technique';
+  const dedie = dt ? undefined : femme ? PORTRAITS_DEDIES.f : PORTRAITS_DEDIES.h;
+  const img = dedie ? `${import.meta.env.BASE_URL}images/personnages/${dedie}.webp` : g ? imagePortrait(g) : null;
+  return { g, img, femme, role: dt ? (femme ? 'La directrice technique' : 'Le directeur technique') : femme ? 'La directrice sportive' : 'Le directeur sportif' };
 }
 
 /** Position à l'écran du cadre de la case encadrée (px). */
@@ -257,20 +330,17 @@ function cadreVisible(el: Element): Cadre | null {
 }
 
 /** La tuile du directeur sportif (visage, nom, texte, boutons), commune à la visite et à la bulle de réponse (D-303). */
-function Tuile({ partie, etape, texte, cle, cadre, scene, children }: { partie: Partie; etape?: string; texte: string; cle: number | string; cadre?: Cadre | null; scene?: string; children: ComponentChildren }) {
-  const g = guideVisite(partie.monde);
-  const femme = !!g && PRENOMS_FEMININS.has(g.prenom);
-  const dedie = femme ? PORTRAITS_DEDIES.f : PORTRAITS_DEDIES.h;
-  const img = dedie ? `${import.meta.env.BASE_URL}images/personnages/${dedie}.webp` : g ? imagePortrait(g) : null;
+function Tuile({ partie, qui, etape, texte, cle, cadre, scene, children }: { partie: Partie; qui?: Personne; etape?: string; texte: string; cle: number | string; cadre?: Cadre | null; scene?: string; children: ComponentChildren }) {
+  const { g, img, role } = visage(partie.monde, qui);
   return (
     <>
     {scene && <div class="visite-scene" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/${scene}.webp)` }} aria-hidden="true" />}
     {cadre && <div class="visite-cadre" style={{ top: `${cadre.top}px`, left: `${cadre.left}px`, width: `${cadre.width}px`, height: `${cadre.height}px` }} aria-hidden="true" />}
-    <div class="visite" role="dialog" aria-label="Le directeur sportif vous parle">
+    <div class="visite" role="dialog" aria-label={`${role} vous parle`}>
       <div class="visite-tuile">
         <div class="visite-visage">{img ? <img src={img} alt="" /> : <span aria-hidden="true">👤</span>}</div>
         <div class="visite-corps">
-          <div class="visite-tete"><strong>{g ? nom(g) : 'Votre équipe'}</strong><span class="muted petit">{g?.poste === 'directeur_technique' ? (femme ? 'Directrice technique' : 'Directeur technique') : femme ? 'Directrice sportive' : 'Directeur sportif'}{etape ? ` · ${etape}` : ''}</span></div>
+          <div class="visite-tete"><strong>{g ? nom(g) : 'Votre équipe'}</strong><span class="muted petit">{role.replace(/^(Le|La) /, '').replace(/^./, (x) => x.toUpperCase())}{etape ? ` · ${etape}` : ''}</span></div>
           <p key={cle} class="visite-texte">{texte}</p>
           <div class="visite-actions">{children}</div>
         </div>

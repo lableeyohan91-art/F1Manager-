@@ -54,7 +54,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
             {TYPES_PIECES.map((t) => {
               const aFab = versions(m, e.id, t).some((p) => p.conceptionSeule), casse = versions(m, e.id, t).some((p) => p.abimeeSur?.length), f = enCours.find((x) => x.type === t);
               return (
-                <li key={t} class={t === type ? 'actif' : ''} onClick={() => { setType(t); setVersion(null); }}>
+                <li key={t} data-visite={`fab-${t}`} class={t === type ? 'actif' : ''} onClick={() => { setType(t); setVersion(null); }}>
                   <span>{PIECES[t].libelle}</span>
                   {casse && <small class="badge alerte">⚠ cassée</small>}{f ? <small class="badge">en fabrication</small> : aFab ? <small class="badge alerte">à fabriquer</small> : null}
                 </li>
@@ -87,7 +87,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
           <p class="muted petit">Gains : estimation de votre responsable par rapport à ce que porte chaque voiture aujourd’hui (« ▲ » = plus rapide), sur les circuits à venir.</p>
         </section>
 
-        <section class="carte fab-commande">
+        <section class="carte fab-commande" data-visite="fab-commande">
           <h3>// Fabrication{choisie ? ` : v${choisie.version}` : ''}</h3>
           {fab ? (
             <>
