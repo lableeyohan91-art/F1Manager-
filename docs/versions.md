@@ -88,3 +88,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.78 | 10/12/2026 | `035ae74` | Tutoriel guidé du choix du pilote (cases en surbrillance, étapes qui attendent l’action), bulle du directeur sportif à la première réponse |
 | 1.79 | 10/12/2026 | `79c8eba` | Visite en pause pendant le choix du pilote (bandeau discret, « Montre-moi le bureau » une fois l'offre partie) |
 | 1.80 | 10/12/2026 | `a8e62ae` | Batterie pleine sans pénalité (« Récupération légère » gratuite batterie pleine, affichage « Batterie pleine ») ; enquête délégation (D-304) |
+| 1.81 | 10/12/2026 | `9ea1588` | Rapports de recrutement en liste, rapport complet dans une fenêtre ; défilement du Marché sur téléphone corrigé (D-306) |
