@@ -89,3 +89,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.79 | 10/12/2026 | `79c8eba` | Visite en pause pendant le choix du pilote (bandeau discret, « Montre-moi le bureau » une fois l'offre partie) |
 | 1.80 | 10/12/2026 | `a8e62ae` | Batterie pleine sans pénalité (« Récupération légère » gratuite batterie pleine, affichage « Batterie pleine ») ; enquête délégation (D-304) |
 | 1.81 | 10/12/2026 | `9ea1588` | Rapports de recrutement en liste, rapport complet dans une fenêtre ; défilement du Marché sur téléphone corrigé (D-306) |
+| 1.82 | 10/12/2026 | `41053e5` | Arrivée sur une image aux couleurs du jeu, sans l'interface (D-308) |
