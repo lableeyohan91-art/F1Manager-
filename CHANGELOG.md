@@ -1830,3 +1830,21 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 ### Format
 - Sauvegarde au format 60 (migration depuis 59) : dans une partie en cours, les ingénieurs de piste sont recrutés la première semaine
   jouée ; vos pilotes attendent que vous leur en affectiez un.
+
+## [Tutoriel du choix du pilote, version 1.78] — 10/12/2026
+
+### Ajouté
+- **Tutoriel guidé du choix du pilote** (D-303, extension de la visite D-300) : quand un baquet est à pourvoir, la visite du directeur
+  sportif commence par le choix du pilote, case par case : rapports de recrutement, comparaison des profils, lecture d'un rapport,
+  fiche du pilote, formulaire d'offre, envoi, puis la liste de tous les pilotes (« tu peux faire une offre à n'importe lequel »). La
+  case à regarder est encadrée d'un cadre lumineux, le reste de l'écran est assombri. Les étapes « change de rapport », « ouvre une
+  fiche » et « envoie l'offre » avancent toutes seules quand c'est fait ; « Suivant » reste possible. La visite des autres écrans
+  vient ensuite (16 étapes en tout ; 8 sans baquet à pourvoir, comme avant).
+- **Bulle de réponse** : à la première réponse d'un pilote (oui, non, contre-proposition, offre expirée), le directeur sportif revient
+  avec une bulle qui dit quoi faire ensuite (bouton « Aller au Marché »). Une seule fois par offre.
+
+### Outils
+- `tools/campagne-g.mts` : profils du mode assisté (P0, P, PB) et choix des profils et de la première graine, pour le lot 5 de la
+  campagne d'équilibrage (joueur face à l'IA).
+
+Interface seulement : moteur et format de sauvegarde inchangés.

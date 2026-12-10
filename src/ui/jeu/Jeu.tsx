@@ -4,7 +4,7 @@
  */
 import { VERSION } from '../version';
 import { dateCourse, dateJeu } from './dates';
-import { Visite } from './Visite';
+import { BulleReponse, Visite } from './Visite';
 import { useTelephone } from '../affichage';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, messagesMarche, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Monde, type Scenario } from '../../engine';
@@ -140,6 +140,8 @@ export function Jeu() {
       {calcul && <Chargement texte={calcul} />}
       {!calcul && depeches.length > 0 && <Depeches liste={depeches} fermer={() => setDepeches([])} />}
       {!calcul && visite && !courseDirect && <Visite partie={p} nav={nav} fermer={() => { setVisite(false); nav.aller('tableau'); }} />}
+      {/* D-303 : le directeur sportif revient à la première réponse d'un pilote pour le baquet à pourvoir. */}
+      {!calcul && !visite && !courseDirect && <BulleReponse partie={p} nav={nav} />}
       <header class="jeu-entete">
         <span class="marque" />
         <div class="jeu-titre">
@@ -150,7 +152,7 @@ export function Jeu() {
         <div class="jeu-avance">
           <button class="btn reglages" onClick={() => nav.aller('reglages')} title="Réglages : sauvegarde, import, mesure des performances" aria-label="Réglages">⚙</button>
           {/* D-301 : « Continuer » avance de 7 jours, sauf réglage contraire (Réglages : jusqu'au prochain événement, ou au Grand Prix). */}
-          <button class="btn principal" disabled={!!calcul || visite} onClick={() => { const mc = lireModeContinuer(); lancer(mc === 'evenement' ? 'decision' : mc); }} title={lireModeContinuer() === 'semaine' ? 'Avancer de 7 jours' : lireModeContinuer() === 'grand_prix' ? 'Avancer jusqu’au prochain Grand Prix' : 'Avancer jusqu’au prochain événement important'}>{calcul ? <span class="sablier">⏳</span> : 'Continuer ▸'}</button>
+          <button class="btn principal" data-visite="continuer" disabled={!!calcul || visite} onClick={() => { const mc = lireModeContinuer(); lancer(mc === 'evenement' ? 'decision' : mc); }} title={lireModeContinuer() === 'semaine' ? 'Avancer de 7 jours' : lireModeContinuer() === 'grand_prix' ? 'Avancer jusqu’au prochain Grand Prix' : 'Avancer jusqu’au prochain événement important'}>{calcul ? <span class="sablier">⏳</span> : 'Continuer ▸'}</button>
         </div>
       </header>
       {(calcul || message) && <div class={`jeu-bandeau ${calcul ? 'calcul' : ''}`} role={calcul ? 'status' : undefined}>{calcul ? <><span class="sablier" aria-hidden="true">⏳</span> {calcul}</> : message}</div>}

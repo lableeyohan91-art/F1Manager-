@@ -86,7 +86,7 @@ export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }
           ))}
         </div>
         <div class="tel-deux-colonnes tel-equipe">
-          <div class="tel-liste">
+          <div class="tel-liste" data-visite="effectif">
             <ul class="liste-personnes">
               {groupe.map((x) => {
                 const c = contratEmploi(m, x.id);
@@ -126,7 +126,7 @@ export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }
   return (
     <>
     <CarteProlongations partie={partie} nav={nav} />
-    <div class="carte">
+    <div class="carte" data-visite="effectif">
       <h3>Effectif de {e.nom}</h3>
       <ul class="liste-personnes">
         {gens.map((x) => {
@@ -217,7 +217,7 @@ export function FichePersonne({ partie, id, nav, retour }: { partie: Partie; id:
     <>
       <button class="btn" onClick={retour}>← Retour</button>
       {msg && <div class="carte retour" role="status">{msg}</div>}
-      <div class="carte">
+      <div class="carte" data-visite="fiche">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}><Portrait p={x} taille={64} couleur={(table(m, TABLES.ecuries)[x.ecurie] as unknown as { livree?: { principale: string } } | undefined)?.livree?.principale} /><h2 style={{ margin: '0 0 4px' }}>{nom(x)}</h2></div>
         <p class="muted">{poste(x.poste)} · {age(partie, x)} ans · {x.nationalite} · {situation(m, x)}</p>
         {ROLE_POSTE[x.poste] && <p class="role-poste">{ROLE_POSTE[x.poste]}</p>}
@@ -445,7 +445,7 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
   const v = verifier(partie, 'marche.offre', prm());
   const d = disponibilite(m, x, e, m.date.annee + 1, undefined, postesPossibles[0] as Poste);
   return (
-    <div class="carte">
+    <div class="carte" data-visite="formulaire-offre">
       <h3>Faire une offre pour {sansContrat && maintenant ? `tout de suite (${m.date.annee})` : m.date.annee + 1}</h3>
       {x.poste.startsWith('pilote') && (
         <label class="champ">Poste offert <select value={postePilote} onChange={(v) => { const q = (v.target as HTMLSelectElement).value as 'pilote_titulaire' | 'pilote_reserve'; setPostePilote(q); if (q === 'pilote_reserve') { setClause(''); setN1(false); } else setClause(clauseExigee(m, x, e.id) ?? ''); }}>
@@ -483,7 +483,7 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
         </select></label>
       )}
       <div class="actions">
-        <button class="btn principal" disabled={!v.ok} onClick={() => { noter(commander(partie, 'marche.offre', prm()), 'Offre envoyée : la réponse viendra dans les semaines qui suivent.'); }}>Envoyer l’offre</button>
+        <button class="btn principal" data-visite="envoyer-offre" disabled={!v.ok} onClick={() => { noter(commander(partie, 'marche.offre', prm()), 'Offre envoyée : la réponse viendra dans les semaines qui suivent.'); }}>Envoyer l’offre</button>
       </div>
       {!v.ok && <p class="muted petit">{(v as { motif: string }).motif}</p>}
       {msg && <p class="retour">{msg}</p>}
@@ -547,7 +547,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
         {vueMarche === 'base' && !choisi && <CarteProfilsEtudies partie={partie} ouvrir={(id) => { setFiltre('pilote_titulaire'); setChoisi(id); }} />}
         {vueMarche === 'base' && (
           <div class={choisi ? 'tel-deux-colonnes tel-marche' : 'marche-pleine'}>
-            <div class="tel-liste">
+            <div class="tel-liste" data-visite="cibles">
               <div class="onglets tel-onglets">
                 {POSTES_MARCHE.map((q) => <button key={q} class={`btn ${filtre === q ? 'actif' : ''}`} onClick={() => { setFiltre(q); setChoisi(null); }}>{poste(q)}</button>)}
               </div>
@@ -680,7 +680,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
           <ul class="liste-faits">{messages.slice(0, 30).map((f) => <li key={f.id}><span class="muted petit">{dateJeu(f.date)}</span> {f.texte}</li>)}</ul>
         </div>
       )}
-      <div class="carte">
+      <div class="carte" data-visite="cibles">
         <h3>Cibles possibles</h3>
         <label class="case"><input type="checkbox" checked={masquerSignes} onChange={() => setMasquerSignes(!masquerSignes)} /> Masquer ceux qui ont déjà signé ailleurs</label>
         <ul class="liste-personnes">

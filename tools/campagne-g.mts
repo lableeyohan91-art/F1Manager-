@@ -7,7 +7,10 @@
  *   C : joueur attentif, avec la seule information visible à l'écran (positions, écarts, tours faits sur les pneus, plan de son écurie)
  *   D : prise de risque (toutes consignes agressives, style offensif)
  *   E : stratégie volontairement mauvaise (arrêt au tour 3 pour des durs, puis tout en conservateur)
- * Usage : npx tsx tools/campagne-g.mts [graines] [sortie.json]
+ *   Lot 5 (10/12) : profils du mode assisté, comme un vrai joueur qui lit les propositions du stratège à l'écran :
+ *   P0 : mode assisté, refuse toutes les propositions ; P : accepte les propositions recommandées (au plus 4 au choix, comme
+ *   `joueur-contre-ia`) ; PB : comme P, et gère la batterie au contact (dépense au contact, recharge sinon).
+ * Usage : [PROFILS=A,C,D,E,P0,P,PB] npx tsx tools/campagne-g.mts [graines] [sortie.json] [première graine]
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -15,7 +18,9 @@ const racine = resolve('.');
 const eng = await import(`${racine}/src/engine/index.ts`);
 const { lireDonneesGrille2026 } = await import(`${racine}/src/platform/node/donnees.ts`);
 const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
-const [N, sortie] = [Number(process.argv[2] ?? 50), process.argv[3] ?? 'campagne-g.json'];
+const [N, sortie, G0] = [Number(process.argv[2] ?? 50), process.argv[3] ?? 'campagne-g.json', Number(process.argv[4] ?? 1)];
+const PROFILS = new Set((process.env.PROFILS ?? 'A,C,D,E').split(','));
+const auChoix = (t: string) => t === 'undercut' || t === 'couverture' || t === 'overcut';
 const ECURIE = 'eq_haas';
 type Ligne = { profil: string; graine: number; gp: string; pilote: string; grille: number; position: number | null; points: number };
 const lignes: Ligne[] = [];
@@ -56,7 +61,7 @@ function decisionsC(a: any, nous: string[], memo: Map<string, any>): any[] {
   return ordres;
 }
 
-for (let g = 1; g <= N; g++) {
+for (let g = G0; g < G0 + N; g++) {
   const m = sc.creerMonde(g), mo = sc.creerMoteur();
   const e = m.tables['ecuries'][ECURIE];
   const t0 = performance.now();
@@ -71,17 +76,43 @@ for (let g = 1; g <= N; g++) {
         if (a) resultat(m, gp, a, profil, g);
         delete gp.direct; if (style) { if (avantStyle) e.styleStrategie = avantStyle; else delete e.styleStrategie; }
       };
-      jouer('A', []);
+      if (PROFILS.has('A')) jouer('A', []);
       const ids = nous();
-      jouer('D', ids.map((id) => ({ tour: 1, pilote: id, consignes: { conduite: 'agressive', pneus: 'agressive', batterie: 'agressive', carburant: 'agressive' } })), 'offensif');
-      jouer('E', ids.flatMap((id) => [{ tour: 1, pilote: id, consignes: { conduite: 'conservatrice', pneus: 'conservatrice', batterie: 'conservatrice', carburant: 'conservatrice' } }, { tour: 3, pilote: id, arret: 'dur' }]));
+      if (PROFILS.has('D')) jouer('D', ids.map((id) => ({ tour: 1, pilote: id, consignes: { conduite: 'agressive', pneus: 'agressive', batterie: 'agressive', carburant: 'agressive' } })), 'offensif');
+      if (PROFILS.has('E')) jouer('E', ids.flatMap((id) => [{ tour: 1, pilote: id, consignes: { conduite: 'conservatrice', pneus: 'conservatrice', batterie: 'conservatrice', carburant: 'conservatrice' } }, { tour: 3, pilote: id, arret: 'dur' }]));
+      for (const P of ['P0', 'P', 'PB']) if (PROFILS.has(P)) {
+        const ordres: any[] = [];
+        gp.direct = { ordres, assistees: [ECURIE] };
+        const tours = eng.toursCourse(m.tables['circuits'][gp.circuit]);
+        const vues = new Set<string>(), batterie = new Map<string, string>(); let acceptees = 0;
+        for (let k = 0; k < tours - 1; k++) {
+          const a = eng.apercuGrandPrix(m, gp.id, k); if (!a) break;
+          if (P !== 'P0') for (const p of eng.propositionsCourse(a, ECURIE)) {
+            if (vues.has(p.cle) || (auChoix(p.type) && acceptees >= 4)) continue;
+            vues.add(p.cle);
+            if (!p.recommande) continue;
+            ordres.push({ tour: k + 1, pilote: p.pilote, ...p.ordre }); if (auChoix(p.type)) acceptees++;
+          }
+          if (P === 'PB') for (const id of ids) {
+            const v = a.etat.voitures[id]; if (!v.enCourse) continue;
+            const o = a.etat.ordre.filter((x: string) => a.etat.voitures[x].enCourse), i = o.indexOf(id);
+            const av = i > 0 ? v.temps - a.etat.voitures[o[i - 1]].temps : Infinity, ar = o[i + 1] ? a.etat.voitures[o[i + 1]].temps - v.temps : Infinity;
+            const voulu = av < 1 || ar < 1 ? 'agressive' : 'conservatrice';
+            if (batterie.get(id) !== voulu) { ordres.push({ tour: k + 1, pilote: id, consignes: { batterie: voulu } }); batterie.set(id, voulu); }
+          }
+        }
+        const aP = eng.apercuGrandPrix(m, gp.id, 999); if (aP) resultat(m, gp, aP, P, g);
+        delete gp.direct;
+      }
       // Profil C : tour par tour.
+      if (PROFILS.has('C')) {
       const ordres: any[] = [], memo = new Map();
       gp.direct = { ordres };
       const tours = eng.toursCourse(m.tables['circuits'][gp.circuit]);
       for (let k = 0; k < tours; k++) { const a = eng.apercuGrandPrix(m, gp.id, k); if (!a) break; ordres.push(...decisionsC(a, ids, memo)); }
       const aC = eng.apercuGrandPrix(m, gp.id, 999); if (aC) resultat(m, gp, aC, 'C', g);
       delete gp.direct;
+      }
     }
     mo.avancerUneSemaine(m);
   }

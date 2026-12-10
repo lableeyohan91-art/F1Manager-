@@ -82,13 +82,13 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
   const compares = [...nos.map((p) => ({ p, est: potentielEstime(m, e.id, p).centre, notre: true })), ...rapports.map((x) => ({ p: x.x, est: x.potentiel, notre: false }))]
     .sort((a, z) => niveauMetier(z.p) - niveauMetier(a.p));
   return (
-    <div class="carte rapports-pilotes">
+    <div class="carte rapports-pilotes" data-visite="rapports">
       <h3>Rapports de recrutement{ds ? ` · ${nom(ds)}` : ''}</h3>
       <p class="muted petit">{parti ? `${nom(parti)} est parti avec l’ancien team principal${parti.statut === 'retraite' ? ', puis a pris sa retraite' : ''}. ` : ''}Notre second pilote {b.annee} est à choisir : voici les profils déjà étudiés. Tu peux aussi contacter quelqu’un d’autre si tu as d’autres idées (liste plus bas).</p>
-      <div class="onglets rapports-onglets">
+      <div class="onglets rapports-onglets" data-visite="rapports-onglets" data-vu={r.x.id}>
         {rapports.map((x, i) => <button key={x.x.id} class={`btn ${x === r ? 'actif' : ''}`} onClick={() => setVu(i)}><span class={`lettre-reco l-${x.lettre[0]}`}>{x.lettre}</span> {nom(x.x)}</button>)}
       </div>
-      <div class={`rapport ${r.dispo ? '' : 'indispo'}`}>
+      <div class={`rapport ${r.dispo ? '' : 'indispo'}`} data-visite="rapport">
         <div class="rapport-entete">
           <Portrait p={r.x} taille={56} />
           <div><strong class="rapport-nom">{nom(r.x)}</strong><div class="muted petit">Pilote de {m.date.annee - r.x.anneeNaissance} ans · {r.x.nationalite}</div></div>
@@ -100,7 +100,7 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
           <span class={`lettre-reco grande l-${r.lettre[0]}`}>{r.lettre}</span>
           <div><span class="muted petit">Recommandation{ds ? ` de ${nom(ds)}` : ''}</span><div>{r.avis}</div></div>
           <div class="rapport-connaissance"><span class="muted petit">Connaissances</span><div>Étudié à fond ●</div></div>
-          <button class="btn principal" onClick={() => ouvrir(r.x.id)}>{r.dispo ? 'Faire une offre ›' : 'Voir la fiche ›'}</button>
+          <button class="btn principal" data-visite="faire-offre" onClick={() => ouvrir(r.x.id)}>{r.dispo ? 'Faire une offre ›' : 'Voir la fiche ›'}</button>
         </div>
         <div class="rapport-corps">
           <div class="rapport-col">

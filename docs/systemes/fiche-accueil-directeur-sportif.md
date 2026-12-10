@@ -141,3 +141,61 @@ possibilité de le réengager.
 - L'ajout d'un pilote dans `personnes.csv` change le monde de toutes les graines : les mesures d'équilibrage ne sont plus comparables
   graine à graine avec celles d'avant la 1.75 (D-076). Effet attendu faible (un pilote libre de niveau moyen).
 - Les outils de mesure joueur contre IA ne passent pas les nouveaux paramètres : ils gardent l'ancien départ (pilote lié en place).
+
+## 7. Le choix du pilote devient un vrai tutoriel guidé (D-303, validé le 10/12, codé en 1.78)
+
+Porteur (10/12) : « l'idée du dialogue en bas est géniale pour le tuto, il faut l'étendre ; la première chose, c'est de choisir ton
+pilote : l'équipe de recrutement t'a préparé des rapports sur plusieurs pilotes, tu peux les consulter et négocier des contrats avec eux ;
+bien sûr tu peux négocier avec d'autres pilotes si tu as quelqu'un en tête. Guide la personne dans l'observation des rapports, la fiche
+des pilotes, la proposition de contrat, en mettant des cases en surbrillance. »
+
+Ce qui change par rapport au § 4 (« ce n'est pas un vrai tutoriel interactif ») : pour le choix du pilote, la tuile **attend les actions
+du joueur** et **met en surbrillance** la case à regarder ou le bouton à toucher (cadre vert lumineux, le reste de l'écran légèrement
+assombri, rien n'est bloqué).
+
+### 7.1 Déroulé proposé (quand un baquet est à pourvoir)
+
+| Étape | Écran | Case en surbrillance | Ce que dit le directeur sportif | Pour passer à la suite |
+|---|---|---|---|---|
+| 1 | Accueil | — | Bienvenue (inchangé). | Suivant |
+| 2 | Équipe | la liste des pilotes | Le pilote parti, le baquet vide : « la première chose à faire, c'est choisir ton pilote ». | Suivant |
+| 3 | Marché | la carte des rapports | « L'équipe de recrutement t'a préparé des rapports sur {n} pilotes. » | Suivant |
+| 4 | Marché | les onglets des rapports | « Clique sur un autre nom pour comparer. » | **le joueur change d'onglet** (ou Suivant) |
+| 5 | Marché | la lettre de recommandation, les colonnes Pour / Contre, le tableau de comparaison | Comment lire un rapport : la lettre (A à E), le niveau, le potentiel (avec sa marge d'erreur), les + et les −. | Suivant |
+| 6 | Marché | le bouton « Faire une offre » | « Celui-là te plaît ? Ouvre sa fiche. » | **le joueur ouvre une fiche** (ou Suivant) |
+| 7 | Fiche du pilote | les notes et le contrat actuel | Comment lire la fiche : notes, âge, contrat, salaire estimé. | Suivant |
+| 8 | Fiche du pilote | le formulaire d'offre (salaire, durée, statut de n°1) | « Un pilote compare ton offre à ce qu'il vaut : trop bas, il refuse ou fait une contre-proposition. » | Suivant |
+| 9 | Fiche du pilote | le bouton « Envoyer l'offre » | « Quand tu es prêt, envoie-la. » | **l'offre est envoyée** (ou Suivant) |
+| 10 | Marché | la liste des autres pilotes | « Tu as quelqu'un d'autre en tête ? Tu peux négocier avec n'importe quel pilote de cette liste, même plusieurs à la fois. » | Suivant |
+| 11 à 15 | Technique, Calendrier, Finances, Messages, Accueil | — | La visite actuelle (inchangée). | Suivant |
+| 16 | Accueil | le bouton Continuer | Fin : « la réponse du pilote arrivera dans les prochains jours ». | C'est parti |
+
+Sans baquet à pourvoir (partie future où personne n'est parti), les étapes 3 à 10 disparaissent : visite actuelle.
+
+### 7.2 Comment c'est fait
+
+- **Interface seulement**, sans changement de format de sauvegarde. Les cases à mettre en surbrillance portent une marque
+  (`data-visite="…"`) ; la tuile cherche cette case, la fait défiler à l'écran et l'encadre.
+- Les étapes « attendre une action » regardent l'état de la partie ou de l'écran (onglet de rapport changé, fiche ouverte, offre
+  présente dans la table des offres). Elles ne font **rien à la place du joueur**.
+- Si la case n'existe pas (par exemple le pilote choisi n'est pas disponible tout de suite), la tuile s'affiche sans surbrillance.
+- Téléphone : la tuile reste en bas ; la case encadrée défile au-dessus de la tuile.
+
+### 7.3 Critique
+
+- 16 étapes, c'est le double de la limite fixée au § 4. Mais les étapes 3 à 10 se font en **faisant**, pas en lisant ; « Passer »
+  reste toujours visible.
+- Le temps reste bloqué tant qu'aucune offre n'est partie (règle déjà validée au § 6) ; le tutoriel ne change rien à cette règle.
+- Si l'offre est refusée plus tard, le joueur doit savoir quoi faire seul : voir la question 3.
+
+**Réponses du porteur (10/12)** : (1) le tuto attend l'action, « Suivant » reste possible ; (2) choix du pilote d'abord, puis la visite
+des autres écrans ; (3) oui, une bulle du directeur sportif à la première réponse du pilote (acceptée : bravo ; refusée ou
+contre-proposition : comment répondre, ou essayer un autre pilote).
+
+### 7.4 Ce qui est codé (1.78)
+
+Comme au § 7.1, avec deux précisions : l'étape « change d'onglet » n'apparaît que s'il y a au moins deux rapports ; les étapes de la fiche
+ouvrent la fiche du premier profil étudié si le joueur a cliqué « Suivant » sans en ouvrir une. Le cadre lumineux est dessiné par-dessus la
+page (un contour posé sur la case elle-même était coupé par les colonnes qui défilent, sur téléphone). La bulle de réponse est retenue par
+l'appareil (pas dans la sauvegarde). Tests : `tests/visite-tutoriel.test.ts` ; contrôle dans le navigateur (PC 1366 × 768, téléphone
+844 × 390) : parcours complet, avance automatique aux trois actions, bulle « refus » et bulle « accord » vues, aucune erreur.
