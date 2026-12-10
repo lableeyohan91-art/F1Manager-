@@ -85,3 +85,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.75 | 09/12/2026 | `4e77b88` | Visite de l'écurie par le directeur sportif (portraits), choix du second pilote avec rapports de recrutement, grille 2027, « Continuer » de 7 jours avec arrêts et réglage |
 | 1.76 | 09/12/2026 | `20804a8` | Choix du second pilote : offre pour la saison en cours par défaut, bandeau d'arrêt explicite |
 | 1.77 | 10/12/2026 | `b5179e2` | Ingénieurs de piste (lot 1) : binômes pilote–ingénieur affectés par le joueur, synergie en barre et palier, notes Réglages et Analyse aux essais libres |
+| 1.78 | 10/12/2026 | `035ae74` | Tutoriel guidé du choix du pilote (cases en surbrillance, étapes qui attendent l’action), bulle du directeur sportif à la première réponse |
