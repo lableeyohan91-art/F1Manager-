@@ -157,6 +157,7 @@
 @keyframes visite-pouls { 50% { border-color: rgba(var(--accent-rgb), .45); } }
 @media (prefers-reduced-motion: reduce) { .visite-cadre { animation: none; transition: none; } }
 /* D-305 : pause de la visite pendant le choix du pilote : bandeau compact en bas à droite, l'écran reste utilisable. */
+.visite-scene { position: fixed; inset: 0; z-index: 930; background: #0b0b0c center / cover no-repeat; animation: surgit .3s ease; } /* D-308 : arrivée sur une image, sans l'interface */
 .visite-pause { position: fixed; right: 16px; bottom: 16px; z-index: 940; display: flex; gap: 10px; align-items: center; width: min(460px, calc(100% - 32px)); padding: 8px 10px; border-radius: 14px; background: rgba(18,19,22,.96); border: 1px solid rgba(var(--accent-rgb), .45); box-shadow: 0 -6px 30px rgba(0,0,0,.55); animation: surgit .3s ease; }
 .visite-pause-visage { flex: 0 0 56px; height: 56px; border-radius: 50%; overflow: hidden; background: #1d1f24; display: flex; align-items: center; justify-content: center; }
 .visite-pause-visage img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
