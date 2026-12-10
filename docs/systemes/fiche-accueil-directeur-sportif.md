@@ -223,3 +223,6 @@ la pause, fenêtre entière et défilable, fermeture par Échap, plus aucune zon
 Porteur (10/12) : « trop tôt pour avoir toute l'interface du jeu ». Les deux premières étapes (bienvenue ; « la première chose à faire,
 c'est choisir ton pilote ») s'affichent sur une image plein écran aux couleurs du jeu (salle du conseil, puis poignée de main devant la
 voiture), sans l'interface derrière ; « Suivant » mène au Marché. Sans baquet à pourvoir, seule la bienvenue est sur l'image.
+
+D-310 (porteur, 10/12, 1.83) : les deux étapes gardent l'image de bienvenue (salle du conseil) ; pas d'image de signature pour
+l'instant.

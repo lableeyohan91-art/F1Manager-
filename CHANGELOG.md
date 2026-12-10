@@ -1900,3 +1900,15 @@ Interface seulement : moteur et format de sauvegarde inchangés.
   devant la voiture), sans l'interface derrière. « Suivant » mène ensuite au Marché.
 
 Interface seulement : moteur et format de sauvegarde inchangés.
+
+## [Image de bienvenue et deux pilotes B+ pour Audy, version 1.83] — 10/12/2026
+
+### Modifié
+- **Visite d'arrivée (D-310)** : l'étape « choisir ton pilote » garde l'image de bienvenue (salle du conseil) ; l'image de signature
+  est retirée pour l'instant.
+- **Notes de deux pilotes libres (D-310, données seulement)** : Okon et Pourchère sont tous deux B+ dans les rapports, pour des
+  raisons différentes. Okon : niveau actuel au-dessus de Bortoletto, retours techniques précis, régulier, expérimenté. Pourchère :
+  niveau actuel un peu sous Bortoletto, très régulier, gros potentiel (un peu sous Hadjard et Antoneli). Sur 20 parties : Okon B+
+  18 fois, Pourchère B+ 13 fois (l'estimation du potentiel d'un jeune reste incertaine).
+
+Moteur et format de sauvegarde inchangés ; seules les données de départ de ces deux pilotes changent.

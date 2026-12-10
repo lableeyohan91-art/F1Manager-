@@ -17,7 +17,7 @@ per_lauson;Liam;Lauson;NZL;2002-02-11;pilote_titulaire;eq_racingbulls;actif;15;1
 per_linblad;Arvid;Linblad;GBR;2007-08-08;pilote_titulaire;eq_racingbulls;actif;15;14;15;15;13;15;14;13;13;14;13;16;12;17;identité vérifiée / notes estimées;
 per_hulkenbergh;Nico;Hülkenbergh;GER;1987-08-19;pilote_titulaire;eq_audi;actif;15;15;16;15;17;15;16;16;16;15;17;15;17;15;identité vérifiée / notes estimées;
 per_bortoletto;Gabriel;Bortoletto;BRA;2004-10-14;pilote_titulaire;eq_audi;actif;16;15;16;16;15;15;15;14;15;15;15;17;14;17;identité vérifiée / notes estimées;
-per_okon;Esteban;Okon;FRA;1996-09-17;pilote_titulaire;;libre;15;15;15;15;16;15;17;16;15;15;15;16;15;15;identité vérifiée / libre au départ du jeu : grille 2027 du porteur (09/12), remplacé chez Haass / notes estimées;
+per_okon;Esteban;Okon;FRA;1996-09-17;pilote_titulaire;;libre;15;15;15;15;17;15;17;16;15;15;18;16;17;16;identité vérifiée / libre au départ du jeu : grille 2027 du porteur (09/12), remplacé chez Haass / notes estimées, relevées le 10/12 (porteur, D-310 : niveau actuel au-dessus de Bortoletto, expérience, retours techniques);
 per_bearmann;Oliver;Bearmann;GBR;2005-05-08;pilote_titulaire;eq_haas;actif;16;15;16;16;14;16;15;14;14;15;14;17;14;17;identité vérifiée / notes estimées;
 per_peres;Sergio;Pérès;MEX;1990-01-26;pilote_titulaire;eq_cadillac;actif;15;15;14;16;15;16;15;15;18;15;16;15;17;15;identité vérifiée / notes estimées;
 per_botas;Valtteri;Botas;FIN;1989-08-28;pilote_titulaire;eq_cadillac;actif;15;15;17;16;17;14;15;14;16;16;17;16;16;16;identité vérifiée / notes estimées;
@@ -43,6 +43,6 @@ per_smets;Sven;Smets;BEL;1966;directeur_sportif;eq_williams;actif;;;;;;;;;;;;;;;
 per_perone;Marco;Perone;ITA;1975;directeur_sportif;eq_racingbulls;actif;;;;;;;;;;;;;;;source partielle, à vérifier;
 per_medows;Ron;Medows;GBR;1965;directeur_sportif;eq_mercedes;actif;;;;;;;;;;;;;;;poste de mémoire, à vérifier;
 per_ioverrno;Diego;Ioverrno;ITA;1970;directeur_sportif;eq_ferrari;actif;;;;;;;;;;;;;;;poste de mémoire, à vérifier;
-per_pourchere;Théo;Pourchère;FRA;2003-08-20;pilote_titulaire;;libre;16;15;16;15;15;15;14;15;15;15;15;16;15;17;inspiré d un pilote réel (nom altéré, D-042) : notes estimées, sans contrat au départ (porteur, 30/11);
+per_pourchere;Théo;Pourchère;FRA;2003-08-20;pilote_titulaire;;libre;15;14;15;15;18;15;14;15;15;15;15;16;14;17;inspiré d un pilote réel (nom altéré, D-042) : notes estimées, sans contrat au départ (porteur, 30/11) / revues le 10/12 (porteur, D-310 : niveau actuel un peu sous Bortoletto, très régulier, gros potentiel);
 per_schumaker;Mick;Schumaker;GER;1999-03-22;pilote_titulaire;;libre;15;14;15;15;15;14;15;14;15;14;16;15;15;15;inspiré d un pilote réel (nom altéré, D-042) : notes estimées, sans contrat au départ, proposé par le directeur sportif d'Audy (porteur, 09/12, D-300);
 per_camaro;Rafael;Camaro;BRA;2005-05-05;pilote_titulaire;eq_haas;actif;14;14;15;14;14;15;13;14;13;14;13;15;13;17;inspiré d un pilote réel (nom altéré, D-042) : notes estimées, titulaire chez Haass en 2027 (grille du porteur, 09/12);
