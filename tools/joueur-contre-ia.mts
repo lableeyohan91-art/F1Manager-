@@ -8,7 +8,12 @@
  *             (2) le moteur : effort imposé (usine) ou meilleur fournisseur visible (cliente) ;
  *   MOTEUR  : comme AVERTI, sans les courses (seulement le moteur) ;
  *   CONSEILS: comme AVERTI, sans la gestion de la batterie (lot 5, 10/12 : la recharge hors contact coûte du temps depuis D-268) ;
- *   PASSIF  : un joueur qui ne délègue rien et ne fait rien (borne basse).
+ *   PASSIF  : un joueur qui ne délègue rien et ne fait rien (borne basse) ;
+ *   ATTENTIF: D-309 (option A) : comme CONSEILS, et il décide lui-même (1) le développement, en suivant ce que l'écran Voiture conseille
+ *             (pièce « conseillée » au meilleur gain par million, concept marqué ●, `meilleurProjet`) : c'est le choix du personnel sans ses
+ *             erreurs de compétence (D-260 B), d'où l'exemption de l'écurie ; (2) la stratégie d'avant-course : la carte du stratège la
+ *             mieux estimée (`strategiesProposees`, écart 0 s), envoyée par la même commande que le joueur (`course.strategie`) ;
+ *   ATT_DEV : comme ATTENTIF, sans la stratégie d'avant-course (part du développement seul).
  * Réglages d'expérience facultatifs (ex. « ia.erreurs=1 ») : l'écurie suivie est alors exemptée des erreurs de l'IA (laboratoire).
  * Usage : npx tsx tools/joueur-contre-ia.mts <écurie> <variante> <graine> <nb graines> <saisons> [réglages] [effort usine 0–3] > sortie.json
  */
@@ -24,14 +29,30 @@ const EFFORT = Number(process.argv[8] ?? 3);
 if (PARAMS['ia.erreurs'] && PARAMS['labo.exempter'] !== 0) (bal.IA_ERREURS as any).ecurieExemptee = ID;
 const DOMAINES: string[] = [...eng.DOMAINES_DELEGATION];
 const auChoix = (t: string) => t === 'undercut' || t === 'couverture' || t === 'overcut';
+const ASSISTE = ['AVERTI', 'MOTEUR', 'CONSEILS', 'ATTENTIF', 'ATT_DEV'].includes(V);
+// D-309 : le joueur qui suit l'écran Voiture ne subit pas les erreurs de compétence de son personnel (il décide lui-même).
+if (V === 'ATTENTIF' || V === 'ATT_DEV') (bal.IA_ERREURS as any).ecurieExemptee = ID;
+let cartesChangees = 0, cartesVues = 0;
 
 /** Course en mode assisté, profil C : conseils recommandés (≤ 4 au choix), batterie dépensée au contact, rechargée sinon. */
-function courseAssistee(m: any, gp: any, batterieGeree = true): number {
+function courseAssistee(m: any, gp: any, batterieGeree = true, mo?: any, cartes = false): number {
   const ordres: any[] = [];
   gp.direct = { ordres, assistees: [ID] };
   const a0 = eng.apercuGrandPrix(m, gp.id, 0);
   if (!a0) { delete gp.direct; return 0; }
   const ids = Object.entries(a0.ecuries).filter(([, e]) => e === ID).map(([id]) => id);
+  // D-309 : stratégie d'avant-course, la carte la mieux estimée (écart 0 s ; à égalité, la recommandée, première de la liste).
+  if (cartes && mo) for (const id of ids) {
+    const liste = eng.strategiesProposees(a0, id) as any[];
+    if (!liste.length) continue;
+    cartesVues++;
+    const best = liste.reduce((a, b) => (b.ecartS < a.ecartS ? b : a));
+    if (best === liste[0]) continue;
+    const tp = eng.teamPrincipal(m, ID)?.id;
+    if (!tp) continue;
+    const r = eng.executerCommandeJoueur(mo, m, { type: 'course.strategie', auteur: tp, parametres: { ecurie: ID, grandPrix: gp.id, pilote: id, composes: best.composes, relais: best.relais } });
+    if (r.ok) cartesChangees++; else console.error(`carte refusée : ${(r as any).motif ?? JSON.stringify(r)}`);
+  }
   const vues = new Set<string>(); let acceptees = 0; const batterie = new Map<string, string>();
   for (let k = 0; k < a0.tours - 1; k++) {
     const a = eng.apercuGrandPrix(m, gp.id, k)!;
@@ -58,7 +79,7 @@ for (let g = g0; g < g0 + ng; g++) {
   const m = sc.creerMonde(g), mo = sc.creerMoteur();
   m.parametres = { ...(m.parametres ?? {}), ...PARAMS };
   const usine = eng.motoristeDeUsine(m, ID)?.id;
-  if ((V === 'AVERTI' || V === 'MOTEUR' || V === 'CONSEILS') && usine) m.parametres[`moteur.effortImpose.${usine}`] = EFFORT;
+  if (ASSISTE && usine) m.parametres[`moteur.effortImpose.${usine}`] = EFFORT;
   if (V !== 'IA') {
     eng.executerCommandeJoueur(mo, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: ID, prenom: 'Joueur', nom: V } });
     const tp = eng.teamPrincipal(m, ID).id;
@@ -69,9 +90,9 @@ for (let g = g0; g < g0 + ng; g++) {
   let ordresTotal = 0, courses = 0;
   const debut = m.date.annee;
   while (m.date.annee < debut + S) {
-    if (V === 'AVERTI' || V === 'MOTEUR' || V === 'CONSEILS') {
+    if (ASSISTE) {
       const gp = V === 'MOTEUR' ? undefined : (Object.values(eng.table(m, eng.TABLES.grandsPrix)) as any[]).find((x) => !x.termine && x.saison === m.date.annee && x.semaine === m.date.semaine);
-      if (gp) { ordresTotal += courseAssistee(m, gp, V !== 'CONSEILS'); courses++; }
+      if (gp) { ordresTotal += courseAssistee(m, gp, V === 'AVERTI', mo, V === 'ATTENTIF'); courses++; }
       // Cliente : signe tôt avec le meilleur moteur visible (niveau + rumeur de préparation), avant l'IA.
       if (!usine) {
         const offres = eng.offresMoteur(m, ID).filter((o: any) => o.places > 0);
@@ -123,7 +144,7 @@ for (let g = g0; g < g0 + ng; g++) {
       }
     }
   }
-  sortie.push({ graine: g, ecurie: ID, variante: V, saisons, ordresParCourse: courses ? ordresTotal / courses : 0, propositionsPersonnel: propVues.size, courses: courses2, joueur: m.joueur?.etat ?? null });
+  sortie.push({ graine: g, ecurie: ID, variante: V, saisons, ordresParCourse: courses ? ordresTotal / courses : 0, propositionsPersonnel: propVues.size, cartesVues, cartesChangees, courses: courses2, joueur: m.joueur?.etat ?? null });
   console.error(`graine ${g} terminée`);
 }
 console.log(JSON.stringify(sortie));
