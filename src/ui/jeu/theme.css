@@ -156,6 +156,15 @@
 .visite-cadre { position: fixed; z-index: 935; pointer-events: none; border-radius: 12px; border: 3px solid var(--accent); box-shadow: 0 0 0 9999px rgba(0,0,0,.42), 0 0 26px rgba(var(--accent-rgb), .6); transition: top .2s, left .2s, width .2s, height .2s; animation: visite-pouls 1.5s ease-in-out infinite; }
 @keyframes visite-pouls { 50% { border-color: rgba(var(--accent-rgb), .45); } }
 @media (prefers-reduced-motion: reduce) { .visite-cadre { animation: none; transition: none; } }
+/* D-305 : pause de la visite pendant le choix du pilote : bandeau compact en bas à droite, l'écran reste utilisable. */
+.visite-pause { position: fixed; right: 16px; bottom: 16px; z-index: 940; display: flex; gap: 10px; align-items: center; width: min(460px, calc(100% - 32px)); padding: 8px 10px; border-radius: 14px; background: rgba(18,19,22,.96); border: 1px solid rgba(var(--accent-rgb), .45); box-shadow: 0 -6px 30px rgba(0,0,0,.55); animation: surgit .3s ease; }
+.visite-pause-visage { flex: 0 0 56px; height: 56px; border-radius: 50%; overflow: hidden; background: #1d1f24; display: flex; align-items: center; justify-content: center; }
+.visite-pause-visage img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.visite-pause-corps { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.visite-pause-corps p { margin: 0; line-height: 1.3; }
+.visite-pause-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.visite-pause-actions .btn { padding: 5px 10px; font-size: .8rem; }
+.jeu:has(.visite-pause) .jeu-page { padding-bottom: 110px; }
 @media (max-width: 760px), (max-height: 520px) {
   .visite { padding: 0 8px 8px; }
   .visite-tuile { grid-template-columns: 92px 1fr; }
