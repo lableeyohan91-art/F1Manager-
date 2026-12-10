@@ -25,7 +25,10 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     const { m } = partie();
     const { c, liste } = etapes(m);
     expect(c.baquet?.profils.length).toBeGreaterThan(1);
-    expect(liste.map((e) => e.cible ?? '-')).toEqual(['-', 'effectif', 'rapports', 'rapports-onglets', 'rapport', 'faire-offre', 'fiche', 'formulaire-offre', 'envoyer-offre', 'cibles', '-', '-', '-', '-', '-', 'continuer']);
+    expect(liste.map((e) => e.cible ?? '-')).toEqual(['-', 'effectif', 'rapports', 'rapports-onglets', 'rapport', 'faire-offre', 'fiche', 'formulaire-offre', 'envoyer-offre', 'cibles', '-', '-', '-', '-', '-', '-', 'continuer']);
+    // D-305 : pause juste après la liste des pilotes, avant le bureau.
+    expect(liste.findIndex((e) => e.pause)).toBe(10);
+    expect(liste[11]!.ecran).toBe('tableau');
     expect(liste.filter((e) => e.attendre).map((e) => e.attendre)).toEqual(['onglet', 'fiche', 'offre']);
     // Les étapes de la fiche ne changent pas d'écran (le joueur y est déjà, ou la visite ouvre la fiche du premier profil).
     expect(liste.filter((e) => e.ficheParDefaut).every((e) => !e.ecran)).toBe(true);

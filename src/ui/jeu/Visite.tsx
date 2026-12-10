@@ -45,6 +45,11 @@ interface Etape {
   attendre?: Attente;
   /** D-303 : si aucune fiche n'est ouverte (le joueur a cliqué « Suivant »), la visite ouvre celle du premier profil étudié. */
   ficheParDefaut?: boolean;
+  /**
+   * D-305 (porteur, 10/12 : « ça va trop vite, laisse-nous choisir le pilote et après on passe au bureau ») : la visite se met en pause,
+   * réduite à un bandeau discret ; le joueur choisit son pilote à son rythme, puis demande la suite (une offre doit être partie).
+   */
+  pause?: boolean;
 }
 
 const avecBaquet = (c: Contexte) => !!c.baquet;
@@ -69,6 +74,7 @@ export const ETAPES_VISITE: Etape[] = [
   { si: avecBaquet, cible: 'formulaire-offre', ficheParDefaut: true, texte: () => `Ton offre : le salaire par an et la durée du contrat. Il compare ton offre à ce qu'il vaut : trop bas, il refuse ou fait une contre-proposition. Promettre le statut de n°1 peut le convaincre, mais il faudra tenir parole.` },
   { si: avecBaquet, cible: 'envoyer-offre', ficheParDefaut: true, attendre: 'offre', texte: () => `Quand tu es prêt, envoie l'offre. La réponse viendra dans les semaines qui suivent.` },
   { ecran: 'marche', si: avecBaquet, cible: 'cibles', texte: (c) => `${c.baquet!.offre ? `Offre envoyée à ${c.baquet!.offre}. ` : ''}Tu as quelqu'un d'autre en tête ? Tous les pilotes sont dans cette liste : tu peux faire une offre à n'importe lequel, même en dehors de nos rapports.` },
+  { si: avecBaquet, pause: true, texte: (c) => c.baquet!.offre ? `Prends ton temps : compare les rapports, fais d'autres offres si tu veux. Quand tu es prêt, je te montre ton bureau.` : `Prends ton temps pour choisir ton pilote : lis les rapports, ouvre les fiches, puis envoie ton offre. Ensuite, je te montre ton bureau.` },
   // --- La visite des écrans (D-300).
   { ecran: 'tableau', texte: (c) => `${c.objectif ? `Le propriétaire attend ${c.objectif} cette saison. ` : ''}Ici, c'est ton bureau. Tu y vois le prochain Grand Prix, notre classement et les décisions qui t'attendent. Le bouton « Continuer » fait avancer le temps de 7 jours (tu peux changer ça dans les Réglages) ; il s'arrête plus tôt si une pièce, une recherche ou une décision t'attend. Rien ne bouge tant que tu ne cliques pas.` },
   { ecran: 'equipe', si: sansBaquet, texte: (c) => `${c.pilotes.length >= 2 ? `Nos pilotes : ${c.pilotes[0]} et ${c.pilotes[1]}.` : 'Nos pilotes et tout le personnel sont ici.'} Tu suis leur moral, leurs contrats et toute l'équipe. Un pilote heureux va plus vite : pense à lui parler de temps en temps.` },
@@ -184,6 +190,14 @@ export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigatio
     window.addEventListener('scroll', placer, true); window.addEventListener('resize', placer);
     return () => { clearInterval(t); window.removeEventListener('scroll', placer, true); window.removeEventListener('resize', placer); marque?.classList.remove('visite-cible'); setCadre(null); };
   }, [i]);
+  // D-305 : pause pendant le choix du pilote ; la suite n'est possible qu'une fois une offre partie (le temps ne peut pas avancer avant).
+  const [aOffre, setAOffre] = useState(() => offresBaquet(m).length > 0);
+  useEffect(() => {
+    if (!etape.pause) return;
+    const t = setInterval(() => setAOffre(offresBaquet(partie.monde).length > 0), 400);
+    return () => clearInterval(t);
+  }, [i]);
+  if (etape.pause) return <Pause partie={partie} texte={etape.texte({ ...ctx, ...(ctx.baquet && aOffre && !ctx.baquet.offre ? { baquet: { ...ctx.baquet, offre: dernierOffre(m) } } : {}) })} pret={aOffre} suite={suivant} retour={() => setI(i - 1)} fermer={fermer} />;
   return <Tuile partie={partie} etape={`${i + 1} / ${etapes.length}`} texte={etape.texte(ctx)} cle={i} cadre={cadre}>
     {!derniere && <button class="btn" onClick={fermer}>{i === 0 ? 'Passer la présentation' : 'Passer'}</button>}
     <span class="actions">
@@ -191,6 +205,27 @@ export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigatio
       <button class="btn principal" onClick={() => (derniere ? fermer() : suivant())}>{derniere ? "C'est parti ›" : 'Suivant ›'}</button>
     </span>
   </Tuile>;
+}
+
+/** D-305 : bandeau de pause (visage, phrase, « Montre-moi le bureau »), en bas à droite, sans cacher l'écran. */
+function Pause({ partie, texte, pret, suite, retour, fermer }: { partie: Partie; texte: string; pret: boolean; suite: () => void; retour: () => void; fermer: () => void }) {
+  const g = guideVisite(partie.monde);
+  const femme = !!g && PRENOMS_FEMININS.has(g.prenom);
+  const dedie = femme ? PORTRAITS_DEDIES.f : PORTRAITS_DEDIES.h;
+  const img = dedie ? `${import.meta.env.BASE_URL}images/personnages/${dedie}.webp` : g ? imagePortrait(g) : null;
+  return (
+    <div class="visite-pause" role="status" aria-label="Le directeur sportif attend">
+      <div class="visite-pause-visage">{img ? <img src={img} alt="" /> : <span aria-hidden="true">👤</span>}</div>
+      <div class="visite-pause-corps">
+        <p class="petit">{texte}</p>
+        <div class="visite-pause-actions">
+          <button class="btn" onClick={retour} title="Revoir l'explication précédente">‹</button>
+          <button class="btn" onClick={fermer}>Passer la visite</button>
+          <button class="btn principal" disabled={!pret} onClick={suite} title={pret ? '' : 'Envoie d’abord une offre à un pilote'}>{pret ? 'Montre-moi le bureau ›' : 'Offre à envoyer…'}</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /** Position à l'écran du cadre de la case encadrée (px). */
