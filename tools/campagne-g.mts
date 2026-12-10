@@ -10,6 +10,8 @@
  *   Lot 5 (10/12) : profils du mode assisté, comme un vrai joueur qui lit les propositions du stratège à l'écran :
  *   P0 : mode assisté, refuse toutes les propositions ; P : accepte les propositions recommandées (au plus 4 au choix, comme
  *   `joueur-contre-ia`) ; PB : comme P, et gère la batterie au contact (dépense au contact, recharge sinon).
+ *   D-307 (10/12) : PX : comme P, sans limite de décisions au choix ; PT : accepte toutes les propositions, recommandées ou non
+ *   (mesure de la valeur du tri fait par le stratège).
  * Usage : [PROFILS=A,C,D,E,P0,P,PB] npx tsx tools/campagne-g.mts [graines] [sortie.json] [première graine]
  */
 import { writeFileSync } from 'node:fs';
@@ -80,7 +82,7 @@ for (let g = G0; g < G0 + N; g++) {
       const ids = nous();
       if (PROFILS.has('D')) jouer('D', ids.map((id) => ({ tour: 1, pilote: id, consignes: { conduite: 'agressive', pneus: 'agressive', batterie: 'agressive', carburant: 'agressive' } })), 'offensif');
       if (PROFILS.has('E')) jouer('E', ids.flatMap((id) => [{ tour: 1, pilote: id, consignes: { conduite: 'conservatrice', pneus: 'conservatrice', batterie: 'conservatrice', carburant: 'conservatrice' } }, { tour: 3, pilote: id, arret: 'dur' }]));
-      for (const P of ['P0', 'P', 'PB']) if (PROFILS.has(P)) {
+      for (const P of ['P0', 'P', 'PB', 'PX', 'PT']) if (PROFILS.has(P)) {
         const ordres: any[] = [];
         gp.direct = { ordres, assistees: [ECURIE] };
         const tours = eng.toursCourse(m.tables['circuits'][gp.circuit]);
@@ -88,7 +90,7 @@ for (let g = G0; g < G0 + N; g++) {
         for (let k = 0; k < tours - 1; k++) {
           const a = eng.apercuGrandPrix(m, gp.id, k); if (!a) break;
           if (P !== 'P0') for (const p of eng.propositionsCourse(a, ECURIE)) {
-            if (vues.has(p.cle) || (auChoix(p.type) && acceptees >= 4)) continue;
+            if (vues.has(p.cle) || (auChoix(p.type) && acceptees >= 4 && P !== 'PX' && P !== 'PT')) continue;
             vues.add(p.cle);
             if (!p.recommande) continue;
             ordres.push({ tour: k + 1, pilote: p.pilote, ...p.ordre }); if (auChoix(p.type)) acceptees++;
