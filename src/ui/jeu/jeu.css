@@ -545,7 +545,10 @@ button.lien:hover { text-decoration: underline; }
 .telephone .carte h3 { margin: 0 0 6px; font-size: .82rem; }
 .tel-deux-colonnes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px;
   height: calc(100 * var(--vh) - var(--entete) - 8px); box-sizing: border-box; }
-.tel-liste, .tel-detail { overflow-y: auto; min-height: 0; overscroll-behavior: contain; padding-bottom: 8px; }
+/* D-306 : la liste ne défile à part que dans la mise en page à deux colonnes. Ailleurs (marché en pleine largeur), c'est la page qui
+   défile : une liste « contenue » couvrant tout l'écran empêchait de remonter (porteur, 10/12). */
+.tel-liste, .tel-detail { padding-bottom: 8px; }
+.tel-deux-colonnes > .tel-liste, .tel-deux-colonnes > .tel-detail { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
 .tel-deux-colonnes .carte { margin: 0 0 8px; }
 .tel-accueil .liste-decisions li { padding: 6px 8px; }
 .tel-accueil .tel-detail .actions { display: flex; flex-direction: column; gap: 6px; }

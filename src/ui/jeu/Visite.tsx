@@ -45,6 +45,8 @@ interface Etape {
   attendre?: Attente;
   /** D-303 : si aucune fiche n'est ouverte (le joueur a cliqué « Suivant »), la visite ouvre celle du premier profil étudié. */
   ficheParDefaut?: boolean;
+  /** D-306 : étape qui montre le rapport (dans sa fenêtre) : si aucun n'est ouvert, la visite ouvre celui du premier profil. */
+  rapportParDefaut?: boolean;
   /**
    * D-305 (porteur, 10/12 : « ça va trop vite, laisse-nous choisir le pilote et après on passe au bureau ») : la visite se met en pause,
    * réduite à un bandeau discret ; le joueur choisit son pilote à son rythme, puis demande la suite (une offre doit être partie).
@@ -67,9 +69,9 @@ export const ETAPES_VISITE: Etape[] = [
   // --- D-303 : le choix du pilote, guidé.
   { ecran: 'equipe', si: avecBaquet, cible: 'effectif', texte: (c) => `Côté pilotes, il y a urgence : ${!c.baquet!.parti ? 'un baquet est vide' : `le contrat de ${c.baquet!.parti} était lié à la présence de ton prédécesseur : il est parti avec lui${c.baquet!.retraite ? ' et en a profité pour raccrocher le casque' : ', pour de bon'}`}. ${c.baquet!.coequipier ? `Il nous reste ${c.baquet!.coequipier}. ` : ''}La première chose à faire, c'est donc de choisir ton pilote.` },
   { ecran: 'marche', si: avecBaquet, cible: 'rapports', texte: (c) => `L'équipe de recrutement t'a préparé des rapports sur ${c.baquet!.profils.length > 1 ? `${c.baquet!.profils.length} pilotes` : 'un pilote'}, étudiés à fond. Chacun a sa lettre de recommandation, de A (on fonce) à D (bof).` },
-  { ecran: 'marche', si: (c) => (c.baquet?.profils.length ?? 0) > 1, cible: 'rapports-onglets', attendre: 'onglet', texte: () => `Chaque onglet est un pilote. Clique sur un autre nom pour comparer.` },
-  { ecran: 'marche', si: avecBaquet, cible: 'rapport', texte: () => `Comment lire un rapport : le niveau d'aujourd'hui, le potentiel (avec sa marge : on n'est jamais sûr à 100 %), les + et les −, et à droite la comparaison avec nos pilotes. Regarde aussi la situation : libre tout de suite, ou sous contrat ailleurs (il faudra payer son écurie).` },
-  { ecran: 'marche', si: avecBaquet, cible: 'faire-offre', attendre: 'fiche', texte: () => `Un profil te plaît ? Clique sur « Faire une offre » : ça ouvre sa fiche.` },
+  { ecran: 'marche', si: (c) => (c.baquet?.profils.length ?? 0) > 1, cible: 'rapports-onglets', attendre: 'onglet', texte: () => `Chaque ligne est un pilote, avec sa lettre. Clique sur un nom : son rapport complet s'ouvre dans une fenêtre.` },
+  { ecran: 'marche', si: avecBaquet, cible: 'rapport', rapportParDefaut: true, texte: () => `Comment lire un rapport : le niveau d'aujourd'hui, le potentiel (avec sa marge : on n'est jamais sûr à 100 %), les + et les −, et à droite la comparaison avec nos pilotes. Les flèches en haut passent d'un pilote à l'autre. Regarde aussi la situation : libre tout de suite, ou sous contrat ailleurs (il faudra payer son écurie).` },
+  { ecran: 'marche', si: avecBaquet, cible: 'faire-offre', rapportParDefaut: true, attendre: 'fiche', texte: () => `Un profil te plaît ? Clique sur « Faire une offre » : ça ouvre sa fiche.` },
   { si: avecBaquet, cible: 'fiche', ficheParDefaut: true, texte: () => `Sa fiche : son niveau sur 20, le potentiel estimé par nos ingénieurs, sa situation et sa valeur sur le marché, c'est-à-dire à peu près le salaire qu'il attend.` },
   { si: avecBaquet, cible: 'formulaire-offre', ficheParDefaut: true, texte: () => `Ton offre : le salaire par an et la durée du contrat. Il compare ton offre à ce qu'il vaut : trop bas, il refuse ou fait une contre-proposition. Promettre le statut de n°1 peut le convaincre, mais il faudra tenir parole.` },
   { si: avecBaquet, cible: 'envoyer-offre', ficheParDefaut: true, attendre: 'offre', texte: () => `Quand tu es prêt, envoie l'offre. La réponse viendra dans les semaines qui suivent.` },
@@ -164,7 +166,7 @@ export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigatio
   const [cadre, setCadre] = useState<Cadre | null>(null);
   useEffect(() => {
     fait.current = false;
-    let marque: Element | null = null, defile = false, ongletDepart: string | null = null, dernier = '';
+    let marque: Element | null = null, defile = false, ongletDepart: string | null = null, dernier = '', rapportOuvert = false;
     const offresDepart = offresBaquet(partie.monde).length;
     const placer = () => {
       const c = marque ? cadreVisible(marque) : null;
@@ -172,6 +174,10 @@ export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigatio
       if (k !== dernier) { dernier = k; setCadre(c); }
     };
     const tic = () => {
+      if (etape.rapportParDefaut && !rapportOuvert && !document.querySelector('[data-visite="rapport"]')) {
+        const ligne = document.querySelector<HTMLButtonElement>('[data-visite="rapports-onglets"] button');
+        if (ligne) { ligne.click(); rapportOuvert = true; }
+      }
       const el = etape.cible ? document.querySelector(`[data-visite="${etape.cible}"]`) : null;
       if (el !== marque) { marque?.classList.remove('visite-cible'); marque = el; defile = false; el?.classList.add('visite-cible'); }
       if (el && !defile) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); defile = true; }

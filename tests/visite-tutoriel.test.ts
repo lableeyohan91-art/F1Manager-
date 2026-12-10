@@ -30,6 +30,8 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     expect(liste.findIndex((e) => e.pause)).toBe(10);
     expect(liste[11]!.ecran).toBe('tableau');
     expect(liste.filter((e) => e.attendre).map((e) => e.attendre)).toEqual(['onglet', 'fiche', 'offre']);
+    // D-306 : le rapport est dans une fenêtre ; les étapes qui le montrent l'ouvrent si le joueur ne l'a pas fait.
+    expect(liste.filter((e) => e.rapportParDefaut).map((e) => e.cible)).toEqual(['rapport', 'faire-offre']);
     // Les étapes de la fiche ne changent pas d'écran (le joueur y est déjà, ou la visite ouvre la fiche du premier profil).
     expect(liste.filter((e) => e.ficheParDefaut).every((e) => !e.ecran)).toBe(true);
     for (const e of liste) {

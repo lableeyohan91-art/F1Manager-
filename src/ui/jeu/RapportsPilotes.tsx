@@ -4,8 +4,12 @@
  * recruteur (note globale, niveau et potentiel, pour / contre, transfert, comparaison avec l'effectif), dans le style d'APEX.
  * Affichage seulement : lit les compétences (connues à fond), le contrat et l'estimation du potentiel ; les seuils ci-dessous ne règlent
  * que le texte des conseils, jamais une formule du moteur.
+ * D-306 (porteur, 10/12 : « sur cette fenêtre je verrais plutôt seulement les pilotes et notes, et quand on clique ça ouvre la fenêtre
+ * rapport ») : la carte ne montre qu'une ligne par profil (lettre, nom, âge, situation, salaire estimé) ; le rapport complet s'ouvre dans
+ * une fenêtre par-dessus la page (pilote précédent / suivant, « Faire une offre », « Fermer »).
  */
-import { useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
+import { useEffect, useState } from 'preact/hooks';
 import { baquetAuJoueur, contratEmploi, contratSigne, indemniteExigee, niveauMetier, placesLibres, potentielEstime, valeurMarche, type Personne } from '../../engine';
 import { ecurieJoueur, meur, nom, nomEcurie, personne, type Partie } from './partie';
 import { Portrait } from './Portrait';
@@ -70,11 +74,19 @@ function rapport(partie: Partie, x: Personne): Rapport {
 export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir: (id: string) => void }) {
   const m = partie.monde, e = ecurieJoueur(m);
   const b = m.joueur?.baquet;
-  const [vu, setVu] = useState(0);
+  const [vu, setVu] = useState<number | null>(null);
+  const fermer = () => setVu(null);
+  useEffect(() => {
+    if (vu === null) return;
+    const touche = (ev: KeyboardEvent) => { if (ev.key === 'Escape') setVu(null); };
+    window.addEventListener('keydown', touche);
+    return () => window.removeEventListener('keydown', touche);
+  }, [vu]);
   if (!e || !b || !baquetAuJoueur(m, e.id) || placesLibres(m, e.id, 'pilote_titulaire', m.date.annee) <= 0) return null;
   const rapports = b.liste.map((id) => personne(m, id)).filter((x): x is Personne => !!x && x.statut !== 'retraite').map((x) => rapport(partie, x));
   if (!rapports.length) return null;
-  const r = rapports[Math.min(vu, rapports.length - 1)]!;
+  const r = vu === null ? undefined : rapports[Math.min(vu, rapports.length - 1)]!;
+  const iR = r ? rapports.indexOf(r) : -1;
   const ds = guideVisite(m);
   const parti = b.parti ? personne(m, b.parti) : undefined;
   // Comparaison avec l'effectif : nos titulaires et les profils étudiés, par niveau.
@@ -85,9 +97,30 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
     <div class="carte rapports-pilotes" data-visite="rapports">
       <h3>Rapports de recrutement{ds ? ` · ${nom(ds)}` : ''}</h3>
       <p class="muted petit">{parti ? `${nom(parti)} est parti avec l’ancien team principal${parti.statut === 'retraite' ? ', puis a pris sa retraite' : ''}. ` : ''}Notre second pilote {b.annee} est à choisir : voici les profils déjà étudiés. Tu peux aussi contacter quelqu’un d’autre si tu as d’autres idées (liste plus bas).</p>
-      <div class="onglets rapports-onglets" data-visite="rapports-onglets" data-vu={r.x.id}>
-        {rapports.map((x, i) => <button key={x.x.id} class={`btn ${x === r ? 'actif' : ''}`} onClick={() => setVu(i)}><span class={`lettre-reco l-${x.lettre[0]}`}>{x.lettre}</span> {nom(x.x)}</button>)}
-      </div>
+      <ul class="rapports-liste" data-visite="rapports-onglets" data-vu={r?.x.id ?? ''}>
+        {rapports.map((x, i) => (
+          <li key={x.x.id}>
+            <button class={`rapports-ligne ${x.dispo ? '' : 'indispo'}`} onClick={() => setVu(i)}>
+              <span class={`lettre-reco l-${x.lettre[0]}`}>{x.lettre}</span>
+              <strong>{nom(x.x)}</strong>
+              <span class="muted petit">{m.date.annee - x.x.anneeNaissance} ans</span>
+              <span class="petit">{x.situation}</span>
+              <span class="petit">≈ {meur(valeurMarche(m, x.x))} / an</span>
+              <span class="rapports-voir petit">Voir le rapport ›</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {/* Portail vers <body> : le flou d'arrière-plan des cartes (backdrop-filter) enfermerait une fenêtre « fixed » dans la carte. */}
+      {r && createPortal(
+      <div class="fenetre-fond jeu" onClick={fermer}>
+      <div class="fenetre-rapport" role="dialog" aria-label={`Rapport de recrutement : ${nom(r.x)}`} onClick={(ev) => ev.stopPropagation()}>
+        <div class="fenetre-barre">
+          <button class="btn" disabled={iR <= 0} onClick={() => setVu(iR - 1)} title="Pilote précédent">‹</button>
+          <span class="muted petit">Rapport {iR + 1} / {rapports.length}</span>
+          <button class="btn" disabled={iR >= rapports.length - 1} onClick={() => setVu(iR + 1)} title="Pilote suivant">›</button>
+          <button class="btn fenetre-fermer" onClick={fermer}>Fermer ✕</button>
+        </div>
       <div class={`rapport ${r.dispo ? '' : 'indispo'}`} data-visite="rapport">
         <div class="rapport-entete">
           <Portrait p={r.x} taille={56} />
@@ -100,7 +133,7 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
           <span class={`lettre-reco grande l-${r.lettre[0]}`}>{r.lettre}</span>
           <div><span class="muted petit">Recommandation{ds ? ` de ${nom(ds)}` : ''}</span><div>{r.avis}</div></div>
           <div class="rapport-connaissance"><span class="muted petit">Connaissances</span><div>Étudié à fond ●</div></div>
-          <button class="btn principal" data-visite="faire-offre" onClick={() => ouvrir(r.x.id)}>{r.dispo ? 'Faire une offre ›' : 'Voir la fiche ›'}</button>
+          <button class="btn principal" data-visite="faire-offre" onClick={() => { const id = r.x.id; setVu(null); ouvrir(id); }}>{r.dispo ? 'Faire une offre ›' : 'Voir la fiche ›'}</button>
         </div>
         <div class="rapport-corps">
           <div class="rapport-col">
@@ -128,6 +161,9 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
           </div>
         </div>
       </div>
+      </div>
+      </div>, document.body
+      )}
     </div>
   );
 }

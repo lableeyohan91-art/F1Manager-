@@ -208,3 +208,12 @@ dans cette liste », la visite se met en pause : un bandeau compact (visage du d
 rapports, ouvre les fiches et envoie ses offres librement. La suite n'est possible qu'une fois une offre partie (sinon le bouton
 indique « Offre à envoyer… »). Contrôle dans le navigateur (téléphone 844 × 390 sans offre : bouton inactif ; PC 1366 × 768 avec offre :
 reprise sur « Ici, c'est ton bureau »), aucune erreur.
+
+### 7.6 Rapports en liste, rapport dans une fenêtre (D-306, 1.81)
+
+Porteur (10/12) : « seulement les pilotes et notes, et quand on clique ça ouvre la fenêtre rapport ». La carte des rapports montre une
+ligne par profil ; un clic ouvre le rapport complet dans une fenêtre (‹ ›, « Faire une offre », « Fermer », Échap). Étape « Chaque ligne
+est un pilote… clique sur un nom » (attend l'ouverture d'un rapport) ; les étapes « Comment lire un rapport » et « Faire une offre »
+ouvrent le premier rapport si aucun n'est ouvert. La fenêtre est rattachée directement à la page (le flou des cartes l'aurait enfermée
+dans la carte, bas du rapport coupé). Contrôle dans le navigateur (téléphone 915 × 412, écran tactile simulé) : tutoriel complet jusqu'à
+la pause, fenêtre entière et défilable, fermeture par Échap, plus aucune zone à défilement propre sur le Marché, aucune erreur.

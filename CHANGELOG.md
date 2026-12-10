@@ -1877,3 +1877,17 @@ Interface seulement : moteur et format de sauvegarde inchangés.
   ajoutée, le déroulé de la partie change).
 
 Format de sauvegarde inchangé.
+
+## [Rapports de recrutement en fenêtre et défilement du Marché, version 1.81] — 10/12/2026
+
+### Modifié
+- **Rapports de recrutement (D-306)** (porteur : « seulement les pilotes et notes, et quand on clique ça ouvre la fenêtre rapport ») :
+  la carte montre une ligne par profil (lettre, nom, âge, situation, salaire estimé). Un clic ouvre le rapport complet dans une
+  fenêtre : flèches ‹ › pour passer d'un pilote à l'autre, « Faire une offre », « Fermer » (ou Échap). La visite guidée suit.
+
+### Corrigé
+- **Marché sur téléphone** (porteur : « une fois en bas je ne peux pas remonter ») : la liste en pleine largeur avait son propre
+  défilement, qui ne passait pas la main à la page ; une fois en bas, plus moyen de remonter. Elle ne défile plus à part qu'en mise en
+  page à deux colonnes (liste + fiche).
+
+Interface seulement : moteur et format de sauvegarde inchangés.

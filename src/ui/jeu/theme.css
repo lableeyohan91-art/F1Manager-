@@ -177,6 +177,18 @@
 
 /* D-300 : rapports de recrutement des profils étudiés par le directeur sportif (note, pour / contre, comparaison). */
 .rapports-onglets { flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+/* D-306 : une ligne par profil, le rapport complet s'ouvre dans une fenêtre (sous la visite : cadre 935, bulle 940). */
+.rapports-liste { list-style: none; margin: 6px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rapports-ligne { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1.4fr) auto minmax(0, 1.4fr) auto auto; gap: 12px; align-items: center; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; text-align: left; font: inherit; }
+.rapports-ligne:hover { border-color: var(--accent); }
+.rapports-ligne.indispo { opacity: .75; }
+.rapports-voir { color: var(--accent); white-space: nowrap; }
+.fenetre-fond { position: fixed; inset: 0; z-index: 930; background: rgba(5,5,6,.75); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.fenetre-rapport { width: min(1100px, 100%); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; background: var(--bg, #111214); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.fenetre-fond.jeu { min-height: 0; padding: 12px; } /* classe « jeu » : mêmes boutons que l'écran (la fenêtre est hors de .jeu) */
+.fenetre-barre { position: sticky; top: -8px; z-index: 1; display: flex; gap: 8px; align-items: center; padding: 4px 0 8px; background: var(--bg, #111214); }
+.fenetre-barre .fenetre-fermer { margin-left: auto; }
+@media (max-width: 700px) { .rapports-ligne { grid-template-columns: auto minmax(0, 1fr) auto; } .rapports-ligne > :nth-child(4), .rapports-ligne > :nth-child(5) { display: none; } }
 .lettre-reco { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; border-radius: 11px; font-weight: 700; font-size: 12px; color: #111; padding: 0 5px; }
 .lettre-reco.grande { min-width: 42px; height: 42px; border-radius: 21px; font-size: 16px; }
 .lettre-reco.l-A { background: var(--bon); } .lettre-reco.l-B { background: #b5e550; } .lettre-reco.l-C { background: var(--moyen); } .lettre-reco.l-D { background: var(--mauvais); }
