@@ -217,3 +217,9 @@ est un pilote… clique sur un nom » (attend l'ouverture d'un rapport) ; les é
 ouvrent le premier rapport si aucun n'est ouvert. La fenêtre est rattachée directement à la page (le flou des cartes l'aurait enfermée
 dans la carte, bas du rapport coupé). Contrôle dans le navigateur (téléphone 915 × 412, écran tactile simulé) : tutoriel complet jusqu'à
 la pause, fenêtre entière et défilable, fermeture par Échap, plus aucune zone à défilement propre sur le Marché, aucune erreur.
+
+### 7.7 Arrivée sur une image (D-308, 1.82)
+
+Porteur (10/12) : « trop tôt pour avoir toute l'interface du jeu ». Les deux premières étapes (bienvenue ; « la première chose à faire,
+c'est choisir ton pilote ») s'affichent sur une image plein écran aux couleurs du jeu (salle du conseil, puis poignée de main devant la
+voiture), sans l'interface derrière ; « Suivant » mène au Marché. Sans baquet à pourvoir, seule la bienvenue est sur l'image.

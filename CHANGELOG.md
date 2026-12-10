@@ -1891,3 +1891,12 @@ Format de sauvegarde inchangé.
   page à deux colonnes (liste + fiche).
 
 Interface seulement : moteur et format de sauvegarde inchangés.
+
+## [Arrivée sur une image, version 1.82] — 10/12/2026
+
+### Modifié
+- **Visite d'arrivée (D-308)** (porteur : « trop tôt pour avoir toute l'interface du jeu ») : la bienvenue et « la première chose à
+  faire, c'est choisir ton pilote » s'affichent sur une image plein écran aux couleurs du jeu (salle du conseil, puis poignée de main
+  devant la voiture), sans l'interface derrière. « Suivant » mène ensuite au Marché.
+
+Interface seulement : moteur et format de sauvegarde inchangés.

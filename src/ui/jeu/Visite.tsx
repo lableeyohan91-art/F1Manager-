@@ -48,6 +48,11 @@ interface Etape {
   /** D-306 : étape qui montre le rapport (dans sa fenêtre) : si aucun n'est ouvert, la visite ouvre celui du premier profil. */
   rapportParDefaut?: boolean;
   /**
+   * D-308 (porteur, 10/12 : « trop tôt pour avoir toute l'interface du jeu ; juste une image, et Suivant nous emmène au marché ») :
+   * étape d'arrivée montrée sur une image plein écran aux couleurs du jeu, sans l'interface derrière (chemin dans `public/images/`).
+   */
+  scene?: string;
+  /**
    * D-305 (porteur, 10/12 : « ça va trop vite, laisse-nous choisir le pilote et après on passe au bureau ») : la visite se met en pause,
    * réduite à un bandeau discret ; le joueur choisit son pilote à son rythme, puis demande la suite (une offre doit être partie).
    */
@@ -65,9 +70,9 @@ export const ETAPES_VISITE: Etape[] = [
   // Porteur (09/12) : « ajoute du narratif : l'ancien team principal nous a quittés… ». Raison neutre, celle du moteur (le conseil met
   // fin à son contrat), et sans le nommer : le personnage peut être inspiré d'une personne réelle, à qui l'on ne prête pas un renvoi
   // inventé.
-  { ecran: 'tableau', texte: (c) => `Salut ${c.prenom}, bienvenue chez ${c.ecurie} ! Moi, c'est ${c.ds}, ${c.titre} : le dimanche, je serai à côté de toi au muret. ${c.ancien ? `Tu arrives en pleine tempête : le conseil vient de remercier ton prédécesseur, et c'est à toi qu'il confie les clés.` : `Le propriétaire t'a confié les clés.`} Je te fais le tour du propriétaire ?` },
+  { ecran: 'tableau', scene: 'moments/moments-07', texte: (c) => `Salut ${c.prenom}, bienvenue chez ${c.ecurie} ! Moi, c'est ${c.ds}, ${c.titre} : le dimanche, je serai à côté de toi au muret. ${c.ancien ? `Tu arrives en pleine tempête : le conseil vient de remercier ton prédécesseur, et c'est à toi qu'il confie les clés.` : `Le propriétaire t'a confié les clés.`} Je te fais le tour du propriétaire ?` },
   // --- D-303 : le choix du pilote, guidé.
-  { ecran: 'equipe', si: avecBaquet, cible: 'effectif', texte: (c) => `Côté pilotes, il y a urgence : ${!c.baquet!.parti ? 'un baquet est vide' : `le contrat de ${c.baquet!.parti} était lié à la présence de ton prédécesseur : il est parti avec lui${c.baquet!.retraite ? ' et en a profité pour raccrocher le casque' : ', pour de bon'}`}. ${c.baquet!.coequipier ? `Il nous reste ${c.baquet!.coequipier}. ` : ''}La première chose à faire, c'est donc de choisir ton pilote.` },
+  { si: avecBaquet, scene: 'moments/moments-05', texte: (c) => `Côté pilotes, il y a urgence : ${!c.baquet!.parti ? 'un baquet est vide' : `le contrat de ${c.baquet!.parti} était lié à la présence de ton prédécesseur : il est parti avec lui${c.baquet!.retraite ? ' et en a profité pour raccrocher le casque' : ', pour de bon'}`}. ${c.baquet!.coequipier ? `Il nous reste ${c.baquet!.coequipier}. ` : ''}La première chose à faire, c'est donc de choisir ton pilote.` },
   { ecran: 'marche', si: avecBaquet, cible: 'rapports', texte: (c) => `L'équipe de recrutement t'a préparé des rapports sur ${c.baquet!.profils.length > 1 ? `${c.baquet!.profils.length} pilotes` : 'un pilote'}, étudiés à fond. Chacun a sa lettre de recommandation, de A (on fonce) à D (bof).` },
   { ecran: 'marche', si: (c) => (c.baquet?.profils.length ?? 0) > 1, cible: 'rapports-onglets', attendre: 'onglet', texte: () => `Chaque ligne est un pilote, avec sa lettre. Clique sur un nom : son rapport complet s'ouvre dans une fenêtre.` },
   { ecran: 'marche', si: avecBaquet, cible: 'rapport', rapportParDefaut: true, texte: () => `Comment lire un rapport : le niveau d'aujourd'hui, le potentiel (avec sa marge : on n'est jamais sûr à 100 %), les + et les −, et à droite la comparaison avec nos pilotes. Les flèches en haut passent d'un pilote à l'autre. Regarde aussi la situation : libre tout de suite, ou sous contrat ailleurs (il faudra payer son écurie).` },
@@ -204,7 +209,7 @@ export function Visite({ partie, nav, fermer }: { partie: Partie; nav: Navigatio
     return () => clearInterval(t);
   }, [i]);
   if (etape.pause) return <Pause partie={partie} texte={etape.texte({ ...ctx, ...(ctx.baquet && aOffre && !ctx.baquet.offre ? { baquet: { ...ctx.baquet, offre: dernierOffre(m) } } : {}) })} pret={aOffre} suite={suivant} retour={() => setI(i - 1)} fermer={fermer} />;
-  return <Tuile partie={partie} etape={`${i + 1} / ${etapes.length}`} texte={etape.texte(ctx)} cle={i} cadre={cadre}>
+  return <Tuile partie={partie} etape={`${i + 1} / ${etapes.length}`} texte={etape.texte(ctx)} cle={i} cadre={cadre} scene={etape.scene}>
     {!derniere && <button class="btn" onClick={fermer}>{i === 0 ? 'Passer la présentation' : 'Passer'}</button>}
     <span class="actions">
       {i > 0 && <button class="btn" onClick={() => setI(i - 1)}>‹ Précédent</button>}
@@ -248,13 +253,14 @@ function cadreVisible(el: Element): Cadre | null {
 }
 
 /** La tuile du directeur sportif (visage, nom, texte, boutons), commune à la visite et à la bulle de réponse (D-303). */
-function Tuile({ partie, etape, texte, cle, cadre, children }: { partie: Partie; etape?: string; texte: string; cle: number | string; cadre?: Cadre | null; children: ComponentChildren }) {
+function Tuile({ partie, etape, texte, cle, cadre, scene, children }: { partie: Partie; etape?: string; texte: string; cle: number | string; cadre?: Cadre | null; scene?: string; children: ComponentChildren }) {
   const g = guideVisite(partie.monde);
   const femme = !!g && PRENOMS_FEMININS.has(g.prenom);
   const dedie = femme ? PORTRAITS_DEDIES.f : PORTRAITS_DEDIES.h;
   const img = dedie ? `${import.meta.env.BASE_URL}images/personnages/${dedie}.webp` : g ? imagePortrait(g) : null;
   return (
     <>
+    {scene && <div class="visite-scene" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/${scene}.webp)` }} aria-hidden="true" />}
     {cadre && <div class="visite-cadre" style={{ top: `${cadre.top}px`, left: `${cadre.left}px`, width: `${cadre.width}px`, height: `${cadre.height}px` }} aria-hidden="true" />}
     <div class="visite" role="dialog" aria-label="Le directeur sportif vous parle">
       <div class="visite-tuile">

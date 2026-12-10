@@ -25,11 +25,14 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     const { m } = partie();
     const { c, liste } = etapes(m);
     expect(c.baquet?.profils.length).toBeGreaterThan(1);
-    expect(liste.map((e) => e.cible ?? '-')).toEqual(['-', 'effectif', 'rapports', 'rapports-onglets', 'rapport', 'faire-offre', 'fiche', 'formulaire-offre', 'envoyer-offre', 'cibles', '-', '-', '-', '-', '-', '-', 'continuer']);
+    expect(liste.map((e) => e.cible ?? '-')).toEqual(['-', '-', 'rapports', 'rapports-onglets', 'rapport', 'faire-offre', 'fiche', 'formulaire-offre', 'envoyer-offre', 'cibles', '-', '-', '-', '-', '-', '-', 'continuer']);
     // D-305 : pause juste après la liste des pilotes, avant le bureau.
     expect(liste.findIndex((e) => e.pause)).toBe(10);
     expect(liste[11]!.ecran).toBe('tableau');
     expect(liste.filter((e) => e.attendre).map((e) => e.attendre)).toEqual(['onglet', 'fiche', 'offre']);
+    // D-308 : les deux étapes d'arrivée sur une image plein écran, sans l'interface ; le marché vient ensuite.
+    expect(liste.slice(0, 2).every((e) => e.scene)).toBe(true);
+    expect(liste[2]!.ecran).toBe('marche');
     // D-306 : le rapport est dans une fenêtre ; les étapes qui le montrent l'ouvrent si le joueur ne l'a pas fait.
     expect(liste.filter((e) => e.rapportParDefaut).map((e) => e.cible)).toEqual(['rapport', 'faire-offre']);
     // Les étapes de la fiche ne changent pas d'écran (le joueur y est déjà, ou la visite ouvre la fiche du premier profil).
