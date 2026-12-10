@@ -42,6 +42,7 @@ import { niveauMetier, teamPrincipal, valeurMarche } from '../humain/decision';
 import { assezAgePourLaF1 } from '../carriere/profil';
 import { prendreRetraite } from '../carriere';
 import { placesLibres } from '../humain/effectifs';
+import { ingenieursPiste, pilotesSansIngenieur } from '../humain/ingenieurs-piste';
 import { financesDe, offresSponsors, operationsSponsors, plafond } from '../economie';
 import { equipeStands } from '../stands';
 import { dilemmes } from '../monoplaces/dilemmes';
@@ -317,7 +318,7 @@ export const commandeIgnorerDemande: DefinitionCommande = {
 /* ------------------------------------------------------------------ Décisions en attente (consultation) */
 
 export interface DecisionEnAttente {
-  type: 'baquet_libre' | 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur';
+  type: 'baquet_libre' | 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur' | 'sans_ingenieur';
   /** Phase 11c : offre de contrat ou opération exceptionnelle d'un sponsor. */
   offreSponsor?: string;
   /** D-216 (B1) : offre de rachat d'un de nos contrats, en attente de notre accord. */
@@ -396,6 +397,10 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
       const ech = { annee, semaine: SEMAINE_FIN_CONTRATS };
       res.push({ type: 'fin_contrat', titre: `Contrat de ${nomDe(p)} : fin ${annee}`, detail: `${c.poste.replace(/_/g, ' ')}, ${c.salaireMEUR} M€ par an.`, consequence: 'Sans prolongation, la personne part en fin de saison.', echeance: ech, urgente: urgente(ech), bloquante: false, personne: p.id, contrat: c.id, poste: c.poste });
     }
+  }
+  // D-302 : pilote titulaire sans ingénieur de piste (le joueur affecte toujours lui-même ses ingénieurs).
+  for (const p of pilotesSansIngenieur(monde, idEcurie)) {
+    res.push({ type: 'sans_ingenieur', titre: `${nomDe(p)} n’a pas d’ingénieur de piste`, detail: ingenieursPiste(monde, idEcurie).length ? 'Affectez-lui un ingénieur de piste (écran Équipe, carte « Binômes »).' : 'Aucun ingénieur de piste dans l’équipe : recrutez-en un sur le marché du personnel.', consequence: 'Sans ingénieur, sa voiture est moins bien réglée aux essais libres et l’usure des pneus moins bien estimée.', urgente: false, bloquante: false, personne: p.id, poste: 'ingenieur_piste' });
   }
   // Postes encore à pourvoir pour la saison suivante (contrats et pré-accords comptés).
   const suivante = annee + 1;

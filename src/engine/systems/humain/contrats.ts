@@ -452,7 +452,9 @@ export function baquetAuJoueur(monde: Monde, idEcurie: string): boolean {
   return !!b && monde.joueur!.etat === 'actif' && monde.joueur!.ecurie === idEcurie && b.annee === monde.date.annee && phaseDe(monde.date) !== 'saison' && phaseDe(monde.date) !== 'finDeSaison';
 }
 
-export function pourvoirPostes(monde: Monde, seulementPersonnel = false): void {
+/** D-302 : `seulsPostes` limite le recrutement à ces postes (ingénieurs de piste manquants en cours de saison, anciennes sauvegardes). */
+export function pourvoirPostes(monde: Monde, seulementPersonnel = false, seulsPostes?: readonly Poste[]): void {
+  const hors = (poste: Poste) => (seulementPersonnel && poste.startsWith('pilote')) || (!!seulsPostes && !seulsPostes.includes(poste));
   const refusesPar = new Map<string, Set<string>>(); // écurie+poste → candidats qui ont refusé
   const debut = monde.date.semaine >= SEMAINE_FIN_CONTRATS ? monde.date.annee + 1 : monde.date.annee;
   // Phase 7a : une personne qui a signé un pré-accord ailleurs n'est plus disponible.
@@ -467,7 +469,7 @@ export function pourvoirPostes(monde: Monde, seulementPersonnel = false): void {
       const decideur = tp?.id ?? e.id;
       const dejaVise = new Set<string>();
       for (const poste of postesVacants(monde, e)) {
-        if (seulementPersonnel && poste.startsWith('pilote')) continue;
+        if (hors(poste)) continue;
         // D-300 : le baquet libéré à la prise de fonction est le choix du joueur ; le filet de sécurité n'intervient qu'une fois la saison lancée.
         if (poste === 'pilote_titulaire' && baquetAuJoueur(monde, e.id)) continue;
         vacants++;
@@ -537,7 +539,7 @@ export function pourvoirPostes(monde: Monde, seulementPersonnel = false): void {
   // Dernier recours : générer une personne pour chaque poste encore vacant.
   for (const e of ecuriesActives(monde)) {
     for (const poste of postesVacants(monde, e)) {
-      if (seulementPersonnel && poste.startsWith('pilote')) continue;
+      if (hors(poste)) continue;
       if (poste === 'pilote_titulaire' && baquetAuJoueur(monde, e.id)) continue; // D-300 : choix du joueur
       const p = genererPersonne(monde, poste, e, 'actif');
       // Jalon A (correction) : même règle d'effectif que les recrutements ordinaires (un successeur déjà signé borne l'intérim).

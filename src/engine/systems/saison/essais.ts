@@ -12,12 +12,13 @@ import { table, type Monde } from '../../core/monde';
 import { PROGRAMMES_ESSAIS, TABLES, type Circuit, type Ecurie, type GrandPrix, type PieceVoiture, type Personne, type ProgrammeEssais } from '../../model/types';
 import { piecesInstallees } from '../monoplaces/physique';
 import { experienceVide } from '../carriere/performance';
+import { effetsIngenieur } from '../humain/ingenieurs-piste';
 
 /** Effets des essais libres sur le week-end d'un pilote titulaire (lus par les qualifications, la stratégie et la course). */
 export interface EffetsEssais {
   /** Perte due au réglage (% du tour, positive = plus lent), en qualification et en course. */
   reglagePct: number;
-  /** Multiplicateur de l'erreur d'estimation de l'usure (stratégie). */
+  /** Multiplicateur de l'erreur d'estimation de l'usure (stratégie ; programme « longs relais » et note « analyse » de l'ingénieur, D-302). */
   facteurEstimation: number;
   /** Multiplicateur de la probabilité d'erreur en qualification, et gain de rythme en qualification (% du tour). */
   facteurErreurQualif: number;
@@ -84,9 +85,11 @@ export function essaisLibres(monde: Monde, gp: GrandPrix, circuit: Circuit, part
     const rt = p.competences['retourTechnique'] ?? NOTE_DEFAUT;
     const retour = Math.min(ESSAIS.retourMax, Math.max(ESSAIS.retourMin, 1 - ESSAIS.retourParPoint * (rt - ESSAIS.retourReference)));
     const erreur = Math.abs(f.normale(0, ESSAIS.reglageSigmaPct));
+    // D-302 : l'ingénieur de piste (notes réglages et analyse, synergie du binôme) ; sans ingénieur, le réglage et l'estimation souffrent.
+    const ing = effetsIngenieur(monde, p);
     res.set(p.id, {
-      reglagePct: erreur * Math.pow(ESSAIS.parSeanceReglages, n('reglages')) * retour,
-      facteurEstimation: Math.pow(ESSAIS.parSeanceRelais, n('longsRelais')),
+      reglagePct: erreur * Math.pow(ESSAIS.parSeanceReglages, n('reglages')) * retour * ing.reglages,
+      facteurEstimation: Math.pow(ESSAIS.parSeanceRelais, n('longsRelais')) * ing.analyse,
       facteurErreurQualif: Math.pow(ESSAIS.parSeanceSimulation, n('simulationQualif')),
       bonusQualifPct: ESSAIS.bonusSimulationPct * n('simulationQualif'),
       facteurNouveaute: Math.pow(ESSAIS.parSeanceApprentissage, n('apprentissage')),

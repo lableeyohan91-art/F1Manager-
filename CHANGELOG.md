@@ -1810,3 +1810,23 @@ Toujours par délégation (D-276) : choix à relire dans `docs/decisions.md` (D-
 
 ### Format
 - Sauvegarde au format 59 (migration depuis 58, sans changement des parties en cours).
+
+## [Ingénieurs de piste, lot 1, version 1.77] — 10/12/2026
+
+### Ajouté
+- **Ingénieurs de piste** (D-302, lot 1) : deux par écurie, un par pilote titulaire, avec deux notes métier, **Réglages** et
+  **Analyse des données**, plus la communication et le sang-froid (affichés). 22 ingénieurs fictifs au départ et un vivier de libres,
+  recrutables sur le Marché (personnel).
+- **Binômes** : le joueur affecte lui-même l'ingénieur de chacun de ses pilotes (écran Équipe, carte « Binômes ») ; s'il prend
+  l'ingénieur de l'autre pilote, les deux échangent. Un pilote sans ingénieur fait apparaître une décision (non bloquante). L'IA
+  affecte les siens, avec la même règle.
+- **Synergie** du binôme, de 0 à 100, en barre et en palier (Nouveau binôme, Bonne entente, Binôme soudé, Légendaire) : elle monte à
+  chaque Grand Prix couru ensemble, plus vite si les deux communiquent bien, et s'érode quand ils sont séparés.
+- Effets aux essais libres : un bon ingénieur trouve un meilleur réglage (note Réglages) et estime mieux l'usure des pneus pour la
+  stratégie (note Analyse), d'autant plus que la synergie est forte ; sans ingénieur, le réglage et l'estimation sont moins bons.
+  Effet volontairement petit (quelques centièmes de seconde au tour), mesuré : `docs/rapports/2026-12-10-ingenieurs-piste-lot1.md`.
+- Synthèse « où on en est, ce qui reste » : `docs/rapports/synthese-2026-12-10.md`.
+
+### Format
+- Sauvegarde au format 60 (migration depuis 59) : dans une partie en cours, les ingénieurs de piste sont recrutés la première semaine
+  jouée ; vos pilotes attendent que vous leur en affectiez un.

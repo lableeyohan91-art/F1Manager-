@@ -37,3 +37,4 @@ export * from './promesses';
 export * from './effectifs';
 export * from './departs';
 export * from './groupes';
+export * from './ingenieurs-piste';

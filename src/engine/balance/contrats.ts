@@ -16,6 +16,7 @@ export const SALAIRE_REFERENCE_MEUR: Record<string, number> = {
   chef_stands: 0.6,
   recruteur_pilotes: 0.4,
   recruteur_staff: 0.4,
+  ingenieur_piste: 0.5,
   ingenieur: 0.5,
 };
 
@@ -145,6 +146,8 @@ export const RESERVOIR_MINIMUM: Record<string, number> = {
   // D-249 : réservoir réduit (taille des sauvegardes) : un poste peu demandé.
   recruteur_pilotes: 1.5,
   recruteur_staff: 1.5,
+  // D-302 : un vivier d'ingénieurs de piste libres (le joueur choisit et remplace les siens).
+  ingenieur_piste: 6,
   ingenieur: 30,
 };
 

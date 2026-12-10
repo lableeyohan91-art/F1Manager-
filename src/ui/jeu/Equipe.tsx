@@ -3,7 +3,7 @@ import { CarteStands } from './Gestion';
 import { useTelephone } from '../affichage';
 import { useState } from 'preact/hooks';
 import {
-  baquetAuJoueur, placesLibres, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
+  baquetAuJoueur, placesLibres, ingenieurDe, ingenieursPiste, palierSynergie, synergie, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
   type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
@@ -36,6 +36,7 @@ const LIB_COMPETENCES: Record<string, string> = {
   negociation: 'Négociation', politique: 'Politique', relationConseil: 'Relation avec le conseil', visionTechnique: 'Vision technique', gestionProjet: 'Gestion de projet',
   organisationStands: 'Organisation des stands', strategie: 'Stratégie', reglement: 'Règlement', gestionPilotes: 'Gestion des pilotes', gestionBudgetaire: 'Gestion budgétaire',
   maitrisePlafond: 'Maîtrise du plafond', detection: 'Détection', reseau: 'Réseau', aerodynamique: 'Aérodynamique', rigueur: 'Rigueur', innovation: 'Innovation', correlation: 'Corrélation', conception: 'Conception', specialite: 'Spécialité',
+  reglages: 'Réglages', analyse: 'Analyse des données',
 };
 const poste = (x: string) => (x === 'chef_stands' ? 'Chef des stands' : LIBELLES_POSTES[x] ?? x.replace(/_/g, ' '));
 const age = (p: Partie, x: Personne) => p.monde.date.annee - x.anneeNaissance;
@@ -112,6 +113,7 @@ export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }
             ) : (
               <>
                 <CarteProlongations partie={partie} nav={nav} />
+                {tuile === 'pilotes' && <CarteBinomes partie={partie} nav={nav} />}
                 <p class="muted petit">Touchez une personne pour voir sa carte ; touchez la carte pour ouvrir sa fiche complète.</p>
                 {tuile === 'staff' && <CarteStands partie={partie} nav={nav} />}
               </>
@@ -145,8 +147,53 @@ export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }
         })}
       </ul>
     </div>
+    <CarteBinomes partie={partie} nav={nav} />
     <CarteStands partie={partie} nav={nav} />
     </>
+  );
+}
+
+/* ------------------------------------------------------------------ Binômes (D-302) */
+
+/** D-302 : chaque pilote titulaire et son ingénieur de piste (notes, synergie en barre et en palier) ; le joueur affecte lui-même. */
+export function CarteBinomes({ partie, nav }: { partie: Partie; nav: Navigation }) {
+  const m = partie.monde;
+  const e = ecurieJoueur(m)!;
+  const [msg, retour] = useRetour();
+  const pilotes = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((x) => x.statut === 'actif' && x.ecurie === e.id && x.poste === 'pilote_titulaire').sort((a, b) => (a.id < b.id ? -1 : 1));
+  const ings = ingenieursPiste(m, e.id);
+  const note = (x: Personne, k: string) => Math.round(x.competences[k] ?? 10);
+  return (
+    <div class="carte">
+      <h3>Binômes pilote – ingénieur de piste</h3>
+      {msg && <p class="retour" role="status">{msg}</p>}
+      {pilotes.map((p) => {
+        const ing = ingenieurDe(m, p.id);
+        const s = ing ? synergie(m, p.id, ing.id) : 0;
+        return (
+          <div key={p.id} class="binome">
+            <div class="binome-tete">
+              <strong onClick={() => nav.ouvrirPersonne(p.id)} style={{ cursor: 'pointer' }}>{nom(p)}</strong>
+              <label class="champ">ingénieur <select value={ing?.id ?? ''} onChange={(v) => {
+                const id = (v.target as HTMLSelectElement).value;
+                if (id) retour(commander(partie, 'equipe.binome', { ecurie: e.id, pilote: p.id, ingenieur: id }), `${nom(personne(m, id)!)} suit désormais ${nom(p)}.`);
+              }}>
+                {!ing && <option value="">— aucun —</option>}
+                {ings.map((x) => <option key={x.id} value={x.id}>{nom(x)} (réglages {note(x, 'reglages')}, analyse {note(x, 'analyse')}{synergie(m, p.id, x.id) > 0 ? `, synergie ${Math.round(synergie(m, p.id, x.id))}` : ''})</option>)}
+              </select></label>
+            </div>
+            {ing ? (
+              <>
+                <Jauge libelle={`Synergie : ${palierSynergie(s)}`} v={s} max={100} />
+                <p class="muted petit">{nom(ing)} : réglages {note(ing, 'reglages')}, analyse {note(ing, 'analyse')}, communication {note(ing, 'communication')}, sang-froid {Math.round(ing.traits['sangFroid'] ?? 10)}.</p>
+              </>
+            ) : <p class="alerte-texte">Pas d’ingénieur : voiture moins bien réglée aux essais libres, usure des pneus moins bien estimée.</p>}
+          </div>
+        );
+      })}
+      {ings.length < 2 && <p class="muted petit">Il vous manque {2 - ings.length > 1 ? 'deux ingénieurs' : 'un ingénieur'} de piste : recrutez-en sur le Marché (personnel).</p>}
+      <p class="muted petit">Réglages : un meilleur réglage trouvé aux essais libres. Analyse : une meilleure estimation de l’usure des pneus. La synergie monte à chaque Grand Prix couru ensemble, plus vite si les deux communiquent bien ; elle s’érode quand le binôme est séparé.</p>
+    </div>
   );
 }
 
@@ -675,6 +722,7 @@ export const ROLE_POSTE: Record<string, string> = {
   ingenieur: 'Membre du personnel technique ; peut devenir responsable de pôle.',
   recruteur_pilotes: 'Repère les pilotes : pendant une mission de repérage sur un pilote, sa détection fait connaître plus vite son vrai potentiel (estimation plus juste) ; il ajoute une mission simultanée.',
   recruteur_staff: 'Repère le personnel : pendant une mission de repérage sur un ingénieur ou un directeur, sa détection fait connaître plus vite son vrai niveau ; il ajoute une mission simultanée.',
+  ingenieur_piste: 'Suit un pilote titulaire tout le week-end : sa note de réglages trouve un meilleur réglage aux essais libres, son analyse estime mieux l’usure des pneus (stratégie). L’effet grandit avec la synergie du binôme, qui monte à chaque Grand Prix couru ensemble (plus vite s’ils communiquent bien).',
 };
 
 /** D-249 : carte de présentation (portrait, poste, rôle, contrat, niveau) ; un toucher ouvre la fiche complète. */

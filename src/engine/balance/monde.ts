@@ -18,6 +18,8 @@ export const POSTES_INDIVIDUALISES: { poste: string; nombre: number }[] = [
   // D-249 : recruteurs (scouts).
   { poste: 'recruteur_pilotes', nombre: 1 },
   { poste: 'recruteur_staff', nombre: 1 },
+  // D-302 (lot 1) : un ingénieur de piste par pilote titulaire.
+  { poste: 'ingenieur_piste', nombre: 2 },
   { poste: 'pilote_titulaire', nombre: 2 },
   { poste: 'pilote_reserve', nombre: 1 },
 ];
@@ -27,6 +29,8 @@ export const RESERVOIR = {
   // Jeunes pilotes : remplacés en phase 6a par une cohorte par âge de 14 à 22 ans (balance/carriere.ts, POPULATION_JEUNE_INITIALE).
   /** Ingénieurs et cadres sans poste. */
   ingenieursLibres: 50,
+  /** D-302 : ingénieurs de piste libres au départ (vivier). */
+  ingenieursPisteLibres: 12,
 };
 
 /** Durée des contrats générés pour le personnel (années après la saison de départ). */
@@ -43,6 +47,7 @@ export const SALAIRES_GENERES: Record<string, { min: number; max: number }> = {
   chef_stands: { min: 0.3, max: 0.9 },
   recruteur_pilotes: { min: 0.2, max: 0.6 },
   recruteur_staff: { min: 0.2, max: 0.6 },
+  ingenieur_piste: { min: 0.3, max: 0.9 },
   pilote_reserve: { min: 0.3, max: 1.5 },
 };
 

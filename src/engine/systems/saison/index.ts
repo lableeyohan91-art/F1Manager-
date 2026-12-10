@@ -47,6 +47,7 @@ import { debutSeanceS, geneAttendue, humiditesQualif, qualifierChrono, type Fene
 import { apresEssais, choisirStrategie, dotation, objectifChampionnat, philosophie } from './trains';
 import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, tirerAverses, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
+import { commandeBinome, systemeIngenieursPiste } from '../humain/ingenieurs-piste';
 import { commandeStyleStrategie, stratege } from './stratege';
 import { commandeConsigneEquipe, commandeOrdreCourse, commandePlansCourse, commandeOrdreQualif, commandePlanQualif, commandeRegarderCourse, commandeStrategieCourse, motifConsigneEquipe } from './direct';
 import { fiabiliteVoiture, piecesInstallees } from '../monoplaces/physique';
@@ -819,6 +820,9 @@ export function installerSaison(moteur: Moteur): Moteur {
   moteur.commandes.enregistrer(commandePlanQualif);
   moteur.commandes.enregistrer(commandeOrdreQualif);
   moteur.commandes.enregistrer(commandeRegarderCourse);
+  // D-302 : ingénieurs de piste (avant les Grands Prix de la semaine : affectations et synergie à jour).
+  moteur.commandes.enregistrer(commandeBinome);
+  moteur.ajouterSysteme(systemeIngenieursPiste);
   return moteur.ajouterSysteme(systemeIntersaison).ajouterSysteme(systemeGrandsPrix).ajouterSysteme(systemeDeveloppement).ajouterSysteme(systemeFinDeSaison);
 }
 

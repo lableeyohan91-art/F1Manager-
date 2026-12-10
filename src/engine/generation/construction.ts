@@ -44,6 +44,7 @@ import { DATE_DEPART } from '../balance/monde';
 import { initialiserExperienceDonnees } from '../systems/carriere/performance';
 import { initialiserPasseJunior, saisonPasseJunior } from '../systems/juniors';
 import { creerVoitureEtPieces } from '../systems/monoplaces/pieces';
+import { initialiserBinomes } from '../systems/humain/ingenieurs-piste';
 
 export { DATE_DEPART } from '../balance/monde';
 
@@ -389,6 +390,7 @@ export function construireMonde(graine: number, donnees: DonneesInitiales, scena
   for (const idEq of idsTries(Object.fromEntries(ecuries))) {
     const eq = ecuries.get(idEq) as Ecurie;
     for (const { poste, nombre } of POSTES_INDIVIDUALISES) {
+      if (poste === 'ingenieur_piste') continue; // D-302 : générés en dernier (voir la fin), pour ne pas décaler les autres tirages
       const deja = personnes().filter((p) => p.statut === 'actif' && p.ecurie === eq.id && p.poste === poste).length;
       for (let i = deja; i < nombre; i++) personneGeneree(ctx, poste as Poste, eq, 'actif');
     }
@@ -459,6 +461,16 @@ export function construireMonde(graine: number, donnees: DonneesInitiales, scena
   const depart = { ...monde.date };
   for (let annee = premiereJunior; annee < depart.annee; annee++) if (!juniorsFaits.has(annee)) { monde.date = { annee, semaine: PASSE.semaineFinSaison }; saisonPasseJunior(monde, annee); }
   monde.date = depart;
+
+  // D-302 (lot 1) : ingénieurs de piste, générés en dernier pour ne pas décaler les identifiants (donc les tirages) du reste du monde :
+  // deux par écurie, en binôme avec ses titulaires, puis un vivier de libres.
+  const nIngenieurs = POSTES_INDIVIDUALISES.find((x) => x.poste === 'ingenieur_piste')?.nombre ?? 0;
+  for (const idEq of idsTries(Object.fromEntries(ecuries))) {
+    const eq = ecuries.get(idEq) as Ecurie;
+    for (let i = 0; i < nIngenieurs; i++) contratGenere(ctx, personneGeneree(ctx, 'ingenieur_piste', eq, 'actif'));
+  }
+  for (let i = 0; i < RESERVOIR.ingenieursPisteLibres; i++) personneGeneree(ctx, 'ingenieur_piste', null, 'libre');
+  initialiserBinomes(monde);
 
   return monde;
 }

@@ -1,0 +1,54 @@
+/**
+ * D-302 (lot 1) — ingénieurs de piste (fiche docs/systemes/fiche-ingenieurs-de-piste.md, §9). Valeurs PROVISOIRES (D-120).
+ *
+ * Effet aux essais libres, pour un pilote titulaire et son ingénieur :
+ *   facteur = 1 − effet × (note − noteReference) / echelleNote × (poidsSansSynergie + (1 − poidsSansSynergie) × synergie / 100)
+ * appliqué à l'erreur de réglage (note « réglages ») et à l'erreur d'estimation de l'usure (note « analyse »). Sans ingénieur
+ * affecté : facteur `sansIngenieur`. Ordres de grandeur : l'erreur de réglage moyenne est d'environ 0,07 % du tour ; un ingénieur
+ * noté 20 en binôme légendaire la réduit d'un quart (≈ −0,02 % du tour), un pilote sans ingénieur la voit grossir de 30 %.
+ */
+export const INGENIEURS_PISTE = {
+  /** Note (1–20) sans effet, et nombre de points qui donne l'effet entier. */
+  noteReference: 12,
+  echelleNote: 8,
+  /** Effet entier (sans unité) de la note « réglages » sur l'erreur de réglage, et de la note « analyse » sur l'erreur d'estimation. */
+  effetReglages: 0.25,
+  effetAnalyse: 0.25,
+  /** Part de l'effet de la note acquise sans aucune synergie (le reste vient avec la synergie). */
+  poidsSansSynergie: 0.5,
+  /** Facteurs (sans unité) quand le pilote n'a pas d'ingénieur affecté. */
+  sansIngenieurReglages: 1.3,
+  sansIngenieurAnalyse: 1.3,
+  /** Bornes du facteur (sans unité). */
+  facteurMin: 0.6,
+  facteurMax: 1.4,
+  /** IA : choix d'un ingénieur = moyenne (réglages, analyse) + ce nombre de points de note par point de synergie déjà acquise. */
+  choixIaPointsParSynergie: 0.05,
+};
+
+/**
+ * Synergie d'un binôme (0–100).
+ * - au départ de la partie, les binômes existants ont une synergie tirée entre `departMin` et `departMax` ;
+ * - un nouveau binôme part de `nouveau` ;
+ * - chaque Grand Prix couru ensemble : + gainParGp × (1 + gainCommunicationParPoint × (communication moyenne − 12)) × (1 − synergie / 100)
+ *   (rendements décroissants : environ 40 après une saison, 60 après deux, 80 après quatre) ;
+ * - séparés, le binôme perd `erosionSepares` de sa synergie à chaque fin de saison ; sous `oubli`, il est oublié ;
+ * - au plus `parPilote` binômes conservés par pilote (les plus forts).
+ */
+export const SYNERGIE = {
+  departMin: 20,
+  departMax: 70,
+  nouveau: 10,
+  gainParGp: 2,
+  gainCommunicationParPoint: 0.05,
+  erosionSepares: 0.2,
+  oubli: 5,
+  parPilote: 4,
+  /** Paliers affichés (seuil minimal de synergie, libellé). */
+  paliers: [
+    { min: 80, libelle: 'Légendaire' },
+    { min: 50, libelle: 'Binôme soudé' },
+    { min: 25, libelle: 'Bonne entente' },
+    { min: 0, libelle: 'Nouveau binôme' },
+  ],
+};

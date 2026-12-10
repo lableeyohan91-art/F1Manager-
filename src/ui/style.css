@@ -41,3 +41,10 @@ table.compact td, table.compact th { white-space: nowrap; padding: 4px 6px; }
 .secours .carte { max-width: 560px; width: 100%; }
 .secours-message { white-space: pre-wrap; word-break: break-word; font-size: 13px; padding: 8px; border-radius: 6px; background: rgba(255, 255, 255, .06); }
 .secours-boutons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* D-302 : binômes pilote – ingénieur de piste (écran Équipe). */
+.binome { padding: 8px 0; border-top: 1px solid var(--border, rgba(255,255,255,0.08)); }
+.binome:first-of-type { border-top: none; }
+.binome-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.binome-tete select { max-width: 100%; }
+.alerte-texte { color: var(--yellow); font-size: 0.9em; margin: 4px 0; }

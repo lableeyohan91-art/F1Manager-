@@ -457,6 +457,9 @@ const MIGRATIONS: Record<number, Migration> = {
   57: (m) => ({ ...m, versionFormat: 58 }),
   // D-300 : baquet libéré à la prise de fonction (EtatJoueur.baquet, facultatif) et motif de fin « clause_liee » : rien à convertir.
   58: (m) => ({ ...m, versionFormat: 59 }),
+  // D-302 : ingénieurs de piste (poste, Ecurie.binomes et table « binomes », facultatifs) : rien à convertir ; le système des ingénieurs
+  // de piste recrute ceux qui manquent dès la première semaine jouée, l'IA les affecte, le joueur est prévenu pour son écurie.
+  59: (m) => ({ ...m, versionFormat: 60 }),
 };
 
 export function serialiser(monde: Monde): string {

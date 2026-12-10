@@ -94,6 +94,9 @@ export const COMPETENCES_PAR_POSTE: Record<string, readonly string[]> = {
   // D-249 : lues par le repérage (vitesse et justesse de la connaissance, missions en plus).
   recruteur_pilotes: ['detection', 'reseau'],
   recruteur_staff: ['detection', 'reseau'],
+  // D-302 (lot 1) : lues par les essais libres (erreur de réglage ; erreur d'estimation de l'usure). La communication (transversale)
+  // règle la vitesse de la synergie, le sang-froid (trait) servira à la radio (lot 2).
+  ingenieur_piste: ['reglages', 'analyse'],
   ingenieur: ['specialite', 'rigueur', 'innovation'],
 };
 
@@ -121,6 +124,7 @@ export const COURBES_AGE: Record<string, { progressionJusqua: number; declinApre
   chef_stands: { progressionJusqua: 45, declinApres: 58, margeParAnnee: 0.3, margeMax: 4 },
   recruteur_pilotes: { progressionJusqua: 50, declinApres: 64, margeParAnnee: 0.25, margeMax: 4 },
   recruteur_staff: { progressionJusqua: 50, declinApres: 64, margeParAnnee: 0.25, margeMax: 4 },
+  ingenieur_piste: { progressionJusqua: 45, declinApres: 60, margeParAnnee: 0.3, margeMax: 4 },
   ingenieur: { progressionJusqua: 45, declinApres: 60, margeParAnnee: 0.3, margeMax: 4 },
 };
 
@@ -165,6 +169,7 @@ export const AGES_PAR_POSTE: Record<string, { min: number; max: number }> = {
   chef_stands: { min: 32, max: 55 },
   recruteur_pilotes: { min: 32, max: 60 },
   recruteur_staff: { min: 32, max: 60 },
+  ingenieur_piste: { min: 28, max: 56 },
   pilote_titulaire: { min: 21, max: 29 },
   pilote_reserve: { min: 20, max: 28 },
   pilote_junior: { min: 16, max: 22 },

@@ -63,6 +63,8 @@ export const TABLES = {
   dilemmesTechniques: 'dilemmesTechniques',
   saisons: 'saisons',
   grandsPrix: 'grandsprix',
+  /** D-302 : synergie de chaque binôme pilote–ingénieur de piste (passés compris, volume borné). */
+  binomes: 'binomes',
 } as const;
 
 /** Note de 1 à 20 (D-027). */
@@ -80,6 +82,8 @@ export type Poste =
   /** D-249 : recruteurs (scouts) : repérage des pilotes, repérage du personnel. */
   | 'recruteur_pilotes'
   | 'recruteur_staff'
+  /** D-302 (lot 1) : ingénieur de piste, en binôme avec un pilote titulaire (réglages, analyse). */
+  | 'ingenieur_piste'
   | 'pilote_titulaire'
   | 'pilote_reserve'
   | 'pilote_junior'
@@ -176,6 +180,8 @@ export interface Ecurie {
   consignesCourse?: Record<string, ConsignesCourse>;
   /** Phase 13b+ : programmes d'essais libres par pilote titulaire (un par séance ; absents = plan par défaut). Commande `essais.programmes`. */
   programmesEssais?: Record<string, ProgrammeEssais[]>;
+  /** D-302 : ingénieur de piste affecté à chaque pilote titulaire (identifiant du pilote → de l'ingénieur). Commande `equipe.binome`. */
+  binomes?: Record<string, string>;
   /** Phase 13d : style de stratégie en course choisi par le joueur (absent = selon la personnalité du directeur sportif). */
   styleStrategie?: StyleStrategie;
   /** D-203 : mode de course préféré du joueur (absent = assisté). */
@@ -881,6 +887,19 @@ export interface ResultatPilote {
     /** D-245 : perte due à l'usure mécanique (% du tour) ; élément en cause d'une panne ; places de pénalité sur la grille. */
     usureMeca?: number; panneElement?: string; penaliteGrille?: number;
   };
+}
+
+/** D-302 : synergie d'un binôme pilote–ingénieur de piste (0–100), conservée quand ils sont séparés (érodée chaque saison). */
+export interface BinomeSynergie {
+  id: string;
+  pilote: string;
+  ingenieur: string;
+  /** 0–100 : lue par les effets de l'ingénieur aux essais libres (réglages, analyse) et par l'écran Équipe (barre, palier). */
+  synergie: number;
+  /** Grands Prix courus ensemble. */
+  grandsPrix: number;
+  /** Dernier Grand Prix compté (saison × 100 + manche). */
+  dernier: number;
 }
 
 export interface GrandPrix {

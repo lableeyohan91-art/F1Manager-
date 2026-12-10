@@ -117,3 +117,70 @@ L'IA suit **les mêmes règles** : elle affecte, recrute et garde ses ingénieur
 4. **Ingénieurs réels** (noms altérés, comme les pilotes) dans les données pour les 11 écuries, ou tous fictifs au départ ?
    Si réels, il faudra une liste à saisir (je peux la préparer, tu la valides).
 5. **Ordre** : on commence par le lot 1, ou tu veux d'abord la radio et les consignes (lot 2) qui se voient plus en course ?
+
+## 9. Conception technique du lot 1 (choix du porteur du 10/12, D-302)
+
+Choix du porteur : les **4 notes** (Réglages, Analyse, Communication, Sang-froid) ; l'**affectation toujours faite par le joueur** pour
+son écurie ; la synergie affichée en **barre et en palier** ; des ingénieurs **fictifs d'abord** (les vrais, noms altérés, au lot 3).
+
+### 9.1 Le poste
+
+- Nouveau poste `ingenieur_piste`, deux par écurie (postes individualisés, invariant de cohérence `n = 2`).
+- Notes métier : **réglages** et **analyse** (sur 20). **Communication** : compétence transversale déjà commune à tous. **Sang-froid** :
+  trait déjà existant (lu aujourd'hui par l'état et la pression) ; il servira à la radio au lot 2, il est seulement affiché au lot 1.
+- Âges 28–56 ans, courbe d'âge de l'ingénieur, salaire de référence 0,5 M€ (fourchette générée 0,3–0,9 M€).
+- Monde de départ : 22 ingénieurs générés **en dernier** dans la construction (après le passé), pour ne pas décaler les identifiants,
+  donc les tirages, du reste du monde ; plus un **vivier** de 12 ingénieurs libres. Réservoir minimal de 6 libres renouvelé chaque
+  intersaison, comme les autres postes.
+- Marché : le poste est ouvert au marché du personnel (le joueur recrute et remplace ; l'IA aussi, mêmes règles). Le recrutement
+  d'urgence (filet de sécurité) pourvoit un poste vide, y compris chez le joueur ; un système hebdomadaire le déclenche dès qu'il manque
+  un ingénieur de piste (départ en cours de saison, ancienne sauvegarde).
+
+### 9.2 Le binôme
+
+- `Ecurie.binomes` : pilote titulaire → ingénieur de piste. Lecture validée : un ingénieur parti, ou qui a changé de poste, ne compte plus.
+- Commande commune **`equipe.binome`** {écurie, pilote, ingénieur}, réservée au team principal et au directeur sportif de l'écurie. Si
+  l'ingénieur suivait l'autre titulaire, les deux pilotes échangent leurs ingénieurs. Événement `equipe.binome`.
+- **IA** : chaque semaine, avant les Grands Prix, un titulaire sans ingénieur reçoit le meilleur ingénieur libre de son écurie
+  (moyenne réglages/analyse + 0,05 point par point de synergie déjà acquise), par la même validation que le joueur.
+- **Joueur** : jamais d'affectation automatique. Décision non bloquante « X n'a pas d'ingénieur de piste » (écran Équipe).
+
+### 9.3 La synergie (table `binomes`, 0–100)
+
+- Départ de la partie : tirée entre 20 et 70 (binômes déjà formés en 2026). Nouveau binôme : 10.
+- Chaque Grand Prix couru ensemble : `+ 2 × (1 + 0,05 × (communication moyenne − 12)) × (1 − synergie/100)`. Ordres de grandeur :
+  ≈ 40 après une saison, ≈ 60 après deux, ≈ 80 (Légendaire) après quatre.
+- Séparés : −20 % à chaque fin de saison ; oubliés sous 5 ; au plus 4 binômes gardés par pilote ; retirés quand une des deux
+  personnes est archivée (volume borné).
+- Un binôme reformé reprend sa synergie (érodée pendant la séparation).
+- Paliers : Nouveau binôme (0–24), Bonne entente (25–49), Binôme soudé (50–79), Légendaire (80–100).
+
+### 9.4 Les effets (aux essais libres)
+
+`facteur = 1 − 0,25 × (note − 12)/8 × (0,5 + 0,5 × synergie/100)`, borné à [0,6 ; 1,4] :
+
+- note **réglages** → multiplie l'**erreur de réglage** (perte de rythme en qualification et en course) ;
+- note **analyse** → multiplie l'**erreur d'estimation de l'usure** (choix de la stratégie).
+
+Sans ingénieur : ×1,3 sur les deux. L'erreur de réglage moyenne est d'environ 0,07 % du tour : un ingénieur noté 20 en binôme
+légendaire la réduit d'un quart (≈ −0,02 % du tour) ; un pilote sans ingénieur perd ≈ 0,02 % du tour. Effet volontairement petit
+(critique n°1). Coefficients dans `src/engine/balance/ingenieurs.ts`, provisoires (D-120).
+
+### 9.5 Sauvegarde, écran, tests
+
+- Format **60** ; migration 59 → 60 sans conversion : la première semaine jouée recrute les ingénieurs manquants, l'IA les affecte, le
+  joueur est prévenu pour ses pilotes. Test dédié.
+- Écran Équipe : carte « Binômes pilote – ingénieur de piste » (barre de synergie et palier, notes, liste pour changer d'ingénieur).
+- Tests : `tests/ingenieurs-piste.test.ts` (monde de départ, effets, commande et échange, joueur contre IA, croissance, ancienne
+  sauvegarde).
+
+### 9.6 Attributs et systèmes qui les lisent
+
+| Attribut | Lu par |
+| --- | --- |
+| `reglages` (ingénieur de piste) | essais libres (erreur de réglage), choix de l'IA, écran Équipe |
+| `analyse` (ingénieur de piste) | essais libres (erreur d'estimation de l'usure), choix de l'IA, écran Équipe |
+| `communication` (pilote et ingénieur) | vitesse de la synergie (en plus de ses usages existants) |
+| `sangFroid` (ingénieur) | affiché ; radio au lot 2 (le trait est déjà lu ailleurs pour les autres personnes) |
+| `Ecurie.binomes` | effets, IA, décision du joueur, écran Équipe |
+| `BinomeSynergie.synergie` | effets, choix de l'IA, écran Équipe |
