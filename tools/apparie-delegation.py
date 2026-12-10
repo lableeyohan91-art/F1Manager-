@@ -11,7 +11,7 @@ pts=lambda p: st.mean(x['points'] for x in p['saisons'])
 rg=lambda p: st.mean(x['rang'] for x in p['saisons'])
 for eq in sorted({k[0] for k in res}):
   ia=res[(eq,'IA')]
-  for a,b in [('PSJ0','IA'),('PSJ0','DELEGUE'),('DELEGUE','IA'),('DELEGUE_OUI','IA'),('DELEGUE_OUI','DELEGUE')]:
+  for a,b in [('CJ1','IA'),('CJ1','DELEGUE'),('PSJ0','IA'),('PSJ0','DELEGUE'),('DELEGUE','IA'),('DELEGUE_OUI','IA'),('DELEGUE_OUI','DELEGUE')]:
     A,B=res.get((eq,a),{}),res.get((eq,b),{}); g=sorted(set(A)&set(B))
     if len(g)<2: continue
     d=[pts(A[k])-pts(B[k]) for k in g]; r=[rg(B[k])-rg(A[k]) for k in g]

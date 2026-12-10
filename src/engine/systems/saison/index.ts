@@ -431,7 +431,11 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const consignesEquipe: ConsigneEquipe[] = [...(gp.direct?.consignesEquipe ?? [])];
     for (const e of ecuries.values()) {
       // Banc d'essai : `course.consignesIA` = 0 : aucune consigne d'équipe pour l'IA (1 par défaut).
-      if (consignesEquipe.some((x) => x.ecurie === e.id) || monde.joueur?.ecurie === e.id || parametre(monde, 'course.consignesIA', 1) <= 0) continue;
+      // D-307 (mesure) : `course.consignesJoueur` = 1 : l'écurie du joueur dont la course est simulée reçoit aussi les consignes
+      // automatiques de l'IA (0 par défaut : jamais, comme avant). Paramètre de laboratoire seulement.
+      const joueurSimule = monde.joueur?.ecurie === e.id && !gp.direct?.pilotees?.includes(e.id) && !gp.direct?.assistees?.includes(e.id);
+      const joueurExclu = monde.joueur?.ecurie === e.id && !(joueurSimule && parametre(monde, 'course.consignesJoueur', 0) > 0);
+      if (consignesEquipe.some((x) => x.ecurie === e.id) || joueurExclu || parametre(monde, 'course.consignesIA', 1) <= 0) continue;
       const ce = consigneIA(monde, gp, e, saison, partants.filter((p) => p.ecurie === e.id).map((p) => p.id));
       if (ce && !motifConsigneEquipe(monde, e, ce.priorite, ce.tour, tours)) consignesEquipe.push(ce);
     }
