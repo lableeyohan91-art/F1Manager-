@@ -1,0 +1,16 @@
+eq_alpine  DELEGUE   n=18 pts%   -6.1 | points (total) 363.89 vs 387.72 | rang moyen 7.35 vs 6.86 | rang derniere saison 6.72 vs 6.00 | podiums 8.11 vs 8.11 | victoires 1.89 vs 1.94 | treso fin (M) 136.94 vs 133.22 | parties sous IA 12/18 pire -195
+eq_alpine  CONSEILS  n=18 pts%   +3.5 | points (total) 401.28 vs 387.72 | rang moyen 6.93 vs 6.86 | rang derniere saison 6.28 vs 6.00 | podiums 8.11 vs 8.11 | victoires 1.94 vs 1.94 | treso fin (M) 130.89 vs 133.22 | parties sous IA 9/18 pire -152
+eq_alpine  ATT_DEV   n= 6 pts%  +30.0 | points (total) 816.17 vs 628.00 | rang moyen 4.58 vs 5.17 | rang derniere saison 3.00 vs 3.83 | podiums 21.00 vs 15.17 | victoires 6.00 vs 4.00 | treso fin (M) 180.17 vs 160.83 | parties sous IA 0/6 pire +9
+eq_alpine  ATTENTIF  n=18 pts%  +47.4 | points (total) 571.56 vs 387.72 | rang moyen 5.90 vs 6.86 | rang derniere saison 5.33 vs 6.00 | podiums 13.89 vs 8.11 | victoires 3.94 vs 1.94 | treso fin (M) 154.00 vs 133.22 | parties sous IA 2/18 pire -109
+eq_audi    DELEGUE   n=18 pts%  -37.5 | points (total) 164.39 vs 263.06 | rang moyen 8.99 vs 8.21 | rang derniere saison 8.44 vs 6.61 | podiums 2.72 vs 4.89 | victoires 0.61 vs 1.06 | treso fin (M) 129.44 vs 143.78 | parties sous IA 14/18 pire -549
+eq_audi    CONSEILS  n=18 pts%   -8.4 | points (total) 240.89 vs 263.06 | rang moyen 8.26 vs 8.21 | rang derniere saison 7.22 vs 6.61 | podiums 4.94 vs 4.89 | victoires 0.83 vs 1.06 | treso fin (M) 90.28 vs 143.78 | parties sous IA 8/18 pire -366
+eq_audi    ATT_DEV   n= 6 pts%  +23.5 | points (total) 260.33 vs 210.83 | rang moyen 8.38 vs 8.71 | rang derniere saison 6.83 vs 7.33 | podiums 6.50 vs 3.83 | victoires 2.67 vs 0.33 | treso fin (M) 92.83 vs 111.67 | parties sous IA 1/6 pire -137
+eq_audi    ATTENTIF  n=18 pts%  +21.5 | points (total) 319.67 vs 263.06 | rang moyen 7.74 vs 8.21 | rang derniere saison 7.06 vs 6.61 | podiums 7.00 vs 4.89 | victoires 1.72 vs 1.06 | treso fin (M) 118.28 vs 143.78 | parties sous IA 7/18 pire -141
+eq_haas    DELEGUE   n=18 pts%   +2.5 | points (total) 231.67 vs 226.00 | rang moyen 8.12 vs 8.26 | rang derniere saison 7.39 vs 7.94 | podiums 4.67 vs 4.06 | victoires 0.78 vs 0.83 | treso fin (M) 59.50 vs 65.11 | parties sous IA 8/18 pire -116
+eq_haas    CONSEILS  n=18 pts%  +26.7 | points (total) 286.44 vs 226.00 | rang moyen 7.54 vs 8.26 | rang derniere saison 6.78 vs 7.94 | podiums 5.11 vs 4.06 | victoires 1.44 vs 0.83 | treso fin (M) 79.89 vs 65.11 | parties sous IA 5/18 pire -95
+eq_haas    ATT_DEV   n= 6 pts%  +80.0 | points (total) 396.83 vs 220.50 | rang moyen 7.29 vs 8.62 | rang derniere saison 5.67 vs 7.83 | podiums 9.00 vs 4.50 | victoires 1.50 vs 1.50 | treso fin (M) 121.67 vs 77.00 | parties sous IA 0/6 pire +25
+eq_haas    ATTENTIF  n=18 pts%  +85.6 | points (total) 419.39 vs 226.00 | rang moyen 6.82 vs 8.26 | rang derniere saison 5.61 vs 7.94 | podiums 10.00 vs 4.06 | victoires 2.39 vs 0.83 | treso fin (M) 94.17 vs 65.11 | parties sous IA 2/18 pire -37
+CONSEILS moyenne 3 ecuries +7.3 %
+ATT_DEV moyenne 3 ecuries +44.5 %
+ATTENTIF moyenne 3 ecuries +51.5 %
+DELEGUE moyenne 3 ecuries -13.7 %
