@@ -1,6 +1,6 @@
 # Fiche de conception — objectifs du président sur 3, 6 et 9 saisons (D-314)
 
-Statut : **À DISCUTER** (10/12/2026). Mesure sur 10 saisons en cours pour caler les paliers 2 et 3.
+Statut : **À DISCUTER** (10/12/2026). Mesure sur 10 saisons faite (§ 3 bis).
 
 ## 1. Intention du porteur (10/12/2026)
 
@@ -37,12 +37,32 @@ Classement moyen d'Audy : 9,4 (1ʳᵉ saison) → 8,6 → 8,2 → 6,6 (4ᵉ sais
 joueur qui délègue, une fois sur dix). Pour un premier palier atteignable, **top 8** (6 fois sur 10 pour l'IA) correspond à ce que tu
 décris. Les paliers à 6 et 9 saisons seront fixés avec la mesure sur 10 saisons en cours (12 parties IA, 6 déléguées, code 1.83).
 
+## 3 bis. Mesure sur 10 saisons (code 1.83, 10/12/2026, indicatif D-120)
+
+Audy, 12 parties dirigées par l'IA, 6 parties d'un joueur qui délègue tout ; part des parties où Audy finit dans le top N **cette
+saison-là** (données : outil `tools/joueur-contre-ia.mts`, `<écurie> <variante> <graine> 1 10`).
+
+| Saison | Classement moyen (IA / délégué) | top 8 | top 7 | top 5 | top 4 | top 3 |
+|---|---|---|---|---|---|---|
+| 3 | 8,5 / 9,0 | 41 % / 33 % | 33 % / 0 % | 0 % / 0 % | 0 % / 0 % | 0 % / 0 % |
+| 6 | 5,2 / 6,5 | 83 % / 83 % | 75 % / 83 % | 50 % / 33 % | 50 % / 33 % | 41 % / 16 % |
+| 9 | 4,4 / 6,5 | 100 % / 83 % | 91 % / 50 % | 66 % / 33 % | 58 % / 16 % | 33 % / 16 % |
+
+Lecture : Audy plafonne autour de la 9ᵉ place les 3 premières saisons, puis fait un **grand bond en 5ᵉ saison** (classement moyen
+7,8 → 5,5 pour l'IA). Le titre arrive dans 1 partie sur 12 environ par saison à partir de la 7ᵉ. Défavorable : sur 12 parties, deux
+finissent la 10ᵉ saison 9ᵉ et 11ᵉ (rechute possible). Avec la 1.82 sur 18 parties, le top 8 en 3ᵉ saison était atteint à 61 % : à
+ce niveau, la différence (41 %) est surtout due au hasard du petit nombre de parties.
+
+**Paliers recommandés** (mis à jour) : **top 8 en 3 saisons** (environ une partie sur deux pour l'IA), **top 4 en 6 saisons** (ta
+proposition : une partie sur deux pour l'IA, une sur trois pour un joueur qui délègue), **top 3 en 9 saisons** (« se battre pour le
+titre » : une partie sur trois pour l'IA). Le top 7 en 3 saisons reste trop dur (33 % pour l'IA, aucune partie déléguée).
+
 ## 4. Proposition
 
 **Le plan du président** : à l'arrivée d'un team principal (joueur ou IA), le président fixe trois paliers au classement constructeurs,
 jugés à la fin de la 3ᵉ, de la 6ᵉ et de la 9ᵉ saison. Les paliers partent du rang attendu selon les moyens (la même mesure que le
-conseil), pour toutes les écuries : mêmes règles pour le joueur et l'IA. Pour Audy, d'après les mesures : **8ᵉ en 3 saisons**, puis
-provisoirement **5ᵉ en 6 saisons** et **3ᵉ ou mieux en 9 saisons** (« se battre pour le titre »), à confirmer par la mesure.
+conseil), pour toutes les écuries : mêmes règles pour le joueur et l'IA. Pour Audy, d'après les mesures (§ 3 bis) : **8ᵉ en 3 saisons**, **4ᵉ en 6 saisons**, **3ᵉ ou mieux en 9 saisons** (« se battre
+pour le titre »).
 
 **Effet** (à choisir, question 1) : un palier atteint donne une prime (apport du propriétaire majoré la saison suivante, mécanique
 existante de l'objectif annuel) ; un palier manqué peut, ou non, déclencher l'avertissement du conseil (mécanique existante).
@@ -51,7 +71,7 @@ existante de l'objectif annuel) ; un palier manqué peut, ou non, déclencher l'
 voie » / « en retard »), avec l'objectif de l'année. Le tableau de bord garde sa ligne d'objectif de l'année.
 
 **Tutoriel** : après la bulle de fin du directeur technique, une bulle du président (son nom, sur l'écran Direction) : « Bienvenue.
-Mon plan pour Audy : 8ᵉ dans trois ans, 5ᵉ dans six, se battre pour le titre dans neuf. Tu les retrouveras ici, dans Direction. »
+Mon plan pour Audy : 8ᵉ dans trois ans, 4ᵉ dans six, se battre pour le titre dans neuf. Tu les retrouveras ici, dans Direction. »
 
 **Ce que ça demande** : un champ « plan » par écurie (nouveau format de sauvegarde, migration et test), les coefficients dans
 `src/engine/balance/finances.ts`, le jugement dans le système du conseil, une mesure avant/après de toutes les écuries (D-076 : effet
