@@ -90,3 +90,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.80 | 10/12/2026 | `a8e62ae` | Batterie pleine sans pénalité (« Récupération légère » gratuite batterie pleine, affichage « Batterie pleine ») ; enquête délégation (D-304) |
 | 1.81 | 10/12/2026 | `9ea1588` | Rapports de recrutement en liste, rapport complet dans une fenêtre ; défilement du Marché sur téléphone corrigé (D-306) |
 | 1.82 | 10/12/2026 | `41053e5` | Arrivée sur une image aux couleurs du jeu, sans l'interface (D-308) |
+| 1.83 | 10/12/2026 | `f18691b` | Tutoriel raccourci puis directeur technique (stock, fabrication, premier développement), Okon et Pourchère B+, salaire selon l'expérience en F1 (D-310 à D-313) |
