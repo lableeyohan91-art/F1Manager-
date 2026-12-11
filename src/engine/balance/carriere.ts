@@ -190,3 +190,15 @@ export const EXPERIENCE_HISTORIQUE = { gpParSaison: 22, pluieParSaison: 2 };
  * devient une fiche légère ; ses relations, souvenirs, contrats terminés et repérages sont effacés (volumes bornés).
  */
 export const ARCHIVAGE = { anneesApresRetraite: 5 };
+
+/**
+ * D-325 : ce qu'une écurie voit des notes détaillées (compétences, personnalité) d'une personne, selon sa connaissance (0 à 1, repérage).
+ * Affichage seulement : aucune décision du moteur ne lit ces fourchettes (le niveau général reste public, solution A du porteur).
+ * - seuilInconnu : en dessous, une note n'est pas montrée (« ? ») ;
+ * - seuilExact : au-dessus, la note exacte est montrée ;
+ * - entre les deux, une fourchette qui contient la vraie note, de largeur `largeurMax` points (sur 20) au seuil inconnu, 1 point au
+ *   seuil exact ;
+ * - plancherTitulaireF1 : connaissance minimale d'un pilote titulaire de F1 (il court devant tout le monde chaque week-end) ;
+ * - seuilPersonnalite : connaissance à partir de laquelle les traits de personnalité sont montrés (en mots).
+ */
+export const CONNAISSANCE_AFFICHEE = { seuilInconnu: 0.2, seuilExact: 0.7, largeurMax: 6, plancherTitulaireF1: 0.3, seuilPersonnalite: 0.5 };

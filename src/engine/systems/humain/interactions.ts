@@ -5,7 +5,7 @@
  * Effets saisonniers : défaite face au coéquipier, réussite collective.
  */
 
-import { DEMANDE_AUGMENTATION, REACTION_TEAM_PRINCIPAL, SEUIL_AUGMENTATION } from '../../balance/contrats';
+import { DEMANDE_AUGMENTATION, REACTION_TEAM_PRINCIPAL, SEUIL_AUGMENTATION, STATUT_N2 } from '../../balance/contrats';
 import { SATURATION } from '../../balance/memoire';
 import type { Commande, DefinitionCommande } from '../../core/commandes';
 import { rangSemaine } from '../../core/calendrier';
@@ -104,13 +104,17 @@ export function changerStatutN1(monde: Monde, auteur: Personne, pilote: Personne
   const c = contratEmploi(monde, pilote.id);
   if (!c || !!c.clauses.statutN1 === accorder) return null;
   c.clauses.statutN1 = accorder;
+  // D-325 : devenir n°1 efface le statut de n°2 accepté à la signature.
+  if (accorder) delete c.clauses.statutN2;
   const evt = evenementInteraction(monde, accorder ? 'pilote.statut_n1_accorde' : 'pilote.statut_n1_retire', auteur, pilote, true, {},
     `${nom(auteur)} ${accorder ? 'accorde' : 'retire'} le statut de n°1 à ${nom(pilote)}.`);
   if (accorder) {
     lireEvenement(monde, pilote.id, auteur.id, 'reconnaissance', evt.id);
     for (const autre of Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]) {
       if (autre.ecurie === pilote.ecurie && autre.poste === 'pilote_titulaire' && autre.id !== pilote.id && autre.statut === 'actif') {
-        lireEvenement(monde, autre.id, auteur.id, 'injustice', evt.id, { facteur: 0.6 + (autre.traits['ambition'] ?? 10) / 20 });
+        // D-325 : un coéquipier qui a signé comme n°2 s'y attendait : l'injustice est bien plus faible.
+        const n2 = !!contratEmploi(monde, autre.id)?.clauses.statutN2;
+        lireEvenement(monde, autre.id, auteur.id, 'injustice', evt.id, { facteur: (0.6 + (autre.traits['ambition'] ?? 10) / 20) * (n2 ? STATUT_N2.facteurInjustice : 1) });
         lireEvenement(monde, autre.id, pilote.id, 'rivalite', evt.id);
       }
     }

@@ -1,6 +1,6 @@
 # Fiche de conception D-325 : fiche de la personne et négociation du contrat (inspirées de FM)
 
-Statut : **À DISCUTER**. Aucune ligne de code avant la validation du porteur.
+Statut : **VALIDÉE** le 11/12/2026 (porteur : « Ok pour A, 2e pilote maintenant, primes plus tard, plancher ok »). Réalisée en version 1.94 : voir § 8.
 
 Demande du porteur (11/12/2026, avec 6 captures de Football Manager) :
 - cliquer une personne ouvre sa fiche ;
@@ -122,3 +122,50 @@ Différence avec FM : la réponse ne vient pas tout de suite. Elle vient dans le
 2. « 2e pilote » : le faire maintenant (lot 2, moteur) ou garder pour l'instant « n°1 / pas de hiérarchie » ?
 3. Primes et augmentation annuelle : à faire (lot 2), ou pas utile pour l'instant ?
 4. Plancher de connaissance pour les pilotes titulaires de F1 : d'accord ?
+
+## 8. Réponses du porteur et réalisation (1.94)
+
+| Question | Réponse |
+|---|---|
+| 1. Équité | **A** : niveau général public ; le détail dépend de la connaissance |
+| 2. Statut de n°2 | **Maintenant** |
+| 3. Primes | Plus tard, puis demandées dans la foulée (« prime de victoire et podium ») : conception à part (D-326) |
+| 4. Plancher des titulaires de F1 | **D'accord** (30 %) |
+
+### Réalisation
+
+**Moteur, statut de n°2**
+- Commande `marche.offre` : paramètre `statutN2`. Il est refusé avec le n°1 et hors baquet de titulaire.
+- L'offre et le contrat portent `statutN2`, un champ facultatif : les anciennes sauvegardes restent compatibles.
+- Effets, avec leurs coefficients dans `STATUT_N2` (`src/engine/balance/contrats.ts`) :
+
+| Effet | Coefficient |
+|---|---|
+| Utilité de l'offre | −0,4 × ambition / 20 |
+| Probabilité de désobéir à une consigne d'équipe | × 0,25 |
+| Souvenir de la place cédée | × 0,3 |
+| Injustice si le coéquipier reçoit le n°1 | × 0,3 |
+
+- Accorder le n°1 (commande ou prolongation) efface le n°2.
+
+**Moteur, lecture seule**
+- `connaissanceAffichee` et `noteVue` (`estimation.ts`).
+- Seuils dans `CONNAISSANCE_AFFICHEE` (`balance/carriere.ts`).
+- La position de la vraie note dans la fourchette est tirée une fois pour toutes. Le tirage local ne consomme aucun flux.
+
+**Interface**
+- Fiche à en-tête et raccourcis.
+- Fenêtre d'offre par étapes.
+- Fenêtre du rapport réutilisable : `FenetreRapport`.
+- « Faire une offre » depuis un rapport ouvre directement la fenêtre d'offre.
+- Le texte du tutoriel est mis à jour.
+
+**Contrôles**
+- Empreinte de la simulation (graine 4, 60 semaines) identique : `01b78e1d53a198`. L'IA ne propose pas le n°2.
+- 4 tests dédiés.
+- Parcours vérifié dans le navigateur au format téléphone (915 × 412), sans erreur de page.
+
+**Limites connues**
+- L'IA ne propose jamais le statut de n°2. Le lui apprendre est un réglage d'équilibrage, à mesurer avant et après.
+- Le statut de n°2 ne se donne qu'à la signature. Imposer le n°2 à un pilote déjà sous contrat serait une rupture de contrat, non prévue.
+- Le potentiel estimé garde son calcul actuel, y compris pour une personne inconnue.

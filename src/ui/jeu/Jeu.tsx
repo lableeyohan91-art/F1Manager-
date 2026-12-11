@@ -49,7 +49,8 @@ const sc = () => (scenario ??= creerScenarioGrille2026(fichiersGrille2026()));
 
 export interface Navigation {
   aller: (e: Ecran) => void;
-  ouvrirPersonne: (id: string) => void;
+  /** D-325 : `offre` ouvre directement la fenêtre « Faire une offre » de la fiche. */
+  ouvrirPersonne: (id: string, offre?: boolean) => void;
   rafraichir: () => void;
 }
 
@@ -60,6 +61,7 @@ export function Jeu() {
   const [, setVersion] = useState(0);
   const [ecran, setEcran] = useState<Ecran>('tableau');
   const [fiche, setFiche] = useState<string | null>(null);
+  const [ficheOffre, setFicheOffre] = useState(false);
   const [calcul, setCalcul] = useState<string | null>(null);
   const [depeches, setDepeches] = useState<Depeche[]>([]);
   const [message, setMessage] = useState<string | null>(null);
@@ -76,7 +78,7 @@ export function Jeu() {
   const rafraichir = () => setVersion((v) => v + 1);
   const nav: Navigation = {
     aller: (e) => { setFiche(null); setEcran(e); setPlus(false); window.scrollTo(0, 0); },
-    ouvrirPersonne: (id) => { setFiche(id); window.scrollTo(0, 0); },
+    ouvrirPersonne: (id, offre) => { setFiche(id); setFicheOffre(!!offre); window.scrollTo(0, 0); },
     rafraichir,
   };
 
@@ -172,7 +174,7 @@ export function Jeu() {
       </nav>
       <main class="jeu-page">
         {!fiche && !courseDirect && <BandeauEcran nom={fond} titre={ecran === 'tableau' ? e.nom : titreEcran} sous={ecran === 'tableau' ? `${dateJeu(p.monde.date)} · ${nom(personne(p.monde, p.monde.joueur.personne))}, team principal` : `${e.nom} · ${dateJeu(p.monde.date)}`} />}
-        {fiche ? <FichePersonne partie={p} id={fiche} nav={nav} retour={() => setFiche(null)} /> : (
+        {fiche ? <FichePersonne partie={p} id={fiche} nav={nav} offreOuverte={ficheOffre} retour={() => setFiche(null)} /> : (
           <>
             {courseDirect && !qualifVue && <QualifDirect partie={p} gpId={courseDirect} terminer={() => { setQualifVue(true); window.scrollTo(0, 0); }} />}
             {courseDirect && qualifVue && <CourseDirect partie={p} gpId={courseDirect} terminer={() => { coursesDecidees.add(courseDirect); setCourseDirect(null); setQualifVue(false); void lancer('grand_prix'); }} />}

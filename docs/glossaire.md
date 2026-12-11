@@ -36,6 +36,8 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **État émotionnel** (`Mood`) | Moral, stress, motivation, confiance en soi. Recalculé en permanence, jamais saisi directement. |
 | **Agent** | Personne qui représente des pilotes dans leurs négociations, avec sa propre personnalité et sa propre mémoire. |
 | **Connaissance incertaine** | Ce que le joueur (ou une IA) sait d'une personne : une fourchette qui se précise avec le recrutement et le temps passé ensemble. |
+| **Note vue** | Note d'une compétence telle qu'une écurie la connaît, sur la fiche d'une personne : « ? » (connaissance trop faible), fourchette qui contient la vraie note, ou valeur exacte (D-325). Le niveau général, lui, est public. |
+| **Statut de n°2** | Clause d'un contrat de pilote titulaire : il a accepté de s'effacer devant son coéquipier quand une consigne d'équipe le demande (il désobéit moins et en garde peu de rancune). Contraire du statut de n°1 ; « pas de hiérarchie » quand aucun des deux (D-325). |
 
 ## Mémoire et relations
 

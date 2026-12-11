@@ -205,3 +205,14 @@ export const STAR_EXIGEANTE = { niveauMin: 15.5, forceMax: 0.5, malus: 0.8, part
 // D-219 bis : au seuil même, la star impose la clause la plus stricte pour l'écurie (un podium la 1re saison) ; un rang au-dessus
 // (`zoneClause` rangs en tout), au moins la clause de deux podiums en deux saisons.
 export const STAR_NEGOCIATION = { nombreStars: 5, seuils: [3, 5, 5, 7, 7], zoneClause: 2, partClausePodium1: 0.5, partClausePodiums2: 0.3, podiumsPodium1: 1, podiumsPodiums2: 2 };
+
+/**
+ * D-325 : statut de pilote n°2 accepté à la signature (offre du joueur ou de l'IA, même règle).
+ * - malusAcceptation : utilité retirée à l'offre (sans unité, échelle de l'utilité), multipliée par ambition / 20 ; pendant exact du
+ *   « statut de n°1 promis » (+0,4 × ambition / 20) : un pilote très ambitieux refuse presque toujours d'être n°2.
+ * - facteurDesobeissance : la probabilité de désobéir à une consigne d'équipe qui favorise son coéquipier est multipliée par ce facteur
+ *   (il l'a acceptée par contrat).
+ * - souvenirConsigne : force (fraction) du souvenir « consigne défavorable » quand il cède sa place (0,3 : il l'accepte, sans l'aimer).
+ * - facteurInjustice : force (fraction) de l'injustice ressentie quand le coéquipier reçoit le statut de n°1.
+ */
+export const STATUT_N2 = { malusAcceptation: 0.4, facteurDesobeissance: 0.25, souvenirConsigne: 0.3, facteurInjustice: 0.3 };

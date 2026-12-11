@@ -9,6 +9,8 @@
  */
 
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
+import { STATUT_N2 } from '../../balance/contrats';
+import { contratEmploi } from '../humain/contrats';
 import { PERSONNEL_MARCHE, USURE_SUCCES } from '../../balance/marche';
 import { SEMAINES_PAR_AN } from '../../balance/calendrier';
 import { PHASES_SAISON } from '../../balance/calendrier';
@@ -210,7 +212,9 @@ function probaDesobeir(monde: Monde, p: Personne, ecurie: string): number {
   const K = CONSIGNE_EQUIPE, t = (k: string) => (p.traits[k] ?? NOTE_DEFAUT) - NOTE_DEFAUT;
   const tp = teamPrincipal(monde, ecurie);
   const confiance = tp ? relation(monde, p.id, tp.id).confiance : 0;
-  return Math.max(0, K.desobeissanceBase + K.parPointAmbition * t('ambition') + K.parPointTemperament * t('temperament')
+  // D-325 : un pilote qui a signé comme n°2 a accepté les consignes en faveur de son coéquipier.
+  const n2 = contratEmploi(monde, p.id)?.clauses.statutN2 ? STATUT_N2.facteurDesobeissance : 1;
+  return n2 * Math.max(0, K.desobeissanceBase + K.parPointAmbition * t('ambition') + K.parPointTemperament * t('temperament')
     - K.parPointLoyaute * t('loyaute') - K.parPointProfessionnalisme * t('professionnalisme') - K.parConfiance * confiance);
 }
 
@@ -492,7 +496,8 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       if (v.consigne.cede > 0) {
         const ev = ajouterEvenement(monde, { type: 'course.consigneEquipe.cede', acteurs: [{ id, role: 'pilote' }, ...(prio ? [{ id: prio, role: 'beneficiaire' }] : []), { id: ec.id, role: 'ecurie' }, { id: tp.id, role: 'decideur' }],
           importance: 1, visibilite: 'public', contexte: { grandPrix: gp.id, places: v.consigne.cede, cause: 'consigne_equipe' } });
-        lireEvenement(monde, id, tp.id, 'consigne_defavorable', ev.id);
+        // D-325 : le n°2 accepté par contrat garde un souvenir bien plus faible de la place cédée.
+        lireEvenement(monde, id, tp.id, 'consigne_defavorable', ev.id, contratEmploi(monde, id)?.clauses.statutN2 ? { facteur: STATUT_N2.souvenirConsigne } : {});
       }
       if (v.consigne.desobeit) {
         const ev = ajouterEvenement(monde, { type: 'course.consigneEquipe.desobeissance', acteurs: [{ id, role: 'pilote' }, ...(prio ? [{ id: prio, role: 'beneficiaire' }] : []), { id: ec.id, role: 'ecurie' }, { id: tp.id, role: 'decideur' }],

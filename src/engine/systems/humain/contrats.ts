@@ -119,7 +119,7 @@ export function proposerProlongation(monde: Monde, c: Contrat, auteur: string, s
     const ancienSalaire = c.salaireMEUR;
     c.fin = Math.max(c.fin, monde.date.annee) + duree;
     c.salaireMEUR = arrondi(salaire);
-    if (promesses.includes('statut_n1')) c.clauses.statutN1 = true;
+    if (promesses.includes('statut_n1')) { c.clauses.statutN1 = true; delete c.clauses.statutN2; } // D-325 : n°1 efface le n°2
     const evt = ajouterEvenement(monde, {
       type: 'negociation.accord', acteurs, importance: 2, visibilite: 'public', causes: [offreEvt.id],
       contexte: { contrat: c.id, salaire, duree, raisons, ligneRouge: rep.ligneRouge ?? null },

@@ -85,28 +85,16 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
   const b = m.joueur?.baquet;
   const [vu, setVu] = useState<number | null>(null);
   const fermer = () => setVu(null);
-  useEffect(() => {
-    if (vu === null) return;
-    const touche = (ev: KeyboardEvent) => { if (ev.key === 'Escape') setVu(null); };
-    window.addEventListener('keydown', touche);
-    return () => window.removeEventListener('keydown', touche);
-  }, [vu]);
   if (!e || !b || !baquetAuJoueur(m, e.id) || placesLibres(m, e.id, 'pilote_titulaire', m.date.annee) <= 0) return null;
   const rapports = b.liste.map((id) => personne(m, id)).filter((x): x is Personne => !!x && x.statut !== 'retraite').map((x) => rapport(partie, x));
   if (!rapports.length) return null;
-  const r = vu === null ? undefined : rapports[Math.min(vu, rapports.length - 1)]!;
-  const iR = r ? rapports.indexOf(r) : -1;
   const ds = guideVisite(m);
   const parti = b.parti ? personne(m, b.parti) : undefined;
-  // Comparaison avec l'effectif : nos titulaires et les profils étudiés, par niveau.
-  const nos = (Object.values(m.tables['personnes'] ?? {}) as unknown as Personne[]).filter((p) => p.ecurie === e.id && p.statut === 'actif' && p.poste === 'pilote_titulaire');
-  const compares = [...nos.map((p) => ({ p, est: potentielEstime(m, e.id, p).centre, notre: true })), ...rapports.map((x) => ({ p: x.x, est: x.potentiel, notre: false }))]
-    .sort((a, z) => niveauMetier(z.p) - niveauMetier(a.p));
   return (
     <div class="carte rapports-pilotes" data-visite="rapports">
       <h3>Rapports de recrutement{ds ? ` · ${nom(ds)}` : ''}</h3>
       <p class="muted petit">{parti ? `${nom(parti)} est parti avec l’ancien team principal${parti.statut === 'retraite' ? ', puis a pris sa retraite' : ''}. ` : ''}Notre second pilote {b.annee} est à choisir : voici les profils déjà étudiés. Tu peux aussi contacter quelqu’un d’autre si tu as d’autres idées (onglet « Base de données »).</p>
-      <ul class="rapports-liste" data-visite="rapports-onglets" data-vu={r?.x.id ?? ''}>
+      <ul class="rapports-liste" data-visite="rapports-onglets" data-vu={vu === null ? '' : rapports[Math.min(vu, rapports.length - 1)]?.x.id ?? ''}>
         {rapports.map((x, i) => (
           <li key={x.x.id}>
             <button class={`rapports-ligne ${x.dispo ? '' : 'indispo'}`} onClick={() => setVu(i)}>
@@ -120,8 +108,35 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
           </li>
         ))}
       </ul>
-      {/* Portail vers <body> : le flou d'arrière-plan des cartes (backdrop-filter) enfermerait une fenêtre « fixed » dans la carte. */}
-      {r && createPortal(
+      {vu !== null && <FenetreRapport partie={partie} ids={rapports.map((x) => x.x.id)} depart={vu} fermer={fermer} ouvrir={ouvrir} />}
+    </div>
+  );
+}
+
+/**
+ * D-306 : fenêtre du rapport complet (précédent / suivant, « Faire une offre », « Fermer »). D-325 : aussi ouverte depuis la fiche d'un
+ * profil étudié (raccourci « Rapport »).
+ */
+export function FenetreRapport({ partie, ids, depart = 0, fermer, ouvrir }: { partie: Partie; ids: string[]; depart?: number; fermer: () => void; ouvrir: (id: string) => void }) {
+  const m = partie.monde, e = ecurieJoueur(m)!;
+  const [vu, setVu] = useState(depart);
+  useEffect(() => setVu(depart), [depart]);
+  useEffect(() => {
+    const touche = (ev: KeyboardEvent) => { if (ev.key === 'Escape') fermer(); };
+    window.addEventListener('keydown', touche);
+    return () => window.removeEventListener('keydown', touche);
+  }, []);
+  const rapports = ids.map((id) => personne(m, id)).filter((x): x is Personne => !!x).map((x) => rapport(partie, x));
+  const r = rapports[Math.min(vu, rapports.length - 1)];
+  if (!r) return null;
+  const iR = rapports.indexOf(r);
+  const ds = guideVisite(m);
+  // Comparaison avec l'effectif : nos titulaires et les profils étudiés, par niveau.
+  const nos = (Object.values(m.tables['personnes'] ?? {}) as unknown as Personne[]).filter((p) => p.ecurie === e.id && p.statut === 'actif' && p.poste === 'pilote_titulaire');
+  const compares = [...nos.map((p) => ({ p, est: potentielEstime(m, e.id, p).centre, notre: true })), ...rapports.map((x) => ({ p: x.x, est: x.potentiel, notre: false }))]
+    .sort((a, z) => niveauMetier(z.p) - niveauMetier(a.p));
+  // Portail vers <body> : le flou d'arrière-plan des cartes (backdrop-filter) enfermerait une fenêtre « fixed » dans la carte.
+  return createPortal(
       <div class="fenetre-fond jeu" onClick={fermer}>
       <div class="fenetre-rapport" role="dialog" aria-label={`Rapport de recrutement : ${nom(r.x)}`} onClick={(ev) => ev.stopPropagation()}>
         <div class="fenetre-barre">
@@ -142,7 +157,7 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
           <span class={`lettre-reco grande l-${r.lettre[0]}`}>{r.lettre}</span>
           <div><span class="muted petit">Recommandation{ds ? ` de ${nom(ds)}` : ''}</span><div>{r.avis}</div></div>
           <div class="rapport-connaissance"><span class="muted petit">Connaissances</span><div>Étudié à fond ●</div></div>
-          <button class="btn principal" data-visite="faire-offre" onClick={() => { const id = r.x.id; setVu(null); ouvrir(id); }}>{r.dispo ? 'Faire une offre ›' : 'Voir la fiche ›'}</button>
+          <button class="btn principal" data-visite="faire-offre" onClick={() => { const id = r.x.id; fermer(); ouvrir(id); }}>{r.dispo ? 'Faire une offre ›' : 'Voir la fiche ›'}</button>
         </div>
         <div class="rapport-corps">
           <div class="rapport-col">
@@ -171,8 +186,5 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
         </div>
       </div>
       </div>
-      </div>, document.body
-      )}
-    </div>
-  );
+      </div>, document.body);
 }

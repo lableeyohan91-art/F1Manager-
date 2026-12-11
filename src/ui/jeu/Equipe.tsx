@@ -1,9 +1,12 @@
 /** Phase 10 — écrans Équipe, fiche d'une personne, Marché. Toutes les actions passent par les commandes du moteur. */
 import { CarteStands } from './Gestion';
 import { useTelephone } from '../affichage';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
+import { CONNAISSANCE_AFFICHEE } from '../../engine/balance/carriere';
+import { TRAITS } from '../../engine/balance/personnages';
 import {
-  baquetAuJoueur, placesLibres, ingenieurDe, ingenieursPiste, palierSynergie, synergie, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche, valeurTitulaire,
+  baquetAuJoueur, connaissanceAffichee, noteVue, placesLibres, ingenieurDe, ingenieursPiste, palierSynergie, synergie, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche, valeurTitulaire,
   type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
@@ -25,7 +28,7 @@ function situation(m: Partie['monde'], x: Personne): string {
 import type { Navigation } from './Jeu';
 import { Image } from './Medias';
 import { Portrait } from './Portrait';
-import { aDesRapports, CarteProfilsEtudies } from './RapportsPilotes';
+import { aDesRapports, CarteProfilsEtudies, FenetreRapport } from './RapportsPilotes';
 import { FENETRE } from '../../engine/balance/marche';
 import { dateJeu } from './dates';
 
@@ -199,52 +202,121 @@ export function CarteBinomes({ partie, nav }: { partie: Partie; nav: Navigation 
 
 /* ------------------------------------------------------------------ Fiche */
 
-export function FichePersonne({ partie, id, nav, retour }: { partie: Partie; id: string; nav: Navigation; retour: () => void }) {
+/**
+ * D-325 (porteur, 11/12, captures de FM à l'appui) : fiche d'une personne. En-tête (identité, situation, valeur) avec, à droite, les
+ * raccourcis « Rapport » (profils étudiés par le directeur sportif), « Observer » (mission de repérage) et « Faire une offre » ; dessous,
+ * les notes détaillées telles que l'écurie les connaît (« ? », fourchette ou valeur exacte, `noteVue`), le niveau général (public, solution
+ * A) et la personnalité (au-delà d'une connaissance suffisante).
+ */
+export function FichePersonne({ partie, id, nav, retour, offreOuverte = false }: { partie: Partie; id: string; nav: Navigation; retour: () => void; offreOuverte?: boolean }) {
   const m = partie.monde;
   const x = personne(m, id);
   const e = ecurieJoueur(m)!;
   const [msg, noter] = useRetour();
+  const [offre, setOffre] = useState(offreOuverte);
+  const [rapportVu, setRapportVu] = useState(false);
+  useEffect(() => { setOffre(offreOuverte); setRapportVu(false); }, [id, offreOuverte]);
   if (!x) return <div class="carte"><p>Personne introuvable.</p><button class="btn" onClick={retour}>← Retour</button></div>;
   const chezMoi = x.statut === 'actif' && x.ecurie === e.id;
   const c = contratEmploi(m, x.id);
   const est = potentielEstime(m, e.id, x);
+  const k = connaissanceAffichee(m, e.id, x);
   const agir = (type: string, prm: Record<string, unknown>, succes?: string | (() => string)) => {
     const r = commander(partie, type, { personne: x.id, ...prm });
     noter(r, typeof succes === 'function' ? succes() : succes);
     nav.rafraichir();
   };
+  const cible = !chezMoi && x.statut !== 'retraite' && !x.joueur;
+  const avecRapport = cible && aDesRapports(partie) && !!m.joueur?.baquet?.liste.includes(x.id);
+  const observer = { ecurie: e.id, personne: x.id };
+  const motifObs = cible ? verifier(partie, 'recrutement.mission', observer) : { ok: false as const, motif: '' };
+  const valeur = x.poste.startsWith('pilote') ? Math.max(valeurMarche(m, x), valeurTitulaire(m, x)) : valeurMarche(m, x);
+  const couleur = (table(m, TABLES.ecuries)[x.ecurie] as unknown as { livree?: { principale: string } } | undefined)?.livree?.principale;
+  const K = CONNAISSANCE_AFFICHEE;
   return (
     <>
       <button class="btn" onClick={retour}>← Retour</button>
       {msg && <div class="carte retour" role="status">{msg}</div>}
-      <div class="carte" data-visite="fiche">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}><Portrait p={x} taille={64} couleur={(table(m, TABLES.ecuries)[x.ecurie] as unknown as { livree?: { principale: string } } | undefined)?.livree?.principale} /><h2 style={{ margin: '0 0 4px' }}>{nom(x)}</h2></div>
-        <p class="muted">{poste(x.poste)} · {age(partie, x)} ans · {x.nationalite} · {situation(m, x)}</p>
-        {ROLE_POSTE[x.poste] && <p class="role-poste">{ROLE_POSTE[x.poste]}</p>}
-        {c && <p>Contrat : {c.salaireMEUR} M€ par an, jusqu’en {c.fin}{c.clauses.statutN1 ? ' · pilote n°1' : ''}{c.nonProlonge ? ' · ne sera pas prolongé' : ''}</p>}
-        {!x.joueur && <p>Niveau actuel <strong>{Math.round(niveauMetier(x))}</strong>/20 · potentiel estimé par votre écurie : <strong>{Math.round(est.centre)}</strong> ± {Math.round(est.demiLargeur)}</p>}
-        {!chezMoi && <p class="muted petit">Valeur sur le marché{x.poste === 'pilote_junior' || x.poste === 'pilote_reserve' ? ' comme pilote titulaire' : ''} : {meur(x.poste.startsWith('pilote') ? Math.max(valeurMarche(m, x), valeurTitulaire(m, x)) : valeurMarche(m, x))} par an.</p>}
-        <p class="muted petit">Image publique : <Image v={x.image} /></p>
+      <div class="carte fiche-tete" data-visite="fiche">
+        <Portrait p={x} taille={64} couleur={couleur} />
+        <div class="fiche-identite">
+          <h2>{nom(x)}</h2>
+          <span class="muted petit">{poste(x.poste)} · {age(partie, x)} ans · {x.nationalite}</span>
+        </div>
+        <div class="fiche-case"><span class="muted petit">Situation</span><span>{situation(m, x)}</span>{c && <span class="petit">{c.salaireMEUR} M€ / an{c.clauses.statutN1 ? ' · pilote n°1' : c.clauses.statutN2 ? ' · pilote n°2' : ''}{c.nonProlonge ? ' · ne sera pas prolongé' : ''}</span>}</div>
+        {!chezMoi && !x.joueur && <div class="fiche-case"><span class="muted petit">Valeur sur le marché</span><span>≈ {meur(valeur)} / an</span></div>}
+        {cible && (
+          <div class="fiche-raccourcis">
+            {avecRapport && <button class="btn" onClick={() => setRapportVu(true)}>📋 Rapport</button>}
+            {enReperage(m, e.id, x.id)
+              ? <span class="petit muted">🔍 Observation en cours ({Math.round(100 * k)} %)</span>
+              : <button class="btn" disabled={!motifObs.ok} title={motifObs.ok ? 'Votre recruteur l’observe pendant 26 semaines : ses notes seront mieux connues.' : (motifObs as { motif: string }).motif} onClick={() => agir('recrutement.mission', observer, 'Observation lancée : votre recruteur le suit pendant 26 semaines.')}>🔍 Observer</button>}
+            <button class="btn principal" onClick={() => setOffre(true)}>Faire une offre ›</button>
+          </div>
+        )}
       </div>
-      {chezMoi && !x.joueur && (
-        <div class="grille">
+      {ROLE_POSTE[x.poste] && <p class="role-poste">{ROLE_POSTE[x.poste]}</p>}
+      {!x.joueur && (
+        <div class="fiche-corps">
           <div class="carte">
-            <h3>État</h3>
-            <Jauge libelle="Moral" v={x.etat.moral} max={100} />
-            <Jauge libelle="Motivation" v={x.etat.motivation} max={100} />
-            <Jauge libelle="Confiance" v={x.etat.confiance} max={100} />
-            <Jauge libelle="Stress" v={100 - x.etat.stress} max={100} />
-            <p class="muted petit">Stress affiché à l’envers : une barre pleine = détendu.</p>
+            <h3>Notes{k < 1 ? <span class="muted petit"> · connaissance {Math.round(100 * k)} %</span> : null}</h3>
+            <table class="fiche-notes"><tbody>
+              {Object.entries(x.competences).map(([cle, v]) => {
+                const n = chezMoi ? { min: Math.round(v), max: Math.round(v) } : noteVue(m, e.id, x, cle, v);
+                const milieu = n ? (n.min + n.max) / 2 : 0;
+                return <tr key={cle}><td>{LIB_COMPETENCES[cle] ?? cle}</td><td class={`num ${n ? classeNote(milieu) : 'muted'}`}>{n ? (n.min === n.max ? n.min : `${n.min}-${n.max}`) : '?'}</td></tr>;
+              })}
+            </tbody></table>
+            {k < K.seuilInconnu && <p class="muted petit">Observation nécessaire : faites-le observer pour connaître ses notes.</p>}
           </div>
           <div class="carte">
-            <h3>Compétences</h3>
-            {Object.entries(x.competences).map(([k, v]) => <Jauge key={k} libelle={LIB_COMPETENCES[k] ?? k} v={v} />)}
+            <h3>Profil</h3>
+            <p>Niveau général <strong class={classeNote(niveauMetier(x))}>{Math.round(niveauMetier(x))}</strong>/20 <span class="muted petit">(connu de tout le paddock)</span></p>
+            <p>Potentiel estimé <strong>{Math.round(est.centre)}</strong> ± {Math.round(est.demiLargeur)}</p>
+            <h4>Personnalité</h4>
+            {chezMoi || k >= K.seuilPersonnalite ? <Personnalite x={x} /> : <p class="muted petit">Observation nécessaire.</p>}
+            <p class="muted petit">Image publique : <Image v={x.image} /></p>
+            {cible && <InfosReperage partie={partie} x={x} />}
           </div>
+          {chezMoi && (
+            <div class="carte">
+              <h3>État</h3>
+              <Jauge libelle="Moral" v={x.etat.moral} max={100} />
+              <Jauge libelle="Motivation" v={x.etat.motivation} max={100} />
+              <Jauge libelle="Confiance" v={x.etat.confiance} max={100} />
+              <Jauge libelle="Stress" v={100 - x.etat.stress} max={100} />
+              <p class="muted petit">Stress affiché à l’envers : une barre pleine = détendu.</p>
+            </div>
+          )}
         </div>
       )}
       {chezMoi && !x.joueur && c && <ActionsEmploye partie={partie} x={x} agir={agir} />}
-      {!chezMoi && x.statut !== 'retraite' && !x.joueur && <CarteReperage partie={partie} x={x} />}
-      {!chezMoi && x.statut !== 'retraite' && !x.joueur && <FormulaireOffre partie={partie} x={x} />}
+      {rapportVu && <FenetreRapport partie={partie} ids={[x.id]} fermer={() => setRapportVu(false)} ouvrir={() => { setRapportVu(false); setOffre(true); }} />}
+      {offre && cible && <FenetreOffre partie={partie} x={x} fermer={() => { setOffre(false); nav.rafraichir(); }} />}
+    </>
+  );
+}
+
+const classeNote = (n: number) => (n >= 16 ? 'note-bon' : n >= 12 ? 'note-moyen' : 'note-mauvais');
+
+/** D-325 : traits marqués (forts ou faibles) en mots ; les traits moyens ne sont pas listés. */
+const SEUILS_TRAITS = { fort: 14, faible: 7 };
+function Personnalite({ x }: { x: Personne }) {
+  const marques = Object.entries(TRAITS).map(([cle, lib]) => ({ lib, v: x.traits[cle] ?? 10 })).filter((t) => t.v >= SEUILS_TRAITS.fort || t.v <= SEUILS_TRAITS.faible);
+  if (!marques.length) return <p class="petit">Personnalité équilibrée : aucun trait marqué.</p>;
+  return <ul class="fiche-traits">{marques.map((t) => <li key={t.lib} class="petit">{t.lib} : <strong>{t.v >= SEUILS_TRAITS.fort ? 'forte' : 'faible'}</strong></li>)}</ul>;
+}
+
+/** D-249 : informations de repérage (recruteur, tuyau) ; la mission se lance par « Observer » dans l'en-tête de la fiche (D-325). */
+function InfosReperage({ partie, x }: { partie: Partie; x: Personne }) {
+  const m = partie.monde, e = ecurieJoueur(m)!;
+  const k = table(m, TABLES.connaissances)[`${e.id}:${x.id}`] as unknown as { niveau: number; tuyau?: number } | undefined;
+  const pilote = x.poste.startsWith('pilote');
+  const r = recruteur(m, e.id, pilote ? 'recruteur_pilotes' : 'recruteur_staff');
+  return (
+    <>
+      {k?.tuyau !== undefined && <p class="petit">💡 Tuyau de votre recruteur ({k.tuyau}) : son réseau pense que cette personne vaut mieux que sa réputation.</p>}
+      <p class="muted petit">{r ? `Votre ${pilote ? 'recruteur pilotes' : 'recruteur staff'} : ${nom(r)} (détection ${Math.round(r.competences['detection'] ?? 10)}, réseau ${Math.round(r.competences['reseau'] ?? 10)}).` : `Vous n’avez pas de ${pilote ? 'recruteur pilotes' : 'recruteur staff'} : l’observation est plus lente (recrutez-en un dans le Marché).`}</p>
     </>
   );
 }
@@ -411,83 +483,180 @@ function CarteProlongations({ partie, nav }: { partie: Partie; nav: Navigation }
 
 /* ------------------------------------------------------------------ Offre */
 
-function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
+/**
+ * D-325 : faire une offre, en fenêtre et par étapes (modèle FM, dans le thème du jeu) : 1) offre à son écurie s'il est sous contrat
+ * (indemnité) ; 2) pour un pilote, son rôle (titulaire ou réserve) et son statut (n°1, pas de hiérarchie, n°2) ; 3) le contrat (salaire,
+ * durée, clause de sortie, arrivée), avec ce que dit son agent. Une seule commande à la fin : `marche.offre`, comme l'IA.
+ */
+function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; fermer: () => void }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
+  const pilote = x.poste.startsWith('pilote');
   // Bilan joueur n°2 : pour un pilote, le joueur choisit le poste offert (titulaire ou réserve).
   const [postePilote, setPostePilote] = useState<'pilote_titulaire' | 'pilote_reserve'>('pilote_titulaire');
-  const postesPossibles = x.poste.startsWith('pilote') ? [postePilote] : POSTES_MARCHE.filter((q) => q === x.poste);
-  const [msg, noter] = useRetour();
+  const postesPossibles = pilote ? [postePilote] : POSTES_MARCHE.filter((q) => q === x.poste);
+  const posteOffert = postesPossibles[0];
+  const titulaire = posteOffert === 'pilote_titulaire';
+  const valeur = pilote ? Math.max(valeurMarche(m, x), valeurTitulaire(m, x)) : valeurMarche(m, x);
   // 11/12 : un junior ou un réserviste à qui l'on offre un baquet de titulaire le juge comme un titulaire (moteur : `valeurOffre`).
-  const [salaire, setSalaire] = useState(String(Math.round((x.poste.startsWith('pilote') ? Math.max(valeurMarche(m, x), valeurTitulaire(m, x)) : valeurMarche(m, x)) * 10) / 10));
-  const [duree, setDuree] = useState('2');
-  const [n1, setN1] = useState(false);
+  const [salaire, setSalaire] = useState(Math.round(valeur * 10) / 10);
+  const [duree, setDuree] = useState(2);
+  const [statut, setStatut] = useState<'n1' | 'egal' | 'n2'>('egal');
   // D-216 (F) : une personne sans contrat peut arriver tout de suite (remplaçant d'urgence).
   const sansContrat = x.statut === 'libre' && !contratEmploi(m, x.id) && !contratSigne(m, x.id);
-  // Contrôle de nuit (09/12) : pendant le choix du second pilote (D-300), l'offre vise la saison en cours par défaut ; une offre pour
-  // l'année suivante ne pourvoirait pas le baquet libéré.
+  // Contrôle de nuit (09/12) : pendant le choix du second pilote (D-300), l'offre vise la saison en cours par défaut.
   const [maintenant, setMaintenant] = useState(sansContrat && baquetAuJoueur(m, e.id) && placesLibres(m, e.id, 'pilote_titulaire', m.date.annee) > 0);
-  const refusStar = postesPossibles[0] === 'pilote_titulaire' ? motifRefusStar(m, x, e.id) : null;
+  const refusStar = titulaire ? motifRefusStar(m, x, e.id) : null;
   // D-219 bis : une star à la limite impose sa clause de sortie (présélectionnée ; on ne peut pas l'assouplir).
-  const imposee = postesPossibles[0] === 'pilote_titulaire' ? clauseExigee(m, x, e.id) : null;
+  const imposee = titulaire ? clauseExigee(m, x, e.id) : null;
   const [clause, setClause] = useState<string>(imposee ?? '');
-  const occupants = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((q) => q.statut === 'actif' && q.ecurie === e.id && q.poste === postesPossibles[0]);
+  const occupants = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((q) => q.statut === 'actif' && q.ecurie === e.id && q.poste === posteOffert);
   const [remplace, setRemplace] = useState('');
-  const [indemnite, setIndemnite] = useState('');
+  const [indemnite, setIndemnite] = useState<number | null>(null);
+  const [etape, setEtape] = useState(0);
+  const [envoi, setEnvoi] = useState<{ ok: boolean; texte: string } | null>(null);
   // D-226 : dernier refus de son employeur cette saison (prix annoncé).
   const refusPrec = (Object.values(table(m, TABLES.offres)) as unknown as { ecurie: string; personne: string; statut: string; refusEmployeur?: { indemniteMEUR: number; prixAnnonceMEUR: number | null } }[])
     .filter((o) => o.ecurie === e.id && o.personne === x.id && o.statut === 'refusee' && o.refusEmployeur).map((o) => o.refusEmployeur!).sort((a, b) => b.indemniteMEUR - a.indemniteMEUR)[0];
-  if (!postesPossibles.length) return <div class="carte"><p class="muted">Ce poste n’est pas ouvert au marché.</p></div>;
+  // Contre-proposition en cours : le chiffre demandé.
+  const contre = (Object.values(table(m, TABLES.offres)) as unknown as OffreMarche[]).find((o) => o.ecurie === e.id && o.personne === x.id && o.statut === 'contre_offre');
+  useEffect(() => {
+    const touche = (ev: KeyboardEvent) => { if (ev.key === 'Escape') fermer(); };
+    window.addEventListener('keydown', touche);
+    return () => window.removeEventListener('keydown', touche);
+  }, []);
+  if (!posteOffert) return null;
+  const debut = m.date.annee + (sansContrat && maintenant ? 0 : 1);
+  const d = disponibilite(m, x, e, debut, undefined, posteOffert as Poste);
+  const benef = typeof d !== 'string' && d.beneficiaire ? d : null;
+  const ind = benef ? Math.max(benef.indemniteMEUR, indemnite ?? benef.indemniteMEUR) : 0;
   const prm = () => ({
-    ecurie: e.id, personne: x.id, poste: postesPossibles[0], salaire: Number(salaire.replace(',', '.')), duree: Number(duree), debut: m.date.annee + (sansContrat && maintenant ? 0 : 1),
-    ...(postesPossibles[0] === 'pilote_titulaire' ? { statutN1: n1 } : {}), ...(remplace ? { remplace } : {}), ...(clause ? { clauseSortie: clause } : {}),
-    ...(indemnite && Number(indemnite.replace(',', '.')) > 0 ? { indemnite: Number(indemnite.replace(',', '.')) } : {}),
+    ecurie: e.id, personne: x.id, poste: posteOffert, salaire, duree, debut,
+    ...(titulaire ? { statutN1: statut === 'n1', ...(statut === 'n2' ? { statutN2: true } : {}) } : {}), ...(remplace ? { remplace } : {}), ...(clause && titulaire ? { clauseSortie: clause } : {}),
+    ...(benef && ind > benef.indemniteMEUR ? { indemnite: ind } : {}),
   });
   const v = verifier(partie, 'marche.offre', prm());
-  const d = disponibilite(m, x, e, m.date.annee + 1, undefined, postesPossibles[0] as Poste);
+  const etapes: ('ecurie' | 'role' | 'contrat')[] = [...(benef ? ['ecurie' as const] : []), ...(pilote ? ['role' as const] : []), 'contrat'];
+  const cur = etapes[Math.min(etape, etapes.length - 1)]!;
+  const derniere = cur === 'contrat';
+  const agent = x.agent ? table(m, TABLES.agents)[x.agent] as unknown as { prenom: string; nom: string } | undefined : undefined;
+  const interlocuteur = agent ? `${agent.prenom} ${agent.nom}, son agent` : `${x.prenom} ${x.nom}`;
+  const pas = (n: number, delta: number, min: number, max: number) => Math.round(Math.min(max, Math.max(min, n + delta)) * 10) / 10;
+  const bas = salaire < valeur * SEUILS_OFFRE.bas, haut = salaire > valeur * SEUILS_OFFRE.haut;
+  const LIB_ETAPE = { ecurie: benef ? `Offre à ${nomEcurie(m, benef.beneficiaire!)}` : '', role: 'Rôle dans l’équipe', contrat: 'Contrat' };
+  const envoyer = () => {
+    const r = commander(partie, 'marche.offre', prm());
+    setEnvoi(r.ok ? { ok: true, texte: 'Offre envoyée : la réponse viendra dans les semaines qui suivent (Offres en cours).' } : { ok: false, texte: `Refusé : ${(r as { motif: string }).motif}` });
+  };
+  return createPortal(
+    <div class="fenetre-fond jeu" onClick={fermer}>
+      <div class="fenetre-rapport fenetre-offre" role="dialog" aria-label={`Offre à ${nom(x)}`} data-visite="formulaire-offre" onClick={(ev) => ev.stopPropagation()}>
+        <div class="fenetre-barre">
+          <strong>Offre à {nom(x)}</strong>
+          <span class="muted petit">{enFenetre(m) ? `pour ${debut === m.date.annee ? `tout de suite (${debut})` : debut}` : 'marché fermé'}</span>
+          <button class="btn fenetre-fermer" onClick={fermer}>Fermer ✕</button>
+        </div>
+        <ol class="offre-etapes">{etapes.map((s, i) => <li key={s} class={i === etapes.indexOf(cur) ? 'actif' : i < etapes.indexOf(cur) ? 'fait' : ''}>{i + 1}. {LIB_ETAPE[s]}</li>)}</ol>
+        <div class="offre-corps">
+          <div class="offre-resume">
+            <Portrait p={x} taille={48} />
+            <strong>{nom(x)}</strong>
+            <span class="muted petit">{poste(x.poste)} · {age(partie, x)} ans</span>
+            <span class="petit">{situation(m, x)}</span>
+            <span class="petit">Valeur : ≈ {meur(valeur)} / an</span>
+            <span class="petit">Coût total : <strong>{meur(Math.round((salaire * duree + ind) * 10) / 10)}</strong></span>
+          </div>
+          <div class="offre-lignes">
+            {cur === 'ecurie' && benef && (
+              <>
+                <p class="petit">Sous contrat avec {nomEcurie(m, benef.beneficiaire!)} : votre offre propose une indemnité à son écurie. Elle accepte ou refuse de le libérer selon la somme, la valeur qu’il a pour elle, un remplaçant possible et ses besoins d’argent ; {x.prenom} {x.nom} ne répond qu’après son accord. L’indemnité n’est versée qu’à la signature.</p>
+                <LigneOffre libelle="Indemnité" aide={`au moins ${meur(benef.indemniteMEUR)}`} valeur={meur(ind)} moins={() => setIndemnite(pas(ind, -0.5, benef.indemniteMEUR, 999))} plus={() => setIndemnite(pas(ind, 0.5, benef.indemniteMEUR, 999))} />
+                <LigneOffre libelle="Arrivée" valeur={`saison ${debut}`} />
+                {refusPrec && <p class="alerte">Son écurie a refusé {refusPrec.indemniteMEUR} M€ : {refusPrec.prixAnnonceMEUR !== null ? <>elle en veut environ <strong>{refusPrec.prixAnnonceMEUR} M€</strong>.</> : 'il n’est pas à vendre.'}</p>}
+              </>
+            )}
+            {cur === 'role' && (
+              <>
+                <div class="offre-choix">
+                  {(['pilote_titulaire', 'pilote_reserve'] as const).map((q) => (
+                    <button key={q} class={`objectif-option ${postePilote === q ? 'actif' : ''}`} onClick={() => { setPostePilote(q); if (q === 'pilote_reserve') { setClause(''); setStatut('egal'); } else setClause(clauseExigee(m, x, e.id) ?? ''); }}>
+                      <span>{q === 'pilote_titulaire' ? 'Pilote titulaire' : 'Pilote de réserve'}</span><small>{q === 'pilote_titulaire' ? 'un baquet de course' : 'une place par écurie'}</small>
+                    </button>
+                  ))}
+                </div>
+                {titulaire && <>
+                  <h4>Son statut</h4>
+                  <div class="offre-choix">
+                    {([['n1', 'Pilote n°1', 'Promesse : il passe avant son coéquipier. Aide à convaincre un pilote ambitieux ; il faudra tenir parole.'],
+                      ['egal', 'Pas de hiérarchie', 'Les deux pilotes ont le même statut. Rien n’est promis.'],
+                      ['n2', 'Pilote n°2', 'Il accepte de s’effacer quand une consigne favorise son coéquipier (il désobéit 4 fois moins et en garde peu de rancune). Un pilote ambitieux refuse plus souvent.']] as const).map(([s, t, aide]) => (
+                      <button key={s} class={`objectif-option ${statut === s ? 'actif' : ''}`} onClick={() => setStatut(s)}><span>{t}</span><small>{aide}</small></button>
+                    ))}
+                  </div>
+                </>}
+                {refusStar && <p class="alerte">⛔ {refusStar} Faites progresser l’écurie au championnat pour qu’il vous écoute.</p>}
+              </>
+            )}
+            {cur === 'contrat' && (
+              <>
+                <LigneOffre libelle="Salaire" aide={bas ? '⚠ en dessous de sa valeur : risque de refus' : haut ? 'nettement au-dessus de ce qu’il demande' : undefined} alerte={bas} valeur={`${salaire.toLocaleString('fr-FR')} M€ / an`} moins={() => setSalaire(pas(salaire, -0.1, 0.1, 999))} plus={() => setSalaire(pas(salaire, 0.1, 0.1, 999))} moinsGros={() => setSalaire(pas(salaire, -1, 0.1, 999))} plusGros={() => setSalaire(pas(salaire, 1, 0.1, 999))} />
+                <LigneOffre libelle="Durée" valeur={`${duree} an${duree > 1 ? 's' : ''} (${debut}-${debut + duree - 1})`} moins={() => setDuree(Math.max(1, duree - 1))} plus={() => setDuree(Math.min(5, duree + 1))} />
+                {titulaire && (
+                  <label class="offre-ligne"><span>Clause de sortie</span><select value={clause} onChange={(z) => setClause((z.target as HTMLSelectElement).value)}>
+                    {!imposee && <option value="">aucune</option>}
+                    <option value="podium_1">pas de podium la 1re saison : il peut partir</option>
+                    {imposee !== 'podium_1' && <option value="podiums_2">pas 2 podiums en 2 saisons : il peut partir</option>}
+                  </select></label>
+                )}
+                {imposee && <p class="alerte petit">★ Il impose une clause de sortie : s’il n’a pas {imposee === 'podium_1' ? 'un podium la 1re saison' : 'deux podiums sur les deux premières saisons'}, il pourra partir.</p>}
+                {titulaire && <p class="petit muted">Statut : {statut === 'n1' ? 'pilote n°1 (promis)' : statut === 'n2' ? 'pilote n°2' : 'pas de hiérarchie'}{pilote ? ' · à changer à l’étape « Rôle ».' : ''}</p>}
+                {sansContrat && <label class="case petit"><input type="checkbox" checked={maintenant} onChange={() => setMaintenant(!maintenant)} /> Sans contrat : le faire venir tout de suite (il faut une place libre cette saison)</label>}
+                {!titulaire && occupants.length > 0 && (
+                  <label class="offre-ligne"><span>Remplacer</span><select value={remplace} onChange={(z) => setRemplace((z.target as HTMLSelectElement).value)}>
+                    <option value="">— (place libre)</option>{occupants.map((o) => <option key={o.id} value={o.id}>{nom(o)}</option>)}
+                  </select></label>
+                )}
+              </>
+            )}
+          </div>
+          <div class="offre-agent">
+            <span class="muted petit">{interlocuteur}</span>
+            <p class="bulle">{contre?.salaireDemande ? `Nous avons fait notre contre-proposition : ${contre.salaireDemande.toLocaleString('fr-FR')} M€ par an, sur ${contre.dureeAnnees} an(s).`
+              : cur === 'role' && statut === 'n2' ? `Mon client vient pour courir. Le rôle de n°2, il faudra que le reste de l’offre le vaille.`
+              : cur === 'role' && statut === 'n1' ? `Le statut de n°1 compte beaucoup pour lui. Il vous jugera sur parole.`
+              : `Voici ce que mon client attend : environ ${meur(valeur)} par an. Il répondra dans les semaines qui suivent l’offre.`}</p>
+          </div>
+        </div>
+        {!enFenetre(m) && <p class="muted petit">Le marché est fermé : il ouvre le {dateJeu({ annee: m.date.annee, semaine: FENETRE.debut }, false)}.</p>}
+        {envoi && <p class={envoi.ok ? 'retour' : 'alerte'}>{envoi.texte}</p>}
+        <div class="actions offre-actions">
+          {envoi?.ok ? <button class="btn principal" onClick={fermer}>Terminé</button> : <>
+            <button class="btn" onClick={etapes.indexOf(cur) > 0 ? () => setEtape(etapes.indexOf(cur) - 1) : fermer}>{etapes.indexOf(cur) > 0 ? '‹ Retour' : 'Annuler'}</button>
+            {derniere
+              ? <button class="btn principal" data-visite="envoyer-offre" disabled={!v.ok} onClick={envoyer}>Proposer les conditions</button>
+              : <button class="btn principal" disabled={cur === 'role' && !!refusStar} onClick={() => setEtape(etapes.indexOf(cur) + 1)}>Suivant ›</button>}
+          </>}
+        </div>
+        {derniere && !v.ok && !envoi && <p class="muted petit">{(v as { motif: string }).motif}</p>}
+      </div>
+    </div>, document.body,
+  );
+}
+
+/** Repères du texte d'aide sur le salaire (fraction de la valeur sur le marché) : affichage seulement. */
+const SEUILS_OFFRE = { bas: 0.9, haut: 1.3 };
+
+function LigneOffre({ libelle, valeur, aide, alerte, moins, plus, moinsGros, plusGros }: { libelle: string; valeur: string; aide?: string | undefined; alerte?: boolean; moins?: () => void; plus?: () => void; moinsGros?: () => void; plusGros?: () => void }) {
   return (
-    <div class="carte" data-visite="formulaire-offre">
-      <h3>Faire une offre pour {sansContrat && maintenant ? `tout de suite (${m.date.annee})` : m.date.annee + 1}</h3>
-      {x.poste.startsWith('pilote') && (
-        <label class="champ">Poste offert <select value={postePilote} onChange={(v) => { const q = (v.target as HTMLSelectElement).value as 'pilote_titulaire' | 'pilote_reserve'; setPostePilote(q); if (q === 'pilote_reserve') { setClause(''); setN1(false); } else setClause(clauseExigee(m, x, e.id) ?? ''); }}>
-          <option value="pilote_titulaire">pilote titulaire (baquet de course)</option>
-          <option value="pilote_reserve">pilote de réserve (une place par écurie)</option>
-        </select></label>
-      )}
-      {sansContrat && <label class="case"><input type="checkbox" checked={maintenant} onChange={() => setMaintenant(!maintenant)} /> Sans contrat : le faire venir tout de suite (s’il accepte, il rejoint l’écurie dès la signature ; il faut une place libre cette saison)</label>}
-      {typeof d !== 'string' && d.beneficiaire && <>
-        <p class="petit">Sous contrat avec {nomEcurie(m, d.beneficiaire)} : votre offre propose une indemnité à son écurie (au moins <strong>{d.indemniteMEUR} M€</strong>). Elle accepte ou refuse de le libérer selon la somme, la valeur qu’il a pour elle, un remplaçant possible et ses besoins d’argent ; {x.prenom} {x.nom} ne répond qu’après son accord. L’indemnité n’est versée qu’à la signature.</p>
-        {/* D-226 : prix annoncé par l'employeur après un refus. */}
-        {refusPrec && <p class="alerte">Son écurie a refusé {refusPrec.indemniteMEUR} M€ : {refusPrec.prixAnnonceMEUR !== null ? <>elle en veut environ <strong>{refusPrec.prixAnnonceMEUR} M€</strong>.</> : 'il n’est pas à vendre.'}</p>}
-        <label class="champ">Indemnité proposée (M€) <input type="number" min={d.indemniteMEUR} step="0.5" value={indemnite || String(d.indemniteMEUR)} onInput={(v) => setIndemnite((v.target as HTMLInputElement).value)} /></label>
-      </>}
-      {!enFenetre(m) && <p class="muted">Le marché est fermé : il ouvre le {dateJeu({ annee: m.date.annee, semaine: FENETRE.debut }, false)} et ferme le {dateJeu({ annee: m.date.annee, semaine: FENETRE.fin }, false)}.</p>}
-      {enFenetre(m) && <p class="muted petit">Le marché est ouvert toute l’année ; les autres écuries sont surtout actives de fin juin à fin novembre. Une offre sans réponse expire au bout de 8 semaines.</p>}
-      <div class="ligne-champs">
-        <label class="champ">Salaire (M€/an) <input class="num" inputMode="decimal" value={salaire} onInput={(z) => setSalaire((z.target as HTMLInputElement).value)} /></label>
-        <label class="champ">Durée (ans) <select value={duree} onChange={(z) => setDuree((z.target as HTMLSelectElement).value)}>{[1, 2, 3, 4, 5].map((d) => <option key={d}>{d}</option>)}</select></label>
-      </div>
-      {refusStar && <p class="alerte">⛔ {refusStar} Faites progresser l’écurie au championnat pour qu’il vous écoute.</p>}
-      {imposee && <p class="alerte">★ {x.prenom} {x.nom} veut bien vous écouter, mais il impose une clause de sortie : s’il n’a pas {imposee === 'podium_1' ? 'un podium la 1re saison' : 'deux podiums sur les deux premières saisons'}, il pourra partir.</p>}
-      {postesPossibles[0] === 'pilote_titulaire' && <label class="case"><input type="checkbox" checked={n1} onChange={() => setN1(!n1)} /> Promettre le statut de pilote n°1</label>}
-      {postesPossibles[0] === 'pilote_titulaire' && (
-        <label class="champ">Clause de sortie <select value={clause} onChange={(z) => setClause((z.target as HTMLSelectElement).value)}>
-          {!imposee && <option value="">aucune</option>}
-          <option value="podium_1">s’il n’a pas un podium la 1re saison, il peut partir</option>
-          {imposee !== 'podium_1' && <option value="podiums_2">s’il n’a pas 2 podiums en 2 saisons, il peut partir</option>}
-        </select></label>
-      )}
-      {clause && <p class="muted petit">Rassure une star qui doute de votre voiture. Si la condition n’est pas remplie, il pourra partir librement, sans indemnité, entre la fin de la saison et le premier Grand Prix suivant.</p>}
-      {postesPossibles[0] !== 'pilote_titulaire' && occupants.length > 0 && (
-        <label class="champ">Remplacer <select value={remplace} onChange={(z) => setRemplace((z.target as HTMLSelectElement).value)}>
-          <option value="">— (place libre)</option>{occupants.map((o) => <option key={o.id} value={o.id}>{nom(o)}</option>)}
-        </select></label>
-      )}
-      <div class="actions">
-        <button class="btn principal" data-visite="envoyer-offre" disabled={!v.ok} onClick={() => { noter(commander(partie, 'marche.offre', prm()), 'Offre envoyée : la réponse viendra dans les semaines qui suivent.'); }}>Envoyer l’offre</button>
-      </div>
-      {!v.ok && <p class="muted petit">{(v as { motif: string }).motif}</p>}
-      {msg && <p class="retour">{msg}</p>}
+    <div class={`offre-ligne ${alerte ? 'alerte-ligne' : ''}`}>
+      <span>{libelle}{aide && <small class="petit">{aide}</small>}</span>
+      <span class="offre-valeur">
+        {moinsGros && <button class="btn" onClick={moinsGros} title="−1">−−</button>}
+        {moins && <button class="btn" onClick={moins}>−</button>}
+        <strong>{valeur}</strong>
+        {plus && <button class="btn" onClick={plus}>+</button>}
+        {plusGros && <button class="btn" onClick={plusGros} title="+1">++</button>}
+      </span>
     </div>
   );
 }
@@ -502,6 +671,8 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
   const [filtre, setFiltre] = useState<string>('pilote_titulaire');
   const [masquerSignes, setMasquerSignes] = useState(true);
   const [choisi, setChoisi] = useState<string | null>(null);
+  // D-325 : venu d'un rapport par « Faire une offre » : la fiche s'ouvre avec la fenêtre d'offre.
+  const [offreDirecte, setOffreDirecte] = useState(false);
   // D-324 (porteur, 11/12) : quatre onglets : « Mes rapports » (ouvert d'abord quand un baquet est à pourvoir), offres en cours,
   // historique, et « Base de données » (postes, filtres et liste de tout le marché).
   const [vueMarche, setVueMarche] = useState<'rapports' | 'base' | 'offres' | 'historique'>(() => (aDesRapports(partie) ? 'rapports' : 'base'));
@@ -548,11 +719,12 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
         </div>
         {msg && <div class="carte"><p class="retour">{msg}</p></div>}
         {vueMarche === 'rapports' && (aDesRapports(partie)
-          ? <CarteProfilsEtudies partie={partie} ouvrir={(id) => { setVueMarche('base'); setFiltre('pilote_titulaire'); setChoisi(id); }} />
+          ? <CarteProfilsEtudies partie={partie} ouvrir={(id) => { setVueMarche('base'); setFiltre('pilote_titulaire'); setChoisi(id); setOffreDirecte(true); }} />
           : <div class="carte"><p class="muted">Aucun rapport en cours : votre directeur sportif étudie des profils quand un baquet de titulaire est à pourvoir. Tout le marché (pilotes et personnel) est dans l’onglet « Base de données ».</p></div>)}
         {vueMarche === 'base' && (
-          <div class={choisi ? 'tel-deux-colonnes tel-marche' : 'marche-pleine'}>
-            <div class="tel-liste" data-visite="cibles">
+          <div class="marche-pleine">
+            {/* D-325 : la fiche prend toute la largeur (comme FM) ; « Retour » ramène à la liste. */}
+            {!choisi && <div class="tel-liste" data-visite="cibles">
               <div class="onglets tel-onglets">
                 {POSTES_MARCHE.map((q) => <button key={q} class={`btn ${filtre === q ? 'actif' : ''}`} onClick={() => { setFiltre(q); setChoisi(null); }}>{poste(q)}</button>)}
               </div>
@@ -565,7 +737,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
                 {candidats.filter(({ x }) => !libresSeuls || !contratEmploi(m, x.id)).sort((a, b) => tri === 'niveau' ? b.n - a.n : tri === 'age' ? b.x.anneeNaissance - a.x.anneeNaissance : potentielEstime(m, e.id, b.x).centre - potentielEstime(m, e.id, a.x).centre).map(({ x, n }) => {
                   const est = potentielEstime(m, e.id, x);
                   return (
-                    <li key={x.id} class={choisi === x.id ? 'choisi' : ''} onClick={() => setChoisi(x.id)}>
+                    <li key={x.id} class={choisi === x.id ? 'choisi' : ''} onClick={() => { setChoisi(x.id); setOffreDirecte(false); }}>
                       <div>
                         <strong>{nom(x)}</strong>
                         <div class="muted petit">{m.date.annee - x.anneeNaissance} ans · {situation(m, x)}</div>
@@ -576,8 +748,8 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
                   );
                 })}
               </ul>
-            </div>
-            {choisi && <div class="tel-detail"><FichePersonne partie={partie} id={choisi} nav={nav} retour={() => setChoisi(null)} /></div>}
+            </div>}
+            {choisi && <FichePersonne partie={partie} id={choisi} nav={nav} offreOuverte={offreDirecte} retour={() => { setChoisi(null); setOffreDirecte(false); }} />}
           </div>
         )}
         {vueMarche === 'offres' && (
@@ -630,7 +802,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
   }
   return (
     <>
-      <CarteProfilsEtudies partie={partie} ouvrir={(id) => nav.ouvrirPersonne(id)} />
+      <CarteProfilsEtudies partie={partie} ouvrir={(id) => nav.ouvrirPersonne(id, true)} />
       <div class="carte">
         <p class="muted petit">{enFenetre(m) ? 'Le marché est ouvert toute l’année (les autres écuries surtout de fin juin à fin novembre). Les contrats signés prennent effet la saison suivante.' : 'Le marché est fermé (ouverture en semaine 26). Vous pouvez déjà repérer des cibles.'}</p>
         <div class="onglets">
@@ -784,31 +956,6 @@ function Comparaison({ partie, a, b, fermer, nav }: { partie: Partie; a: string;
           })}
         </tbody>
       </table>
-    </div>
-  );
-}
-
-/**
- * D-249 : repérage d'une personne (mission de 26 semaines, commande commune `recrutement.mission`) : le recruteur concerné (pilotes ou
- * staff) fait connaître plus vite son vrai niveau ; l'estimation du potentiel se resserre.
- */
-function CarteReperage({ partie, x }: { partie: Partie; x: Personne }) {
-  const m = partie.monde, e = ecurieJoueur(m)!;
-  const [msg, setMsg] = useState('');
-  const prm = { ecurie: e.id, personne: x.id };
-  const motif = verifier(partie, 'recrutement.mission', prm);
-  const k = table(m, TABLES.connaissances)[`${e.id}:${x.id}`] as unknown as { niveau: number; tuyau?: number } | undefined;
-  const pilote = x.poste.startsWith('pilote');
-  const r = recruteur(m, e.id, pilote ? 'recruteur_pilotes' : 'recruteur_staff');
-  return (
-    <div class="carte">
-      <h3>Repérage</h3>
-      <p class="petit">{enReperage(m, e.id, x.id) ? 'Mission de repérage en cours.' : 'Envoyez votre recruteur l’observer pendant 26 semaines : son vrai niveau sera mieux connu.'} Connaissance actuelle : <strong>{Math.round(100 * (k?.niveau ?? 0))} %</strong>.</p>
-      {k?.tuyau !== undefined && <p class="petit">💡 Tuyau de votre recruteur ({k.tuyau}) : son réseau pense que cette personne vaut mieux que sa réputation.</p>}
-      <p class="muted petit">{r ? `Votre ${pilote ? 'recruteur pilotes' : 'recruteur staff'} : ${nom(r)} (détection ${Math.round(r.competences['detection'] ?? 10)}, réseau ${Math.round(r.competences['reseau'] ?? 10)}).` : `Vous n’avez pas de ${pilote ? 'recruteur pilotes' : 'recruteur staff'} : le repérage est plus lent (recrutez-en un dans le Marché).`}</p>
-      <button class="btn" disabled={!motif.ok} title={motif.ok ? '' : (motif as { motif: string }).motif} onClick={() => { const res = commander(partie, 'recrutement.mission', prm); setMsg(res.ok ? 'Mission lancée.' : `Impossible : ${(res as { motif: string }).motif}`); }}>Lancer un repérage</button>
-      {!motif.ok && <p class="muted petit">{(motif as { motif: string }).motif}</p>}
-      {msg && <p class="retour">{msg}</p>}
     </div>
   );
 }

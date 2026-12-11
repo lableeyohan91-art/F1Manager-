@@ -6,7 +6,7 @@
  */
 
 import { COMPETENCES_TRANSVERSALES, courbeAge } from '../../balance/personnages';
-import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_EXPERIENCE_F1, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, STAR_NEGOCIATION, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
+import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_EXPERIENCE_F1, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, STAR_NEGOCIATION, STATUT_N2, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
 import { tirageLocal } from '../../core/moteur';
 import { TABLES, type Carriere, type Contrat, type Ecurie, type Palmares, type Personne, type Saison } from '../../model/types';
@@ -120,6 +120,8 @@ export interface Offre {
   prolongation: boolean;
   /** D-219 : clause de sortie sur résultats proposée (pilotes). */
   clauseSortie?: 'podium_1' | 'podiums_2';
+  /** D-325 : statut de n°2 demandé au pilote. */
+  statutN2?: boolean;
 }
 
 export interface Evaluation {
@@ -238,6 +240,8 @@ export function evaluerOffre(monde: Monde, p: Personne, o: Offre): Evaluation {
   // Promesses : valeur pondérée par leur crédibilité (confiance envers celui qui promet).
   const credibilite = 0.5 + 0.5 * rd.confiance;
   if (o.promesses.includes('statut_n1')) u += ajouter('statut de n°1 promis', 0.4 * ((p.traits['ambition'] ?? 10) / 20) * credibilite);
+  // D-325 : accepter d'être n°2 coûte, d'autant plus que le pilote est ambitieux (pendant du n°1 promis, sans crédibilité : c'est certain).
+  if (o.statutN2) u += ajouter('devrait accepter d’être n°2', -STATUT_N2.malusAcceptation * ((p.traits['ambition'] ?? 10) / 20));
   // D-216 (C) : une star exige plus d'une petite écurie (pilotes, hors prolongation).
   if (!o.prolongation && o.poste.startsWith('pilote')) {
     const S = STAR_EXIGEANTE;

@@ -2035,3 +2035,28 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
   « Historique » et « Base de données ». Les rapports du directeur sportif ont leur propre onglet ; la base complète (pilotes et
   personnel, filtres, liste) est dans « Base de données » au lieu d'être sous les rapports. Le marché s'ouvre sur « Mes rapports »
   quand un baquet est à pourvoir, sinon sur « Base de données ». L'affichage PC ne change pas. La simulation ne change pas.
+
+## [Fiche de la personne et offre par étapes, version 1.94] — 11/12/2026
+
+### Ajouté
+- Fiche d'une personne inspirée de FM (D-325) :
+  - en haut, l'identité, la situation et la valeur sur le marché ;
+  - à droite, les raccourcis « Rapport », « Observer » et « Faire une offre ».
+- Les notes détaillées dépendent de ce que l'écurie sait de la personne :
+  - « ? » quand elle est inconnue ;
+  - une fourchette (par exemple 12-16) quand elle est un peu connue ;
+  - la note exacte quand elle est bien connue.
+  
+  Le niveau général reste visible pour tous. Un pilote titulaire de F1 est toujours un peu connu. La personnalité s'affiche quand on la connaît assez.
+- Offre en fenêtre, par étapes :
+  - l'offre à son écurie, s'il est sous contrat ;
+  - pour un pilote, son rôle et son statut : n°1, pas de hiérarchie ou n°2 ;
+  - puis le contrat (salaire, durée, clause, arrivée) avec ce que dit son agent.
+- Statut de **pilote n°2** :
+  - un pilote qui l'accepte s'efface devant son coéquipier quand une consigne d'équipe le demande : il désobéit 4 fois moins et en garde peu de rancune ;
+  - un pilote ambitieux le refuse plus souvent ;
+  - l'IA ne s'en sert pas encore, donc le monde simulé ne change pas.
+
+### Modifié
+- Marché sur téléphone : la fiche prend toute la largeur ; « Retour » ramène à la liste.
+- « Faire une offre » depuis un rapport ouvre directement la fenêtre d'offre.

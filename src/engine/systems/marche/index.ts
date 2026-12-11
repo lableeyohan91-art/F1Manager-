@@ -315,6 +315,10 @@ export function motifRefusOffre(monde: Monde, auteur: string, prm: Record<string
   const poste = (prm['poste'] ?? POSTE_MARCHE) as Poste;
   if (!POSTES_MARCHE.includes(poste)) return 'Poste non ouvert au marché.';
   if (prm['statutN1'] === true && !estPilote(poste)) return 'Le statut de n°1 ne concerne que les pilotes.';
+  // D-325 : statut de n°2, pour un baquet de titulaire seulement, et jamais en même temps que le n°1.
+  if (prm['statutN2'] !== undefined && typeof prm['statutN2'] !== 'boolean') return 'Statut de n°2 : vrai ou faux.';
+  if (prm['statutN2'] === true && poste !== 'pilote_titulaire') return 'Le statut de n°2 ne concerne que les pilotes titulaires.';
+  if (prm['statutN2'] === true && prm['statutN1'] === true) return 'Un pilote ne peut pas être à la fois n°1 et n°2.';
   // D-219 : clause de sortie sur résultats (pilotes) ; une star ne négocie pas avec une écurie trop mal classée.
   if (prm['clauseSortie'] !== undefined && (!estPilote(poste) || (prm['clauseSortie'] !== 'podium_1' && prm['clauseSortie'] !== 'podiums_2'))) return 'Clause de sortie : podium_1 ou podiums_2, pour un pilote.';
   if (estPilote(poste)) {
@@ -375,6 +379,7 @@ function enregistrerOffre(monde: Monde, auteur: string, prm: Record<string, unkn
   o.dureeAnnees = cond.duree;
   o.debut = debut;
   o.statutN1 = prm['statutN1'] === true;
+  if (prm['statutN2'] === true) o.statutN2 = true; else delete o.statutN2;
   if (prm['clauseSortie'] === 'podium_1' || prm['clauseSortie'] === 'podiums_2') o.clauseSortie = prm['clauseSortie'] as ClauseSortie; else delete o.clauseSortie;
   if (prm['remplace'] !== undefined) o.remplace = String(prm['remplace']);
   o.indemniteMEUR = d.beneficiaire && typeof prm['indemnite'] === 'number' ? Math.max(d.indemniteMEUR, arrondi(prm['indemnite'])) : d.indemniteMEUR;
@@ -625,7 +630,7 @@ function signer(monde: Monde, o: OffreMarche, p: Personne, raisons: string[], nb
   if (debauche) e.reputationPredateur = (e.reputationPredateur ?? 0) + PREDATEUR.parDebauchage;
   const c: Contrat = {
     id: nouvelIdentifiant(monde, 'ctr'), personne: p.id, organisation: e.id, type: 'emploi', poste: o.poste, debut: o.debut, fin: o.debut + o.dureeAnnees - 1,
-    salaireMEUR: o.salaireMEUR, clauses: { ...(o.statutN1 ? { statutN1: true } : {}), ...(o.clauseSortie ? { sortieResultats: { type: o.clauseSortie, debut: o.debut } } : {}) },
+    salaireMEUR: o.salaireMEUR, clauses: { ...(o.statutN1 ? { statutN1: true } : {}), ...(o.statutN2 ? { statutN2: true } : {}), ...(o.clauseSortie ? { sortieResultats: { type: o.clauseSortie, debut: o.debut } } : {}) },
     ...(o.parJoueur ? { choixJoueur: true } : {}),
     statut: 'signe', verification: 'contrat simulé (marché 7)',
     ...(o.remplace ? { remplace: o.remplace } : {}),
@@ -679,7 +684,7 @@ function refuserOffre(monde: Monde, o: OffreMarche, raisons: string[]): void {
 }
 
 function versOffre(o: OffreMarche): Offre {
-  return { organisation: o.ecurie, decideur: o.decideur, poste: o.poste, salaireMEUR: o.salaireMEUR, dureeAnnees: o.dureeAnnees, promesses: o.statutN1 ? ['statut_n1'] : [], prolongation: false, ...(o.clauseSortie ? { clauseSortie: o.clauseSortie } : {}) };
+  return { organisation: o.ecurie, decideur: o.decideur, poste: o.poste, salaireMEUR: o.salaireMEUR, dureeAnnees: o.dureeAnnees, promesses: o.statutN1 ? ['statut_n1'] : [], prolongation: false, ...(o.clauseSortie ? { clauseSortie: o.clauseSortie } : {}), ...(o.statutN2 ? { statutN2: true } : {}) };
 }
 
 /** Utilité de rester (pilote sous contrat à la date de début) : son contrat actuel, vu comme une prolongation aux mêmes conditions. */
@@ -889,7 +894,7 @@ function planIA(monde: Monde, liste: Personne[], commander: Commander): void {
       const p = table(monde, TABLES.personnes)[o.personne] as unknown as Personne;
       const plafond = valeurTitulaire(monde, p) * (OFFRE_MARCHE.plafondBase + OFFRE_MARCHE.plafondAudace * audace);
       const ok = o.salaireDemande !== undefined && o.salaireDemande <= plafond
-        && commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: o.personne, salaire: o.salaireDemande, duree: o.dureeAnnees, debut: o.debut, statutN1: o.statutN1, ...(o.clauseSortie ? { clauseSortie: o.clauseSortie } : {}) } }).ok;
+        && commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: o.personne, salaire: o.salaireDemande, duree: o.dureeAnnees, debut: o.debut, statutN1: o.statutN1, ...(o.statutN2 ? { statutN2: true } : {}), ...(o.clauseSortie ? { clauseSortie: o.clauseSortie } : {}) } }).ok;
       if (!ok) commander({ type: 'marche.retirer_offre', auteur: tp.id, parametres: { offre: o.id } });
     }
     // 2. Nouvelles offres, pour la saison suivante puis (pré-accords d'exception) celle d'après.

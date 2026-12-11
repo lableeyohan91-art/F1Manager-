@@ -399,6 +399,11 @@ export type ClauseSortie = 'podium_1' | 'podiums_2';
 export interface Clauses {
   /** Statut de pilote n°1. */
   statutN1?: boolean;
+  /**
+   * D-325 : le pilote a signé en acceptant d'être n°2 (il s'efface sans rancune quand une consigne d'équipe favorise son coéquipier).
+   * Lu par la course (désobéissance, souvenir de la consigne) et par l'attribution du n°1 au coéquipier (injustice ressentie).
+   */
+  statutN2?: boolean;
   /** D-219 : clause de sortie sur résultats (podiums), première saison du contrat. */
   sortieResultats?: { type: ClauseSortie; debut: number };
   /** D-219 : clause déclenchée : libre de partir (sans indemnité ni accord) jusqu'à cette date (premier Grand Prix suivant). */
@@ -1256,6 +1261,8 @@ export interface OffreMarche {
   /** Première saison du contrat (année suivante, ou celle d'après pour un pré-accord). */
   debut: number;
   statutN1: boolean;
+  /** D-325 : l'offre demande au pilote d'accepter le statut de n°2 (lu par l'évaluation de l'offre et repris dans le contrat). */
+  statutN2?: boolean;
   /** D-219 : clause de sortie sur résultats proposée dans l'offre (pilotes). */
   clauseSortie?: ClauseSortie;
   /** Montant à verser à l'employeur actuel (clause de rachat ou indemnité convenue), 0 si la personne est libre à cette date. */
