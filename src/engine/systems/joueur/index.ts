@@ -28,6 +28,7 @@ import { FENETRE } from '../../balance/marche';
 import type { Commande, DefinitionCommande, ResultatCommande } from '../../core/commandes';
 import { ajouterSemaines, rangSemaine, type DateJeu } from '../../core/calendrier';
 import { ajouterEvenement } from '../../core/evenements';
+import { engageablePar } from '../juniors/academies';
 import { idsTries, table, type Entite, type Monde } from '../../core/monde';
 import type { Moteur, Systeme } from '../../core/moteur';
 import { TABLES, type Connaissance, type Contrat, type Ecurie, type Personne, type Poste } from '../../model/types';
@@ -165,7 +166,7 @@ function libererBaquet(monde: Monde, e: Ecurie, lie: unknown, listeBrute: unknow
   const pilote = (p: Personne | undefined): p is Personne => !!p && !p.joueur && p.statut !== 'retraite' && p.id !== pl?.id && p.ecurie !== e.id && p.poste.startsWith('pilote') && assezAgePourLaF1(monde, p);
   const liste = (Array.isArray(listeBrute) ? listeBrute : []).map((x) => personneDe(monde, String(x))).filter(pilote).map((p) => p.id);
   const libres = idsTries(table(monde, TABLES.personnes)).map((id) => personneDe(monde, id)).filter(pilote)
-    .filter((p) => p.statut === 'libre' && !liste.includes(p.id) && niveauMetier(p) >= BAQUET_LIBERE.noteMinimale)
+    .filter((p) => p.statut === 'libre' && !liste.includes(p.id) && niveauMetier(p) >= BAQUET_LIBERE.noteMinimale && engageablePar(monde, p, e)) // D-316 : pas les affiliés d'une autre académie
     .sort((a, b) => niveauMetier(b) - niveauMetier(a) || (a.id < b.id ? -1 : 1));
   for (const p of libres) { if (liste.length >= BAQUET_LIBERE.tailleListe) break; liste.push(p.id); }
   const t = table(monde, TABLES.connaissances);

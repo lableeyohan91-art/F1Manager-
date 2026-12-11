@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { creerScenarioGrille2026, executerCommandeJoueur, table, TABLES, teamPrincipal, valeurMarche, valeurTitulaire, type Personne } from '../src/engine';
-import { repondre, valeurOffre } from '../src/engine/systems/humain/decision';
+import { niveauMetier, repondre, valeurOffre } from '../src/engine/systems/humain/decision';
+import { affiliationDe, engageablePar } from '../src/engine/systems/juniors/academies';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
@@ -22,6 +23,24 @@ describe('Junior à qui l’on offre un baquet de titulaire', () => {
       expect(valeurOffre(m, p, offre(1))).toBeCloseTo(valeurTitulaire(m, p), 6);
       expect(valeurTitulaire(m, p)).toBeGreaterThan(5 * valeurMarche(m, p));
       expect(repondre(m, p, offre(valeurMarche(m, p)), 'essai', false).type).toBe('refuse');
+    }
+  });
+
+  it('D-316 : au départ, les académies ont déjà recruté les grands espoirs ; la liste du joueur ne propose aucun affilié d’une autre écurie', () => {
+    for (const g of [1, 2, 3]) {
+      const m = sc.creerMonde(g), mo = sc.creerMoteur();
+      const juniors = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((p) => p.poste === 'pilote_junior');
+      expect(juniors.filter((p) => affiliationDe(m, p.id)).length).toBeGreaterThan(40);
+      // Aucun espoir de potentiel 16 ou plus n'est libre de toute académie (porteur : « on ira les chercher en académie »).
+      expect(juniors.filter((p) => p.statut === 'libre' && !affiliationDe(m, p.id) && p.potentiel >= 16)).toEqual([]);
+      const d = sc.departs!.find((x) => x.ecurie === 'eq_audi')!;
+      executerCommandeJoueur(mo, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: 'eq_audi', prenom: 'A', nom: 'B', pilotePart: d.pilotePart, listeCourte: d.listeCourte } });
+      const e = table(m, TABLES.ecuries)['eq_audi'] as never;
+      for (const id of m.joueur!.baquet!.liste) {
+        const p = table(m, TABLES.personnes)[id] as unknown as Personne;
+        expect(engageablePar(m, p, e)).toBe(true);
+        if (p.poste === 'pilote_junior') expect(niveauMetier(p)).toBeLessThan(15);
+      }
     }
   });
 });

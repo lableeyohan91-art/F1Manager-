@@ -166,7 +166,10 @@
 .visite-pause-corps p { margin: 0; line-height: 1.3; }
 .visite-pause-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 .visite-pause-actions .btn { padding: 5px 10px; font-size: .8rem; }
-.jeu:has(.visite-pause) .jeu-page { padding-bottom: 110px; }
+/* Le bandeau pleine largeur (D-314) couvre le bas de l'écran : la page garde assez de marge pour faire défiler le dernier bouton au-dessus de lui. */
+.jeu:has(.visite-pause) .jeu-page { padding-bottom: 170px; }
+/* Une fenêtre ouverte (confirmation, rapport) a ses boutons en bas : le bandeau remonte en haut de l'écran pour ne pas les couvrir. */
+body:has(.ce-voile, .fenetre-fond) .visite-pause { top: 8px; bottom: auto; }
 @media (max-width: 760px), (max-height: 520px) {
   .visite { padding: 0 8px 8px; }
   .visite-tuile { grid-template-columns: 92px 1fr; }
@@ -175,6 +178,10 @@
   .visite-actions .btn { padding: 5px 10px; font-size: .8rem; }
   .jeu:has(.visite) .jeu-page { padding-bottom: 170px; }
   .visite-cible { scroll-margin-top: 56px; }
+  /* Bandeau pleine largeur plus compact sur téléphone : il couvre moins de hauteur d'écran. */
+  .visite-pause { left: 8px; right: 8px; bottom: 8px; padding: 5px 8px; gap: 8px; }
+  .visite-pause-visage { flex-basis: 40px; height: 40px; }
+  .visite-pause-corps p { font-size: .8rem; line-height: 1.25; }
 }
 
 /* D-300 : rapports de recrutement des profils étudiés par le directeur sportif (note, pour / contre, comparaison). */

@@ -1924,3 +1924,22 @@ Interface seulement : moteur et format de sauvegarde inchangés.
   ne dit plus que les retours techniques « aident à développer la voiture ». Saisons 2021-2022 de Schumaker ajoutées aux données.
 
 Format de sauvegarde inchangé. Mesure du marché avant/après : `docs/rapports/d311/`.
+
+## [Plan du président, espoirs en académie, version 1.84] — 11/12/2026
+
+### Ajouté
+- **Plan du président (D-314)** : à ton arrivée, le président du groupe fixe trois paliers au classement des constructeurs, à 3, 6 et
+  9 saisons, d'après les moyens de l'écurie (Audy, attendue 10e ou 11e : 8e ou 9e, puis 4e, puis 3e). Chaque palier atteint augmente
+  l'apport du propriétaire de 15 % la saison suivante (pas pour les écuries attendues dans le top 4). Un palier manqué n'est pas
+  sanctionné. Après le dernier palier, ou à l'arrivée d'un nouveau team principal, un nouveau plan est fixé. Même règle pour les
+  écuries de l'IA. Carte « Objectifs du président » en tête de l'écran Direction ; le président clôt la visite d'arrivée.
+
+### Modifié
+- **Pas de grand espoir libre au début de la partie (D-316)** : les académies ont déjà recruté leurs espoirs avant le début de la
+  partie (avant : en semaine 2, après ton choix de pilote). La liste des pilotes proposés n'inclut plus les affiliés d'une autre
+  écurie. Un junior à qui l'on offre un baquet de titulaire demande le salaire d'un titulaire débutant, joueur comme IA.
+- **Objectif du nouveau propriétaire (D-315, audit v1.74 point 3)** : borné au nombre d'écuries (plus de « 13e » sur 11).
+- **Bandeau du tutoriel** : sur toute la largeur de l'écran, plus compact sur téléphone ; il remonte en haut quand une fenêtre de
+  confirmation est ouverte, pour ne pas cacher ses boutons.
+
+Format de sauvegarde 61 (migration depuis 60 : les plans sont fixés dès la première semaine jouée).

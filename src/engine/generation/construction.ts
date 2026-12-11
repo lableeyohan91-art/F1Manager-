@@ -43,6 +43,7 @@ import { PASSE } from '../balance/histoire';
 import { DATE_DEPART } from '../balance/monde';
 import { initialiserExperienceDonnees } from '../systems/carriere/performance';
 import { initialiserPasseJunior, saisonPasseJunior } from '../systems/juniors';
+import { recrutementInitialAcademies } from '../systems/juniors/academies';
 import { creerVoitureEtPieces } from '../systems/monoplaces/pieces';
 import { initialiserBinomes } from '../systems/humain/ingenieurs-piste';
 
@@ -471,6 +472,8 @@ export function construireMonde(graine: number, donnees: DonneesInitiales, scena
   }
   for (let i = 0; i < RESERVOIR.ingenieursPisteLibres; i++) personneGeneree(ctx, 'ingenieur_piste', null, 'libre');
   initialiserBinomes(monde);
+  // D-316 : les académies ont recruté leurs espoirs avant le début de la partie (en dernier, pour ne pas décaler les identifiants).
+  recrutementInitialAcademies(monde);
 
   return monde;
 }

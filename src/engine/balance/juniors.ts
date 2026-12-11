@@ -69,7 +69,8 @@ export const REPUTATION_RECRUTEMENT_F1 = 0.0015;
  */
 export const ACADEMIE = { ajustementAnnuel: 2, min: 2, max: 8, parTranche: 1, trancheBudgetMEUR: 120, bonusFiliere: 2, semaine: 2, semaineMiSaison: 26, reputationBase: 30, reputationParPointPrestige: 3 };
 /** Recrutement d'affiliés : âges, durée du contrat, financement annuel (part du prix moyen d'un baquet de sa catégorie visée). */
-export const AFFILIATION = { ageMin: 14, ageMax: 21, dureeMin: 2, dureeMax: 3, partFinancement: 1, poidsReputation: 0.03, penaliteAge: 0.15, potentielMinimal: 14.5, gratitude: 0.6 };
+/** AFFILIATION.ageMaxDepart (années, D-316) : âge maximal des affiliés recrutés à la création du monde (recrutés l'hiver précédent à ageMax). */
+export const AFFILIATION = { ageMin: 14, ageMax: 21, dureeMin: 2, dureeMax: 3, partFinancement: 1, poidsReputation: 0.03, penaliteAge: 0.15, potentielMinimal: 14.5, gratitude: 0.6, ageMaxDepart: 22 };
 /** Renouvellement : l'académie garde un affilié si son potentiel estimé reste au-dessus de ce seuil et qu'il a au plus cet âge. */
 export const RENOUVELLEMENT_AFFILIATION = { potentielMin: 15.5, ageMax: 22 };
 /** Promesse de titularisation : faite à un affilié de grand potentiel estimé, d'au moins cet âge, à tenir sous ce délai (années). */
