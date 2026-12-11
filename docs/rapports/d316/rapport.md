@@ -40,32 +40,33 @@ niveau 13,5 à 15,2 et de potentiel 15 à 17 pour 0,2 à 0,35 M€/an.
 
 | Indicateur | Avant | Après |
 |---|---|---|
-| Signatures de pilotes titulaires par saison | 4.75 | 4.77 |
-| Signatures de personnel par saison | 18.83 | 19.52 |
-| Pilotes rachetés sous contrat par saison | 0.04 | 0.06 |
-| Personnel racheté sous contrat par saison | 0.35 | 0.21 |
-| Indemnités versées par saison (M€) | 1.34 | 2.13 |
-| Rachats refusés par l'employeur par saison | 9.19 | 9.23 |
+| Signatures de pilotes titulaires par saison | 4.75 | 4.67 |
+| Signatures de personnel par saison | 18.83 | 19.17 |
+| Pilotes rachetés sous contrat par saison | 0.04 | 0.08 |
+| Personnel racheté sous contrat par saison | 0.35 | 0.13 |
+| Indemnités versées par saison (M€) | 1.34 | 2.11 |
+| Rachats refusés par l'employeur par saison | 9.19 | 8.75 |
 | Rachats acceptés par l'employeur par saison | 1.10 | 1.02 |
-| Contre-attaques (prolongation + augmentation) par saison | 5.98 | 6.04 |
-| Signatures d'une star (top 5 en niveau) par saison | 1.90 | 1.92 |
-| … dont avec une écurie classée 7e ou plus loin | 0.04 | 0.02 |
+| Contre-attaques (prolongation + augmentation) par saison | 5.98 | 5.56 |
+| Signatures d'une star (top 5 en niveau) par saison | 1.90 | 1.90 |
+| … dont avec une écurie classée 7e ou plus loin | 0.04 | 0.00 |
 | … dont pour un salaire inférieur à l'actuel | 0.69 | 0.71 |
-| Signatures avec clause de sortie imposée | 0.58 | 0.63 |
-| Clauses déclenchées (pas les podiums) | 0.02 | 0.00 |
+| Signatures avec clause de sortie imposée | 0.58 | 0.60 |
+| Clauses déclenchées (pas les podiums) | 0.02 | 0.02 |
 | Départs grâce à une clause | 0.00 | 0.00 |
 | Salaire moyen signé, pilotes (M€) | 18.3 | 18.5 |
-| Signatures de débutants (jamais en F1) par saison | 2.21 | 2.35 |
-| Salaire moyen signé, débutants (M€) | 5.4 | 5.2 |
-| Signatures de pilotes de grande expérience (7 saisons ou plus) par saison | 1.60 | 1.71 |
-| Salaire moyen signé, grande expérience (M€) | 34.7 | 35.2 |
-| Salaires des titulaires par écurie en fin de partie (M€/an) | 29.8 | 29.3 |
-| Trésorerie moyenne des écuries en fin de partie (M€) | 164.1 | 164.6 |
+| Signatures de débutants (jamais en F1) par saison | 2.21 | 2.21 |
+| Salaire moyen signé, débutants (M€) | 5.4 | 5.4 |
+| Signatures de pilotes de grande expérience (7 saisons ou plus) par saison | 1.60 | 1.63 |
+| Salaire moyen signé, grande expérience (M€) | 34.7 | 34.8 |
+| Salaires des titulaires par écurie en fin de partie (M€/an) | 29.8 | 29.8 |
+| Trésorerie moyenne des écuries en fin de partie (M€) | 164.1 | 168.1 |
 | Écuries en trésorerie négative en fin de partie (par partie) | 0.00 | 0.00 |
 
 Lecture (indicative, D-120) : les écarts sont du même ordre que le bruit d'une mesure de 8 graines. Défavorables ou à
-surveiller : indemnités versées 1,34 → 2,13 M€ par saison (quelques rachats de plus, 0,04 → 0,06), salaire moyen d'un débutant
-5,4 → 5,2 M€ (le recrutement initial des académies change les débutants disponibles). Aucun indicateur ne sort d'une plage connue.
+surveiller : indemnités versées 1,34 → 2,11 M€ par saison (rachats de pilotes 0,04 → 0,08) ; signatures d'une star par une écurie
+classée 7e ou plus loin 0,04 → 0,00 ; contre-attaques 5,98 → 5,56. Salaire moyen d'un débutant inchangé (5,4 M€). Aucun indicateur
+ne sort d'une plage connue.
 
 ## Effet secondaire
 
