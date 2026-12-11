@@ -140,3 +140,25 @@ choisit toujours le même plan, pour chaque plan, (c) un joueur qui lit l'advers
 2. Le panneau ne met pas la course en pause : si le joueur ne répond pas, le pilote décide. D'accord ?
 3. Les dépassements « nets » (voiture bien plus rapide) passent sans duel : d'accord ?
 4. Durée maximale d'un duel : 5 tours.
+
+## 8. D-323 — choix gardé pendant le duel (audit v1.74, point 7 ; porteur, 11/12 : « Oui vas-y fais ce que tu recommandes »)
+
+**Constat.** Un choix du panneau ne vaut que pour un tour. Le testeur donnait 37 choix par course, dont 94 % ne changeaient rien. Mesure
+(`docs/rapports/audit-v174-point7/donnees`, Alpine, 6 graines × 10 courses) : en lisant l'adversaire à chaque tour, on donne 40 choix par
+course pour +0,15 place (± 0,09). Le même jeu demande 12 clics si le choix reste valable jusqu'à ce qu'on le change. Un seul choix gardé
+pour tout le duel, sans jamais le mettre à jour, ne rapporte rien (+0,05 place). Ce qui rapporte, c'est de réagir quand l'adversaire change
+de coup.
+
+**Règle.**
+- Un choix du panneau est **gardé** : il vaut pour le tour demandé et pour tous les tours suivants du **même duel**, c'est-à-dire contre
+  le même adversaire, tant que l'attaquant reste en duel sans interruption. Il cesse quand le duel se termine (écart rouvert, place
+  prise, décrochage) ou quand le joueur donne un autre choix.
+- L'ordre porte `duelTour.garder` et `duelTour.adversaire`, et un seul rôle (plan ou réponse). « Laisser le pilote » (`auto` avec
+  `garder`) met fin au choix gardé.
+- Un choix donné pour un seul tour, sans `garder` (commande `course.ordre`), passe avant le choix gardé pour ce tour.
+- Le duel est ininterrompu quand le compteur de tours de duel de l'attaquant est au moins égal au nombre de tours écoulés depuis l'ordre
+  plus un. Un compteur remis à zéro entre-temps reste en dessous.
+- **Signal** : le panneau montre le choix gardé. Il prévient quand ce choix ne contre plus le dernier coup joué par l'adversaire
+  (« il a joué Couvrir : votre choix ne le contre pas »).
+- Rien ne change pour l'IA ni pour une écurie qui ne touche pas au panneau : la simulation est identique (même empreinte). Les sauvegardes
+  restent compatibles, car les deux champs sont facultatifs.

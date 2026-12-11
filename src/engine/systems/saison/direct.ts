@@ -27,12 +27,16 @@ export function motifRefusOrdre(monde: Monde, auteur: string, prm: Record<string
   if (prm['prolonger'] !== undefined && (!Number.isInteger(Number(prm['prolonger'])) || Number(prm['prolonger']) < 1 || Number(prm['prolonger']) > 20)) return 'Rester dehors : de 1 à 20 tours.';
   const consignes = (prm['consignes'] ?? {}) as Record<string, unknown>;
   for (const [k, v] of Object.entries(consignes)) { const m = motifConsigne(k, v); if (m) return m; }
-  // D-280 : choix du panneau de duel pour ce seul tour.
-  const dt = prm['duelTour'] as { plan?: unknown; reponse?: unknown } | undefined;
+  // D-280 : choix du panneau de duel pour ce tour ; D-323 : gardé pour la suite du duel contre `adversaire` (un seul rôle ; « auto » le lève).
+  const dt = prm['duelTour'] as { plan?: unknown; reponse?: unknown; garder?: unknown; adversaire?: unknown } | undefined;
   if (dt !== undefined) {
     if (!dt || (dt.plan === undefined && dt.reponse === undefined)) return 'Duel : un plan ou une réponse.';
-    if (dt.plan !== undefined && (dt.plan === 'auto' || motifConsigne('planDuel', dt.plan))) return 'Plan de duel : freinage, croisement, pression ou tout donner.';
-    if (dt.reponse !== undefined && (dt.reponse === 'auto' || motifConsigne('reponseDuel', dt.reponse))) return 'Réponse en duel : couvrir, sortie, rythme ou batterie.';
+    const garder = dt.garder === true;
+    if (dt.garder !== undefined && typeof dt.garder !== 'boolean') return 'Duel : garder ou non.';
+    if (garder && (dt.plan !== undefined) === (dt.reponse !== undefined)) return 'Choix gardé : un plan ou une réponse, pas les deux.';
+    if (garder && (typeof dt.adversaire !== 'string' || !dt.adversaire)) return 'Choix gardé : adversaire du duel manquant.';
+    if (dt.plan !== undefined && ((dt.plan === 'auto' && !garder) || motifConsigne('planDuel', dt.plan))) return 'Plan de duel : freinage, croisement, pression ou tout donner.';
+    if (dt.reponse !== undefined && ((dt.reponse === 'auto' && !garder) || motifConsigne('reponseDuel', dt.reponse))) return 'Réponse en duel : couvrir, sortie, rythme ou batterie.';
   }
   // D-234 : nouvelle fin de course (plan restant) : tours sur les pneus actuels, puis relais ; somme = tours restants à partir de ce tour.
   const pr = prm['planRestant'] as { arretDans?: unknown; composes?: unknown; relais?: unknown } | undefined;
@@ -65,7 +69,7 @@ export const commandeOrdreCourse: DefinitionCommande = {
     const consignes = c.parametres['consignes'] as OrdreCourse['consignes'] | undefined;
     if (consignes && Object.keys(consignes).length) o.consignes = consignes;
     const dt = c.parametres['duelTour'] as OrdreCourse['duelTour'] | undefined;
-    if (dt) o.duelTour = { ...(dt.plan ? { plan: dt.plan } : {}), ...(dt.reponse ? { reponse: dt.reponse } : {}) };
+    if (dt) o.duelTour = { ...(dt.plan ? { plan: dt.plan } : {}), ...(dt.reponse ? { reponse: dt.reponse } : {}), ...(dt.garder ? { garder: true, adversaire: String(dt.adversaire) } : {}) };
     const pr = c.parametres['planRestant'] as OrdreCourse['planRestant'] | undefined;
     if (pr) o.planRestant = { arretDans: Number(pr.arretDans), composes: pr.composes.map(String), relais: pr.relais.map(Number) };
     (gp.direct ??= { ordres: [] }).ordres.push(o);

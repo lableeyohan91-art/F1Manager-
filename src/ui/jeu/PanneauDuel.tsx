@@ -3,9 +3,11 @@
  * attaque ou défend en duel, le joueur choisit le plan (ou la réponse) du tour suivant. Pas de pause : sans choix, le pilote décide
  * (ou la consigne permanente de l'onglet Tactiques). Le choix part par la même commande que les autres ordres (`course.ordre`,
  * champ `duelTour`) ; l'IA passe par la même règle de résolution.
+ * D-323 (audit v1.74, point 7) : le choix est gardé pour la suite du même duel (même adversaire) jusqu'à un autre choix ou la fin du
+ * duel ; le panneau prévient quand il ne contre plus le dernier coup de l'adversaire : c'est le moment de réagir.
  */
 import { DUEL2 } from '../../engine/balance/course';
-import { enDuelDe, type ApercuCourse, type OrdreCourse } from '../../engine';
+import { choixDuelEnVigueur, effetFaceAFace, enDuelDe, type ApercuCourse, type OrdreCourse } from '../../engine';
 import { PLANS_DUEL, REPONSES_DUEL } from './CommandesCourse';
 
 const COURT: Record<string, string> = {
@@ -31,17 +33,24 @@ export function PanneauDuel({ a, id, ordres, tourSuivant, court, choisir }: {
   const roles = rolesEnDuel(a, id);
   if (!roles.length) return null;
   const v = a.etat.voitures[id]!;
-  // Choix déjà donnés pour le prochain tour (le dernier l'emporte, comme dans le moteur).
-  const deja = ordres.filter((o) => o.pilote === id && o.tour === tourSuivant && o.duelTour).reduce<OrdreCourse['duelTour']>((x, o) => ({ ...x, ...o.duelTour }), undefined);
   return (
     <div class="ce-panneau-duel">
       {roles.map(({ role, adversaire }) => {
         const adv = a.etat.voitures[adversaire]!, attaque = role === 'attaque';
-        const actuel = attaque ? deja?.plan : deja?.reponse;
+        const cle = attaque ? 'plan' : 'reponse';
+        // D-323 : choix en vigueur au prochain tour (donné pour ce tour, ou gardé pour ce duel) ; le compteur de duel de l'attaquant
+        // aura avancé d'un tour d'ici là.
+        const toursAtt = ((attaque ? v.duelTours : adv.duelTours) ?? 0) + 1;
+        const actuel = choixDuelEnVigueur(ordres, id, cle, tourSuivant, adversaire, toursAtt);
+        const actif = actuel && actuel !== 'auto' ? actuel : undefined;
         const pression = attaque ? v.pression ?? 0 : adv.pression ?? 0;
         // Ce que l'adversaire a joué au dernier tour de duel : c'est l'information à lire (il a tendance à recommencer).
         const vu = attaque ? adv.derniereReponse : adv.dernierPlan;
         const options = (attaque ? PLANS_DUEL : REPONSES_DUEL).filter(([k]) => k !== 'auto');
+        // Le choix gardé contre-t-il encore son dernier coup ? (meilleur effet possible, mêmes valeurs que le moteur)
+        const contre = !actif || !vu || vu === 'pression' ? true
+          : attaque ? effetFaceAFace(actif as 'freinage', vu as 'couvrir') >= Math.max(...(['freinage', 'croisement', 'tout_donner'] as const).map((x) => effetFaceAFace(x, vu as 'couvrir')))
+            : effetFaceAFace(vu as 'freinage', actif as 'couvrir') <= Math.min(...(['couvrir', 'sortie', 'rythme', 'batterie'] as const).map((x) => effetFaceAFace(vu as 'freinage', x)));
         return (
           <div key={role} class={`ce-pd-bloc ${attaque ? '' : 'def'}`}>
             <div class="ce-pd-tete">
@@ -50,14 +59,20 @@ export function PanneauDuel({ a, id, ordres, tourSuivant, court, choisir }: {
                 {Array.from({ length: DUEL2.pressionMax }, (_, k) => <i key={k} class={k < pression ? 'plein' : ''} />)}
               </span>
             </div>
-            <small class="muted" title={`Les pilotes ont leurs habitudes : un pilote qui décide seul rejoue son dernier choix ${Math.round(DUEL2.habitude * 10)} fois sur 10.`}>{vu ? `Il a joué « ${NOM[vu]} » (il le refait souvent).` : 'Rien à lire encore.'} {actuel ? `Tour ${tourSuivant} : ${NOM[actuel]}.` : `Tour ${tourSuivant} : le pilote décide.`}</small>
+            <small class="muted" title={`Les pilotes ont leurs habitudes : un pilote qui décide seul rejoue son dernier choix ${Math.round(DUEL2.habitude * 10)} fois sur 10.`}>{vu ? `Il a joué « ${NOM[vu]} » (il le refait souvent).` : 'Rien à lire encore.'} {actif ? `Votre choix « ${NOM[actif]} » est gardé jusqu'à la fin de ce duel.` : 'Le pilote décide.'}</small>
+            {!contre && vu && <small class="attention">Il a joué « {NOM[vu]} » : votre choix ne le contre pas. À changer ?</small>}
             <div class="ce-pd-choix">
               {options.map(([k, lib, aide]) => (
-                <button key={k} class={`btn petit ${actuel === k ? 'principal' : ''}`} title={`${lib} : ${aide}`}
-                  onClick={() => choisir(attaque ? { plan: k as 'freinage' } : { reponse: k as 'couvrir' }, `${court(id)}, tour ${tourSuivant} : ${attaque ? 'attaque' : 'défense'} « ${lib.toLowerCase()} »`)}>
+                <button key={k} class={`btn petit ${actif === k ? 'principal' : ''}`} title={`${lib} : ${aide}`}
+                  onClick={() => choisir(attaque ? { plan: k as 'freinage', garder: true, adversaire } : { reponse: k as 'couvrir', garder: true, adversaire },
+                    `${court(id)}, à partir du tour ${tourSuivant} : ${attaque ? 'attaque' : 'défense'} « ${lib.toLowerCase()} » contre ${court(adversaire)}`)}>
                   {COURT[k]}
                 </button>
               ))}
+              {actif && <button class="btn petit" title="Rendre la main au pilote pour la suite de ce duel"
+                onClick={() => choisir(attaque ? { plan: 'auto', garder: true, adversaire } : { reponse: 'auto', garder: true, adversaire }, `${court(id)} : le pilote décide à nouveau contre ${court(adversaire)}`)}>
+                Pilote
+              </button>}
             </div>
           </div>
         );

@@ -2016,3 +2016,10 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Voiture (D-322, audit v1.74 point 8) : l'écran du programme de compréhension explique ce qu'il coûte. Il fait gagner des points dans la
   saison, mais la voiture de la saison suivante, moins développée, en fait perdre autant (mesure : +12 puis −13 points en moyenne).
   L'ingénieur en chef le déconseille quand le retard est faible. La simulation ne change pas.
+
+## [Choix de duel gardé, version 1.92] — 11/12/2026
+
+### Modifié
+- Course en direct (D-323, audit v1.74 point 7) : un choix du panneau de duel vaut désormais pour la suite du même duel, contre le même
+  adversaire, jusqu'à un autre choix ou au bouton « Pilote ». Avant, il fallait le redonner à chaque tour (environ 40 choix par course).
+  Le panneau prévient quand le choix gardé ne contre plus le dernier coup de l'adversaire. Rien ne change pour l'IA.

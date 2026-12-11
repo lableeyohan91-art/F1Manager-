@@ -572,18 +572,31 @@ function tirerPoids<T extends string>(f: Flux, poids: Record<T, number>): T {
   return cles[cles.length - 1]!;
 }
 
-/** D-280 : choix du panneau de duel donné pour le tour `t` (le dernier ordre de ce tour l'emporte). */
-function duelDuTour(p: Partant, t: number): OrdreCourse['duelTour'] {
-  let r: OrdreCourse['duelTour'];
-  for (const o of p.ordres ?? []) if (o.tour === t && o.duelTour) r = { ...r, ...o.duelTour };
-  return r;
+/**
+ * D-280 / D-323 : choix du panneau de duel en vigueur au tour `t` pour ce rôle. Un choix donné pour ce tour l'emporte (le dernier ordre) ;
+ * sinon, le dernier choix gardé (`garder`) contre cet `adversaire`, s'il a été donné pendant le duel en cours : le compteur de tours de
+ * duel de l'attaquant (`duelToursAttaquant`) n'a pas été remis à zéro depuis (il vaut alors au moins les tours écoulés + 1). « auto »
+ * rend la main au pilote. Fonction pure (aussi lue par l'écran pour montrer le choix gardé).
+ */
+export function choixDuelEnVigueur<R extends 'plan' | 'reponse'>(ordres: readonly OrdreCourse[] | undefined, pilote: string | undefined, role: R, t: number,
+  adversaire: string, duelToursAttaquant: number): NonNullable<OrdreCourse['duelTour']>[R] | undefined {
+  let exact: NonNullable<OrdreCourse['duelTour']>[R] | undefined, garde: OrdreCourse | undefined;
+  for (const o of ordres ?? []) {
+    const d = o.duelTour;
+    if (!d || d[role] === undefined || (pilote !== undefined && o.pilote !== pilote)) continue;
+    if (o.tour === t) exact = d[role];
+    if (d.garder && o.tour <= t && (!garde || o.tour >= garde.tour)) garde = o;
+  }
+  if (exact !== undefined) return exact;
+  if (garde && garde.duelTour!.adversaire === adversaire && duelToursAttaquant >= t - garde.tour + 1) return garde.duelTour![role];
+  return undefined;
 }
 
 /** Plan de l'attaquant : celui du joueur s'il l'a fixé, sinon le choix du pilote et du muret (même règle pour tous). */
 function choisirPlan(v: EtatVoiture, p: Partant, vd: EtatVoiture, t: number, tirage: (cle: string) => Flux): PlanDuel {
   const possible = (x: PlanDuel) => x !== 'tout_donner' || batteriePermise(p, v, DUEL2.coutToutDonner);
-  // D-280 : un choix du panneau de duel pour ce tour passe avant la consigne permanente.
-  const choix = duelDuTour(p, t)?.plan ?? p.consignes.planDuel;
+  // D-280 / D-323 : un choix du panneau de duel (ce tour, ou gardé pour ce duel) passe avant la consigne permanente.
+  const choix = choixDuelEnVigueur(p.ordres, undefined, 'plan', t, vd.id, v.duelTours ?? 0) ?? p.consignes.planDuel;
   if (choix && choix !== 'auto' && possible(choix)) return choix;
   const f = tirage(`${v.id}|P${t}`);
   // D-281 : habitude : le pilote rejoue souvent son dernier plan (s'il est encore possible ; « pression » pleine ne se rejoue pas).
@@ -608,7 +621,7 @@ function choisirPlan(v: EtatVoiture, p: Partant, vd: EtatVoiture, t: number, tir
 /** Réponse du défenseur : celle du joueur s'il l'a fixée, sinon le choix du pilote et du muret. */
 function choisirReponse(vd: EtatVoiture, pd: Partant, v: EtatVoiture, cle: string, tirage: (cle: string) => Flux, finDeCourse: boolean, t: number): ReponseDuel {
   const possible = (x: ReponseDuel) => x !== 'batterie' || batteriePermise(pd, vd, DUEL2.coutDefenseBatterie);
-  const choix = duelDuTour(pd, t)?.reponse ?? pd.consignes.reponseDuel;
+  const choix = choixDuelEnVigueur(pd.ordres, undefined, 'reponse', t, v.id, v.duelTours ?? 0) ?? pd.consignes.reponseDuel;
   if (choix && choix !== 'auto' && possible(choix)) return choix;
   const f = tirage(cle);
   // D-281 : habitude (voir choisirPlan).
