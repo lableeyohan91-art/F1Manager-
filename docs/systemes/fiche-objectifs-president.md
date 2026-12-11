@@ -1,6 +1,6 @@
 # Fiche de conception — objectifs du président sur 3, 6 et 9 saisons (D-314)
 
-Statut : **À DISCUTER** (10/12/2026). Mesure sur 10 saisons faite (§ 3 bis).
+Statut : **VALIDÉE** (porteur, 11/12/2026 : « Q1 a, Q2 top 8, Q3 ok, Q4 nouveau plan »), mise en œuvre le 11/12 (§ 6).
 
 ## 1. Intention du porteur (10/12/2026)
 
@@ -85,3 +85,25 @@ des primes sur les finances et la hiérarchie).
 2. **Palier à 3 saisons** : top 8 (recommandé, d'après les mesures), ou top 7 (ta proposition, plus dur que « pas très compliqué ») ?
 3. **Écrans** : carte en tête de **Direction** et bulle du président à la fin du tutoriel : d'accord ?
 4. **Après 9 saisons** (ou après un renvoi, une arrivée dans une autre écurie) : le président fixe un nouveau plan de 3 paliers ?
+
+## 6. Réponses du porteur et mise en œuvre (11/12/2026)
+
+Réponses : **(1) a** — prime seulement, aucune sanction ; **(2) top 8** en 3 saisons ; **(3) ok** — carte en tête de Direction et bulle
+du président ; **(4) nouveau plan** — après le 3e palier, et à l'arrivée d'un nouveau team principal (renvoi, changement d'écurie).
+
+Mise en œuvre :
+- Moteur : `src/engine/systems/economie/president.ts`. Paliers = arrondi(1 + (attendu − 1) × part), parts 0,78 / 0,33 / 0,22
+  (`PLAN_PRESIDENT`, `src/engine/balance/finances.ts`), bornés au nombre d'écuries. Audy (attendue 10e) : 8e / 4e / 3e ;
+  Cadillac (11e) : 9e / 4e / 3e ; une écurie attendue 7e : 6e / 3e / 2e ; Mercédès (1re) : 1re / 1re / 1re.
+- Le plan commence la saison de l'arrivée si elle a lieu avant la semaine 8 (avant le premier Grand Prix), sinon la suivante.
+- Jugement au bilan de janvier, juste après l'objectif annuel du propriétaire. Palier atteint → apport de la saison × 1,15 (multiplie
+  l'éventuel bonus de l'objectif annuel), **seulement si le palier demande une progression** (place meilleure que l'attendu) et si
+  l'écurie est attendue 5e ou au-delà : même garde-fou que l'objectif annuel (D-179), qui évitait d'enrichir les dynasties.
+- Mêmes règles pour le joueur et l'IA (toutes les écuries ont un plan).
+- Attribut `Finances.planPresident` (format 61, migration sans conversion : le plan est fixé à la première semaine jouée). Lu par :
+  l'apport du propriétaire (via `bonusApport`), l'écran Direction, le tutoriel.
+- Écrans : carte « Objectifs du président » en tête de Direction (paliers, échéance, « en bonne voie » / « en retard », résultat) ;
+  bulle du président, dernière étape du tutoriel, sur l'écran Direction. Pas de portrait : le président n'est pas un personnage du jeu
+  (pictogramme neutre).
+- Mesure avant/après (D-076) : `docs/rapports/campagne-p13/d314/rapport.md`.
+

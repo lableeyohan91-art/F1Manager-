@@ -210,6 +210,21 @@ export const INVESTISSEUR = { fenetreSaisons: 4, saisonsBasMin: 3, placesBas: 3,
 export const PILOTE_SOUTENU = { actif: 0, chance: 0.25, delaiApresRefus: 3, tresorerieMois: 3, ecartMin: 1, ecartMax: 4, niveauMin: 10, ecartAccepteIA: 3,
   chequeMin: 10, chequeMax: 25, sponsorMin: 20, sponsorMax: 35, dureeSponsor: 5, dureeGarantie: 3, salaireParValeur: 0.6 };
 export const OBJECTIF_PROPRIETAIRE = { progressionPlaces: 1, bonusApport: 0.15, placeMinBonus: 5 };
+/**
+ * D-314 — plan du président (objectifs à 3, 6 et 9 saisons). À l'arrivée d'un team principal (joueur ou IA, mêmes règles), le président
+ * fixe trois paliers au championnat constructeurs. Palier = arrondi(1 + (rang attendu − 1) × `part`) : la part de l'écart à la première
+ * place que l'écurie peut encore avoir au bout de `saisons` saisons (Audy, attendue 10e : 8e, 4e, 3e ; mesures de la fiche § 3 bis).
+ * Effet (porteur, 11/12, option a) : un palier atteint majore l'apport du propriétaire de la saison suivante de `bonusApport` (sans
+ * unité, multiplie l'éventuel bonus de l'objectif annuel) ; manqué, aucune sanction (le renvoi reste l'affaire du conseil). Comme pour
+ * l'objectif annuel, pas de prime sans progression (palier au moins aussi bon que l'attendu) ni pour une écurie attendue avant la
+ * `OBJECTIF_PROPRIETAIRE.placeMinBonus`e place (dynasties). Un team principal arrivé après la semaine `semaineLimite` commence son plan
+ * à la saison suivante. Après le 3e palier, un nouveau plan (porteur, 11/12).
+ */
+export const PLAN_PRESIDENT = {
+  paliers: [{ saisons: 3, part: 0.78 }, { saisons: 6, part: 0.33 }, { saisons: 9, part: 0.22 }],
+  bonusApport: 0.15,
+  semaineLimite: 8,
+};
 /** Rachat : types de repreneurs (poids), apport annuel de base (M€, fourchette), part de la dette effacée, chance de changer de team principal. */
 export const REPRENEURS: Record<string, { poids: number; apportMin: number; apportMax: number }> = {
   constructeur: { poids: 2, apportMin: 100, apportMax: 200 },

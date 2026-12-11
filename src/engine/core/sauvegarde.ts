@@ -460,6 +460,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // D-302 : ingénieurs de piste (poste, Ecurie.binomes et table « binomes », facultatifs) : rien à convertir ; le système des ingénieurs
   // de piste recrute ceux qui manquent dès la première semaine jouée, l'IA les affecte, le joueur est prévenu pour son écurie.
   59: (m) => ({ ...m, versionFormat: 60 }),
+  // D-314 : plan du président (Finances.planPresident, facultatif) : rien à convertir ; le système du président fixe le plan de chaque
+  // team principal dès la première semaine jouée (premier palier : fin de la saison + 2, ou + 3 après la semaine PLAN_PRESIDENT.semaineLimite).
+  60: (m) => ({ ...m, versionFormat: 61 }),
 };
 
 export function serialiser(monde: Monde): string {

@@ -1222,6 +1222,8 @@ export interface Finances {
   objectifProprietaire?: { annee: number; place: number; depart?: number };
   /** D-179 : objectif atteint → apport de la saison `annee` multiplié par `facteur`. */
   bonusApport?: { annee: number; facteur: number };
+  /** D-314 : plan du président pour le team principal `personne` (rang attendu à son arrivée, trois paliers jugés en fin de saison `annee`). */
+  planPresident?: { personne: string; debut: number; attendu: number; paliers: { annee: number; place: number; rang?: number; resultat?: 'atteint' | 'manque'; prime?: boolean }[] };
   /** Levier B (prototype) : dernière offre de pilote soutenu (contrat jusqu'à `jusqua`, ou refus l'année `refus`). */
   piloteSoutenu?: { jusqua?: number; refus?: number; pilote?: string; debut?: number; montant?: number };
   /** Audit 5.12 : fait d'entrée dans la dernière crise (cause des suites). */

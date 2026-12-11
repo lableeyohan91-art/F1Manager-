@@ -26,6 +26,7 @@ import { SOUFFLERIE } from '../../balance/monoplaces';
 import { INSTALLATIONS_COUT } from '../../balance/capacites';
 import { SEMAINE_NEGOCIATIONS } from '../../balance/contrats';
 import { ajouterEvenement } from '../../core/evenements';
+import { jugerPlanPresident, systemePresident } from './president';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
 import { tirageLocal, type Moteur, type Systeme } from '../../core/moteur';
 import { comptesVides, totalDepenses, totalPlafonne, totalRecettes } from '../../model/finances';
@@ -597,6 +598,7 @@ export const systemeEconomieAnnuelle: Systeme = {
       evaluerTeamPrincipal(monde, e);
       verifierLassitude(monde, e, fi, rangAttendu(monde, e.id));
       objectifProprietaire(monde, e, fi);
+      jugerPlanPresident(monde, e, fi);
       verifierInvestisseur(monde, e, fi);
     }
     // Un team principal remercié est remplacé avant de bâtir le budget.
@@ -648,7 +650,7 @@ export const systemeConseil: Systeme = {
 /** À installer AVANT les systèmes de la saison (le budget doit exister avant le développement d'intersaison). */
 export function installerEconomie(moteur: Moteur): Moteur {
   moteur.commandes.enregistrer(commandeEffectif).enregistrer(commandeChantier).enregistrer(commandeReduction);
-  return moteur.ajouterSysteme(systemeEconomieAnnuelle).ajouterSysteme(systemeComptabilite).ajouterSysteme(systemeConseil).ajouterSysteme(systemeCapacites);
+  return moteur.ajouterSysteme(systemeEconomieAnnuelle).ajouterSysteme(systemeComptabilite).ajouterSysteme(systemeConseil).ajouterSysteme(systemePresident).ajouterSysteme(systemeCapacites);
 }
 
 

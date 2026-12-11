@@ -3,11 +3,11 @@ import { useState } from 'preact/hooks';
 import {
   projets,
   budgetMaxJoueur, budgetDeveloppementUtile, detailBudgetPieces, reserveConseillee, candidatsPresidence, previsionFinances, coutChantier, economieReduction, coutImmediat, coutParPersonne, departementDe, DEPARTEMENTS_REGLABLES, niveauRecrues, type Installation, copierMonde, ecuriesActives, profilTechnique, DOMAINES_DELEGATION, equipeStands, estDelegue, federation, financesDe, plafond, programmes,
-  propositions, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
+  planPresident, propositions, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
 } from '../../engine';
 import { DOMAINES, LISTE_DOMAINES, ORIENTATIONS, PROGRAMMES } from '../../engine/balance/technique';
 import { ORIENTATIONS_STANDS } from '../../engine/balance/stands';
-import { COUT_INFRASTRUCTURE, DEVELOPPEMENT_MINIMUM, INVESTISSEMENT_ANNUEL_MAX, OBJECTIF_PROPRIETAIRE } from '../../engine/balance/finances';
+import { COUT_INFRASTRUCTURE, DEVELOPPEMENT_MINIMUM, INVESTISSEMENT_ANNUEL_MAX, OBJECTIF_PROPRIETAIRE, PLAN_PRESIDENT } from '../../engine/balance/finances';
 import { INSTALLATIONS_COUT, RECRUTEMENT_DEPARTEMENT } from '../../engine/balance/capacites';
 import { RESERVE_CASSES } from '../../engine/balance/monoplaces';
 import { exporter, importer } from '../../platform/navigateur/stockage';
@@ -272,7 +272,7 @@ export function EcranFinances({ partie, nav }: { partie: Partie; nav: Navigation
               return rang ? `actuellement ${rang}e, ${rang <= fi.objectifProprietaire!.place ? 'en bonne voie' : 'en retard'}` : 'saison pas encore commencée';
             })()} · s'il est atteint en fin de saison, il augmente son apport de {Math.round(100 * OBJECTIF_PROPRIETAIRE.bonusApport)} % la saison suivante</span></p>
         )}
-        {fi.bonusApport?.annee === m.date.annee && <p class="retour">Objectif de l'an dernier atteint : apport du propriétaire majoré de {Math.round(100 * (fi.bonusApport.facteur - 1))} % cette saison.</p>}
+        {fi.bonusApport?.annee === m.date.annee && <p class="retour">Objectif atteint l'an dernier : apport du propriétaire majoré de {Math.round(100 * (fi.bonusApport.facteur - 1))} % cette saison.</p>}
       </div>
       <Previsions m={m} ecurie={e.id} />
       <Sponsors partie={partie} nav={nav} />
@@ -355,6 +355,43 @@ export function EcranChampionnat({ partie }: { partie: Partie }) {
 
 /* ------------------------------------------------------------------ Direction */
 
+/** D-314 : objectifs du président (paliers à 3, 6 et 9 saisons), en tête de l'écran Direction. */
+function PlanPresident({ m, ecurie }: { m: Monde; ecurie: string }) {
+  const plan = planPresident(m, ecurie);
+  const sc = saisonCourante(m);
+  const commencee = grandsPrix(m).some((g) => g.saison === m.date.annee && g.termine);
+  const rang = sc && commencee ? sc.constructeurs.findIndex((x) => x.ecurie === ecurie) + 1 : 0;
+  const place = (x: number) => (x === 1 ? 'champion' : `${x}e ou mieux`);
+  const prochain = plan?.paliers.find((x) => !x.resultat);
+  const sansPrime = plan && plan.attendu < OBJECTIF_PROPRIETAIRE.placeMinBonus;
+  return (
+    <div class="carte" data-visite="plan-president">
+      <h3>Objectifs du président</h3>
+      {!plan ? <p class="muted">Le président fixera son plan à la fin de la semaine.</p> : (
+        <>
+          <p class="muted petit">Plan fixé à votre arrivée, d'après les moyens de l'écurie (attendue {plan.attendu}e). Classement des constructeurs en fin de saison.</p>
+          <ul class="liste">
+            {plan.paliers.map((x, i) => (
+              <li key={i}>
+                <strong>Fin {x.annee}</strong> : {place(x.place)}
+                <span class={x.resultat ? 'petit' : 'petit muted'} style={x.resultat ? { color: x.resultat === 'atteint' ? 'var(--green)' : 'var(--danger)' } : undefined}> · {
+                  x.resultat === 'atteint' ? `atteint (${x.rang}e)${x.prime ? ', prime versée' : ''}`
+                    : x.resultat === 'manque' ? `manqué (${x.rang}e)`
+                      : x === prochain ? (m.date.annee < plan.debut ? `à partir de la saison ${plan.debut}` : rang ? `actuellement ${rang}e, ${rang <= x.place ? 'en bonne voie' : 'en retard'}` : 'saison pas encore commencée')
+                        : 'à venir'
+                }</span>
+              </li>
+            ))}
+          </ul>
+          <p class="muted petit">{sansPrime
+            ? 'Votre écurie est attendue en haut de la grille : le président attend que vous teniez ce rang, sans prime.'
+            : `Chaque palier atteint augmente l'apport du propriétaire de ${Math.round(100 * PLAN_PRESIDENT.bonusApport)} % la saison suivante.`} Un palier manqué n'entraîne pas de sanction : c'est le conseil qui juge vos résultats chaque saison. Après le dernier palier, le président fixe un nouveau plan.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function EcranDirection({ partie, nav }: { partie: Partie; nav: Navigation }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
@@ -368,6 +405,7 @@ export function EcranDirection({ partie, nav }: { partie: Partie; nav: Navigatio
   return (
     <>
       {msg && <div class="carte retour" role="status">{msg}</div>}
+      <PlanPresident m={m} ecurie={e.id} />
       <div class="carte">
         <h3>Délégations</h3>
         <p class="muted petit">Un domaine délégué est décidé par votre équipe, avec exactement les règles des écuries de l’IA. Vous pouvez reprendre la main à tout moment.</p>

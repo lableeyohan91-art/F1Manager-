@@ -1,0 +1,173 @@
+APEX Manager v1.74 – Audit complet en une seule campagne : course + développement (Audy, testeur Claude, 09/12/2026)
+
+CE QUI A ÉTÉ FAIT
+- Version testée : v1.74 (commit 7a926ca du 09/12, la plus récente). 33 versions depuis le dernier audit (v1.41 du 04/12).
+- Même méthode que les audits v1.41, mêmes scripts (mis à jour), pour pouvoir comparer :
+  * COURSE : 3 saisons avec Audy, chaque course jouée en « Jouer la course », tour par tour, avec ce que l'écran montre.
+    4 graines (7, 11, 23, 31) = 240 Grands Prix, 480 courses-pilote. Nouveau : j'utilise le panneau de duel (je regarde ce que
+    l'adversaire a joué au tour d'avant et je choisis ce qui le contre). Chaque course est comparée à elle-même (simulée, menée par
+    l'IA, jouée sans rien toucher, et jouée sans chaque famille de décisions). Variantes : C = « Légère » dès le départ (2 graines),
+    B = l'allure suit l'affichage « → arrivée » (1 graine).
+  * DÉVELOPPEMENT : 108 carrières de 10 saisons (graines 1 à 12 × 9 façons de jouer), semaine par semaine, avec les commandes des boutons.
+    P passif · D délégué au directeur technique · A suit l'assistant · J mon jeu réfléchi (évolutions normales, recherche, réserve
+    d'argent) · JC = J + programme de compréhension · J0 = J sans recherche · JX = J tout en ambitieuse · JXC = JX + programme ·
+    JA = J ambitieuse seulement si la chance affichée ≥ 60 %.
+  * Plus des vérifications ciblées dans le code et des traces pas à pas pour chaque anomalie.
+- Limites : parties simulées par script (pas jouées à la main à l'écran) ; qualifications laissées au stratège ; recrutement et
+  installations par défaut ; 12 graines par façon de jouer (moins que les 30 du dernier audit : les écarts de moins de ~80 points
+  sur 10 saisons ne sont pas significatifs).
+
+VERDICT EN UNE PHRASE
+Le jeu a nettement mûri depuis la v1.41 : le bug des projections est corrigé, « Légère toute la course » ne gagne plus, les casses se
+réparent, la compréhension de la voiture est plafonnée, et les choix du joueur pèsent deux fois plus qu'avant. Mais trois problèmes de
+fond restent : (1) l'évolution ambitieuse est toujours LA bonne réponse alors que l'écran dit le contraire, si bien que le directeur
+technique délégué bat un joueur réfléchi 9 fois sur 12 ; (2) le joueur qui suit l'assistant se fait renvoyer une fois sur deux, le
+passif jamais ; (3) deux bugs : le budget de pièces repasse sous zéro en fin d'année, et un objectif de propriétaire impossible (« 13e »
+sur 11 écuries).
+
+====================================================================
+0. CE QUI EST CORRIGÉ DEPUIS LA v1.41 (vérifié)
+✔ Projections qui usaient les vrais pneus (bug n° 1 du bilan course) : corrigé. La même projection répétée 4 fois donne 4 fois le même
+  résultat, une option identique à la consigne en cours affiche 0 s, les écarts affichés sont réalistes (1 à 12 s, plus 200 s).
+  La course regardée est exactement la course comptée : 240/240.
+✔ « Légère dès le départ » ne gagne plus : la variante C finit 0,36 place DERRIÈRE l'IA (elle était 0,6 place devant en v1.41).
+✔ Casses : elles se réparent (réserve protégée de 1 M€). En v1.41, 27 carrières sur 30 avaient des pièces cassées jamais remplacées.
+✔ Compréhension de la voiture : déficit plafonné (max 5,0 points l'année d'une réforme), estimation de l'ingénieur juste (erreur moyenne
+  0,5 point), message clair (« environ 3 dixièmes au tour à récupérer »).
+✔ La façon de jouer compte plus : sur 12 graines × 6 façons raisonnables, la graine explique 36 % des écarts de points (43 % en v1.41)
+  et la façon de jouer 18 % (8 % en v1.41).
+✔ Carburant « Pousser » en fin de course : a maintenant un petit effet (+0,2 place par ordre).
+✔ Météo : la pluie est moins fréquente et moins chaotique (18 GP sur 240 avec de la pluie).
+✔ Le plan simple n'explique plus le handicap de l'écurie du joueur en course simulée (couper le plan simple ne change rien, voir 3c).
+
+====================================================================
+1. COURSE (3 saisons × 4 graines, place moyenne par pilote et par course ; points cumulés d'Audy)
+                                    v1.74            (v1.41 corrigée, pour mémoire)
+Jouer la course sans rien toucher   16,58 (246 pts)  16,52
+Simuler la course                   16,46 (244 pts)  16,32
+L'IA mène les courses               16,14 (266 pts)  15,67
+Joué activement (ma façon)          15,84 (282 pts)  15,57
+Variantes : C « Légère » dès le départ 17,31 contre 16,95 pour l'IA (−0,36) ; B allure qui suit « → arrivée » 17,45 contre 17,13 (−0,32).
+
+Lecture :
+- Jouer activement rapporte 0,74 place par course sur « jouer sans rien toucher » et 0,30 sur l'IA (+6 % de points). C'est le même
+  niveau qu'en v1.41 : les nouveautés ont déplacé les gains, sans les augmenter.
+- Audy est faible en course : 11e des constructeurs dans 7 saisons sur 12 (0 à 14 points), sauf la graine 31 (111 et 99 points).
+
+Ce qui rapporte (places gagnées par course-pilote, quand la décision a servi) :
++ Choisir le plan que l'écran annonce le plus rapide au lieu du plan recommandé : +0,91 place. Le plan recommandé n'est PAS le plus
+  rapide affiché dans 52 % des cas (187 sur 360 ; 39 % en v1.41). C'est le gain le plus facile du jeu, en un clic, sans réflexion :
+  le stratège recommande un plan que son propre écran annonce plus lent une fois sur deux.
++ Rentrer sous voiture de sécurité / VSC : +0,67 place (+59 points sur 12 saisons). Toujours une vraie décision.
++ Panneau de duel (lire l'adversaire) : +0,32 place par course, +35 points. Le développeur mesurait 0,42 : cohérent. MAIS il faut
+  répondre à chaque tour de duel : 37 choix par course, dont 94 % ne changent rien (8 433 sur 8 951). Une course jouée sérieusement,
+  c'est 68 ordres (29 en v1.41).
++ Attaque forte en duel : +0,32 place. Avancer l'arrêt après la falaise : +0,38. Allure dans le dernier relais : +0,21.
+
+Ce qui ne sert à rien ou fait perdre :
+- Batterie : « récupération » à 10 tours de la fin −0,08 place, « Dépense » à 3 tours +0,15 ; au total −0,09 place par course.
+  Toujours pas un levier (objectif reconnu non atteint par le développeur, D-268).
+- Changer l'aileron abîmé : −0,73 place en moyenne (−1,1 par ordre). Choix du porteur de ne pas afficher la rentabilité : je le
+  maintiens comme piège pour un joueur moyen, la case « changer » ressemble à une évidence.
+
+====================================================================
+2. DÉVELOPPEMENT (10 saisons × 12 graines, points constructeurs cumulés d'Audy)
+Façon de jouer          | moy. (médiane) | pire / meilleure | bat le délégué | renvoyé | v1.41 (moy.)
+P  Passif               |     3   (2)    |    0 / 8         |  0/12          |  0/12   |   23
+D  Délégué au DT        |   613 (469)    |  181 / 1513      |   –            |  0/12   |  577
+A  Suit l'assistant     |   289 (262)    |  145 / 449       |  2/12          |  6/12   |  416
+J  Mon jeu réfléchi     |   384 (308)    |  144 / 774       |  3/12          |  2/12   |  571
+JC J + programme compr. |   345 (315)    |  109 / 789       |  1/12          |  2/12   |   –
+J0 J sans recherche     |   325 (301)    |  174 / 734       |  4/12          |  4/12   |  446
+JX Tout en ambitieuse   |   735 (680)    |  230 / 1774      |  8/12          |  1/12   |  869
+JXC JX + programme      |   720 (663)    |  215 / 1354      |  8/12          |  1/12   |   –
+JA Ambitieuse si ≥ 60 % |   464 (321)    |  240 / 1023      |  4/12          |  2/12   |   –
+(Graines différentes de la v1.41 : comparer les écarts, pas les valeurs absolues.)
+
+2a. L'ÉVOLUTION AMBITIEUSE GAGNE TOUJOURS, ET L'ÉCRAN DIT LE CONTRAIRE (problème n° 1)
+- Tout en ambitieuse (JX) bat mon jeu réfléchi de +351 points, 10 graines sur 12. En v1.41 : +353, 9 sur 10. La correction D-273
+  (×2,3 dans un règlement neuf, ×1,3 dans un règlement mûr) n'a rien changé au résultat.
+- Le directeur technique délégué lance 40 % de ses projets en ambitieuse (3,9 sur 9,9 par saison) et bat mon jeu de 229 points,
+  9 graines sur 12. En v1.41, mon jeu faisait jeu égal avec lui (15/30). Un joueur qui lit l'écran et fait les choix « raisonnables »
+  fait donc moins bien que s'il déléguait.
+- Pourquoi l'écran trompe : il annonce l'espérance d'une ambitieuse ≈ ×1,0 (chance moyenne 55 % × réussite + déception ×0,3) pour un
+  projet 2 fois plus long et 2 fois plus cher, donc « moins bien qu'une normale ». En vrai, une ambitieuse montée rapporte 2,2 fois une
+  normale (0,127 contre 0,057 % du tour) et, par jour de conception, 11 % de plus (1,70 contre 1,53 ‰).
+- Causes probables (lues dans le code, conception.ts ~517) : le gain est une part de l'écart à la meilleure pièce mesuré À LA FIN du
+  projet ; un projet 2 fois plus long trouve un écart plus grand (les autres ont progressé entre-temps). Et une ambitieuse ne demande
+  qu'UNE fabrication pour un gros gain, au lieu de deux fabrications pour deux petits : avec un budget de pièces toujours à sec
+  (fin de saison ≈ 0 M€), c'est décisif.
+- À faire : soit l'écran annonce la vraie espérance (gain par million, fabrication comprise), soit le calcul de l'ambitieuse se base
+  sur l'écart au lancement. Aujourd'hui c'est une « astuce » que seul le joueur qui teste découvre, et le DT la connaît.
+
+2b. L'ASSISTANT FAIT RENVOYER (problème n° 2)
+- Le joueur qui suit l'assistant est renvoyé 6 fois sur 12 (2033 à 2035). Le mécanisme : l'assistant ne pousse jamais vers la
+  recherche ni vers le prochain règlement ; à la réforme de 2031, la voiture passe de 6e à 11e, Audy finit 11e deux saisons de suite,
+  le conseil attend 8e (moyenne des rangs depuis l'arrivée, D-273) → avertissement → renvoi.
+- Le passif, lui, n'est JAMAIS renvoyé, avec 3 points en 10 saisons : sa voiture a toujours été 11e, donc « 11e attendu ». Le porteur
+  a refusé un objectif minimal pour le passif (D-273, 4-b) ; je signale quand même l'incohérence vue par un joueur : ne rien faire est
+  plus sûr pour sa place que suivre les conseils du jeu.
+- À faire : que l'assistant parle de la recherche (au moins quand un règlement est annoncé), ou que le conseil tienne compte d'une
+  réforme subie la 1re saison qui suit.
+
+2c. LE RESTE DU DÉVELOPPEMENT
+- La voiture progresse : mon jeu (J) passe de 8e à 7e en vitesse et l'écart à la meilleure voiture fond de 3,9 à 2,4 points ; JX va
+  jusqu'à 4e (écart 0,6). Mais Audy reste 9e en moyenne au championnat ; 3 titres en 108 carrières (une fois chacun pour D, JX et JXC).
+- Recherche : moins rentable qu'avant. J contre J0 : +59 points en moyenne mais médiane −9, J devant seulement 5 fois sur 12
+  (+125 en v1.41). Sa vraie utilité est d'éviter l'effondrement à la réforme (voir 2b), pas de gagner des points.
+- Programme de compréhension (nouveau) : il fait fondre le déficit plus vite (1,4 → 1,1 point à mi-saison), mais coûte 40 % de la
+  soufflerie et 0,15 M€ par semaine. Résultat : −39 points (JC contre J), aucun gain avec les ambitieuses (JXC contre JX : −15).
+  Le levier existe enfin, mais il ne paie pas : à recaler ou à mieux expliquer (quand vaut-il le coup ?).
+- Effet prévu contre obtenu : châssis et suspensions ×0,92 (bien), aéro ×0,68. L'aéro rapporte en vrai environ 2/3 de ce qui est
+  annoncé. En v1.41 c'était l'inverse (×1,30) : la correction 1.50 (soufflerie et CFD comptées) est allée trop loin, ou bien elle
+  compare l'efficacité conçue alors que je compare le gain réellement monté sur la voiture. À vérifier par le développeur.
+- 62 % des versions conçues ne sont jamais fabriquées (61 % en v1.41) : le budget de pièces ne suit pas le rythme de conception.
+
+====================================================================
+3. BUGS ET ANOMALIES
+3a. BUDGET DE PIÈCES NÉGATIF EN FIN D'ANNÉE (la correction D-277 ne tient pas)
+- 70 saisons sur 120 de mon jeu finissent avec un budget libre négatif (jusqu'à −5 M€), 36/120 pour l'assistant, 63/120 pour JX ;
+  jamais pour le passif. Le joueur n'a rien décidé pour ça.
+- Trace (graine 10, 2035) : semaine 1, le budget utile est retenu à 77,9 M€ ; semaine 2, le budget passe à 87,8 M€ ; je dépense sur
+  cette base ; semaine 49, −1,8 M€ sans aucun événement visible ; semaine 51, la place sous le plafond baisse (84,4 M€) → −5,0 M€.
+- Cause : depenses.ts, utileDeLAnnee (~l. 88) retient la valeur de la SEMAINE 1, avant la hausse de budget de la semaine 2. Tout
+  ce qui dépasse cette première valeur n'est pas protégé et peut être repris en fin d'année quand les frais fixes augmentent.
+- À faire : retenir le budget utile après la fixation du budget de l'année (ou à chaque hausse décidée), et afficher la baisse au
+  joueur quand elle arrive.
+
+3b. OBJECTIF IMPOSSIBLE DU NOUVEAU PROPRIÉTAIRE
+- Message vu : « Le nouveau propriétaire de Audy vous met à l'épreuve : finir 13e ou mieux en 2036 », alors qu'il y a 11 écuries.
+- Cause : economie/crises.ts (~l. 166), objectif = max(1, attendu + marge, …) sans plafond au nombre d'écuries. Correction simple :
+  borner à 11 (ou ne pas fixer d'objectif si l'écurie est déjà dernière attendue).
+
+3c. L'ÉCURIE DU JOUEUR FINIT ENCORE DERRIÈRE SA VITESSE EN COURSE SIMULÉE
+- Dans les 108 carrières, Audy finit 2,5 places plus loin que les autres écuries à vitesse de voiture égale ; les écuries de l'IA sont
+  entre −1,2 et +1,0 (effet des pilotes).
+- Contre-épreuve (2 graines × 4 saisons, sans rien décider) : Audy menée par l'IA +0,8 place ; Audy au joueur +1,9 ; Audy au joueur sans
+  le plan simple +2,0. Le handicap d'environ 1 place par course existe toujours, et ce n'est plus le plan simple. Cause non trouvée :
+  à chercher dans ce que l'IA fait pour ses propres écuries et pas pour celle du joueur (qualifications, muret, réglages).
+
+====================================================================
+4. ÉQUILIBRE DU MONDE (carrières déléguées)
+- 5,5 écuries différentes gagnent au moins un GP par saison (objectif du développeur : 2 à 5) ; 5,3 champions différents en 10 saisons.
+  Le développeur le sait déjà (« grille trop serrée », lot 4) : je confirme.
+- La voiture de sécurité sort dans 65 % des courses (155 GP sur 240) : inchangé, choix du porteur.
+
+====================================================================
+5. PISTES, DANS L'ORDRE
+1. Ambitieuse : rendre l'écran honnête (gain par million, fabrication comprise) ou baser le gain sur l'écart au lancement. Tant que ce
+   n'est pas fait, le jeu récompense celui qui ignore l'écran.
+2. Budget de pièces : retenir le budget utile après sa fixation (3a). Bug simple, effet visible (budget négatif sans décision).
+3. Objectif du propriétaire borné à 11 (3b). Une ligne.
+4. Assistant : parler de la recherche et du prochain règlement (2b), sinon suivre les conseils fait renvoyer une fois sur deux.
+5. Plan recommandé : que le stratège recommande le plan qu'il annonce le plus rapide, ou qu'il explique pourquoi (une fois sur deux,
+   le meilleur plan affiché n'est pas le recommandé : +0,9 place par course en un clic).
+6. Handicap de l'écurie du joueur en course simulée (3c) : chercher la cause restante (≈ 1 place par course).
+7. Panneau de duel : utile (+0,3 place) mais très demandeur (37 choix par course, 94 % sans effet). Réserver le panneau aux duels où
+   une place se joue vraiment, ou garder le dernier choix d'un tour à l'autre.
+8. Programme de compréhension : le recaler ou dire quand il vaut le coup ; aujourd'hui il fait perdre des points.
+9. Effet prévu de l'aéro : vérifier pourquoi le gain monté ne fait que 2/3 de l'annonce.
+10. Batterie : toujours sans effet utile ; à trancher (vrai rôle ou retrait).
+
+Fichiers : apex-audit/v174/ (scripts dev74.mts, jouer74.mts, analyse-dev.mjs, analyse-course.mjs, residu.mjs, ecurie-joueur.mts,
+résultats bruts analyse-dev.txt et analyse-course.txt, archive resultats.tar.gz).

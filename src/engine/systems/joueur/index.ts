@@ -9,6 +9,7 @@
  * - Licenciement par le conseil (D-089) : la partie est terminée (la suite en phase 14).
  */
 
+import { assurerPlanPresident } from '../economie/president';
 import { etatPreparationMoteur, generationAnnoncee, motoristeDeUsine } from '../monoplaces/moteur-reforme';
 import { GENERATIONS_MOTEUR } from '../../balance/monoplaces';
 import { penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
@@ -141,6 +142,8 @@ export const commandePrendreEcurie: DefinitionCommande = {
     const eq = equipeStands(monde, e.id);
     if (eq) eq.delegation = DELEGATION_STANDS_DEFAUT;
     monde.joueur = { personne: p.id, ecurie: e.id, depuis: { ...monde.date }, etat: 'actif', saisons: [], carriere: [{ ecurie: e.id, debut: annee }], ...(baquet ? { baquet } : {}) };
+    // D-314 : le président fixe son plan dès la prise de fonction (le tutoriel et l'écran Direction l'affichent).
+    assurerPlanPresident(monde, e);
   },
 };
 

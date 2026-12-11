@@ -164,7 +164,8 @@ export function racheter(monde: Monde, e: Ecurie, fi: Finances, motif: 'administ
     // D-220 : au plus CONSEIL.progressionMaxAvertissement places de mieux que le dernier classement.
     const derniere = (Object.values(table(monde, TABLES.saisons)) as unknown as { annee: number; termine?: boolean; constructeurs: { ecurie: string }[] }[]).filter((s) => s.termine).sort((a, b) => b.annee - a.annee)[0];
     const rangActuel = derniere ? derniere.constructeurs.findIndex((c) => c.ecurie === e.id) + 1 : 0;
-    const objectif = Math.max(1, attendu + CONSEIL.margeAvertissement, rangActuel ? rangActuel - CONSEIL.progressionMaxAvertissement : 1);
+    // Audit v1.74 (3b) : jamais au-delà du nombre d'écuries (« finir 13e » sur 11 écuries).
+    const objectif = Math.min(ecuriesActives(monde).length, Math.max(1, attendu + CONSEIL.margeAvertissement, rangActuel ? rangActuel - CONSEIL.progressionMaxAvertissement : 1));
     const annee = monde.date.semaine <= 1 ? monde.date.annee : monde.date.annee + 1;
     e.avertissementConseil = { annee, objectif, personne: tp.id };
     ajouterEvenement(monde, {

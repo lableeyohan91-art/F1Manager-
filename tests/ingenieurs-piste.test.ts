@@ -139,7 +139,7 @@ describe('D-302 — ingénieurs de piste', () => {
     delete t.binomes;
     f.entete.versionFormat = 59; f.monde.versionFormat = 59;
     const v = deserialiser(JSON.stringify(f));
-    expect(v.versionFormat).toBe(60);
+    expect(v.versionFormat).toBeGreaterThanOrEqual(60);
     moteur.avancerUneSemaine(v);
     for (const e of ecuriesActives(v)) expect(ingenieursPiste(v, e.id)).toHaveLength(2);
     expect(verifierCoherence(v)).toEqual([]);
