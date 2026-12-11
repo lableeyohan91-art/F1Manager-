@@ -1988,3 +1988,16 @@ Rien ne change dans la simulation (même monde qu'en 1.86). Format de sauvegarde
   Les cartes « 1 arrêt » et « 2 arrêts » montrent les meilleures selon ce calcul.
 
 Rien ne change dans la simulation (même monde qu'en 1.87). Format de sauvegarde inchangé.
+
+## [Raison du stratège et budget moteurs, version 1.89] — 11/12/2026
+
+### Ajouté
+- **Le stratège dit pourquoi il recommande son plan (D-320, audit v1.74 point 5)** : quand sa recommandation n'est pas la plus
+  rapide affichée, la carte explique ce qui l'a décidé. Ce peut être le plan de l'autre voiture de l'écurie, un choix offensif ou
+  prudent de l'écurie, un départ en pneus durs depuis le fond de grille, ou son appréciation de la course (un stratège plus compétent
+  se trompe moins). Son choix ne change pas : c'est la même règle pour toutes les écuries.
+- **Alerte sur le budget des moteurs (D-320, audit v1.74 point 2)** : les moteurs, parties électriques et boîtes au-delà du quota
+  sont payés même quand le budget de pièces est vide. Une alerte prévient désormais quand le budget de pièces restant ne couvre plus
+  les remplacements estimés d'ici la fin de la saison. L'estimation suppose une usure moyenne, sans accident.
+
+Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde inchangé.

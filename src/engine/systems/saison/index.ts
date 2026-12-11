@@ -44,7 +44,7 @@ import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, coutRelais, facteurU
 import { AFFICHAGE_TRAFIC, ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, STRATEGIES_VARIEES, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS, QUALIF_CHRONO } from '../../balance/course';
 import { victoireSurprise } from './chronique';
 import { debutSeanceS, geneAttendue, humiditesQualif, qualifierChrono, type FenetrePiste, type ResultatQualif } from './qualif-chrono';
-import { apresEssais, choisirStrategie, dotation, objectifChampionnat, philosophie } from './trains';
+import { apresEssais, choisirStrategie, type RaisonStrategie, dotation, objectifChampionnat, philosophie } from './trains';
 import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, tirerAverses, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
 import { commandeBinome, systemeIngenieursPiste } from '../humain/ingenieurs-piste';
@@ -296,7 +296,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const st = strateges.get(e.id)!;
     const f = tirageLocal(monde, 'course', gp.id, p.id);
     const consignes = e.consignesCourse?.[p.id] ?? CONSIGNES_NEUTRES;
-    let piste: { strategie: ReturnType<typeof meilleureStrategie>; fReel: number; eq: EquipeArret | undefined; fEstime: number; imposee?: boolean; perteArret: number };
+    let piste: { strategie: ReturnType<typeof meilleureStrategie>; fReel: number; eq: EquipeArret | undefined; fEstime: number; imposee?: boolean; perteArret: number; raison?: RaisonStrategie };
     {
       const eq = table(monde, TABLES.equipesStands)[`stands_${e.id}`] as unknown as EquipeArret | undefined;
       const fReel = facteurUsure(circuit, p.competences['gestionPneus'] ?? NOTE_DEFAUT, voitureDe(monde, e.id).gestionPneus, consignes, mois);
@@ -421,9 +421,11 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
         const b = planEcurie ? base.get(c.e.id) : undefined;
         const meme = b ? possibles.find((x) => x.composes.join() === b.join()) : undefined;
         let choix = meme && possibles[0] && ((meme.cout - possibles[0].cout) / 100) * tempsS <= STRATEGIES_VARIEES.separationS ? meme : undefined;
+        // D-320 : raison du choix, montrée au joueur quand la recommandation n'est pas la plus rapide affichée.
+        const sortie: { raison?: RaisonStrategie } = choix ? { raison: 'plan-ecurie' } : {};
         choix ??= choisirStrategie(possibles, { philosophie: philo.get(c.e.id)!, place: grille.indexOf(c.p.id) + 1, facilite, erreur: c.st.bruit / EVALUATION.bruitBase, tempsTourS: tempsS },
-          tirageLocal(monde, 'strategie.choix', gp.id, c.p.id)) ?? undefined;
-        if (choix) { c.piste!.strategie = choix; if (!base.has(c.e.id)) base.set(c.e.id, choix.composes); }
+          tirageLocal(monde, 'strategie.choix', gp.id, c.p.id), sortie) ?? undefined;
+        if (choix) { c.piste!.strategie = choix; if (sortie.raison) c.piste!.raison = sortie.raison; if (!base.has(c.e.id)) base.set(c.e.id, choix.composes); }
       }
     }
     const fab = tirageLocal(monde, 'course.abandonTour', gp.id);
@@ -459,7 +461,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       // Phase 13e : ordres donnés en direct par le joueur (arrêt, consignes), au tour où ils s'appliquent.
       ...(gp.direct?.ordres.some((o) => o.pilote === c.p.id) ? { ordres: gp.direct.ordres.filter((o) => o.pilote === c.p.id) } : {}),
       pIncidentTour: c.pIncBase / tours, incidentDepart: CONSIGNES.conduite[c.consignes.conduite].incident,
-      ...(c.piste!.imposee ? { strategieImposee: true } : {}), ...(avecTrains ? { trains: trainsCourse[c.p.id] ?? [] } : {}),
+      ...(c.piste!.imposee ? { strategieImposee: true } : {}), ...(c.piste!.raison ? { raisonStrategie: c.piste!.raison } : {}), ...(avecTrains ? { trains: trainsCourse[c.p.id] ?? [] } : {}),
       ...(consignesEquipe.some((x) => x.ecurie === c.e.id && x.priorite) ? { pDesobeir: probaDesobeir(monde, c.p, c.e.id) } : {}),
       pluiePilote: c.p.competences['pluie'] ?? NOTE_DEFAUT,
       ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? NOTE_DEFAUT, condition: c.p.competences['condition'] ?? NOTE_DEFAUT, sangFroid: c.p.traits['sangFroid'] ?? NOTE_DEFAUT, risque: c.p.traits['risque'] ?? NOTE_DEFAUT,

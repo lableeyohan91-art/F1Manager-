@@ -560,11 +560,11 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string, nouvell
 const LIB_DECISION: Record<DecisionEnAttente['type'], string> = {
   baquet_libre: 'Pilote', rachat: 'Rachat', proposition_personnel: 'Personnel', contre_offre: 'Négociation', augmentation: 'Augmentation', depart: 'Départ', fin_contrat: 'Contrat',
   poste_vacant: 'Recrutement', offre_marche: 'Marché', vote_reglement: 'Règlement', election: 'Fédération', vote_federation: 'Fédération', conference: 'Presse',
-  offre_sponsor: 'Sponsor', operation_sponsor: 'Sponsor', dilemme_technique: 'Technique', a_fabriquer: 'Fabrication', piece_abimee: 'Casse', element_use: 'Mécanique', preparation_moteur: 'Moteur', sans_ingenieur: 'Ingénieur',
+  offre_sponsor: 'Sponsor', operation_sponsor: 'Sponsor', dilemme_technique: 'Technique', a_fabriquer: 'Fabrication', piece_abimee: 'Casse', element_use: 'Mécanique', preparation_moteur: 'Moteur', sans_ingenieur: 'Ingénieur', budget_mecanique: 'Budget',
 };
 
 function cibleDecision(d: DecisionEnAttente, nav: Navigation) {
-  if (d.type === 'offre_sponsor' || d.type === 'operation_sponsor') return () => nav.aller('finances');
+  if (d.type === 'offre_sponsor' || d.type === 'operation_sponsor' || d.type === 'budget_mecanique') return () => nav.aller('finances');
   if (d.type === 'dilemme_technique' || d.type === 'a_fabriquer' || d.type === 'piece_abimee' || d.type === 'element_use' || d.type === 'preparation_moteur') return () => nav.aller('technique');
   if (d.type === 'rachat' || d.type === 'proposition_personnel' || d.type === 'baquet_libre') return () => nav.aller('marche');
   if (d.type === 'sans_ingenieur') return () => nav.aller('equipe');

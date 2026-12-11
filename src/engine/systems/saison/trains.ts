@@ -75,23 +75,38 @@ export function coutPisteS(x: { composes: readonly string[]; relais: readonly nu
  * et du circuit retirées du coût, plus son erreur d'appréciation ; seules les stratégies proches de la meilleure (`toleranceS`, élargie par
  * l'erreur d'un stratège moins bon) sont candidates. Aucun bonus : la course dit qui avait raison.
  */
-export function choisirStrategie(possibles: readonly Strategie[], ctx: ContexteChoix, f: Flux): Strategie | null {
+/** D-320 : raison principale pour laquelle le stratège n'a pas pris la stratégie au coût complet le plus faible (affichée au joueur). */
+export type RaisonStrategie = 'plan-ecurie' | 'offensif' | 'prudent' | 'fond-grille' | 'appreciation';
+
+export function choisirStrategie(possibles: readonly Strategie[], ctx: ContexteChoix, f: Flux, sortie?: { raison?: RaisonStrategie }): Strategie | null {
   if (!possibles.length) return null;
   const s = (x: Strategie) => (x.cout / 100) * ctx.tempsTourS + coutPisteS(x, ctx.facilite);
   const tri = [...possibles].sort((a, b) => s(a) - s(b));
   const K = STRATEGIES_VARIEES, meilleur = s(tri[0]!), arretsMin = Math.min(...possibles.map((x) => x.relais.length));
   const sigma = K.bruitParCompetence * ctx.erreur;
   let choix: Strategie | null = null, best = Infinity;
+  // D-320 : part de chaque ingrédient dans le score (pour dire au joueur pourquoi le stratège s'écarte du coût complet le plus faible).
+  const parts = new Map<Strategie, { bruit: number; philo: number; fond: number }>();
   for (const x of tri) {
     // Tirage pour chaque candidat, même hors tolérance : le nombre de tirages ne dépend pas du résultat (déterminisme lisible).
     const bruit = f.normale(0, sigma);
-    if (s(x) > meilleur + K.toleranceS + 2 * sigma) continue;
     const arretsEnPlus = x.relais.length - arretsMin;
+    const philo = K.parArretOffensif * ctx.philosophie * arretsEnPlus + (x.composes[0] === 'tendre' ? K.tendreDepartOffensif * ctx.philosophie : 0);
+    const fond = x.composes[0] === 'dur' && ctx.place >= K.fondGrille ? K.departDurFondGrille : 0;
+    parts.set(x, { bruit, philo, fond });
+    if (s(x) > meilleur + K.toleranceS + 2 * sigma) continue;
+    // Même ordre de calcul qu'avant D-320 (résultat identique au bit près).
     let score = s(x) + bruit;
     score -= K.parArretOffensif * ctx.philosophie * arretsEnPlus;
     if (x.composes[0] === 'tendre') score -= K.tendreDepartOffensif * ctx.philosophie;
-    if (x.composes[0] === 'dur' && ctx.place >= K.fondGrille) score -= K.departDurFondGrille;
+    score -= fond;
     if (score < best) { best = score; choix = x; }
+  }
+  if (sortie && choix && choix !== tri[0]) {
+    // Ce que chaque ingrédient a fait gagner au choix face à la meilleure au coût complet (s) : le plus grand l'emporte.
+    const a = parts.get(choix)!, b = parts.get(tri[0]!)!;
+    const gains: [RaisonStrategie, number][] = [[ctx.philosophie >= 0 ? 'offensif' : 'prudent', a.philo - b.philo], ['fond-grille', a.fond - b.fond], ['appreciation', b.bruit - a.bruit]];
+    sortie.raison = gains.reduce((m, g) => (g[1] > m[1] ? g : m))[0];
   }
   return choix;
 }

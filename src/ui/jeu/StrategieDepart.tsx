@@ -10,6 +10,15 @@ const LIB: Record<string, string> = { tendre: 'Tendres', moyen: 'Moyens', dur: '
 const COMPOSES = ['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'];
 const RELAIS_MAX = 4;
 
+/** D-320 : pourquoi le stratège préfère sa recommandation à la plus rapide affichée. */
+export const RAISON_STRATEGIE: Record<string, string> = {
+  'plan-ecurie': 'il reprend le plan de l’autre voiture de l’écurie',
+  offensif: 'choix offensif de l’écurie',
+  prudent: 'choix prudent de l’écurie',
+  'fond-grille': 'départ en pneus durs depuis le fond de grille',
+  appreciation: 'son appréciation de la course (un stratège plus compétent se trompe moins)',
+};
+
 export function StrategieDepart({ a, id, choisie, choisir }: { a: ApercuCourse; id: string; choisie?: { composes: string[]; relais: number[] }; choisir: (s: { composes: string[]; relais: number[] } | null) => void }) {
   const cartes = strategiesProposees(a, id);
   const v = a.etat.voitures[id]!;
@@ -32,6 +41,7 @@ export function StrategieDepart({ a, id, choisie, choisir }: { a: ApercuCourse; 
           <button key={c.nom} class="carte-strategie" onClick={() => { setEdition({ composes: c.composes, relais: c.relais }); choisir({ composes: c.composes, relais: c.relais }); }}>
             <strong>{c.nom}</strong><span>{texte(c)}</span>
             <span class="muted petit">{c.ecartS <= 0.05 ? 'la plus rapide selon le stratège' : `≈ +${c.ecartS.toLocaleString('fr-FR')} s selon le stratège`}</span>
+            {c.raison && <span class="muted petit">Pourquoi : {RAISON_STRATEGIE[c.raison]}</span>}
           </button>
         ))}
       </div>

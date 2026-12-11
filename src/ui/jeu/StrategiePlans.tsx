@@ -6,6 +6,7 @@
  * L'écran ne calcule rien : estimations, adaptation et validation viennent du moteur.
  */
 import { useState } from 'preact/hooks';
+import { RAISON_STRATEGIE } from './StrategieDepart';
 import { adapterPlan, evaluerPlans, motifStrategie, resumeTrains, strategiesProposees, vieEstimee, type ApercuCourse } from '../../engine';
 
 const LIB: Record<string, string> = { tendre: 'Tendres', moyen: 'Moyens', dur: 'Durs', intermediaire: 'Intermédiaires', pluie: 'Pluie' };
@@ -128,6 +129,7 @@ export function StrategiePlans({ a, id, plans, active, enregistrer, choisir, ord
                   {plans.length > 0 && <button class="btn petit" title="Supprimer" onClick={() => enregistrer(liste.filter((_, j) => j !== i).map((x, j) => ({ ...x, nom: NOMS[j]! })))}>🗑</button>}
                 </span>
               </div>
+              {!plans.length && proposees[i]?.raison && <p class="muted petit">Recommandé par le stratège · pourquoi : {RAISON_STRATEGIE[proposees[i]!.raison!]}</p>}
               <FrisePlan a={a} id={id} plan={p} compacte />
               {edition === i && <EditeurPlan a={a} plan={p} valider={(n) => sauver(i, n)} annuler={() => setEdition(null)} />}
             </div>

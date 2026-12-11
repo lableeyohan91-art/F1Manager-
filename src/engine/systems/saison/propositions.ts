@@ -11,7 +11,7 @@ import { METEO_PISTE } from '../../balance/course';
 import { arretEquipe, coutRelais, coutStrategie, meilleureStrategie, motifStrategie, strategiesPossibles, type Compose } from './course-tours';
 export { motifStrategie };
 import type { ApercuCourse } from './index';
-import { coutPisteS } from './trains';
+import { coutPisteS, type RaisonStrategie } from './trains';
 
 export type TypeProposition = 'undercut' | 'couverture' | 'neutralisation' | 'meteo' | 'overcut' | 'rouge';
 export interface PropositionCourse {
@@ -239,7 +239,7 @@ function coutPistePct(a: ApercuCourse, s: { composes: readonly string[]; relais:
 }
 
 /** Stratégie proposée au joueur avant le départ : nom, composés, relais, et coût estimé par l'équipe en secondes par rapport à la meilleure. */
-export interface StrategieProposee { nom: string; composes: string[]; relais: number[]; ecartS: number }
+export interface StrategieProposee { nom: string; composes: string[]; relais: number[]; ecartS: number; /** D-320 : pourquoi le stratège la préfère (carte recommandée, quand elle n'est pas la plus rapide). */ raison?: RaisonStrategie }
 
 /**
  * Cartes du stratège avant le départ : sa recommandation (stratégie de l'équipe), la meilleure à 1 arrêt et la meilleure à 2 arrêts,
@@ -262,7 +262,10 @@ export function strategiesProposees(a: ApercuCourse, id: string): StrategiePropo
     if (n1) liste.push({ nom: '1 arrêt', composes: [...n1.composes], relais: [...n1.relais] });
     if (n2) liste.push({ nom: '2 arrêts', composes: [...n2.composes], relais: [...n2.relais] });
     const best = Math.min(...liste.map(cout));
-    return liste.map((s) => ({ nom: s.nom, composes: s.composes, relais: s.relais, ecartS: Math.round(((cout(s) - best) / 100) * a.tempsS * 10) / 10 }));
+    return liste.map((s, i) => {
+      const ecartS = Math.round(((cout(s) - best) / 100) * a.tempsS * 10) / 10;
+      return { nom: s.nom, composes: s.composes, relais: s.relais, ecartS, ...(i === 0 && equipe === p.strategie && p.raisonStrategie && ecartS > 0.05 ? { raison: p.raisonStrategie } : {}) };
+    });
   }
   const equipe = meilleureStrategie(a.tours, f, perte, a.pluie);
   const liste: { nom: string; composes: string[]; relais: number[] }[] = [{ nom: 'Recommandée par le stratège', composes: [...equipe.composes], relais: [...equipe.relais] }];

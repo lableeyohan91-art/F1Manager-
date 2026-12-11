@@ -8,6 +8,7 @@ import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
 import { ARRETS, DEGATS, ENVOL, DUEL, DUEL2, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MODE_DEPASSEMENT, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, SORTIE_PNEUS, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
+import type { RaisonStrategie } from './trains';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, PlanDuel, ReponseDuel, StyleStrategie } from '../../model/types';
 import { arretEquipe, coutRelaisDepuis, type Compose, type EquipeArret, type Strategie, type Train } from './course-tours';
 
@@ -107,6 +108,8 @@ export interface Partant {
   /** D-208 : probabilité de base de désobéir à une consigne d'équipe (traits, relation avec le directeur) ; stratégie de départ choisie
    * par le joueur (respectée même sur piste mouillée au départ). */
   pDesobeir?: number; strategieImposee?: boolean;
+  /** D-320 : raison du choix de stratégie du stratège (affichage seulement). */
+  raisonStrategie?: RaisonStrategie;
   /** D-213 : trains de pneus restants pour la course (absent : trains neufs à volonté, ancien calcul). Pneus pluie et intermédiaires
    * toujours neufs en course (porteur : en nombre suffisant). */
   trains?: Train[];

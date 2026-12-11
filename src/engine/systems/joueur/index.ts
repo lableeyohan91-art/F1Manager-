@@ -12,7 +12,8 @@
 import { assurerPlanPresident } from '../economie/president';
 import { etatPreparationMoteur, generationAnnoncee, motoristeDeUsine } from '../monoplaces/moteur-reforme';
 import { GENERATIONS_MOTEUR } from '../../balance/monoplaces';
-import { penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
+import { besoinMecaFinSaison, penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
+import { enveloppeRestante } from '../monoplaces/depenses';
 import { gainSurVoiture } from '../monoplaces/fabrication';
 import { MECANIQUE, TYPES_MECA } from '../../balance/monoplaces';
 import { PIECES, type TypePiece } from '../../balance/monoplaces';
@@ -322,7 +323,7 @@ export const commandeIgnorerDemande: DefinitionCommande = {
 /* ------------------------------------------------------------------ Décisions en attente (consultation) */
 
 export interface DecisionEnAttente {
-  type: 'baquet_libre' | 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur' | 'sans_ingenieur';
+  type: 'baquet_libre' | 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur' | 'sans_ingenieur' | 'budget_mecanique';
   /** Phase 11c : offre de contrat ou opération exceptionnelle d'un sponsor. */
   offreSponsor?: string;
   /** D-216 (B1) : offre de rachat d'un de nos contrats, en attente de notre accord. */
@@ -500,6 +501,18 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     if (vie >= MECANIQUE.seuilRisque) continue;
     const pen = penaliteSiNeuf(monde, em, n, t);
     res.push({ type: 'element_use', titre: `${MECANIQUE.types[t].libelle} de la voiture ${n} usé (${Math.round(vie * 100)} %)`, detail: 'Sous 20 % de vie, le risque de panne monte fortement et la voiture perd du temps.', consequence: `Changez-le (Préparation des qualifications → Voitures, ou Technique) : un élément neuf ${pen ? `coûte ${pen} places de pénalité sur la grille` : 'est encore dans le quota'}, ou remontez un ancien élément.`, urgente: true, bloquante: false });
+  }
+  // D-320 : le budget de pièces ne couvre plus les éléments hors quota estimés d'ici la fin de saison (dépense obligatoire, payée même
+  // budget vide). Information seule : rien ne change dans la simulation.
+  if (em && usureActive(monde)) {
+    const restants = (Object.values(table(monde, TABLES.grandsPrix)) as unknown as { saison: number; termine?: boolean }[]).filter((g) => g.saison === monde.date.annee && !g.termine).length;
+    const besoin = besoinMecaFinSaison(monde, em, restants), libre = enveloppeRestante(monde, idEcurie);
+    if (besoin.coutMEUR > 0 && libre < besoin.coutMEUR) {
+      const f = (x: number) => x.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+      res.push({ type: 'budget_mecanique', titre: `Budget de pièces : il manque environ ${f(besoin.coutMEUR - Math.max(0, libre))} M€ pour les moteurs d'ici la fin de saison`,
+        detail: `Il faudra encore environ ${besoin.elements} élément${besoin.elements > 1 ? 's' : ''} hors quota (moteur, électrique, boîte : ${f(besoin.coutMEUR)} M€ estimés, plus en cas d'accident) ; il reste ${f(libre)} M€ au budget de pièces. Ces remplacements sont payés même si le budget est vide.`,
+        consequence: 'Gardez de la marge (moins de nouvelles pièces), ou relevez le budget de pièces (Finances). Sinon le budget passera sous zéro en fin de saison.', urgente: false, bloquante: false });
+    }
   }
   // D-253 / D-254 : génération de moteurs annoncée : effort de préparation (usine) ou fournisseur à choisir (cliente).
   const prep = em && !em.delegationRecherche ? etatPreparationMoteur(monde, idEcurie) : null;

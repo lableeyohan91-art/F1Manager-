@@ -231,3 +231,24 @@ export function appliquerPenalites(grille: string[], penalites: Map<string, numb
   const cles = grille.map((id, i) => ({ id, cle: i + (penalites.get(id) ?? 0) + (penalites.get(id) ? 0.5 : 0) }));
   return cles.sort((a, b) => a.cle - b.cle).map((x) => x.id);
 }
+
+/**
+ * D-320 (audit v1.74, point 2 : dépenses obligatoires de fin de saison) — estimation, pour l'écran du joueur, des éléments hors quota
+ * (moteur, électrique, boîte) qu'il faudra encore acheter d'ici la fin de la saison, et de leur coût. Lecture seule, sans hasard :
+ * usure moyenne (1 ÷ `vieGP` par Grand Prix, sans circuit ni choc) ; un élément est changé sous `seuilRisque` ; les anciens éléments
+ * sont remontés avant d'en acheter un neuf. C'est une estimation : un accident ou un circuit exigeant peut en demander davantage.
+ */
+export function besoinMecaFinSaison(monde: Monde, e: Ecurie, grandsPrixRestants: number): { elements: number; coutMEUR: number } {
+  if (!usureActive(monde) || grandsPrixRestants <= 0) return { elements: 0, coutMEUR: 0 };
+  const K = MECANIQUE;
+  let elements = 0, cout = 0;
+  for (const n of [1, 2]) for (const t of TYPES_MECA) {
+    const d = K.types[t];
+    const vies = lireMeca(monde, e, n)?.elements[t] ?? [1];
+    const disponible = vies.reduce((a, v) => a + Math.max(0, v - K.seuilRisque), 0);
+    const neufs = Math.max(0, Math.ceil((grandsPrixRestants / d.vieGP - disponible) / (1 - K.seuilRisque) - 1e-9));
+    const horsQuota = Math.min(neufs, Math.max(0, vies.length + neufs - d.quota));
+    elements += horsQuota; cout += horsQuota * d.prixMEUR;
+  }
+  return { elements, coutMEUR: Math.round(cout * 10) / 10 };
+}
