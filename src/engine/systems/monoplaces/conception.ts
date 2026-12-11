@@ -1202,7 +1202,7 @@ export function tirerComprehension(monde: Monde, ecuries: Ecurie[]): void {
       type: 'voiture.comprehension', acteurs: [{ id: e.id, role: 'ecurie' }], importance: e.pilotee ? 2 : 1, visibilite: 'prive',
       contexte: { deficit: d, estime: r2(estime), reforme: reforme > 1, correlation: r2(cor) },
       ...(e.pilotee ? { texte: dixiemes >= 1
-        ? `Ingénieur en chef : « Nous ne comprenons pas encore la voiture. Il y a environ ${dixiemes} dixième${dixiemes > 1 ? 's' : ''} au tour à récupérer au fil des courses. »${estime >= PROGRAMME_COMPREHENSION.seuilIA ? ' Un programme de compréhension (onglet Voiture) peut accélérer le rattrapage, au détriment des évolutions.' : ''}`
+        ? `Ingénieur en chef : « Nous ne comprenons pas encore la voiture. Il y a environ ${dixiemes} dixième${dixiemes > 1 ? 's' : ''} au tour à récupérer au fil des courses. »${estime >= PROGRAMME_COMPREHENSION.seuilIA ? ' Un programme de compréhension (onglet Voiture) peut accélérer le rattrapage, au détriment des évolutions : des points gagnés cette saison, autant perdus la suivante.' : ''}`
         : 'Ingénieur en chef : « La voiture se comporte comme prévu, nous la comprenons bien. »' } : {}),
     });
   }

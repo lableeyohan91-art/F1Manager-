@@ -2009,3 +2009,10 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
   si elle est meilleure que la pièce montée. Avant, l'annonce partait de la pièce montée. Un projet lancé alors qu'une autre version
   était en route ne rapportait que la moitié de l'annonce. L'écran du projet le signale. L'assistant et l'IA suivent la même règle.
 - Effet sur l'équilibrage mesuré (10 graines × 10 saisons) : rapport `docs/rapports/d321/rapport.md`.
+
+## [Programme de compréhension expliqué, version 1.91] — 11/12/2026
+
+### Modifié
+- Voiture (D-322, audit v1.74 point 8) : l'écran du programme de compréhension explique ce qu'il coûte. Il fait gagner des points dans la
+  saison, mais la voiture de la saison suivante, moins développée, en fait perdre autant (mesure : +12 puis −13 points en moyenne).
+  L'ingénieur en chef le déconseille quand le retard est faible. La simulation ne change pas.

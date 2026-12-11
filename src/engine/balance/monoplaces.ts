@@ -300,8 +300,12 @@ export const COMPREHENSION = { moyenne: 1.8, ecart: 1, plafond: 3, plafondReform
  * soufflerie et de la CFD est retirée aux projets de pièces, et l'écurie paie `coutSemaineMEUR` M€ par semaine sur son budget de
  * développement. Il s'arrête de lui-même quand la voiture est comprise (déficit sous `COMPREHENSION.seuilCompris`) ou quand le budget ne
  * couvre plus la semaine. L'IA le lance quand l'estimation de son ingénieur dépasse `seuilIA` points. Valeurs PROVISOIRES.
+ * Point 8 de l'audit v1.74 (mesure du 11/12, `docs/rapports/audit-v174-point8`) : il gagne des points dans la saison (+12 en moyenne) et en
+ * fait perdre autant la saison suivante (−13), faute de soufflerie et d'argent pour les évolutions ; c'est un choix « maintenant ou l'an
+ * prochain », expliqué au joueur. Sous `seuilConseil` points de déficit estimé, il ne rapporte rien, même dans la saison : l'ingénieur en
+ * chef le déconseille (texte seulement, l'IA garde `seuilIA`).
  */
-export const PROGRAMME_COMPREHENSION = { facteurFonte: 2, partSoufflerie: 0.4, coutSemaineMEUR: 0.15, seuilIA: 1.5 };
+export const PROGRAMME_COMPREHENSION = { facteurFonte: 2, partSoufflerie: 0.4, coutSemaineMEUR: 0.15, seuilIA: 1.5, seuilConseil: 1 };
 /**
  * D-248 — rattrapage dans une ère (porteur, 01/12 : « une grosse écurie à 16 passe à 17 en un an ; une moyenne à 12 passe à 15 : forcément
  * elle fait le gap ») : la part de l'écart comblée par un projet est multipliée par 1 + `force` × min(1, retard / `echelle`), le retard
