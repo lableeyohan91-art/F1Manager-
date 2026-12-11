@@ -264,7 +264,7 @@ export function strategiesProposees(a: ApercuCourse, id: string): StrategiePropo
     const best = Math.min(...liste.map(cout));
     return liste.map((s, i) => {
       const ecartS = Math.round(((cout(s) - best) / 100) * a.tempsS * 10) / 10;
-      return { nom: s.nom, composes: s.composes, relais: s.relais, ecartS, ...(i === 0 && equipe === p.strategie && p.raisonStrategie && ecartS > 0.05 ? { raison: p.raisonStrategie } : {}) };
+      return { nom: s.nom, composes: s.composes, relais: s.relais, ecartS, ...(i === 0 && equipe === p.strategie && p.raisonStrategie && ecartS > 0 ? { raison: p.raisonStrategie } : {}) };
     });
   }
   const equipe = meilleureStrategie(a.tours, f, perte, a.pluie);
