@@ -14,7 +14,7 @@ import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
 import { TABLES, type Circuit, type Ecurie, type EtatMecaVoiture, type GrandPrix, type Motoriste, type Personne } from '../../model/types';
-import { depenserImpose, enveloppeRestante } from './depenses';
+import { depenser, enveloppeRestante } from './depenses';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 const ecurieDe = (m: Monde, id: string) => table(m, TABLES.ecuries)[id] as unknown as Ecurie | undefined;
@@ -102,7 +102,7 @@ function monter(monde: Monde, e: Ecurie, voiture: number, t: TypeMeca, unite: nu
   let penalite = 0, cout = 0;
   if (unite === 'neuf') {
     penalite = penaliteSiNeuf(monde, e, voiture, t);
-    if (v.elements[t]!.length >= d.quota) { cout = d.prixMEUR; depenserImpose(monde, e.id, cout); }
+    if (v.elements[t]!.length >= d.quota) { cout = d.prixMEUR; depenser(monde, e.id, cout); }
     v.elements[t]!.push(1);
     v.monte[t] = v.elements[t]!.length - 1;
     if (penalite) v.penalite = (v.penalite ?? 0) + penalite;

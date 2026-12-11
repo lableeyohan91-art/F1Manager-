@@ -119,16 +119,6 @@ function enveloppeTotale(monde: Monde, idEcurie: string): number {
   return Math.min(budget, place);
 }
 
-/**
- * Audit v1.74 (3a) : dépense imposée, que l'écurie ne peut pas refuser (élément de moteur ou de boîte au-delà du quota, surcoût des
- * heures supplémentaires d'un rythme intensif). Elle puise d'abord dans la réserve pour les casses (dépenses imprévues), puis dans le
- * budget libre. Avant, elle passait directement sur le budget libre, même vide : le budget de pièces devenait négatif.
- */
-export function depenserImpose(monde: Monde, idEcurie: string, montant: number): void {
-  utiliserReserveCasses(monde, idEcurie, Math.min(montant, reserveCassesRestante(monde, idEcurie)));
-  depenser(monde, idEcurie, montant);
-}
-
 /** Engage une dépense technique (comptée à la prochaine écriture comptable, sous le plafond). */
 export function depenser(monde: Monde, idEcurie: string, montant: number): void {
   const fi = financesDe(monde, idEcurie);
