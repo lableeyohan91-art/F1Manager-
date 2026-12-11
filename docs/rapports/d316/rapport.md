@@ -1,0 +1,77 @@
+# D-316 — Pas de grand espoir libre au début de la partie (11/12/2026)
+
+## Demande du porteur
+
+À l'arrivée chez Audy, la liste des pilotes proposait Felix Wagner (22 ans, potentiel A−, 17/20) pour ≈ 0,5 M€/an.
+Porteur : « un truc qui ne doit pas arriver », puis « on veut juste pas d'espoir de ce niveau dispo en début de partie.
+Ce genre de profil on ira les chercher en académie ». Le porteur a ensuite demandé de garder les deux corrections ci-dessous.
+
+## Causes
+
+1. **Académies vides au départ.** Les académies recrutaient en semaine 2 ; le joueur choisit son pilote en semaine 1. Au
+   lancement, les 135 juniors étaient tous libres, dont 12 à 19 de potentiel 16 ou plus selon la graine.
+2. **Salaire au barème des juniors.** La valeur de marché d'un junior était calculée avec la référence des juniors (≈ 0,2 à
+   0,5 M€), même pour un baquet de titulaire. Un titulaire débutant de même niveau vaut ≈ 6 M€ (Pourchère, 15,2 : 6,06 M€).
+   L'IA, elle, utilisait déjà la valeur de titulaire pour ses offres : le joueur seul profitait de l'écart.
+
+## Corrections
+
+- (a) À la création du monde, les académies font le recrutement de l'hiver précédent (âge 14 à 22 ans ; 22 ans = recruté à
+  21 ans l'an dernier, `AFFILIATION.ageMaxDepart`).
+- (b) La liste des pilotes proposés au joueur exclut les affiliés d'une autre académie (règle `engageablePar`, déjà appliquée à l'IA).
+- (c) Un junior ou un réserviste à qui l'on offre un baquet de titulaire juge l'offre comme un titulaire débutant (`valeurOffre`),
+  joueur comme IA. Les rapports de recrutement et la fiche affichent ce salaire.
+
+## Effet au départ (5 graines, Audy)
+
+| Graine | Espoirs de potentiel ≥ 16 libres, avant | après | Juniors de la liste proposée, après (potentiel / niveau) |
+|---|---|---|---|
+| 1 | 16 | 0 | 15 / 13,7 et 15 / 13,4 |
+| 2 | 12 | 0 | 14 / 13,5 et 14 / 12,7 |
+| 3 | 17 | 0 | 15 / 13,5 et 15 / 12,7 |
+| 4 | 19 | 0 | 14 / 13,3 et 14 / 13,0 |
+| 5 | 19 | 0 | 14 / 13,2 et 15 / 13,1 |
+
+Avant, la liste proposait des juniors de niveau 13,5 à 15,2 et de potentiel 15 à 17 pour 0,2 à 0,35 M€/an.
+
+## Marché sur 8 graines × 6 saisons (mêmes graines ; avant = commit e55cdd8, après = (a)+(b)+(c))
+
+| Indicateur | Avant | Après |
+|---|---|---|
+| Signatures de pilotes titulaires par saison | 4.75 | 4.77 |
+| Signatures de personnel par saison | 18.83 | 19.52 |
+| Pilotes rachetés sous contrat par saison | 0.04 | 0.06 |
+| Personnel racheté sous contrat par saison | 0.35 | 0.21 |
+| Indemnités versées par saison (M€) | 1.34 | 2.13 |
+| Rachats refusés par l'employeur par saison | 9.19 | 9.23 |
+| Rachats acceptés par l'employeur par saison | 1.10 | 1.02 |
+| Contre-attaques (prolongation + augmentation) par saison | 5.98 | 6.04 |
+| Signatures d'une star (top 5 en niveau) par saison | 1.90 | 1.92 |
+| … dont avec une écurie classée 7e ou plus loin | 0.04 | 0.02 |
+| … dont pour un salaire inférieur à l'actuel | 0.69 | 0.71 |
+| Signatures avec clause de sortie imposée | 0.58 | 0.63 |
+| Clauses déclenchées (pas les podiums) | 0.02 | 0.00 |
+| Départs grâce à une clause | 0.00 | 0.00 |
+| Salaire moyen signé, pilotes (M€) | 18.3 | 18.5 |
+| Signatures de débutants (jamais en F1) par saison | 2.21 | 2.35 |
+| Salaire moyen signé, débutants (M€) | 5.4 | 5.2 |
+| Signatures de pilotes de grande expérience (7 saisons ou plus) par saison | 1.60 | 1.71 |
+| Salaire moyen signé, grande expérience (M€) | 34.7 | 35.2 |
+| Salaires des titulaires par écurie en fin de partie (M€/an) | 29.8 | 29.3 |
+| Trésorerie moyenne des écuries en fin de partie (M€) | 164.1 | 164.6 |
+| Écuries en trésorerie négative en fin de partie (par partie) | 0.00 | 0.00 |
+
+Lecture (indicative, D-120) : les écarts sont du même ordre que le bruit d'une mesure de 8 graines. Défavorables ou à
+surveiller : indemnités versées 1,34 → 2,13 M€ par saison (quelques rachats de plus, 0,04 → 0,06), salaire moyen d'un débutant
+5,4 → 5,2 M€ (le recrutement initial des académies change les débutants disponibles). Aucun indicateur ne sort d'une plage connue.
+
+## Effet secondaire
+
+Le recrutement initial ajoute des contrats d'affiliation avant le début de la partie : le monde d'une même graine n'est plus
+identique à celui de la 1.83 (par exemple, Audy peut être attendue 11e au lieu de 10e, et son plan du président devient
+9e / 4e / 3e au lieu de 8e / 4e / 3e).
+
+## Tests
+
+`tests/junior-baquet.test.ts` : valeur de titulaire pour un junior en baquet, offre au salaire de junior refusée ; aucun espoir de
+potentiel ≥ 16 libre au départ (graines 1 à 3) ; aucun affilié d'une autre académie dans la liste du joueur.
