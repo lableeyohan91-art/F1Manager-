@@ -1943,3 +1943,13 @@ Format de sauvegarde inchangé. Mesure du marché avant/après : `docs/rapports/
   confirmation est ouverte, pour ne pas cacher ses boutons.
 
 Format de sauvegarde 61 (migration depuis 60 : les plans sont fixés dès la première semaine jouée).
+
+## [Budget de pièces, version 1.85] — 11/12/2026
+
+### Corrigé
+- **Budget de pièces négatif en fin d'année (D-315, audit v1.74 point 2)** : le budget de pièces suit désormais le budget de
+  l'année une fois fixé (il gardait la valeur de la semaine 1) ; il vaut 0 tant que le budget n'est pas fixé ; un changement
+  d'architecture (22 M€) est refusé si le budget de pièces ne le couvre pas, joueur comme IA. Pire cas mesuré : −25,8 → −2,6 M€.
+  Restent de petits dépassements en fin de saison dus aux remplacements obligatoires de moteur (point ouvert).
+
+Format de sauvegarde inchangé. Équilibrage inchangé (dans le bruit). Rapport : `docs/rapports/audit-v174-3a/rapport.md`.
