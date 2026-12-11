@@ -27,7 +27,7 @@ import { noterConception } from './suivi-developpement';
 import { accelerationSoufflerie, allocationSemaine, bonusSoufflerie, efficaciteHeure, poidsSoufflerie, projetsAero, repartirSoufflerie } from './soufflerie';
 import { positionPiece } from './qualites';
 import { usureActive } from './mecanique';
-import { budgetDeveloppementUtile, depenser, enveloppeRestante } from './depenses';
+import { budgetDeveloppementUtile, depenser, depenserImpose, enveloppeRestante } from './depenses';
 import { chargePole, departementPole, evoluerFatigue, facteurProductivite, fatiguePole, fraicheur, partIngenieurs, probaIncident, rythmeDe, type Pole } from './fatigue';
 import { COPIE_PIECES, DIFFUSION_RETARD } from '../../balance/technique';
 import { COHESION_DEPARTEMENT, ESSAIS_RENFORCES, FIABILITE_DEPARTEMENT, INGENIEURS, PRODUCTION, PROJETS_PAR_POLE } from '../../balance/capacites';
@@ -625,7 +625,7 @@ function avancerProjet(monde: Monde, p: ProjetConception): void {
   }
   if (rythme === 'intensif') {
     // Surcoût variable (D-170 Q11) : heures supplémentaires, plus chères quand l'équipe est fatiguée ; stress du responsable.
-    depenser(monde, p.ecurie, FATIGUE.surcout * p.coutMEUR * Math.min(1, jours / p.joursTotal) * (1 + f / 100));
+    depenserImpose(monde, p.ecurie, FATIGUE.surcout * p.coutMEUR * Math.min(1, jours / p.joursTotal) * (1 + f / 100));
     stresser(monde, p.ecurie, pole, FATIGUE.stressIntensif);
   }
   p.joursRestants = r2(p.joursRestants - jours);

@@ -88,7 +88,9 @@ export function detailBudgetPieces(monde: Monde, idEcurie: string): { libre: num
 function utileDeLAnnee(monde: Monde, idEcurie: string, fi: Finances): number {
   const d = depenses(fi, monde.date.annee);
   const maintenant = budgetDeveloppementUtile(monde, idEcurie);
-  if (d.utileMEUR === undefined) d.utileMEUR = r2(maintenant);
+  // Audit v1.74 (3a) : le budget retenu suit aussi les hausses (budget de l'année fixé en semaine 2, budget relevé en cours d'année) ;
+  // avant, seule la valeur de la semaine 1 était protégée, et une hausse déjà dépensée pouvait être reprise en fin d'année.
+  if (d.utileMEUR === undefined || maintenant > d.utileMEUR) d.utileMEUR = r2(maintenant);
   return Math.max(maintenant, Math.min(fi.budget.developpementMEUR, d.utileMEUR));
 }
 
@@ -96,6 +98,9 @@ function utileDeLAnnee(monde: Monde, idEcurie: string, fi: Finances): number {
 function enveloppeTotale(monde: Monde, idEcurie: string): number {
   const fi = financesDe(monde, idEcurie);
   if (!fi) return Infinity;
+  // Audit v1.74 (3a) : en semaine 1, le budget de l'année n'est pas encore fixé (il l'est à la première écriture) : rien à dépenser,
+  // plutôt qu'un montant très négatif calculé avec le plafond de l'an dernier à zéro.
+  if (fi.budget.annee !== monde.date.annee) return 0;
   const recherche = programmes(monde, idEcurie).filter((p) => p.statut === 'actif').reduce((a, p) => a + p.part, 0);
   const utile = utileDeLAnnee(monde, idEcurie, fi);
   const budget = utile * (1 - recherche) - depenses(fi, monde.date.annee).projetsMEUR;
@@ -112,6 +117,16 @@ function enveloppeTotale(monde: Monde, idEcurie: string): number {
   const aVenir = restantes * ((f.personnelPlafonne + f.departements + f.operations + (f.moteurPlafonne ?? 0) + f.entretien) / n + (utile * recherche) / n);
   const place = fi.budget.plafondVise * (1 - MARGE_SECURITE_PLAFOND) - totalPlafonne(fi.comptes) - aVenir - (fi.depensesTechniques?.aPayerMEUR ?? 0);
   return Math.min(budget, place);
+}
+
+/**
+ * Audit v1.74 (3a) : dépense imposée, que l'écurie ne peut pas refuser (élément de moteur ou de boîte au-delà du quota, surcoût des
+ * heures supplémentaires d'un rythme intensif). Elle puise d'abord dans la réserve pour les casses (dépenses imprévues), puis dans le
+ * budget libre. Avant, elle passait directement sur le budget libre, même vide : le budget de pièces devenait négatif.
+ */
+export function depenserImpose(monde: Monde, idEcurie: string, montant: number): void {
+  utiliserReserveCasses(monde, idEcurie, Math.min(montant, reserveCassesRestante(monde, idEcurie)));
+  depenser(monde, idEcurie, montant);
 }
 
 /** Engage une dépense technique (comptée à la prochaine écriture comptable, sous le plafond). */

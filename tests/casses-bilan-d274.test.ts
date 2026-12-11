@@ -25,7 +25,10 @@ describe('D-274 — réserve pour les casses', () => {
     expect(reserveConseillee(m)).toBeLessThan(1.1);
     const e = ecuries(m)[0]!;
     const d = detailBudgetPieces(m, e.id);
-    expect(d.reserve).toBeCloseTo(reserveConseillee(m), 6);
+    // Audit v1.74 (3a) : les dépenses imposées (surcoût du rythme intensif, moteur hors quota) puisent d'abord dans la réserve.
+    expect(d.reserveChoisie).toBeCloseTo(reserveConseillee(m), 6);
+    expect(d.reserve).toBeCloseTo(reserveCassesRestante(m, e.id), 6);
+    expect(d.reserve).toBeLessThanOrEqual(d.reserveChoisie);
     expect(enveloppeRestante(m, e.id) + reserveCassesRestante(m, e.id)).toBeCloseTo(d.libre + d.reserve, 6);
   }, 120_000);
 

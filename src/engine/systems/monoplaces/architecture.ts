@@ -10,7 +10,7 @@ import { table, type Monde } from '../../core/monde';
 import { TABLES, type Ecurie, type Finances, type Personne, type Reglement } from '../../model/types';
 import { reglementEnVigueur } from '../technique/acces';
 import { paysage, pieceTouchee, reconcevoir } from './conception';
-import { depenser } from './depenses';
+import { depenser, enveloppeRestante } from './depenses';
 import { piecesInstallees } from './physique';
 
 const r2 = (x: number) => Math.round(x * 100) / 100;
@@ -59,6 +59,9 @@ export function motifRefusChangement(monde: Monde, idEcurie: string, famille: st
   if (!famillesObservees(monde, r, idEcurie).some((x) => x.famille === famille)) return 'Aucune autre écurie n’utilise cette architecture : impossible de la copier.';
   if (r.fin - monde.date.annee < C.saisonsRestantesMin) return 'Le règlement se termine trop tôt pour que le chantier serve.';
   if (tresorerie(monde, idEcurie) < C.coutMEUR) return `Trésorerie insuffisante (${C.coutMEUR} M€).`;
+  // Audit v1.74 (3a) : le chantier se paie sur le budget de pièces de l'année (avant : seule la trésorerie était vérifiée, et le budget
+  // de pièces pouvait finir à −20 M€).
+  if (enveloppeRestante(monde, idEcurie) < C.coutMEUR) return `Budget de pièces insuffisant cette année (${C.coutMEUR} M€).`;
   return null;
 }
 
@@ -110,7 +113,7 @@ export function gererChangementsArchitecture(monde: Monde, iaDecide: (e: Ecurie)
   for (const e of ecuries(monde)) {
     if (!iaDecide(e) || e.chantierArchitecture || e.architecturesChangees?.includes(r.id)) continue;
     const mienne = e.architectures?.[r.id];
-    if (!mienne || tresorerie(monde, e.id) < C.tresorerieParCout * C.coutMEUR) continue;
+    if (!mienne || tresorerie(monde, e.id) < C.tresorerieParCout * C.coutMEUR || enveloppeRestante(monde, e.id) < C.coutMEUR) continue;
     // D-259 : famille adoptée par au moins `ecuriesMinIA` autres écuries, avance due à l'architecture d'au moins `ecartIA`.
     const candidates = famillesObservees(monde, r, e.id).filter((x) => x.famille !== mienne && x.ecuries >= C.ecuriesMinIA)
       .map((x) => ({ ...x, avance: avanceArchitecture(monde, r, x.famille, e) }))
