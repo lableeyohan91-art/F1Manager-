@@ -2081,7 +2081,12 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### Modifié
 - Messages : retour à la présentation d'avant, en plus grand. Chaque message montre son thème, son expéditeur et sa date, puis son titre en gros (sur deux lignes) et le début du texte. Un point vert signale les messages non lus.
 - Pendant la visite guidée, la bulle du tutoriel reste en bas de l'écran quand la fenêtre Rapport ou Offre est ouverte (elle couvrait le haut de la fenêtre) ; la fenêtre s'arrête au-dessus d'elle.
+- Marché, base de données : les personnes s'affichent en cartes compactes sur deux colonnes, comme les rapports. Chaque carte montre le portrait, l'âge, le niveau (chiffre coloré) et le potentiel, la situation (libre, sous contrat jusqu'à…, déjà signé), la valeur estimée, l'indemnité, quatre notes et le rang de star.
+- Marché, « Mes rapports » : les rapports restent disponibles pour toujours, y compris les cinq premiers et ceux des personnes que vous avez signées (« Chez nous »). Un onglet par métier, comme dans la base de données. Les personnes observées par vos recruteurs y apparaissent dès qu'elles sont assez connues.
+- Accueil : une rangée de chiffres clés en tête (classement constructeurs, objectif du propriétaire, trésorerie, image), chacun coloré selon qu'il va bien ou mal, et cliquable. Vos deux pilotes apparaissent en cartes avec leur place au championnat et leur dernier résultat. Le prochain Grand Prix affiche « dans X sem. ».
+- Finances : les chiffres clés d'abord (trésorerie, solde depuis janvier, marge sous le plafond, état). Recettes et dépenses depuis janvier en barres, de la plus grosse à la plus petite, avec une jauge du plafond (dépensé, à venir, marge). Les prévisions de trésorerie sont en tuiles. Effectifs et installations passent en bas de la page.
 
 ### Limites
 - L'IA ne propose pas encore de primes : le monde simulé ne change pas (empreinte identique).
 - La première saison de la partie, il n'y a pas encore de résultats passés : le pilote se fie au rang de la voiture de l'écurie.
+- Les rapports sur le personnel (hors pilotes) utilisent des phrases génériques (« Point fort : … »).

@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import {
   projets,
   budgetMaxJoueur, budgetDeveloppementUtile, detailBudgetPieces, reserveConseillee, candidatsPresidence, previsionFinances, coutChantier, economieReduction, coutImmediat, coutParPersonne, departementDe, DEPARTEMENTS_REGLABLES, niveauRecrues, type Installation, copierMonde, ecuriesActives, profilTechnique, DOMAINES_DELEGATION, equipeStands, estDelegue, federation, financesDe, plafond, programmes,
-  planPresident, propositions, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
+  planPresident, propositions, totalDepenses, totalPlafonne, totalRecettes, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
 } from '../../engine';
 import { DOMAINES, LISTE_DOMAINES, ORIENTATIONS, PROGRAMMES } from '../../engine/balance/technique';
 import { ORIENTATIONS_STANDS } from '../../engine/balance/stands';
@@ -15,6 +15,7 @@ import { commander, ecrireModeContinuer, ecurieJoueur, lireModeContinuer, mesure
 import type { Navigation } from './Jeu';
 import { sauvegarderPartie } from './emplacements';
 import { Sponsors } from './Sponsors';
+import { BarresMontants, JaugePlafond, Tuile, Tuiles } from './Tuiles';
 import { AvenirVoiture, CarteCircuits, DilemmesTechniques, NouveauProjet, ProjetsEnCours } from './Voiture';
 import type { TypePiece } from '../../engine/balance/monoplaces';
 import { Garage } from './Garage';
@@ -220,12 +221,13 @@ function Previsions({ m, ecurie }: { m: Monde; ecurie: string }) {
   const t = p.tresorerie, s = p.saisonSuivante;
   return (
     <div class={`carte pleine ${p.alertes.length ? 'attention' : ''}`}>
-      <h3>Prévisions {p.annee}</h3>
+      <h3>Prévisions {p.annee} · trésorerie</h3>
       {p.alertes.length > 0 && <ul>{p.alertes.map((a) => <li key={a}>{a}</li>)}</ul>}
-      <div class="defile"><table class="compact">
-        <thead><tr><th>Trésorerie</th><th>Maintenant</th><th>Dans 4 semaines</th><th>Fin de saison</th><th>Après dividendes</th></tr></thead>
-        <tbody><tr><td /><td class="num">{meur(t.maintenant)}</td><td class="num">{meur(t.dansQuatreSemaines)}</td><td class="num">{meur(t.finAvantDividendes)}</td><td class="num">{meur(t.finApresDividendes)}</td></tr></tbody>
-      </table></div>
+      <Tuiles>
+        {([['Maintenant', t.maintenant], ['Dans 4 semaines', t.dansQuatreSemaines], ['Fin de saison', t.finAvantDividendes], ['Après dividendes', t.finApresDividendes]] as const).map(([lib, v]) => (
+          <Tuile key={lib} titre={lib} valeur={meur(v)} ton={v < 0 ? 'mauvais' : v < t.maintenant ? 'moyen' : 'bon'} />
+        ))}
+      </Tuiles>
       <p><strong>Recettes restantes</strong> {meur(p.recettes.garanties)} garanties (primes {meur(p.recettes.primes)}, droits {meur(p.recettes.droits)}, sponsors {meur(p.recettes.sponsors)}, propriétaire {meur(p.recettes.apport)})
         {' '}+ {meur(p.recettes.primesSponsorsProbables)} de primes de sponsors probables<span class="muted"> (jusqu'à {meur(p.recettes.conditionnelles)} de plus si tout réussit)</span></p>
       <p><strong>Dépenses restantes</strong> {meur(p.depenses.total)} : sous le plafond {meur(p.depenses.plafonneesFixes)} de frais fixes et {meur(p.depenses.developpement)} de développement ; hors plafond {meur(p.depenses.horsPlafond)}{p.depenses.chantiers > 0 ? `, chantiers ${meur(p.depenses.chantiers)}` : ''}{p.depenses.interets > 0 ? `, intérêts ${meur(p.depenses.interets)}` : ''}</p>
@@ -251,28 +253,52 @@ export function EcranFinances({ partie, nav }: { partie: Partie; nav: Navigation
   if (!fi) return <div class="carte">Comptes indisponibles.</div>;
   const dp = detailBudgetPieces(m, e.id);
   const c = fi.comptes;
-  const recettes = c.primes + c.commercial + c.apport + c.sponsors;
-  const plafonnees = c.personnelPlafonne + c.departements + c.operations + c.entretien + c.developpement;
+  const recettes = totalRecettes(c);
+  const depenses = totalDepenses(c);
+  const solde = recettes - depenses;
+  const plafonnees = totalPlafonne(c);
+  const prev = previsionFinances(m, e.id);
+  const marge = prev && prev.periodesRestantes > 0 ? prev.plafond.marge : plafond(m) - plafonnees;
+  const obj = fi.objectifProprietaire?.annee === m.date.annee ? fi.objectifProprietaire : undefined;
+  // Bilan joueur du 29/11 : l'objectif n'est jugé qu'en fin de saison ; la place actuelle n'existe qu'après la première course.
+  const sc = saisonCourante(m);
+  const rangObj = sc && grandsPrix(m).some((g) => g.saison === m.date.annee && g.termine) ? sc.constructeurs.findIndex((x) => x.ecurie === e.id) + 1 : 0;
   return (
     <>
       {msg && <div class="carte retour" role="status">{msg}</div>}
       {/* 30/11 : installations et effectifs déplacés de l'onglet Technique (ce sont des investissements). */}
-      <CarteCapacites partie={partie} nav={nav} />
+      {/* 11/12/2026 : chiffres clés en tuiles et recettes/dépenses en barres (style des cartes du marché). */}
+      <Tuiles>
+        <Tuile titre="Trésorerie" valeur={meur(fi.tresorerieMEUR)} ton={fi.tresorerieMEUR < 0 ? 'mauvais' : 'bon'} sous={fi.detteMEUR > 0 ? `dette ${meur(fi.detteMEUR)}` : 'aucune dette'} />
+        <Tuile titre="Solde depuis janvier" valeur={`${solde >= 0 ? '+' : ''}${meur(solde)}`} ton={solde >= 0 ? 'bon' : 'mauvais'} sous={`${meur(recettes)} reçus, ${meur(depenses)} payés`} />
+        <Tuile titre="Marge sous le plafond" valeur={meur(marge)} ton={marge < 0 ? 'mauvais' : 'bon'} sous={`plafond ${meur(plafond(m))}`} />
+        <Tuile titre="État" valeur={fi.etatCrise === 'sain' ? 'Sain' : fi.etatCrise} ton={fi.etatCrise === 'sain' ? 'bon' : 'mauvais'} sous={obj ? `objectif : ${obj.place === 1 ? 'le titre' : `${obj.place}e place`}${rangObj ? ` · ${rangObj}e, ${rangObj <= obj.place ? 'en bonne voie' : 'en retard'}` : ''}` : 'pas d’objectif fixé'} />
+      </Tuiles>
       <div class="carte">
-        <h3>Situation</h3>
-        <p>Trésorerie <strong>{meur(fi.tresorerieMEUR)}</strong>{fi.detteMEUR > 0 ? ` · dette ${meur(fi.detteMEUR)}` : ''} · état : {fi.etatCrise === 'sain' ? 'sain' : fi.etatCrise}</p>
-        <p>Plafond budgétaire {meur(plafond(m))} · dépenses plafonnées depuis janvier {meur(plafonnees)}</p>
-        <p class="muted">Recettes depuis janvier {meur(recettes)} (primes {meur(c.primes)}, commercial {meur(c.commercial)}, sponsors {meur(c.sponsors)}, propriétaire {meur(c.apport)})</p>
-        {/* D-179 : objectif du propriétaire de la saison, et bonus d'apport gagné l'an dernier. */}
-        {fi.objectifProprietaire?.annee === m.date.annee && (
-          <p>Objectif du propriétaire : <strong>{fi.objectifProprietaire.place === 1 ? 'le titre constructeurs' : `${fi.objectifProprietaire.place}e place ou mieux`}</strong>
-            <span class="muted petit"> · {(() => {
-              // Bilan joueur du 29/11 : l'objectif n'est jugé qu'en fin de saison (avant : « atteint » dès la première course).
-              const sc = saisonCourante(m), rang = sc && grandsPrix(m).some((g) => g.saison === m.date.annee && g.termine) ? sc.constructeurs.findIndex((x) => x.ecurie === e.id) + 1 : 0;
-              return rang ? `actuellement ${rang}e, ${rang <= fi.objectifProprietaire!.place ? 'en bonne voie' : 'en retard'}` : 'saison pas encore commencée';
-            })()} · s'il est atteint en fin de saison, il augmente son apport de {Math.round(100 * OBJECTIF_PROPRIETAIRE.bonusApport)} % la saison suivante</span></p>
-        )}
+        <h3>Depuis janvier</h3>
+        <div class="fin-deux">
+          <div>
+            <h4><span>Recettes</span><span class="note-bon num">{meur(recettes)}</span></h4>
+            <BarresMontants ton="recette" lignes={[
+              { libelle: 'Primes du championnat', montant: c.primes }, { libelle: 'Commercial', montant: c.commercial }, { libelle: 'Sponsors', montant: c.sponsors ?? 0 },
+              { libelle: 'Propriétaire', montant: c.apport }, { libelle: 'Transferts reçus', montant: c.transfertsRecus ?? 0 },
+            ]} />
+          </div>
+          <div>
+            <h4><span>Dépenses</span><span class="num" style={{ color: '#e08a5a' }}>{meur(depenses)}</span></h4>
+            <BarresMontants ton="depense" lignes={[
+              { libelle: 'Personnel (plafonné)', montant: c.personnelPlafonne }, { libelle: 'Départements', montant: c.departements }, { libelle: 'Opérations', montant: c.operations },
+              { libelle: 'Entretien', montant: c.entretien + (c.entretienHorsPlafond ?? 0) }, { libelle: 'Développement', montant: c.developpement }, { libelle: 'Moteur', montant: (c.moteurPlafonne ?? 0) + (c.programmeMoteur ?? 0) + (c.moteurClient ?? 0) },
+              { libelle: 'Salaires hors plafond', montant: c.salairesHorsPlafond }, { libelle: 'Primes des pilotes', montant: c.primesPilotes ?? 0 }, { libelle: 'Marketing', montant: c.marketing },
+              { libelle: 'Indemnités', montant: c.indemnites }, { libelle: 'Amendes', montant: c.amendes }, { libelle: 'Dividendes', montant: c.dividendes ?? 0 },
+              { libelle: 'Intérêts', montant: c.interets ?? 0 }, { libelle: 'Installations', montant: c.investissements ?? 0 }, { libelle: 'Académie', montant: c.academie ?? 0 },
+            ]} />
+          </div>
+        </div>
+        <h4 style={{ marginTop: '12px' }}>Plafond budgétaire {meur(plafond(m))}</h4>
+        <JaugePlafond montant={plafond(m)} depense={plafonnees} aVenir={prev?.plafond.aVenir ?? 0} />
         {fi.bonusApport?.annee === m.date.annee && <p class="retour">Objectif atteint l'an dernier : apport du propriétaire majoré de {Math.round(100 * (fi.bonusApport.facteur - 1))} % cette saison.</p>}
+        {obj && <p class="muted petit">Si l'objectif du propriétaire est atteint en fin de saison, il augmente son apport de {Math.round(100 * OBJECTIF_PROPRIETAIRE.bonusApport)} % la saison suivante.</p>}
       </div>
       <Previsions m={m} ecurie={e.id} />
       <Sponsors partie={partie} nav={nav} />
@@ -303,10 +329,12 @@ export function EcranFinances({ partie, nav }: { partie: Partie; nav: Navigation
           <button class="btn" onClick={() => { setReserve(String(reserveConseillee(m)).replace('.', ',')); noter(commander(partie, 'budget.reserve_casses', { ecurie: e.id, montant: reserveConseillee(m) }), 'Réserve remise à la valeur conseillée.'); nav.rafraichir(); }}>Valeur conseillée</button>
         </div>
       </div>
+      {/* 11/12/2026 : effectifs et installations après les comptes (les chiffres clés d'abord). */}
+      <CarteCapacites partie={partie} nav={nav} />
       <div class="carte">
         <h3>Années précédentes</h3>
         {/* Bilan joueur du 29/11 : le bilan annuel s'établit à la clôture des comptes, en janvier (avant : « Aucun bilan » sans explication). */}
-        {fi.historique.length === 0 ? <p class="muted">Le premier bilan annuel sera établi à la clôture des comptes, la première semaine de janvier. Les chiffres de l’année en cours sont dans « Situation » ci-dessus.</p> : (
+        {fi.historique.length === 0 ? <p class="muted">Le premier bilan annuel sera établi à la clôture des comptes, la première semaine de janvier. Les chiffres de l’année en cours sont dans « Depuis janvier » en haut de la page.</p> : (
           <div class="defile"><table class="compact"><thead><tr><th>Année</th><th>Trésorerie fin</th><th>Plafonnées</th><th>Dépassement</th></tr></thead>
             <tbody>{fi.historique.slice(-5).reverse().map((h) => <tr key={h.annee}><td>{h.annee}</td><td class="num">{meur(h.tresorerieFin)}</td><td class="num">{meur(h.plafonnees)}</td><td class="num">{h.depassement > 0 ? meur(h.depassement) : '—'}</td></tr>)}</tbody>
           </table></div>

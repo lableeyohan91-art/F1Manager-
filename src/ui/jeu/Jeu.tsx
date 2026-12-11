@@ -7,7 +7,7 @@ import { dateCourse, dateJeu } from './dates';
 import { BulleReponse, Visite, type EtatVisite } from './Visite';
 import { useTelephone } from '../affichage';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { creerScenarioGrille2026, decisionsEnAttente, ecuriesActives, financesDe, messagesMarche, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Monde, type Scenario } from '../../engine';
+import { creerScenarioGrille2026, decisionsEnAttente, pilotesTitulaires, ecuriesActives, financesDe, messagesMarche, motifLivree, motifPersonnalisation, plafond, table, TABLES, type DecisionEnAttente, type Ecurie, type Livree, type Monde, type Scenario } from '../../engine';
 import { fichiersGrille2026 } from '../donnees';
 import { MANAGER_JOUEUR } from '../../engine/balance/joueur';
 import { chargerAvecSecours, demanderStockagePersistant } from '../../platform/navigateur/stockage';
@@ -20,7 +20,8 @@ import { BandeauEcran, Chargement, fondPour, FondEcran, imageFond } from './Fond
 const SEMAINES_BILAN = 8;
 import { avancer, commander, lireModeContinuer, coursesDecidees, mesurerAppareil, ecurieJoueur, faitsVisibles, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, prochainGP, saisonCourante, type ArretAvance, type Partie } from './partie';
 import { EcranEquipe, EcranMarche, FichePersonne } from './Equipe';
-import { EcranActualites, EcranArchives, Image, nombreNonLus } from './Medias';
+import { EcranActualites, EcranArchives, libelleImage, nombreNonLus } from './Medias';
+import { Tuile, Tuiles } from './Tuiles';
 import { EcranChampionnat, EcranDirection, EcranFinances, EcranReglages, EcranTechnique } from './Gestion';
 import { EcranCircuits } from './Circuits';
 import { CourseDirect } from './CourseDirect';
@@ -30,7 +31,7 @@ import { EcranCalendrier } from './Calendrier';
 import './jeu.css';
 import './theme.css';
 import { Depeches, nouvellesDepeches, reactionsSupporters, resultatGrandPrix, type Depeche } from './Depeches';
-import { NB_VISAGES_MANAGER, imageManager } from './Portrait';
+import { NB_VISAGES_MANAGER, imageManager, Portrait } from './Portrait';
 
 export type Ecran = 'tableau' | 'actualites' | 'equipe' | 'marche' | 'technique' | 'calendrier' | 'finances' | 'championnat' | 'circuits' | 'archives' | 'direction' | 'reglages';
 /**
@@ -602,21 +603,47 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
         </div>
       )
   );
+  // 11/12/2026 : chiffres clés en tuiles (style des cartes du marché) et pilotes en cartes.
+  const ptsC = s?.constructeurs.find((x) => x.ecurie === e.id)?.points ?? 0;
+  const obj = fi?.objectifProprietaire?.annee === m.date.annee ? fi.objectifProprietaire : undefined;
+  const nosPilotes = pilotesTitulaires(m).filter((p) => p.ecurie === e.id);
+  const blocChiffres = (
+    <Tuiles>
+      <Tuile titre="Constructeurs" valeur={rangC ? `${rangC}${rangC === 1 ? 're' : 'e'}` : '—'} ton={!rangC || !obj ? 'neutre' : rangC <= obj.place ? 'bon' : 'mauvais'}
+        sous={rangC ? `${ptsC} pts` : 'saison pas commencée'} onClick={() => nav.aller('championnat')} />
+      <Tuile titre="Objectif" valeur={obj ? (obj.place === 1 ? 'Titre' : `${obj.place}e`) : '—'} ton={obj && rangC ? (rangC <= obj.place ? 'bon' : 'mauvais') : 'neutre'}
+        sous={obj ? (rangC ? (rangC <= obj.place ? 'en bonne voie' : 'en retard') : 'du propriétaire') : 'pas encore fixé'} onClick={() => nav.aller('direction')} />
+      {fi && <Tuile titre="Trésorerie" valeur={meur(fi.tresorerieMEUR)} ton={fi.tresorerieMEUR < 0 || fi.etatCrise !== 'sain' ? 'mauvais' : 'bon'}
+        sous={`${fi.detteMEUR > 0 ? `dette ${meur(fi.detteMEUR)} · ` : ''}dév. ${meur(fi.budget.developpementMEUR)}`} onClick={() => nav.aller('finances')} />}
+      <Tuile titre="Image" valeur={`${Math.round(e.image ?? 0) > 0 ? '+' : ''}${Math.round(e.image ?? 0)}`} ton={(e.image ?? 0) >= 8 ? 'bon' : (e.image ?? 0) <= -8 ? 'mauvais' : 'neutre'}
+        sous={libelleImage(e.image)} onClick={() => nav.aller('actualites')} />
+    </Tuiles>
+  );
   const blocChampionnat = (
         <div class="carte">
-          <h3>Championnat {m.date.annee}</h3>
-          {s && courue ? (
-            <>
-              <p class="grand">{rangC ? `${rangC}${rangC === 1 ? 're' : 'e'}` : '—'} <span class="muted">constructeurs · {s.constructeurs.find((x) => x.ecurie === e.id)?.points ?? 0} pts</span></p>
-              {lignesPilotes.map((l) => <p key={l.pilote} class="muted">{nom(personne(m, l.pilote))} : {l.rang}e, {l.points} pts</p>)}
-            </>
-          ) : (
-            <>
-              <p class="muted">La saison n’a pas commencé.</p>
-              {fi?.objectifProprietaire?.annee === m.date.annee && <p>Objectif du propriétaire : <strong>{fi.objectifProprietaire.place === 1 ? 'le titre' : `${fi.objectifProprietaire.place}e place ou mieux`}</strong></p>}
-              {e.avertissementConseil?.annee === m.date.annee - 1 && <p class="alerte petit">Le conseil vous a averti : objectif {e.avertissementConseil.objectif}e, sinon vous serez remplacé.</p>}
-            </>
+          <h3>Nos pilotes</h3>
+          {nosPilotes.length === 0 ? <p class="muted">Aucun pilote titulaire sous contrat.</p> : (
+            <ul class="pilotes-accueil">
+              {nosPilotes.map((p) => {
+                const l = lignesPilotes.find((x) => x.pilote === p.id);
+                const r = derniers?.saison === m.date.annee ? derniers.resultats.find((x) => x.pilote === p.id) : undefined;
+                return (
+                  <li key={p.id} onClick={() => nav.ouvrirPersonne(p.id)}>
+                    <Portrait p={p} taille={36} />
+                    <div class="pa-identite">
+                      <strong>{nom(p)}</strong>
+                      <span class="muted petit">{r ? `Dernier GP : ${r.position ? `${r.position}e` : 'abandon'}` : 'Pas encore couru cette saison'}</span>
+                    </div>
+                    <div class="pa-rang">
+                      <strong class={l ? (l.rang <= 3 ? 'note-bon' : l.rang <= 10 ? 'note-moyen' : 'note-mauvais') : 'muted'}>{l ? `${l.rang}e` : '—'}</strong>
+                      <span class="muted petit">{l ? `${l.points} pts` : 'pilotes'}</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
+          {!courue && e.avertissementConseil?.annee === m.date.annee - 1 && <p class="alerte petit">Le conseil vous a averti : objectif {e.avertissementConseil.objectif}e, sinon vous serez remplacé.</p>}
         </div>
   );
   const blocGP = (
@@ -628,8 +655,9 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
               <button class="btn principal" disabled={occupe} onClick={() => regarder(gp.id)}>🏁 Week-end de course ▸</button>
             </div>
           )}
+          {gp ? <div class="gp-tete"><strong>{nomCircuit(m, gp.circuit)}</strong><span class={`gp-compte ${gp.semaine === m.date.semaine ? 'maintenant' : ''}`}>{gp.semaine === m.date.semaine ? 'cette semaine' : `dans ${gp.semaine - m.date.semaine} sem.`}</span></div> : <p class="muted">{grandsPrix(m).length ? 'Aucun d’ici la fin de saison.' : 'Le calendrier de la saison sera publié la semaine prochaine.'}</p>}
+          {gp && <p class="muted petit">Manche {gp.manche} · {dateCourse({ annee: gp.saison, semaine: gp.semaine })}</p>}
           {gp && <div class="mini-trace"><TraceStatique circuit={gp.circuit} /></div>}
-          {gp ? <p>{nomCircuit(m, gp.circuit)} <span class="muted">· manche {gp.manche}, {dateCourse({ annee: gp.saison, semaine: gp.semaine })}</span></p> : <p class="muted">{grandsPrix(m).length ? 'Aucun d’ici la fin de saison.' : 'Le calendrier de la saison sera publié la semaine prochaine.'}</p>}
           {derniers && <p class="muted">Dernier : {nomCircuit(m, derniers.circuit)}, vainqueur {nom(personne(m, derniers.resultats.find((r) => r.position === 1)?.pilote ?? ''))}</p>}
           {derniers?.changementsMeteo?.length ? <p class="muted petit">Météo : départ {derniers.pluie ? 'sous la pluie' : 'au sec'}, puis {derniers.changementsMeteo.map((t, i) => `${(derniers.pluie ? i % 2 === 0 : i % 2 === 1) ? 'piste qui sèche' : 'pluie'} au tour ${t}`).join(', ')}.</p> : null}
           {derniers?.neutralisations?.length ? <p class="muted petit">Neutralisations : {derniers.neutralisations.map((n) => `${({ sc: 'voiture de sécurité', vsc: 'VSC', rouge: 'drapeau rouge' })[n.type]} au tour ${n.tour} (${n.cause === 'debris' ? 'débris' : `${n.cause === 'incident' ? 'accident' : 'panne'} de ${nom(personne(m, n.pilote ?? ''))}`})`).join(' ; ')}</p> : null}
@@ -641,14 +669,6 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
               {r.explication?.strategie ? ` · ${r.explication.strategie.split('-').map((x) => ({ T: 'tendre', M: 'moyen', D: 'dur', P: 'pluie' })[x] ?? x).join(' → ')} (${r.explication.strategie.split('-').length - 1} arrêt${r.explication.strategie.split('-').length > 2 ? 's' : ''})` : ''}</p>
           ))}
           <button class="btn" disabled={occupe || !gp} onClick={() => lancer('grand_prix')}>Jusqu’au Grand Prix ▸</button>
-        </div>
-  );
-  const blocFinances = (
-        <div class="carte" onClick={() => nav.aller('finances')} style={{ cursor: 'pointer' }}>
-          <h3>Finances</h3>
-          {fi && <p>Trésorerie <strong>{meur(fi.tresorerieMEUR)}</strong></p>}
-          {fi && <p class="muted">Développement {meur(fi.budget.developpementMEUR)} · plafond {meur(plafond(m))}{fi.detteMEUR > 0 ? ` · dette ${meur(fi.detteMEUR)}` : ''}</p>}
-          <p class="muted petit">Image publique : <Image v={e.image} /></p>
         </div>
   );
   const blocDecisions = (
@@ -690,9 +710,9 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
         {blocNouvelles}
       </div>
       <div class="tel-detail">
+        {blocChiffres}
         {blocGP}
         {blocChampionnat}
-        {blocFinances}
       </div>
     </div>
   );
@@ -701,10 +721,10 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
       {blocPodium}
       <CarteOffresManager partie={partie} rafraichir={nav.rafraichir} />
       {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
+      {blocChiffres}
       <div class="grille">
-        {blocChampionnat}
         {blocGP}
-        {blocFinances}
+        {blocChampionnat}
       </div>
       {blocDecisions}
       <BoiteMarche m={m} idEcurie={e.id} semaines={8} max={6} />

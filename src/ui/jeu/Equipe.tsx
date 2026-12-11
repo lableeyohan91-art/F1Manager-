@@ -28,21 +28,13 @@ function situation(m: Partie['monde'], x: Personne): string {
 import type { Navigation } from './Jeu';
 import { Image } from './Medias';
 import { Portrait } from './Portrait';
-import { aDesRapports, CarteProfilsEtudies, FenetreRapport } from './RapportsPilotes';
+import { baquetOuvert, CarteProfilsEtudies, FenetreRapport, profilsEtudies } from './RapportsPilotes';
 import { FENETRE } from '../../engine/balance/marche';
 import { PRIMES_PILOTES } from '../../engine/balance/contrats';
 import { dateJeu } from './dates';
+import { LIB_COMPETENCES, libellePoste } from './libelles';
 
-const LIB_COMPETENCES: Record<string, string> = {
-  freinage: 'Freinage', viragesLents: 'Virages lents', viragesRapides: 'Virages rapides', motricite: 'Motricité', depassement: 'Dépassement', defense: 'Défense',
-  departs: 'Départs', pluie: 'Pluie', gestionPneus: 'Gestion des pneus', retourTechnique: 'Retour technique', condition: 'Condition physique', regularite: 'Régularité',
-  intelligenceCourse: 'Intelligence de course', leadership: 'Leadership', communication: 'Communication', adaptabilite: 'Adaptabilité', gestionHumaine: 'Gestion humaine',
-  negociation: 'Négociation', politique: 'Politique', relationConseil: 'Relation avec le conseil', visionTechnique: 'Vision technique', gestionProjet: 'Gestion de projet',
-  organisationStands: 'Organisation des stands', strategie: 'Stratégie', reglement: 'Règlement', gestionPilotes: 'Gestion des pilotes', gestionBudgetaire: 'Gestion budgétaire',
-  maitrisePlafond: 'Maîtrise du plafond', detection: 'Détection', reseau: 'Réseau', aerodynamique: 'Aérodynamique', rigueur: 'Rigueur', innovation: 'Innovation', correlation: 'Corrélation', conception: 'Conception', specialite: 'Spécialité',
-  reglages: 'Réglages', analyse: 'Analyse des données',
-};
-const poste = (x: string) => (x === 'chef_stands' ? 'Chef des stands' : LIBELLES_POSTES[x] ?? x.replace(/_/g, ' '));
+const poste = libellePoste;
 const age = (p: Partie, x: Personne) => p.monde.date.annee - x.anneeNaissance;
 
 function Jauge({ libelle, v, max = 20 }: { libelle: string; v: number; max?: number }) {
@@ -228,7 +220,7 @@ export function FichePersonne({ partie, id, nav, retour, offreOuverte = false }:
     nav.rafraichir();
   };
   const cible = !chezMoi && x.statut !== 'retraite' && !x.joueur;
-  const avecRapport = cible && aDesRapports(partie) && !!m.joueur?.baquet?.liste.includes(x.id);
+  const avecRapport = profilsEtudies(partie).some((p) => p.id === x.id); // porteur (11/12) : tout profil étudié garde son rapport
   const observer = { ecurie: e.id, personne: x.id };
   const motifObs = cible ? verifier(partie, 'recrutement.mission', observer) : { ok: false as const, motif: '' };
   const valeur = x.poste.startsWith('pilote') ? Math.max(valeurMarche(m, x), valeurTitulaire(m, x)) : valeurMarche(m, x);
@@ -295,6 +287,50 @@ export function FichePersonne({ partie, id, nav, retour, offreOuverte = false }:
       {rapportVu && <FenetreRapport partie={partie} ids={[x.id]} fermer={() => setRapportVu(false)} ouvrir={() => { setRapportVu(false); setOffre(true); }} />}
       {offre && cible && <FenetreOffre partie={partie} x={x} fermer={() => { setOffre(false); nav.rafraichir(); }} />}
     </>
+  );
+}
+
+/** Porteur (11/12) : nombre de notes détaillées montrées sur une carte de la base de données (les premières de la fiche). */
+const NOTES_CARTE = 4;
+
+/** Carte compacte d'une personne dans la base de données du marché (porteur, 11/12). */
+function CarteMarche({ partie, x, n, pilotes, ouvrir }: { partie: Partie; x: Personne; n: number; pilotes: boolean; ouvrir: () => void }) {
+  const m = partie.monde;
+  const e = ecurieJoueur(m)!;
+  const est = potentielEstime(m, e.id, x);
+  const c = contratEmploi(m, x.id);
+  const signe = contratSigne(m, x.id);
+  const star = pilotes ? rangStar(m, x) : 0;
+  const refus = star > 0 ? motifRefusStar(m, x, e.id) : null;
+  const notes = Object.entries(x.competences).slice(0, NOTES_CARTE);
+  return (
+    <li class="carte-marche" onClick={ouvrir}>
+      <div class="cm-tete">
+        <Portrait p={x} taille={40} />
+        <div class="cm-identite">
+          <strong>{nom(x)}</strong>
+          <span class="muted petit">{age(partie, x)} ans · {x.nationalite}{pilotes ? ` · ${poste(x.poste)}` : ''}</span>
+        </div>
+        <div class="cm-niveau">
+          <span class={`cm-note ${classeNote(Math.round(n))}`}>{Math.round(n)}</span>
+          <span class="muted petit">pot. {Math.round(est.centre)}±{Math.round(est.demiLargeur)}</span>
+        </div>
+      </div>
+      <div class="cm-situation petit">
+        {signe ? <span class="cm-badge signe">signé : {nomEcurie(m, signe.organisation)} ({signe.debut})</span>
+          : c ? <span class="cm-badge">{nomEcurie(m, c.organisation)} → {c.fin}</span>
+          : <span class="cm-badge libre">Libre</span>}
+        <span class="muted">≈ {meur(valeurMarche(m, x))} / an</span>
+        {c && !signe && e && c.organisation !== e.id && <span class="muted">indemnité ≈ {meur(indemniteExigee(m, c, e, m.date.annee + 1))}</span>}
+      </div>
+      <div class="cm-notes">
+        {notes.map(([cle, v]) => {
+          const vue = noteVue(m, e.id, x, cle, v);
+          return <span key={cle} class="cm-chip"><span class="muted">{LIB_COMPETENCES[cle] ?? cle}</span> <strong class={vue ? classeNote((vue.min + vue.max) / 2) : 'muted'}>{vue ? (vue.min === vue.max ? vue.min : `${vue.min}-${vue.max}`) : '?'}</strong></span>;
+        })}
+      </div>
+      {star > 0 && <div class={`cm-star petit ${refus ? 'alerte' : ''}`}>★ Star n°{star}{refus ? ' · ne négocie pas avec vous' : ''}</div>}
+    </li>
   );
 }
 
@@ -688,7 +724,7 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
   const [offreDirecte, setOffreDirecte] = useState(false);
   // D-324 (porteur, 11/12) : quatre onglets : « Mes rapports » (ouvert d'abord quand un baquet est à pourvoir), offres en cours,
   // historique, et « Base de données » (postes, filtres et liste de tout le marché).
-  const [vueMarche, setVueMarche] = useState<'rapports' | 'base' | 'offres' | 'historique'>(() => (aDesRapports(partie) ? 'rapports' : 'base'));
+  const [vueMarche, setVueMarche] = useState<'rapports' | 'base' | 'offres' | 'historique'>(() => (baquetOuvert(partie) ? 'rapports' : 'base'));
   const [libresSeuls, setLibresSeuls] = useState(false);
   const [tri, setTri] = useState<'niveau' | 'potentiel' | 'age'>('niveau');
   const telephone = useTelephone();
@@ -731,8 +767,8 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
           <span class="muted petit marche-etat">{enFenetre(m) ? 'Marché ouvert : effet la saison suivante.' : `Marché fermé (ouverture le ${dateJeu({ annee: m.date.annee, semaine: FENETRE.debut }, false)}).`}</span>
         </div>
         {msg && <div class="carte"><p class="retour">{msg}</p></div>}
-        {vueMarche === 'rapports' && (aDesRapports(partie)
-          ? <CarteProfilsEtudies partie={partie} ouvrir={(id) => { setVueMarche('base'); setFiltre('pilote_titulaire'); setChoisi(id); setOffreDirecte(true); }} />
+        {vueMarche === 'rapports' && (profilsEtudies(partie).length
+          ? <CarteProfilsEtudies partie={partie} ouvrir={(id) => { const p = personne(m, id); setVueMarche('base'); setFiltre(p && !p.poste.startsWith('pilote') ? p.poste : 'pilote_titulaire'); setChoisi(id); setOffreDirecte(!!p && !(p.ecurie === e.id && p.statut === 'actif')); }} />
           : <div class="carte"><p class="muted">Aucun rapport en cours : votre directeur sportif étudie des profils quand un baquet de titulaire est à pourvoir. Tout le marché (pilotes et personnel) est dans l’onglet « Base de données ».</p></div>)}
         {vueMarche === 'base' && (
           <div class="marche-pleine">
@@ -746,20 +782,11 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
                 <label class="case petit"><input type="checkbox" checked={libresSeuls} onChange={() => setLibresSeuls(!libresSeuls)} /> Libres seulement</label>
                 <label class="petit">Trier : <select value={tri} onChange={(v) => setTri((v.target as HTMLSelectElement).value as typeof tri)}><option value="niveau">niveau</option><option value="potentiel">potentiel</option><option value="age">âge (jeunes d’abord)</option></select></label>
               </div>
-              <ul class="liste-personnes">
-                {candidats.filter(({ x }) => !libresSeuls || !contratEmploi(m, x.id)).sort((a, b) => tri === 'niveau' ? b.n - a.n : tri === 'age' ? b.x.anneeNaissance - a.x.anneeNaissance : potentielEstime(m, e.id, b.x).centre - potentielEstime(m, e.id, a.x).centre).map(({ x, n }) => {
-                  const est = potentielEstime(m, e.id, x);
-                  return (
-                    <li key={x.id} class={choisi === x.id ? 'choisi' : ''} onClick={() => { setChoisi(x.id); setOffreDirecte(false); }}>
-                      <div>
-                        <strong>{nom(x)}</strong>
-                        <div class="muted petit">{m.date.annee - x.anneeNaissance} ans · {situation(m, x)}</div>
-                        {pilotes && rangStar(m, x) > 0 && <div class={`petit ${motifRefusStar(m, x, e.id) ? 'alerte' : ''}`}>★ Star n°{rangStar(m, x)}{motifRefusStar(m, x, e.id) ? ' : ne négocie pas avec vous' : ''}</div>}
-                      </div>
-                      <div class="droite"><span class="num">{Math.round(n)}</span><span class="muted petit">pot. {Math.round(est.centre)}±{Math.round(est.demiLargeur)}</span></div>
-                    </li>
-                  );
-                })}
+              {/* Porteur (11/12) : la base de données en cartes compactes sur deux colonnes (plus de monde à l'écran, lisible d'un coup d'œil). */}
+              <ul class="cartes-marche">
+                {candidats.filter(({ x }) => !libresSeuls || !contratEmploi(m, x.id)).sort((a, b) => tri === 'niveau' ? b.n - a.n : tri === 'age' ? b.x.anneeNaissance - a.x.anneeNaissance : potentielEstime(m, e.id, b.x).centre - potentielEstime(m, e.id, a.x).centre).map(({ x, n }) => (
+                  <CarteMarche key={x.id} partie={partie} x={x} n={n} pilotes={pilotes} ouvrir={() => { setChoisi(x.id); setOffreDirecte(false); }} />
+                ))}
               </ul>
             </div>}
             {choisi && <FichePersonne partie={partie} id={choisi} nav={nav} offreOuverte={offreDirecte} retour={() => { setChoisi(null); setOffreDirecte(false); }} />}
