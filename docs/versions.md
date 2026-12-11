@@ -101,3 +101,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.91 | 11/12/2026 | `b1f671b` | Programme de compréhension expliqué comme un choix entre cette saison et la suivante (D-322, audit v1.74 point 8) |
 | 1.92 | 11/12/2026 | `dffb8c4` | Choix de duel gardé pendant le duel (D-323, audit v1.74 point 7) ; fenêtres sous la bulle de la visite guidée |
 | 1.93 | 11/12/2026 | `322d33a` | Marché en quatre onglets (Mes rapports, Offres en cours, Historique, Base de données) |
+| 1.94 | 11/12/2026 | `a5cc4eb` | Fiche de la personne façon FM, offre par étapes, statut de pilote n°2 |
