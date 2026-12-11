@@ -6,7 +6,7 @@
  */
 import { useState } from 'preact/hooks';
 import {
-  budgetFabrication, coutRemplacementCasse, detailBudgetPieces, devisFabrication, emplacements, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, risqueFabrication, surVoiture, table, TABLES, versions,
+  budgetFabrication, coutRemplacementCasse, rechercheConseillee, detailBudgetPieces, devisFabrication, emplacements, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, risqueFabrication, surVoiture, table, TABLES, versions,
   type GrandPrix, type PieceVoiture,
 } from '../../engine';
 import { APPROCHES_FABRICATION, FABRICATION, PIECES, RECHERCHE_PROJETS, TYPES_PIECES, type ApprocheFabrication, type TypePiece } from '../../engine/balance/monoplaces';
@@ -152,6 +152,31 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
 }
 
 /**
+ * D-318 (audit v1.74, point 4) — conseil de recherche du directeur technique : la même règle que l'IA (rechercheConseillee). Montré dans
+ * l'assistant de conception et l'écran Recherche, surtout quand une réforme est annoncée : sans recherche, la voiture du nouveau
+ * règlement repart de loin, et le conseil d'administration juge sur les résultats.
+ */
+export function ConseilRecherche({ partie, aller }: { partie: Partie; aller?: () => void }) {
+  const m = partie.monde, e = ecurieJoueur(m)!;
+  const c = rechercheConseillee(m, e.id);
+  const enCours = (pole: 'aero' | 'conception') => projets(m, e.id).filter((p) => p.recherche && PIECES[p.type as TypePiece].pole === pole).length;
+  const a = enCours('aero'), k = enCours('conception');
+  if (c.parPole <= 0 && !c.reforme) return null;
+  const manque = a < c.parPole || k < c.parPole;
+  return (
+    <div class={`carte ${c.reforme && manque ? 'alerte-carte' : ''}`}>
+      <h3>🔬 Conseil de votre directeur technique : la recherche</h3>
+      {c.reforme
+        ? <p>Un <strong>nouveau règlement</strong> entre en vigueur en {c.reforme.debut} : la voiture actuelle ne servira plus. Sans recherche, la voiture de {c.reforme.debut} repartira de loin, et le conseil vous jugera sur ses résultats.</p>
+        : <p>La recherche prépare la voiture de {m.date.annee + 1}.</p>}
+      <p>En ce moment, il consacrerait <strong>{c.parPole} projet{c.parPole > 1 ? 's' : ''} de recherche par pôle</strong> (c'est ce que font les écuries de l'IA). Vous en avez : aéro {a}, conception {k}.{c.pieces.length ? ` Pièces les plus touchées par la réforme : ${c.pieces.slice(0, 3).map((t) => PIECES[t].libelle.toLowerCase()).join(', ')}.` : ''}</p>
+      {!manque && <p class="muted petit">Vous suivez son conseil.</p>}
+      {aller && manque && <button class="btn" onClick={aller}>Aller à la recherche</button>}
+    </div>
+  );
+}
+
+/**
  * D-242 — projets de recherche (porteur : « la recherche sert de base à la voiture de l'année suivante ou à la nouvelle réforme ; on doit
  * choisir entre faire de la conception ou de la recherche ») : une pièce et un horizon, dans un emplacement du pôle (le même que la
  * conception). L'écran ne calcule rien : coût, durée et validation viennent du moteur (`conception.lancer` avec `recherche`).
@@ -165,9 +190,11 @@ export function ProjetsRecherche({ partie, nav }: { partie: Partie; nav: Navigat
   const [horizon, setHorizon] = useState<string>(futurs.find((r) => r.statut === 'annonce')?.id ?? 'suivante');
   const tous = projets(m, e.id);
   const delegue = !!e.delegationRecherche;
+  const conseil = rechercheConseillee(m, e.id);
   const agir = (prm: Record<string, unknown>, ok: string) => { const r = commander(partie, 'conception.lancer', prm); setMsg(r.ok ? ok : `⛔ Impossible : ${(r as { motif: string }).motif}`); nav.rafraichir(); };
   return (
     <div class="carte">
+      <ConseilRecherche partie={partie} />
       <h3>🔬 Recherche</h3>
       <p class="muted petit">La recherche prépare la voiture de la saison suivante ou celle d’un futur règlement : elle ne change rien à la voiture actuelle. Chaque projet de recherche prend un emplacement du pôle de la pièce, <strong>le même que la conception</strong> : ce que vous cherchez pour demain, vous ne le concevez pas aujourd’hui.</p>
       {msg && <p class={`retour ${msg.startsWith('⛔') ? 'erreur' : ''}`}>{msg}</p>}
@@ -186,7 +213,7 @@ export function ProjetsRecherche({ partie, nav }: { partie: Partie; nav: Navigat
           const cout = PIECES[t].coutProjetMEUR * RECHERCHE_PROJETS.cout, jours = Math.round(PIECES[t].conceptionJours * RECHERCHE_PROJETS.jours);
           return (
             <li key={t}>
-              <span><strong>{PIECES[t].libelle}</strong> <small class="muted">({PIECES[t].pole === 'aero' ? 'aéro' : 'conception'} · {PIECES[t].domaines.length} domaine{PIECES[t].domaines.length > 1 ? 's' : ''})</small></span>
+              <span><strong>{PIECES[t].libelle}</strong>{conseil.pieces.slice(0, 3).includes(t) ? <small class="badge">conseillé</small> : null} <small class="muted">({PIECES[t].pole === 'aero' ? 'aéro' : 'conception'} · {PIECES[t].domaines.length} domaine{PIECES[t].domaines.length > 1 ? 's' : ''})</small></span>
               {enCours ? <small class="badge">{enCours.recherche ? 'recherche en cours' : 'conception en cours'}</small>
                 : !delegue && <button class="btn petit" onClick={() => agir({ ecurie: e.id, type: t, concept: 0, recherche: horizon }, `Recherche lancée : ${PIECES[t].libelle.toLowerCase()}.`)}>Rechercher · {meur(cout)} · ≈ {jours} j</button>}
             </li>

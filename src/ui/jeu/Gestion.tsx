@@ -159,7 +159,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
         </>
       )}
       {vue === 'projets' && <ProjetsEnCours partie={partie} nav={nav} nouveau={() => { setPiece(undefined); setVue('nouveau'); }} />}
-      {vue === 'nouveau' && <NouveauProjet key={piece ?? 'aucune'} partie={partie} nav={nav} pieceInitiale={piece} fini={() => setVue('projets')} />}
+      {vue === 'nouveau' && <NouveauProjet key={piece ?? 'aucune'} partie={partie} nav={nav} pieceInitiale={piece} fini={() => setVue('projets')} allerRecherche={() => setVue('avenir')} />}
       {vue === 'fabrication' && <AtelierFabrication partie={partie} nav={nav} />}
       {vue === 'avenir' && (
         <>

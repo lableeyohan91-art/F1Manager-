@@ -1024,15 +1024,30 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
  * avant la fin de saison. Horizon : la réforme à venir (annoncée ou proposée), sinon la saison suivante. Pièce : la plus touchée par la
  * réforme, sinon au jugement (tirage propre à l'écurie).
  */
-function decisionsRechercheIA(monde: Monde, e: Ecurie, auteur: string, commander: Commander): void {
+/**
+ * D-318 (audit v1.74, point 4) — conseil de recherche : nombre de projets de recherche par pôle que l'IA (et le directeur technique
+ * délégué) consacrerait en ce moment, horizon et pièces les plus touchées par la réforme annoncée. Lu par l'IA et par l'écran du joueur
+ * (assistant de conception, écran Recherche) : même règle, mêmes informations.
+ */
+export function rechercheConseillee(monde: Monde, idEcurie: string): { horizon: string; reforme?: Reglement; parPole: number; pieces: TypePiece[] } {
   const R = RECHERCHE_PROJETS, sem = monde.date.semaine;
   const futur = reglementAnnonce(monde);
-  const horizon = futur && futur.debut > monde.date.annee ? futur.id : 'suivante';
-  const force = forceEcurie(monde, e.id);
+  const reforme = futur && futur.debut > monde.date.annee ? futur : undefined;
+  const force = forceEcurie(monde, idEcurie);
   let cible = R.emplacementsIA[sem < R.semaineMilieu ? 0 : sem < R.semaineFin ? 1 : 2]!;
   if (force <= IA_RECHERCHE.forceDistancee || (futur && futur.debut === monde.date.annee + 1)) cible++;
   if (force >= IA_RECHERCHE.forcePretendant && sem < R.semaineFin) cible--;
-  const f = tirageLocal(monde, 'recherche.projets', e.id, monde.date.annee, sem);
+  const touche = (t: TypePiece) => (reforme ? PIECES[t].domaines.reduce((a, d) => a + (reforme.intensites[d] ?? 0), 0) : 0);
+  const pieces = reforme ? [...TYPES_PIECES].filter((t) => touche(t) > 0).sort((a, b) => touche(b) - touche(a) || (a < b ? -1 : 1)) : [];
+  return { horizon: reforme ? reforme.id : 'suivante', ...(reforme ? { reforme } : {}), parPole: Math.max(0, cible), pieces };
+}
+
+function decisionsRechercheIA(monde: Monde, e: Ecurie, auteur: string, commander: Commander): void {
+  const conseil = rechercheConseillee(monde, e.id);
+  const futur = conseil.reforme;
+  const horizon = conseil.horizon;
+  const cible = conseil.parPole;
+  const f = tirageLocal(monde, 'recherche.projets', e.id, monde.date.annee, monde.date.semaine);
   for (const pole of ['aero', 'conception'] as Pole[]) {
     const max = Math.max(0, Math.min(emplacements(monde, e.id, pole), cible));
     const liste = projets(monde, e.id).filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined);

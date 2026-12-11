@@ -12,6 +12,7 @@ import {
 import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PARI_EVOLUTION, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
+import { ConseilRecherche } from './Fabrication';
 import type { Navigation } from './Jeu';
 import { dateJeu } from './dates';
 
@@ -161,7 +162,7 @@ const signe = (x: number, n = 2) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.a
  * priorités de conception, équipe et approche, résumé, confirmer »), adapté à notre moteur : 4 étapes à gauche, l'explication au centre,
  * l'effet prévu sur la voiture à droite (classement sur la grille ou valeurs), toujours visible. Mêmes commandes qu'avant.
  */
-export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Partie; nav: Navigation; pieceInitiale?: TypePiece; fini: () => void }) {
+export function NouveauProjet({ partie, nav, pieceInitiale, fini, allerRecherche }: { partie: Partie; nav: Navigation; pieceInitiale?: TypePiece; fini: () => void; allerRecherche?: () => void }) {
   const m = partie.monde, e = ecurieJoueur(m)!;
   const [msg, agir] = useAgir(partie, nav);
   const [etape, setEtape] = useState<EtapeProjet>(pieceInitiale ? 2 : 1);
@@ -233,6 +234,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
         <div class="carte">
           {etape === 1 && (
             <>
+              <ConseilRecherche partie={partie} aller={allerRecherche} />
               <h3>Choisir une pièce</h3>
               <ul class="tech-pieces">
                 {TYPES_PIECES.map((t) => {

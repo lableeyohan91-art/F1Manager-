@@ -1967,3 +1967,13 @@ Format de sauvegarde inchangé. Équilibrage inchangé (dans le bruit). Rapport 
   (« plus rentable » ou « moins rentable » par semaine de conception) et l'IA fait le même calcul. Valeurs provisoires.
 
 Format de sauvegarde 62 (les anciennes parties se rechargent). Rapport : `docs/rapports/d317/rapport.md`.
+
+## [Conseil de recherche, version 1.87] — 11/12/2026
+
+### Ajouté
+- **L'assistant de conception parle de la recherche (D-318, audit v1.74 point 4)** : en tête de « Nouveau projet » et de l'écran
+  Recherche, votre directeur technique dit combien de projets de recherche il consacrerait en ce moment (par pôle), combien vous en
+  avez, et, quand un nouveau règlement est annoncé, que la voiture actuelle ne servira plus et quelles pièces sont les plus touchées
+  (badge « conseillé »). C'est la règle que suivent les écuries de l'IA. Bouton « Aller à la recherche ».
+
+Rien ne change dans la simulation (même monde qu'en 1.86). Format de sauvegarde inchangé.
