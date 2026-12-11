@@ -170,6 +170,9 @@
 .jeu:has(.visite-pause) .jeu-page { padding-bottom: 170px; }
 /* Une fenêtre ouverte (confirmation, rapport) a ses boutons en bas : le bandeau remonte en haut de l'écran pour ne pas les couvrir. */
 body:has(.ce-voile, .fenetre-fond) .visite-pause { top: 8px; bottom: auto; }
+/* … et la fenêtre descend sous le bandeau : son bouton « Fermer », en haut, reste visible et cliquable (hauteur mesurée par le bandeau). */
+body:has(.visite-pause) .fenetre-fond { padding-top: calc(var(--visite-pause-h, 120px) + 16px); align-items: flex-start; }
+body:has(.visite-pause) .fenetre-rapport { max-height: calc(100dvh - var(--visite-pause-h, 120px) - 28px); }
 @media (max-width: 760px), (max-height: 520px) {
   .visite { padding: 0 8px 8px; }
   .visite-tuile { grid-template-columns: 92px 1fr; }

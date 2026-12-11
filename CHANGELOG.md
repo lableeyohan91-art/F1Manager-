@@ -2023,3 +2023,7 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Course en direct (D-323, audit v1.74 point 7) : un choix du panneau de duel vaut désormais pour la suite du même duel, contre le même
   adversaire, jusqu'à un autre choix ou au bouton « Pilote ». Avant, il fallait le redonner à chaque tour (environ 40 choix par course).
   Le panneau prévient quand le choix gardé ne contre plus le dernier coup de l'adversaire. Rien ne change pour l'IA.
+
+### Corrigé
+- Visite guidée : quand une fenêtre est ouverte (rapport de recrutement, confirmation), elle se place sous la bulle du directeur sportif.
+  Avant, la bulle couvrait son bouton « Fermer » et on ne pouvait plus la quitter (retour du porteur, 11/12).

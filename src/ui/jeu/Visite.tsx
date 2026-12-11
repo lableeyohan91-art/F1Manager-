@@ -302,8 +302,20 @@ export function Visite({ partie, nav, fermer, etat, permettreContinuer }: { part
 /** D-305 : bandeau de pause (visage, phrase, bouton de suite), en bas à droite, sans cacher l'écran. */
 function Pause({ partie, qui, texte, pret, suite, libelle, retour, fermer }: { partie: Partie; qui?: Personne; texte: string; pret?: boolean; suite?: () => void; libelle?: string; retour?: () => void; fermer: () => void }) {
   const { img, role } = visage(partie.monde, qui);
+  // Hauteur du bandeau, pour qu'une fenêtre ouverte (rapport, confirmation) se place dessous au lieu d'être couverte : sinon son bouton
+  // « Fermer », en haut, est caché par le bandeau remonté en haut de l'écran (retour du porteur, 11/12).
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current, racine = document.documentElement;
+    if (!el) return;
+    const maj = () => racine.style.setProperty('--visite-pause-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    maj();
+    const obs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(maj) : undefined;
+    obs?.observe(el);
+    return () => { obs?.disconnect(); racine.style.removeProperty('--visite-pause-h'); };
+  }, []);
   return (
-    <div class="visite-pause" role="status" aria-label={`${role} attend`}>
+    <div class="visite-pause" ref={ref} role="status" aria-label={`${role} attend`}>
       <div class="visite-pause-visage">{img ? <img src={img} alt="" /> : <span aria-hidden="true">👤</span>}</div>
       <div class="visite-pause-corps">
         <p class="petit">{texte}</p>
