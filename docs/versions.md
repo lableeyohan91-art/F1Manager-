@@ -97,3 +97,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.87 | 11/12/2026 | `6660347` | Conseil de recherche du directeur technique dans l'assistant de conception (D-318) |
 | 1.88 | 11/12/2026 | `a78eead` | Écarts des plans de course avec les places perdues en piste (D-319) |
 | 1.89 | 11/12/2026 | `4b7c209` | Raison de la recommandation du stratège ; alerte sur le budget des moteurs de fin de saison (D-320) |
+| 1.90 | 11/12/2026 | `4a37689` | Effet prévu d'un projet à partir de la version déjà en route (D-321, audit v1.74 point 9) |
