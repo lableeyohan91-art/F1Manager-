@@ -6,7 +6,7 @@
  */
 
 import { COMPETENCES_TRANSVERSALES, courbeAge } from '../../balance/personnages';
-import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_EXPERIENCE_F1, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, STAR_NEGOCIATION, STATUT_N2, PRIMES_PILOTES, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
+import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_EXPERIENCE_F1, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, STAR_NEGOCIATION, STATUT_N2, PRIMES_PILOTES, PRIMES_PREMIERE_SAISON, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
 import { tirageLocal } from '../../core/moteur';
 import { TABLES, type Carriere, type Contrat, type Ecurie, type GrandPrix, type Palmares, type Personne, type Saison } from '../../model/types';
@@ -19,6 +19,7 @@ import { AGENTS } from '../../balance/commercial';
 import { agentDe } from '../marche/commercial';
 import { ATTRAIT_POSTE_SUPERIEUR, OFFRE_RESERVE, LASSITUDE_PERSONNEL, LASSITUDE_PILOTE, PREDATEUR, RANG_POSTE, USURE_SUCCES, USURE_SUCCES_RENFORCEE } from '../../balance/marche';
 import { utiliteImage } from '../medias/acces';
+import { nombreGrandsPrix } from '../politique/acces';
 
 const borner = (x: number, min = -1, max = 1) => Math.min(max, Math.max(min, x));
 
@@ -178,22 +179,40 @@ export function ligneRouge(monde: Monde, p: Personne, o: Offre): Evaluation['lig
 }
 
 /**
- * D-326 : somme annuelle (M€) que le pilote attend des primes de victoire et de podium d'une offre : victoires et podiums de l'écurie la
- * saison passée, partagés entre ses titulaires, multipliés par les primes, puis par sa confiance (0,5 à 1 selon son ambition).
- * 0 sans prime (aucun calcul : le monde simulé ne change pas tant que personne ne propose de prime).
+ * D-326 : repère des primes de résultats d'une écurie : ses victoires et podiums de la saison passée ; si aucune saison n'a encore été
+ * courue dans la partie (option 3 du porteur), ce qu'on attend du rang de sa voiture (`PRIMES_PREMIERE_SAISON`).
  */
-export function primesResultatsAttendues(monde: Monde, p: Personne, o: Pick<Offre, 'organisation' | 'primeVictoireMEUR' | 'primePodiumMEUR'>): number {
-  const pv = o.primeVictoireMEUR ?? 0, pp = o.primePodiumMEUR ?? 0;
-  if (pv <= 0 && pp <= 0) return 0;
-  let victoires = 0, podiums = 0;
+export function resultatsReferencePrimes(monde: Monde, idEcurie: string): { victoires: number; podiums: number; source: 'saison' | 'voiture'; rang?: number } {
+  let victoires = 0, podiums = 0, courue = false;
   for (const g of Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[]) {
     if (g.saison !== monde.date.annee - 1 || !g.termine) continue;
+    courue = true;
     for (const r of g.resultats) {
-      if (r.ecurie !== o.organisation || r.position === null || r.position > 3) continue;
+      if (r.ecurie !== idEcurie || r.position === null || r.position > 3) continue;
       podiums++;
       if (r.position === 1) victoires++;
     }
   }
+  if (courue) return { victoires, podiums, source: 'saison' };
+  const classement = ecuriesActives(monde).map((e) => [e.id, indiceMoyen(monde, e)] as const).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  const rang = classement.findIndex(([id]) => id === idEcurie) + 1;
+  const n = nombreGrandsPrix(monde), P = PRIMES_PREMIERE_SAISON;
+  return {
+    victoires: (P.partVictoiresParRang[rang - 1] ?? 0) * n,
+    podiums: (P.partPodiumsParRang[rang - 1] ?? 0) * P.podiumsParCourse * n,
+    source: 'voiture', ...(rang > 0 ? { rang } : {}),
+  };
+}
+
+/**
+ * D-326 : somme annuelle (M€) que le pilote attend des primes de victoire et de podium d'une offre : victoires et podiums de référence de
+ * l'écurie (`resultatsReferencePrimes`), partagés entre ses titulaires, multipliés par les primes, puis par sa confiance (0,5 à 1 selon
+ * son ambition). 0 sans prime (aucun calcul : le monde simulé ne change pas tant que personne ne propose de prime).
+ */
+export function primesResultatsAttendues(monde: Monde, p: Personne, o: Pick<Offre, 'organisation' | 'primeVictoireMEUR' | 'primePodiumMEUR'>): number {
+  const pv = o.primeVictoireMEUR ?? 0, pp = o.primePodiumMEUR ?? 0;
+  if (pv <= 0 && pp <= 0) return 0;
+  const { victoires, podiums } = resultatsReferencePrimes(monde, o.organisation);
   const confiance = PRIMES_PILOTES.confianceBase + PRIMES_PILOTES.confianceAmbition * ((p.traits['ambition'] ?? 10) / 20);
   return ((victoires * pv + podiums * pp) / PRIMES_PILOTES.pilotesParEcurie) * Math.min(1, confiance);
 }

@@ -2072,7 +2072,7 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
   - hors plafond budgétaire ;
   - dans une nouvelle ligne de dépenses, « Primes des pilotes ».
 - Le pilote compte les primes comme un complément de salaire :
-  - d'après les résultats de l'écurie la saison passée ;
+  - d'après les résultats de l'écurie la saison passée (la première saison, d'après le rang de sa voiture) ;
   - et selon sa confiance en lui (un pilote ambitieux y croit davantage).
 
   Dans une écurie qui ne monte jamais sur le podium, les primes ne le convainquent pas.
@@ -2080,4 +2080,4 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Limites
 - L'IA ne propose pas encore de primes : le monde simulé ne change pas (empreinte identique).
-- La première saison de la partie, il n'y a pas encore de résultats passés : le pilote ne compte pas sur les primes (point ouvert).
+- La première saison de la partie, il n'y a pas encore de résultats passés : le pilote se fie au rang de la voiture de l'écurie.

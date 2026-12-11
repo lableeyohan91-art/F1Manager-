@@ -226,3 +226,15 @@ export const STATUT_N2 = { malusAcceptation: 0.4, facteurDesobeissance: 0.25, so
  * Le pilote estime la somme annuelle des primes d'après les victoires et podiums de l'écurie la saison passée, et l'ajoute à son salaire.
  */
 export const PRIMES_PILOTES = { victoireMaxMEUR: 2, podiumMaxMEUR: 1, pasMEUR: 0.1, pilotesParEcurie: 2, confianceBase: 0.5, confianceAmbition: 0.5 };
+
+/**
+ * D-326 (porteur, 11/12/2026, option 3) : tant qu'aucune saison n'a été courue dans la partie, le pilote se fie au rang de la voiture de
+ * l'écurie. Part des victoires et des podiums de la saison (fraction, sans unité) attendue selon ce rang (1er, 2e, …) ; au-delà, 0.
+ * Le nombre attendu = part × nombre de Grands Prix (victoires) ou × podiumsParCourse × nombre de Grands Prix (podiums).
+ * PROVISOIRE (D-120) : parts mesurées sur la première saison de 8 parties simulées (graines 1 à 8, 160 Grands Prix, fiche D-326 § 5).
+ */
+export const PRIMES_PREMIERE_SAISON = {
+  partVictoiresParRang: [0.25, 0.24, 0.24, 0.24, 0.01],
+  partPodiumsParRang: [0.26, 0.26, 0.22, 0.22, 0.04],
+  podiumsParCourse: 3,
+};

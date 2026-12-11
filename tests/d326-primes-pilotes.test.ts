@@ -2,8 +2,8 @@
  * D-326 : primes de victoire et de podium (offre, contrat, paiement après chaque Grand Prix, jugement du pilote).
  */
 import { describe, expect, it } from 'vitest';
-import { contratEmploi, creerScenarioGrille2026, evaluerOffre, executerCommandeJoueur, primesResultatsAttendues, table, TABLES, teamPrincipal, type Contrat, type Finances, type GrandPrix, type Personne } from '../src/engine';
-import { PRIMES_PILOTES } from '../src/engine/balance/contrats';
+import { contratEmploi, creerScenarioGrille2026, resultatsReferencePrimes, evaluerOffre, executerCommandeJoueur, primesResultatsAttendues, table, TABLES, teamPrincipal, type Contrat, type Finances, type GrandPrix, type Personne } from '../src/engine';
+import { PRIMES_PILOTES, PRIMES_PREMIERE_SAISON } from '../src/engine/balance/contrats';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
@@ -69,5 +69,19 @@ describe('D-326 — primes de victoire et de podium', () => {
       expect(fins.find((f) => f.ecurie === r.ecurie)!.comptes.primesPilotes).toBeCloseTo(gp.resultats.filter((x) => x.ecurie === r.ecurie && x.position !== null && x.position <= 3).reduce((s, x) => s + 0.5 + (x.position === 1 ? 1 : 0), 0), 6);
       expect(versees.some((x) => x.acteurs[0]!.id === r.pilote && Number(x.contexte['montant']) === attendu)).toBe(true);
     }
+  });
+
+  it('avant toute saison courue, le pilote se fie au rang de la voiture de l’écurie', () => {
+    const { m } = partie();
+    expect(gps(m).some((g) => g.termine)).toBe(false);
+    const ecuries = [...new Set(personnes(m).filter((x) => x.poste === 'pilote_titulaire' && x.statut === 'actif').map((x) => x.ecurie!))];
+    const refs = ecuries.map((id) => ({ id, ...resultatsReferencePrimes(m, id) }));
+    expect(refs.every((r) => r.source === 'voiture')).toBe(true);
+    const meilleure = refs.find((r) => r.rang === 1)!, lointaine = refs.find((r) => (r.rang ?? 0) > PRIMES_PREMIERE_SAISON.partPodiumsParRang.length)!;
+    expect(meilleure.podiums).toBeGreaterThan(0);
+    expect(lointaine.podiums).toBe(0);
+    const p = personnes(m).find((x) => x.poste === 'pilote_titulaire' && x.statut === 'actif')!;
+    expect(primesResultatsAttendues(m, p, { organisation: meilleure.id, primePodiumMEUR: 1 })).toBeGreaterThan(0);
+    expect(primesResultatsAttendues(m, p, { organisation: lointaine.id, primePodiumMEUR: 1 })).toBe(0);
   });
 });

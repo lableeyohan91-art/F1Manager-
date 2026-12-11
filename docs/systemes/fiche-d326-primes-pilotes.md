@@ -83,5 +83,13 @@ Réponses du porteur : oui aux trois questions.
 - Jugement du pilote : `primesResultatsAttendues` (`systems/humain/decision.ts`), ajouté aux revenus dans `evaluerOffre` ; utilisé aussi pour l'utilité de rester sous contrat et pour la prolongation (primes conservées).
 - Écran : deux lignes à l'étape « Contrat » de la fenêtre d'offre, repère des résultats de l'écurie la saison passée et coût « au rythme » de cette saison dans le résumé ; ligne « Primes des pilotes » dans le diagnostic des finances.
 - Contrôle : test `tests/d326-primes-pilotes.test.ts` (3 tests) ; empreinte du monde simulé (graine 4, 60 semaines) identique : `01b78e1d53a198`.
-- Limite constatée à l'écran : la partie commence sans saison passée enregistrée ; la première année, le pilote compte les primes pour 0 (la fenêtre le dit). Point ouvert pour le porteur.
+- Première saison (porteur, 11/12 : « Option 3, le rang de la voiture ») : la partie commence sans saison passée enregistrée. Tant qu'aucune saison n'a été courue, le pilote se fie au rang de la voiture de l'écurie (`resultatsReferencePrimes`, coefficients `PRIMES_PREMIERE_SAISON`).
+- Mesure des parts selon le rang de la voiture en début de saison (première saison de 8 parties simulées, graines 1 à 8, 160 Grands Prix, indicatif D-120) :
+
+| Rang de la voiture | 1 | 2 | 3 | 4 | 5 | 6 à 10 | 11 |
+|---|---|---|---|---|---|---|---|
+| Part des victoires | 25,6 % | 23,7 % | 24,4 % | 25,0 % | 0,6 % | 0 % | 0,6 % |
+| Part des podiums | 26,5 % | 26,5 % | 21,0 % | 22,1 % | 3,5 % | 0 % | 0,4 % |
+
+  Les quatre meilleures voitures se partagent les victoires presque à égalité. Les parts retenues arrondissent cette mesure (victoires 25/24/24/24/1 %, podiums 26/26/22/22/4 %, 0 au-delà). Ma première proposition (50 % pour la meilleure voiture) était fausse et a été abandonnée.
 - Limite : l'IA ne propose pas de primes. Lui apprendre serait une campagne d'équilibrage à part (D-076).
