@@ -2001,3 +2001,11 @@ Rien ne change dans la simulation (même monde qu'en 1.87). Format de sauvegarde
   les remplacements estimés d'ici la fin de la saison. L'estimation suppose une usure moyenne, sans accident.
 
 Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde inchangé.
+
+## [Effet prévu à partir de la version en route, version 1.90] — 11/12/2026
+
+### Corrigé
+- Conception (D-321, audit v1.74 point 9) : l'effet prévu d'un projet part de la version de la même pièce déjà conçue ou en réserve,
+  si elle est meilleure que la pièce montée. Avant, l'annonce partait de la pièce montée. Un projet lancé alors qu'une autre version
+  était en route ne rapportait que la moitié de l'annonce. L'écran du projet le signale. L'assistant et l'IA suivent la même règle.
+- Effet sur l'équilibrage mesuré (10 graines × 10 saisons) : rapport `docs/rapports/d321/rapport.md`.

@@ -1,0 +1,10 @@
+== AVANT (1.89) 4299 projets conçus
+  aero       amb=False montés 1059 ×0.90 | base inchangée  745 ×1.13 | base relevée  314 ×0.51
+  aero       amb=True  montés  214 ×1.08 | base inchangée  162 ×1.28 | base relevée   52 ×0.70
+  conception amb=False montés  592 ×0.99 | base inchangée  461 ×1.23 | base relevée  131 ×0.49
+  conception amb=True  montés  104 ×1.34 | base inchangée   81 ×1.78 | base relevée   23 ×0.49
+== APRÈS (D-321) 4236 projets conçus
+  aero       amb=False montés 1068 ×1.12 | base inchangée  778 ×1.17 | base relevée  290 ×0.95
+  aero       amb=True  montés  224 ×1.27 | base inchangée  160 ×1.33 | base relevée   64 ×1.14
+  conception amb=False montés  622 ×1.09 | base inchangée  487 ×1.20 | base relevée  135 ×0.75
+  conception amb=True  montés  116 ×1.72 | base inchangée   91 ×2.16 | base relevée   25 ×0.75
