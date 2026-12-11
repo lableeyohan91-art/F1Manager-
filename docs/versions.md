@@ -94,3 +94,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.84 | 11/12/2026 | `eafe621` | Plan du président sur 3, 6 et 9 saisons, objectif du nouveau propriétaire borné, pas de grand espoir libre au départ (académies), salaire d'un junior en baquet de titulaire, bandeau du tutoriel pleine largeur (D-314 à D-316) |
 | 1.85 | 11/12/2026 | `f1ca65a` | Budget de pièces qui ne passe plus sous zéro sans décision (audit v1.74, D-315) |
 | 1.86 | 11/12/2026 | `7fd391d` | Évolution ambitieuse annoncée juste, réussite ×3,5 en règlement neuf (D-317) |
+| 1.87 | 11/12/2026 | `6660347` | Conseil de recherche du directeur technique dans l'assistant de conception (D-318) |
