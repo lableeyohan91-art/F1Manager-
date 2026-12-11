@@ -92,3 +92,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.82 | 10/12/2026 | `41053e5` | Arrivée sur une image aux couleurs du jeu, sans l'interface (D-308) |
 | 1.83 | 10/12/2026 | `f18691b` | Tutoriel raccourci puis directeur technique (stock, fabrication, premier développement), Okon et Pourchère B+, salaire selon l'expérience en F1 (D-310 à D-313) |
 | 1.84 | 11/12/2026 | `eafe621` | Plan du président sur 3, 6 et 9 saisons, objectif du nouveau propriétaire borné, pas de grand espoir libre au départ (académies), salaire d'un junior en baquet de titulaire, bandeau du tutoriel pleine largeur (D-314 à D-316) |
+| 1.85 | 11/12/2026 | `f1ca65a` | Budget de pièces qui ne passe plus sous zéro sans décision (audit v1.74, D-315) |
