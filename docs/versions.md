@@ -96,3 +96,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.86 | 11/12/2026 | `7fd391d` | Évolution ambitieuse annoncée juste, réussite ×3,5 en règlement neuf (D-317) |
 | 1.87 | 11/12/2026 | `6660347` | Conseil de recherche du directeur technique dans l'assistant de conception (D-318) |
 | 1.88 | 11/12/2026 | `a78eead` | Écarts des plans de course avec les places perdues en piste (D-319) |
+| 1.89 | 11/12/2026 | `4b7c209` | Raison de la recommandation du stratège ; alerte sur le budget des moteurs de fin de saison (D-320) |
