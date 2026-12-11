@@ -274,11 +274,11 @@ export const PAQUETS = { facteur: 1, progressionMax: 0.6 };
  * multiplicateur / `facteurDuree` − 1), bornée [`iaMin`, `iaMax`] : une ambitieuse prend le temps de `facteurDuree` projets normaux.
  * D-317 (porteur, 11/12 : « A ») : une fois l'annonce rendue juste (cible relevée au lancement, CFD par semaine de projet normal),
  * l'ambitieuse ne rapportait plus que ×1,4 une normale dans un règlement neuf pour deux fois le temps ; multiplicateurs de réussite
- * relevés (1,3–2,3 → 2–4) pour qu'elle batte deux normales dans un règlement neuf et pas dans un règlement mûr. Valeurs PROVISOIRES
+ * relevés (1,3–2,3 → 2–3,5) pour qu'elle batte deux normales dans un règlement neuf et pas dans un règlement mûr. Valeurs PROVISOIRES
  * (mesures docs/rapports/d317). Unités : facteurs sans unité ; âges
  * en saisons ; chances en probabilité par projet.
  */
-export const PARI_EVOLUTION = { facteurDuree: 2, gainReussiteMin: 2, gainReussiteMax: 4, ageJeune: 1, ageMur: 3, gainDeception: 0.3,
+export const PARI_EVOLUTION = { facteurDuree: 2, gainReussiteMin: 2, gainReussiteMax: 3.5, ageJeune: 1, ageMur: 3, gainDeception: 0.3,
   chanceBase: 0.5, chanceParPoint: 0.025, chanceMin: 0.25, chanceMax: 0.8, iaBase: 0.3, iaPente: 2, iaMin: 0.05, iaMax: 0.8 };
 /**
  * D-261, piste 2 (VALIDÉ le 03/12, actif par défaut ; paramètre d'expérience `comprehension.actif` : 0 = désactivé) — déficit de compréhension de la
