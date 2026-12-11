@@ -88,11 +88,14 @@ describe('Audit externe — usure, carburant, pluie en course (M1, M2, M3)', () 
     const { m, gp } = monde({});
     const id = titulaires(m, 'eq_alpine')[0]!;
     gp.direct = { ordres: [] };
-    const s20 = apercuGrandPrix(m, gp.id, 20)!.etat.voitures[id]!, s25 = apercuGrandPrix(m, gp.id, 25)!.etat.voitures[id]!;
+    const s20 = apercuGrandPrix(m, gp.id, 20)!.etat.voitures[id]!, s21 = apercuGrandPrix(m, gp.id, 21)!.etat.voitures[id]!, s25 = apercuGrandPrix(m, gp.id, 25)!.etat.voitures[id]!;
     gp.direct = { ordres: [{ tour: 21, pilote: id, consignes: { conduite: 'conservatrice', pneus: 'conservatrice' } }] };
-    const c20 = apercuGrandPrix(m, gp.id, 20)!.etat.voitures[id]!, c25 = apercuGrandPrix(m, gp.id, 25)!.etat.voitures[id]!;
+    const c20 = apercuGrandPrix(m, gp.id, 20)!.etat.voitures[id]!, c21 = apercuGrandPrix(m, gp.id, 21)!.etat.voitures[id]!, c25 = apercuGrandPrix(m, gp.id, 25)!.etat.voitures[id]!;
     expect(c20.usureEq).toBe(s20.usureEq); // le passé ne bouge pas
-    if (c25.relais === s25.relais && c25.relais === c20.relais) expect(c25.usureEq!).toBeLessThan(s25.usureEq!); // l'avenir s'use moins
+    // Le tour de la consigne s'use moins (même situation de piste).
+    if (c21.relais === s21.relais && !c21.duelTours && !s21.duelTours) expect(c21.usureEq!).toBeLessThan(s21.usureEq!);
+    // Plus loin, seulement hors duel : une voiture plus lente peut rester bloquée derrière un rival, et attaquer en duel use plus (D-317, 11/12).
+    if (c25.relais === s25.relais && c25.relais === c20.relais && !c25.duelTours && !s25.duelTours) expect(c25.usureEq!).toBeLessThan(s25.usureEq!); // l'avenir s'use moins
   });
 
   it('M2 : la consommation déjà faite compte (agressif puis neutre ne remet pas la dette à zéro)', async () => {
