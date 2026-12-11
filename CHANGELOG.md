@@ -2079,6 +2079,7 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - À la prolongation, le pilote garde ses primes.
 
 ### Modifié
+- Messages : retour à la présentation d'avant, en plus grand. Chaque message montre son thème, son expéditeur et sa date, puis son titre en gros (sur deux lignes) et le début du texte. Un point vert signale les messages non lus.
 - Pendant la visite guidée, la bulle du tutoriel reste en bas de l'écran quand la fenêtre Rapport ou Offre est ouverte (elle couvrait le haut de la fenêtre) ; la fenêtre s'arrête au-dessus d'elle.
 
 ### Limites

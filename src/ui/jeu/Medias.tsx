@@ -232,8 +232,10 @@ export function EcranActualites({ partie, nav }: { partie: Partie; nav: Navigati
             <ul class="boite-liste">
               {liste.map((x) => (
                 <li key={x.id} class={`mail ${x.type} ${x.id === actif?.id ? 'actif' : ''} ${x.importance >= 4 ? 'fort' : ''} ${x.type !== 'bloquant' && lu.has(x.id) ? 'lu' : ''}`} onClick={() => setChoisi(x.id)} title={x.titre}>
-                  {/* Porteur (02/12) : le thème et le titre seuls dans la liste ; expéditeur et date dans la colonne de droite. */}
-                  <span class="boite-titre"><span class={`mail-type ${x.type}`}>{LIB_TYPE[x.type]}</span> {x.titre}</span>
+                  {/* Porteur (11/12) : retour à la présentation d'avant, en plus grand : thème, expéditeur et date ; titre sur deux lignes ; début du message. */}
+                  <span class="mail-tete"><span class={`mail-type ${x.type}`}>{LIB_TYPE[x.type]}</span><span class="mail-de">{x.de}</span><span class="mail-date">{dateJeu(x.date, false)}</span></span>
+                  <span class="boite-titre">{x.titre}</span>
+                  {x.texte && x.texte !== x.titre && <span class="mail-apercu">{x.texte}</span>}
                 </li>
               ))}
             </ul>

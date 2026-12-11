@@ -827,10 +827,20 @@ button.lien:hover { text-decoration: underline; }
 .boite-liste li.mail.interne { border-left-color: #4aa3df; }
 .boite-liste li.mail.monde { border-left-color: #8a96a8; }
 .boite-liste li.mail.actif { box-shadow: none; background: rgba(255,255,255,.08); }
-/* Porteur (02/12) : titre seul sur une ligne ; message lu = bande grise foncée et titre en clair. */
-.boite-liste li.mail .boite-titre { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
-.boite-liste li.mail.lu { border-left-color: #3b4049; }
-.boite-liste li.mail.lu .boite-titre { font-weight: 400; color: var(--muted); }
+/* Porteur (11/12) : messages plus grands, lisibles d'un coup d'œil : thème, expéditeur et date ; titre en gros sur deux lignes ; début du
+   message. Message lu = bande grise foncée, titre en clair, sans pastille. */
+.boite-messages:has(.mail) { grid-template-columns: minmax(300px, 46%) 1fr; }
+.boite-liste li.mail { gap: 5px; padding: 12px 14px 12px 14px; margin-bottom: 6px; background: rgba(255,255,255,.025); border-bottom: 0; }
+.mail-tete { display: flex; align-items: center; gap: 8px; font-size: .78rem; min-width: 0; }
+.mail-de { color: #c9cfd8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mail-date { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.boite-liste li.mail:not(.lu) .mail-date::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.boite-liste li.mail .boite-titre { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; font-family: var(--titre); font-size: 1.12rem; line-height: 1.2; font-weight: 700; color: #f2f4f7; }
+.mail-apercu { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .84rem; line-height: 1.35; color: #9aa3b2; }
+.boite-liste li.mail.lu { border-left-color: #3b4049; background: transparent; }
+.boite-liste li.mail.lu .boite-titre { font-weight: 500; color: #aab1bd; }
+.boite-liste li.mail.lu .mail-apercu { color: #7c8492; }
+.boite-liste li.mail.actif, .boite-liste li.mail.lu.actif { background: rgba(255,255,255,.09); }
 .mail-type { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; padding: 1px 7px; border-radius: 999px; background: #2a3140; }
 .mail-type.bloquant { background: #e10600; color: #fff; } .mail-type.rumeur { background: var(--yellow); color: #111; }
 .mail-type.interne { background: #4aa3df; color: #08131c; } .mail-type.monde { background: #8a96a8; color: #111; }
@@ -881,8 +891,7 @@ button.lien:hover { text-decoration: underline; }
 /* Porteur (02/12) : pastille rouge du nombre de nouveaux messages sur l'onglet Messages. */
 .jeu-nav button .ic { position: relative; }
 .jeu-nav .pastille { position: absolute; top: -5px; left: 100%; margin-left: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #e10600; color: #fff; font-size: .66rem; font-weight: 700; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--panel); }
-/* Liste des messages : le thème en petit badge devant le titre. */
-.boite-liste li.mail .boite-titre .mail-type { margin-right: 4px; vertical-align: 1px; }
+
 /* Porteur (02/12) : « Continuer » montre que le jeu avance (sablier animé, date qui défile). */
 .sablier { display: inline-block; animation: sablier 1.2s ease-in-out infinite; }
 @keyframes sablier { 0%, 40% { transform: rotate(0); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
