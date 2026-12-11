@@ -99,3 +99,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.89 | 11/12/2026 | `4b7c209` | Raison de la recommandation du stratège ; alerte sur le budget des moteurs de fin de saison (D-320) |
 | 1.90 | 11/12/2026 | `4a37689` | Effet prévu d'un projet à partir de la version déjà en route (D-321, audit v1.74 point 9) |
 | 1.91 | 11/12/2026 | `b1f671b` | Programme de compréhension expliqué comme un choix entre cette saison et la suivante (D-322, audit v1.74 point 8) |
+| 1.92 | 11/12/2026 | `dffb8c4` | Choix de duel gardé pendant le duel (D-323, audit v1.74 point 7) ; fenêtres sous la bulle de la visite guidée |
