@@ -31,8 +31,9 @@ describe('Junior à qui l’on offre un baquet de titulaire', () => {
       const m = sc.creerMonde(g), mo = sc.creerMoteur();
       const juniors = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((p) => p.poste === 'pilote_junior');
       expect(juniors.filter((p) => affiliationDe(m, p.id)).length).toBeGreaterThan(40);
-      // Aucun espoir de potentiel 16 ou plus n'est libre de toute académie (porteur : « on ira les chercher en académie »).
-      expect(juniors.filter((p) => p.statut === 'libre' && !affiliationDe(m, p.id) && p.potentiel >= 16)).toEqual([]);
+      // Aucun espoir de potentiel 16 ou plus, en âge de courir (15 ans ou plus), n'est libre de toute académie (porteur : « on ira
+      // les chercher en académie »). Ceux de 14 ans avaient 13 ans au recrutement de l'hiver : les académies les prennent en semaine 2.
+      expect(juniors.filter((p) => p.statut === 'libre' && !affiliationDe(m, p.id) && p.potentiel >= 16 && m.date.annee - p.anneeNaissance >= 15)).toEqual([]);
       const d = sc.departs!.find((x) => x.ecurie === 'eq_audi')!;
       executerCommandeJoueur(mo, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: 'eq_audi', prenom: 'A', nom: 'B', pilotePart: d.pilotePart, listeCourte: d.listeCourte } });
       const e = table(m, TABLES.ecuries)['eq_audi'] as never;

@@ -16,23 +16,25 @@ Ce genre de profil on ira les chercher en académie ». Le porteur a ensuite dem
 
 ## Corrections
 
-- (a) À la création du monde, les académies font le recrutement de l'hiver précédent (âge 14 à 22 ans ; 22 ans = recruté à
-  21 ans l'an dernier, `AFFILIATION.ageMaxDepart`).
+- (a) À la création du monde, les académies font le recrutement de l'hiver précédent (daté de l'année précédente, âges 14 à 21
+  ans à ce moment, donc jusqu'à 22 ans au départ).
 - (b) La liste des pilotes proposés au joueur exclut les affiliés d'une autre académie (règle `engageablePar`, déjà appliquée à l'IA).
 - (c) Un junior ou un réserviste à qui l'on offre un baquet de titulaire juge l'offre comme un titulaire débutant (`valeurOffre`),
   joueur comme IA. Les rapports de recrutement et la fiche affichent ce salaire.
 
 ## Effet au départ (5 graines, Audy)
 
-| Graine | Espoirs de potentiel ≥ 16 libres, avant | après | Juniors de la liste proposée, après (potentiel / niveau) |
+| Graine | Espoirs de potentiel ≥ 16 libres, avant | après (dont 14 ans) | Juniors de la liste proposée, après (potentiel / niveau) |
 |---|---|---|---|
-| 1 | 16 | 0 | 15 / 13,7 et 15 / 13,4 |
-| 2 | 12 | 0 | 14 / 13,5 et 14 / 12,7 |
-| 3 | 17 | 0 | 15 / 13,5 et 15 / 12,7 |
-| 4 | 19 | 0 | 14 / 13,3 et 14 / 13,0 |
-| 5 | 19 | 0 | 14 / 13,2 et 15 / 13,1 |
+| 1 | 16 | 2 (2) | 15 / 13,2 et 14 / 12,6 |
+| 2 | 12 | 1 (1) | 14 / 13,5 et 14 / 12,5 |
+| 3 | 17 | 3 (3) | 15 / 14,1 et 15 / 12,6 |
+| 4 | 19 | 3 (3) | 14 / 13,3 et 15 / 12,9 |
+| 5 | 19 | 3 (3) | 15 / 13,1 et 15 / 13,0 |
 
-Avant, la liste proposait des juniors de niveau 13,5 à 15,2 et de potentiel 15 à 17 pour 0,2 à 0,35 M€/an.
+Les seuls espoirs encore libres ont 14 ans (niveau 6 à 11, hors de portée d'un baquet de F1) : ils avaient 13 ans au recrutement
+de l'hiver précédent, sous l'âge minimal des académies, qui les recrutent en semaine 2. Avant, la liste proposait des juniors de
+niveau 13,5 à 15,2 et de potentiel 15 à 17 pour 0,2 à 0,35 M€/an.
 
 ## Marché sur 8 graines × 6 saisons (mêmes graines ; avant = commit e55cdd8, après = (a)+(b)+(c))
 

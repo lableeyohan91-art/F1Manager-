@@ -89,6 +89,9 @@ describe('Phase 6b-2 — académies, affiliations, mécènes, repérage', () => 
     const e = ecurie(m, 'eq_haas');
     e.budgetMEUR = 80;
     e.politiqueRecrutement = 'pilotes confirmés';
+    // D-316 : les académies existent dès la création du monde ; on rejoue l'audit en partant d'une écurie sans académie.
+    for (const c of Object.values(table(m, TABLES.contrats)) as unknown as { type: string; organisation: string; statut: string }[]) if (c.type === 'affiliation' && c.organisation === 'eq_haas') c.statut = 'termine';
+    delete table(m, TABLES.academies)[academieDe(m, 'eq_haas')!.id];
     moteur.avancer(m, 4);
     const petite = academieDe(m, 'eq_haas')!;
     expect(petite.places).toBe(2);

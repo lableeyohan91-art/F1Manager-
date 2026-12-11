@@ -140,7 +140,7 @@ function revoirAffiliations(monde: Monde, annee: number): void {
 }
 
 /** Recrutement d'affiliés : les académies les plus prestigieuses choisissent d'abord, d'après LEUR estimation du potentiel. */
-function recruterAffilies(monde: Monde, annee: number, ageMax: number = AFFILIATION.ageMax): void {
+function recruterAffilies(monde: Monde, annee: number): void {
   const parPrestige = academies(monde)
     .map((a) => ({ a, e: table(monde, TABLES.ecuries)[a.ecurie] as unknown as Ecurie | undefined }))
     .filter((x): x is { a: Academie; e: Ecurie } => !!x.e && x.e.statut === 'active')
@@ -150,7 +150,7 @@ function recruterAffilies(monde: Monde, annee: number, ageMax: number = AFFILIAT
   const affilies = new Set(affiliationsActives(monde).map((c) => c.personne));
   const vivier = personnes(monde).filter((p) => {
     const age = annee - p.anneeNaissance;
-    return p.statut === 'libre' && p.poste.startsWith('pilote') && (p.carriere?.saisonsF1 ?? 0) === 0 && age >= AFFILIATION.ageMin && age <= ageMax;
+    return p.statut === 'libre' && p.poste.startsWith('pilote') && (p.carriere?.saisonsF1 ?? 0) === 0 && age >= AFFILIATION.ageMin && age <= AFFILIATION.ageMax;
   });
   for (const { a, e } of parPrestige) {
     let libres = a.places - affiliationsActives(monde, e.id).length;
@@ -432,14 +432,17 @@ function reputationAcademies(monde: Monde, annee: number): void {
 /* ---------------------------------------------------------------- Calendrier annuel */
 
 /**
- * D-316 (porteur, 11/12) : à la création du monde, les académies ont déjà fait leur recrutement de l'hiver précédent.
+ * D-316 (porteur, 11/12) : à la création du monde, les académies ont déjà fait leur recrutement de l'hiver précédent
+ * (daté de l'année précédente, à la semaine habituelle du recrutement : un affilié de 21 ans alors en a 22 au départ).
  * Sans cela, elles ne recrutaient qu'en semaine 2 et le joueur, qui choisit son pilote en semaine 1, trouvait libres
- * les meilleurs espoirs (« ce genre de profil, on ira les chercher en académie »). Les affiliés de 22 ans sont ceux
- * recrutés l'an dernier à 21 ans (AFFILIATION.ageMaxDepart). Même règle pour toutes les écuries, joueur compris.
+ * les meilleurs espoirs (« ce genre de profil, on ira les chercher en académie »). Même règle pour toutes les écuries.
  */
 export function recrutementInitialAcademies(monde: Monde): void {
+  const depart = { ...monde.date };
+  monde.date = { annee: depart.annee - 1, semaine: ACADEMIE.semaine };
   initialiserAcademies(monde);
-  recruterAffilies(monde, monde.date.annee, AFFILIATION.ageMaxDepart);
+  recruterAffilies(monde, monde.date.annee);
+  monde.date = depart;
 }
 
 /** Début d'année (avant le marché des baquets) : académies, affiliations, mécènes, missions de l'IA. */
