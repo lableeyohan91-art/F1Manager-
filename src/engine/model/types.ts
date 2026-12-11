@@ -410,8 +410,10 @@ export interface Clauses {
   sortieLibreJusqua?: { annee: number; semaine: number };
   /** Indemnité due en cas de licenciement, en M€. */
   indemniteRuptureMEUR?: number;
-  /** Prime par victoire, en M€. */
+  /** D-326 : prime par victoire, en M€ (lue par le paiement après chaque Grand Prix et par l'évaluation des offres). */
   primeVictoireMEUR?: number;
+  /** D-326 : prime par podium (victoire comprise), en M€ (mêmes lecteurs). */
+  primePodiumMEUR?: number;
   /**
    * Réservé (phase 6/7) : option prioritaire de l'académie, montant de rachat (affiliation d'académie seulement ; D-216 : plus de clause de
    * rachat dans les contrats d'emploi), financement annuel, organisation de placement.
@@ -1186,6 +1188,8 @@ export interface ComptesAnnee {
   apportsExceptionnels: number;
   /** Phase 6b-2 : académie (financement des affiliés) et missions de repérage, hors plafond. */
   academie?: number;
+  /** D-326 : primes de victoire et de podium versées aux pilotes, hors plafond. */
+  primesPilotes?: number;
   /** D-253 : préparation du moteur de la prochaine génération (usine d'un motoriste), hors plafond. */
   programmeMoteur?: number;
   /** D-259 : préparation du moteur payée sous le plafond (M€). */
@@ -1263,6 +1267,9 @@ export interface OffreMarche {
   statutN1: boolean;
   /** D-325 : l'offre demande au pilote d'accepter le statut de n°2 (lu par l'évaluation de l'offre et repris dans le contrat). */
   statutN2?: boolean;
+  /** D-326 : primes par victoire et par podium proposées (M€), reprises dans le contrat. */
+  primeVictoireMEUR?: number;
+  primePodiumMEUR?: number;
   /** D-219 : clause de sortie sur résultats proposée dans l'offre (pilotes). */
   clauseSortie?: ClauseSortie;
   /** Montant à verser à l'employeur actuel (clause de rachat ou indemnité convenue), 0 si la personne est libre à cette date. */

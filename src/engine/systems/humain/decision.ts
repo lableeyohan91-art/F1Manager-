@@ -6,10 +6,10 @@
  */
 
 import { COMPETENCES_TRANSVERSALES, courbeAge } from '../../balance/personnages';
-import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_EXPERIENCE_F1, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, STAR_NEGOCIATION, STATUT_N2, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
+import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_EXPERIENCE_F1, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, STAR_NEGOCIATION, STATUT_N2, PRIMES_PILOTES, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
 import { tirageLocal } from '../../core/moteur';
-import { TABLES, type Carriere, type Contrat, type Ecurie, type Palmares, type Personne, type Saison } from '../../model/types';
+import { TABLES, type Carriere, type Contrat, type Ecurie, type GrandPrix, type Palmares, type Personne, type Saison } from '../../model/types';
 import { relation, souvenirsDe } from '../memoire';
 import { ecuriesActives, indiceMoyen, niveauPilote } from '../saison/performance';
 import { reputation, TABLE_PROMESSES, type Promesse, type TypePromesse } from './promesses';
@@ -122,6 +122,9 @@ export interface Offre {
   clauseSortie?: 'podium_1' | 'podiums_2';
   /** D-325 : statut de n°2 demandé au pilote. */
   statutN2?: boolean;
+  /** D-326 : primes par victoire et par podium (M€). */
+  primeVictoireMEUR?: number;
+  primePodiumMEUR?: number;
 }
 
 export interface Evaluation {
@@ -174,6 +177,27 @@ export function ligneRouge(monde: Monde, p: Personne, o: Offre): Evaluation['lig
   return undefined;
 }
 
+/**
+ * D-326 : somme annuelle (M€) que le pilote attend des primes de victoire et de podium d'une offre : victoires et podiums de l'écurie la
+ * saison passée, partagés entre ses titulaires, multipliés par les primes, puis par sa confiance (0,5 à 1 selon son ambition).
+ * 0 sans prime (aucun calcul : le monde simulé ne change pas tant que personne ne propose de prime).
+ */
+export function primesResultatsAttendues(monde: Monde, p: Personne, o: Pick<Offre, 'organisation' | 'primeVictoireMEUR' | 'primePodiumMEUR'>): number {
+  const pv = o.primeVictoireMEUR ?? 0, pp = o.primePodiumMEUR ?? 0;
+  if (pv <= 0 && pp <= 0) return 0;
+  let victoires = 0, podiums = 0;
+  for (const g of Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[]) {
+    if (g.saison !== monde.date.annee - 1 || !g.termine) continue;
+    for (const r of g.resultats) {
+      if (r.ecurie !== o.organisation || r.position === null || r.position > 3) continue;
+      podiums++;
+      if (r.position === 1) victoires++;
+    }
+  }
+  const confiance = PRIMES_PILOTES.confianceBase + PRIMES_PILOTES.confianceAmbition * ((p.traits['ambition'] ?? 10) / 20);
+  return ((victoires * pv + podiums * pp) / PRIMES_PILOTES.pilotesParEcurie) * Math.min(1, confiance);
+}
+
 /** Utilité d'une offre pour la personne, avec ses raisons. */
 export function evaluerOffre(monde: Monde, p: Personne, o: Offre): Evaluation {
   const raisons: Raison[] = [];
@@ -182,7 +206,8 @@ export function evaluerOffre(monde: Monde, p: Personne, o: Offre): Evaluation {
   const force = forceEcurie(monde, o.organisation);
   const valeur = valeurOffre(monde, p, o);
   // Phase 7c : la commission de l'agent (en partie ressentie) et un sponsor personnel qui paie le pilote modifient le salaire perçu.
-  const revenus = p.sponsorPersonnel && p.sponsorPersonnel.jusqua >= monde.date.annee ? p.sponsorPersonnel.montantMEUR : 0;
+  // D-326 : les primes de résultats, estimées par le pilote, comptent comme un complément de salaire.
+  const revenus = (p.sponsorPersonnel && p.sponsorPersonnel.jusqua >= monde.date.annee ? p.sponsorPersonnel.montantMEUR : 0) + primesResultatsAttendues(monde, p, o);
   const ratio = (o.salaireMEUR * (1 - (p.commission ?? 0) * AGENTS.partCommissionRessentie) + revenus) / valeur;
   const anneesIci = anneesDans(monde, p, o.organisation);
   const norme = 3.5;

@@ -107,7 +107,11 @@ export function proposerProlongation(monde: Monde, c: Contrat, auteur: string, s
     });
     return { issue: 'refus', raisons: [conseil], evenement: evt };
   }
-  const offre: Offre = { organisation: c.organisation, decideur: auteur, poste: c.poste, salaireMEUR: salaire, dureeAnnees: duree, promesses, prolongation: true };
+  // D-326 : la prolongation garde les primes du contrat en cours ; le pilote les compte dans l'offre.
+  const offre: Offre = {
+    organisation: c.organisation, decideur: auteur, poste: c.poste, salaireMEUR: salaire, dureeAnnees: duree, promesses, prolongation: true,
+    ...(c.clauses.primeVictoireMEUR ? { primeVictoireMEUR: c.clauses.primeVictoireMEUR } : {}), ...(c.clauses.primePodiumMEUR ? { primePodiumMEUR: c.clauses.primePodiumMEUR } : {}),
+  };
   const rep = repondre(monde, p, offre, `prolongation-${c.id}-${monde.date.annee}-${monde.date.semaine}-${tour}`, tour < 2);
   const raisons = texteRaisons(rep.raisons);
   const acteurs = [{ id: p.id, role: 'personne' }, { id: auteur, role: 'auteur' }, { id: c.organisation, role: 'organisation' }];

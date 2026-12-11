@@ -15,7 +15,7 @@
 
 import { causesConnues, dernierFait, noterFaitDepart } from '../humain/causes';
 import { AGE_MINIMAL_F1 } from '../../balance/carriere';
-import { PRIME_CONTINUITE, SEMAINE_FIN_CONTRATS, STAR_NEGOCIATION, UTILITE } from '../../balance/contrats';
+import { PRIME_CONTINUITE, PRIMES_PILOTES, SEMAINE_FIN_CONTRATS, STAR_NEGOCIATION, UTILITE } from '../../balance/contrats';
 import { SOUVENIRS_DEPARTS } from '../../balance/departs';
 import { CANDIDATURES, DEPART_GROUPE, PERSONNEL_MARCHE, RACHAT, RACHAT_EMPLOYEUR, VENTE_SOUS_CONTRAT, CONTRE_ATTAQUE, COUPS_PRECOCES, FENETRE, HORIZON, INERTIE_CONTRAT, MERCATO, OFFRE_MARCHE, PLAN_MARCHE, PREDATEUR, TOURS_MARCHE } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -319,6 +319,13 @@ export function motifRefusOffre(monde: Monde, auteur: string, prm: Record<string
   if (prm['statutN2'] !== undefined && typeof prm['statutN2'] !== 'boolean') return 'Statut de n°2 : vrai ou faux.';
   if (prm['statutN2'] === true && poste !== 'pilote_titulaire') return 'Le statut de n°2 ne concerne que les pilotes titulaires.';
   if (prm['statutN2'] === true && prm['statutN1'] === true) return 'Un pilote ne peut pas être à la fois n°1 et n°2.';
+  // D-326 : primes de victoire et de podium, pour un pilote titulaire, dans les bornes.
+  for (const [cle, max, libelle] of [['primeVictoire', PRIMES_PILOTES.victoireMaxMEUR, 'par victoire'], ['primePodium', PRIMES_PILOTES.podiumMaxMEUR, 'par podium']] as const) {
+    const v = prm[cle];
+    if (v === undefined) continue;
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > max) return `Prime ${libelle} : de 0 à ${max} M€.`;
+    if (v > 0 && poste !== 'pilote_titulaire') return 'Les primes de résultats ne concernent que les pilotes titulaires.';
+  }
   // D-219 : clause de sortie sur résultats (pilotes) ; une star ne négocie pas avec une écurie trop mal classée.
   if (prm['clauseSortie'] !== undefined && (!estPilote(poste) || (prm['clauseSortie'] !== 'podium_1' && prm['clauseSortie'] !== 'podiums_2'))) return 'Clause de sortie : podium_1 ou podiums_2, pour un pilote.';
   if (estPilote(poste)) {
@@ -380,6 +387,9 @@ function enregistrerOffre(monde: Monde, auteur: string, prm: Record<string, unkn
   o.debut = debut;
   o.statutN1 = prm['statutN1'] === true;
   if (prm['statutN2'] === true) o.statutN2 = true; else delete o.statutN2;
+  const pv = typeof prm['primeVictoire'] === 'number' ? arrondi(prm['primeVictoire']) : 0, pp = typeof prm['primePodium'] === 'number' ? arrondi(prm['primePodium']) : 0;
+  if (pv > 0) o.primeVictoireMEUR = pv; else delete o.primeVictoireMEUR;
+  if (pp > 0) o.primePodiumMEUR = pp; else delete o.primePodiumMEUR;
   if (prm['clauseSortie'] === 'podium_1' || prm['clauseSortie'] === 'podiums_2') o.clauseSortie = prm['clauseSortie'] as ClauseSortie; else delete o.clauseSortie;
   if (prm['remplace'] !== undefined) o.remplace = String(prm['remplace']);
   o.indemniteMEUR = d.beneficiaire && typeof prm['indemnite'] === 'number' ? Math.max(d.indemniteMEUR, arrondi(prm['indemnite'])) : d.indemniteMEUR;
@@ -630,7 +640,7 @@ function signer(monde: Monde, o: OffreMarche, p: Personne, raisons: string[], nb
   if (debauche) e.reputationPredateur = (e.reputationPredateur ?? 0) + PREDATEUR.parDebauchage;
   const c: Contrat = {
     id: nouvelIdentifiant(monde, 'ctr'), personne: p.id, organisation: e.id, type: 'emploi', poste: o.poste, debut: o.debut, fin: o.debut + o.dureeAnnees - 1,
-    salaireMEUR: o.salaireMEUR, clauses: { ...(o.statutN1 ? { statutN1: true } : {}), ...(o.statutN2 ? { statutN2: true } : {}), ...(o.clauseSortie ? { sortieResultats: { type: o.clauseSortie, debut: o.debut } } : {}) },
+    salaireMEUR: o.salaireMEUR, clauses: { ...(o.statutN1 ? { statutN1: true } : {}), ...(o.statutN2 ? { statutN2: true } : {}), ...(o.primeVictoireMEUR ? { primeVictoireMEUR: o.primeVictoireMEUR } : {}), ...(o.primePodiumMEUR ? { primePodiumMEUR: o.primePodiumMEUR } : {}), ...(o.clauseSortie ? { sortieResultats: { type: o.clauseSortie, debut: o.debut } } : {}) },
     ...(o.parJoueur ? { choixJoueur: true } : {}),
     statut: 'signe', verification: 'contrat simulé (marché 7)',
     ...(o.remplace ? { remplace: o.remplace } : {}),
@@ -684,13 +694,18 @@ function refuserOffre(monde: Monde, o: OffreMarche, raisons: string[]): void {
 }
 
 function versOffre(o: OffreMarche): Offre {
-  return { organisation: o.ecurie, decideur: o.decideur, poste: o.poste, salaireMEUR: o.salaireMEUR, dureeAnnees: o.dureeAnnees, promesses: o.statutN1 ? ['statut_n1'] : [], prolongation: false, ...(o.clauseSortie ? { clauseSortie: o.clauseSortie } : {}), ...(o.statutN2 ? { statutN2: true } : {}) };
+  return { organisation: o.ecurie, decideur: o.decideur, poste: o.poste, salaireMEUR: o.salaireMEUR, dureeAnnees: o.dureeAnnees, promesses: o.statutN1 ? ['statut_n1'] : [], prolongation: false, ...(o.clauseSortie ? { clauseSortie: o.clauseSortie } : {}), ...(o.statutN2 ? { statutN2: true } : {}), ...(o.primeVictoireMEUR ? { primeVictoireMEUR: o.primeVictoireMEUR } : {}), ...(o.primePodiumMEUR ? { primePodiumMEUR: o.primePodiumMEUR } : {}) };
+}
+
+/** D-326 : primes de résultats d'un contrat, sous la forme attendue par une offre. */
+function primesDu(c: Contrat): Pick<Offre, 'primeVictoireMEUR' | 'primePodiumMEUR'> {
+  return { ...(c.clauses.primeVictoireMEUR ? { primeVictoireMEUR: c.clauses.primeVictoireMEUR } : {}), ...(c.clauses.primePodiumMEUR ? { primePodiumMEUR: c.clauses.primePodiumMEUR } : {}) };
 }
 
 /** Utilité de rester (pilote sous contrat à la date de début) : son contrat actuel, vu comme une prolongation aux mêmes conditions. */
 function utiliteRester(monde: Monde, p: Personne, c: Contrat): number {
   const tp = teamPrincipal(monde, c.organisation);
-  return evaluerOffre(monde, p, { organisation: c.organisation, decideur: tp?.id ?? c.organisation, poste: c.poste, salaireMEUR: c.salaireMEUR, dureeAnnees: Math.max(1, c.fin - monde.date.annee), promesses: [], prolongation: true }).utilite;
+  return evaluerOffre(monde, p, { organisation: c.organisation, decideur: tp?.id ?? c.organisation, poste: c.poste, salaireMEUR: c.salaireMEUR, dureeAnnees: Math.max(1, c.fin - monde.date.annee), promesses: [], prolongation: true, ...primesDu(c) }).utilite;
 }
 
 /** Contre-attaque de l'employeur (IA) : il prolonge et augmente un pilote courtisé qu'il juge précieux. */
@@ -894,7 +909,7 @@ function planIA(monde: Monde, liste: Personne[], commander: Commander): void {
       const p = table(monde, TABLES.personnes)[o.personne] as unknown as Personne;
       const plafond = valeurTitulaire(monde, p) * (OFFRE_MARCHE.plafondBase + OFFRE_MARCHE.plafondAudace * audace);
       const ok = o.salaireDemande !== undefined && o.salaireDemande <= plafond
-        && commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: o.personne, salaire: o.salaireDemande, duree: o.dureeAnnees, debut: o.debut, statutN1: o.statutN1, ...(o.statutN2 ? { statutN2: true } : {}), ...(o.clauseSortie ? { clauseSortie: o.clauseSortie } : {}) } }).ok;
+        && commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: o.personne, salaire: o.salaireDemande, duree: o.dureeAnnees, debut: o.debut, statutN1: o.statutN1, ...(o.statutN2 ? { statutN2: true } : {}), ...(o.primeVictoireMEUR ? { primeVictoire: o.primeVictoireMEUR } : {}), ...(o.primePodiumMEUR ? { primePodium: o.primePodiumMEUR } : {}), ...(o.clauseSortie ? { clauseSortie: o.clauseSortie } : {}) } }).ok;
       if (!ok) commander({ type: 'marche.retirer_offre', auteur: tp.id, parametres: { offre: o.id } });
     }
     // 2. Nouvelles offres, pour la saison suivante puis (pré-accords d'exception) celle d'après.

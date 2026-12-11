@@ -2060,3 +2060,24 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### Modifié
 - Marché sur téléphone : la fiche prend toute la largeur ; « Retour » ramène à la liste.
 - « Faire une offre » depuis un rapport ouvre directement la fenêtre d'offre.
+
+## [Primes de victoire et de podium, version 1.95] — 11/12/2026
+
+### Ajouté
+- Primes de résultats dans le contrat d'un pilote titulaire (D-326) :
+  - deux lignes de plus à l'étape « Contrat » de l'offre : prime par victoire (0 à 2 M€) et prime par podium (0 à 1 M€) ;
+  - une victoire paie les deux primes ;
+  - la fenêtre rappelle les victoires et podiums de l'écurie la saison passée, et ce que les primes auraient coûté à ce rythme.
+- Après chaque Grand Prix, l'écurie verse les primes prévues :
+  - hors plafond budgétaire ;
+  - dans une nouvelle ligne de dépenses, « Primes des pilotes ».
+- Le pilote compte les primes comme un complément de salaire :
+  - d'après les résultats de l'écurie la saison passée ;
+  - et selon sa confiance en lui (un pilote ambitieux y croit davantage).
+
+  Dans une écurie qui ne monte jamais sur le podium, les primes ne le convainquent pas.
+- À la prolongation, le pilote garde ses primes.
+
+### Limites
+- L'IA ne propose pas encore de primes : le monde simulé ne change pas (empreinte identique).
+- La première saison de la partie, il n'y a pas encore de résultats passés : le pilote ne compte pas sur les primes (point ouvert).

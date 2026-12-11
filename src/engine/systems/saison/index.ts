@@ -527,6 +527,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
   ];
   gp.resultats = resultats;
   gp.termine = true;
+  verserPrimesPilotes(monde, gp, resultats);
   fondreComprehension(monde); // D-261 (prototype) : l'équipe comprend mieux sa voiture après chaque course
   // Expérience, apprentissage de la pluie, affinités (D-106, D-108).
   apresGrandPrix(monde, circuit, gp.id, gp.pluie, calcul.map((c) => {
@@ -842,3 +843,25 @@ export * from './course-tours';
 export type { LigneClassementConstructeur, LigneClassementPilote, Voiture };
 export * from './qualif-chrono';
 export * from './trains';
+
+/**
+ * D-326 : après le Grand Prix, chaque écurie verse à ses pilotes les primes prévues par leur contrat (podium, et victoire en plus pour le
+ * vainqueur), hors plafond. Un événement par prime versée, avec le Grand Prix en contexte.
+ */
+function verserPrimesPilotes(monde: Monde, gp: GrandPrix, resultats: GrandPrix['resultats']): void {
+  for (const r of resultats) {
+    if (r.position === null || r.position > 3) continue;
+    const c = contratEmploi(monde, r.pilote);
+    if (!c || c.organisation !== r.ecurie) continue;
+    const montant = (c.clauses.primePodiumMEUR ?? 0) + (r.position === 1 ? c.clauses.primeVictoireMEUR ?? 0 : 0);
+    const fi = financesDe(monde, r.ecurie);
+    if (montant <= 0 || !fi) continue;
+    fi.tresorerieMEUR -= montant;
+    fi.comptes.primesPilotes = (fi.comptes.primesPilotes ?? 0) + montant;
+    ajouterEvenement(monde, {
+      type: 'contrat.prime_versee', acteurs: [{ id: r.pilote, role: 'personne' }, { id: r.ecurie, role: 'organisation' }],
+      importance: 1, visibilite: 'prive', contexte: { gp: gp.id, contrat: c.id, position: r.position, montant },
+      texte: `Prime de ${r.position === 1 ? 'victoire' : 'podium'} versée : ${Math.round(montant * 10) / 10} M€.`,
+    });
+  }
+}

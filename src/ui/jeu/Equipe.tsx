@@ -7,7 +7,7 @@ import { CONNAISSANCE_AFFICHEE } from '../../engine/balance/carriere';
 import { TRAITS } from '../../engine/balance/personnages';
 import {
   baquetAuJoueur, connaissanceAffichee, noteVue, placesLibres, ingenieurDe, ingenieursPiste, palierSynergie, synergie, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche, valeurTitulaire,
-  type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
+  type Contrat, type GrandPrix, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
 import { commander, ecurieJoueur, meur, nom, nomEcurie, personne, verifier, type Partie } from './partie';
@@ -30,6 +30,7 @@ import { Image } from './Medias';
 import { Portrait } from './Portrait';
 import { aDesRapports, CarteProfilsEtudies, FenetreRapport } from './RapportsPilotes';
 import { FENETRE } from '../../engine/balance/marche';
+import { PRIMES_PILOTES } from '../../engine/balance/contrats';
 import { dateJeu } from './dates';
 
 const LIB_COMPETENCES: Record<string, string> = {
@@ -502,6 +503,9 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
   const [salaire, setSalaire] = useState(Math.round(valeur * 10) / 10);
   const [duree, setDuree] = useState(2);
   const [statut, setStatut] = useState<'n1' | 'egal' | 'n2'>('egal');
+  // D-326 : primes par victoire et par podium (pilote titulaire).
+  const [primeV, setPrimeV] = useState(0);
+  const [primeP, setPrimeP] = useState(0);
   // D-216 (F) : une personne sans contrat peut arriver tout de suite (remplaçant d'urgence).
   const sansContrat = x.statut === 'libre' && !contratEmploi(m, x.id) && !contratSigne(m, x.id);
   // Contrôle de nuit (09/12) : pendant le choix du second pilote (D-300), l'offre vise la saison en cours par défaut.
@@ -532,7 +536,7 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
   const ind = benef ? Math.max(benef.indemniteMEUR, indemnite ?? benef.indemniteMEUR) : 0;
   const prm = () => ({
     ecurie: e.id, personne: x.id, poste: posteOffert, salaire, duree, debut,
-    ...(titulaire ? { statutN1: statut === 'n1', ...(statut === 'n2' ? { statutN2: true } : {}) } : {}), ...(remplace ? { remplace } : {}), ...(clause && titulaire ? { clauseSortie: clause } : {}),
+    ...(titulaire ? { statutN1: statut === 'n1', ...(statut === 'n2' ? { statutN2: true } : {}), ...(primeV > 0 ? { primeVictoire: primeV } : {}), ...(primeP > 0 ? { primePodium: primeP } : {}) } : {}), ...(remplace ? { remplace } : {}), ...(clause && titulaire ? { clauseSortie: clause } : {}),
     ...(benef && ind > benef.indemniteMEUR ? { indemnite: ind } : {}),
   });
   const v = verifier(partie, 'marche.offre', prm());
@@ -543,6 +547,9 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
   const interlocuteur = agent ? `${agent.prenom} ${agent.nom}, son agent` : `${x.prenom} ${x.nom}`;
   const pas = (n: number, delta: number, min: number, max: number) => Math.round(Math.min(max, Math.max(min, n + delta)) * 10) / 10;
   const bas = salaire < valeur * SEUILS_OFFRE.bas, haut = salaire > valeur * SEUILS_OFFRE.haut;
+  // D-326 : coût des primes au rythme de la saison passée de l'écurie (sa part pour un des deux titulaires) : repère d'affichage.
+  const passe = resultatsPasses(m, e.id);
+  const primesAuRythme = titulaire ? Math.round(((passe.victoires * primeV + passe.podiums * primeP) / PRIMES_PILOTES.pilotesParEcurie) * 10) / 10 : 0;
   const LIB_ETAPE = { ecurie: benef ? `Offre à ${nomEcurie(m, benef.beneficiaire!)}` : '', role: 'Rôle dans l’équipe', contrat: 'Contrat' };
   const envoyer = () => {
     const r = commander(partie, 'marche.offre', prm());
@@ -564,7 +571,8 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
             <span class="muted petit">{poste(x.poste)} · {age(partie, x)} ans</span>
             <span class="petit">{situation(m, x)}</span>
             <span class="petit">Valeur : ≈ {meur(valeur)} / an</span>
-            <span class="petit">Coût total : <strong>{meur(Math.round((salaire * duree + ind) * 10) / 10)}</strong></span>
+            {primesAuRythme > 0 && <span class="petit">Primes au rythme de {m.date.annee - 1} : ≈ {meur(primesAuRythme)} / an</span>}
+            <span class="petit">Coût total : <strong>{meur(Math.round(((salaire + primesAuRythme) * duree + ind) * 10) / 10)}</strong></span>
           </div>
           <div class="offre-lignes">
             {cur === 'ecurie' && benef && (
@@ -601,6 +609,10 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
               <>
                 <LigneOffre libelle="Salaire" aide={bas ? '⚠ en dessous de sa valeur : risque de refus' : haut ? 'nettement au-dessus de ce qu’il demande' : undefined} alerte={bas} valeur={`${salaire.toLocaleString('fr-FR')} M€ / an`} moins={() => setSalaire(pas(salaire, -0.1, 0.1, 999))} plus={() => setSalaire(pas(salaire, 0.1, 0.1, 999))} moinsGros={() => setSalaire(pas(salaire, -1, 0.1, 999))} plusGros={() => setSalaire(pas(salaire, 1, 0.1, 999))} />
                 <LigneOffre libelle="Durée" valeur={`${duree} an${duree > 1 ? 's' : ''} (${debut}-${debut + duree - 1})`} moins={() => setDuree(Math.max(1, duree - 1))} plus={() => setDuree(Math.min(5, duree + 1))} />
+                {titulaire && <>
+                  <LigneOffre libelle="Prime par victoire" valeur={primeV > 0 ? meur(primeV) : 'aucune'} moins={() => setPrimeV(pas(primeV, -PRIMES_PILOTES.pasMEUR, 0, PRIMES_PILOTES.victoireMaxMEUR))} plus={() => setPrimeV(pas(primeV, PRIMES_PILOTES.pasMEUR, 0, PRIMES_PILOTES.victoireMaxMEUR))} />
+                  <LigneOffre libelle="Prime par podium" aide={primeP > 0 || primeV > 0 ? (passe.courue ? `l’écurie en ${m.date.annee - 1} : ${passe.victoires} victoire${passe.victoires > 1 ? 's' : ''}, ${passe.podiums} podium${passe.podiums > 1 ? 's' : ''} (une victoire paie les deux primes)` : 'pas encore de saison courue : il ne compte pas sur les primes') : undefined} valeur={primeP > 0 ? meur(primeP) : 'aucune'} moins={() => setPrimeP(pas(primeP, -PRIMES_PILOTES.pasMEUR, 0, PRIMES_PILOTES.podiumMaxMEUR))} plus={() => setPrimeP(pas(primeP, PRIMES_PILOTES.pasMEUR, 0, PRIMES_PILOTES.podiumMaxMEUR))} />
+                </>}
                 {titulaire && (
                   <label class="offre-ligne"><span>Clause de sortie</span><select value={clause} onChange={(z) => setClause((z.target as HTMLSelectElement).value)}>
                     {!imposee && <option value="">aucune</option>}
@@ -624,6 +636,7 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
             <p class="bulle">{contre?.salaireDemande ? `Nous avons fait notre contre-proposition : ${contre.salaireDemande.toLocaleString('fr-FR')} M€ par an, sur ${contre.dureeAnnees} an(s).`
               : cur === 'role' && statut === 'n2' ? `Mon client vient pour courir. Le rôle de n°2, il faudra que le reste de l’offre le vaille.`
               : cur === 'role' && statut === 'n1' ? `Le statut de n°1 compte beaucoup pour lui. Il vous jugera sur parole.`
+              : cur === 'contrat' && (primeV > 0 || primeP > 0) ? `Les primes, mon client les compte d’après vos résultats de la saison passée, et selon la confiance qu’il a en lui. Il attend environ ${meur(valeur)} par an en tout.`
               : `Voici ce que mon client attend : environ ${meur(valeur)} par an. Il répondra dans les semaines qui suivent l’offre.`}</p>
           </div>
         </div>
@@ -641,6 +654,17 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
       </div>
     </div>, document.body,
   );
+}
+
+/** D-326 : victoires et podiums d'une écurie la saison passée (repère des primes dans la fenêtre d'offre). */
+function resultatsPasses(m: Partie['monde'], idEcurie: string): { victoires: number; podiums: number; courue: boolean } {
+  let victoires = 0, podiums = 0, courue = false;
+  for (const g of Object.values(table(m, TABLES.grandsPrix)) as unknown as GrandPrix[]) {
+    if (g.saison !== m.date.annee - 1 || !g.termine) continue;
+    courue = true;
+    for (const r of g.resultats) if (r.ecurie === idEcurie && r.position !== null && r.position <= 3) { podiums++; if (r.position === 1) victoires++; }
+  }
+  return { victoires, podiums, courue };
 }
 
 /** Repères du texte d'aide sur le salaire (fraction de la valeur sur le marché) : affichage seulement. */

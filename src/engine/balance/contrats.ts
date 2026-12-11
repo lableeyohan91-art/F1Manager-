@@ -216,3 +216,13 @@ export const STAR_NEGOCIATION = { nombreStars: 5, seuils: [3, 5, 5, 7, 7], zoneC
  * - facteurInjustice : force (fraction) de l'injustice ressentie quand le coéquipier reçoit le statut de n°1.
  */
 export const STATUT_N2 = { malusAcceptation: 0.4, facteurDesobeissance: 0.25, souvenirConsigne: 0.3, facteurInjustice: 0.3 };
+
+/**
+ * D-326 (porteur, 11/12/2026) : primes de victoire et de podium dans le contrat d'un pilote titulaire.
+ * - victoireMaxMEUR / podiumMaxMEUR : montant maximal d'une prime, en M€ par victoire / par podium (une victoire paie les deux) ;
+ * - pasMEUR : pas de saisie des primes, en M€ ;
+ * - pilotesParEcurie : nombre de titulaires entre lesquels le pilote partage les résultats passés de l'écurie (sans unité) ;
+ * - confianceBase / confianceAmbition : confiance du pilote dans ses chances (sans unité), base + part × ambition / 20 (de 0,5 à 1).
+ * Le pilote estime la somme annuelle des primes d'après les victoires et podiums de l'écurie la saison passée, et l'ajoute à son salaire.
+ */
+export const PRIMES_PILOTES = { victoireMaxMEUR: 2, podiumMaxMEUR: 1, pasMEUR: 0.1, pilotesParEcurie: 2, confianceBase: 0.5, confianceAmbition: 0.5 };

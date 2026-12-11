@@ -37,6 +37,7 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Agent** | Personne qui représente des pilotes dans leurs négociations, avec sa propre personnalité et sa propre mémoire. |
 | **Connaissance incertaine** | Ce que le joueur (ou une IA) sait d'une personne : une fourchette qui se précise avec le recrutement et le temps passé ensemble. |
 | **Note vue** | Note d'une compétence telle qu'une écurie la connaît, sur la fiche d'une personne : « ? » (connaissance trop faible), fourchette qui contient la vraie note, ou valeur exacte (D-325). Le niveau général, lui, est public. |
+| **Prime de résultats** | Somme prévue au contrat d'un pilote titulaire, versée par son écurie (hors plafond) à chaque podium, avec une prime de victoire en plus quand il gagne. Le pilote la compte d'après les résultats de l'écurie la saison passée et sa confiance en lui (D-326). Différent des « primes » de l'écurie (argent versé par le championnat). |
 | **Statut de n°2** | Clause d'un contrat de pilote titulaire : il a accepté de s'effacer devant son coéquipier quand une consigne d'équipe le demande (il désobéit moins et en garde peu de rancune). Contraire du statut de n°1 ; « pas de hiérarchie » quand aucun des deux (D-325). |
 
 ## Mémoire et relations
