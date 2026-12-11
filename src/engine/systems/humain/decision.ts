@@ -142,6 +142,17 @@ function aEteTrahiPar(monde: Monde, p: Personne, organisation: string, decideur:
 }
 
 /** Lignes rouges situationnelles (D-067) : seulement pour une valeur ≥ 19 chez une personne qui se remet peu en question. */
+/**
+ * Valeur de référence d'une offre (11/12, porteur : un junior « qui ne demande rien » pour un baquet de F1 « ne doit pas arriver ») :
+ * la valeur de marché au poste offert quand elle est plus haute que celle du poste actuel (un junior ou un réserviste à qui l'on offre
+ * un baquet de titulaire le juge comme un titulaire débutant, D-311) ; jamais plus basse (un titulaire à qui l'on offre la réserve
+ * garde ses exigences). Mêmes règles pour le joueur et l'IA (l'IA offrait déjà un salaire de titulaire, `valeurTitulaire`).
+ */
+export function valeurOffre(monde: Monde, p: Personne, o: Offre): number {
+  const ici = valeurMarche(monde, p);
+  return o.poste === p.poste ? ici : Math.max(ici, valeurMarche(monde, { ...p, poste: o.poste }));
+}
+
 export function ligneRouge(monde: Monde, p: Personne, o: Offre): Evaluation['ligneRouge'] {
   // Audit des phases 10–11 (cause des départs répétés de la chronique) : on ne revient pas aussitôt dans l'écurie qu'on vient de quitter
   // (départ à l'amiable, démission, licenciement, non-prolongation) ; avant, le recrutement d'urgence la réembauchait la même semaine.
@@ -151,7 +162,7 @@ export function ligneRouge(monde: Monde, p: Personne, o: Offre): Evaluation['lig
   if (d && d.organisation === o.organisation && monde.date.annee - d.annee <= RETOUR_APRES_DEPART.saisons) return { sens: 'refus', libelle: 'vient de quitter cette écurie' };
   if ((p.traits['remiseEnQuestion'] ?? 10) > UTILITE.remiseEnQuestionMaxLigneRouge) return undefined;
   const fort = (v: string) => (p.valeurs[v] ?? 0) >= UTILITE.seuilLigneRouge;
-  const valeur = valeurMarche(monde, p);
+  const valeur = valeurOffre(monde, p, o);
   if (fort('equite') && aEteTrahiPar(monde, p, o.organisation, o.decideur)) return { sens: 'refus', libelle: 'ne travaille jamais pour ceux qui l’ont trahi' };
   if (fort('argent') && o.salaireMEUR < 0.95 * valeur) return { sens: 'refus', libelle: 'ne signe jamais sous sa valeur' };
   if (fort('victoire') && forceEcurie(monde, o.organisation) < 0.3) return { sens: 'refus', libelle: 'refuse une écurie sans ambition sportive' };
@@ -167,7 +178,7 @@ export function evaluerOffre(monde: Monde, p: Personne, o: Offre): Evaluation {
   const ajouter = (libelle: string, x: number) => { if (Math.abs(x) > 1e-6) raisons.push({ libelle, contribution: x }); return x; };
   const eq = ecurie(monde, o.organisation);
   const force = forceEcurie(monde, o.organisation);
-  const valeur = valeurMarche(monde, p);
+  const valeur = valeurOffre(monde, p, o);
   // Phase 7c : la commission de l'agent (en partie ressentie) et un sponsor personnel qui paie le pilote modifient le salaire perçu.
   const revenus = p.sponsorPersonnel && p.sponsorPersonnel.jusqua >= monde.date.annee ? p.sponsorPersonnel.montantMEUR : 0;
   const ratio = (o.salaireMEUR * (1 - (p.commission ?? 0) * AGENTS.partCommissionRessentie) + revenus) / valeur;
@@ -329,7 +340,7 @@ export function repondre(monde: Monde, p: Personne, o: Offre, cle: string, contr
   const bruit = f.normale(0, UTILITE.bruitBase + ((p.traits['temperament'] ?? 10) / 20) * UTILITE.bruitTemperament);
   const ecart = ev.utilite - utiliteAlternative(monde, p) + bruit;
   if (ecart >= 0) return { type: 'accepte', raisons: top };
-  const valeur = valeurMarche(monde, p);
+  const valeur = valeurOffre(monde, p, o);
   if (contreOffrePossible && ecart > -0.35 && o.salaireMEUR < valeur * 1.3) {
     const audace = ((p.traits['ambition'] ?? 10) + (p.traits['risque'] ?? 10)) / 40;
     // Phase 7c : un agent bon négociateur pousse la demande plus haut.

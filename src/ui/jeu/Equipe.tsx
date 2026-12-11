@@ -3,7 +3,7 @@ import { CarteStands } from './Gestion';
 import { useTelephone } from '../affichage';
 import { useState } from 'preact/hooks';
 import {
-  baquetAuJoueur, placesLibres, ingenieurDe, ingenieursPiste, palierSynergie, synergie, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche,
+  baquetAuJoueur, placesLibres, ingenieurDe, ingenieursPiste, palierSynergie, synergie, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche, valeurTitulaire,
   type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
@@ -223,7 +223,7 @@ export function FichePersonne({ partie, id, nav, retour }: { partie: Partie; id:
         {ROLE_POSTE[x.poste] && <p class="role-poste">{ROLE_POSTE[x.poste]}</p>}
         {c && <p>Contrat : {c.salaireMEUR} M€ par an, jusqu’en {c.fin}{c.clauses.statutN1 ? ' · pilote n°1' : ''}{c.nonProlonge ? ' · ne sera pas prolongé' : ''}</p>}
         {!x.joueur && <p>Niveau actuel <strong>{Math.round(niveauMetier(x))}</strong>/20 · potentiel estimé par votre écurie : <strong>{Math.round(est.centre)}</strong> ± {Math.round(est.demiLargeur)}</p>}
-        {!chezMoi && <p class="muted petit">Valeur sur le marché : {meur(valeurMarche(m, x))} par an.</p>}
+        {!chezMoi && <p class="muted petit">Valeur sur le marché{x.poste === 'pilote_junior' || x.poste === 'pilote_reserve' ? ' comme pilote titulaire' : ''} : {meur(x.poste.startsWith('pilote') ? Math.max(valeurMarche(m, x), valeurTitulaire(m, x)) : valeurMarche(m, x))} par an.</p>}
         <p class="muted petit">Image publique : <Image v={x.image} /></p>
       </div>
       {chezMoi && !x.joueur && (
@@ -418,7 +418,8 @@ function FormulaireOffre({ partie, x }: { partie: Partie; x: Personne }) {
   const [postePilote, setPostePilote] = useState<'pilote_titulaire' | 'pilote_reserve'>('pilote_titulaire');
   const postesPossibles = x.poste.startsWith('pilote') ? [postePilote] : POSTES_MARCHE.filter((q) => q === x.poste);
   const [msg, noter] = useRetour();
-  const [salaire, setSalaire] = useState(String(Math.round(valeurMarche(m, x) * 10) / 10));
+  // 11/12 : un junior ou un réserviste à qui l'on offre un baquet de titulaire le juge comme un titulaire (moteur : `valeurOffre`).
+  const [salaire, setSalaire] = useState(String(Math.round((x.poste.startsWith('pilote') ? Math.max(valeurMarche(m, x), valeurTitulaire(m, x)) : valeurMarche(m, x)) * 10) / 10));
   const [duree, setDuree] = useState('2');
   const [n1, setN1] = useState(false);
   // D-216 (F) : une personne sans contrat peut arriver tout de suite (remplaçant d'urgence).

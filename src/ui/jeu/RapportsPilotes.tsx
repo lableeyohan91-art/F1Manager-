@@ -10,7 +10,7 @@
  */
 import { createPortal } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
-import { baquetAuJoueur, contratEmploi, contratSigne, indemniteExigee, niveauMetier, placesLibres, potentielEstime, valeurMarche, type Personne } from '../../engine';
+import { baquetAuJoueur, contratEmploi, contratSigne, indemniteExigee, niveauMetier, placesLibres, potentielEstime, valeurTitulaire, type Personne } from '../../engine';
 import { ecurieJoueur, meur, nom, nomEcurie, personne, type Partie } from './partie';
 import { Portrait } from './Portrait';
 import { guideVisite } from './Visite';
@@ -107,7 +107,7 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
               <strong>{nom(x.x)}</strong>
               <span class="muted petit">{m.date.annee - x.x.anneeNaissance} ans</span>
               <span class="petit">{x.situation}</span>
-              <span class="petit">≈ {meur(valeurMarche(m, x.x))} / an</span>
+              <span class="petit">≈ {meur(valeurTitulaire(m, x.x))} / an</span>
               <span class="rapports-voir petit">Voir le rapport ›</span>
             </button>
           </li>
@@ -129,7 +129,7 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
           <div><strong class="rapport-nom">{nom(r.x)}</strong><div class="muted petit">Pilote de {m.date.annee - r.x.anneeNaissance} ans · {r.x.nationalite}</div></div>
           <div class="rapport-case"><span class="muted petit">Situation</span><span>{r.situation}</span></div>
           <div class="rapport-case"><span class="muted petit">Expérience</span><span>{r.x.carriere?.saisonsF1 ?? 0} saison(s) en F1</span></div>
-          <div class="rapport-case"><span class="muted petit">Salaire estimé</span><span>≈ {meur(valeurMarche(m, r.x))} par an</span></div>
+          <div class="rapport-case"><span class="muted petit">Salaire estimé</span><span>≈ {meur(valeurTitulaire(m, r.x))} par an</span></div>
         </div>
         <div class="rapport-reco">
           <span class={`lettre-reco grande l-${r.lettre[0]}`}>{r.lettre}</span>
