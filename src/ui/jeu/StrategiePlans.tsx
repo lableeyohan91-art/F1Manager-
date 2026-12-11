@@ -133,6 +133,7 @@ export function StrategiePlans({ a, id, plans, active, enregistrer, choisir, ord
             </div>
           );
         })}
+        <p class="muted petit">Temps estimés par le stratège, places perdues dans le trafic à chaque arrêt comprises (d’autant plus chères qu’on double mal ici).</p>
         {liste.length < 4 && <button class="btn sp-ajout" onClick={() => { const n = [...liste, { nom: NOMS[liste.length]!, composes: [...(proposees[0]?.composes ?? ['moyen', 'dur'])], relais: [...(proposees[0]?.relais ?? [Math.floor(a.tours / 2), a.tours - Math.floor(a.tours / 2)])] }]; if (enregistrer(n)) setEdition(n.length - 1); }}>＋ Nouveau plan</button>}
       </div>
       {enCourse && v.enCourse && reste > 1 && (

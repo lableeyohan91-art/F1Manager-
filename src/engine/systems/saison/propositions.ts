@@ -11,6 +11,7 @@ import { METEO_PISTE } from '../../balance/course';
 import { arretEquipe, coutRelais, coutStrategie, meilleureStrategie, motifStrategie, strategiesPossibles, type Compose } from './course-tours';
 export { motifStrategie };
 import type { ApercuCourse } from './index';
+import { coutPisteS } from './trains';
 
 export type TypeProposition = 'undercut' | 'couverture' | 'neutralisation' | 'meteo' | 'overcut' | 'rouge';
 export interface PropositionCourse {
@@ -228,6 +229,15 @@ export function siArretMaintenant(a: ApercuCourse, id: string): SiArret | null {
 
 /* ===================================================================== D-208 : stratégie d'avant-course */
 
+/**
+ * D-319 — coût de la position en piste d'une stratégie (places perdues à chaque arrêt, premier relais court, envol), en % du tour, le même
+ * que celui du stratège quand il choisit (`coutPisteS`). Ajouté aux écarts affichés au joueur : avant, l'écran ne comptait que le temps
+ * pur et faisait paraître les plans à plus d'arrêts meilleurs qu'ils ne le sont. Rien sous la pluie au départ (stratégie de pluie).
+ */
+function coutPistePct(a: ApercuCourse, s: { composes: readonly string[]; relais: readonly number[] }): number {
+  return a.pluie ? 0 : (coutPisteS(s, a.circuitPiste.facilite) / a.tempsS) * 100;
+}
+
 /** Stratégie proposée au joueur avant le départ : nom, composés, relais, et coût estimé par l'équipe en secondes par rapport à la meilleure. */
 export interface StrategieProposee { nom: string; composes: string[]; relais: number[]; ecartS: number }
 
@@ -240,13 +250,15 @@ export function strategiesProposees(a: ApercuCourse, id: string): StrategiePropo
   if (!p) return [];
   const f = p.fEstime ?? p.fReel;
   const perte = (((a.etat.perteVoieS ?? ARRETS.perteVoieS) + arretEquipe(p.equipe).immobilisationS) / a.tempsS) * 100;
-  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => coutStrategie(s, f, perte, p.trains, a.tempsS);
+  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => coutStrategie(s, f, perte, p.trains, a.tempsS) + coutPistePct(a, s);
   if (p.trains && !a.pluie) {
     // D-213 : avec les trains qui restent ; la recommandée est le choix du stratège (préférences de l'écurie comprises).
     const possibles = strategiesPossibles(a.tours, f, perte, p.trains, a.tempsS);
     const equipe = p.strategieImposee ? possibles[0] : p.strategie;
     const liste: { nom: string; composes: string[]; relais: number[] }[] = equipe ? [{ nom: 'Recommandée par le stratège', composes: [...equipe.composes], relais: [...equipe.relais] }] : [];
-    const n1 = possibles.find((x) => x.relais.length === 2), n2 = possibles.find((x) => x.relais.length === 3);
+    // D-319 : la meilleure à 1 et à 2 arrêts selon le coût complet (temps pur et places perdues en piste), comme le stratège.
+    const meilleureN = (n: number) => possibles.filter((x) => x.relais.length === n).reduce<typeof possibles[number] | undefined>((b, x) => (!b || cout(x) < cout(b) ? x : b), undefined);
+    const n1 = meilleureN(2), n2 = meilleureN(3);
     if (n1) liste.push({ nom: '1 arrêt', composes: [...n1.composes], relais: [...n1.relais] });
     if (n2) liste.push({ nom: '2 arrêts', composes: [...n2.composes], relais: [...n2.relais] });
     const best = Math.min(...liste.map(cout));
@@ -293,7 +305,7 @@ export function vieEstimee(a: ApercuCourse, id: string, compose: string): number
   return (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * (p.fBase ?? p.fReel) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes));
 }
 
-/** Plan évalué : temps de course estimé (s, sans trafic ni incident), écart à la meilleure option connue (s), nombre d'arrêts, refus éventuel. */
+/** Plan évalué : temps de course estimé (s, places perdues en piste aux arrêts comprises (D-319), sans incident), écart à la meilleure option connue (s), nombre d'arrêts, refus éventuel. */
 export interface PlanEvalue { nom: string; composes: string[]; relais: number[]; tempsS: number; ecartS: number; arrets: number; motif: string | null }
 
 /**
@@ -305,7 +317,7 @@ export function evaluerPlans(a: ApercuCourse, id: string, plans: { nom: string; 
   if (!p) return [];
   const f = p.fEstime ?? p.fReel;
   const perte = (((a.etat.perteVoieS ?? ARRETS.perteVoieS) + arretEquipe(p.equipe).immobilisationS) / a.tempsS) * 100;
-  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => coutStrategie(s, f, perte, p.trains, a.tempsS);
+  const cout = (s: { composes: readonly string[]; relais: readonly number[] }) => coutStrategie(s, f, perte, p.trains, a.tempsS) + coutPistePct(a, s);
   const ref = strategiesProposees(a, id).map((s) => cout(s));
   const couts = plans.map((s) => (motifStrategie(a.tours, s.composes, s.relais, a.pluie) ? Infinity : cout(s)));
   const best = Math.min(...ref, ...couts.filter(Number.isFinite));

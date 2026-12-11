@@ -58,20 +58,28 @@ export interface ContexteChoix {
 }
 
 /**
+ * D-283, D-284, D-285 (extrait en D-319) — coût de la position en piste d'une stratégie, en secondes, ajouté par le stratège au temps
+ * pur : places perdues à chaque arrêt, premier relais court qui fait ressortir dans le trafic, places perdues ou gagnées à l'envol, d'autant
+ * plus coûteuses qu'on double mal (1 − facilité du circuit). Sert au choix du stratège et aux écarts affichés au joueur (D-319).
+ */
+export function coutPisteS(x: { composes: readonly string[]; relais: readonly number[] }, facilite: number): number {
+  const K = STRATEGIES_VARIEES;
+  const tours = x.relais.reduce((a, b) => a + b, 0);
+  const court = Math.max(0, 1 - (x.relais[0] ?? 0) / (K.partPremierRelais * tours));
+  const envolPlaces = (ENVOL[x.composes[0] ?? ''] ?? 0) / PISTE.ecartGrilleS;
+  return (1 - facilite) * (K.coutPlaceParArretS * (x.relais.length - 1 + K.envolPlaceFacteur * envolPlaces) + K.premierRelaisCourtS * court);
+}
+
+/**
  * D-213 — le stratège choisit parmi les stratégies possibles (triées par coût estimé) : préférences de l'écurie (philosophie), de la grille
  * et du circuit retirées du coût, plus son erreur d'appréciation ; seules les stratégies proches de la meilleure (`toleranceS`, élargie par
  * l'erreur d'un stratège moins bon) sont candidates. Aucun bonus : la course dit qui avait raison.
  */
 export function choisirStrategie(possibles: readonly Strategie[], ctx: ContexteChoix, f: Flux): Strategie | null {
   if (!possibles.length) return null;
-  // D-283 : chaque arrêt coûte aussi la place perdue en piste, selon la facilité de dépasser.
-  // D-284 : un premier relais court fait ressortir dans le trafic (pénalité d'autant plus forte qu'on double mal).
-  const court = (x: Strategie) => { const tours = x.relais.reduce((a, b) => a + b, 0); return Math.max(0, 1 - x.relais[0]! / (STRATEGIES_VARIEES.partPremierRelais * tours)); };
-  // D-285 : les places perdues (ou gagnées) à l'envol se reprennent d'autant plus mal qu'on double mal (même coût par place que D-283).
-  const envolPlaces = (x: Strategie) => (ENVOL[x.composes[0] ?? ''] ?? 0) / PISTE.ecartGrilleS;
-  const K = STRATEGIES_VARIEES, s = (x: Strategie) => (x.cout / 100) * ctx.tempsTourS + (1 - ctx.facilite) * (K.coutPlaceParArretS * (x.relais.length - 1 + K.envolPlaceFacteur * envolPlaces(x)) + K.premierRelaisCourtS * court(x));
+  const s = (x: Strategie) => (x.cout / 100) * ctx.tempsTourS + coutPisteS(x, ctx.facilite);
   const tri = [...possibles].sort((a, b) => s(a) - s(b));
-  const meilleur = s(tri[0]!), arretsMin = Math.min(...possibles.map((x) => x.relais.length));
+  const K = STRATEGIES_VARIEES, meilleur = s(tri[0]!), arretsMin = Math.min(...possibles.map((x) => x.relais.length));
   const sigma = K.bruitParCompetence * ctx.erreur;
   let choix: Strategie | null = null, best = Infinity;
   for (const x of tri) {
