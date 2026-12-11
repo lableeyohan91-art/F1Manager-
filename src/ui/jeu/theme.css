@@ -168,10 +168,11 @@
 .visite-pause-actions .btn { padding: 5px 10px; font-size: .8rem; }
 /* Le bandeau pleine largeur (D-314) couvre le bas de l'écran : la page garde assez de marge pour faire défiler le dernier bouton au-dessus de lui. */
 .jeu:has(.visite-pause) .jeu-page { padding-bottom: 170px; }
-/* Une fenêtre ouverte (confirmation, rapport) a ses boutons en bas : le bandeau remonte en haut de l'écran pour ne pas les couvrir. */
-body:has(.ce-voile, .fenetre-fond) .visite-pause { top: 8px; bottom: auto; }
-/* … et la fenêtre descend sous le bandeau : son bouton « Fermer », en haut, reste visible et cliquable (hauteur mesurée par le bandeau). */
-body:has(.visite-pause) .fenetre-fond { padding-top: calc(var(--visite-pause-h, 120px) + 16px); align-items: flex-start; }
+/* Une confirmation ouverte a ses boutons en bas : le bandeau remonte en haut de l'écran pour ne pas les couvrir. */
+body:has(.ce-voile) .visite-pause { top: 8px; bottom: auto; }
+/* Porteur (11/12) : sur les fenêtres Rapport et Offre, le bandeau reste en bas ; la fenêtre se cale en haut et s'arrête au-dessus de lui,
+   pour que « Fermer » (en haut) et ses boutons (en bas) restent visibles (hauteur mesurée par le bandeau). */
+body:has(.visite-pause) .fenetre-fond { padding-bottom: calc(var(--visite-pause-h, 120px) + 16px); align-items: flex-start; }
 body:has(.visite-pause) .fenetre-rapport { max-height: calc(100dvh - var(--visite-pause-h, 120px) - 28px); }
 @media (max-width: 760px), (max-height: 520px) {
   .visite { padding: 0 8px 8px; }

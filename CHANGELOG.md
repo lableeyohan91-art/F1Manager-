@@ -2078,6 +2078,9 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
   Dans une écurie qui ne monte jamais sur le podium, les primes ne le convainquent pas.
 - À la prolongation, le pilote garde ses primes.
 
+### Modifié
+- Pendant la visite guidée, la bulle du tutoriel reste en bas de l'écran quand la fenêtre Rapport ou Offre est ouverte (elle couvrait le haut de la fenêtre) ; la fenêtre s'arrête au-dessus d'elle.
+
 ### Limites
 - L'IA ne propose pas encore de primes : le monde simulé ne change pas (empreinte identique).
 - La première saison de la partie, il n'y a pas encore de résultats passés : le pilote se fie au rang de la voiture de l'écurie.
