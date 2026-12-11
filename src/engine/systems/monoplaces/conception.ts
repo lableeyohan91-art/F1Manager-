@@ -267,9 +267,44 @@ export function cibleProjet(monde: Monde, e: Ecurie, type: TypePiece): number {
   return f + part * (meilleure - f);
 }
 
-export function efficaciteAttendue(monde: Monde, e: Ecurie, type: TypePiece, concept: number, ambitieux = false): number {
+/**
+ * D-321 (audit v1.74, point 9) — version de la pièce déjà « en route » : conçue (en attente ou en cours de fabrication) ou en réserve,
+ * pas montée sur la voiture 1, et estimée meilleure par l'équipe que la pièce montée. Un nouveau projet sur cette pièce partira d'elle
+ * si elle est montée avant la fin de sa conception (le gain se calcule sur l'écart restant à la cible) : l'effet prévu, l'assistant et
+ * l'IA comptent donc à partir d'elle. Avant, l'annonce partait de la pièce montée et surestimait du double ces projets (gain monté ×0,51).
+ */
+export function versionEnRoute(monde: Monde, idEcurie: string, type: TypePiece): PieceVoiture | undefined {
+  const actuelle = piecesInstallees(monde, idEcurie).find((x) => x.type === type);
+  const estimee = (x: PieceVoiture) => x.estimee ?? x.efficacite;
+  const seuil = actuelle ? estimee(actuelle) : EFFICACITE_REFERENCE;
+  const regle = reglementEnVigueur(monde)?.id;
+  let best: PieceVoiture | undefined;
+  for (const x of Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]) {
+    if (x.ecurie !== idEcurie || x.type !== type || x.id === actuelle?.id || (regle && x.reglement !== regle)) continue;
+    if (!x.conceptionSeule && !(x.stock ?? 0)) continue;
+    if (estimee(x) > (best ? estimee(best) : seuil) || (best && estimee(x) === estimee(best) && x.version > best.version)) best = x;
+  }
+  return best;
+}
+
+/** D-321 : efficacité et concept dont part un nouveau projet sur cette pièce (version en route, sinon pièce montée). */
+export function referenceProjet(monde: Monde, e: Ecurie, type: TypePiece): { efficacite: number; concept: number; version?: PieceVoiture } {
+  const route = versionEnRoute(monde, e.id, type);
+  if (route) return { efficacite: route.estimee ?? route.efficacite, concept: route.concept, version: route };
   const actuelle = piecesInstallees(monde, e.id).find((x) => x.type === type);
-  const base = actuelle?.efficacite ?? EFFICACITE_REFERENCE;
+  return { efficacite: actuelle?.efficacite ?? EFFICACITE_REFERENCE, concept: actuelle?.concept ?? 0 };
+}
+
+/** D-321 : paramètres de la voiture une fois la version en route montée (sinon la voiture actuelle) : référence des effets prévus. */
+export function voitureDeReference(monde: Monde, e: Ecurie, type: TypePiece, base: ParametresVoiture = parametresVoiture(monde, e)): ParametresVoiture {
+  const route = versionEnRoute(monde, e.id, type);
+  return route ? avecPiece(monde, e, type, route.estimee ?? route.efficacite, route.concept, base) : base;
+}
+
+export function efficaciteAttendue(monde: Monde, e: Ecurie, type: TypePiece, concept: number, ambitieux = false): number {
+  const ref = referenceProjet(monde, e, type);
+  const actuelle = { concept: ref.concept };
+  const base = ref.efficacite;
   const f = cibleProjet(monde, e, type);
   // D-272 (point 5, porteur 05/12 : « prise en compte de la soufflerie ») : le gain prévu compte ce que la soufflerie et la CFD que la pièce
   // devrait recevoir apportent à la fin de conception (mêmes formules) : le bonus des heures de vent, et la meilleure des variantes
@@ -920,10 +955,11 @@ export function fixerArchitectures(monde: Monde, ecuries: Ecurie[], r: Reglement
 
 /** Meilleur projet perçu pour une pièce : concept candidat et gain estimé (% de temps au tour, positif = plus rapide). */
 export function meilleurProjet(monde: Monde, e: Ecurie, type: TypePiece, circuits: Circuit[]): { concept: number; gain: number } {
-  const actuelle = piecesInstallees(monde, e.id).find((x) => x.type === type);
-  const c0 = actuelle?.concept ?? 0;
+  // D-321 : le gain se compte à partir de la version déjà en route (si elle existe), pas de la pièce montée.
+  // (avecPiece remplace la pièce montée : la nouvelle version se pose sur la voiture actuelle, on la compare à la voiture avec la version en route.)
+  const c0 = referenceProjet(monde, e, type).concept;
   const base = parametresVoiture(monde, e);
-  const sans = ecartMoyen(base, circuits);
+  const sans = ecartMoyen(voitureDeReference(monde, e, type, base), circuits);
   let best = { concept: c0, gain: -Infinity };
   for (const c of [...new Set([c0, c0 - IA_CONCEPTION.pasConcept, c0 + IA_CONCEPTION.pasConcept].map((x) => r2(borner(x, -1, 1))))]) {
     const gain = sans - ecartMoyen(avecPiece(monde, e, type, efficaciteAttendue(monde, e, type, c), c, base), circuits);

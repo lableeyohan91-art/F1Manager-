@@ -7,7 +7,7 @@ import { POSITION_PIECE, QUALITES_IMPORTANCE, QUALITES_VOITURE, type TypePiece }
 import { table, type Monde } from '../../core/monde';
 import { TABLES, type Circuit, type Ecurie, type GrandPrix, type PieceVoiture } from '../../model/types';
 import { besoinRefroidissement, parametresVoiture, piecesInstallees, type ParametresVoiture } from './physique';
-import { avecPiece, efficaciteAttendue } from './conception';
+import { avecPiece, efficaciteAttendue, versionEnRoute, voitureDeReference } from './conception';
 
 export type IdQualite = (typeof QUALITES_VOITURE)[number]['id'];
 export interface QualiteVoiture { id: IdQualite; libelle: string; aide: string; valeur: number; rang: number; nombre: number; importance: 0 | 1 | 2 }
@@ -55,8 +55,10 @@ export function qualitesVoiture(monde: Monde, idEcurie: string, remplacement?: P
 
 /** Effet prévu d'un projet (pièce, orientation) sur les rangs : qualités avant / après, selon l'efficacité attendue. */
 export function effetPrevuProjet(monde: Monde, e: Ecurie, type: TypePiece, concept: number, ambitieux = false): { avant: QualiteVoiture[]; apres: QualiteVoiture[] } {
+  // D-321 : « avant » = la voiture avec la version déjà en route de cette pièce (si elle existe) : l'effet prévu est celui du projet seul.
+  const ref = voitureDeReference(monde, e, type);
   const apres = avecPiece(monde, e, type, efficaciteAttendue(monde, e, type, concept, ambitieux), concept);
-  return { avant: qualitesVoiture(monde, e.id), apres: qualitesVoiture(monde, e.id, apres) };
+  return { avant: versionEnRoute(monde, e.id, type) ? qualitesVoiture(monde, e.id, ref) : qualitesVoiture(monde, e.id), apres: qualitesVoiture(monde, e.id, apres) };
 }
 
 /** Position d'une pièce sur la grille (efficacité comparée aux pièces du même type montées chez les autres). */

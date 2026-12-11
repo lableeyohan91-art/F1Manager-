@@ -7,7 +7,7 @@
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  chancePari, deficitEstime, dixiemesComprehension, esperancePari, gainReussitePari, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  chancePari, deficitEstime, dixiemesComprehension, esperancePari, gainReussitePari, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
 import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PARI_EVOLUTION, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
@@ -356,6 +356,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini, allerRecherche
               <button class={`btn petit ${vueEffet === 'valeur' ? 'actif' : ''}`} onClick={() => setVueEffet('valeur')}>Valeurs</button>
             </span>
           </div>
+          {(() => { const r = versionEnRoute(m, e.id, type); return r ? <p class="attention petit">La version {r.version} de cette pièce est déjà en route ({r.conceptionSeule ? 'conçue, pas encore montée' : 'en réserve'}). Ce projet partira d’elle si elle est montée avant la fin de la conception : l’effet prévu est celui qu’il ajoute à la v{r.version}, et non à la pièce montée aujourd’hui. Si vous ne la montez pas, le gain sera plus grand.</p> : null; })()}
           <ul class="qualites-liste effet">
             {effet.apres.map((q, i) => {
               const sens = QUALITES_VOITURE.find((x) => x.id === q.id)?.sens ?? 1;
