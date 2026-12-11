@@ -26,7 +26,7 @@ const ng = Number(process.argv[2] ?? 4), nc = Number(process.argv[3] ?? 8), ecur
 const STYLES = (process.env.STYLES ?? 'pilote,lecteur,hasard').split(',') as Style[];
 const fr = (x: number, d = 2) => x.toFixed(d).replace('.', ',');
 const PLANS = ['freinage', 'croisement', 'pression', 'tout_donner'] as const, REPS = ['couvrir', 'sortie', 'rythme', 'batterie'] as const;
-type Style = 'pilote' | 'lecteur' | 'hasard' | 'attaque' | 'defense' | 'unefois';
+type Style = 'pilote' | 'lecteur' | 'hasard' | 'attaque' | 'defense' | 'unefois' | 'garde';
 type Gp = { id: string; termine: boolean; manche: number; direct?: { ordres: unknown[] } };
 
 /** Petit générateur déterministe pour le joueur « hasard » (hors moteur). */
@@ -35,6 +35,10 @@ const hasard = (cle: string) => { let h = 2166136261; for (const c of cle) h = M
 function jouer(m: any, mo: any, gp: Gp, nos: string[], tp: string, style: Style, tours: number) {
   const sauve = gp.direct ? JSON.parse(JSON.stringify(gp.direct)) : undefined;
   let choix = 0, clics = 0; const garde = new Map<string, string>();
+  const envoyer = (id: string, t: number, duelTour: Record<string, unknown>) => {
+    const r = mo.commandes.executer(m, { type: 'course.ordre', auteur: tp, source: 'exterieur', parametres: { grandPrix: gp.id, ecurie, pilote: id, tour: t + 1, duelTour } });
+    if (r.ok) choix++; else throw new Error(r.motif);
+  };
   if (style !== 'pilote') for (let t = 1; t < tours; t++) {
     const a = eng.apercuGrandPrix(m, gp.id, t)!;
     const ordre = a.etat.ordre as string[];
@@ -50,7 +54,8 @@ function jouer(m: any, mo: any, gp: Gp, nos: string[], tp: string, style: Style,
           let c: string | undefined = adv.derniereReponse ? (['freinage', 'croisement', 'tout_donner'] as const).filter((p) => p !== 'tout_donner' || v.reserve >= 2)
             .sort((x, y) => piste.effetFaceAFace(y, adv.derniereReponse) - piste.effetFaceAFace(x, adv.derniereReponse))[0]! : undefined;
           if (style === 'unefois' && g0) c = g0 === 'tout_donner' && v.reserve < 2 ? undefined : g0;
-          if (c) { duelTour['plan'] = c; if (c !== g0) clics++; garde.set(k, c); }
+          if (c && style === 'garde') { if (c !== g0) { clics++; garde.set(k, c); envoyer(id, t, { plan: c, garder: true, adversaire: ordre[i - 1] }); } }
+          else if (c) { duelTour['plan'] = c; if (c !== g0) clics++; garde.set(k, c); }
         }
       }
       const derriere = ordre[i + 1], vd = derriere ? a.etat.voitures[derriere] : undefined;
@@ -60,7 +65,8 @@ function jouer(m: any, mo: any, gp: Gp, nos: string[], tp: string, style: Style,
           const k = `${id}|D|${derriere}`, g0 = garde.get(k);
           let c: string | undefined = vd.dernierPlan && vd.dernierPlan !== 'pression' ? [...REPS].sort((x, y) => piste.effetFaceAFace(vd.dernierPlan, x) - piste.effetFaceAFace(vd.dernierPlan, y))[0]! : undefined;
           if (style === 'unefois' && g0) c = g0;
-          if (c) { duelTour['reponse'] = c; if (c !== g0) clics++; garde.set(k, c); }
+          if (c && style === 'garde') { if (c !== g0) { clics++; garde.set(k, c); envoyer(id, t, { reponse: c, garder: true, adversaire: derriere }); } }
+          else if (c) { duelTour['reponse'] = c; if (c !== g0) clics++; garde.set(k, c); }
         }
       }
       if (Object.keys(duelTour).length) {
