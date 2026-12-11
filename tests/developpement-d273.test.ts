@@ -17,7 +17,7 @@ const ecuries = (m: Monde) => Object.values(table(m, TABLES.ecuries)) as unknown
 const evenements = (m: Monde, type: string) => Object.values(m.evenements).filter((e) => e.type === type);
 
 describe('D-273 — évolution ambitieuse selon l’âge du règlement', () => {
-  it('réussite × 2,3 dans un règlement neuf, × 1,8 à deux ans, × 1,3 dans un règlement mûr ; espérance cohérente', () => {
+  it('réussite au maximum dans un règlement neuf, au milieu à deux ans, au minimum dans un règlement mûr ; espérance cohérente', () => {
     const m = sc.creerMonde(1);
     sc.creerMoteur().avancer(m, 1);
     const r = reglementEnVigueur(m)!;
@@ -30,7 +30,7 @@ describe('D-273 — évolution ambitieuse selon l’âge du règlement', () => {
     expect(gainReussitePari(m)).toBeCloseTo((P.gainReussiteMin + P.gainReussiteMax) / 2, 6);
     m.date.annee = r.debut + P.ageMur + 3;
     expect(gainReussitePari(m)).toBeCloseTo(P.gainReussiteMin, 6);
-    // Règlement mûr : l'espérance du pari est sous 1 (pari perdant en moyenne) pour une chance de 50 %.
+    // Règlement mûr : l'espérance du pari reste entre la déception et la réussite.
     const e = ecuries(m)[0]!;
     const esp = esperancePari(m, e.id, 'aero');
     expect(esp).toBeGreaterThan(P.gainDeception);

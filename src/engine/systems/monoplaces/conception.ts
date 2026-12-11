@@ -381,6 +381,10 @@ export function lancerProjet(monde: Monde, auteur: string, prm: Record<string, u
   }
   const cout = r2(def.coutProjetMEUR * k * (essais ? 1 + ESSAIS_RENFORCES.surcout : 1));
   const p: ProjetConception = { id, ecurie: idEcurie, type, concept: r2(Number(prm['concept'])), joursRestants: r2(def.conceptionJours * k), joursTotal: r2(def.conceptionJours * k), debut: { ...monde.date }, coutMEUR: cout, ...(essais ? { essaisRenforces: true } : {}), ...(ambitieux ? { ambitieux: true } : {}) };
+  // D-317 : la cible (meilleure pièce visée) est relevée au lancement, comme dans l'effet prévu à l'écran ; avant, elle était relevée à la
+  // fin, et un projet plus long trouvait un écart plus grand (les rivaux avaient progressé entre-temps).
+  const eLance = ecurieDe(monde, idEcurie);
+  if (eLance) p.cibleLancement = r2(cibleProjet(monde, eLance, type));
   depenser(monde, idEcurie, cout);
   const evt = ajouterEvenement(monde, {
     type: 'conception.lancement', acteurs: [{ id: auteur, role: 'auteur' }, { id: idEcurie, role: 'ecurie' }], importance: 1, visibilite: 'prive',
@@ -488,7 +492,8 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   // Phase 12b, variantes (CFD) : plusieurs exécutions possibles ; l'équipe garde celle qui PARAÎT la meilleure (prédiction imparfaite,
   // selon la corrélation) : plus de CFD donne en moyenne une meilleure pièce, avec un rendement décroissant.
   const pole = PIECES[type].pole as Pole;
-  const n = Math.min(SOUFFLERIE.variantesMax, 1 + Math.floor((p.cfd ?? 0) / SOUFFLERIE.cfdParVariante));
+  // D-317 : pour une évolution ambitieuse, la CFD compte par semaine de projet normal, comme les heures de vent (D-273) et comme l'effet prévu.
+  const n = Math.min(SOUFFLERIE.variantesMax, 1 + Math.floor((p.cfd ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1) / SOUFFLERIE.cfdParVariante));
   const sigmaExec = PROJETS.ecartExecution * Math.exp(-s / PROJETS.echelleSavoirExecution) * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1);
   const sigmaPred = SOUFFLERIE.ecartPredictionCfd * (1.5 - correlation(monde, e.id, pole) / 20);
   let q = -Infinity, predite = -Infinity;
@@ -514,7 +519,7 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   // D-246 : les heures de vent reçues améliorent directement la pièce (équilibrage déclaré ; 0 par défaut tant que le porteur n'a pas choisi).
   // D-273 : pour une évolution ambitieuse, heures comptées par semaine de projet normal (avant : un projet deux fois plus long recevait deux
   // fois plus d'heures et la réussite valait × 2,4 au lieu du multiplicateur annoncé).
-  const gain = q * Math.max(0, cibleProjet(monde, e, type) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, (p.heures ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1));
+  const gain = q * Math.max(0, (p.cibleLancement ?? cibleProjet(monde, e, type)) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, (p.heures ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1));
   p.efficacite = r2(base + gain + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)));
   // Phase 12b, expertise : la conception et les essais font gagner du savoir propre au règlement dans les domaines de la pièce.
   apprendre(monde, e.id, type, r?.id, p.joursTotal + SOUFFLERIE.joursParHeure * (p.heures ?? 0) + SOUFFLERIE.joursParUniteCfd * (p.cfd ?? 0));
@@ -994,7 +999,7 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
       // D-261 : l'IA tente une évolution ambitieuse (mêmes règles que le joueur).
       // D-273 : selon l'espérance du pari (même information que l'écran du joueur), avec une part de hasard.
       const pari = parametre(monde, 'pari.actif', 1) > 0 && tirageLocal(monde, 'monoplaces.pari', e.id, x.t, monde.date.annee, monde.date.semaine)
-        .chance(borner(PARI_EVOLUTION.iaBase + PARI_EVOLUTION.iaPente * (esperancePari(monde, e.id, PIECES[x.t].pole as Pole) - 1), PARI_EVOLUTION.iaMin, PARI_EVOLUTION.iaMax));
+        .chance(borner(PARI_EVOLUTION.iaBase + PARI_EVOLUTION.iaPente * (esperancePari(monde, e.id, PIECES[x.t].pole as Pole) / PARI_EVOLUTION.facteurDuree - 1), PARI_EVOLUTION.iaMin, PARI_EVOLUTION.iaMax));
       const prm = { ecurie: e.id, type: x.t, concept: x.concept, ...(pari ? { ambitieux: true } : {}) };
       if (motifRefusProjet(monde, auteur.id, prm)) continue;
       commander({ type: 'conception.lancer', auteur: auteur.id, parametres: prm });

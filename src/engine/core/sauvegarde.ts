@@ -463,6 +463,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // D-314 : plan du président (Finances.planPresident, facultatif) : rien à convertir ; le système du président fixe le plan de chaque
   // team principal dès la première semaine jouée (premier palier : fin de la saison + 2, ou + 3 après la semaine PLAN_PRESIDENT.semaineLimite).
   60: (m) => ({ ...m, versionFormat: 61 }),
+  // D-317 : cible d'un projet relevée au lancement (ProjetConception.cibleLancement, facultatif) : rien à convertir ; un projet en cours
+  // d'une ancienne sauvegarde garde l'ancienne règle (cible relevée à la fin).
+  61: (m) => ({ ...m, versionFormat: 62 }),
 };
 
 export function serialiser(monde: Monde): string {

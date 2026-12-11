@@ -743,6 +743,8 @@ export interface ProjetConception {
   id: string;
   /** D-261 : projet « ambitieux » (plus long et cher ; réussite ou déception tirée à la fin de la conception). */
   ambitieux?: boolean;
+  /** D-317 : cible du projet (efficacité de la meilleure pièce visée) relevée au lancement ; absente (anciennes sauvegardes) : relevée à la fin. */
+  cibleLancement?: number;
   /** D-242 : projet de RECHERCHE (horizon : « suivante » ou identifiant d'un règlement futur) ; absent : projet de conception. */
   recherche?: string;
   ecurie: string;
