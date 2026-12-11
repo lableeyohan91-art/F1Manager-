@@ -73,6 +73,13 @@ function rapport(partie: Partie, x: Personne): Rapport {
 }
 
 /** Carte du Marché : affichée tant que le baquet libéré à la prise de fonction attend le choix du joueur. */
+/** D-324 : y a-t-il des rapports de recrutement à montrer (baquet à pourvoir chez le joueur, profils étudiés encore en activité) ? */
+export function aDesRapports(partie: Partie): boolean {
+  const m = partie.monde, e = ecurieJoueur(m), b = m.joueur?.baquet;
+  if (!e || !b || !baquetAuJoueur(m, e.id) || placesLibres(m, e.id, 'pilote_titulaire', m.date.annee) <= 0) return false;
+  return b.liste.some((id) => { const x = personne(m, id); return !!x && x.statut !== 'retraite'; });
+}
+
 export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir: (id: string) => void }) {
   const m = partie.monde, e = ecurieJoueur(m);
   const b = m.joueur?.baquet;
@@ -98,7 +105,7 @@ export function CarteProfilsEtudies({ partie, ouvrir }: { partie: Partie; ouvrir
   return (
     <div class="carte rapports-pilotes" data-visite="rapports">
       <h3>Rapports de recrutement{ds ? ` · ${nom(ds)}` : ''}</h3>
-      <p class="muted petit">{parti ? `${nom(parti)} est parti avec l’ancien team principal${parti.statut === 'retraite' ? ', puis a pris sa retraite' : ''}. ` : ''}Notre second pilote {b.annee} est à choisir : voici les profils déjà étudiés. Tu peux aussi contacter quelqu’un d’autre si tu as d’autres idées (liste plus bas).</p>
+      <p class="muted petit">{parti ? `${nom(parti)} est parti avec l’ancien team principal${parti.statut === 'retraite' ? ', puis a pris sa retraite' : ''}. ` : ''}Notre second pilote {b.annee} est à choisir : voici les profils déjà étudiés. Tu peux aussi contacter quelqu’un d’autre si tu as d’autres idées (onglet « Base de données »).</p>
       <ul class="rapports-liste" data-visite="rapports-onglets" data-vu={r?.x.id ?? ''}>
         {rapports.map((x, i) => (
           <li key={x.x.id}>

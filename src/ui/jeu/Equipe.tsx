@@ -25,7 +25,7 @@ function situation(m: Partie['monde'], x: Personne): string {
 import type { Navigation } from './Jeu';
 import { Image } from './Medias';
 import { Portrait } from './Portrait';
-import { CarteProfilsEtudies } from './RapportsPilotes';
+import { aDesRapports, CarteProfilsEtudies } from './RapportsPilotes';
 import { FENETRE } from '../../engine/balance/marche';
 import { dateJeu } from './dates';
 
@@ -502,7 +502,9 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
   const [filtre, setFiltre] = useState<string>('pilote_titulaire');
   const [masquerSignes, setMasquerSignes] = useState(true);
   const [choisi, setChoisi] = useState<string | null>(null);
-  const [vueMarche, setVueMarche] = useState<'base' | 'offres' | 'historique'>('base');
+  // D-324 (porteur, 11/12) : quatre onglets : « Mes rapports » (ouvert d'abord quand un baquet est à pourvoir), offres en cours,
+  // historique, et « Base de données » (postes, filtres et liste de tout le marché).
+  const [vueMarche, setVueMarche] = useState<'rapports' | 'base' | 'offres' | 'historique'>(() => (aDesRapports(partie) ? 'rapports' : 'base'));
   const [libresSeuls, setLibresSeuls] = useState(false);
   const [tri, setTri] = useState<'niveau' | 'potentiel' | 'age'>('niveau');
   const telephone = useTelephone();
@@ -539,13 +541,15 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
     return (
       <>
         <div class="onglets marche-onglets">
-          {([['base', 'Base de données'], ['offres', `Offres en cours${enCours.length + aTraiter ? ` (${enCours.length + aTraiter})` : ''}`], ['historique', 'Historique']] as const).map(([v, l]) => (
+          {([['rapports', 'Mes rapports'], ['offres', `Offres en cours${enCours.length + aTraiter ? ` (${enCours.length + aTraiter})` : ''}`], ['historique', 'Historique'], ['base', 'Base de données']] as const).map(([v, l]) => (
             <button key={v} class={`btn ${vueMarche === v ? 'actif' : ''} ${v === 'offres' && aTraiter ? 'alerte-onglet' : ''}`} onClick={() => { setVueMarche(v); setChoisi(null); }}>{l}</button>
           ))}
           <span class="muted petit marche-etat">{enFenetre(m) ? 'Marché ouvert : effet la saison suivante.' : `Marché fermé (ouverture le ${dateJeu({ annee: m.date.annee, semaine: FENETRE.debut }, false)}).`}</span>
         </div>
         {msg && <div class="carte"><p class="retour">{msg}</p></div>}
-        {vueMarche === 'base' && !choisi && <CarteProfilsEtudies partie={partie} ouvrir={(id) => { setFiltre('pilote_titulaire'); setChoisi(id); }} />}
+        {vueMarche === 'rapports' && (aDesRapports(partie)
+          ? <CarteProfilsEtudies partie={partie} ouvrir={(id) => { setVueMarche('base'); setFiltre('pilote_titulaire'); setChoisi(id); }} />
+          : <div class="carte"><p class="muted">Aucun rapport en cours : votre directeur sportif étudie des profils quand un baquet de titulaire est à pourvoir. Tout le marché (pilotes et personnel) est dans l’onglet « Base de données ».</p></div>)}
         {vueMarche === 'base' && (
           <div class={choisi ? 'tel-deux-colonnes tel-marche' : 'marche-pleine'}>
             <div class="tel-liste" data-visite="cibles">

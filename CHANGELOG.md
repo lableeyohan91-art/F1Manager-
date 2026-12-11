@@ -2027,3 +2027,11 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### Corrigé
 - Visite guidée : quand une fenêtre est ouverte (rapport de recrutement, confirmation), elle se place sous la bulle du directeur sportif.
   Avant, la bulle couvrait son bouton « Fermer » et on ne pouvait plus la quitter (retour du porteur, 11/12).
+
+## [Onglets du marché, version 1.93] — 11/12/2026
+
+### Modifié
+- Marché, affichage téléphone (D-324, demande du porteur) : quatre onglets en haut, « Mes rapports », « Offres en cours »,
+  « Historique » et « Base de données ». Les rapports du directeur sportif ont leur propre onglet ; la base complète (pilotes et
+  personnel, filtres, liste) est dans « Base de données » au lieu d'être sous les rapports. Le marché s'ouvre sur « Mes rapports »
+  quand un baquet est à pourvoir, sinon sur « Base de données ». L'affichage PC ne change pas. La simulation ne change pas.
