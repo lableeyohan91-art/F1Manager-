@@ -95,3 +95,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.85 | 11/12/2026 | `f1ca65a` | Budget de pièces qui ne passe plus sous zéro sans décision (audit v1.74, D-315) |
 | 1.86 | 11/12/2026 | `7fd391d` | Évolution ambitieuse annoncée juste, réussite ×3,5 en règlement neuf (D-317) |
 | 1.87 | 11/12/2026 | `6660347` | Conseil de recherche du directeur technique dans l'assistant de conception (D-318) |
+| 1.88 | 11/12/2026 | `a78eead` | Écarts des plans de course avec les places perdues en piste (D-319) |
