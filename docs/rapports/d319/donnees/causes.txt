@@ -1,0 +1,7 @@
+actuel           diffère du coût complet : 44 %  arrêts moyens 1.28  n 682  stratégies distinctes (somme par GP) 45
+sansPlanEcurie   diffère du coût complet : 46 %  arrêts moyens 1.29  n 682  stratégies distinctes (somme par GP) 53
+sansBruit        diffère du coût complet : 29 %  arrêts moyens 1.28  n 682  stratégies distinctes (somme par GP) 39
+sansPhilo        diffère du coût complet : 37 %  arrêts moyens 1.27  n 682  stratégies distinctes (somme par GP) 45
+sansFondGrille   diffère du coût complet : 34 %  arrêts moyens 1.29  n 682  stratégies distinctes (somme par GP) 41
+sansTolerance    diffère du coût complet : 34 %  arrêts moyens 1.28  n 682  stratégies distinctes (somme par GP) 41
+toutRetire       diffère du coût complet : 0 %  arrêts moyens 1.26  n 682  stratégies distinctes (somme par GP) 24

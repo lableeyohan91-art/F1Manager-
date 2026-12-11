@@ -1977,3 +1977,14 @@ Format de sauvegarde 62 (les anciennes parties se rechargent). Rapport : `docs/r
   (badge « conseillé »). C'est la règle que suivent les écuries de l'IA. Bouton « Aller à la recherche ».
 
 Rien ne change dans la simulation (même monde qu'en 1.86). Format de sauvegarde inchangé.
+
+## [Écarts des plans de course, version 1.88] — 11/12/2026
+
+### Corrigé
+- **Les temps et écarts des plans comptent les places perdues en piste (D-319, audit v1.74 point 5)** : sur les cartes de la
+  stratégie de départ et les plans A à D, le stratège compte maintenant, en plus du temps pur, les places perdues dans le trafic à
+  chaque arrêt (plus chères là où l'on double mal), un premier relais court et l'envol. C'est le calcul qu'il utilise lui-même pour
+  choisir. Avant, l'écran faisait paraître les plans à 2 arrêts meilleurs qu'ils ne sont : les suivre coûtait 1,7 place en moyenne.
+  Les cartes « 1 arrêt » et « 2 arrêts » montrent les meilleures selon ce calcul.
+
+Rien ne change dans la simulation (même monde qu'en 1.87). Format de sauvegarde inchangé.
