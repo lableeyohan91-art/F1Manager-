@@ -1953,3 +1953,17 @@ Format de sauvegarde 61 (migration depuis 60 : les plans sont fixés dès la pre
   Restent de petits dépassements en fin de saison dus aux remplacements obligatoires de moteur (point ouvert).
 
 Format de sauvegarde inchangé. Équilibrage inchangé (dans le bruit). Rapport : `docs/rapports/audit-v174-3a/rapport.md`.
+
+## [Évolution ambitieuse, version 1.86] — 11/12/2026
+
+### Corrigé
+- **Évolution ambitieuse annoncée juste (D-317, audit v1.74 point 1)** : elle rapportait 33 à 48 % de plus que ce que l'écran
+  annonçait. Le gain d'une pièce se calcule désormais sur l'écart relevé au lancement du projet (comme l'effet prévu), et une
+  ambitieuse n'essaie plus deux fois plus de variantes en CFD. Même règle pour le joueur et l'IA.
+
+### Modifié
+- **Une ambitieuse réussie rapporte plus** : ×3,5 dans un règlement neuf (avant ×2,3), ×2 dans un règlement mûr (avant ×1,3). En
+  moyenne, elle vaut mieux que deux évolutions normales dans un règlement neuf, moins bien dans un règlement mûr. L'écran le dit
+  (« plus rentable » ou « moins rentable » par semaine de conception) et l'IA fait le même calcul. Valeurs provisoires.
+
+Format de sauvegarde 62 (les anciennes parties se rechargent). Rapport : `docs/rapports/d317/rapport.md`.
