@@ -28,6 +28,7 @@ function situation(m: Partie['monde'], x: Personne): string {
 import type { Navigation } from './Jeu';
 import { Image } from './Medias';
 import { Portrait } from './Portrait';
+import { Tuile, Tuiles } from './Tuiles';
 import { baquetOuvert, CarteProfilsEtudies, FenetreRapport, profilsEtudies } from './RapportsPilotes';
 import { FENETRE } from '../../engine/balance/marche';
 import { PRIMES_PILOTES } from '../../engine/balance/contrats';
@@ -57,6 +58,58 @@ function useRetour(): [string | null, (r: { ok: boolean; motif?: string }, succe
 
 /* ------------------------------------------------------------------ Équipe */
 
+/** 12/12/2026 : ce qui attend une décision sur un contrat (affiché en clair sur la carte de la personne). */
+function alerteContrat(m: Partie['monde'], c: Contrat | undefined): string | null {
+  if (!c) return null;
+  if (c.demandeAugmentation !== undefined) return 'demande une augmentation';
+  if (c.demandeDepart && !c.demandeDepart.refusee) return 'demande à partir';
+  if (c.fin === m.date.annee) return `contrat qui se termine en ${c.fin}`;
+  return null;
+}
+
+/** 12/12/2026 : une personne de l'effectif en carte (style des cartes du marché) : portrait, poste, contrat, niveau coloré, alerte. */
+function CarteMembre({ partie, x, choisi, ouvrir }: { partie: Partie; x: Personne; choisi?: boolean; ouvrir: () => void }) {
+  const m = partie.monde;
+  const c = contratEmploi(m, x.id);
+  const alerte = alerteContrat(m, c);
+  const n = Math.round(niveauMetier(x));
+  return (
+    <li class={`membre ${choisi ? 'choisi' : ''} ${alerte ? 'avec-alerte' : ''}`} onClick={ouvrir}>
+      <Portrait p={x} taille={36} />
+      <div class="membre-identite">
+        <strong>{nom(x)}{x.joueur && <span class="badge">vous</span>}</strong>
+        <span class="muted petit">{poste(x.poste)} · {age(partie, x)} ans{c ? ` · ${meur(c.salaireMEUR)}/an` : ''}</span>
+        {alerte && <span class="membre-alerte petit">● {alerte}</span>}
+      </div>
+      <div class="membre-droite">
+        {!x.joueur && <span class={`cm-note ${classeNote(n)}`}>{n}</span>}
+        {c && <span class="muted petit">→ {c.fin}</span>}
+      </div>
+    </li>
+  );
+}
+
+/** 12/12/2026 : chiffres clés de l'effectif (masse salariale, contrats à renouveler, demandes en attente, niveaux moyens). */
+function ChiffresEquipe({ partie, gens }: { partie: Partie; gens: Personne[] }) {
+  const m = partie.monde;
+  const contrats = gens.map((x) => contratEmploi(m, x.id)).filter((c): c is Contrat => !!c);
+  const masse = contrats.reduce((t, c) => t + c.salaireMEUR, 0);
+  const fins = contrats.filter((c) => c.fin === m.date.annee).length;
+  const demandes = contrats.filter((c) => c.demandeAugmentation !== undefined || (c.demandeDepart && !c.demandeDepart.refusee)).length;
+  const moyenne = (xs: Personne[]) => (xs.length ? xs.reduce((t, x) => t + niveauMetier(x), 0) / xs.length : 0);
+  const pil = gens.filter((x) => x.poste === 'pilote_titulaire');
+  const staff = gens.filter((x) => !x.poste.startsWith('pilote') && !x.joueur);
+  const ton = (v: number) => (v >= 16 ? 'bon' : v >= 12 ? 'moyen' : 'mauvais');
+  return (
+    <Tuiles>
+      <Tuile titre="Masse salariale" valeur={meur(masse)} sous={`${contrats.length} contrats, par an`} />
+      <Tuile titre="Contrats à renouveler" valeur={fins} ton={fins ? 'moyen' : 'bon'} sous={fins ? `se terminent en ${m.date.annee}` : `aucun en ${m.date.annee}`} />
+      <Tuile titre="Demandes en attente" valeur={demandes} ton={demandes ? 'mauvais' : 'bon'} sous={demandes ? 'augmentation ou départ' : 'rien à traiter'} />
+      <Tuile titre="Niveau moyen" valeur={pil.length ? Math.round(moyenne(pil)) : '—'} ton={pil.length ? ton(moyenne(pil)) : 'neutre'} sous={`pilotes titulaires · staff ${staff.length ? Math.round(moyenne(staff)) : '—'}`} />
+    </Tuiles>
+  );
+}
+
 export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
@@ -67,80 +120,56 @@ export function EcranEquipe({ partie, nav }: { partie: Partie; nav: Navigation }
   const [choisi, setChoisi] = useState<string | null>(null);
   const [tuile, setTuile] = useState<'pilotes' | 'staff'>('pilotes');
   const [comparer, setComparer] = useState<string | null>(null);
+  const estPil = (x: Personne) => x.poste.startsWith('pilote');
   // D-249 (porteur, 01/12 : « une tuile pilotes, une tuile staff ; en cliquant, la fiche de présentation ; en cliquant sur l'individu, sa fiche
-  // en grand ; un moyen de séparer l'écran pour comparer à un autre »). Sur téléphone : tuiles, liste, carte de présentation à droite.
+  // en grand ; un moyen de séparer l'écran pour comparer à un autre »). Sur téléphone : choix pilotes/staff, liste, carte de présentation à droite.
+  // 12/12/2026 : les deux grandes tuiles deviennent deux onglets compacts (plus de place pour la liste), les personnes sont en cartes.
   if (telephone) {
-    const groupe = gens.filter((x) => (tuile === 'pilotes') === x.poste.startsWith('pilote'));
+    const groupe = gens.filter((x) => (tuile === 'pilotes') === estPil(x));
     const comparable = choisi && comparer ? personne(m, comparer) : undefined;
     return (
-      <>
-        <div class="tuiles-equipe">
-          {([['pilotes', 'Pilotes', '🏎'], ['staff', 'Staff', '👥']] as const).map(([k, l, ic]) => (
-            <button key={k} class={`tuile ${tuile === k ? 'actif' : ''}`} onClick={() => { setTuile(k); setChoisi(null); setComparer(null); }}>
-              <span class="tuile-ic">{ic}</span><strong>{l}</strong><span class="muted petit">{gens.filter((x) => (k === 'pilotes') === x.poste.startsWith('pilote')).length} personnes</span>
-            </button>
-          ))}
-        </div>
-        <div class="tel-deux-colonnes tel-equipe">
-          <div class="tel-liste" data-visite="effectif">
-            <ul class="liste-personnes">
-              {groupe.map((x) => {
-                const c = contratEmploi(m, x.id);
-                const alerte = c && (c.demandeAugmentation !== undefined || (c.demandeDepart && !c.demandeDepart.refusee) || c.fin === m.date.annee);
-                return (
-                  <li key={x.id} class={choisi === x.id ? 'choisi' : ''} onClick={() => { setChoisi(x.id); setComparer(null); }}>
-                    <div>
-                      <strong>{nom(x)}</strong>{x.joueur && <span class="badge">vous</span>}
-                      <div class="muted petit">{poste(x.poste)} · {age(partie, x)} ans{c ? ` · jusqu’en ${c.fin}` : ''}</div>
-                    </div>
-                    <div class="droite">
-                      {!x.joueur && <span class="num">{Math.round(niveauMetier(x))}</span>}
-                      {alerte && <span class="point-alerte" title="Une décision vous attend" />}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+      <div class="tel-deux-colonnes tel-equipe">
+        <div class="tel-liste" data-visite="effectif">
+          <div class="onglets-equipe">
+            {([['pilotes', 'Pilotes', '🏎'], ['staff', 'Staff', '👥']] as const).map(([k, l, ic]) => (
+              <button key={k} class={`btn ${tuile === k ? 'actif' : ''}`} onClick={() => { setTuile(k); setChoisi(null); setComparer(null); }}>
+                {ic} {l} <span class="muted">({gens.filter((x) => (k === 'pilotes') === estPil(x)).length})</span>
+              </button>
+            ))}
           </div>
-          <div class="tel-detail">
-            {choisi ? (
-              comparable ? <Comparaison partie={partie} a={choisi} b={comparable.id} fermer={() => setComparer(null)} nav={nav} />
-                : <CartePresentation partie={partie} id={choisi} nav={nav} comparer={setComparer} />
-            ) : (
-              <>
-                <CarteProlongations partie={partie} nav={nav} />
-                {tuile === 'pilotes' && <CarteBinomes partie={partie} nav={nav} />}
-                <p class="muted petit">Touchez une personne pour voir sa carte ; touchez la carte pour ouvrir sa fiche complète.</p>
-                {tuile === 'staff' && <CarteStands partie={partie} nav={nav} />}
-              </>
-            )}
-          </div>
+          <ul class="liste-membres">
+            {groupe.map((x) => <CarteMembre key={x.id} partie={partie} x={x} choisi={choisi === x.id} ouvrir={() => { setChoisi(x.id); setComparer(null); }} />)}
+          </ul>
         </div>
-      </>
+        <div class="tel-detail">
+          {choisi ? (
+            comparable ? <Comparaison partie={partie} a={choisi} b={comparable.id} fermer={() => setComparer(null)} nav={nav} />
+              : <CartePresentation partie={partie} id={choisi} nav={nav} comparer={setComparer} />
+          ) : (
+            <>
+              <ChiffresEquipe partie={partie} gens={gens} />
+              <CarteProlongations partie={partie} nav={nav} />
+              {tuile === 'pilotes' && <CarteBinomes partie={partie} nav={nav} />}
+              {tuile === 'staff' && <CarteStands partie={partie} nav={nav} />}
+              <p class="muted petit">Touchez une personne pour voir sa carte ; touchez la carte pour ouvrir sa fiche complète.</p>
+            </>
+          )}
+        </div>
+      </div>
     );
   }
   return (
     <>
+    <ChiffresEquipe partie={partie} gens={gens} />
     <CarteProlongations partie={partie} nav={nav} />
     <div class="carte" data-visite="effectif">
-      <h3>Effectif de {e.nom}</h3>
-      <ul class="liste-personnes">
-        {gens.map((x) => {
-          const c = contratEmploi(m, x.id);
-          const alerte = c && (c.demandeAugmentation !== undefined || (c.demandeDepart && !c.demandeDepart.refusee) || c.fin === m.date.annee);
-          return (
-            <li key={x.id} onClick={() => nav.ouvrirPersonne(x.id)}>
-              <div>
-                <strong>{nom(x)}</strong>{x.joueur && <span class="badge">vous</span>}
-                <div class="muted petit">{poste(x.poste)} · {age(partie, x)} ans{c ? ` · contrat jusqu’en ${c.fin}` : ''}</div>
-              </div>
-              <div class="droite">
-                {!x.joueur && <span class="num">{Math.round(niveauMetier(x))}</span>}
-                {alerte && <span class="point-alerte" title="Une décision vous attend" />}
-              </div>
-            </li>
-          );
-        })}
+      <h3>Pilotes de {e.nom}</h3>
+      <ul class="liste-membres grille-membres">
+        {gens.filter(estPil).map((x) => <CarteMembre key={x.id} partie={partie} x={x} ouvrir={() => nav.ouvrirPersonne(x.id)} />)}
+      </ul>
+      <h3 style={{ marginTop: '14px' }}>Staff</h3>
+      <ul class="liste-membres grille-membres">
+        {gens.filter((x) => !estPil(x)).map((x) => <CarteMembre key={x.id} partie={partie} x={x} ouvrir={() => nav.ouvrirPersonne(x.id)} />)}
       </ul>
     </div>
     <CarteBinomes partie={partie} nav={nav} />
@@ -175,7 +204,7 @@ export function CarteBinomes({ partie, nav }: { partie: Partie; nav: Navigation 
                 if (id) retour(commander(partie, 'equipe.binome', { ecurie: e.id, pilote: p.id, ingenieur: id }), `${nom(personne(m, id)!)} suit désormais ${nom(p)}.`);
               }}>
                 {!ing && <option value="">— aucun —</option>}
-                {ings.map((x) => <option key={x.id} value={x.id}>{nom(x)} (réglages {note(x, 'reglages')}, analyse {note(x, 'analyse')}{synergie(m, p.id, x.id) > 0 ? `, synergie ${Math.round(synergie(m, p.id, x.id))}` : ''})</option>)}
+                {ings.map((x) => <option key={x.id} value={x.id}>{nom(x)} · rég. {note(x, 'reglages')} · ana. {note(x, 'analyse')}{synergie(m, p.id, x.id) > 0 ? ` · syn. ${Math.round(synergie(m, p.id, x.id))}` : ''}</option>)}
               </select></label>
             </div>
             {ing ? (
@@ -335,6 +364,7 @@ function CarteMarche({ partie, x, n, pilotes, ouvrir }: { partie: Partie; x: Per
 }
 
 const classeNote = (n: number) => (n >= 16 ? 'note-bon' : n >= 12 ? 'note-moyen' : 'note-mauvais');
+const tonNote = (n: number): 'bon' | 'moyen' | 'mauvais' => (Math.round(n) >= 16 ? 'bon' : Math.round(n) >= 12 ? 'moyen' : 'mauvais');
 
 /** D-325 : traits marqués (forts ou faibles) en mots ; les traits moyens ne sont pas listés. */
 const SEUILS_TRAITS = { fort: 14, faible: 7 };
@@ -958,9 +988,19 @@ function CartePresentation({ partie, id, nav, comparer }: { partie: Partie; id: 
         <div><h2>{nom(x)}</h2><span class="muted">{poste(x.poste)} · {age(partie, x)} ans · {x.nationalite}</span></div>
         <span class="presentation-ouvrir">Fiche complète ▸</span>
       </button>
+      {/* 12/12/2026 : niveau, potentiel et contrat en tuiles ; notes en pastilles colorées (comme les cartes du marché). */}
+      <Tuiles>
+        {!x.joueur && <Tuile titre="Niveau" valeur={`${Math.round(niveauMetier(x))}/20`} ton={tonNote(niveauMetier(x))} />}
+        {!x.joueur && <Tuile titre="Potentiel" valeur={`${Math.round(est.centre)}`} ton={tonNote(est.centre)} sous={`± ${Math.round(est.demiLargeur)}`} />}
+        {c && <Tuile titre="Contrat" valeur={meur(c.salaireMEUR)} sous={`par an, jusqu’en ${c.fin}`} ton={c.fin === m.date.annee ? 'moyen' : 'neutre'} />}
+      </Tuiles>
+      {alerteContrat(m, c) && <p class="membre-alerte petit">● {alerteContrat(m, c)}</p>}
+      {!x.joueur && (
+        <div class="cm-notes">
+          {Object.entries(x.competences).map(([cle, v]) => <span key={cle} class="cm-chip"><span class="muted">{LIB_COMPETENCES[cle] ?? cle}</span> <strong class={classeNote(Math.round(v))}>{Math.round(v)}</strong></span>)}
+        </div>
+      )}
       <p class="role-poste">{ROLE_POSTE[x.poste] ?? ''}</p>
-      {c && <p>Contrat : {c.salaireMEUR} M€ par an, jusqu’en {c.fin}</p>}
-      {!x.joueur && <p>Niveau <strong>{Math.round(niveauMetier(x))}</strong>/20 · potentiel estimé <strong>{Math.round(est.centre)}</strong> ± {Math.round(est.demiLargeur)}</p>}
       {!x.joueur && (
         <div class="actions">
           <select value={cible} onChange={(v) => setCible((v.target as HTMLSelectElement).value)}>

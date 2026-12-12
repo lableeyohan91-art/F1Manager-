@@ -2090,3 +2090,13 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - L'IA ne propose pas encore de primes : le monde simulé ne change pas (empreinte identique).
 - La première saison de la partie, il n'y a pas encore de résultats passés : le pilote se fie au rang de la voiture de l'écurie.
 - Les rapports sur le personnel (hors pilotes) utilisent des phrases génériques (« Point fort : … »).
+
+## [Onglet Équipe en cartes, version 1.96] — 12/12/2026
+
+### Modifié
+- Équipe : chaque personne est une carte, comme au Marché : portrait, poste, âge, salaire, fin de contrat, et niveau en chiffre coloré (vert à partir de 16, orange de 12 à 15, rouge en dessous). Ce qui attend une décision est écrit en clair sur la carte (« demande une augmentation », « demande à partir », « contrat qui se termine en 2027 ») et la carte est bordée d'orange.
+- Équipe : chiffres clés en tête (masse salariale, contrats à renouveler, demandes en attente, niveau moyen des pilotes titulaires et du staff).
+- Équipe, sur téléphone : les deux grandes tuiles « Pilotes » et « Staff » deviennent deux onglets compacts, ce qui laisse plus de place à la liste (le principe d'une tuile pilotes et d'une tuile staff, D-249, est gardé).
+- Équipe, carte de présentation : niveau, potentiel et contrat en tuiles, toutes les notes en pastilles colorées.
+- Binômes pilote – ingénieur : la liste des ingénieurs est plus courte à lire (« rég. 12 · ana. 15 · syn. 49 ») et ne déborde plus de l'écran.
+- Sur ordinateur : pilotes et staff en cartes sur deux colonnes.
