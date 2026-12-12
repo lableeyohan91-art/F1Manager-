@@ -2100,3 +2100,12 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Équipe, carte de présentation : niveau, potentiel et contrat en tuiles, toutes les notes en pastilles colorées.
 - Binômes pilote – ingénieur : la liste des ingénieurs est plus courte à lire (« rég. 12 · ana. 15 · syn. 49 ») et ne déborde plus de l'écran.
 - Sur ordinateur : pilotes et staff en cartes sur deux colonnes.
+
+## [Onglet Technique : chiffres clés et couleurs, version 1.97] — 12/12/2026
+
+### Modifié
+- Technique, sous-onglet Voiture : quatre chiffres clés au-dessus du garage. Ce sont le rang moyen de la voiture sur les prochains circuits, le nombre de pièces en retard sur la grille, les projets en cours (ou les pièces conçues à fabriquer) et le budget de pièces restant. Ils sont colorés en vert, orange ou rouge et cliquables vers le sous-onglet concerné.
+- Technique, Projets en cours : les chiffres des pôles sont en tuiles colorées selon la fatigue (vert : équipe fraîche, orange : fatiguée, rouge : épuisée).
+- Technique, Fabrication : chaque pièce de la liste indique la version montée et sa place sur la grille, en couleur.
+- Technique, Recherche et avenir : le savoir technique est présenté en barres colorées (plus la barre est longue, mieux l'écurie est placée). Le règlement en vigueur affichait « — » en début de partie ; il affiche maintenant « règlement de départ ».
+- En première semaine de janvier, le budget de pièces n'est pas encore fixé : il s'affiche « — » avec cette explication, au lieu de « 0 M€ » en rouge.

@@ -3,13 +3,13 @@ import { useState } from 'preact/hooks';
 import {
   projets,
   budgetMaxJoueur, budgetDeveloppementUtile, detailBudgetPieces, reserveConseillee, candidatsPresidence, previsionFinances, coutChantier, economieReduction, coutImmediat, coutParPersonne, departementDe, DEPARTEMENTS_REGLABLES, niveauRecrues, type Installation, copierMonde, ecuriesActives, profilTechnique, DOMAINES_DELEGATION, equipeStands, estDelegue, federation, financesDe, plafond, programmes,
-  planPresident, propositions, totalDepenses, totalPlafonne, totalRecettes, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
+  planPresident, propositions, positionPiece, enveloppeRestante, versions, totalDepenses, totalPlafonne, totalRecettes, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
 } from '../../engine';
 import { DOMAINES, LISTE_DOMAINES, ORIENTATIONS, PROGRAMMES } from '../../engine/balance/technique';
 import { ORIENTATIONS_STANDS } from '../../engine/balance/stands';
 import { COUT_INFRASTRUCTURE, DEVELOPPEMENT_MINIMUM, INVESTISSEMENT_ANNUEL_MAX, OBJECTIF_PROPRIETAIRE, PLAN_PRESIDENT } from '../../engine/balance/finances';
 import { INSTALLATIONS_COUT, RECRUTEMENT_DEPARTEMENT } from '../../engine/balance/capacites';
-import { RESERVE_CASSES } from '../../engine/balance/monoplaces';
+import { RESERVE_CASSES, TYPES_PIECES } from '../../engine/balance/monoplaces';
 import { exporter, importer } from '../../platform/navigateur/stockage';
 import { commander, ecrireModeContinuer, ecurieJoueur, lireModeContinuer, mesurerAppareil, type ModeContinuer, grandsPrix, meur, nom, nomCircuit, nomEcurie, personne, saisonCourante, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -18,7 +18,7 @@ import { Sponsors } from './Sponsors';
 import { BarresMontants, JaugePlafond, Tuile, Tuiles } from './Tuiles';
 import { AvenirVoiture, CarteCircuits, DilemmesTechniques, NouveauProjet, ProjetsEnCours } from './Voiture';
 import type { TypePiece } from '../../engine/balance/monoplaces';
-import { Garage } from './Garage';
+import { couleurRang, Garage, rangMoyenVoiture } from './Garage';
 import { AtelierFabrication, ProjetsRecherche } from './Fabrication';
 import { CarteMoteurs } from './MoteurReforme';
 import { CartePersonnalisation } from './Livree';
@@ -122,6 +122,29 @@ function CarteCapacites({ partie, nav }: { partie: Partie; nav: Navigation }) {
   );
 }
 
+/** 12/12/2026 : chiffres clés de la voiture (style des cartes du marché), cliquables vers le sous-onglet concerné. */
+function ChiffresTechnique({ partie, aller }: { partie: Partie; aller: (v: 'projets' | 'nouveau' | 'fabrication' | 'avenir') => void }) {
+  const m = partie.monde, e = ecurieJoueur(m)!;
+  const n = ecuriesActives(m).length;
+  const { rang, circuits } = rangMoyenVoiture(m, e);
+  const pos = TYPES_PIECES.map((t) => positionPiece(m, e.id, t)).filter((x): x is NonNullable<typeof x> => !!x);
+  const retard = pos.filter((x) => x.mot === 'en retard').length, avance = pos.filter((x) => x.mot === 'en avance').length;
+  const enCours = projets(m, e.id).length;
+  const aFabriquer = TYPES_PIECES.filter((t) => versions(m, e.id, t).some((p) => p.conceptionSeule)).length;
+  const budget = Math.max(0, enveloppeRestante(m, e.id));
+  // Audit v1.74 (3a) : le budget de l'année n'est fixé qu'à la première écriture comptable ; avant, l'enveloppe vaut 0.
+  const pasFixe = financesDe(m, e.id)?.budget.annee !== m.date.annee;
+  const tonRang = (r: number): 'bon' | 'moyen' | 'mauvais' => (r <= Math.ceil(n / 3) ? 'bon' : r > n - Math.ceil(n / 3) ? 'mauvais' : 'moyen');
+  return (
+    <Tuiles>
+      <Tuile titre="Voiture" valeur={rang ? `${rang.toFixed(1).replace('.', ',')}e` : '—'} ton={rang ? tonRang(Math.round(rang)) : 'neutre'} sous={rang ? `rang moyen sur ${circuits} circuits, sur ${n}` : 'calendrier pas encore publié'} />
+      <Tuile titre="Pièces en retard" valeur={`${retard} / ${pos.length}`} ton={retard === 0 ? 'bon' : retard >= pos.length / 2 ? 'mauvais' : 'moyen'} sous={`${avance} en avance sur la grille`} onClick={() => aller('nouveau')} />
+      <Tuile titre="Projets" valeur={enCours} ton={enCours ? 'bon' : 'moyen'} sous={aFabriquer ? `${aFabriquer} pièce${aFabriquer > 1 ? 's' : ''} conçue${aFabriquer > 1 ? 's' : ''} à fabriquer` : enCours ? 'en conception ou en fabrication' : 'aucun en cours'} onClick={() => aller(aFabriquer ? 'fabrication' : 'projets')} />
+      <Tuile titre="Budget pièces" valeur={pasFixe ? '—' : meur(budget)} ton={pasFixe || budget > 0 ? 'neutre' : 'mauvais'} sous={pasFixe ? 'fixé à la première écriture comptable' : 'encore disponible cette année'} onClick={() => aller('fabrication')} />
+    </Tuiles>
+  );
+}
+
 export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigation }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
@@ -154,6 +177,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
       </div>
       {vue === 'voiture' && (
         <>
+          <ChiffresTechnique partie={partie} aller={(v) => setVue(v)} />
           <Garage partie={partie} choisir={ouvrirPiece} />
           <p class="muted petit">Touchez une pièce pour lancer une nouvelle version.</p>
           <CarteCircuits partie={partie} />
@@ -168,10 +192,17 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
           <CarteMoteurs partie={partie} />
           <div class="carte">
         <h3>Savoir technique</h3>
-        <p class="muted petit">Règlement en vigueur : {actuel ? `${ORIENTATIONS[actuel.orientation as keyof typeof ORIENTATIONS]?.libelle ?? 'règlement de départ'}, jusqu’en ${actuel.fin}` : '—'}.</p>
-        <p class="muted petit">Votre rang parmi les {nbEcuries} écuries, domaine par domaine (savoir utile au règlement en vigueur ou annoncé).</p>
-        <ul class="liste-faits">
-          {profil.map((d) => <li key={d.domaine} class="ligne-rang"><span>{d.libelle}</span><span class={`num rang ${d.rang <= 3 ? 'bon' : d.rang > nbEcuries - 3 ? 'faible' : ''}`}>{d.rang}<sup>{d.rang === 1 ? 'er' : 'e'}</sup></span></li>)}
+        <p class="muted petit">Règlement en vigueur : {actuel ? `${ORIENTATIONS[actuel.orientation as keyof typeof ORIENTATIONS]?.libelle ?? 'règlement de départ'}, jusqu’en ${actuel.fin}` : 'règlement de départ'}.</p>
+        <p class="muted petit">Votre rang parmi les {nbEcuries} écuries, domaine par domaine (savoir utile au règlement en vigueur ou annoncé). Plus la barre est longue, mieux vous êtes placé.</p>
+        {/* 12/12/2026 : rangs en barres colorées (vert : premier tiers, orange : milieu, rouge : dernier tiers). */}
+        <ul class="barres-montants">
+          {profil.map((d) => (
+            <li key={d.domaine}>
+              <span class="bm-lib">{d.libelle}</span>
+              <span class="bm-barre"><span class="bm-rempli" style={{ width: `${(100 * (nbEcuries + 1 - d.rang)) / nbEcuries}%`, background: couleurRang(d.rang, nbEcuries) }} /></span>
+              <span class="bm-val num" style={{ color: couleurRang(d.rang, nbEcuries) }}>{d.rang}<sup>{d.rang === 1 ? 'er' : 'e'}</sup></span>
+            </li>
+          ))}
         </ul>
       </div>
           <ProjetsRecherche partie={partie} nav={nav} />

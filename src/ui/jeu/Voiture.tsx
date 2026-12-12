@@ -4,9 +4,10 @@
  * (part de la soufflerie, architecture du futur règlement). Mêmes commandes qu'avant ; seule la présentation change.
  * Ce qui est montré est ce que le personnel de l'écurie sait : l'estimation d'un projet vient du responsable (jamais la vérité).
  */
+import { Tuile, Tuiles } from './Tuiles';
 import { useState } from 'preact/hooks';
 import {
-  allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
+  allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, financesDe, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
   chancePari, deficitEstime, dixiemesComprehension, esperancePari, gainReussitePari, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
 import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PARI_EVOLUTION, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
@@ -95,17 +96,19 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
   return (
     <>
       {msg && <div class={`carte retour ${msg.startsWith('⛔') ? 'erreur' : ''}`} role="status">{msg}</div>}
-      <div class="carte pleine">
-        <div class="tech-entete">
-          {(['aero', 'conception'] as const).map((pole) => {
-            const f = fatiguePole(m, e.id, pole), eff = departementDe(m, e.id, pole)?.effectif ?? 0;
-            const occ = enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length;
-            return <div key={pole} class="tech-chiffre"><span class="petit muted">{pole === 'aero' ? 'Pôle aérodynamique' : 'Pôle conception'}</span><strong>{eff} ingénieurs</strong><span class="petit">{occ} projet{occ > 1 ? 's' : ''} · <span style={{ color: couleurFatigue(f) }}>{f < 30 ? 'équipe fraîche' : f < 55 ? 'équipe fatiguée' : 'équipe épuisée'}</span></span></div>;
-          })}
-          <div class="tech-chiffre"><span class="petit muted">Soufflerie par période</span><strong>{Math.round(souff.heures)} h</strong><span class="petit">{Math.round(souff.cfd)} simulations · barème {Math.round(souff.bareme * 100)} % (plus vous êtes loin au championnat, plus vous en avez)</span></div>
-          <div class="tech-chiffre"><span class="petit muted">Budget pièces restant</span><strong>{meur(Math.max(0, enveloppeRestante(m, e.id)))}</strong><span class="petit">cette année</span></div>
-        </div>
-      </div>
+      {/* 12/12/2026 : chiffres des pôles en tuiles colorées (fatigue : vert fraîche, orange fatiguée, rouge épuisée). */}
+      <Tuiles>
+        {(['aero', 'conception'] as const).map((pole) => {
+          const f = fatiguePole(m, e.id, pole), eff = departementDe(m, e.id, pole)?.effectif ?? 0;
+          const occ = enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length;
+          return <Tuile key={pole} titre={pole === 'aero' ? 'Pôle aérodynamique' : 'Pôle conception'} valeur={`${eff} ingénieurs`} ton={f < 30 ? 'bon' : f < 55 ? 'moyen' : 'mauvais'}
+            sous={`${occ} projet${occ > 1 ? 's' : ''} · ${f < 30 ? 'équipe fraîche' : f < 55 ? 'équipe fatiguée' : 'équipe épuisée'}`} />;
+        })}
+        <Tuile titre="Soufflerie par période" valeur={`${Math.round(souff.heures)} h`} sous={`${Math.round(souff.cfd)} simulations · barème ${Math.round(souff.bareme * 100)} % (plus vous êtes loin au championnat, plus vous en avez)`} />
+        {financesDe(m, e.id)?.budget.annee !== m.date.annee
+          ? <Tuile titre="Budget pièces restant" valeur="—" sous="fixé à la première écriture comptable" />
+          : <Tuile titre="Budget pièces restant" valeur={meur(Math.max(0, enveloppeRestante(m, e.id)))} ton={enveloppeRestante(m, e.id) > 0 ? 'neutre' : 'mauvais'} sous="cette année" />}
+      </Tuiles>
       <CarteComprehension m={m} e={e} delegue={delegue} agir={agir} />
       <div class="carte pleine">
         <h3>Projets en cours</h3>

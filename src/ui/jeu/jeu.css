@@ -1138,3 +1138,6 @@ button.lien:hover { text-decoration: underline; }
 .carte-presentation .cm-notes { margin: 6px 0; }
 .binome select { max-width: 100%; text-overflow: ellipsis; }
 .binome .champ { min-width: 0; max-width: 100%; }
+/* 12/12/2026 : pièces de l'atelier avec leur place sur la grille. */
+.fab-piece { display: flex; flex-direction: column; min-width: 0; }
+.fab-piece small { font-size: .74rem; }

@@ -6,9 +6,10 @@
  */
 import { useState } from 'preact/hooks';
 import {
-  budgetFabrication, coutRemplacementCasse, rechercheConseillee, detailBudgetPieces, devisFabrication, emplacements, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, risqueFabrication, surVoiture, table, TABLES, versions,
+  budgetFabrication, coutRemplacementCasse, rechercheConseillee, detailBudgetPieces, devisFabrication, emplacements, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, positionPiece, risqueFabrication, surVoiture, table, TABLES, versions,
   type GrandPrix, type PieceVoiture,
 } from '../../engine';
+import { couleurRang } from './Garage';
 import { APPROCHES_FABRICATION, FABRICATION, PIECES, RECHERCHE_PROJETS, TYPES_PIECES, type ApprocheFabrication, type TypePiece } from '../../engine/balance/monoplaces';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -55,7 +56,9 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
               const aFab = versions(m, e.id, t).some((p) => p.conceptionSeule), casse = versions(m, e.id, t).some((p) => p.abimeeSur?.length), f = enCours.find((x) => x.type === t);
               return (
                 <li key={t} data-visite={`fab-${t}`} class={t === type ? 'actif' : ''} onClick={() => { setType(t); setVersion(null); }}>
-                  <span>{PIECES[t].libelle}</span>
+                  {/* 12/12/2026 : place sur la grille (couleur) et version montée, comme les cartes du garage. */}
+                  {(() => { const pos = positionPiece(m, e.id, t), vm = piecesInstallees(m, e.id, 1).find((p) => p.type === t);
+                    return <span class="fab-piece"><strong>{PIECES[t].libelle}</strong><small class="muted">v{vm?.version ?? '—'} montée{pos ? <> · <span style={{ color: couleurRang(pos.rang, pos.nombre) }}>{pos.rang}e / {pos.nombre} sur la grille</span></> : null}</small></span>; })()}
                   {casse && <small class="badge alerte">⚠ cassée</small>}{f ? <small class="badge">en fabrication</small> : aFab ? <small class="badge alerte">à fabriquer</small> : null}
                 </li>
               );

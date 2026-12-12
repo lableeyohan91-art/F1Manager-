@@ -51,6 +51,13 @@ export function QualitesVoiture({ m, idEcurie }: { m: Monde; idEcurie: string })
   );
 }
 
+/** 12/12/2026 : rang moyen de la voiture sur les prochains circuits (repris par les chiffres clés de l'onglet Technique). */
+export function rangMoyenVoiture(m: Monde, e: Ecurie): { rang: number; circuits: number } {
+  const circuits = circuitsAVenir(m);
+  const rangs = circuits.map((c) => rangSur(m, e, c));
+  return { rang: rangs.length ? rangs.reduce((a, b) => a + b, 0) / rangs.length : 0, circuits: circuits.length };
+}
+
 export function Garage({ partie, choisir }: { partie: Partie; choisir?: (t: TypePiece) => void }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
