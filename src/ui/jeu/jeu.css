@@ -1180,3 +1180,16 @@ ul.classement li.a-venir { opacity: .6; }
 /* 12/12/2026 : onglet Direction, délégations en grille (deux colonnes sur PC). */
 .grille-delegations { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 16px; }
 .grille-delegations .interrupteur { margin: 6px 0; }
+
+/* 12/12/2026 : onglet Archives (années du palmarès, records en cartes, barre d'image centrée sur zéro). */
+.cl-rang.cl-annee { min-width: 40px; font-size: .9em; }
+.grille-records { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.record { background: var(--panel-2); border-radius: 8px; padding: 8px 10px; border-left: 4px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.record.moi { border-left-color: var(--accent); background: rgba(var(--accent-rgb), .14); }
+.record-valeur { font-size: 1.5em; font-weight: 800; color: var(--titre); line-height: 1.1; }
+.record-libelle { font-size: .8em; color: var(--muted); }
+.image-barre { position: relative; height: 4px; border-radius: 2px; background: rgba(255,255,255,.06); }
+.image-barre::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: rgba(255,255,255,.3); }
+.image-barre span { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.image-barre .positif { left: 50%; background: var(--bon); }
+.image-barre .negatif { right: 50%; background: var(--mauvais); }

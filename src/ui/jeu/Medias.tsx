@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import {
   decisionsEnAttente, type Ecurie, type Monde, type Personne,
   articles, calculerRecords, table, TABLES, chronologie, conferences, LIBELLES_QUESTIONS, LIBELLES_REPONSES, medias, nomArchive, texteArticle,
-  type Article, type Media,
+  type Article, type Media, type Palmares, type Saison,
 } from '../../engine';
 import { IMAGE_PAR_REPONSE } from '../../engine/balance/medias';
 import { commander, ecurieJoueur, faitsVisibles, membres, nom, nomEcurie, personne, type Partie } from './partie';
@@ -11,6 +11,8 @@ import { ListeFaits, type Ecran, type Navigation } from './Jeu';
 import { CATEGORIES_JUNIORS } from '../../engine/balance/juniors';
 import { CarteBilan } from './Bilan';
 import { dateJeu } from './dates';
+import { useTelephone } from '../affichage';
+import { Tuile, Tuiles } from './Tuiles';
 
 /** Libellé d'une image publique (−100 à 100). */
 export function libelleImage(v: number | undefined): string {
@@ -265,42 +267,143 @@ function nomSujet(m: Monde, id: string): string {
 
 export function EcranArchives({ partie }: { partie: Partie }) {
   const m = partie.monde;
-  const [vue, setVue] = useState<'records' | 'palmares' | 'image' | 'bilans'>('records');
+  const e = ecurieJoueur(m);
+  const telephone = useTelephone();
+  const [vue, setVue] = useState<'palmares' | 'records' | 'image' | 'bilans'>('palmares');
   const records = calculerRecords(m);
-  return (
-    <>
-      <div class="onglets">
-        {([['records', 'Records'], ['palmares', 'Palmarès'], ['image', 'Image publique'], ['bilans', 'Bilans de saison']] as const).map(([v, l]) => (
-          <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => setVue(v)}>{l}</button>
+  // 12/12/2026 : chiffres clés en tuiles, palmarès en lignes aux couleurs des écuries, records en cartes, image en barres.
+  const palm = (Object.values(table(m, TABLES.palmares)) as unknown as Palmares[]).sort((a, b) => b.saison - a.saison);
+  const couleur = (id: string) => (table(m, TABLES.ecuries)[id] as unknown as { livree?: { principale: string } } | undefined)?.livree?.principale ?? 'var(--line)';
+  const saisonsFinies = (Object.values(table(m, TABLES.saisons)) as unknown as Saison[]).filter((s) => s.termine);
+  const anneesJoueur = saisonsFinies.filter((s) => m.joueur && s.annee >= m.joueur.depuis.annee).sort((a, b) => b.annee - a.annee);
+  const ecuriesActives = (Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]).filter((x) => x.statut === 'active');
+
+  const blocChiffres = (() => {
+    const dernier = palm[0];
+    const titresC = e ? palm.filter((x) => x.championConstructeurs === e.id).length : 0;
+    const titresP = e ? palm.filter((x) => x.ecurieChampionPilote === e.id).length : 0;
+    const rangs = e ? anneesJoueur.map((s) => s.constructeurs.findIndex((c) => c.ecurie === e.id) + 1).filter((r) => r > 0) : [];
+    const meilleur = rangs.length ? Math.min(...rangs) : 0;
+    const parImage = [...ecuriesActives].sort((a, b) => (b.image ?? 0) - (a.image ?? 0));
+    const rangImage = e ? 1 + parImage.filter((x) => Math.round(x.image ?? 0) > Math.round(e.image ?? 0)).length : 0; // à égalité, même rang
+    const img = Math.round(e?.image ?? 0);
+    return (
+      <Tuiles>
+        <Tuile titre="Champion en titre" valeur={dernier ? nomArchive(m, dernier.championPilote) : '—'} ton="neutre" sous={dernier ? `${nomArchive(m, dernier.ecurieChampionPilote)}, ${dernier.saison}` : ''} onClick={() => setVue('palmares')} />
+        <Tuile titre="Nos titres" valeur={`${titresC} constr. · ${titresP} pil.`} ton={titresC + titresP > 0 ? 'bon' : 'neutre'} sous={`depuis ${palm.at(-1)?.saison ?? 2010}`} onClick={() => setVue('palmares')} />
+        <Tuile titre="Saisons à la tête" valeur={String(anneesJoueur.length)} ton="neutre" sous={meilleur ? `meilleur classement : ${meilleur === 1 ? '1re' : `${meilleur}e`}` : 'aucune terminée'} onClick={() => setVue('bilans')} />
+        <Tuile titre="Notre image" valeur={rangImage ? `${rangImage}e / ${parImage.length}` : '—'} ton={img >= 8 ? 'bon' : img <= -8 ? 'mauvais' : 'neutre'} sous={libelleImage(e?.image)} onClick={() => setVue('image')} />
+      </Tuiles>
+    );
+  })();
+
+  const blocTitres = (() => {
+    const compte = new Map<string, number>();
+    for (const x of palm) compte.set(x.championConstructeurs, (compte.get(x.championConstructeurs) ?? 0) + 1);
+    const liste = [...compte.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 6);
+    const max = Math.max(1, ...liste.map((x) => x[1]));
+    if (!liste.length) return null;
+    return (
+      <div class="carte">
+        <h3>Titres constructeurs par écurie</h3>
+        <ul class="classement">
+          {liste.map(([id, n]) => (
+            <li key={id} class={id === e?.id ? 'moi' : ''} style={{ borderLeftColor: couleur(id) }}>
+              <div class="cl-corps">
+                <div class="cl-ligne"><strong>{nomArchive(m, id)}</strong><span>{n} {n > 1 ? 'titres' : 'titre'}</span></div>
+                <div class="cl-barre"><span style={{ width: `${(100 * n) / max}%`, background: couleur(id) }} /></div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  })();
+
+  const blocPalmares = (
+    <div class="carte">
+      <h3>Palmarès</h3>
+      {!palm.length ? <p class="muted">Pas encore de palmarès.</p> : (
+        <ul class="classement">
+          {palm.map((x) => (
+            <li key={x.saison} class={x.championConstructeurs === e?.id || x.ecurieChampionPilote === e?.id ? 'moi' : ''} style={{ borderLeftColor: couleur(x.championConstructeurs) }}>
+              <span class="cl-rang cl-annee">{x.saison}</span>
+              <div class="cl-corps">
+                <div class="cl-ligne"><strong>{nomArchive(m, x.championPilote)}</strong><span class="muted petit">{nomArchive(m, x.ecurieChampionPilote)}</span></div>
+                <div class="cl-ligne petit"><span>Constructeurs : <strong>{nomArchive(m, x.championConstructeurs)}</strong></span></div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+
+  const unite = (id: string) => (id === 'rec_jeune_champion' ? ' ans' : '');
+  const blocRecords = (
+    <div class="carte">
+      <h3>Records</h3>
+      <p class="muted petit">Titres depuis 2010 (données réelles altérées) ; victoires et podiums depuis 2027 (les données n’en ont pas avant).</p>
+      <div class="grille-records">
+        {records.map((r) => (
+          <div key={r.id} class={`record ${r.detenteur === e?.id ? 'moi' : ''}`}>
+            <div class="record-valeur">{r.valeur}{unite(r.id)}</div>
+            <div class="record-libelle">{r.libelle}</div>
+            <div class="petit"><strong>{nomArchive(m, r.detenteur)}</strong>{r.depuis ? <span class="muted"> · depuis {r.depuis}</span> : null}</div>
+          </div>
         ))}
       </div>
-      {vue === 'bilans' && (() => {
-        const e = ecurieJoueur(m);
-        const annees = (Object.values(table(m, TABLES.saisons)) as unknown as { annee: number; termine?: boolean }[]).filter((s) => s.termine && m.joueur && s.annee >= m.joueur.depuis.annee).map((s) => s.annee).sort((a, b) => b - a);
-        return e && annees.length ? annees.map((a) => <CarteBilan key={a} m={m} annee={a} ecurie={e} />) : <div class="carte"><p class="muted">Aucune saison terminée à la tête de l’écurie pour l’instant.</p></div>;
-      })()}
-      <div class="carte" style={vue === 'bilans' ? { display: 'none' } : undefined}>
-        {vue === 'records' && (
-          <>
-            <p class="muted petit">Titres depuis 2010 (données réelles altérées) ; victoires et podiums depuis 2027 (les données n’en ont pas avant).</p>
-            <ul class="liste-faits">{records.map((r) => <li key={r.id}><strong>{r.libelle}</strong><div>{nomArchive(m, r.detenteur)} : <span class="num">{r.valeur}</span>{r.depuis ? <span class="muted"> (depuis {r.depuis})</span> : null}</div></li>)}</ul>
-          </>
-        )}
-        {vue === 'palmares' && (
-          <div class="defile"><table class="compact"><thead><tr><th>Saison</th><th>Champion</th><th>Constructeurs</th></tr></thead>
-            <tbody>{chronologie(m).map((l) => <tr key={l.saison}><td>{l.saison}</td><td>{l.pilote}<div class="muted petit">{l.ecuriePilote}</div></td><td>{l.constructeurs}</td></tr>)}</tbody>
-          </table></div>
-        )}
-        {vue === 'image' && (
-          <>
-            <p class="muted petit">L’image publique pèse sur les sponsors, la patience du conseil, l’attrait pour les candidats et la valeur commerciale des pilotes.</p>
-            <ul class="liste-faits">
-              {(Object.values(m.tables['ecuries'] ?? {}) as unknown as { id: string; nom: string; image?: number; statut: string }[]).filter((x) => x.statut === 'active').sort((a, b) => (b.image ?? 0) - (a.image ?? 0))
-                .map((x) => <li key={x.id} class="ligne-rang"><span>{x.nom}</span><Image v={x.image} /></li>)}
-            </ul>
-          </>
-        )}
+    </div>
+  );
+
+  const blocImage = (() => {
+    const liste = [...ecuriesActives].sort((a, b) => (b.image ?? 0) - (a.image ?? 0));
+    const max = Math.max(1, ...liste.map((x) => Math.abs(x.image ?? 0)));
+    return (
+      <div class="carte">
+        <h3>Image publique des écuries</h3>
+        <p class="muted petit">De −100 à +100. L’image pèse sur les sponsors, la patience du conseil, l’attrait pour les candidats et la valeur commerciale des pilotes.</p>
+        <ul class="classement">
+          {liste.map((x, i) => {
+            const v = Math.round(x.image ?? 0);
+            return (
+              <li key={x.id} class={x.id === e?.id ? 'moi' : ''} style={{ borderLeftColor: couleur(x.id) }}>
+                <span class="cl-rang">{i + 1}</span>
+                <div class="cl-corps">
+                  <div class="cl-ligne"><strong>{x.nom}</strong><Image v={x.image} /></div>
+                  <div class="image-barre"><span class={v >= 0 ? 'positif' : 'negatif'} style={{ width: `${(50 * Math.abs(v)) / max}%` }} /></div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
+    );
+  })();
+
+  const blocBilans = e && anneesJoueur.length
+    ? <>{anneesJoueur.map((s) => <CarteBilan key={s.annee} m={m} annee={s.annee} ecurie={e} />)}</>
+    : <div class="carte"><p class="muted">Aucune saison terminée à la tête de l’écurie pour l’instant.</p></div>;
+
+  const onglets = (
+    <div class="onglets">
+      {([['palmares', 'Palmarès'], ['records', 'Records'], ['image', 'Image'], ['bilans', 'Nos saisons']] as const).map(([v, l]) => (
+        <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => setVue(v)}>{l}</button>
+      ))}
+    </div>
+  );
+  const blocVue = vue === 'palmares' ? blocPalmares : vue === 'records' ? blocRecords : vue === 'image' ? blocImage : blocBilans;
+  if (telephone) return (
+    <div class="tel-deux-colonnes">
+      <div class="tel-liste">{onglets}{blocVue}</div>
+      <div class="tel-detail">{blocChiffres}{blocTitres}</div>
+    </div>
+  );
+  return (
+    <>
+      {blocChiffres}
+      {onglets}
+      {vue === 'bilans' ? blocBilans : <div class="grille" style={{ alignItems: 'start' }}>{blocVue}{vue === 'palmares' && blocTitres}</div>}
     </>
   );
 }

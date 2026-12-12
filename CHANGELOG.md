@@ -2139,3 +2139,12 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Objectifs du président : un palier par ligne, état en couleur (vert en bonne voie ou atteint, orange en retard sur une échéance lointaine, rouge en retard sur l'échéance de la saison ou manqué).
 - Fédération : règlement en vigueur et prochain règlement annoncé, chaque vote dans sa carte avec « voté » ou « à voter », derniers résultats des votes de la fédération.
 - Délégations sur deux colonnes sur PC. Sur téléphone : la vue choisie à gauche, les tuiles à droite.
+
+## [Onglet Archives en tuiles et lignes de couleur, version 1.99.2] — 12/12/2026
+
+### Modifié
+- Archives : chiffres clés en tuiles (champion en titre, titres de notre écurie, saisons à sa tête et meilleur classement, rang de notre image ; les écuries à égalité d'image partagent le même rang).
+- Palmarès : une ligne par saison, à la couleur de l'écurie championne, nos titres surlignés ; nouvelle carte « Titres constructeurs par écurie » avec barres.
+- Records : une carte par record, valeur en grand (âge en années pour le plus jeune champion), nos records surlignés.
+- Image publique : classement des écuries avec une barre centrée sur zéro (verte si positive, rouge si négative), notre écurie surlignée.
+- « Bilans de saison » devient « Nos saisons » ; le palmarès est la vue d'ouverture. Sur téléphone : la vue choisie à gauche, les tuiles et les titres par écurie à droite.
