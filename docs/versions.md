@@ -103,3 +103,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.93 | 11/12/2026 | `322d33a` | Marché en quatre onglets (Mes rapports, Offres en cours, Historique, Base de données) |
 | 1.94 | 11/12/2026 | `a5cc4eb` | Fiche de la personne façon FM, offre par étapes, statut de pilote n°2 |
 | 1.95 | 11/12/2026 | `290f4f7` | Primes de victoire et de podium, messages agrandis, marché en cartes, rapports conservés, accueil et finances en tuiles |
+| 1.96 | 12/12/2026 | `11cbbe5` | Onglet Équipe en cartes, chiffres clés de l'effectif |
