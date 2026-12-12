@@ -27,3 +27,9 @@ export const dateJeu = (d: Semaine, annee = true) => ecrire(jourReel(d, 0), anne
 export const dateCourse = (d: Semaine, annee = true) => ecrire(jourReel(d, 6), annee);
 /** Mois réel (1 à 12) du lundi de la semaine, pour regrouper le calendrier par mois. */
 export const moisJeu = (d: Semaine) => jourReel(d, 0).getUTCMonth() + 1;
+const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+/** 12/12/2026 : pastille d'agenda (jour de la semaine, numéro, mois abrégé) ; `course` : le dimanche du Grand Prix. */
+export function pastilleDate(d: Semaine, course: boolean): { jour: string; num: number; mois: string } {
+  const j = jourReel(d, course ? 6 : 0);
+  return { jour: JOURS[j.getUTCDay()]!, num: j.getUTCDate(), mois: MOIS_COURTS[j.getUTCMonth()]! };
+}

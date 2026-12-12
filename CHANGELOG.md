@@ -2109,3 +2109,14 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Technique, Fabrication : chaque pièce de la liste indique la version montée et sa place sur la grille, en couleur.
 - Technique, Recherche et avenir : le savoir technique est présenté en barres colorées (plus la barre est longue, mieux l'écurie est placée). Le règlement en vigueur affichait « — » en début de partie ; il affiche maintenant « règlement de départ ».
 - En première semaine de janvier, le budget de pièces n'est pas encore fixé : il s'affiche « — » avec cette explication, au lieu de « 0 M€ » en rouge.
+
+## [Calendrier façon agenda, version 1.98] — 12/12/2026
+
+### Modifié
+- Calendrier : la prochaine course est mise en avant, avec son tracé, la manche (« manche 3 sur 20 »), la date et le compte à rebours (« dans 2 sem. » ou « cette semaine »).
+- Calendrier : une frise de la saison montre toutes les manches. La prochaine est encadrée ; sous chaque manche courue, la meilleure place de nos pilotes est colorée (vert : podium, orange : dans les points, rouge : hors des points ou abandon).
+- Calendrier, programme : chaque ligne a une pastille de date façon agenda (jour, numéro, mois) et une icône par type (course, échéance, technique, marché). Les résultats de nos pilotes sur les courses passées sont en pastilles colorées.
+- Sur téléphone : le programme à gauche, la prochaine course et la frise à droite.
+
+### Limites
+- La frise et les résultats en couleur n'ont été vérifiés à l'écran qu'avant la première course de la saison (la vérification automatique ne joue pas de course).

@@ -1141,3 +1141,21 @@ button.lien:hover { text-decoration: underline; }
 /* 12/12/2026 : pièces de l'atelier avec leur place sur la grille. */
 .fab-piece { display: flex; flex-direction: column; min-width: 0; }
 .fab-piece small { font-size: .74rem; }
+/* 12/12/2026 : calendrier façon agenda (pastilles de date, frise de la saison, prochaine course). */
+.cal-ligne { grid-template-columns: 52px 1fr; align-items: center; }
+.cal-ligne .cal-detail { grid-column: auto; }
+.cal-pastille { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 4px 0; border-radius: 8px; background: rgba(255,255,255,.05); }
+.cal-pastille strong { font-family: var(--titre); font-size: 1.35rem; }
+.cal-pastille small { font-size: .64rem; text-transform: uppercase; color: var(--muted); }
+.cal-corps { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cal-ligne.course .cal-pastille { background: rgba(var(--accent-rgb), .14); }
+.cal-frise { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 6px; }
+.cal-manche { display: flex; flex-direction: column; align-items: center; min-width: 34px; padding: 3px 4px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); line-height: 1.1; }
+.cal-manche .cm-num { font-size: .72rem; color: var(--muted); }
+.cal-manche strong { font-size: .8rem; }
+.cal-manche.faite { background: rgba(255,255,255,.07); }
+.cal-manche.prochaine { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.cal-manche.prochaine .cm-num { color: var(--accent); font-weight: 700; }
+.cal-prochain { cursor: pointer; }
+.tel-calendrier .mini-trace { height: 90px; }
+.cal-corps .cal-type { align-self: flex-start; }
