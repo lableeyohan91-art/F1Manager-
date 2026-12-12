@@ -107,3 +107,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.97 | 12/12/2026 | `b0b022a` | Onglet Technique : chiffres clés, pôles, fabrication et savoir technique en couleur |
 | 1.98 | 12/12/2026 | `c1ab878` | Calendrier façon agenda : prochaine course, frise de la saison, pastilles de date |
 | 1.99 | 12/12/2026 | `a79ae6f` | Onglet Championnat en classements à barres, tuile des contrats à renouveler |
+| 1.99.1 | 12/12/2026 | `ad5bc28` | Onglet Direction en tuiles et trois vues (président, délégations, fédération) |
