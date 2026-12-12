@@ -105,3 +105,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.95 | 11/12/2026 | `290f4f7` | Primes de victoire et de podium, messages agrandis, marché en cartes, rapports conservés, accueil et finances en tuiles |
 | 1.96 | 12/12/2026 | `11cbbe5` | Onglet Équipe en cartes, chiffres clés de l'effectif |
 | 1.97 | 12/12/2026 | `b0b022a` | Onglet Technique : chiffres clés, pôles, fabrication et savoir technique en couleur |
+| 1.98 | 12/12/2026 | `c1ab878` | Calendrier façon agenda : prochaine course, frise de la saison, pastilles de date |
