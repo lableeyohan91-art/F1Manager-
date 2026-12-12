@@ -2130,3 +2130,12 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Championnat : nouvelle carte « Nos points, course par course » (une barre par manche courue).
 - Sur téléphone : le classement à gauche, les chiffres et nos points à droite.
 - Équipe : la tuile « Contrats à renouveler » ne compte plus que les contrats à décider, comme la carte « Fins de contrat » (les contrats délégués, déjà en négociation ou de personnes qui partent à la retraite n'y sont plus).
+
+## [Onglet Direction en tuiles et trois vues, version 1.99.1] — 12/12/2026
+
+### Modifié
+- Direction : chiffres clés en tuiles (prochain objectif du président et place actuelle, avertissement du conseil, image, domaines délégués, votes à rendre à la fédération).
+- Direction : trois vues, « Président », « Délégations » et « Fédération » ; l'onglet Fédération affiche le nombre de votes en attente.
+- Objectifs du président : un palier par ligne, état en couleur (vert en bonne voie ou atteint, orange en retard sur une échéance lointaine, rouge en retard sur l'échéance de la saison ou manqué).
+- Fédération : règlement en vigueur et prochain règlement annoncé, chaque vote dans sa carte avec « voté » ou « à voter », derniers résultats des votes de la fédération.
+- Délégations sur deux colonnes sur PC. Sur téléphone : la vue choisie à gauche, les tuiles à droite.

@@ -1176,3 +1176,7 @@ ul.classement li.a-venir { opacity: .6; }
 .ep-col { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 22px; }
 .ep-barre { width: 14px; border-radius: 3px 3px 0 0; }
 .classement .nos-resultats { display: inline-flex; align-items: baseline; gap: 6px; }
+
+/* 12/12/2026 : onglet Direction, délégations en grille (deux colonnes sur PC). */
+.grille-delegations { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 16px; }
+.grille-delegations .interrupteur { margin: 6px 0; }

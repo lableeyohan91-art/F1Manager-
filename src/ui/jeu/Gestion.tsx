@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import {
   projets,
   budgetMaxJoueur, budgetDeveloppementUtile, detailBudgetPieces, reserveConseillee, candidatsPresidence, previsionFinances, coutChantier, economieReduction, coutImmediat, coutParPersonne, departementDe, DEPARTEMENTS_REGLABLES, niveauRecrues, type Installation, copierMonde, ecuriesActives, profilTechnique, DOMAINES_DELEGATION, equipeStands, estDelegue, federation, financesDe, plafond, programmes,
-  planPresident, propositions, positionPiece, enveloppeRestante, versions, totalDepenses, totalPlafonne, totalRecettes, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
+  planPresident, propositions, reglementAnnonce, positionPiece, enveloppeRestante, versions, totalDepenses, totalPlafonne, totalRecettes, reglementEnVigueur, serialiser, table, TABLES, type DomaineJoueur, type Monde, type Saison,
 } from '../../engine';
 import { DOMAINES, LISTE_DOMAINES, ORIENTATIONS, PROGRAMMES } from '../../engine/balance/technique';
 import { ORIENTATIONS_STANDS } from '../../engine/balance/stands';
@@ -26,6 +26,7 @@ import { VERSION } from '../version';
 import { dateCourse, dateJeu } from './dates';
 import { useTelephone } from '../affichage';
 import { Portrait } from './Portrait';
+import { libelleImage } from './Medias';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
@@ -518,7 +519,7 @@ export function EcranChampionnat({ partie, nav }: { partie: Partie; nav: Navigat
 
 /* ------------------------------------------------------------------ Direction */
 
-/** D-314 : objectifs du président (paliers à 3, 6 et 9 saisons), en tête de l'écran Direction. */
+/** D-314 : objectifs du président (paliers à 3, 6 et 9 saisons). 12/12/2026 : paliers en lignes, état en pastille de couleur. */
 function PlanPresident({ m, ecurie }: { m: Monde; ecurie: string }) {
   const plan = planPresident(m, ecurie);
   const sc = saisonCourante(m);
@@ -533,18 +534,24 @@ function PlanPresident({ m, ecurie }: { m: Monde; ecurie: string }) {
       {!plan ? <p class="muted">Le président fixera son plan à la fin de la semaine.</p> : (
         <>
           <p class="muted petit">Plan fixé à votre arrivée, d'après les moyens de l'écurie (attendue {plan.attendu}e). Classement des constructeurs en fin de saison.</p>
-          <ul class="liste">
-            {plan.paliers.map((x, i) => (
-              <li key={i}>
-                <strong>Fin {x.annee}</strong> : {place(x.place)}
-                <span class={x.resultat ? 'petit' : 'petit muted'} style={x.resultat ? { color: x.resultat === 'atteint' ? 'var(--green)' : 'var(--danger)' } : undefined}> · {
-                  x.resultat === 'atteint' ? `atteint (${x.rang}e)${x.prime ? ', prime versée' : ''}`
-                    : x.resultat === 'manque' ? `manqué (${x.rang}e)`
-                      : x === prochain ? (m.date.annee < plan.debut ? `à partir de la saison ${plan.debut}` : rang ? `actuellement ${rang}e, ${rang <= x.place ? 'en bonne voie' : 'en retard'}` : 'saison pas encore commencée')
-                        : 'à venir'
-                }</span>
-              </li>
-            ))}
+          <ul class="classement">
+            {plan.paliers.map((x, i) => {
+              const [etat, classe] = x.resultat === 'atteint' ? [`atteint (${x.rang}e)${x.prime ? ', prime versée' : ''}`, 'note-bon']
+                : x.resultat === 'manque' ? [`manqué (${x.rang}e)`, 'note-mauvais']
+                  : x === prochain ? (m.date.annee < plan.debut ? [`à partir de ${plan.debut}`, '']
+                    : rang ? [`actuellement ${rang}e, ${rang <= x.place ? 'en bonne voie' : 'en retard'}`, rang <= x.place ? 'note-bon' : x.annee === m.date.annee ? 'note-mauvais' : 'note-moyen']
+                      : ['saison pas encore commencée', ''])
+                    : ['à venir', ''];
+              return (
+                <li key={i} class={x === prochain ? 'moi' : x.resultat ? '' : 'a-venir'}>
+                  <span class="cl-rang">{i + 1}</span>
+                  <div class="cl-corps">
+                    <div class="cl-ligne"><strong>Fin {x.annee}</strong><span>{place(x.place)}</span></div>
+                    <div class="cl-ligne petit"><span class={classe || 'muted'}>{etat}</span></div>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
           <p class="muted petit">{sansPrime
             ? 'Votre écurie est attendue en haut de la grille : le président attend que vous teniez ce rang, sans prime.'
@@ -555,9 +562,14 @@ function PlanPresident({ m, ecurie }: { m: Monde; ecurie: string }) {
   );
 }
 
+const SUJETS_VOTE: Record<string, string> = { plafondMEUR: 'plafond budgétaire', grandsPrix: 'nombre de Grands Prix' };
+const libOrientation = (o: string) => (o === 'initial' ? 'règlement de départ' : ORIENTATIONS[o as keyof typeof ORIENTATIONS]?.libelle ?? o);
+
 export function EcranDirection({ partie, nav }: { partie: Partie; nav: Navigation }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
+  const telephone = useTelephone();
+  const [vue, setVue] = useState<'president' | 'delegations' | 'federation'>('president');
   const [msg, noter] = useRetour();
   const props = propositions(m);
   const f = federation(m);
@@ -565,55 +577,127 @@ export function EcranDirection({ partie, nav }: { partie: Partie; nav: Navigatio
   const election = f && m.date.annee === f.finMandat ? candidatsPresidence(m) : [];
   const [orientation, setOrientation] = useState<string>('aero');
   const [montant, setMontant] = useState('1');
-  return (
+  // 12/12/2026 : chiffres clés en tuiles, trois vues (président, délégations, fédération), votes à rendre signalés.
+  const voteReglement = props.length > 0 ? props[0]!.votes?.[e.id] : undefined;
+  const voteElection = election.length > 1 ? f?.election?.votes[e.id] : undefined;
+  const voteFede = f?.vote && f.vote.annee === m.date.annee ? f.vote : undefined;
+  const aVoter = !politiqueMoi ? 0 : (props.length > 0 && !voteReglement ? 1 : 0) + (election.length > 1 && !voteElection ? 1 : 0) + (voteFede && voteFede.votes[e.id] === undefined ? 1 : 0);
+  const nbDelegues = DOMAINES_DELEGATION.filter((d) => estDelegue(m, e, d)).length;
+
+  const blocChiffres = (() => {
+    const plan = planPresident(m, e.id);
+    const prochain = plan?.paliers.find((x) => !x.resultat);
+    const sc = saisonCourante(m);
+    const commencee = grandsPrix(m).some((g) => g.saison === m.date.annee && g.termine);
+    const rang = sc && commencee ? sc.constructeurs.findIndex((x) => x.ecurie === e.id) + 1 : 0;
+    const av = e.avertissementConseil;
+    const img = Math.round(e.image ?? 0);
+    return (
+      <Tuiles>
+        <Tuile titre="Prochain objectif" valeur={prochain ? (prochain.place === 1 ? 'Titre' : `${prochain.place}e`) : '—'}
+          ton={!prochain || !rang ? 'neutre' : rang <= prochain.place ? 'bon' : prochain.annee === m.date.annee ? 'mauvais' : 'moyen'}
+          sous={prochain ? `fin ${prochain.annee}${rang ? `, actuellement ${rang}e` : ''}` : 'pas encore fixé'} onClick={() => setVue('president')} />
+        <Tuile titre="Conseil" valeur={av ? 'Averti' : 'Pas averti'} ton={av ? 'mauvais' : 'bon'}
+          sous={av ? `finir ${av.objectif}e ou mieux en ${av.annee + 1}` : 'il juge chaque fin de saison'} />
+        <Tuile titre="Image" valeur={`${img > 0 ? '+' : ''}${img}`} ton={img >= 8 ? 'bon' : img <= -8 ? 'mauvais' : 'neutre'} sous={libelleImage(e.image)} onClick={() => nav.aller('actualites')} />
+        <Tuile titre="Délégations" valeur={`${nbDelegues} / ${DOMAINES_DELEGATION.length}`} ton="neutre" sous="domaines confiés à l’équipe" onClick={() => setVue('delegations')} />
+        <Tuile titre="Votes à rendre" valeur={politiqueMoi ? String(aVoter) : '—'} ton={aVoter > 0 ? 'mauvais' : 'neutre'}
+          sous={!politiqueMoi ? 'politique déléguée' : aVoter > 0 ? 'à la fédération' : 'rien en attente'} onClick={() => setVue('federation')} />
+      </Tuiles>
+    );
+  })();
+
+  const blocDelegations = (
+    <div class="carte pleine">
+      <h3>Délégations</h3>
+      <p class="muted petit">Un domaine délégué est décidé par votre équipe, avec exactement les règles des écuries de l’IA. Vous pouvez reprendre la main à tout moment.</p>
+      <div class="grille-delegations">{DOMAINES_DELEGATION.map((d) => <Delegation key={d} partie={partie} domaine={d} nav={nav} />)}</div>
+    </div>
+  );
+
+  const bouton = (actif: boolean, libelle: string, cmd: string, args: Record<string, unknown>) => (
+    <button class={`btn ${actif ? 'actif' : ''}`} onClick={() => { noter(commander(partie, cmd, args), 'Vote enregistré.'); nav.rafraichir(); }}>{libelle}</button>
+  );
+  const etatVote = (fait: boolean) => <span class={`${fait ? 'note-bon' : 'note-mauvais'} petit`}>{fait ? 'voté' : 'à voter'}</span>;
+  const enVigueur = reglementEnVigueur(m);
+  const annonce = reglementAnnonce(m);
+  const blocFederation = (
     <>
-      {msg && <div class="carte retour" role="status">{msg}</div>}
-      <PlanPresident m={m} ecurie={e.id} />
-      <div class="carte">
-        <h3>Délégations</h3>
-        <p class="muted petit">Un domaine délégué est décidé par votre équipe, avec exactement les règles des écuries de l’IA. Vous pouvez reprendre la main à tout moment.</p>
-        {DOMAINES_DELEGATION.map((d) => <Delegation key={d} partie={partie} domaine={d} nav={nav} />)}
-      </div>
       <div class="carte">
         <h3>Fédération</h3>
-        <p>Président : {f?.nomPresident ?? '—'}{f ? `, mandat jusqu’en ${f.finMandat}` : ''}</p>
-        {!politiqueMoi && <p class="muted petit">Politique déléguée : votre écurie vote selon ses intérêts.</p>}
-        {politiqueMoi && props.length > 0 && (
-          <>
-            <h4>Vote sur le prochain règlement</h4>
-            <div class="actions">
-              <button class={`btn ${props[0]!.votes?.[e.id] === 'prolongation' ? 'actif' : ''}`} onClick={() => { noter(commander(partie, 'reglement.vote', { ecurie: e.id, option: 'prolongation' }), 'Vote enregistré.'); nav.rafraichir(); }}>Prolonger le règlement actuel</button>
-              {props.map((r) => <button key={r.id} class={`btn ${props[0]!.votes?.[e.id] === r.id ? 'actif' : ''}`} onClick={() => { noter(commander(partie, 'reglement.vote', { ecurie: e.id, option: r.id }), 'Vote enregistré.'); nav.rafraichir(); }}>{ORIENTATIONS[r.orientation as keyof typeof ORIENTATIONS]?.libelle ?? r.orientation} ({r.debut})</button>)}
-            </div>
-          </>
-        )}
-        {politiqueMoi && election.length > 1 && (
-          <>
-            <h4>Élection à la présidence</h4>
-            <div class="actions">{election.map((c) => <button key={c.id} class={`btn ${f?.election?.votes[e.id] === c.id ? 'actif' : ''}`} onClick={() => { noter(commander(partie, 'federation.vote', { ecurie: e.id, candidat: c.id }), 'Vote enregistré.'); nav.rafraichir(); }}>{nom(c)}</button>)}</div>
-          </>
-        )}
-        {politiqueMoi && f?.vote && f.vote.annee === m.date.annee && (
-          <>
-            <h4>Vote : {f.vote.sujet === 'plafondMEUR' ? 'plafond budgétaire' : f.vote.sujet === 'grandsPrix' ? 'nombre de Grands Prix' : 'restrictions aérodynamiques'} → {f.vote.valeur}</h4>
-            <div class="actions">
-              <button class={`btn ${f.vote.votes[e.id] === true ? 'actif' : ''}`} onClick={() => { noter(commander(partie, 'federation.vote', { ecurie: e.id, pour: true }), 'Vote enregistré.'); nav.rafraichir(); }}>Pour</button>
-              <button class={`btn ${f.vote.votes[e.id] === false ? 'actif' : ''}`} onClick={() => { noter(commander(partie, 'federation.vote', { ecurie: e.id, pour: false }), 'Vote enregistré.'); nav.rafraichir(); }}>Contre</button>
-            </div>
-          </>
-        )}
-        {politiqueMoi && (
-          <>
-            <h4>Lobbying</h4>
-            <div class="ligne-champs">
-              <label class="champ">Orientation <select value={orientation} onChange={(v) => setOrientation((v.target as HTMLSelectElement).value)}>{Object.entries(ORIENTATIONS).map(([k, o]) => <option key={k} value={k}>{o.libelle}</option>)}</select></label>
-              <label class="champ">Montant (M€) <input class="num" inputMode="decimal" value={montant} onInput={(v) => setMontant((v.target as HTMLInputElement).value)} /></label>
-            </div>
-            <div class="actions"><button class="btn" onClick={() => { noter(commander(partie, 'politique.lobbying', { ecurie: e.id, orientation, montant: Number(montant.replace(',', '.')) }), 'Pression exercée auprès de la fédération.'); nav.rafraichir(); }}>Faire pression</button></div>
-            <p class="muted petit">Le lobbying rend une orientation plus probable parmi les prochaines propositions ; il ne change jamais le décompte des voix.</p>
-          </>
-        )}
+        <p>Président : <strong>{f?.nomPresident ?? '—'}</strong>{f ? `, mandat jusqu’en ${f.finMandat}` : ''}</p>
+        {enVigueur && <p class="petit">Règlement en vigueur : {libOrientation(enVigueur.orientation)} ({enVigueur.debut}–{enVigueur.fin})</p>}
+        {annonce && <p class="petit">Prochain règlement : {libOrientation(annonce.orientation)}, dès {annonce.debut}</p>}
+        {!politiqueMoi && <p class="muted petit">Politique déléguée : votre écurie vote selon ses intérêts. Reprenez la main dans « Délégations » pour voter vous-même.</p>}
+        {politiqueMoi && aVoter === 0 && props.length === 0 && election.length <= 1 && !voteFede && <p class="muted petit">Aucun vote en cours.</p>}
       </div>
+      {politiqueMoi && props.length > 0 && (
+        <div class="carte">
+          <h3>Vote sur le prochain règlement {etatVote(!!voteReglement)}</h3>
+          <div class="actions">
+            {bouton(voteReglement === 'prolongation', 'Prolonger le règlement actuel', 'reglement.vote', { ecurie: e.id, option: 'prolongation' })}
+            {props.map((r) => <span key={r.id}>{bouton(voteReglement === r.id, `${libOrientation(r.orientation)} (${r.debut})`, 'reglement.vote', { ecurie: e.id, option: r.id })}</span>)}
+          </div>
+        </div>
+      )}
+      {politiqueMoi && election.length > 1 && (
+        <div class="carte">
+          <h3>Élection à la présidence {etatVote(!!voteElection)}</h3>
+          <div class="actions">{election.map((c) => <span key={c.id}>{bouton(voteElection === c.id, nom(c), 'federation.vote', { ecurie: e.id, candidat: c.id })}</span>)}</div>
+        </div>
+      )}
+      {politiqueMoi && voteFede && (
+        <div class="carte">
+          <h3>Vote : {SUJETS_VOTE[voteFede.sujet] ?? 'restrictions aérodynamiques'} → {voteFede.valeur} {etatVote(voteFede.votes[e.id] !== undefined)}</h3>
+          <div class="actions">
+            {bouton(voteFede.votes[e.id] === true, 'Pour', 'federation.vote', { ecurie: e.id, pour: true })}
+            {bouton(voteFede.votes[e.id] === false, 'Contre', 'federation.vote', { ecurie: e.id, pour: false })}
+          </div>
+        </div>
+      )}
+      {politiqueMoi && (
+        <div class="carte">
+          <h3>Lobbying</h3>
+          <div class="ligne-champs">
+            <label class="champ">Orientation <select value={orientation} onChange={(v) => setOrientation((v.target as HTMLSelectElement).value)}>{Object.entries(ORIENTATIONS).map(([k, o]) => <option key={k} value={k}>{o.libelle}</option>)}</select></label>
+            <label class="champ">Montant (M€) <input class="num" inputMode="decimal" value={montant} onInput={(v) => setMontant((v.target as HTMLInputElement).value)} /></label>
+          </div>
+          <div class="actions"><button class="btn" onClick={() => { noter(commander(partie, 'politique.lobbying', { ecurie: e.id, orientation, montant: Number(montant.replace(',', '.')) }), 'Pression exercée auprès de la fédération.'); nav.rafraichir(); }}>Faire pression</button></div>
+          <p class="muted petit">Le lobbying rend une orientation plus probable parmi les prochaines propositions ; il ne change jamais le décompte des voix.</p>
+        </div>
+      )}
+      {f && f.historique.length > 0 && (
+        <div class="carte">
+          <h3>Derniers votes</h3>
+          <ul class="liste petit">{[...f.historique].reverse().slice(0, 5).map((h, i) => <li key={i}><strong>{h.annee}</strong> · {h.type === 'election' ? 'élection' : SUJETS_VOTE[h.type] ?? h.type} : {h.resultat}</li>)}</ul>
+        </div>
+      )}
+    </>
+  );
+
+  const onglets = (
+    <div class="onglets">
+      {(['president', 'delegations', 'federation'] as const).map((v) => (
+        <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => setVue(v)}>
+          {v === 'president' ? 'Président' : v === 'delegations' ? 'Délégations' : `Fédération${aVoter > 0 ? ` (${aVoter})` : ''}`}
+        </button>
+      ))}
+    </div>
+  );
+  const blocVue = vue === 'president' ? <PlanPresident m={m} ecurie={e.id} /> : vue === 'delegations' ? blocDelegations : blocFederation;
+  const retour = msg && <div class="carte retour" role="status">{msg}</div>;
+  if (telephone) return (
+    <div class="tel-deux-colonnes">
+      <div class="tel-liste">{onglets}{retour}{blocVue}</div>
+      <div class="tel-detail">{blocChiffres}</div>
+    </div>
+  );
+  return (
+    <>
+      {retour}
+      {blocChiffres}
+      {onglets}
+      {blocVue}
     </>
   );
 }
