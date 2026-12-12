@@ -1159,3 +1159,20 @@ button.lien:hover { text-decoration: underline; }
 .cal-prochain { cursor: pointer; }
 .tel-calendrier .mini-trace { height: 90px; }
 .cal-corps .cal-type { align-self: flex-start; }
+
+/* 12/12/2026 : onglet Championnat (classements à barres, nos points course par course). */
+ul.classement { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+ul.classement li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-left: 4px solid var(--line); border-radius: 6px; background: var(--panel-2); }
+ul.classement li.moi { background: rgba(var(--accent-rgb), .14); outline: 1px solid rgba(var(--accent-rgb), .5); }
+ul.classement li.cliquable { cursor: pointer; } ul.classement li.cliquable:hover { background: rgba(255,255,255,.07); }
+ul.classement li.a-venir { opacity: .6; }
+.cl-rang { min-width: 22px; text-align: center; font-weight: 800; color: var(--titre); }
+.cl-corps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cl-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cl-ligne > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-barre { height: 4px; border-radius: 2px; background: rgba(255,255,255,.06); overflow: hidden; }
+.cl-barre span { display: block; height: 100%; border-radius: 2px; }
+.evolution-points { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; padding: 4px 0; }
+.ep-col { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 22px; }
+.ep-barre { width: 14px; border-radius: 3px 3px 0 0; }
+.classement .nos-resultats { display: inline-flex; align-items: baseline; gap: 6px; }

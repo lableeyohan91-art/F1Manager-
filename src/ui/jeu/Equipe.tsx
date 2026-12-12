@@ -89,12 +89,21 @@ function CarteMembre({ partie, x, choisi, ouvrir }: { partie: Partie; x: Personn
   );
 }
 
+/** Fins de contrat de la saison que le joueur doit décider (ni déléguées, ni déjà en négociation, ni retraite annoncée). */
+function finsADecider(m: Partie['monde'], e: NonNullable<ReturnType<typeof ecurieJoueur>>): Contrat[] {
+  const negos = table(m, TABLE_NEGOCIATIONS) as unknown as Record<string, NegociationEnCours>;
+  return (Object.values(table(m, TABLES.contrats)) as unknown as Contrat[])
+    .filter((c) => c.organisation === e.id && c.type === 'emploi' && c.statut === 'actif' && c.fin === m.date.annee && !c.nonProlonge && !negos[c.id] && !personne(m, c.personne)?.joueur && personne(m, c.personne)?.retraiteAnnoncee === undefined && !iaDecide(e, domainePoste(c.poste)))
+    .sort((a, b) => (a.poste < b.poste ? -1 : 1));
+}
+
 /** 12/12/2026 : chiffres clés de l'effectif (masse salariale, contrats à renouveler, demandes en attente, niveaux moyens). */
 function ChiffresEquipe({ partie, gens }: { partie: Partie; gens: Personne[] }) {
   const m = partie.monde;
   const contrats = gens.map((x) => contratEmploi(m, x.id)).filter((c): c is Contrat => !!c);
   const masse = contrats.reduce((t, c) => t + c.salaireMEUR, 0);
-  const fins = contrats.filter((c) => c.fin === m.date.annee).length;
+  // Porteur (12/12) : la tuile compte les mêmes contrats que la carte « Fins de contrat » (ceux à décider), pas les contrats délégués.
+  const fins = finsADecider(m, ecurieJoueur(m)!).length;
   const demandes = contrats.filter((c) => c.demandeAugmentation !== undefined || (c.demandeDepart && !c.demandeDepart.refusee)).length;
   const moyenne = (xs: Personne[]) => (xs.length ? xs.reduce((t, x) => t + niveauMetier(x), 0) / xs.length : 0);
   const pil = gens.filter((x) => x.poste === 'pilote_titulaire');
@@ -103,7 +112,7 @@ function ChiffresEquipe({ partie, gens }: { partie: Partie; gens: Personne[] }) 
   return (
     <Tuiles>
       <Tuile titre="Masse salariale" valeur={meur(masse)} sous={`${contrats.length} contrats, par an`} />
-      <Tuile titre="Contrats à renouveler" valeur={fins} ton={fins ? 'moyen' : 'bon'} sous={fins ? `se terminent en ${m.date.annee}` : `aucun en ${m.date.annee}`} />
+      <Tuile titre="Contrats à renouveler" valeur={fins} ton={fins ? 'moyen' : 'bon'} sous={fins ? `à décider avant fin ${m.date.annee}` : `rien à décider en ${m.date.annee}`} />
       <Tuile titre="Demandes en attente" valeur={demandes} ton={demandes ? 'mauvais' : 'bon'} sous={demandes ? 'augmentation ou départ' : 'rien à traiter'} />
       <Tuile titre="Niveau moyen" valeur={pil.length ? Math.round(moyenne(pil)) : '—'} ton={pil.length ? ton(moyenne(pil)) : 'neutre'} sous={`pilotes titulaires · staff ${staff.length ? Math.round(moyenne(staff)) : '—'}`} />
     </Tuiles>
@@ -515,10 +524,7 @@ function CarteProlongations({ partie, nav }: { partie: Partie; nav: Navigation }
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
   const [msg, noter] = useRetour();
-  const negos = table(m, TABLE_NEGOCIATIONS) as unknown as Record<string, NegociationEnCours>;
-  const fins = (Object.values(table(m, TABLES.contrats)) as unknown as Contrat[])
-    .filter((c) => c.organisation === e.id && c.type === 'emploi' && c.statut === 'actif' && c.fin === m.date.annee && !c.nonProlonge && !negos[c.id] && !personne(m, c.personne)?.joueur && personne(m, c.personne)?.retraiteAnnoncee === undefined && !iaDecide(e, domainePoste(c.poste)))
-    .sort((a, b) => (a.poste < b.poste ? -1 : 1));
+  const fins = finsADecider(m, e);
   if (!fins.length) return null;
   const suivre = (c: Contrat) => {
     const a = avisProlongation(m, c);

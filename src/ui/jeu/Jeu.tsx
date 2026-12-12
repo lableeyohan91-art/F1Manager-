@@ -187,7 +187,7 @@ export function Jeu() {
             {!courseDirect && ecran === 'technique' && <EcranTechnique partie={p} nav={nav} />}
             {!courseDirect && ecran === 'calendrier' && <EcranCalendrier partie={p} nav={nav} />}
             {!courseDirect && ecran === 'finances' && <EcranFinances partie={p} nav={nav} />}
-            {!courseDirect && ecran === 'championnat' && <EcranChampionnat partie={p} />}
+            {!courseDirect && ecran === 'championnat' && <EcranChampionnat partie={p} nav={nav} />}
             {!courseDirect && ecran === 'circuits' && <EcranCircuits partie={p} />}
             {!courseDirect && ecran === 'direction' && <EcranDirection partie={p} nav={nav} />}
             {!courseDirect && ecran === 'reglages' && <EcranReglages partie={p} nav={nav} quitter={() => { partie.current = null; rafraichir(); }} remplacer={(m) => { partie.current = { monde: m, moteur: sc().creerMoteur() }; setMessage('Partie importée. Sauvegardez-la dans Réglages pour la garder.'); nav.aller('tableau'); }} revoirVisite={() => setVisite(true)} />}

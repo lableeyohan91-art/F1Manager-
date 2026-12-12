@@ -2120,3 +2120,13 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Limites
 - La frise et les résultats en couleur n'ont été vérifiés à l'écran qu'avant la première course de la saison (la vérification automatique ne joue pas de course).
+
+## [Onglet Championnat en classements à barres, version 1.99] — 12/12/2026
+
+### Modifié
+- Championnat : chiffres clés en tuiles (notre place chez les constructeurs, écart avec l'écurie qui nous précède ou avance sur la suivante, notre meilleur pilote, manches courues et leader).
+- Championnat, classements constructeurs et pilotes : chaque ligne porte la couleur de l'écurie, une barre proportionnelle aux points et l'écart au leader ; notre écurie est surlignée. Les pilotes ont leur portrait et s'ouvrent d'un clic.
+- Championnat : la vue « Calendrier », qui répétait l'onglet Calendrier, devient « Courses » : vainqueur de chaque manche, places de nos pilotes en couleur et points marqués.
+- Championnat : nouvelle carte « Nos points, course par course » (une barre par manche courue).
+- Sur téléphone : le classement à gauche, les chiffres et nos points à droite.
+- Équipe : la tuile « Contrats à renouveler » ne compte plus que les contrats à décider, comme la carte « Fins de contrat » (les contrats délégués, déjà en négociation ou de personnes qui partent à la retraite n'y sont plus).

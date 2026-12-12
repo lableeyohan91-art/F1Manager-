@@ -24,6 +24,8 @@ import { CarteMoteurs } from './MoteurReforme';
 import { CartePersonnalisation } from './Livree';
 import { VERSION } from '../version';
 import { dateCourse, dateJeu } from './dates';
+import { useTelephone } from '../affichage';
+import { Portrait } from './Portrait';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
@@ -377,37 +379,139 @@ export function EcranFinances({ partie, nav }: { partie: Partie; nav: Navigation
 
 /* ------------------------------------------------------------------ Championnat */
 
-export function EcranChampionnat({ partie }: { partie: Partie }) {
+export function EcranChampionnat({ partie, nav }: { partie: Partie; nav: Navigation }) {
   const m = partie.monde;
   const e = ecurieJoueur(m)!;
-  const [vue, setVue] = useState<'pilotes' | 'constructeurs' | 'calendrier'>('constructeurs');
+  const telephone = useTelephone();
+  const [vue, setVue] = useState<'pilotes' | 'constructeurs' | 'courses'>('constructeurs');
   const s: Saison | undefined = saisonCourante(m) ?? (table(m, TABLES.saisons)[`ssn_${m.date.annee - 1}`] as unknown as Saison | undefined);
   const gps = grandsPrix(m, s?.annee ?? m.date.annee);
+  const courus = gps.filter((g) => g.termine);
+  const couleur = (id: string) => (table(m, TABLES.ecuries)[id] as unknown as { livree?: { principale: string } } | undefined)?.livree?.principale ?? 'var(--line)';
+  // 12/12/2026 : classements en lignes à barres (style des cartes du marché), chiffres clés en tuiles, courses avec nos places en couleur.
+  const tonRang = (r: number, n: number): 'bon' | 'moyen' | 'mauvais' => (r <= Math.ceil(n / 3) ? 'bon' : r <= Math.ceil((2 * n) / 3) ? 'moyen' : 'mauvais');
+  const classePlace = (p?: number | null) => (!p ? 'note-mauvais' : p <= 3 ? 'note-bon' : p <= 10 ? 'note-moyen' : 'note-mauvais');
+  const ecart = (pts: number, ref: number) => (pts === ref ? 'à égalité' : pts > ref ? `+${pts - ref} pts` : `${pts - ref} pts`);
+
+  const blocChiffres = (() => {
+    if (!s || courus.length === 0) return <Tuiles><Tuile titre={`Saison ${s?.annee ?? m.date.annee}`} valeur={`0 / ${gps.length}`} ton="neutre" sous="aucune manche courue" /></Tuiles>;
+    const nc = s.constructeurs.length;
+    const rc = s.constructeurs.findIndex((x) => x.ecurie === e.id);
+    const nous = rc >= 0 ? s.constructeurs[rc] : undefined;
+    const devant = rc > 0 ? s.constructeurs[rc - 1] : undefined;
+    const derriere = rc >= 0 ? s.constructeurs[rc + 1] : undefined;
+    const meilleur = s.pilotes.map((l, i) => ({ l, r: i + 1 })).find((x) => x.l.ecurie === e.id);
+    const premier = s.pilotes[0];
+    return (
+      <Tuiles>
+        <Tuile titre="Constructeurs" valeur={nous ? `${rc + 1}e` : '—'} ton={nous ? tonRang(rc + 1, nc) : 'neutre'} sous={nous ? `${nous.points} pts` : ''} onClick={() => setVue('constructeurs')} />
+        <Tuile titre={devant ? 'Écart avec l’écurie devant' : 'Avance sur la 2e'} valeur={nous && devant ? ecart(nous.points, devant.points) : nous && derriere ? ecart(nous.points, derriere.points) : '—'} ton={devant ? (nous && nous.points === devant.points ? 'neutre' : 'moyen') : 'bon'} sous={devant ? `${nomEcurie(m, devant.ecurie)}, ${rc}e` : derriere ? nomEcurie(m, derriere.ecurie) : ''} />
+        <Tuile titre="Notre meilleur pilote" valeur={meilleur ? `${meilleur.r}e` : '—'} ton={meilleur ? tonRang(meilleur.r, s.pilotes.length) : 'neutre'} sous={meilleur ? `${nom(personne(m, meilleur.l.pilote))} · ${meilleur.l.points} pts` : ''} onClick={() => setVue('pilotes')} />
+        <Tuile titre="Manches" valeur={`${courus.length} / ${gps.length}`} ton="neutre" sous={s.termine ? 'saison terminée' : premier ? `en tête : ${nom(personne(m, premier.pilote))}` : ''} onClick={() => setVue('courses')} />
+      </Tuiles>
+    );
+  })();
+
+  const max = (xs: { points: number }[]) => Math.max(1, ...xs.map((x) => x.points));
+  const blocConstructeurs = s && (
+    <ul class="classement">
+      {s.constructeurs.map((l, i) => (
+        <li key={l.ecurie} class={l.ecurie === e.id ? 'moi' : ''} style={{ borderLeftColor: couleur(l.ecurie) }}>
+          <span class="cl-rang">{i + 1}</span>
+          <div class="cl-corps">
+            <div class="cl-ligne"><strong>{nomEcurie(m, l.ecurie)}</strong><span class="num"><strong>{l.points}</strong> {l.points > 1 ? 'pts' : 'pt'}</span></div>
+            <div class="cl-barre"><span style={{ width: `${(100 * l.points) / max(s.constructeurs)}%`, background: couleur(l.ecurie) }} /></div>
+            <div class="muted petit">{l.victoires ? `${l.victoires} victoire${l.victoires > 1 ? 's' : ''} · ` : ''}{!courus.length ? 'saison pas commencée' : i === 0 || l.points === (s.constructeurs[0]?.points ?? 0) ? 'en tête' : `${l.points - (s.constructeurs[0]?.points ?? 0)} pts du leader`}</div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+  const blocPilotes = s && (
+    <ul class="classement">
+      {s.pilotes.map((l, i) => {
+        const p = personne(m, l.pilote);
+        return (
+          <li key={l.pilote} class={`cliquable ${l.ecurie === e.id ? 'moi' : ''}`} style={{ borderLeftColor: couleur(l.ecurie) }} onClick={() => nav.ouvrirPersonne(l.pilote)}>
+            <span class="cl-rang">{i + 1}</span>
+            <Portrait p={p} taille={30} couleur={couleur(l.ecurie)} />
+            <div class="cl-corps">
+              <div class="cl-ligne"><strong>{nom(p)}</strong><span class="num"><strong>{l.points}</strong> {l.points > 1 ? 'pts' : 'pt'}</span></div>
+              <div class="cl-barre"><span style={{ width: `${(100 * l.points) / max(s.pilotes)}%`, background: couleur(l.ecurie) }} /></div>
+              <div class="muted petit">{nomEcurie(m, l.ecurie)}{l.victoires ? ` · ${l.victoires} V.` : ''}{l.podiums ? ` · ${l.podiums} pod.` : ''}{l.abandons ? ` · ${l.abandons} ab.` : ''}</div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  const blocCourses = (
+    <ul class="classement">
+      {gps.map((g) => {
+        const v = g.resultats.find((r) => r.position === 1);
+        const miens = g.resultats.filter((r) => r.ecurie === e.id);
+        const pts = miens.reduce((t, r) => t + r.points, 0);
+        return (
+          <li key={g.id} class={g.termine ? '' : 'a-venir'}>
+            <span class="cl-rang">{g.manche}</span>
+            <div class="cl-corps">
+              <div class="cl-ligne"><strong>{nomCircuit(m, g.circuit)}</strong><span class="muted petit">{dateCourse({ annee: g.saison, semaine: g.semaine }, false)}{g.pluie ? ' · pluie' : ''}</span></div>
+              {g.termine ? (
+                <div class="cl-ligne petit">
+                  <span class="muted">Vainqueur : {nom(personne(m, v?.pilote ?? ''))}</span>
+                  <span class="nos-resultats">{miens.map((r) => <strong key={r.pilote} class={classePlace(r.position)} title={nom(personne(m, r.pilote))}>{r.position ? `${r.position}e` : 'ab.'}</strong>)}<span class="num">{pts ? `+${pts} pts` : '0 pt'}</span></span>
+                </div>
+              ) : <div class="muted petit">À courir</div>}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  // Points marqués par notre écurie à chaque manche courue.
+  const blocEvolution = courus.length > 0 && (() => {
+    const pts = courus.map((g) => g.resultats.filter((r) => r.ecurie === e.id).reduce((t, r) => t + r.points, 0));
+    const haut = Math.max(1, ...pts);
+    return (
+      <div class="carte">
+        <h3>Nos points, course par course</h3>
+        <div class="evolution-points">
+          {pts.map((p, i) => (
+            <div key={i} class="ep-col" title={`${nomCircuit(m, courus[i]!.circuit)} : ${p} pts`}>
+              <span class="num petit">{p}</span>
+              <div class="ep-barre" style={{ height: `${Math.max(2, (60 * p) / haut)}px`, background: p ? couleur(e.id) : 'var(--line)' }} />
+              <span class="muted petit">{courus[i]!.manche}</span>
+            </div>
+          ))}
+        </div>
+        <p class="muted petit">Total : {pts.reduce((a, b) => a + b, 0)} pts en {pts.length} manche{pts.length > 1 ? 's' : ''}.</p>
+      </div>
+    );
+  })();
+  const onglets = (
+    <div class="onglets">
+      {(['constructeurs', 'pilotes', 'courses'] as const).map((v) => <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => setVue(v)}>{v === 'courses' ? 'Courses' : v === 'pilotes' ? 'Pilotes' : 'Constructeurs'}</button>)}
+    </div>
+  );
+  const blocClassement = (
+    <div class="carte">
+      {s && <h3>Saison {s.annee}{s.termine ? ' (terminée)' : ''}</h3>}
+      {!s ? <p class="muted">Pas encore de classement.</p> : vue === 'constructeurs' ? blocConstructeurs : vue === 'pilotes' ? blocPilotes : blocCourses}
+    </div>
+  );
+  const blocChronique = s?.termine && s.chronique.length > 0 && <div class="carte"><h3>Chronique {s.annee}</h3><ul>{s.chronique.map((l) => <li key={l}>{l}</li>)}</ul></div>;
+  if (telephone) return (
+    <div class="tel-deux-colonnes">
+      <div class="tel-liste">{onglets}{blocClassement}</div>
+      <div class="tel-detail">{blocChiffres}{blocEvolution}{blocChronique}</div>
+    </div>
+  );
   return (
     <>
-      <div class="onglets">
-        {(['constructeurs', 'pilotes', 'calendrier'] as const).map((v) => <button key={v} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => setVue(v)}>{v === 'calendrier' ? 'Calendrier' : v === 'pilotes' ? 'Pilotes' : 'Constructeurs'}</button>)}
-      </div>
-      <div class="carte">
-        {!s ? <p class="muted">Pas encore de classement.</p> : vue === 'constructeurs' ? (
-          <div class="defile"><table class="compact"><thead><tr><th>#</th><th>Écurie</th><th>Pts</th><th>V.</th></tr></thead>
-            <tbody>{s.constructeurs.map((l, i) => <tr key={l.ecurie} class={l.ecurie === e.id ? 'moi' : ''}><td>{i + 1}</td><td>{nomEcurie(m, l.ecurie)}</td><td class="num">{l.points}</td><td class="num">{l.victoires}</td></tr>)}</tbody>
-          </table></div>
-        ) : vue === 'pilotes' ? (
-          <div class="defile"><table class="compact"><thead><tr><th>#</th><th>Pilote</th><th>Pts</th><th>V.</th></tr></thead>
-            <tbody>{s.pilotes.map((l, i) => <tr key={l.pilote} class={l.ecurie === e.id ? 'moi' : ''}><td>{i + 1}</td><td>{nom(personne(m, l.pilote))}<div class="muted petit">{nomEcurie(m, l.ecurie)}</div></td><td class="num">{l.points}</td><td class="num">{l.victoires}</td></tr>)}</tbody>
-          </table></div>
-        ) : (
-          <ul class="liste-faits">
-            {gps.map((g) => {
-              const v = g.resultats.find((r) => r.position === 1);
-              const miens = g.resultats.filter((r) => r.ecurie === e.id).map((r) => (r.position ? `P${r.position}` : 'abandon')).join(', ');
-              return <li key={g.id}><strong>{g.manche}. {nomCircuit(m, g.circuit)}</strong> <span class="muted">{dateCourse({ annee: g.saison, semaine: g.semaine }, false)}{g.pluie ? ' · pluie' : ''}</span>{g.termine ? <div class="muted petit">Vainqueur {nom(personne(m, v?.pilote ?? ''))} · vos pilotes : {miens || '—'}</div> : null}</li>;
-            })}
-          </ul>
-        )}
-      </div>
-      {s?.termine && s.chronique.length > 0 && <div class="carte"><h3>Chronique {s.annee}</h3><ul>{s.chronique.map((l) => <li key={l}>{l}</li>)}</ul></div>}
+      {blocChiffres}
+      {onglets}
+      <div class="grille">{blocClassement}{blocEvolution}</div>
+      {blocChronique}
     </>
   );
 }
