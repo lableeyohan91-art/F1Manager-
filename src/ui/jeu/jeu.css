@@ -1193,3 +1193,7 @@ ul.classement li.a-venir { opacity: .6; }
 .image-barre span { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
 .image-barre .positif { left: 50%; background: var(--bon); }
 .image-barre .negatif { right: 50%; background: var(--mauvais); }
+
+/* 13/12/2026 : onglet Circuits, liste à gauche et aperçu du circuit choisi à droite (PC). */
+.circuits-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; align-items: start; grid-column: 1 / -1; }
+.circuits-deux > .carte { margin: 0; }

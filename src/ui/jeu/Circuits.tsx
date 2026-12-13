@@ -5,7 +5,10 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import { moisDeSemaine, table, TABLES, type Circuit, type Monde } from '../../engine';
-import { grandsPrix, nom, nomCircuit, nomEcurie, personne, type Partie } from './partie';
+import { ecurieJoueur, grandsPrix, nom, nomCircuit, nomEcurie, personne, type Partie } from './partie';
+import { useTelephone } from '../affichage';
+import { Tuile, Tuiles } from './Tuiles';
+import { dateCourse } from './dates';
 
 /* Forme des fiches générées (seuls les champs affichés). */
 interface Virage { numero: number; nom: string; x: number; y: number; sens: string; vMinKmh: number; classe: string }
@@ -82,6 +85,7 @@ function FicheCircuit({ partie, id, f, retour }: { partie: Partie; id: string; f
         <h2>{nomCircuit(m, id)}</h2>
         <p class="muted">{statut}{c?.vivier?.derniereEdition ? ` · dernière édition ${c.vivier.derniereEdition}` : ''}</p>
       </div>
+      <TuilesCircuit m={m} id={id} f={f} />
 
       <details class="carte" open>
         <summary><h3>A. Présentation</h3></summary>
@@ -144,31 +148,116 @@ function FicheCircuit({ partie, id, f, retour }: { partie: Partie; id: string; f
   );
 }
 
+const DEPASSEMENT = ['', 'facile', 'assez facile', 'moyen', 'difficile', 'très difficile'];
+
+/** 13/12/2026 : chiffres clés d'un circuit en tuiles (aperçu de la liste et tête de la fiche complète). */
+function TuilesCircuit({ m, id, f }: { m: Monde; id: string; f: Fiche }) {
+  const gp = grandsPrix(m).find((g) => g.circuit === id);
+  const mois = gp ? moisDeSemaine(gp.semaine) : f.C.climat?.moisGP ?? 1;
+  const pluie = f.C.climat?.mois[String(mois)]?.pluie ?? null;
+  const d = f.strategie.difficulteDepassement;
+  return (
+    <Tuiles>
+      <Tuile titre="Longueur" valeur={`${(f.A.longueurM / 1000).toLocaleString('fr-FR')} km`} ton="neutre" sous={`${f.A.virages} virages · sens ${f.A.sens}`} />
+      <Tuile titre="Dépassement" valeur={DEPASSEMENT[d] ?? '—'} ton={d >= 4 ? 'mauvais' : d <= 2 ? 'bon' : 'moyen'} sous={f.strategie.zonesDepassement.length ? `virages ${f.strategie.zonesDepassement.map((z) => z.virage).filter((v) => v !== null).join(', ')}` : ''} />
+      <Tuile titre={`Pluie en ${MOIS[mois - 1]}`} valeur={pct(pluie)} ton={pluie === null ? 'neutre' : pluie >= 0.3 ? 'mauvais' : pluie >= 0.15 ? 'moyen' : 'bon'} sous={f.C.climat ? `air ≈ ${f.C.climat.mois[String(mois)]?.airC ?? '—'} °C` : ''} />
+      <Tuile titre="Arrêt au stand" valeur={`${f.strategie.stands.perteNetteS} s`} ton="neutre" sous="perdues sur un tour normal" />
+    </Tuiles>
+  );
+}
+
+/** Aperçu à droite de la liste : tracé, chiffres clés, exigences, accès à la fiche complète. */
+function Apercu({ m, id, f, ouvrir }: { m: Monde; id: string; f: Fiche; ouvrir: () => void }) {
+  const gp = grandsPrix(m).find((g) => g.circuit === id);
+  const c = table(m, TABLES.circuits)[id] as unknown as Circuit | undefined;
+  return (
+    <div class="carte">
+      <h3>{nomCircuit(m, id)}</h3>
+      <p class="muted petit">{gp ? `Manche ${gp.manche} · ${dateCourse({ annee: gp.saison, semaine: gp.semaine }, false)}` : `Hors calendrier${c?.vivier?.derniereEdition ? ` · dernière édition ${c.vivier.derniereEdition}` : ''}`} · {f.permanent ? 'permanent' : 'en rotation'}{f.A.nuit ? ' · de nuit' : ''}</p>
+      <TuilesCircuit m={m} id={id} f={f} />
+      <Carte f={f} />
+      <p class="petit"><strong>Ce qui compte :</strong> {f.B.essentiels.map((e) => e.nom).join(', ')}. <span class="muted">Moins important : {f.B.moinsImportant.nom}.</span></p>
+      {CONTRAINTES.map(([k, l]) => <Barre key={k} libelle={l} v={f.contraintes[k] as number} />)}
+      <div class="actions"><button class="btn principal" onClick={ouvrir}>Fiche complète →</button></div>
+    </div>
+  );
+}
+
 export function EcranCircuits({ partie }: { partie: Partie }) {
   const m: Monde = partie.monde;
+  const telephone = useTelephone();
   const [fiches, setFiches] = useState<Record<string, Fiche> | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [choisi, setChoisi] = useState<string | null>(null);
-  useEffect(() => { chargerFiches().then(setFiches, () => setErreur('Fiches des circuits introuvables.')); }, []);
+  const [complet, setComplet] = useState<string | null>(null);
+  const [vue, setVue] = useState<'calendrier' | 'autres'>('calendrier');
   const gps = grandsPrix(m);
+  const prochain = gps.find((g) => !g.termine);
+  const [choisi, setChoisi] = useState<string | null>(prochain?.circuit ?? gps[0]?.circuit ?? null);
+  useEffect(() => { chargerFiches().then(setFiches, () => setErreur('Fiches des circuits introuvables.')); }, []);
   const auCalendrier = new Set(gps.map((g) => g.circuit));
   const autres = (Object.values(table(m, TABLES.circuits)) as unknown as Circuit[]).filter((c) => !auCalendrier.has(c.id))
     .sort((a, b) => (a.vivier?.jourHabituel ?? 0) - (b.vivier?.jourHabituel ?? 0));
   if (erreur) return <div class="carte"><p>{erreur}</p></div>;
   if (!fiches) return <div class="carte"><p class="muted">Chargement des fiches…</p></div>;
-  if (choisi && fiches[choisi]) return <FicheCircuit partie={partie} id={choisi} f={fiches[choisi]!} retour={() => { setChoisi(null); window.scrollTo(0, 0); }} />;
-  const ouvrir = (id: string) => { setChoisi(id); window.scrollTo(0, 0); };
+  if (complet && fiches[complet]) return <FicheCircuit partie={partie} id={complet} f={fiches[complet]!} retour={() => { setComplet(null); window.scrollTo(0, 0); }} />;
+  const couleur = (id: string) => (table(m, TABLES.ecuries)[id] as unknown as { livree?: { principale: string } } | undefined)?.livree?.principale ?? 'var(--line)';
+  const moi = ecurieJoueur(m)?.id;
+  // Un clic dans la liste change l'aperçu ; « Fiche complète » ouvre la fiche entière.
+  const choisir = (id: string) => setChoisi(id);
+
+  const listeCalendrier = (
+    <ul class="classement">
+      {gps.map((g) => {
+        const v = g.termine ? g.resultats.find((r) => r.position === 1) : undefined;
+        const nos = g.termine && moi ? g.resultats.filter((r) => r.ecurie === moi).map((r) => r.position) : [];
+        return (
+          <li key={g.id} class={`cliquable ${g.circuit === choisi ? 'moi' : ''} ${g.termine ? '' : g === prochain ? '' : 'a-venir'}`} style={{ borderLeftColor: v ? couleur(v.ecurie) : 'var(--line)' }} onClick={() => choisir(g.circuit)}>
+            <span class="cl-rang">{g.manche}</span>
+            <div class="cl-corps">
+              <div class="cl-ligne"><strong>{nomCircuit(m, g.circuit)}</strong><span class="muted petit">{dateCourse({ annee: g.saison, semaine: g.semaine }, false)}</span></div>
+              <div class="cl-ligne petit">
+                {v ? <span>{nom(personne(m, v.pilote))} ({nomEcurie(m, v.ecurie)}){g.pluie ? ' · pluie' : ''}</span>
+                  : <span class={g === prochain ? 'note-bon' : 'muted'}>{g === prochain ? 'Prochaine course' : 'À courir'}</span>}
+                {nos.length > 0 && <span class="muted">nous : {nos.map((p) => (p ? `${p}e` : 'ab.')).join(', ')}</span>}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  const listeAutres = (
+    <>
+      <p class="muted petit">Dix circuits sont permanents ; les autres se partagent les places restantes : les contrats en cours, puis les circuits absents depuis le plus longtemps.</p>
+      <ul class="classement">
+        {autres.map((c) => (
+          <li key={c.id} class={`cliquable ${c.id === choisi ? 'moi' : ''}`} onClick={() => choisir(c.id)}>
+            <div class="cl-corps">
+              <div class="cl-ligne"><strong>{c.nom}</strong><span class="muted petit">{c.vivier?.derniereEdition ? `dernière édition ${c.vivier.derniereEdition}` : 'jamais couru'}</span></div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+  const onglets = (
+    <div class="onglets">
+      <button class={`btn ${vue === 'calendrier' ? 'actif' : ''}`} onClick={() => setVue('calendrier')}>Calendrier {m.date.annee} ({gps.length})</button>
+      <button class={`btn ${vue === 'autres' ? 'actif' : ''}`} onClick={() => setVue('autres')}>Hors calendrier ({autres.length})</button>
+    </div>
+  );
+  const liste = <div class="carte">{vue === 'calendrier' ? listeCalendrier : listeAutres}</div>;
+  const apercu = choisi && fiches[choisi] ? <Apercu m={m} id={choisi} f={fiches[choisi]!} ouvrir={() => { setComplet(choisi); window.scrollTo(0, 0); }} /> : <div class="carte"><p class="muted">Choisissez un circuit.</p></div>;
+  if (telephone) return (
+    <div class="tel-deux-colonnes">
+      <div class="tel-liste">{onglets}{liste}</div>
+      <div class="tel-detail">{apercu}</div>
+    </div>
+  );
   return (
     <>
-      <div class="carte">
-        <h3>Calendrier {m.date.annee}</h3>
-        <ul class="liste-faits">{gps.map((g) => <li key={g.id}><button class="lien" onClick={() => ouvrir(g.circuit)}><strong>{g.manche}. {nomCircuit(m, g.circuit)}</strong></button> <span class="muted">{MOIS[moisDeSemaine(g.semaine) - 1]}{fiches[g.circuit]?.permanent ? ' · permanent' : ''}</span></li>)}</ul>
-      </div>
-      <div class="carte">
-        <h3>Hors calendrier ({autres.length})</h3>
-        <p class="muted petit">Dix circuits sont permanents ; les autres se partagent les places restantes : les contrats en cours, puis les circuits absents depuis le plus longtemps.</p>
-        <ul class="liste-faits">{autres.map((c) => <li key={c.id}><button class="lien" onClick={() => ouvrir(c.id)}><strong>{c.nom}</strong></button> <span class="muted">{c.vivier?.derniereEdition ? `dernière édition ${c.vivier.derniereEdition}` : ''}</span></li>)}</ul>
-      </div>
+      {onglets}
+      <div class="circuits-deux">{liste}{apercu}</div>
     </>
   );
 }

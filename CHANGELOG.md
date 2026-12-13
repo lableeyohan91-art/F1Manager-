@@ -2148,3 +2148,11 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Records : une carte par record, valeur en grand (âge en années pour le plus jeune champion), nos records surlignés.
 - Image publique : classement des écuries avec une barre centrée sur zéro (verte si positive, rouge si négative), notre écurie surlignée.
 - « Bilans de saison » devient « Nos saisons » ; le palmarès est la vue d'ouverture. Sur téléphone : la vue choisie à gauche, les tuiles et les titres par écurie à droite.
+
+## [Onglet Circuits en liste et aperçu, version 1.99.3] — 13/12/2026
+
+### Modifié
+- Circuits : deux vues, « Calendrier » et « Hors calendrier ». La liste est à gauche, l'aperçu du circuit choisi à droite (d'abord la prochaine course).
+- Calendrier : une ligne par manche avec la date de la course, le vainqueur à la couleur de son écurie (et la pluie), les places de nos pilotes ; la prochaine course est signalée.
+- Aperçu d'un circuit : chiffres clés en tuiles (longueur et virages, difficulté de dépassement, risque de pluie le mois du Grand Prix, temps perdu à l'arrêt au stand), tracé, ce qui compte sur ce circuit et barres des exigences, bouton « Fiche complète ».
+- Fiche complète : les mêmes tuiles en tête, le reste de la fiche (A à E) inchangé.
