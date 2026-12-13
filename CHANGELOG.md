@@ -2156,3 +2156,9 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Calendrier : une ligne par manche avec la date de la course, le vainqueur à la couleur de son écurie (et la pluie), les places de nos pilotes ; la prochaine course est signalée.
 - Aperçu d'un circuit : chiffres clés en tuiles (longueur et virages, difficulté de dépassement, risque de pluie le mois du Grand Prix, temps perdu à l'arrêt au stand), tracé, ce qui compte sur ce circuit et barres des exigences, bouton « Fiche complète ».
 - Fiche complète : les mêmes tuiles en tête, le reste de la fiche (A à E) inchangé.
+
+## [Étude de la grille trop serrée] — 13/12/2026
+
+### Ajouté
+- Rapport `docs/rapports/grille-serree/rapport.md` (D-327, à discuter) : référence 1.99.3 en 30 graines × 10 saisons, décomposition de l'écart entre voitures saison par saison, onze variantes mesurées. Aucun réglage du jeu changé.
+- Outils de l'étude (`docs/rapports/grille-serree/outils/`) : décomposition de l'indice des voitures, lecture des résultats, comparaison de deux rapports d'équilibrage.

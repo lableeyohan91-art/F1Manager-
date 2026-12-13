@@ -1,0 +1,88 @@
+diff --git a/src/engine/systems/monoplaces/conception.ts b/src/engine/systems/monoplaces/conception.ts
+index 3a9ad2d..f4cc7ee 100644
+--- a/src/engine/systems/monoplaces/conception.ts
++++ b/src/engine/systems/monoplaces/conception.ts
+@@ -107,13 +107,13 @@ export function paysagePercu(monde: Monde, idEcurie: string, r: Reglement): Reco
+ export function penaliteArchitecture(monde: Monde, e: Ecurie, type: TypePiece, r: Reglement | undefined): number {
+   if (!r || !pieceTouchee(r, type)) return 0;
+   const famille = e.architectures?.[r.id];
+-  return famille ? paysage(monde, r).penalites[famille] ?? 0 : 0;
++  return famille ? (paysage(monde, r).penalites[famille] ?? 0) * parametre(monde, "architecture.penalite", 1) : 0;
+ }
+ 
+ /** Frontière (efficacité maximale atteignable) d'une écurie pour une pièce, sous le règlement donné (par défaut, celui en vigueur). */
+ export function frontiere(monde: Monde, e: Ecurie, type: TypePiece, r: Reglement | undefined = reglementEnVigueur(monde)): number {
+   const s = savoirPiece(monde, e.id, type, r);
+-  return FRONTIERE.min + FRONTIERE.etendue * (1 - Math.exp(-s / FRONTIERE.echelleSavoir)) * (1 - penaliteArchitecture(monde, e, type, r));
++  return FRONTIERE.min + FRONTIERE.etendue * (1 - Math.exp(-s / parametre(monde, "frontiere.echelleSavoir", FRONTIERE.echelleSavoir))) * (1 - penaliteArchitecture(monde, e, type, r));
+ }
+ 
+ /* ===================================================================== Capacité et qualité */
+@@ -554,8 +554,8 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
+   // D-246 : les heures de vent reçues améliorent directement la pièce (équilibrage déclaré ; 0 par défaut tant que le porteur n'a pas choisi).
+   // D-273 : pour une évolution ambitieuse, heures comptées par semaine de projet normal (avant : un projet deux fois plus long recevait deux
+   // fois plus d'heures et la réussite valait × 2,4 au lieu du multiplicateur annoncé).
+-  const gain = q * Math.max(0, (p.cibleLancement ?? cibleProjet(monde, e, type)) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, (p.heures ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1));
+-  p.efficacite = r2(base + gain + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)));
++  const ecartV = Math.max(0, (p.cibleLancement ?? cibleProjet(monde, e, type)) - base), absV = parametre(monde, "conception.absolu", 0); const gain = (absV > 0 ? Math.min(q * absV, ecartV) : q * ecartV) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, (p.heures ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1));
++  { const brut = base + gain + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)); const plafond = Math.max(base, p.cibleLancement ?? cibleProjet(monde, e, type)); p.efficacite = r2(parametre(monde, "conception.plafond", 0) > 0 ? Math.min(brut, plafond) : brut); }
+   // Phase 12b, expertise : la conception et les essais font gagner du savoir propre au règlement dans les domaines de la pièce.
+   apprendre(monde, e.id, type, r?.id, p.joursTotal + SOUFFLERIE.joursParHeure * (p.heures ?? 0) + SOUFFLERIE.joursParUniteCfd * (p.cfd ?? 0));
+   if (p.echec) {
+diff --git a/src/engine/systems/technique/index.ts b/src/engine/systems/technique/index.ts
+index d3828fd..dc64d58 100644
+--- a/src/engine/systems/technique/index.ts
++++ b/src/engine/systems/technique/index.ts
+@@ -508,7 +508,7 @@ export function avancerRecherche(monde: Monde): void {
+       const efficacite = x.remise ? SAVOIR.efficaciteRemiseEnRoute : 1;
+       const soufflerie = (DOMAINES_SOUFFLERIE as readonly string[]).includes(d) ? facteurRechercheSoufflerie(partAero > 0 ? (heures * x.part) / partAero : 0) : 1;
+       const gain = SAVOIR.gainBase * parametre(monde, 'recherche.vitesse', 1) * facteurMoyens(monde, e.id, x.part) * cap * facteurCompetence(monde, e.id, d) * facteurInstallations(monde, e.id, d)
+-        * efficacite * soufflerie / (1 + deja / SAVOIR.rendementK);
++        * efficacite * soufflerie / (1 + deja / parametre(monde, "savoir.rendementK", SAVOIR.rendementK));
+       s.fondamental = r3(s.fondamental + gain * SAVOIR.partFondamental);
+       const specifique = gain * (1 - SAVOIR.partFondamental);
+       if (x.horizon === 'suivante') s.pourSaisonSuivante = r3(s.pourSaisonSuivante + specifique);
+@@ -770,7 +770,7 @@ function choisirDomaine(monde: Monde, e: Ecurie, horizon: string, exclus: Set<st
+   const philosophie = e.philosophieTechnique.toLowerCase();
+   const notes = LISTE_DOMAINES.filter((d) => !exclus.has(d)).map((d) => {
+     const s = savoir(monde, e.id, d);
+-    let u = 1 / (1 + (s.fondamental + Object.values(s.parReglement).reduce((a, b) => a + b, 0)) / SAVOIR.rendementK);
++    let u = 1 / (1 + (s.fondamental + Object.values(s.parReglement).reduce((a, b) => a + b, 0)) / parametre(monde, "savoir.rendementK", SAVOIR.rendementK));
+     if (r) u *= CHOIX_DOMAINE_IA.intensiteBase + intensitePercue(monde, e.id, r, d); // approximative pour un avant-projet (8c)
+     if (/aéro/.test(philosophie) && d.startsWith('aero')) u *= CHOIX_DOMAINE_IA.philosophieAero;
+     if (/motoriste/.test(philosophie) && (d === 'groupe_propulseur' || d === 'energie')) u *= CHOIX_DOMAINE_IA.philosophieMoteur;
+diff --git a/src/engine/balance/capacites.ts b/src/engine/balance/capacites.ts
+index e192b18..5fb5552 100644
+--- a/src/engine/balance/capacites.ts
++++ b/src/engine/balance/capacites.ts
+@@ -4,7 +4,7 @@
+  */
+ 
+ /** Projets de conception menés en même temps par un pôle (aéro, conception) : même nombre pour toutes les écuries. */
+-export const PROJETS_PAR_POLE = 3;
++export const PROJETS_PAR_POLE = 5;
+ 
+ /**
+  * Vitesse d'un projet selon les ingénieurs du pôle qui y travaillent : × (ingénieurs affectés / `reference`)^`exposant`, bornée à
+@@ -29,7 +29,7 @@ export const ESSAIS_RENFORCES = { surcout: 0.5, facteurIncertitude: 0.5 };
+  * ne l'est pas (force < `forcePeuAttirante`).
+  */
+ export const RECRUTEMENT_DEPARTEMENT = {
+-  bornes: { aero: [40, 160], conception: [40, 160], production: [120, 330], fiabilite: [20, 70] } as Record<string, [number, number]>,
++  bornes: { aero: [40, 240], conception: [40, 240], production: [120, 330], fiabilite: [20, 70] } as Record<string, [number, number]>,
+   campagneMin: 5, campagneMax: 40, delaiArriveeSemaines: 8, preavisSemaines: 4,
+   fraisParPersonne: 0.03, fraisConfirmes: 3, niveauConfirmes: 2, niveauAttrait: 1, forceAttirante: 0.6, forcePeuAttirante: 0.3,
+   indemniteAnnees: 0.5, semainesSansLicenciement: 52,
+diff --git a/src/engine/balance/monoplaces.ts b/src/engine/balance/monoplaces.ts
+index 76545ae..73ab098 100644
+--- a/src/engine/balance/monoplaces.ts
++++ b/src/engine/balance/monoplaces.ts
+@@ -177,7 +177,7 @@ export const FRONTIERE = { min: 5, etendue: 18, echelleSavoir: 18, margeDepart:
+ export const FILE_PROJETS = { tailleMax: 6 };
+ 
+ export const PROJETS = {
+-  tailleEquipe: 45, emplacementsMin: 1, emplacementsMax: 3,
++  tailleEquipe: 45, emplacementsMin: 1, emplacementsMax: 5,
+   productiviteBase: 0.7, productiviteNiveau: 0.3, installationBase: 0.8, installationParNiveau: 0.04,
+   progressionBase: 0.12, competenceReference: 14, ecartExecution: 0.15, echelleSavoirExecution: 40, progressionMin: -0.15,
+   penaliteConcept: 1.5, exemplaires: 3, ecartEstimation: 1.2,
