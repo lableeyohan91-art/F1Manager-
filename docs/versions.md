@@ -109,3 +109,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99 | 12/12/2026 | `a79ae6f` | Onglet Championnat en classements à barres, tuile des contrats à renouveler |
 | 1.99.1 | 12/12/2026 | `ad5bc28` | Onglet Direction en tuiles et trois vues (président, délégations, fédération) |
 | 1.99.2 | 12/12/2026 | `0325930` | Onglet Archives en tuiles, palmarès en couleur, records en cartes, image en barres |
+| 1.99.3 | 13/12/2026 | `e6b6738` | Onglet Circuits en liste et aperçu du circuit choisi |
