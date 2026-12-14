@@ -3,7 +3,9 @@
 Date : 14/12/2026. Mesures **indicatives** (D-120). Étude lancée par le porteur (« Lance l'avantage du joueur sur l'IA »).
 Rapport précédent : `docs/rapports/campagne-p13/d309/rapport.md` (version 1.78, conservé comme référence).
 
-**Aucun code du jeu n'a été modifié.** Ce rapport mesure et propose ; rien n'est appliqué sans décision du porteur.
+**Aucun code du jeu n'a été modifié.** Ce rapport mesure et propose.
+
+**Décision du porteur (14/12, D-329) : « Nan on change rien ».** L'avantage est assumé (levier E).
 
 Conditions :
 - Code de la version 1.99.3, identique pour toutes les variantes.

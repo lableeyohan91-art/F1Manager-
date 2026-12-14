@@ -2180,3 +2180,6 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Ajouté
 - Rapport `docs/rapports/campagne-p13/d309-suite/rapport.md` (D-329) : le joueur attentif fait +36 % face à l'IA en 1.99.3 ; le conseil exact de l'écran Voiture (sans les erreurs du personnel) en explique l'essentiel (+33 %). Cinq leviers proposés, aucun appliqué. Aucun code du jeu modifié.
+
+### Modifié
+- D-329 tranchée par le porteur : on ne change rien. L'avantage du joueur attentif (environ +36 %) est assumé ; le point ouvert D-309 est clos.
