@@ -1,0 +1,39 @@
+labo/eq_alpine-IA0 IA 1 12 4
+labo/eq_alpine-EX1 IA 1 12 4 ia.erreurs=1
+labo/eq_alpine-IA05 IA 1 12 4 ia.erreurs=0.5,labo.exempter=0
+labo/eq_alpine-EX05 IA 1 12 4 ia.erreurs=0.5
+labo/eq_alpine-IA025 IA 1 12 4 ia.erreurs=0.25,labo.exempter=0
+labo/eq_alpine-EX025 IA 1 12 4 ia.erreurs=0.25
+labo/eq_alpine-SANS IA 1 12 4 ia.erreurs=0
+att/eq_alpine-ATTENTIF-g1 ATTENTIF 1 1 4
+att/eq_alpine-ATTENTIF-g2 ATTENTIF 2 1 4
+att/eq_alpine-ATTENTIF-g3 ATTENTIF 3 1 4
+att/eq_alpine-ATTENTIF-g4 ATTENTIF 4 1 4
+att/eq_alpine-ATTENTIF-g5 ATTENTIF 5 1 4
+att/eq_alpine-ATTENTIF-g6 ATTENTIF 6 1 4
+labo/eq_audi-IA0 IA 1 12 4
+labo/eq_audi-EX1 IA 1 12 4 ia.erreurs=1
+labo/eq_audi-IA05 IA 1 12 4 ia.erreurs=0.5,labo.exempter=0
+labo/eq_audi-EX05 IA 1 12 4 ia.erreurs=0.5
+labo/eq_audi-IA025 IA 1 12 4 ia.erreurs=0.25,labo.exempter=0
+labo/eq_audi-EX025 IA 1 12 4 ia.erreurs=0.25
+labo/eq_audi-SANS IA 1 12 4 ia.erreurs=0
+att/eq_audi-ATTENTIF-g1 ATTENTIF 1 1 4
+att/eq_audi-ATTENTIF-g2 ATTENTIF 2 1 4
+att/eq_audi-ATTENTIF-g3 ATTENTIF 3 1 4
+att/eq_audi-ATTENTIF-g4 ATTENTIF 4 1 4
+att/eq_audi-ATTENTIF-g5 ATTENTIF 5 1 4
+att/eq_audi-ATTENTIF-g6 ATTENTIF 6 1 4
+labo/eq_haas-IA0 IA 1 12 4
+labo/eq_haas-EX1 IA 1 12 4 ia.erreurs=1
+labo/eq_haas-IA05 IA 1 12 4 ia.erreurs=0.5,labo.exempter=0
+labo/eq_haas-EX05 IA 1 12 4 ia.erreurs=0.5
+labo/eq_haas-IA025 IA 1 12 4 ia.erreurs=0.25,labo.exempter=0
+labo/eq_haas-EX025 IA 1 12 4 ia.erreurs=0.25
+labo/eq_haas-SANS IA 1 12 4 ia.erreurs=0
+att/eq_haas-ATTENTIF-g1 ATTENTIF 1 1 4
+att/eq_haas-ATTENTIF-g2 ATTENTIF 2 1 4
+att/eq_haas-ATTENTIF-g3 ATTENTIF 3 1 4
+att/eq_haas-ATTENTIF-g4 ATTENTIF 4 1 4
+att/eq_haas-ATTENTIF-g5 ATTENTIF 5 1 4
+att/eq_haas-ATTENTIF-g6 ATTENTIF 6 1 4

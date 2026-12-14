@@ -2175,3 +2175,8 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Modifié
 - D-328 abandonnée par le porteur : la priorité est d'éviter les dynasties. Le modèle actuel est gardé, avec son prix (écart entre voitures sous 1,5 % une saison sur deux). La fiche reste pour mémoire.
+
+## [Avantage du joueur sur l'IA : mesure et causes] — 14/12/2026
+
+### Ajouté
+- Rapport `docs/rapports/campagne-p13/d309-suite/rapport.md` (D-329) : le joueur attentif fait +36 % face à l'IA en 1.99.3 ; le conseil exact de l'écran Voiture (sans les erreurs du personnel) en explique l'essentiel (+33 %). Cinq leviers proposés, aucun appliqué. Aucun code du jeu modifié.
