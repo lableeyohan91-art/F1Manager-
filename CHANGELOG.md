@@ -2162,3 +2162,11 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### Ajouté
 - Rapport `docs/rapports/grille-serree/rapport.md` (D-327, à discuter) : référence 1.99.3 en 30 graines × 10 saisons, décomposition de l'écart entre voitures saison par saison, onze variantes mesurées. Aucun réglage du jeu changé.
 - Outils de l'étude (`docs/rapports/grille-serree/outils/`) : décomposition de l'indice des voitures, lecture des résultats, comparaison de deux rapports d'équilibrage.
+
+## [Grille trop serrée : décisions et fiche du chantier] — 14/12/2026
+
+### Modifié
+- D-327 tranchée par le porteur : objectif d'écart gardé à 1,5 – 4 % ; le glossaire assume qu'un projet très réussi dépasse la frontière (définitions « Efficacité » et « Frontière »).
+
+### Ajouté
+- Fiche de conception `docs/systemes/fiche-d328-moyens-long-terme.md` (D-328, à valider) : quatre leviers pour que la gestion de l'écurie compte à long terme, objectifs, critique, plan en lots. Aucun code.
