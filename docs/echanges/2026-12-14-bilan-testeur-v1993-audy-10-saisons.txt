@@ -1,0 +1,235 @@
+APEX Manager v1.99.3 – Audy, 10 saisons jouées : recrutement, développement, courses (testeur Claude, 13-14/12/2026)
+
+CE QUI A ÉTÉ FAIT
+- Version testée : v1.99.3 (commit 769c6b4 du 13/12, la plus récente). 25 versions depuis l'audit v1.74 du 09/12.
+- Départ RÉEL du jeu (comme un joueur qui lance une partie) : Audy, Hülkenberg part avec l'ancien team principal, il faut choisir
+  le 2e pilote dans les rapports du directeur sportif (Pourchère, Okon, Schumaker et 2 jeunes). Les audits d'avant partaient sans ce choix.
+- Un « joueur humain réaliste » joue chaque semaine avec les commandes des boutons et seulement ce que l'écran montre :
+  * RECRUTEMENT (nouveau) : pilotes ET personnel repris en main. Choix du 2e pilote sur la note du rapport ; boîte de décisions
+    (contre-propositions, augmentations, demandes de départ, offres de rachat des autres écuries, fins de contrat, postes vacants) ;
+    marché regardé toutes les 4 semaines : il remplace le maillon le plus faible quand la base de données montre nettement mieux
+    (+1,5 point de niveau), à un salaire raisonnable ; il relance une fois si l'écurie annonce un prix acceptable ; il fait observer
+    2 pilotes par son recruteur chaque printemps ; binômes pilote-ingénieur.
+  * DÉVELOPPEMENT : recherche, conception, soufflerie, fabrication, casses, moteurs. Évolution ambitieuse SEULEMENT quand l'écran
+    la dit « plus rentable » (c'est ce que ferait un joueur qui lit l'écran).
+  * COURSES : les 800 Grands Prix en « Jouer la course », ordres tour par tour (mêmes règles que l'audit v1.74, panneau de duel compris).
+    Chaque course est comparée à elle-même : simulée, menée par l'IA, jouée sans rien toucher, et jouée sans chaque famille d'ordres.
+  * Il n'est pas parfait exprès : il ne suit l'avis de l'équipe sur les fins de contrat que 3 fois sur 4 (personnel), décide seul pour
+    ses pilotes, prend parfois la 2e meilleure pièce (1 fois sur 5), suit le conseil de soufflerie 7 fois sur 10, garde 1,5 M€ pour
+    les casses.
+- 4 parties (graines 7, 11, 23, 31) × 10 saisons (2027-2036) = 40 saisons, 800 GP joués.
+- Références sur les mêmes graines : (R1) tout délégué, courses simulées ; (R2) mon jeu avec recrutement, courses simulées ;
+  (R3) mon jeu SANS recrutement (pilotes et personnel délégués), courses simulées.
+- Batterie développement comme en v1.74 (6 graines × 10 saisons, ancien départ) : délégué au DT, suit l'assistant, mon jeu réfléchi,
+  tout en ambitieuse. Plus des traces pas à pas pour chaque anomalie.
+- Limites : le joueur est un script (règles fixes) ; qualifications laissées au stratège ; installations, sponsors et académie laissés
+  à l'équipe. 4 graines seulement : les parties divergent très vite (un pilote qui prend sa retraite, une pièce ratée…), d'une graine
+  à l'autre le total va de 872 à 3 039 points. Les écarts de moins de ~300 points sur 10 saisons entre deux façons de jouer ne sont
+  pas significatifs. Les mesures course par course (même course rejouée) sont, elles, fiables.
+- Mon script a eu deux défauts que j'ai corrigés en route (3 passages au total) : il recrutait un pilote en janvier avant de
+  décider de la prolongation du pilote en place, et il oubliait une 2e fin de contrat après une prolongation. Les chiffres ci-dessous
+  viennent du 3e passage, sans ces défauts.
+
+VERDICT EN UNE PHRASE
+La progression est réelle et agréable : un joueur appliqué emmène Audy de la 10e place à la 3e-4e en moyenne, avec des victoires dès
+la 4e saison et 4 titres constructeurs sur 40 saisons, quand la même écurie tout déléguée reste 8e et ne gagne jamais de titre.
+Mais trois problèmes de fond restent : (1) l'évolution ambitieuse écrase toujours tout, encore plus qu'en v1.74, et l'écran dit
+« moins rentable » la plupart des années ; (2) jouer les courses ne bat presque plus l'IA (+3 % de points, objectif du porteur +10 %) ;
+(3) un pilote signé tôt dans l'année peut annoncer sa retraite en juin et le contrat s'annule (2 parties sur 4, 3 sur 4 au
+passage précédent).
+
+====================================================================
+0. CE QUI EST CORRIGÉ DEPUIS LA v1.74 (vérifié)
+✔ Objectif du nouveau propriétaire : borné au nombre d'écuries dans le code (crises.ts l. 168) ; aucun objectif au-delà de 11e vu.
+✔ Effet prévu d'une évolution normale juste : obtenu / annoncé ×0,93 dans la campagne, ×0,95 dans la batterie (aéro ×0,92,
+  châssis et suspensions ×1,07). En v1.74 l'aéro ne rendait que ×0,68.
+✔ Panneau de duel : le choix reste valable pendant le duel. 18 ordres de panneau par course (37 en v1.74) pour un gain presque
+  identique (+0,24 place par course-pilote contre +0,32). Une course jouée sérieusement : 51 ordres (68 en v1.74).
+✔ Plan recommandé : c'est le plus rapide affiché 7 fois sur 10 (5 fois sur 10 en v1.74), et quand ce n'est pas le cas l'écran dit
+  pourquoi. Quand il diffère, l'écart affiché n'est plus que d'1 seconde en moyenne.
+✔ Assistant : le joueur qui le suit est renvoyé 2 fois sur 6 (6 fois sur 12 en v1.74). Mieux, mais c'est toujours le seul profil
+  renvoyé (voir 3c).
+✔ Budget de pièces : le pire cas est passé de −5 M€ à −3,9 M€, et une alerte prévient maintenant (voir 5c : ce n'est pas fini).
+✔ Programme de compréhension : l'écran explique le choix « cette saison ou la suivante ». Mon joueur ne l'a pris que quand le retard
+  était gros en début d'année (9 fois en 40 saisons) : pas d'effet mesurable, comme le dit le développeur (bilan nul sur 2 saisons).
+
+====================================================================
+1. LA PROGRESSION D'AUDY, SAISON PAR SAISON
+
+1a. Moyenne des 4 parties (rang au championnat constructeurs / points / rang moyen de la voiture)
+Saison         2027  2028  2029  2030  2031  2032  2033  2034  2035  2036
+Rang            9,5   6,5   6,5   5,0   3,5   4,8   6,3   3,0   3,8   5,5
+Points           14   101   129   211   308   223   195   312   334   240
+Voiture         8,4   6,4   5,9   5,6   4,0   4,7   4,5   3,5   4,1   5,4
+Tout délégué (R1, mêmes graines) :
+Rang           10,3   9,0   9,5   8,3   7,5   7,0   8,5   5,8   7,5   8,0
+Points            4    35    45    97   115    90    52   148   118    98
+
+Total sur 10 saisons : joueur 2 066 points en moyenne (872 à 3 039), 21 victoires, 66 podiums, 4 titres (1 + 3) ;
+tout délégué 801 points (382 à 1 122), 6 victoires, aucun titre. Le joueur fait 2,6 fois mieux que la délégation.
+Les creux de 2032-2033 et 2036 sont les années qui précèdent ou suivent une réforme : la recherche sur le futur règlement prend
+des emplacements de conception, et une réforme peut faire retomber la voiture (graine 11 : 11e en 2033 et en 2036).
+
+1b. La partie principale (graine 7, comme les audits précédents)
+- 2027 : Okon, 1er choix du rapport (« excellente recrue »), refuse : « veut devenir champion, écurie peu compétitive ». Pourchère
+  signe (6 M€). 10e, 13 points. Été : je recrute pour 2028 le directeur technique Alison (15,7 au lieu de 13,8) et un responsable
+  aéro à 15,3 (au lieu de 13,3). Offres de rachat pour mes deux pilotes et mon chef des stands (je refuse tout).
+- 2028 : 8e, 53 points ; voiture 10e → 5e en cours de saison. Bottas signé pour 2029.
+- 2029 : 6e, 184 points, 3 podiums, voiture 3e-4e.
+- 2030 : 3e, 293 points, 3 victoires (Bortoletto 2, Richter 1).
+- 2031 : 5e. Russell signé en février pour 2032 annonce sa retraite en juin : contrat annulé (voir 5a). Albon et Schumaker à la place.
+- 2032 : 5e. 2033 : 7e (réforme). 2034 : 3e, voiture la plus rapide (1,6), 3 victoires. 2035 : 4e. 2036 : 6e.
+- Personnel début → fin : directeur technique 13,8 → 16,9 ; aéro 13,3 → 18,7 ; conception 12,8 → 16,1 ; directeur sportif
+  14,5 → 17,2 ; chef des stands 13,0 → 17,6.
+- Les 3 autres parties : graine 31, 10e → 2e en 2030, titres 2031, 2034, 2035 ; graine 23, 7e → 2e en 2034 et titre 2035 ;
+  graine 11, la plus difficile : jamais mieux que 5e, retombée 11e en 2033 et 2036 (mes pilotes Strol et Schumaker trop faibles,
+  trésorerie tombée à 66 M€ qui m'a limité au marché).
+
+Ressenti de joueur : la remontée est bien dosée (2 saisons pour sortir du fond, victoires en saison 4), les réformes rebattent les
+cartes, et on sent l'effet de son personnel. Ce qui gâche : l'astuce ambitieuse (3a), la retraite qui annule une signature (5a),
+et la quantité de demandes bloquantes du marché (2c).
+
+====================================================================
+2. RECRUTEMENT (nouveau dans cet audit)
+
+2a. Ce que le recrutement à la main rapporte
+- Même jeu, courses simulées, avec ou sans recrutement à la main (R2 contre R3) : 2 026 points contre 1 794 (+13 %), mieux dans
+  3 parties sur 4. Gain réel mais modeste, et dans le bruit des graines.
+- Le personnel monte plus vite à la main : directeur technique 15,1 dès la fin de 2027 (13,8 délégué), 17,1 en fin de partie (16,3).
+  Mais l'équipe déléguée recrute aussi correctement : elle rattrape en 4 à 5 saisons.
+- Pour comparer : développer soi-même la voiture (R3 contre R1) fait passer de 801 à 1 794 points (×2,2). Le développement pèse donc
+  beaucoup plus lourd que le recrutement. Ce n'est pas forcément un défaut, mais un joueur qui passe du temps sur le marché doit le
+  sentir davantage : aujourd'hui le levier est réel mais discret.
+- Volume sur 10 saisons (par partie) : 43 à 45 offres, 18 à 22 signatures, 16 à 25 refus, 26 à 36 prolongations, 14 à 18 personnes
+  laissées partir, 17 à 20 missions d'observation. Mes offres au prix affiché (« valeur ») sont acceptées environ une fois sur deux ;
+  le refus le plus fréquent est « a prolongé avec son écurie » (6 à 10 par partie).
+
+2b. Ce qui marche bien
++ Les rapports du directeur sportif au départ : clairs, avec une note et des « pour / contre ». Le choix du 2e pilote est un vrai choix.
++ La base de données suffit pour trouver mieux, les prix annoncés par les écuries (« son prix : environ 10 M€ ») sont lisibles.
++ L'avis de l'équipe sur les fins de contrat est sensé (je l'ai suivi 75 % du temps sans regret visible).
++ Les reconversions donnent de la vie : Carlos Sainz finit directeur sportif d'Audy en 2037 (graine 7).
+
+2c. Ce qui ne va pas
+- Rapports trompeurs au départ : le pilote le mieux noté refuse aussitôt (« veut devenir champion, écurie peu compétitive ») dans
+  2 parties sur 4 : Okon, présenté comme « excellente recrue, tout de suite » (graine 7) ; Pourchère puis Schumaker (graine 31), si
+  bien qu'Audy part avec le jeune Mori (niveau 13). Le rapport devrait avertir (« ambitieux : refusera une écurie du fond »), sinon
+  le premier choix du tutoriel est un échec sans explication.
+- Trop de demandes bloquantes : 4 à 15 offres de rachat de mes pilotes et cadres par partie, chacune bloque le temps. Les mêmes
+  petites demandes d'augmentation reviennent : un pilote de réserve à 0,2 M€ l'a demandée 4 fois, un chef des stands 5 fois, à chaque fois
+  bloquante. Après un refus, une personne ne devrait pas redemander avant la saison suivante, et les petites sommes pourraient passer
+  par l'équipe.
+- La boîte affiche « Une place à pourvoir l'an prochain : pilote titulaire » dès janvier pour un pilote dont le contrat se termine,
+  même si on compte le prolonger. Un joueur pressé recrute alors en double (c'est l'erreur qu'a faite mon 1er script). Il faudrait
+  écrire « à pourvoir si vous ne prolongez pas X » tant que la fin de contrat n'est pas décidée.
+- La trésorerie ne sert presque à rien : fin de partie, Audy a 120 à 375 M€ en banque (tout délégué : 145 à 240 M€). Sous le
+  plafond, l'argent n'a pas d'usage, sauf les salaires des pilotes. Un joueur qui gagne ne sait pas quoi faire de son argent.
+
+====================================================================
+3. DÉVELOPPEMENT
+
+3a. L'ÉVOLUTION AMBITIEUSE GAGNE TOUJOURS, ENCORE PLUS QU'AVANT (problème n° 1, non résolu)
+Batterie (6 graines × 10 saisons, points cumulés d'Audy) :
+  Délégué au DT 848 · Suit l'assistant 493 · Mon jeu réfléchi 578 · Tout en ambitieuse 1 424
+- Tout en ambitieuse bat mon jeu réfléchi de +846 points, 6 graines sur 6 (v1.74 : +351, 10 sur 12). Elle bat aussi le délégué
+  5 fois sur 6. Le délégué bat toujours le joueur réfléchi (+270, 4 sur 6).
+- La correction D-317 a rendu l'annonce juste PAR PIÈCE, mais a relevé la réussite à ×3,5 en règlement neuf : résultat, la stratégie
+  « tout ambitieux » a gagné encore plus.
+- Pourtant l'écran dit « moins rentable » la plupart du temps : dans ma campagne, l'espérance moyenne affichée est sous ×2 (donc
+  « moins rentable » pour 2 fois plus de temps) 6 années sur 10 (×1,3 à ×1,8 en 2028, 2029, 2030, 2032, 2033, 2035). Le joueur qui lit l'écran ne prend l'ambitieuse
+  qu'1 projet sur 4 (149 sur 550).
+- Pourquoi l'écran trompe encore : il compare par semaine de conception, alors que le vrai goulot est le budget de pièces (une
+  ambitieuse = 1 seule fabrication pour un gros gain ; deux normales = deux fabrications) et les emplacements. Et un gain ×3,5 sur
+  l'écart à la meilleure pièce vaut plus que deux petits gains successifs dont le 2e part d'une pièce déjà améliorée. En fin de
+  compte, sur 10 saisons, JX monte 1,4 fois plus de gain total que J, et la voiture finit 2e-3e au lieu de 5e-6e.
+- À faire : comparer sur le gain réel d'une saison (fabrication et emplacements compris), ou baisser le multiplicateur. Tant que ce
+  n'est pas fait, le meilleur conseil du jeu reste « ignore l'écran, mets tout en ambitieux ».
+
+3b. Le reste du développement
+- Le développement du joueur pèse lourd (×2,2 contre la délégation à recrutement égal, voir 2a) : c'est une bonne nouvelle, le
+  joueur appliqué est récompensé.
+- Recherche : utile surtout avant une réforme (les parties où la voiture retombe sont celles où une réforme tombe).
+- 1 projet sur 5 de mon joueur était la 2e meilleure pièce : aucun effet visible. Bon signe : le jeu n'exige pas la perfection.
+
+3c. Assistant
+- Renvoyé 2 fois sur 6 (2033 et 2034), après les mêmes enchaînements qu'en v1.74 (réforme mal préparée, 2 saisons sous l'objectif).
+  Mieux, mais c'est toujours le seul profil renvoyé, et il fait 85 points de moins que le joueur réfléchi.
+
+====================================================================
+4. COURSES (800 GP joués, place moyenne par course-pilote)
+                               v1.99.3          v1.74
+Jouer la course sans rien      11,77 (6 887 pts)  16,58
+Simuler                        11,44 (7 208 pts)  16,46
+L'IA mène la course            10,83 (8 038 pts)  16,14
+Joué activement                10,78 (8 277 pts)  15,84
+(Les places sont plus basses qu'en v1.74 parce qu'Audy devient une écurie de tête.)
+
+- Jouer rapporte 1,0 place par course sur « sans rien toucher » et 0,66 sur « simuler » (+15 % de points).
+- MAIS contre l'IA : +0,05 place seulement, +3 % de points (v1.74 : +0,30 place, +6 %). L'objectif du porteur (D-307 : le joueur
+  attentif marque environ 10 % de plus que l'IA) n'est pas atteint, et l'écart a diminué. En 2029, 2031, 2033 et 2036 l'IA a même fait
+  mieux que moi. Un joueur qui joue 51 ordres par course pour faire aussi bien que le bouton « IA » finit par se demander à quoi bon.
+- Handicap en course simulée : simuler fait 0,61 place de moins que l'IA (0,32 en v1.74). Le porteur a choisi de le laisser (D-272),
+  mais il a doublé : un joueur qui simule perd 10 % de points sans le savoir.
+
+Ce qui rapporte (place gagnée par course-pilote, quand l'ordre a servi ; mesure par retrait de l'ordre) :
++ Changer de pneus quand la météo tourne : +4,4 places (65 GP). La décision la plus forte du jeu.
++ Avancer l'arrêt après la falaise : +0,45. Neutralisations (voiture de sécurité, VSC) : +0,29 (390 points sur 40 saisons).
++ Panneau de duel : +0,24 ; consignes de duel : +0,24.
++ Choisir le plan le plus rapide affiché : +1,3 place quand on change de plan (305 GP), mais cette mesure exagère : les ordres suivants
+  ont été pensés pour le plan choisi. À prendre comme « ça compte », pas comme une valeur exacte.
+- Allure dans le dernier relais : +0,07 : presque rien. Batterie et carburant : non remesurés ici (≈ 0 en v1.74).
+
+====================================================================
+5. BUGS ET ANOMALIES
+5a. RETRAITE APRÈS SIGNATURE (nouveau, important pour le joueur)
+- Dans 2 parties sur 4 (3 sur 4 au passage précédent), un pilote signé en février pour la saison suivante annonce sa retraite en juin
+  (semaine 24) et le contrat est annulé : Russell à 33 ans (graine 7), Sainz à 37 (graine 23), et Albon à 35 (graine 11, passage
+  précédent), tous en 2031. Entre-temps, les autres cibles
+  ont signé ailleurs.
+- Cause : le marché est ouvert toute l'année (MERCATO.ouvertToutLAnnee) mais les retraites s'annoncent en semaine 24
+  (ANNONCE_RETRAITE, carriere/index.ts ~l. 160) et annulent les contrats signés. Le joueur n'a aucun signe du risque sur la fiche ou
+  dans l'offre.
+- À faire : un pilote qui accepte un contrat pour la saison suivante ne prend pas sa retraite cette année-là (ou décide avant de
+  signer), ou au minimum la fiche affiche « risque de retraite » au-delà de 32 ans.
+
+5b. CASSES NON RÉPARABLES FAUTE DE BUDGET
+- Dans 2 parties sur 4, la fabrication d'une pièce cassée est refusée pendant des semaines : « Le budget de développement de l'année
+  ne couvre pas cette fabrication » (37 refus en graine 11, 10 en graine 7). La voiture roule avec une pièce réparée en urgence.
+  La réserve pour les casses ne suffit pas en fin de saison.
+
+5c. BUDGET DE PIÈCES TOUJOURS NÉGATIF EN FIN D'ANNÉE (amélioré, pas réglé)
+- 15 saisons sur 40 de ma campagne finissent sous zéro (jusqu'à −3,1 M€). Batterie : mon jeu 29/60, assistant 18/60, et même le
+  directeur technique délégué 12/60 (pire −1,6 M€).
+- Trace (graine 4, 2028) : budget libre 0,3 M€ en semaine 47, puis 5 éléments moteur / électrique / boîte qui CASSENT entre les
+  semaines 46 et 49, remplacés hors quota (0,3 à 1 M€ chacun) : −3,1 M€. Ce n'est plus le bug de la v1.74, ce sont les casses
+  mécaniques de fin de saison payées même budget vide (D-320). L'alerte existe, mais si le DT de l'IA lui-même finit dans le rouge,
+  le joueur n'a pas de vraie parade. À faire : que la réserve pour les casses couvre aussi les moteurs, ou que ces casses soient
+  prises sur la trésorerie (qui déborde, voir 2c).
+
+5d. TEXTE FAUX DANS LE BILAN DU PROPRIÉTAIRE
+- « Objectif du propriétaire atteint (2e) : la première place est gardée. » (graine 31, 2033 : objectif 3e, fini 2e).
+- Cause : economie/index.ts l. 468, la phrase « la première place est gardée » sert pour tout objectif atteint sans bonus, pas
+  seulement pour le champion qui garde son titre. Une ligne à corriger.
+
+5e. DIVERS
+- Les rapports de départ restent consultables, mais l'offre à Okon ne prévient pas du refus probable (voir 2c).
+- Demandes répétées d'augmentation et de rachat, toutes bloquantes (voir 2c).
+
+====================================================================
+6. PISTES, DANS L'ORDRE
+1. Ambitieuse : comparer sur le gain réel d'une saison (fabrication et emplacements compris) ou baisser le multiplicateur de
+   réussite. Aujourd'hui « tout en ambitieuse » fait 2,5 fois les points du joueur qui suit l'écran.
+2. Retraite après signature : bloquer la retraite d'un pilote qui vient de signer, ou afficher le risque. 2 à 3 parties sur 4 touchées.
+3. Course jouée contre l'IA : +3 % seulement (objectif +10 %). Trouver ce qui récompense le joueur attentif (conseils plus fins,
+   météo et voiture de sécurité mieux mises en avant : ce sont les deux décisions qui paient vraiment).
+4. Casses et budget de fin d'année : que la réserve couvre les moteurs, ou payer ces casses sur la trésorerie.
+5. Rapports de recrutement : avertir quand un pilote refusera une écurie peu compétitive.
+6. Moins de demandes bloquantes : pas de nouvelle demande d'augmentation avant la saison suivante après un refus, petites sommes
+   laissées à l'équipe, offres de rachat regroupées.
+7. « Place à pourvoir » : ne pas l'annoncer tant que la fin de contrat en place n'est pas décidée.
+8. Texte du bilan du propriétaire (5d) : une ligne.
+9. Trésorerie qui déborde : lui donner un usage (installations, académie, primes…) ou la faire peser dans les objectifs.
+10. Handicap en course simulée : passé de 0,3 à 0,6 place ; à revoir même si le choix « on laisse » tient toujours.
+
+Fichiers : apex-audit/v199/ (campagne.mts = joueur réaliste ; commun2.mts = départ réel ; dev74.mts = batterie ; analyse.mjs ;
+analyse-H.txt et analyse-dev.txt = résultats bruts ; resultats.tar.gz = toutes les parties en JSON, y compris les références).

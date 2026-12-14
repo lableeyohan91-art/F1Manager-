@@ -194,6 +194,19 @@ describe('Audit — phases 6 et 7', () => {
     while (m.date.semaine !== 50) moteur.avancer(m, 1);
     expect(pilote.statut).toBe('retraite');
   });
+
+  it('D-330 : un pilote qui a signé pour la saison suivante n’annonce pas sa retraite en juin', async () => {
+    const { annoncerRetraites } = await import('../src/engine');
+    const m = sc.creerMonde(22);
+    const pilote = (Object.values(table(m, TABLES.personnes)) as unknown as { id: string; poste: string; statut: string; ecurie: string; anneeNaissance: number; carriere?: unknown; retraiteAnnoncee?: number }[])
+      .find((p) => p.poste === 'pilote_titulaire' && p.statut === 'actif' && p.carriere)!;
+    pilote.anneeNaissance = m.date.annee - 80; // retraite certaine sans la protection
+    const a = m.date.annee;
+    table(m, TABLES.contrats)['ctr_d330'] = { id: 'ctr_d330', personne: pilote.id, organisation: pilote.ecurie, type: 'emploi', poste: 'pilote_titulaire', debut: a + 1, fin: a + 2, salaireMEUR: 1, clauses: {}, statut: 'signe', verification: 'test' } as never;
+    annoncerRetraites(m);
+    expect(pilote.retraiteAnnoncee).toBeUndefined();
+    expect((table(m, TABLES.contrats)['ctr_d330'] as unknown as { statut: string }).statut).toBe('signe');
+  });
 });
 
 describe('Audit — phases 10 et 11', () => {

@@ -2183,3 +2183,12 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Modifié
 - D-329 tranchée par le porteur : on ne change rien. L'avantage du joueur attentif (environ +36 %) est assumé ; le point ouvert D-309 est clos.
+
+## [Deux bugs de l'audit v1.99.3, version 1.99.4] — 14/12/2026
+
+### Corrigé
+- Un pilote qui a signé pour la saison suivante n'annonce plus sa retraite en juin : son contrat n'est plus annulé (D-330, audit 5a). Test ajouté.
+- Bilan du propriétaire : « la première place est gardée » ne s'affiche plus pour une écurie 2e ou 3e qui atteint son objectif (D-330, audit 5d).
+
+### Ajouté
+- Audit du testeur v1.99.3 rangé dans `docs/echanges/` ; outil `tools/banc-ambitieuse-projets.mts` (banc de l'évolution ambitieuse projet par projet).

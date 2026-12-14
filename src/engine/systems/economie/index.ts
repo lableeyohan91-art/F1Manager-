@@ -465,7 +465,9 @@ function objectifProprietaire(monde: Monde, e: Ecurie, fi: Finances): void {
       type: 'proprietaire.objectif_bilan', acteurs: [{ id: p.id, role: 'auteur' }, { id: e.id, role: 'ecurie' }], importance: 2, visibilite: 'prive',
       contexte: { objectif: o.place, rang, atteint },
       texte: atteint && fi.bonusApport?.annee === monde.date.annee ? `Objectif du propriétaire atteint (${rang}e, objectif ${o.place}e) : son apport augmente de ${Math.round(100 * OBJECTIF_PROPRIETAIRE.bonusApport)} % cette saison.`
-        : atteint ? `Objectif du propriétaire atteint (${rang}e) : la première place est gardée.` : `Objectif du propriétaire manqué (${rang}e, objectif ${o.place}e).`,
+        // D-330 (audit v1.99.3, 5d) : « la première place est gardée » seulement pour le champion qui devait le rester.
+        : atteint && rang === 1 && o.place === 1 ? `Objectif du propriétaire atteint (1re) : la première place est gardée.`
+        : atteint ? `Objectif du propriétaire atteint (${rang}e, objectif ${o.place}e).` : `Objectif du propriétaire manqué (${rang}e, objectif ${o.place}e).`,
     });
   }
   // D-215 (avarice, D) : l'objectif ne descend jamais sous le rang que permettent les moyens de l'écurie (fin de l'objectif qui suit les échecs).

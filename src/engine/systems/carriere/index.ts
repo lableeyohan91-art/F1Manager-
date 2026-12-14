@@ -159,6 +159,9 @@ export function annoncerRetraites(monde: Monde): void {
   const annee = monde.date.annee;
   for (const p of personnes(monde)) {
     if (!estPilote(p) || p.statut !== 'actif' || p.retraiteAnnoncee !== undefined || p.joueur) continue;
+    // D-330 (audit v1.99.3, 5a) : depuis le marché ouvert toute l'année (D-187), un pilote peut avoir signé pour la suite avant juin.
+    // Il a choisi de continuer : pas d'annonce cette année (seule la petite chance de retraite surprise de fin de saison demeure).
+    if (contratsSignes(monde, p).length) continue;
     if (!tirageLocal(monde, 'carriere.annonce', p.id, annee).chance(probabiliteRetraite(monde, p))) continue;
     p.retraiteAnnoncee = annee;
     const t = titres(monde, p);
