@@ -2192,3 +2192,8 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Ajouté
 - Audit du testeur v1.99.3 rangé dans `docs/echanges/` ; outil `tools/banc-ambitieuse-projets.mts` (banc de l'évolution ambitieuse projet par projet).
+
+## [Étude de l'évolution ambitieuse (D-330)] — 14/12/2026
+
+### Ajouté
+- Rapport `docs/rapports/d330-ambitieuse/rapport.md` : « toujours ambitieux » rapporte 39 % de points de plus que le choix de l'IA ; causes (réussite qui dépasse la frontière, échec sans perte) ; trois leviers essayés en laboratoire, aucun suffisant ; pistes A à E soumises au porteur. Données et outils dans le même dossier. Aucun réglage changé.

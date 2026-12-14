@@ -1,0 +1,8 @@
+amb/ref normales 2892 gain/100j 4.42  gain/M€ 1.30
+amb/ref ambitieuses 2663 gain/100j 4.73  gain/M€ 1.40
+amb/var/G25 normales 3496 gain/100j 3.83  gain/M€ 1.12
+amb/var/G25 ambitieuses 2701 gain/100j 2.66  gain/M€ 0.79
+amb/var/G2 normales 3780 gain/100j 3.32  gain/M€ 0.97
+amb/var/G2 ambitieuses 2601 gain/100j 2.33  gain/M€ 0.68
+amb/var/CAP normales 2760 gain/100j 3.20  gain/M€ 0.93
+amb/var/CAP ambitieuses 2682 gain/100j 2.66  gain/M€ 0.78

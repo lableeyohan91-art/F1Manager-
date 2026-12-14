@@ -1,0 +1,13 @@
+diff --git a/src/engine/systems/monoplaces/conception.ts b/src/engine/systems/monoplaces/conception.ts
+index 3a9ad2d..184939f 100644
+--- a/src/engine/systems/monoplaces/conception.ts
++++ b/src/engine/systems/monoplaces/conception.ts
+@@ -556,6 +556,8 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
+   // fois plus d'heures et la réussite valait × 2,4 au lieu du multiplicateur annoncé).
+   const gain = q * Math.max(0, (p.cibleLancement ?? cibleProjet(monde, e, type)) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, (p.heures ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1));
+   p.efficacite = r2(base + gain + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)));
++  // VARIANTE DE LABORATOIRE (D-330, non validée) : une ambitieuse réussie ne dépasse pas la cible visée au lancement.
++  if (p.ambitieux && parametre(monde, 'labo.plafondCible', 0) > 0) { const c = p.cibleLancement ?? cibleProjet(monde, e, type); if (p.efficacite > c) p.efficacite = r2(Math.max(base, c)); }
+   // Phase 12b, expertise : la conception et les essais font gagner du savoir propre au règlement dans les domaines de la pièce.
+   apprendre(monde, e.id, type, r?.id, p.joursTotal + SOUFFLERIE.joursParHeure * (p.heures ?? 0) + SOUFFLERIE.joursParUniteCfd * (p.cfd ?? 0));
+   if (p.echec) {
