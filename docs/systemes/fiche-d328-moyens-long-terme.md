@@ -1,6 +1,6 @@
 # Fiche de conception D-328 : que les moyens comptent à long terme
 
-Statut : **proposition, à valider par le porteur**. Aucun code avant validation (CLAUDE.md). Suite de l'étude D-327 (`docs/rapports/grille-serree/rapport.md`).
+Statut : **ABANDONNÉE** (porteur, 14/12 : « Non, la priorité, c'est bien d'éviter les dynasties », puis « Abandonner D-328 »). Fiche conservée pour mémoire ; aucun code écrit. Suite de l'étude D-327 (`docs/rapports/grille-serree/rapport.md`).
 
 Porteur (14/12) :
 - « oui » au chantier, et fiche de conception maintenant ;

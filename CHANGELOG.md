@@ -2170,3 +2170,8 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Ajouté
 - Fiche de conception `docs/systemes/fiche-d328-moyens-long-terme.md` (D-328, à valider) : quatre leviers pour que la gestion de l'écurie compte à long terme, objectifs, critique, plan en lots. Aucun code.
+
+## [Chantier « que les moyens comptent » abandonné] — 14/12/2026
+
+### Modifié
+- D-328 abandonnée par le porteur : la priorité est d'éviter les dynasties. Le modèle actuel est gardé, avec son prix (écart entre voitures sous 1,5 % une saison sur deux). La fiche reste pour mémoire.
