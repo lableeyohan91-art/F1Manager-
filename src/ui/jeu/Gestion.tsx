@@ -164,18 +164,20 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
   const [part, setPart] = useState('0.2');
   const [vue, setVue] = useState<'voiture' | 'projets' | 'nouveau' | 'fabrication' | 'avenir'>('voiture');
   const [piece, setPiece] = useState<TypePiece | undefined>(undefined);
+  // Porteur (15/12) : « Nouveau projet » s'ouvre sur deux portes, conception (cette saison) ou recherche (l'avenir).
+  const [porte, setPorte] = useState<'conception' | 'recherche' | null>(null);
   const futurs = (Object.values(table(m, TABLES.reglements)) as unknown as { id: string; statut: string; orientation: string; debut: number; connuPar?: string[] }[])
     .filter((r) => r.statut === 'propose' || r.statut === 'annonce' || (r.statut === 'brouillon' && (r.connuPar ?? []).includes(e.id)));
   // Refonte du 30/11 (fiche-onglet-technique.md) : 4 sous-onglets ; la livrée passe dans Réglages, l'équipe des stands dans Équipe,
   // les installations et effectifs dans Finances.
-  const ouvrirPiece = (t: TypePiece) => { setPiece(t); setVue('nouveau'); };
+  const ouvrirPiece = (t: TypePiece) => { setPiece(t); setPorte('conception'); setVue('nouveau'); };
   return (
     <>
       {msg && <div class="carte retour" role="status">{msg}</div>}
       <DilemmesTechniques partie={partie} nav={nav} />
       <div class="onglets tech-onglets">
-        {([['voiture', '🏎️ Voiture'], ['projets', `🔧 Projets en cours (${projets(m, e.id).length})`], ['nouveau', '＋ Nouveau projet'], ['fabrication', '🏭 Fabrication'], ['avenir', '🔬 Recherche et avenir']] as const).map(([v, l]) => (
-          <button key={v} data-visite={`tech-${v}`} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => { setVue(v); if (v === 'nouveau') setPiece(undefined); }}>{l}</button>
+        {([['voiture', '🏎️ Voiture'], ['projets', `🔧 Projets en cours (${projets(m, e.id).length})`], ['nouveau', '＋ Nouveau projet'], ['fabrication', '🏭 Fabrication'], ['avenir', '🔭 Avenir']] as const).map(([v, l]) => (
+          <button key={v} data-visite={`tech-${v}`} class={`btn ${vue === v ? 'actif' : ''}`} onClick={() => { setVue(v); if (v === 'nouveau') { setPiece(undefined); setPorte(null); } }}>{l}</button>
         ))}
       </div>
       {vue === 'voiture' && (
@@ -186,8 +188,21 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
           <CarteCircuits partie={partie} />
         </>
       )}
-      {vue === 'projets' && <ProjetsEnCours partie={partie} nav={nav} nouveau={() => { setPiece(undefined); setVue('nouveau'); }} />}
-      {vue === 'nouveau' && <NouveauProjet key={piece ?? 'aucune'} partie={partie} nav={nav} pieceInitiale={piece} fini={() => setVue('projets')} allerRecherche={() => setVue('avenir')} />}
+      {vue === 'projets' && <ProjetsEnCours partie={partie} nav={nav} nouveau={() => { setPiece(undefined); setPorte(null); setVue('nouveau'); }} />}
+      {vue === 'nouveau' && porte === null && (
+        <div class="portes-projet">
+          <button class="carte porte-projet" data-visite="porte-conception" onClick={() => setPorte('conception')}>
+            <strong>🔧 Concevoir une pièce</strong>
+            <span>Pour cette saison : nos ingénieurs redessinent une pièce de la voiture actuelle, puis on la fabrique.</span>
+          </button>
+          <button class="carte porte-projet" data-visite="porte-recherche" onClick={() => setPorte('recherche')}>
+            <strong>🔬 Rechercher</strong>
+            <span>Pour l'avenir : relever notre plafond dès la saison prochaine, ou préparer un nouveau règlement quand il est annoncé. Rien ne change sur la voiture actuelle.</span>
+          </button>
+        </div>
+      )}
+      {vue === 'nouveau' && porte === 'conception' && <NouveauProjet key={piece ?? 'aucune'} partie={partie} nav={nav} pieceInitiale={piece} fini={() => setVue('projets')} />}
+      {vue === 'nouveau' && porte === 'recherche' && <ProjetsRecherche partie={partie} nav={nav} />}
       {vue === 'fabrication' && <AtelierFabrication partie={partie} nav={nav} />}
       {vue === 'avenir' && (
         <>
@@ -208,7 +223,7 @@ export function EcranTechnique({ partie, nav }: { partie: Partie; nav: Navigatio
           ))}
         </ul>
       </div>
-          <ProjetsRecherche partie={partie} nav={nav} />
+          <p class="muted petit">Pour lancer une recherche : « Nouveau projet » → « Rechercher ».</p>
         </>
       )}
     </>

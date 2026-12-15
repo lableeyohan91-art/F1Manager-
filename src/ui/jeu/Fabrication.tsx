@@ -171,7 +171,7 @@ export function ConseilRecherche({ partie, aller }: { partie: Partie; aller?: ()
       <h3>🔬 Conseil de votre directeur technique : la recherche</h3>
       {c.reforme
         ? <p>Un <strong>nouveau règlement</strong> entre en vigueur en {c.reforme.debut} : la voiture actuelle ne servira plus. Sans recherche, la voiture de {c.reforme.debut} repartira de loin, et le conseil vous jugera sur ses résultats.</p>
-        : <p>La recherche prépare la voiture de {m.date.annee + 1}.</p>}
+        : <p>La recherche relève notre <strong>plafond</strong> : le niveau maximum que nos pièces peuvent atteindre dans le règlement actuel. Elle compte dès {m.date.annee + 1} : la voiture neuve de l'hiver en profite, puis chaque projet de conception vise plus haut.</p>}
       <p>En ce moment, il consacrerait <strong>{c.parPole} projet{c.parPole > 1 ? 's' : ''} de recherche par pôle</strong> (c'est ce que font les écuries de l'IA). Vous en avez : aéro {a}, conception {k}.{c.pieces.length ? ` Pièces les plus touchées par la réforme : ${c.pieces.slice(0, 3).map((t) => PIECES[t].libelle.toLowerCase()).join(', ')}.` : ''}</p>
       {!manque && <p class="muted petit">Vous suivez son conseil.</p>}
       {aller && manque && <button class="btn" onClick={aller}>Aller à la recherche</button>}
@@ -206,7 +206,7 @@ export function ProjetsRecherche({ partie, nav }: { partie: Partie; nav: Navigat
         return <p key={pole} class="petit">Pôle {pole === 'aero' ? 'aérodynamique' : 'conception'} : {liste.length} / {emplacements(m, e.id, pole)} emplacements occupés, dont {liste.filter((p) => p.recherche).length} en recherche.</p>;
       })}
       <label class="champ">Horizon <select value={horizon} onChange={(v) => setHorizon((v.target as HTMLSelectElement).value)}>
-        <option value="suivante">Saison suivante (voiture {m.date.annee + 1})</option>
+        <option value="suivante">Relever notre plafond (dès {m.date.annee + 1}, règlement actuel)</option>
         {futurs.map((r) => <option key={r.id} value={r.id}>Règlement {r.debut} ({r.statut === 'annonce' ? 'annoncé' : 'proposé'})</option>)}
       </select></label>
       {delegue && <p class="muted petit">La recherche est déléguée à votre directeur technique : il choisit lui-même (Direction → Délégations pour reprendre la main).</p>}

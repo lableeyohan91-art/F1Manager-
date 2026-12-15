@@ -1197,3 +1197,10 @@ ul.classement li.a-venir { opacity: .6; }
 /* 13/12/2026 : onglet Circuits, liste à gauche et aperçu du circuit choisi à droite (PC). */
 .circuits-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; align-items: start; grid-column: 1 / -1; }
 .circuits-deux > .carte { margin: 0; }
+
+/* Porteur (15/12) : « Nouveau projet » s'ouvre sur deux portes, conception ou recherche. */
+.portes-projet { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.porte-projet { text-align: left; display: flex; flex-direction: column; gap: 6px; cursor: pointer; color: inherit; font: inherit; }
+.porte-projet strong { font-size: 1.1rem; }
+.porte-projet span { color: var(--muted, #9aa); line-height: 1.35; }
+.porte-projet:hover { border-color: var(--accent); }

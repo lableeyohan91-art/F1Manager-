@@ -48,3 +48,19 @@ Porteur, 09/12 : un choix de visage pour le team principal, sur la carte de gauc
 > 7. femme 35 ans, origine moyen-orientale, cheveux longs bruns ; 8. homme 32 ans, cheveux blonds, rasé de près.
 
 Envoyez-les avec leur nom de fichier (manager-01 à manager-08) : je les recadre, les compresse et les branche.
+
+## F. Portrait du président du groupe (15/12) — president.png
+
+Porteur, 15/12 : « il nous faut une photo du président » (dernière étape de la visite d'accueil, écran Direction ; aujourd'hui une
+silhouette). Même style que les portraits du directeur sportif (`ds-h`, `ds-f`) : photo réaliste, format portrait.
+
+> Photo portrait réaliste du président d'un groupe industriel propriétaire d'une écurie de Formule 1, **personnage inventé**, ne
+> ressemblant à aucune personne réelle (ni dirigeant, ni propriétaire d'écurie existant). Homme de 60 ans environ, européen, cheveux
+> gris argenté coiffés en arrière, rasé de près, lunettes fines à monture métallique, regard droit vers l'objectif, léger sourire
+> assuré, air de décideur bienveillant mais exigeant. Costume sombre bleu nuit bien coupé, chemise blanche, sans cravate (col ouvert),
+> petite épinglette vert citron (#c6f432) au revers, **aucun logo, aucun texte, aucune marque**. Cadrage buste (tête, épaules, haut du
+> torse), légèrement de trois quarts. Décor : salon d'accueil vitré d'une écurie dominant la voie des stands le soir, flou d'arrière-plan
+> (bokeh) avec quelques touches de lumière vert citron et des néons ; lumière chaude et douce sur le visage. Style : photographie
+> réaliste haut de gamme, netteté sur le visage, profondeur de champ courte. Format portrait 1024 × 1536 (2:3). Aucun texte.
+
+Envoyez-la avec son nom de fichier (president.png) : je la recadre, la compresse et la branche.

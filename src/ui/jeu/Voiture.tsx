@@ -13,7 +13,6 @@ import {
 import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PARI_EVOLUTION, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
-import { ConseilRecherche } from './Fabrication';
 import type { Navigation } from './Jeu';
 import { dateJeu } from './dates';
 
@@ -102,7 +101,7 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
           const f = fatiguePole(m, e.id, pole), eff = departementDe(m, e.id, pole)?.effectif ?? 0;
           const occ = enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length;
           return <Tuile key={pole} titre={pole === 'aero' ? 'Pôle aérodynamique' : 'Pôle conception'} valeur={`${eff} ingénieurs`} ton={f < 30 ? 'bon' : f < 55 ? 'moyen' : 'mauvais'}
-            sous={`${occ} projet${occ > 1 ? 's' : ''} · ${f < 30 ? 'équipe fraîche' : f < 55 ? 'équipe fatiguée' : 'équipe épuisée'}`} />;
+            sous={`${occ}/${emplacements(m, e.id, pole)} projets · ${f < 30 ? 'équipe fraîche' : f < 55 ? 'équipe fatiguée' : 'équipe épuisée'}`} />;
         })}
         <Tuile titre="Soufflerie par période" valeur={`${Math.round(souff.heures)} h`} sous={`${Math.round(souff.cfd)} simulations · barème ${Math.round(souff.bareme * 100)} % (plus vous êtes loin au championnat, plus vous en avez)`} />
         {financesDe(m, e.id)?.budget.annee !== m.date.annee
@@ -111,7 +110,8 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
       </Tuiles>
       <CarteComprehension m={m} e={e} delegue={delegue} agir={agir} />
       <div class="carte pleine">
-        <h3>Projets en cours</h3>
+        {/* 15/12/2026 (porteur) : projets en cours rapportés au nombre possible, par pôle (fabrication non comptée). */}
+        <h3>Projets en cours <span class="petit muted">{(['aero', 'conception'] as const).map((pole) => `${pole === 'aero' ? 'aéro' : 'conception'} ${enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length}/${emplacements(m, e.id, pole)}`).join(' · ')}</span></h3>
         {enCours.length === 0 && <p class="muted">Aucun projet en cours.</p>}
         <ul class="tech-projets" data-visite="projets-en-cours">
           {enCours.map((p) => {
@@ -165,7 +165,7 @@ const signe = (x: number, n = 2) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.a
  * priorités de conception, équipe et approche, résumé, confirmer »), adapté à notre moteur : 4 étapes à gauche, l'explication au centre,
  * l'effet prévu sur la voiture à droite (classement sur la grille ou valeurs), toujours visible. Mêmes commandes qu'avant.
  */
-export function NouveauProjet({ partie, nav, pieceInitiale, fini, allerRecherche }: { partie: Partie; nav: Navigation; pieceInitiale?: TypePiece; fini: () => void; allerRecherche?: () => void }) {
+export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Partie; nav: Navigation; pieceInitiale?: TypePiece; fini: () => void }) {
   const m = partie.monde, e = ecurieJoueur(m)!;
   const [msg, agir] = useAgir(partie, nav);
   const [etape, setEtape] = useState<EtapeProjet>(pieceInitiale ? 2 : 1);
@@ -237,7 +237,6 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini, allerRecherche
         <div class="carte">
           {etape === 1 && (
             <>
-              <ConseilRecherche partie={partie} aller={allerRecherche} />
               <h3>Choisir une pièce</h3>
               <ul class="tech-pieces">
                 {TYPES_PIECES.map((t) => {

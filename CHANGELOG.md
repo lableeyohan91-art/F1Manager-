@@ -2218,3 +2218,15 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### Modifié
 - Visite d'accueil, directeur technique (porteur, 15/12) : il accueille le joueur à l'atelier et présente d'abord le stock réel (chaque pièce montée sur les deux voitures, un seul exemplaire de rechange de chaque pièce pour les deux voitures ; sans rechange, une pièce cassée est rafistolée et la voiture perd en performance). Puis la question de la délégation, la semaine à passer (« Continuer » imposé), et la commande guidée case par case : quantité, approche, puis « Confirmer » (seul bouton cliquable).
 - Les étapes discrètes de la visite encadrent aussi la case dont elles parlent.
+
+## [Nouveau projet en deux portes, compteur de projets, portrait du président, version 1.99.9] — 15/12/2026
+
+### Modifié
+- Technique, « Nouveau projet » (porteur, 15/12, D-332) : deux portes au lieu de tout afficher d'un coup. « 🔧 Concevoir une pièce » (pour cette saison) mène à la conception ; « 🔬 Rechercher » (pour l'avenir) mène à la recherche. L'onglet « Avenir » renvoie à cette porte.
+- La recherche pour la saison suivante s'appelle « Relever notre plafond (dès l'année suivante, règlement actuel) », avec une explication : elle ne change rien à la voiture actuelle, elle compte dès la saison suivante.
+- Projets en cours (porteur, 15/12) : nombre de projets rapporté au nombre possible, par pôle (« aéro 1/3 · conception 2/3 »), dans le titre et dans les tuiles des pôles.
+- Bulle du directeur sportif après le refus d'un pilote : elle ne conseille plus de lui refaire une offre (impossible dans la même saison) ; elle propose un autre profil et renvoie à la raison du refus (en attendant la négociation en direct, D-331).
+- Visite d'accueil : le président a son portrait (image fictive).
+
+### Corrigé
+- Fenêtre de confirmation (« Commencer le projet ») cachée en partie par le bandeau de la visite : elle s'affiche maintenant sous le bandeau.

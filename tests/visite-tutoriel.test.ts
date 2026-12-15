@@ -46,7 +46,7 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     expect(liste[12]!.sauter!({ ...c, delegue: false })).toBe(false);
     expect(liste[13]!.sauter!({ ...c, delegue: false })).toBe(true);
     expect(liste[12]!.sauter!({ ...c, delegue: true })).toBe(true);
-    expect(liste[12]!.clics!(c)).toEqual(['tech-nouveau', `projet-${c.piece!.type}`]);
+    expect(liste[12]!.clics!(c)).toEqual(['tech-nouveau', 'porte-conception', `projet-${c.piece!.type}`]);
     expect(liste.some((e) => e.texte(c).includes('A (on fonce)'))).toBe(false);
     for (const e of liste) {
       const t = e.texte(c);
