@@ -155,6 +155,10 @@
 .visite-cible { scroll-margin-top: 110px; }
 .visite-cadre { position: fixed; z-index: 935; pointer-events: none; border-radius: 12px; border: 3px solid var(--accent); box-shadow: 0 0 0 9999px rgba(0,0,0,.42), 0 0 26px rgba(var(--accent-rgb), .6); transition: top .2s, left .2s, width .2s, height .2s; animation: visite-pouls 1.5s ease-in-out infinite; }
 @keyframes visite-pouls { 50% { border-color: rgba(var(--accent-rgb), .45); } }
+/* Porteur (15/12) : étape bloquante de la visite : le reste de l'écran ne réagit plus, la case attendue est encadrée en rouge. */
+.visite-bloqueur { position: fixed; z-index: 930; background: transparent; }
+.visite-cadre-rouge { border-width: 4px; border-color: var(--mauvais); box-shadow: 0 0 0 9999px rgba(0,0,0,.42), 0 0 26px rgba(255,64,64,.6); animation: visite-pouls-rouge 1.5s ease-in-out infinite; }
+@keyframes visite-pouls-rouge { 50% { border-color: rgba(255,64,64,.45); } }
 @media (prefers-reduced-motion: reduce) { .visite-cadre { animation: none; transition: none; } }
 /* D-305 : pause de la visite pendant le choix du pilote : bandeau compact en bas à droite, l'écran reste utilisable. */
 .visite-scene { position: fixed; inset: 0; z-index: 930; background: #0b0b0c center / cover no-repeat; animation: surgit .3s ease; } /* D-308 : arrivée sur une image, sans l'interface */

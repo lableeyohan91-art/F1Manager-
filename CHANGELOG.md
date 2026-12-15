@@ -2207,3 +2207,8 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Modifié
 - Visite d'accueil : avant que le directeur technique prenne la parole, le directeur sportif envoie le joueur le voir (« Va voir …, notre directeur technique : lui aussi doit te briefer sur notre fonctionnement. »), avec ou sans baquet à pourvoir (porteur, 15/12). L'étape d'après l'offre invite désormais à cliquer sur « Suite ».
+
+## [Visite d'accueil : « Continuer » imposé, version 1.99.7] — 15/12/2026
+
+### Modifié
+- Visite d'accueil, étape « Clique sur Continuer » : le bouton « Continuer » est encadré en rouge et le reste de l'écran est bloqué (seul « Passer la visite » reste possible), pour que le joueur ne parte pas ailleurs à ce moment (porteur, 15/12).

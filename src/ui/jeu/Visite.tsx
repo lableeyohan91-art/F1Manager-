@@ -46,6 +46,8 @@ interface Etape {
   si?: (c: Contexte) => boolean;
   /** D-303 : case encadrée (valeur de la marque `data-visite`). */
   cible?: string;
+  /** Porteur (15/12) : seule la case encadrée (en rouge) et le bandeau restent cliquables ; le reste de l'écran est bloqué. */
+  bloquer?: boolean;
   attendre?: Attente;
   /** D-303 : si aucune fiche n'est ouverte (le joueur a cliqué « Suivant »), la visite ouvre celle du premier profil étudié. */
   ficheParDefaut?: boolean;
@@ -107,7 +109,7 @@ export const ETAPES_VISITE: Etape[] = [
   // développement (délégation existante : sans réponse, il lance ses projets au premier « Continuer »), puis, la semaine passée (le budget
   // de l'année n'est fixé qu'après la première semaine), fabrication d'une réserve et premier développement.
   { ecran: 'technique', dt: true, choix: 'delegation', texte: (c) => `Bonjour ${c.prenom}, moi c'est ${c.dt}, ${c.dtTitre}. Bienvenue à l'usine ! ${c.gp ? `Premier Grand Prix : ${c.gp.circuit}, ${c.gp.date}. ` : ''}Une question d'abord : le développement de la voiture (quelles pièces redessiner, quand, avec combien de soufflerie), tu le pilotes toi-même, ou tu me le laisses ? Tu pourras changer d'avis à tout moment.` },
-  { dt: true, cible: 'continuer', discret: true, attendre: 'semaine', texte: () => `Le budget de l'année est fixé après la première semaine. Clique sur « Continuer » : le temps avance d'une semaine, et on se retrouve à l'atelier.` },
+  { dt: true, cible: 'continuer', discret: true, bloquer: true, attendre: 'semaine', texte: () => `Le budget de l'année est fixé après la première semaine. Clique sur « Continuer » : le temps avance d'une semaine, et on se retrouve à l'atelier.` },
   { ecran: 'technique', dt: true, clics: () => ['tech-fabrication', 'fab-aileron_avant'], cible: 'fab-commande', discret: true, attendre: 'fabrication', texte: () => `Notre stock : chaque pièce est montée sur les deux voitures, avec une seule de rechange pour les deux. Au premier accident, l'aileron avant casse presque à coup sûr. La commande est prête : 2 exemplaires, un de plus pour chaque voiture, en approche normale (15 jours, prêts bien avant la première course). Confirme-la.` },
   { dt: true, sauter: (c) => c.delegue, clics: (c) => (c.piece ? ['tech-nouveau', `projet-${c.piece.type}`] : ['tech-nouveau']), cible: 'soufflerie', discret: true, attendre: 'projet', texte: (c) => `C'est commandé ; les autres pièces se fabriquent de la même façon, quand tu veux. Maintenant, le développement : nos ingénieurs redessinent une pièce, puis on la fabrique. ${c.piece ? `On est ${c.piece.rang}e sur ${c.piece.nombre} sur ${c.piece.libelle} : c'est par là qu'on commence.` : ''} ${c.piece?.aero ? `Mets « Beaucoup » de soufflerie : ce projet recevra plus d'heures que les autres, la pièce sera meilleure. Puis « Suivant » jusqu'à « Confirmer ».` : `Suis les étapes jusqu'à « Confirmer ».`}` },
   { dt: true, sauter: (c) => !c.delegue, clics: () => ['tech-projets'], cible: 'projets-en-cours', discret: true, bouton: 'Suite ›', texte: (c) => `C'est commandé ; les autres pièces se fabriquent de la même façon, quand tu veux. Le développement, c'est moi qui m'en occupe : voici mes projets de la saison${c.piece ? `, dont ${c.piece.libelle}, notre point faible (${c.piece.rang}e sur ${c.piece.nombre})` : ''}. Je règle leur soufflerie au mieux. Tu peux reprendre la main ici quand tu veux.` },
@@ -280,6 +282,7 @@ export function Visite({ partie, nav, fermer, etat, permettreContinuer }: { part
   const president = !!etape.president;
   if (saute) return null;
   // D-313 : pas de retour en arrière depuis les étapes du directeur technique (la semaine écoulée ne se rejoue pas).
+  if (etape.discret && etape.bloquer) return <><Bloqueur cadre={cadre} /><Pause partie={partie} qui={qui} texte={etape.texte(ctx)} fermer={fermer} /></>;
   if (etape.discret) return <Pause partie={partie} qui={qui} texte={etape.texte(ctx)} retour={i > 0 && !etape.dt ? () => setI(i - 1) : undefined} fermer={fermer} {...(etape.bouton ? { pret: true, suite: suivant, libelle: etape.bouton } : {})} />;
   if (etape.pause) return <Pause partie={partie} texte={etape.texte({ ...ctx, ...(ctx.baquet && aOffre && !ctx.baquet.offre ? { baquet: { ...ctx.baquet, offre: dernierOffre(m) } } : {}) })} pret={aOffre} suite={suivant} libelle="Suite ›" retour={() => setI(i - 1)} fermer={fermer} />;
   const deleguer = (actif: boolean) => {
@@ -340,6 +343,25 @@ function visage(m: Monde, qui?: Personne): { g?: Personne; img: string | null; r
   const dedie = dt ? undefined : femme ? PORTRAITS_DEDIES.f : PORTRAITS_DEDIES.h;
   const img = dedie ? `${import.meta.env.BASE_URL}images/personnages/${dedie}.webp` : g ? imagePortrait(g) : null;
   return { g, img, femme, role: dt ? (femme ? 'La directrice technique' : 'Le directeur technique') : femme ? 'La directrice sportive' : 'Le directeur sportif' };
+}
+
+/**
+ * Porteur (15/12 : « on l'encadre en rouge et on bloque les autres fonctions ») : quatre panneaux transparents couvrent tout l'écran
+ * sauf la case encadrée ; le bandeau de la visite reste au-dessus (« Passer la visite »). Sans case visible, tout l'écran est couvert.
+ */
+function Bloqueur({ cadre }: { cadre: Cadre | null }) {
+  const arreter = (e: Event) => { e.preventDefault(); e.stopPropagation(); };
+  if (!cadre) return <div class="visite-bloqueur" style={{ inset: 0 }} onClick={arreter} aria-hidden="true" />;
+  const { top, left, width, height } = cadre;
+  return (
+    <>
+      <div class="visite-bloqueur" style={{ top: 0, left: 0, right: 0, height: `${top}px` }} onClick={arreter} aria-hidden="true" />
+      <div class="visite-bloqueur" style={{ top: `${top + height}px`, left: 0, right: 0, bottom: 0 }} onClick={arreter} aria-hidden="true" />
+      <div class="visite-bloqueur" style={{ top: `${top}px`, left: 0, width: `${left}px`, height: `${height}px` }} onClick={arreter} aria-hidden="true" />
+      <div class="visite-bloqueur" style={{ top: `${top}px`, left: `${left + width}px`, right: 0, height: `${height}px` }} onClick={arreter} aria-hidden="true" />
+      <div class="visite-cadre visite-cadre-rouge" style={{ top: `${top}px`, left: `${left}px`, width: `${width}px`, height: `${height}px` }} aria-hidden="true" />
+    </>
+  );
 }
 
 /** Position à l'écran du cadre de la case encadrée (px). */
