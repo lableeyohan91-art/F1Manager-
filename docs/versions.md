@@ -114,3 +114,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.5 | 15/12/2026 | `d27a636` | Création d’une partie : nom d’écurie proposé par défaut « Apex » (APX) |
 | 1.99.6 | 15/12/2026 | `69fa466` | Visite d’accueil : le directeur sportif envoie le joueur voir le directeur technique |
 | 1.99.7 | 15/12/2026 | `ff7d7d3` | Visite d’accueil : « Continuer » encadré en rouge, le reste de l’écran bloqué |
+| 1.99.8 | 15/12/2026 | `2f02ba7` | Visite d’accueil : le directeur technique commence à l’usine par le stock, commande de pièces guidée |
