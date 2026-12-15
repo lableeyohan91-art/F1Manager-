@@ -1,6 +1,6 @@
 # Faire coûter l'échec d'une évolution ambitieuse (D-334)
 
-Fiche de conception. Statut : **à valider par le porteur**. Aucun code avant validation.
+Fiche de conception. Statut : **validée par le porteur le 15/12/2026**, avec le verdict dès les essais libres (voir § 8).
 
 Demande du porteur (15/12/2026) : « Oui, fais la fiche pour faire coûter l'échec » (piste C du rapport `docs/rapports/d330-ambitieuse/rapport.md`).
 
@@ -95,3 +95,15 @@ Un champ nouveau sur la pièce (« verdict en attente »). Le format de sauvegar
 1. Le principe « le verdict tombe en piste » vous va-t-il ? (recommandé : oui)
 2. Le verdict tombe-t-il à la fin du premier Grand Prix avec la pièce, ou dès les essais libres ? (recommandé : fin du Grand Prix. Avec les essais libres, on pourrait remonter l'ancienne version avant les qualifications, et l'échec ne coûterait presque plus rien.)
 3. Après un échec, le joueur choisit-il de remonter l'ancienne version, ou c'est automatique ? (recommandé : proposé par le directeur technique, fait automatiquement si le domaine est délégué)
+
+## 8. Réponses du porteur (15/12/2026)
+
+1. Principe « le verdict tombe en piste » : **oui**.
+2. Moment du verdict : **dès les essais libres** du premier Grand Prix avec la pièce (contre la recommandation, qui était la fin du Grand Prix).
+3. Retour à l'ancienne version : **proposé par le directeur technique**, automatique si le domaine est délégué.
+
+Conséquences du choix 2, à vérifier par la mesure :
+- Une pièce ratée peut être retirée avant les qualifications, si l'ancienne version est en stock. L'échec coûte alors la fabrication, le temps de l'atelier et les essais libres, mais pas le résultat du Grand Prix.
+- Le recul de la pièce ratée (−0,3) ne joue presque plus : on ne roule avec elle qu'en essais libres.
+- **Risque** : le coût de l'échec peut rester trop faible pour ramener l'avantage de « toujours » sous +10 %. Le banc le dira. Si c'est le cas, je reviendrai avec le chiffre et une proposition (par exemple : remontage impossible avant le Grand Prix suivant, ou fabrication plus chère pour un paquet ambitieux).
+- Le § 3.1 point 3 s'entend donc « à la fin des essais libres », et le § 3.2 « un Grand Prix couru avec une pièce moins bonne » devient « des essais libres, et le Grand Prix si l'ancienne version n'est plus en stock ».
