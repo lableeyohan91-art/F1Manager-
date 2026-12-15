@@ -201,3 +201,72 @@ Pistes possibles, à choisir :
 **Ma recommandation** : **B puis C**, avec **E** tout de suite.
 - E est bon marché et répare ce qui choque dans l'audit : le jeu conseille mal.
 - B dit si C suffit, avant de toucher à l'équilibre de toute la grille.
+
+## 7. Calcul B (15/12/2026) : d'où vient le reste de l'avantage ?
+
+Demande du porteur : « fais le calcul de B déjà ». Mesure **indicative** (D-120), pas d'équilibrage appliqué.
+
+### Méthode
+
+- **16 graines** (1 à 16) × 3 écuries (Audy, Alpine, Haas) × 2 conduites (« toujours ambitieux », « comme l'IA »), 10 saisons. Mêmes graines et même code (commit 7d03b33) pour les trois variantes.
+- **REF** : le jeu tel quel. Les graines 1 à 8 sont celles du §4, les graines 9 à 16 sont nouvelles.
+- **CAP** : une ambitieuse réussie ne dépasse pas la cible visée (comme au §4).
+- **DET** : CAP, **plus** le pari rendu sans hasard. Au lieu d'un tirage réussite / échec, chaque ambitieuse reçoit exactement son gain moyen attendu (`esperancePari`). Même moyenne, aucune surprise.
+- Les réglages CAP et DET n'existent que dans un dossier d'essai. Ils ne sont pas dans le jeu.
+- Données : `donnees/calcul-b-16-graines.md` (tableaux), `donnees/bruts-calcul-b.tar.gz` (192 parties).
+
+### Résultats (tous les indicateurs suivis)
+
+Avantage de « toujours » sur l'IA (points cumulés sur 10 saisons, graines appariées) :
+
+| Variante | Audy | Alpine | Haas | Ensemble | Parties où « toujours » fait moins bien que l'IA |
+|---|---|---|---|---|---|
+| REF | +43 % | +39 % | +70 % | **+49 %** | 7 / 48 |
+| CAP | +13 % | +9 % | +64 % | **+23 %** | 15 / 48 |
+| DET | +5 % | −8 % | +31 % | **+6 %** | 22 / 48 |
+
+Effet de chaque variante, par rapport à REF, mêmes graines :
+
+| Variante | Conduite | Audy | Alpine | Haas | Ensemble |
+|---|---|---|---|---|---|
+| CAP | IA | +19 % | +1 % | −23 % | +0 % |
+| CAP | toujours | −6 % | −21 % | −26 % | −18 % |
+| DET | IA | +13 % | +18 % | −15 % | +7 % |
+| DET | toujours | −17 % | −22 % | −34 % | −24 % |
+
+| Variante | Conduite | Points / saison | Rang moyen | Indice voiture final | Part d'ambitieuses | Paris réussis | Pièces au-delà de la cible |
+|---|---|---|---|---|---|---|---|
+| REF | IA | 129 | 6,9 | 27,63 | 16 % | 58 % | 6 % |
+| REF | toujours | 192 | 5,6 | 29,62 | 100 % | 57 % | 24 % |
+| CAP | IA | 129 | 7,0 | 23,23 | 16 % | 59 % | 0 % |
+| CAP | toujours | 158 | 6,4 | 24,30 | 100 % | 57 % | 0 % |
+| DET | IA | 138 | 6,7 | 24,09 | 15 % | 58 % | 0 % |
+| DET | toujours | 146 | 6,6 | 24,28 | 100 % | 56 % | 0 % |
+
+Rendement des projets (gain d'efficacité par 100 jours / par M€) :
+
+| Variante | Normales | Ambitieuses |
+|---|---|---|
+| REF | 4,43 / 1,29 | 4,48 / 1,32 |
+| CAP | 3,08 / 0,89 | 2,48 / 0,72 |
+| DET | 2,75 / 0,80 | 2,74 / 0,80 |
+
+### Lecture, défauts compris
+
+- **Sur 16 graines, l'avantage de départ est plus grand qu'annoncé** : +49 % au lieu de +39 % sur 8 graines. Le chiffre du §4 était optimiste.
+- **L'avantage a deux causes, à peu près à parts égales** :
+  1. **le dépassement de la cible** (effet 1) : CAP le fait tomber de +49 % à +23 % ;
+  2. **le hasard du pari lui-même** : à moyenne égale, sans tirage (DET), il tombe à +6 %. Avec +6 % et 22 parties sur 48 perdues contre l'IA, « toujours » n'est plus nettement meilleur.
+- **Pourquoi le hasard rapporte, à moyenne égale** : un pari réussi donne une pièce meilleure, qui reste ; un pari raté ne fait perdre que du temps, la voiture garde sa pièce. Les bonnes surprises s'accumulent, les mauvaises s'effacent. C'est l'effet 2 du §3 (« échec sans perte »), maintenant mesuré.
+- **Ce qui ne va pas** :
+  - **Haas reste à +31 %** même en DET. Le résultat par écurie est encore instable sur 16 graines, ou l'effet dépend de la place de l'écurie.
+  - **L'IA gagne aussi à DET** (+7 %) : son propre hasard lui coûtait des points. Une correction du hasard touche donc toute la grille, pas seulement le joueur.
+  - **L'indice des voitures de toute la grille baisse d'environ 13 à 16 %** avec CAP ou DET (27,6 → 23 à 24). C'est le même signal qu'au §4 : la grille entière change, avec un risque de resserrer encore l'écart (D-327).
+  - **DET n'est pas une proposition de jeu** : un pari sans hasard n'est plus un pari. Il sert seulement à isoler la cause.
+- **Objectif non atteint** : aucune variante jouable ne ramène l'avantage près de zéro. DET y arrive (+6 %), mais il supprime le principe même du pari.
+
+### Conséquence pour les pistes du §6
+
+- **La piste C (faire coûter l'échec) vise exactement la seconde cause.** Si une ambitieuse ratée est montée quand même (pièce moins bonne que prévu), ou fait perdre un peu de performance, le pari redevient un vrai risque. À concevoir puis mesurer.
+- **La piste D (CAP)** ne règle que la première moitié. Elle reste une remise en cause de D-327.
+- **C et D ensemble** sont la seule combinaison qui ressemble à DET tout en gardant le hasard. À mesurer avec la campagne de 30 graines × 10 saisons, à cause de l'effet sur l'écart de la grille.
