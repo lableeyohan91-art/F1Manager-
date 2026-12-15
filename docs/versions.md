@@ -111,3 +111,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.2 | 12/12/2026 | `0325930` | Onglet Archives en tuiles, palmarès en couleur, records en cartes, image en barres |
 | 1.99.3 | 13/12/2026 | `e6b6738` | Onglet Circuits en liste et aperçu du circuit choisi |
 | 1.99.4 | 14/12/2026 | `7569c9b` | Un pilote qui a signé pour la saison suivante n'annonce plus sa retraite en juin (contrat gardé) ; bilan du propriétaire : texte juste pour une écurie 2e ou 3e (D-330) |
+| 1.99.5 | 15/12/2026 | `d27a636` | Création d’une partie : nom d’écurie proposé par défaut « Apex » (APX) |
