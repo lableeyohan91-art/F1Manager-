@@ -160,13 +160,14 @@ export const commandeStrategieCourse: DefinitionCommande = {
 
 /**
  * D-209 — plan de qualification d'un pilote pour une séance : sorties (départ du garage en s depuis le début de la séance, 1 ou 2 tours
- * lancés), au plus `sortiesMax`. `sorties` = null : plan du stratège. Même règle pour l'IA (son plan passe par la même validation).
+ * lancés), au plus `sortiesMax`. `sorties` = null : plan du stratège ; [] : aucune sortie prévue, seulement les ordres en direct (D-333). Même règle pour l'IA (son plan passe par la même validation).
  */
 export function motifPlanQualif(seance: unknown, sorties: unknown): string | null {
   const s = Number(seance);
   if (![1, 2, 3].includes(s)) return 'Séance : 1, 2 ou 3.';
   if (sorties === null) return null;
-  if (!Array.isArray(sorties) || sorties.length < 1 || sorties.length > QUALIF_CHRONO.sortiesMax) return `De 1 à ${QUALIF_CHRONO.sortiesMax} sorties.`;
+  // Porteur, 15/12 (D-333) : plan vide = le pilote reste au garage et n'attend que les ordres en direct (qualifications jouées).
+  if (!Array.isArray(sorties) || sorties.length > QUALIF_CHRONO.sortiesMax) return `De 0 à ${QUALIF_CHRONO.sortiesMax} sorties.`;
   const duree = QUALIF_CHRONO.dureesMin[s - 1]! * 60;
   for (const x of sorties as { departS?: unknown; tours?: unknown; compose?: unknown; train?: unknown }[]) {
     if (typeof x?.departS !== 'number' || !Number.isFinite(x.departS) || x.departS < 0 || x.departS >= duree) return `Départ entre 0 et ${duree} s.`;

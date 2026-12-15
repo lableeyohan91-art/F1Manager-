@@ -2230,3 +2230,9 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Corrigé
 - Fenêtre de confirmation (« Commencer le projet ») cachée en partie par le bandeau de la visite : elle s'affiche maintenant sous le bandeau.
+
+## [Qualifications jouées : le stratège ne sort personne, version 1.99.10] — 15/12/2026
+
+### Modifié
+- Qualifications regardées en direct (porteur, 15/12, D-333) : quand vous choisissez de jouer la séance, vos pilotes restent au garage et ne sortent que sur vos ordres (« envoyer », avec ou sans délai). Un pilote sans temps part du fond de la grille. « Simuler » laisse toujours le stratège gérer. Un plan de sorties choisi avant la séance est gardé.
+- Moteur : un plan de qualification peut maintenant être vide (« aucune sortie prévue ») ; même commande pour l'IA, qui ne s'en sert pas. Aucun résultat de l'IA ne change.

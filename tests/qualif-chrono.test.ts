@@ -36,6 +36,14 @@ describe('D-209 — qualifications avec chronomètre', () => {
     expect(polePlusRapide).toBeGreaterThan(10);
   });
 
+  it('D-333 : plan vide = le pilote reste au garage ; seul un ordre « envoyer » le fait sortir', () => {
+    const vide = { p05: [[], null, null] };
+    const r = qualifierChrono(pilotes, 90, sec, vide, [], 0, 0.12, tir('v'));
+    expect(r.seances[0]!.sorties.filter((x) => x.pilote === 'p05')).toHaveLength(0);
+    const e = qualifierChrono(pilotes, 90, sec, vide, [{ seance: 1, tempsS: 300, pilote: 'p05', action: 'envoyer' }], 0, 0.12, tir('v'));
+    expect(e.seances[0]!.sorties.filter((x) => x.pilote === 'p05')).toHaveLength(1);
+  });
+
   it('rappeler au garage annule le tour lancé en cours ; envoyer ajoute une sortie', () => {
     const plan = { p05: [[{ departS: 400, tours: 1 as const }], null, null] };
     const base = qualifierChrono(pilotes, 90, sec, plan, [], 0, 0.12, tir('o'));

@@ -155,7 +155,16 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     const ec = a.ecuries[so.pilote]!;
     return { id: so.pilote, x, lente: !lance, couleur: couleurs[ec] ?? PALETTE[ecuriesQ.indexOf(ec) % PALETTE.length]!, nous: ec === e.id, nom: court(so.pilote) };
   });
-  if (prepare && t === 0) return <PreparationQualif partie={partie} gpId={gpId} nosPilotes={nosPilotes} humiditeDepart={a.resultat.humidites[0] ?? 0} commencer={() => { setPrepare(false); window.scrollTo(0, 0); }} simuler={() => { setPrepare(false); setLecture(false); setT(finQualif); window.scrollTo(0, 0); }} />;
+  // Porteur, 15/12 (D-333) : « si on joue les qualifs, on les joue : le stratège ne sort personne ». En jouant la séance, chaque pilote
+  // sans plan choisi reçoit un plan vide (il reste au garage jusqu'à un ordre) ; « Simuler » laisse le stratège faire.
+  const jouerSoiMeme = () => {
+    const plans = gp.direct?.qualif?.plans ?? {};
+    for (const id of nosPilotes) for (let k = 0; k < 3; k++) {
+      if (plans[id]?.[k]) continue;
+      commander(partie, 'qualif.plan', { grandPrix: gpId, ecurie: e.id, pilote: id, seance: k + 1, sorties: [] });
+    }
+  };
+  if (prepare && t === 0) return <PreparationQualif partie={partie} gpId={gpId} nosPilotes={nosPilotes} humiditeDepart={a.resultat.humidites[0] ?? 0} commencer={() => { jouerSoiMeme(); setPrepare(false); window.scrollTo(0, 0); }} simuler={() => { setPrepare(false); setLecture(false); setT(finQualif); window.scrollTo(0, 0); }} />;
   const ecurieDe = (id: string) => table(m, TABLES.ecuries)[a.ecuries[id]!] as unknown as Ecurie;
   const penalites = new Map(a.resultat.grille.map((id) => [id, penaliteEnAttente(m, ecurieDe(id), numeroVoiture(m, a.ecuries[id]!, id))] as const).filter(([, n]) => n > 0));
   const grilleFinale = penalites.size ? appliquerPenalites(a.resultat.grille, penalites) : a.resultat.grille;
@@ -286,7 +295,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
               <i class="ce-aff-curseur" style={{ left: `${(100 * Math.min(rel, C.dureesMin[s]! * 60)) / (C.dureesMin[s]! * 60)}%` }} /></span>
           </span>;
         })()}
-        <span class="muted petit">Sortir tôt : un temps assuré sur une piste plus lente. Sortir tard : piste plus rapide, plus de trafic, pas de seconde chance. Sans ordre, le stratège fait sortir vos pilotes selon son plan.</span>
+        <span class="muted petit">Sortir tôt : un temps assuré sur une piste plus lente. Sortir tard : piste plus rapide, plus de trafic, pas de seconde chance. Vous jouez la séance : vos pilotes ne sortent que sur vos ordres. Sans temps, un pilote part du fond de la grille.</span>
       </footer>
     </div>
   );
