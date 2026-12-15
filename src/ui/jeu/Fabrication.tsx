@@ -67,7 +67,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
           <p class="muted petit">Une version conçue n’est pas sur la voiture tant qu’elle n’est pas fabriquée.</p>
         </section>
 
-        <section class="carte fab-versions">
+        <section class="carte fab-versions" data-visite="fab-versions">
           <h3>{PIECES[type].libelle} : versions</h3>
           {liste.some((p) => p.abimeeSur?.length) && <p class="alerte petit">Pièce cassée dans un accident et réparée en urgence : la voiture est moins performante. Un exemplaire neuf la remplace dès sa sortie ; une pièce de réserve l’aurait remplacée tout de suite.</p>}
           <p class="muted petit">Fabrication : {meur(PIECES[type].coutUnitaireMEUR)} par exemplaire en approche normale ; {FABRICATION.approches.normale.jours} jours par pièce (accélérée {FABRICATION.approches.acceleree.jours}, urgente {FABRICATION.approches.urgente.jours}).</p>
@@ -100,13 +100,13 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
           ) : choisie && devis ? (
             <>
               <h4>Quantité</h4>
-              <div class="actions">
+              <div class="actions" data-visite="fab-quantite">
                 {Array.from({ length: FABRICATION.quantiteMax }, (_, i) => i + 1).map((q) => (
                   <button key={q} class={`btn ${quantite === q ? 'actif' : ''}`} onClick={() => setQuantite(q)}>{q === 1 ? '1 (voiture 1)' : q === 2 ? '2 (les deux voitures)' : `${q} (+${q - 2} rechange${q > 3 ? 's' : ''})`}</button>
                 ))}
               </div>
               <h4>Approche</h4>
-              <ul class="cc-liste sans-points">
+              <ul class="cc-liste sans-points" data-visite="fab-approche">
                 {APPROCHES_FABRICATION.map((a) => {
                   const k = FABRICATION.approches[a];
                   return (
@@ -134,7 +134,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
               </table>
               {budget < devis.coutMEUR && <p class="alerte petit">Le budget de pièces de l’année ne couvre pas cette fabrication{detail.reserve > 0 && !casse ? ' (la réserve pour les casses ne sert qu’à remplacer une pièce cassée)' : ''}.</p>}
               {detail.limiteParPlafond && <p class="muted petit">Le budget de pièces est limité par la place qui reste sous le plafond de dépenses : il baisse quand les frais fixes augmentent (embauches, salaires).</p>}
-              <div class="actions">
+              <div class="actions" data-visite="fab-confirmer">
                 <button class="btn principal" disabled={budget < devis.coutMEUR} onClick={() => agir('fabrication.lancer', { ecurie: e.id, piece: choisie.id, quantite, approche }, `Fabrication lancée : ${PIECES[type].libelle.toLowerCase()} v${choisie.version}, ${quantite} exemplaire${quantite > 1 ? 's' : ''}.`)}>✔ Confirmer · {meur(devis.coutMEUR)}</button>
               </div>
               <p class="muted petit">Les exemplaires sortent l’un après l’autre. Chacun est monté par votre responsable sur la première voiture à qui il apporte un gain estimé (voiture 1 d’abord) ; sinon il part en réserve. Un exemplaire défectueux est mis au rebut.</p>

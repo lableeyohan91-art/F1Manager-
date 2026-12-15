@@ -2212,3 +2212,9 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Modifié
 - Visite d'accueil, étape « Clique sur Continuer » : le bouton « Continuer » est encadré en rouge et le reste de l'écran est bloqué (seul « Passer la visite » reste possible), pour que le joueur ne parte pas ailleurs à ce moment (porteur, 15/12).
+
+## [Visite d'accueil : le directeur technique commence à l'usine, version 1.99.8] — 15/12/2026
+
+### Modifié
+- Visite d'accueil, directeur technique (porteur, 15/12) : il accueille le joueur à l'atelier et présente d'abord le stock réel (chaque pièce montée sur les deux voitures, un seul exemplaire de rechange de chaque pièce pour les deux voitures ; sans rechange, une pièce cassée est rafistolée et la voiture perd en performance). Puis la question de la délégation, la semaine à passer (« Continuer » imposé), et la commande guidée case par case : quantité, approche, puis « Confirmer » (seul bouton cliquable).
+- Les étapes discrètes de la visite encadrent aussi la case dont elles parlent.
