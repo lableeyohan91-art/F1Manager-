@@ -2197,3 +2197,8 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Ajouté
 - Rapport `docs/rapports/d330-ambitieuse/rapport.md` : « toujours ambitieux » rapporte 39 % de points de plus que le choix de l'IA ; causes (réussite qui dépasse la frontière, échec sans perte) ; trois leviers essayés en laboratoire, aucun suffisant ; pistes A à E soumises au porteur. Données et outils dans le même dossier. Aucun réglage changé.
+
+## [Nom de l'écurie par défaut, version 1.99.5] — 15/12/2026
+
+### Modifié
+- Création d'une partie, étape « Votre écurie » : le nom proposé par défaut est « Apex » (nom court « APX ») au lieu du nom de l'écurie reprise (porteur, 15/12). Le joueur peut toujours le changer.

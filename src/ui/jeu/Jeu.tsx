@@ -211,6 +211,8 @@ const NATIONS: [string, string, string][] = [
 const drapeau = (code: string) => { const iso = NATIONS.find((x) => x[0] === code)?.[1]; return iso ? String.fromCodePoint(...[...iso].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65)) : ''; };
 
 type EtapeAccueil = 'titre' | 'charger' | 'preparation' | 'manager' | 'depart' | 'ecurie' | 'voiture' | 'recap';
+/** Nom proposé par défaut pour l'écurie du joueur à la création d'une partie (porteur, 15/12). */
+const NOM_ECURIE_DEFAUT = { nom: 'Apex', nomCourt: 'APX' };
 const ETAPES_CREATION: EtapeAccueil[] = ['manager', 'depart', 'ecurie', 'voiture', 'recap'];
 const LIB_ETAPE: Partial<Record<EtapeAccueil, string>> = { manager: 'Votre manager', depart: 'Votre départ', ecurie: 'Votre écurie', voiture: 'Votre voiture', recap: 'C’est parti' };
 // Refonte du 09/12 (porteur) : écran de création sur l'image du garage, étapes reliées par un fil, titre en deux tons, panneau vitré.
@@ -303,7 +305,8 @@ function Accueil({ demarrer }: { demarrer: (p: Partie, message?: string, nouvell
   const choisirDepart = (id: string) => {
     setChoix(id);
     const e = table(apercu.current!.monde, TABLES.ecuries)[id] as unknown as Ecurie;
-    setNomEcurieSaisi(e.nom); setNomCourtSaisi(e.nomCourt); setLivree(livreeAccueil(e));
+    // Porteur (15/12) : le nom proposé par défaut est « Apex » (APX), quelle que soit l'écurie reprise ; le joueur peut le changer.
+    setNomEcurieSaisi(NOM_ECURIE_DEFAUT.nom); setNomCourtSaisi(NOM_ECURIE_DEFAUT.nomCourt); setLivree(livreeAccueil(e));
   };
   // Vérification par le moteur (mêmes règles que la commande) : nom, nom court, livrée.
   const motifEcurie = m && choix ? motifPersonnalisation(Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[], choix, { nom: nomEcurieSaisi, nomCourt: nomCourtSaisi }) : 'Choisissez un départ.';
