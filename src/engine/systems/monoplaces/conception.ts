@@ -191,7 +191,16 @@ export function gainReussitePari(monde: Monde): number {
 /** D-273 : espérance du multiplicateur d'une évolution ambitieuse (chance de réussite × réussite + reste × déception). */
 export function esperancePari(monde: Monde, idEcurie: string, pole: Pole): number {
   const c = chancePari(monde, idEcurie, pole);
-  return c * gainReussitePari(monde) + (1 - c) * PARI_EVOLUTION.gainDeception;
+  return c * gainReussitePari(monde) + (1 - c) * gainDeceptionPari(monde);
+}
+
+/** D-334 : verdict en piste actif (paramètre d'expérience `pari.verdict`, 1 par défaut). */
+export const verdictEnPiste = (monde: Monde) => parametre(monde, 'pari.verdict', 1) > 0;
+
+/** D-334 : multiplicateur du gain d'une ambitieuse décevante (négatif avec le verdict en piste : la pièce recule). */
+export function gainDeceptionPari(monde: Monde): number {
+  // Paramètre de laboratoire `pari.gainDeceptionVerdict` : valeur d'essai pour le banc D-334 (−0,3 et 0).
+  return verdictEnPiste(monde) ? parametre(monde, 'pari.gainDeceptionVerdict', PARI_EVOLUTION.gainDeceptionVerdict) : PARI_EVOLUTION.gainDeception;
 }
 
 /** Corrélation (sur 20) du responsable du pôle : précision de l'estimation. */
@@ -539,23 +548,30 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   }
   q = Math.max(PROJETS.progressionMin, q);
   // D-261 : un projet ambitieux réussit ou déçoit (chance selon la corrélation du responsable du pôle).
+  // D-334 : avec le verdict en piste, le tirage est fait ici mais reste caché ; l'équipe ne voit que l'espérance du pari.
+  const qSansPari = q;
+  let reussi: boolean | undefined;
+  const cache = !!p.ambitieux && verdictEnPiste(monde);
   if (p.ambitieux) {
-    const cor = correlation(monde, e.id, pole), P = PARI_EVOLUTION;
+    const cor = correlation(monde, e.id, pole);
     const chance = chancePari(monde, e.id, pole);
-    const reussi = tirageLocal(monde, 'monoplaces.pari', p.id).chance(chance);
-    q *= reussi ? gainReussitePari(monde) : P.gainDeception;
+    reussi = tirageLocal(monde, 'monoplaces.pari', p.id).chance(chance);
+    q *= reussi ? gainReussitePari(monde) : gainDeceptionPari(monde);
     ajouterEvenement(monde, {
       type: 'conception.pari_resultat', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 2, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],
-      contexte: { projet: p.id, piece: type, reussi, chance: r2(chance), correlation: cor },
-      ...(e.pilotee ? { texte: `Évolution ambitieuse (${PIECES[type].libelle.toLowerCase()}) : ${reussi ? 'le paquet fonctionne, gros gain attendu.' : 'le paquet déçoit, le gain est faible.'}` } : {}),
+      contexte: { projet: p.id, piece: type, reussi, chance: r2(chance), correlation: cor, cache },
+      ...(e.pilotee ? { texte: cache ? `Évolution ambitieuse (${PIECES[type].libelle.toLowerCase()}) : le paquet est dessiné. Le verdict tombera en piste, aux essais libres du premier Grand Prix où il roulera.` : `Évolution ambitieuse (${PIECES[type].libelle.toLowerCase()}) : ${reussi ? 'le paquet fonctionne, gros gain attendu.' : 'le paquet déçoit, le gain est faible.'}` } : {}),
     });
   }
   // Phase 12b : choix faits pendant le projet (part du gain obtenue, bonus d'une piste ou d'un matériau) et défaut caché de performance.
   // D-246 : les heures de vent reçues améliorent directement la pièce (équilibrage déclaré ; 0 par défaut tant que le porteur n'a pas choisi).
   // D-273 : pour une évolution ambitieuse, heures comptées par semaine de projet normal (avant : un projet deux fois plus long recevait deux
   // fois plus d'heures et la réussite valait × 2,4 au lieu du multiplicateur annoncé).
-  const gain = q * Math.max(0, (p.cibleLancement ?? cibleProjet(monde, e, type)) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, (p.heures ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1));
-  p.efficacite = r2(base + gain + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)));
+  const ecartCible = Math.max(0, (p.cibleLancement ?? cibleProjet(monde, e, type)) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, (p.heures ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1));
+  const efficaciteDe = (qx: number) => r2(base + qx * ecartCible + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)));
+  p.efficacite = efficaciteDe(q);
+  // D-334 : ce que l'équipe croit avant le verdict (espérance du pari, même calcul que l'effet prévu au lancement).
+  const efficaciteAttendue = cache ? efficaciteDe(qSansPari * esperancePari(monde, e.id, pole)) : p.efficacite;
   // Phase 12b, expertise : la conception et les essais font gagner du savoir propre au règlement dans les domaines de la pièce.
   apprendre(monde, e.id, type, r?.id, p.joursTotal + SOUFFLERIE.joursParHeure * (p.heures ?? 0) + SOUFFLERIE.joursParUniteCfd * (p.cfd ?? 0));
   if (p.echec) {
@@ -579,7 +595,10 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   });
   const sigma = (PROJETS.ecartEstimation * (1.5 - correlation(monde, e.id, pole) / 20) * (1 + fatiguePole(monde, e.id, pole) / 100)) / Math.sqrt(1 + (p.heures ?? 0) / SOUFFLERIE.heuresValidation)
     * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1);
-  piece.estimee = r2(piece.efficacite + tirageLocal(monde, 'monoplaces.estimation', p.id).normale(0, sigma));
+  const bruitEstimation = tirageLocal(monde, 'monoplaces.estimation', p.id).normale(0, sigma);
+  piece.estimee = r2(piece.efficacite + bruitEstimation);
+  // D-334 : verdict en piste : jusqu'aux essais libres, l'estimation est celle de l'espérance du pari (même erreur du responsable).
+  if (cache) { piece.verdict = { reussi: !!reussi, estimeeApres: piece.estimee }; piece.estimee = r2(efficaciteAttendue + bruitEstimation); }
   noterConception(monde, piece, p.coutMEUR); // D-274 : relevé pour le bilan du développement
   ajouterEvenement(monde, {
     type: 'conception.terminee', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 1, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],

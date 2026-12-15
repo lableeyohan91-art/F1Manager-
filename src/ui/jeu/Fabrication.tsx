@@ -43,7 +43,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
   const joursGp = gp ? Math.max(0, (gp.saison - m.date.annee) * 364 + (gp.semaine - m.date.semaine) * 7) : null;
   const fab = enCours.find((f) => f.type === type);
   const agir = (t: string, prm: Record<string, unknown>, ok: string) => { const r = commander(partie, t, prm); setMsg(r.ok ? ok : `⛔ Impossible : ${(r as { motif: string }).motif}`); nav.rafraichir(); };
-  const etat = (p: PieceVoiture) => [p.id === v1?.id ? 'voiture 1' : '', p.id === v2?.id ? 'voiture 2' : '', (p.stock ?? 0) > 0 ? `${p.stock} en réserve` : '', p.conceptionSeule ? 'à fabriquer' : '', p.abimeeSur?.length ? `⚠ réparée en urgence (voiture ${p.abimeeSur.join(' et ')})` : ''].filter(Boolean).join(' · ') || 'au garage';
+  const etat = (p: PieceVoiture) => [p.id === v1?.id ? 'voiture 1' : '', p.id === v2?.id ? 'voiture 2' : '', (p.stock ?? 0) > 0 ? `${p.stock} en réserve` : '', p.conceptionSeule ? 'à fabriquer' : '', p.abimeeSur?.length ? `⚠ réparée en urgence (voiture ${p.abimeeSur.join(' et ')})` : '', p.verdict ? '🎲 paquet ambitieux : verdict aux prochains essais libres' : ''].filter(Boolean).join(' · ') || 'au garage';
 
   return (
     <div class="fab-ecran">
@@ -71,6 +71,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
           <h3>{PIECES[type].libelle} : versions</h3>
           {liste.some((p) => p.abimeeSur?.length) && <p class="alerte petit">Pièce cassée dans un accident et réparée en urgence : la voiture est moins performante. Un exemplaire neuf la remplace dès sa sortie ; une pièce de réserve l’aurait remplacée tout de suite.</p>}
           <p class="muted petit">Fabrication : {meur(PIECES[type].coutUnitaireMEUR)} par exemplaire en approche normale ; {FABRICATION.approches.normale.jours} jours par pièce (accélérée {FABRICATION.approches.acceleree.jours}, urgente {FABRICATION.approches.urgente.jours}).</p>
+          {liste.some((p) => p.verdict) && <p class="muted petit">🎲 Paquet ambitieux : son gain affiché est une moyenne. Le verdict tombe aux essais libres du premier Grand Prix où il roule ; s'il déçoit, il est moins bon que la version d'avant, qu'on garde en réserve pour la remonter.</p>}
           {!liste.length && <p class="muted">Aucune version.</p>}
           <ul class="fab-liste versions">
             {liste.map((p) => (

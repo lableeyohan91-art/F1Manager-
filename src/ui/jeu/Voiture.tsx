@@ -8,7 +8,7 @@ import { Tuile, Tuiles } from './Tuiles';
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, financesDe, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  chancePari, deficitEstime, dixiemesComprehension, esperancePari, gainReussitePari, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  chancePari, gainDeceptionPari, verdictEnPiste, deficitEstime, dixiemesComprehension, esperancePari, gainReussitePari, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
 import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PARI_EVOLUTION, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
@@ -277,7 +277,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
               </div>
               <div class="tech-choix">
                 <button class={`tech-option ${!ambitieux ? 'actif' : ''}`} onClick={() => setAmbitieux(false)}><strong>Évolution normale</strong><small>gain habituel, peu de surprise</small></button>
-                <button class={`tech-option ${ambitieux ? 'actif' : ''}`} onClick={() => setAmbitieux(true)}><strong>Évolution ambitieuse</strong><small>{PARI_EVOLUTION.facteurDuree} fois plus longue et chère · {situationPari} · chance de réussite ≈ {chance} % (selon votre responsable de pôle) · réussite : gain × {nf(gainReussite)} ; déception : gain × {nf(PARI_EVOLUTION.gainDeception)} · en moyenne : gain × {nf(esperance)} (l'effet prévu en tient compte), soit × {nf(esperance / PARI_EVOLUTION.facteurDuree)} par semaine de conception face à une évolution normale ({esperance / PARI_EVOLUTION.facteurDuree >= 1 ? 'plus rentable' : 'moins rentable'} en moyenne)</small></button>
+                <button class={`tech-option ${ambitieux ? 'actif' : ''}`} onClick={() => setAmbitieux(true)}><strong>Évolution ambitieuse</strong><small>{PARI_EVOLUTION.facteurDuree} fois plus longue et chère · {situationPari} · chance de réussite ≈ {chance} % (selon votre responsable de pôle) · réussite : gain × {nf(gainReussite)} ; déception : gain × {nf(gainDeceptionPari(m))}{gainDeceptionPari(m) < 0 ? ' (la pièce recule)' : ''}{verdictEnPiste(m) ? ' · verdict en piste, aux essais libres : il faut la fabriquer pour savoir' : ''} · en moyenne : gain × {nf(esperance)} (l'effet prévu en tient compte), soit × {nf(esperance / PARI_EVOLUTION.facteurDuree)} par semaine de conception face à une évolution normale ({esperance / PARI_EVOLUTION.facteurDuree >= 1 ? 'plus rentable' : 'moins rentable'} en moyenne)</small></button>
               </div>
               <button class="btn principal" onClick={() => setEtape(3)}>Suivant ›</button>
             </>

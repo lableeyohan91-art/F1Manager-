@@ -2236,3 +2236,16 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### Modifié
 - Qualifications regardées en direct (porteur, 15/12, D-333) : quand vous choisissez de jouer la séance, vos pilotes restent au garage et ne sortent que sur vos ordres (« envoyer », avec ou sans délai). Un pilote sans temps part du fond de la grille. « Simuler » laisse toujours le stratège gérer. Un plan de sorties choisi avant la séance est gardé.
 - Moteur : un plan de qualification peut maintenant être vide (« aucune sortie prévue ») ; même commande pour l'IA, qui ne s'en sert pas. Aucun résultat de l'IA ne change.
+
+## [Évolution ambitieuse : verdict en piste, version 1.99.11] — 15/12/2026
+
+### Modifié
+- Évolution ambitieuse (porteur, 15/12, D-334) : à la fin de la conception, on ne sait plus si le paquet a réussi. Le gain affiché est une moyenne. Le verdict tombe aux essais libres du premier Grand Prix où le paquet roule. Il faut donc le fabriquer pour savoir.
+- Un paquet raté est désormais **moins bon que la pièce d'avant** (gain × −0,3 au lieu de × +0,3, valeur provisoire, à mesurer). La pièce d'avant est gardée en réserve quand le paquet est monté.
+- Après un échec, le directeur technique propose de remonter l'ancienne version (Technique → Fabrication) ou de la refabriquer si elle n'est plus en réserve. L'IA, et le directeur technique quand la technique lui est déléguée, le fait aussitôt. Mêmes règles et mêmes informations pour tous.
+- Écran de lancement : l'option ambitieuse affiche la déception négative (« la pièce recule ») et le verdict en piste. Écran Fabrication : un paquet en attente de verdict est signalé.
+- Le temps s'arrête sur le message du verdict.
+
+### À savoir
+- Avec un échec à −0,3, l'ambitieuse ne rapporte plus en moyenne autant que deux évolutions normales dans un règlement neuf, pour un responsable de pôle moyen (multiplicateur moyen 1,79 au lieu de plus de 2). C'est une remise en cause partielle de D-317 ; le banc dira s'il faut corriger.
+- Format de sauvegarde 63 (les pièces des anciennes parties sont considérées comme déjà jugées).

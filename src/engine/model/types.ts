@@ -703,6 +703,11 @@ export interface PieceVoiture {
   estimee?: number;
   /** Phase 12b : défaut caché de durabilité (révélé en course) : la fiabilité de la voiture baisse tant qu'elle est montée. */
   fragile?: boolean;
+  /**
+   * D-334 : évolution ambitieuse dont le verdict n'est pas encore tombé (essais libres du premier Grand Prix couru avec elle). `estimee`
+   * vaut jusque-là l'espérance du pari ; `estimeeApres` est l'estimation du responsable une fois le verdict connu ; `reussi` le résultat.
+   */
+  verdict?: { reussi: boolean; estimeeApres: number };
 }
 
 /**

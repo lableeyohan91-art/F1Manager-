@@ -278,7 +278,14 @@ export const PAQUETS = { facteur: 1, progressionMax: 0.6 };
  * (mesures docs/rapports/d317). Unités : facteurs sans unité ; âges
  * en saisons ; chances en probabilité par projet.
  */
-export const PARI_EVOLUTION = { facteurDuree: 2, gainReussiteMin: 2, gainReussiteMax: 3.5, ageJeune: 1, ageMur: 3, gainDeception: 0.3,
+/*
+ * D-334 (porteur, 15/12 : « oui, verdict en piste », « dès les essais libres », « proposé par le DT ») — verdict en piste : le résultat d'une
+ * évolution ambitieuse reste caché jusqu'aux essais libres du premier Grand Prix couru avec la pièce ; avant, le responsable l'estime à
+ * l'espérance du pari. Une déception fait alors RECULER la pièce : gain × `gainDeceptionVerdict` (négatif) au lieu de `gainDeception`.
+ * Paramètre d'expérience `pari.verdict` (1 par défaut ; 0 = ancienne règle : résultat connu à la fin de la conception). Valeur PROVISOIRE,
+ * à mesurer (fiche docs/systemes/fiche-pari-echec-couteux.md). Unité : facteur sans unité.
+ */
+export const PARI_EVOLUTION = { facteurDuree: 2, gainReussiteMin: 2, gainReussiteMax: 3.5, ageJeune: 1, ageMur: 3, gainDeception: 0.3, gainDeceptionVerdict: -0.3,
   chanceBase: 0.5, chanceParPoint: 0.025, chanceMin: 0.25, chanceMax: 0.8, iaBase: 0.3, iaPente: 2, iaMin: 0.05, iaMax: 0.8 };
 /**
  * D-261, piste 2 (VALIDÉ le 03/12, actif par défaut ; paramètre d'expérience `comprehension.actif` : 0 = désactivé) — déficit de compréhension de la

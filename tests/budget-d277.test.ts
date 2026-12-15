@@ -17,7 +17,8 @@ describe('D-277 — budget de pièces', () => {
     moteur.avancer(m, 14);
     const e = ecuries(m)[3]!;
     const fi = finances(m, e.id);
-    depenser(m, e.id, Math.max(0, enveloppeRestante(m, e.id) - 12));
+    // D-334 : marge portée de 12 à 25 M€ (avec le verdict en piste, l'écurie fabrique un peu plus cette semaine-là et passait sous zéro).
+    depenser(m, e.id, Math.max(0, enveloppeRestante(m, e.id) - 25));
     fi.tresorerieMEUR = -500;
     const reserve = reserveCassesRestante(m, e.id);
     moteur.avancer(m, 4);

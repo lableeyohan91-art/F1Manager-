@@ -26,6 +26,7 @@ const vus = new Set<string>(Object.keys(m.tables['projetsConception'] ?? {}));
 const vusEv = new Set<string>(Object.keys(m.evenements));
 const suivis: Record<string, any> = {};
 const projets: any[] = [];
+const verdicts: any[] = []; // D-334 : verdicts en piste de l'écurie suivie
 const saisons: any[] = [];
 let budget50 = NaN, debutIndice = eng.indiceMoyen(m, e), fabrications = 0;
 for (let w = 0; w < 52 * S + 1; w++) {
@@ -49,6 +50,7 @@ for (let w = 0; w < 52 * S + 1; w++) {
   for (const id of Object.keys(m.evenements)) {
     if (vusEv.has(id)) continue; vusEv.add(id);
     const ev = m.evenements[id] as any;
+    if (ev.type === 'conception.verdict' && ev.acteurs?.some((x: { id: string }) => x.id === ID)) verdicts.push({ annee: m.date.annee, semaine: m.date.semaine, type: ev.contexte.type, reussi: ev.contexte.reussi, retour: ev.contexte.retour });
     const pid = ev.contexte?.projet;
     if (!pid || !suivis[pid]) continue;
     if (ev.type === 'conception.pari_resultat') suivis[pid].reussi = !!ev.contexte.reussi;
@@ -65,4 +67,4 @@ for (let w = 0; w < 52 * S + 1; w++) {
     }
   }
 }
-console.log(JSON.stringify({ ecurie: ID, mode: MODE, graine: G, reglages: PARAMS, saisons, projets }));
+console.log(JSON.stringify({ ecurie: ID, mode: MODE, graine: G, reglages: PARAMS, saisons, projets, verdicts }));

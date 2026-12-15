@@ -105,5 +105,7 @@ export function elaguer(monde: Monde, idEcurie: string, type: TypePiece, liste =
   // Les réserves d'une version ancienne (ni montée ni parmi les plus récentes) sont abandonnées : volumes bornés.
   const montees = new Set(liste.filter((p) => p.sur?.length || p.installee || p.conceptionSeule).map((p) => p.id));
   const aGarder = new Set([...montees, ...liste.slice(-VERSIONS_CONSERVEES).map((p) => p.id)]);
+  // D-334 : tant qu'un paquet ambitieux attend son verdict, les réserves sont gardées (pour pouvoir revenir en arrière).
+  if (liste.some((p) => p.verdict)) for (const p of liste) if ((p.stock ?? 0) > 0) aGarder.add(p.id);
   for (const p of liste) if (!aGarder.has(p.id)) delete t[p.id];
 }

@@ -34,6 +34,9 @@ describe('D-317 — évolution ambitieuse annoncée juste', () => {
 
   it('dans un règlement neuf, l’ambitieuse rapporte plus que deux normales en moyenne ; dans un règlement mûr, moins', () => {
     const m = sc.creerMonde(1);
+    // D-334 : propriété mesurée sans le verdict en piste (échec à +0,3). Avec l'échec à −0,3, l'ambitieuse ne bat plus deux normales
+    // dans un règlement neuf pour un responsable moyen : remise en cause partielle de D-317, à trancher après le banc (point ouvert D-334).
+    m.parametres = { ...(m.parametres ?? {}), 'pari.verdict': 0 };
     sc.creerMoteur().avancer(m, 1);
     const r = reglementEnVigueur(m)!;
     const e = Object.values(table(m, TABLES.ecuries))[0] as unknown as Ecurie;

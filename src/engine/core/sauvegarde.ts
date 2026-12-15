@@ -466,6 +466,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // D-317 : cible d'un projet relevée au lancement (ProjetConception.cibleLancement, facultatif) : rien à convertir ; un projet en cours
   // d'une ancienne sauvegarde garde l'ancienne règle (cible relevée à la fin).
   61: (m) => ({ ...m, versionFormat: 62 }),
+  // D-334 : verdict en piste d'une évolution ambitieuse (PieceVoiture.verdict, facultatif) : rien à convertir ; les pièces d'une ancienne
+  // sauvegarde sont déjà jugées (résultat connu à la fin de la conception).
+  62: (m) => ({ ...m, versionFormat: 63 }),
 };
 
 export function serialiser(monde: Monde): string {

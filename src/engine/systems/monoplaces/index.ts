@@ -24,7 +24,7 @@ import { numeroVoiture } from '../saison/performance';
 import { facteurAbandon } from '../economie/capacites';
 import { table } from '../../core/monde';
 import { TABLES, type Personne } from '../../model/types';
-import { appliquerCasses, avancerFabrications, commandeLancerFabrication, commandeMonterPiece, commandeReserveCasses, decisionsFabrication } from './fabrication';
+import { appliquerCasses, avancerFabrications, commandeLancerFabrication, commandeMonterPiece, commandeReserveCasses, decisionsFabrication, revelerVerdicts } from './fabrication';
 
 /** Chaque semaine : avancement des projets (conception, fabrication, installation), puis décisions de l'IA et des DT délégués. */
 export const systemeMonoplaces: Systeme = {
@@ -36,6 +36,8 @@ export const systemeMonoplaces: Systeme = {
     lancerFileProjets(monde);
     decisionsConception(monde, (c) => commanderIA(c));
     decisionsFabrication(monde, (c) => commanderIA(c));
+    // D-334 : verdict en piste des paquets ambitieux (essais libres du Grand Prix de la semaine suivante).
+    revelerVerdicts(monde, (c) => commanderIA(c));
     // D-245 : usure des Grands Prix courus, puis remplacements (IA, ingénieur délégué, élément cassé).
     appliquerUsure(monde, (id) => facteurAbandon(monde, id), (e, p) => numeroVoiture(monde, e, p));
     decisionsMecanique(monde, (e) => !!e.delegationRecherche,

@@ -131,7 +131,7 @@ export async function avancer(p: Partie, mode: 'semaine' | 'grand_prix' | 'decis
 }
 
 /** D-301 : faits techniques de notre écurie qui arrêtent l'avance du temps (porteur, 09/12 : « une pièce, une recherche : bam, ça arrête »). */
-export const TYPES_ARRET_TECHNIQUE = ['conception.terminee', 'recherche.terminee', 'recherche.decouverte', 'fabrication.montee', 'conception.incident', 'fabrication.casse'] as const;
+export const TYPES_ARRET_TECHNIQUE = ['conception.terminee', 'recherche.terminee', 'recherche.decouverte', 'fabrication.montee', 'conception.incident', 'fabrication.casse', 'conception.verdict'] as const;
 
 export function evenementsTechniques(m: Monde, apres: number) {
   const e = ecurieJoueur(m);
