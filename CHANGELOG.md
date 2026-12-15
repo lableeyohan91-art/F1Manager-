@@ -2202,3 +2202,8 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Modifié
 - Création d'une partie, étape « Votre écurie » : le nom proposé par défaut est « Apex » (nom court « APX ») au lieu du nom de l'écurie reprise (porteur, 15/12). Le joueur peut toujours le changer.
+
+## [Visite d'accueil : passage au directeur technique, version 1.99.6] — 15/12/2026
+
+### Modifié
+- Visite d'accueil : avant que le directeur technique prenne la parole, le directeur sportif envoie le joueur le voir (« Va voir …, notre directeur technique : lui aussi doit te briefer sur notre fonctionnement. »), avec ou sans baquet à pourvoir (porteur, 15/12). L'étape d'après l'offre invite désormais à cliquer sur « Suite ».

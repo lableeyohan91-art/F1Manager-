@@ -27,7 +27,7 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     expect(c.baquet?.profils.length).toBeGreaterThan(1);
     // D-313 : après l'offre, le directeur technique (option A) : qui pilote le développement, « Continuer », fabrication, développement
     // (guidé ou présenté selon la délégation), bulle de fin ; la visite des écrans du bureau est retirée.
-    expect(liste.map((e) => e.cible ?? '-')).toEqual(['-', '-', 'rapports', 'formulaire-offre', '-', '-', 'continuer', 'fab-commande', 'soufflerie', 'projets-en-cours', '-', 'plan-president']);
+    expect(liste.map((e) => e.cible ?? '-')).toEqual(['-', '-', 'rapports', 'formulaire-offre', '-', '-', '-', 'continuer', 'fab-commande', 'soufflerie', 'projets-en-cours', '-', 'plan-president']);
     // D-312 : deux images, puis le joueur a la main dès la 3e étape (bandeau discret) ; l'explication de l'offre vient quand il ouvre
     // le formulaire, puis la pause jusqu'au bureau.
     expect(liste.slice(0, 2).every((e) => e.scene)).toBe(true);
@@ -35,14 +35,15 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     expect(liste.slice(2, 4).every((e) => e.discret)).toBe(true);
     expect(liste.filter((e) => e.attendre).map((e) => e.attendre)).toEqual(['fiche', 'offre', 'semaine', 'fabrication', 'projet']);
     expect(liste.findIndex((e) => e.pause)).toBe(4);
-    expect(liste[5]!.choix).toBe('delegation');
-    expect(liste.slice(5, -1).every((e) => e.dt) && !!liste.at(-1)!.president).toBe(true);
-    expect(liste.slice(0, 5).some((e) => e.dt)).toBe(false);
+    expect(liste[5]!.texte(c)).toContain(`Va voir ${c.dt}`);
+    expect(liste[6]!.choix).toBe('delegation');
+    expect(liste.slice(6, -1).every((e) => e.dt) && !!liste.at(-1)!.president).toBe(true);
+    expect(liste.slice(0, 6).some((e) => e.dt)).toBe(false);
     // Une seule des deux étapes de développement est montrée, selon la délégation.
-    expect(liste[8]!.sauter!({ ...c, delegue: false })).toBe(false);
-    expect(liste[9]!.sauter!({ ...c, delegue: false })).toBe(true);
-    expect(liste[8]!.sauter!({ ...c, delegue: true })).toBe(true);
-    expect(liste[8]!.clics!(c)).toEqual(['tech-nouveau', `projet-${c.piece!.type}`]);
+    expect(liste[9]!.sauter!({ ...c, delegue: false })).toBe(false);
+    expect(liste[10]!.sauter!({ ...c, delegue: false })).toBe(true);
+    expect(liste[9]!.sauter!({ ...c, delegue: true })).toBe(true);
+    expect(liste[9]!.clics!(c)).toEqual(['tech-nouveau', `projet-${c.piece!.type}`]);
     expect(liste.some((e) => e.texte(c).includes('A (on fonce)'))).toBe(false);
     for (const e of liste) {
       const t = e.texte(c);
@@ -52,7 +53,7 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     expect(liste[1]!.texte(c)).toContain('choisir ton pilote');
     expect(liste[1]!.texte(c)).toContain('étudié à fond');
     expect(c.piece?.type).toBe('aileron_avant');
-    expect(liste[5]!.texte(c)).toContain(c.dt);
+    expect(liste[6]!.texte(c)).toContain(c.dt);
     expect(liste.at(-2)!.texte(c)).toContain('Recherche et avenir');
     // D-314 : le président rappelle son plan (Audy : 8e fin 2029, 4e fin 2032, 3e ou mieux fin 2035), sur l'écran Direction.
     expect(liste.at(-1)!.ecran).toBe('direction');
@@ -64,8 +65,8 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     const { m } = partie(false);
     const { c, liste } = etapes(m);
     expect(c.baquet).toBeUndefined();
-    expect(liste).toHaveLength(8);
-    expect(liste.map((e) => e.ecran ?? '-')).toEqual(['tableau', 'technique', '-', 'technique', '-', '-', 'technique', 'direction']);
+    expect(liste).toHaveLength(9);
+    expect(liste.map((e) => e.ecran ?? '-')).toEqual(['tableau', '-', 'technique', '-', 'technique', '-', '-', 'technique', 'direction']);
     expect(liste.filter((e) => e.attendre).map((e) => e.attendre)).toEqual(['semaine', 'fabrication', 'projet']);
   });
 
