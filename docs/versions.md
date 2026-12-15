@@ -116,3 +116,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.7 | 15/12/2026 | `ff7d7d3` | Visite d’accueil : « Continuer » encadré en rouge, le reste de l’écran bloqué |
 | 1.99.8 | 15/12/2026 | `2f02ba7` | Visite d’accueil : le directeur technique commence à l’usine par le stock, commande de pièces guidée |
 | 1.99.9 | 15/12/2026 | `c030038` | Nouveau projet en deux portes (concevoir / rechercher), compteur de projets par pôle, portrait du président, bulle de refus corrigée, confirmation sous le bandeau de la visite |
+| 1.99.10 | 15/12/2026 | `ba4df0f` | Qualifications jouées : le stratège ne sort personne, les pilotes ne sortent que sur ordre |
