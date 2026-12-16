@@ -84,3 +84,61 @@ Recommandation : **C**, mesurée par un nouveau banc de 16 graines avant toute c
 
 - Résultats bruts : bac à sable de la session (`b334/V03`, `b334/V0`, référence assemblée `b334/REFC`), non versionnés.
 - Outil : `tools/banc-ambitieuse-projets.mts` (champ `verdicts`).
+
+---
+
+# Second banc (16/12/2026) : verdict à la fin du Grand Prix (D-334 bis)
+
+Même protocole, mêmes graines (1 à 16), même référence. Code non publié (copie figée de la révision D-334 bis). 192 parties, aucune vide.
+
+- **C** (choix du porteur) : verdict à la fin du premier Grand Prix + calcul de l'IA corrigé (déception comptée 0 pour décider).
+- **A** (contrôle) : verdict à la fin du Grand Prix seul (déception comptée −0,3 pour décider, comme en 1.99.11).
+
+## Résultat : objectif non atteint
+
+| Variante | Audy | Alpine | Haas | Ensemble | Parties où « toujours » fait moins que l'IA |
+|---|---|---|---|---|---|
+| Référence | +43 % | +39 % | +70 % | **+49 %** | 7/48 |
+| 1.99.11 (essais libres) | +49 % | +44 % | +107 % | **+61 %** | 9/48 |
+| **C** | +36 % | +37 % | +78 % | **+46 %** | 7/48 |
+| A | +21 % | +54 % | +87 % | **+49 %** | 5/48 |
+
+Objectif : +10 % au plus. **Non atteint** : C fait +46 %. Selon la règle D-334 ter, fixée avant le résultat, **on enlève l'évolution ambitieuse**.
+
+## Effet sur chaque mode (variante / référence, mêmes graines)
+
+| Variante | Mode | Audy | Alpine | Haas | Ensemble |
+|---|---|---|---|---|---|
+| C | ia | +18 % | +4 % | −17 % | +3 % |
+| C | toujours | +12 % | +3 % | −13 % | +1 % |
+| A | ia | +33 % | +0 % | −5 % | +10 % |
+| A | toujours | +12 % | +11 % | +5 % | +9 % |
+
+## Tous les indicateurs suivis
+
+| Variante | Mode | Points/saison | Rang moyen | Indice voiture final | Part ambitieuse | Paris réussis | Pièces au-delà de la cible |
+|---|---|---|---|---|---|---|---|
+| Référence | ia | 129 | 6,9 | 27,63 | 16 % | 58 % | 6 % |
+| Référence | toujours | 192 | 5,6 | 29,62 | 100 % | 57 % | 24 % |
+| C | ia | 132 | 6,8 | 26,64 | 12 % | 58 % | 5 % |
+| C | toujours | 194 | 5,7 | 26,89 | 100 % | 56 % | 26 % |
+| A | ia | 141 | 6,8 | 25,60 | 9 % | 60 % | 3 % |
+| A | toujours | 210 | 5,2 | 26,90 | 100 % | 57 % | 25 % |
+
+| Variante | Mode | Paris réussis / partie | Paris ratés / partie | Dont ancienne version remontée |
+|---|---|---|---|---|
+| C | ia | 4,0 | 3,0 | 75 % |
+| C | toujours | 20,5 | 15,6 | 72 % |
+| A | ia | 3,4 | 2,2 | 76 % |
+| A | toujours | 20,1 | 16,6 | 72 % |
+
+## Lecture
+
+- La correction de l'IA fonctionne : avec C, l'IA n'est plus pénalisée (+3 % contre −7 % en 1.99.11) et parie davantage qu'avec A (12 % contre 9 %).
+- Faire courir un Grand Prix à la pièce ratée ne suffit pas : « toujours ambitieux » ne perd presque rien (+1 % avec C). Une course avec une pièce moins bonne pèse peu face au gain d'une réussite (gain × 2 à 3,5, environ 57 % de réussite).
+- Indicateurs défavorables : l'indice de voiture final baisse pour tout le monde (−1 à −3 points) ; Haas recule dans les deux modes avec C (−13 % et −17 %).
+- **Bruit de mesure important** : à 16 graines, une écurie peut varier de ±20 à 30 % sans cause claire (Audy jouée par l'IA : +33 % avec A, alors qu'elle parie moins). Les écarts par écurie sont donc indicatifs. La conclusion d'ensemble (+46 % contre un objectif de +10 %) est, elle, très au-delà de ce bruit.
+
+## Conséquence
+
+Règle D-334 ter : retrait de l'évolution ambitieuse, en remise en cause de D-261, D-273 et D-317. Retrait proposé au porteur, en attente de son accord. Rien n'est publié : le jeu en ligne reste en 1.99.11.
