@@ -1,11 +1,11 @@
 /**
- * D-273 — suite du bilan du testeur (D-272) : évolution ambitieuse selon l'âge du règlement, compréhension plafonnée et programme de
+ * D-273 — suite du bilan du testeur (D-272) : compréhension plafonnée (l'évolution ambitieuse selon l'âge du règlement a été retirée par D-335) et programme de
  * compréhension, attendu du conseil (moyenne des rangs, pas de renouvellement autour d'une réforme), format 55.
  */
 import { describe, expect, it } from 'vitest';
 import { creerScenarioGrille2026, deserialiser, serialiser, table, TABLES, VERSION_FORMAT, type Ecurie, type Monde, type Reglement, type Voiture } from '../src/engine';
-import { COMPREHENSION, PARI_EVOLUTION, PROGRAMME_COMPREHENSION } from '../src/engine/balance/monoplaces';
-import { esperancePari, gainReussitePari, deficitEstime } from '../src/engine/systems/monoplaces/conception';
+import { COMPREHENSION, PROGRAMME_COMPREHENSION } from '../src/engine/balance/monoplaces';
+import { deficitEstime } from '../src/engine/systems/monoplaces/conception';
 import { noterHeritage, rangAttenduMoyens } from '../src/engine/systems/economie/crises';
 import { reglementEnVigueur } from '../src/engine/systems/technique/acces';
 import { enveloppeRestante } from '../src/engine/systems/monoplaces/depenses';
@@ -15,31 +15,6 @@ const sc = creerScenarioGrille2026(lireDonneesGrille2026());
 const voitures = (m: Monde) => Object.values(table(m, TABLES.voitures)) as unknown as Voiture[];
 const ecuries = (m: Monde) => Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[];
 const evenements = (m: Monde, type: string) => Object.values(m.evenements).filter((e) => e.type === type);
-
-describe('D-273 — évolution ambitieuse selon l’âge du règlement', () => {
-  it('réussite au maximum dans un règlement neuf, au milieu à deux ans, au minimum dans un règlement mûr ; espérance cohérente', () => {
-    const m = sc.creerMonde(1);
-    sc.creerMoteur().avancer(m, 1);
-    const r = reglementEnVigueur(m)!;
-    const P = PARI_EVOLUTION;
-    m.date.annee = r.debut;
-    expect(gainReussitePari(m)).toBeCloseTo(P.gainReussiteMax, 6);
-    m.date.annee = r.debut + P.ageJeune;
-    expect(gainReussitePari(m)).toBeCloseTo(P.gainReussiteMax, 6);
-    m.date.annee = r.debut + 2;
-    expect(gainReussitePari(m)).toBeCloseTo((P.gainReussiteMin + P.gainReussiteMax) / 2, 6);
-    m.date.annee = r.debut + P.ageMur + 3;
-    expect(gainReussitePari(m)).toBeCloseTo(P.gainReussiteMin, 6);
-    // Règlement mûr : l'espérance du pari reste entre la déception et la réussite.
-    const e = ecuries(m)[0]!;
-    const esp = esperancePari(m, e.id, 'aero');
-    expect(esp).toBeGreaterThan(P.gainDeception);
-    expect(esp).toBeLessThan(P.gainReussiteMin);
-    // Laboratoire : valeur fixe possible.
-    m.parametres['pari.gainReussite'] = 2;
-    expect(gainReussitePari(m)).toBe(2);
-  }, 120_000);
-});
 
 describe('D-273 — compréhension de la voiture', () => {
   it('déficit plafonné (3 points, 5 l’année d’un nouveau règlement) et estimation gardée pour l’écran et l’IA', () => {
@@ -83,7 +58,6 @@ describe('D-273 — compréhension de la voiture', () => {
   it('le programme fait fondre le déficit plus vite (même graine, avec ou sans)', () => {
     const fin = (avec: boolean) => {
       const m = sc.creerMonde(6), moteur = sc.creerMoteur();
-      m.parametres['pari.actif'] = 0;
       moteur.avancer(m, 2);
       const v = [...voitures(m)].sort((a, b) => (b.deficitComprehension ?? 0) - (a.deficitComprehension ?? 0))[0]!;
       const e = table(m, TABLES.ecuries)[v.ecurie] as unknown as Ecurie;

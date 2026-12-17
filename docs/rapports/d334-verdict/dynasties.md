@@ -57,3 +57,11 @@ En gras : la meilleure valeur de chaque ligne.
 ## Conséquence pour D-334 ter
 
 Le retrait ne contredit pas la priorité « éviter les dynasties » : il va dans son sens. Le surplus d'égalité (plus de 6 écuries victorieuses) relève de la méthode D-095. On le mesure et on le documente, sans recalibrer à chaud. Il sera traité lors d'une campagne d'équilibrage.
+
+## Contrôle après le retrait (version 1.99.12, D-335)
+
+Le code de la version 1.99.12, où l'ambitieuse est retirée, a été lancé sur les graines 1, 2 et 3 (15 saisons). Les 45 saisons sont **identiques** à celles de la variante SANS : champions, écarts, indices et ordre d'arrivée. Les chiffres de SANS ci-dessus valent donc pour la version publiée.
+
+Effets de bord relevés par la suite de tests (818 tests) :
+- La sauvegarde après 10 saisons pèse 6,49 Mo, contre une limite de 6,45 Mo. Aucune donnée n'est ajoutée, c'est le déroulé de la partie qui change. La limite passe à 6,6 Mo.
+- Un test supposait qu'une écurie pauvre à budget maximal voit sa trésorerie s'effondrer. Sans ambitieuse, la trésorerie de Haas reste positive, donc la direction financière ne coupe plus rien. Le test part maintenant d'une trésorerie réduite de 50 M€. La règle de coupe elle-même n'a pas changé.

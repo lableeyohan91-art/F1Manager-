@@ -469,6 +469,33 @@ const MIGRATIONS: Record<number, Migration> = {
   // D-334 : verdict en piste d'une évolution ambitieuse (PieceVoiture.verdict, facultatif) : rien à convertir ; les pièces d'une ancienne
   // sauvegarde sont déjà jugées (résultat connu à la fin de la conception).
   62: (m) => ({ ...m, versionFormat: 63 }),
+  // D-335 : l'évolution ambitieuse est retirée. Un projet ambitieux en cours de conception devient un projet normal : sa durée (totale et
+  // restante) et les heures de soufflerie et de CFD déjà reçues sont divisées par l'ancien facteur de durée (elles comptaient déjà « par
+  // semaine de projet normal », D-273 et D-317) ; le coût déjà payé n'est pas rendu. Un projet dont la conception est finie garde sa pièce.
+  // Les demandes en file d'attente perdent la mention « ambitieux ». Un paquet qui attendait son verdict en piste (D-334) le reçoit tout
+  // de suite : l'estimation du responsable devient celle d'après le verdict.
+  63: (m) => {
+    const ANCIEN_FACTEUR_DUREE = 2; // PARI_EVOLUTION.facteurDuree avant D-335 (sans unité)
+    const r2 = (x: number) => Math.round(x * 100) / 100;
+    const tables = (m['tables'] ?? {}) as Record<string, Record<string, Record<string, unknown>>>;
+    for (const p of Object.values(tables['projetsConception'] ?? {})) {
+      if (!p['ambitieux']) continue;
+      delete p['ambitieux'];
+      if (p['efficacite'] !== undefined) continue;
+      for (const k of ['joursTotal', 'joursRestants', 'heures', 'cfd']) if (typeof p[k] === 'number') p[k] = r2(Number(p[k]) / ANCIEN_FACTEUR_DUREE);
+    }
+    for (const e of Object.values(tables['ecuries'] ?? {})) {
+      const file = e['fileProjets'] as Record<string, unknown>[] | undefined;
+      if (Array.isArray(file)) for (const x of file) delete x['ambitieux'];
+    }
+    for (const piece of Object.values(tables['pieces'] ?? {})) {
+      const v = piece['verdict'] as { estimeeApres?: number } | undefined;
+      if (!v) continue;
+      if (typeof v.estimeeApres === 'number') piece['estimee'] = v.estimeeApres;
+      delete piece['verdict'];
+    }
+    return { ...m, versionFormat: 64 };
+  },
 };
 
 export function serialiser(monde: Monde): string {

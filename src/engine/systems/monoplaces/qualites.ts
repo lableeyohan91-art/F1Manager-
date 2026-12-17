@@ -54,10 +54,10 @@ export function qualitesVoiture(monde: Monde, idEcurie: string, remplacement?: P
 }
 
 /** Effet prévu d'un projet (pièce, orientation) sur les rangs : qualités avant / après, selon l'efficacité attendue. */
-export function effetPrevuProjet(monde: Monde, e: Ecurie, type: TypePiece, concept: number, ambitieux = false): { avant: QualiteVoiture[]; apres: QualiteVoiture[] } {
+export function effetPrevuProjet(monde: Monde, e: Ecurie, type: TypePiece, concept: number): { avant: QualiteVoiture[]; apres: QualiteVoiture[] } {
   // D-321 : « avant » = la voiture avec la version déjà en route de cette pièce (si elle existe) : l'effet prévu est celui du projet seul.
   const ref = voitureDeReference(monde, e, type);
-  const apres = avecPiece(monde, e, type, efficaciteAttendue(monde, e, type, concept, ambitieux), concept);
+  const apres = avecPiece(monde, e, type, efficaciteAttendue(monde, e, type, concept), concept);
   return { avant: versionEnRoute(monde, e.id, type) ? qualitesVoiture(monde, e.id, ref) : qualitesVoiture(monde, e.id), apres: qualitesVoiture(monde, e.id, apres) };
 }
 

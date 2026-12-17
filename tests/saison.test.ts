@@ -77,7 +77,9 @@ describe('Phase 3 — saison abstraite', () => {
     // binômes : 6,22 Mo mesurés ; limite relevée à 6,3 Mo (hausse signalée dans docs/rapports/2026-12-10-ingenieurs-piste-lot1.md).
     // D-304 (batterie pleine gratuite) : aucune donnée ajoutée, mais le déroulé de la partie change (relations surtout : +0,07 Mo) :
     // 6,36 Mo mesurés contre 6,22 Mo sur le même monde avant la correction ; limite relevée à 6,45 Mo (rapport campagne-p13/d304).
-    expect(serialiser(m).length).toBeLessThan(6_450_000);
+    // D-335 (retrait de l'évolution ambitieuse) : aucune donnée ajoutée, mais le déroulé change (vraisemblablement : projets normaux deux fois plus courts, donc plus
+    // de versions et d'événements de conception, bornés par l'élagage) : 6,49 Mo mesurés ; limite relevée à 6,6 Mo.
+    expect(serialiser(m).length).toBeLessThan(6_600_000);
     // 04/12 : la simulation de 10 saisons prend désormais ≈ 80 s seule (course tour par tour, projections du muret) ; avec 90 s, le test
     // dépassait quand toute la suite tourne en parallèle. Limite relevée à 180 s (pas de ralentissement mesuré : +3 % avec le correctif
     // des projections).

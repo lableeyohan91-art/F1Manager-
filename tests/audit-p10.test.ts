@@ -188,6 +188,9 @@ describe('Audit P10 — arbitrages du porteur', () => {
       const moteur = sc.creerMoteur();
       executerCommandeJoueur(moteur, m, { type: 'joueur.prendre_ecurie', auteur: 'joueur', parametres: { ecurie: idEcurie, prenom: 'B', nom: 'Udget' } });
       moteur.avancer(m, 1);
+      // D-335 : trésorerie de départ réduite de 50 M€ pour les deux écuries. Avant, la trésorerie de Haas ne s'effondrait que parce que
+      // l'écurie (déléguée) lançait des évolutions ambitieuses, deux fois plus chères ; sans elles, elle restait positive et rien ne coupait.
+      (Object.values(table(m, TABLES.finances)) as unknown as { ecurie: string; tresorerieMEUR: number }[]).find((f) => f.ecurie === idEcurie)!.tresorerieMEUR -= 50;
       const tp = teamPrincipal(m, idEcurie)!;
       expect(executerCommandeJoueur(moteur, m, { type: 'budget.developpement', auteur: tp.id, parametres: { ecurie: idEcurie, montant: PLAFOND_BUDGETAIRE_MEUR } })).toEqual({ ok: true });
       moteur.avancer(m, 50);

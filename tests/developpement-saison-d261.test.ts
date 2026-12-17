@@ -1,5 +1,5 @@
 /**
- * D-261 — développement pendant la saison : évolutions ambitieuses (réussite ou déception) et compréhension de la voiture neuve, format 54.
+ * D-261 — développement pendant la saison : compréhension de la voiture neuve, format 54 (les évolutions ambitieuses ont été retirées par D-335).
  */
 import { describe, expect, it } from 'vitest';
 import { creerScenarioGrille2026, deserialiser, serialiser, table, TABLES, VERSION_FORMAT, type Monde, type Voiture } from '../src/engine';
@@ -28,29 +28,6 @@ describe('D-261 — compréhension de la voiture', () => {
     sc.creerMoteur().avancer(m, 2);
     expect(voitures(m).every((v) => !v.deficitComprehension)).toBe(true);
   }, 120_000);
-});
-
-describe('D-261 — évolutions ambitieuses', () => {
-  it('l’IA en lance, et chacune réussit ou déçoit avec un événement qui en donne la cause', () => {
-    const m = sc.creerMonde(4);
-    sc.creerMoteur().avancer(m, 30);
-    expect(Object.values(table(m, TABLES.projetsConception)).some((p) => (p as { ambitieux?: boolean }).ambitieux)).toBe(true);
-    const res = evenements(m, 'conception.pari_resultat');
-    expect(res.length).toBeGreaterThan(0);
-    for (const ev of res) {
-      expect(typeof ev.contexte['reussi']).toBe('boolean');
-      expect(ev.contexte['chance']).toBeGreaterThanOrEqual(0.25);
-      expect(ev.contexte['chance']).toBeLessThanOrEqual(0.8);
-    }
-  }, 240_000);
-
-  it('désactivées (paramètre pari.actif = 0) : aucun projet ambitieux', () => {
-    const m = sc.creerMonde(4);
-    m.parametres['pari.actif'] = 0;
-    sc.creerMoteur().avancer(m, 20);
-    expect(evenements(m, 'conception.pari_resultat').length).toBe(0);
-    expect(Object.values(table(m, TABLES.projetsConception)).some((p) => (p as { ambitieux?: boolean }).ambitieux)).toBe(false);
-  }, 240_000);
 });
 
 describe('D-261 — sauvegarde format 54', () => {

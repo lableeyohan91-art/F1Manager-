@@ -138,9 +138,6 @@ function sortirExemplaire(monde: Monde, f: Fabrication, e: Ecurie, piece: PieceV
   delete piece.conceptionSeule;
   const abimee = voituresAbimees(monde, e.id, piece.type).find((n) => piecesInstallees(monde, e.id, n).some((p) => p.type === piece.type && p.id === piece.id) || gainSurVoiture(monde, e, piece, n) > 0);
   const voiture = abimee ?? [1, 2].find((n) => gainSurVoiture(monde, e, piece, n) > 0);
-  // D-334 : un paquet ambitieux pas encore jugé remplace une pièce que l'équipe garde en réserve (pour pouvoir revenir en arrière).
-  const remplacee = voiture && piece.verdict ? piecesInstallees(monde, e.id, voiture).find((x) => x.type === piece.type && x.id !== piece.id && !x.abimeeSur?.includes(voiture)) : undefined;
-  if (remplacee) remplacee.stock = (remplacee.stock ?? 0) + 1;
   if (voiture) monterSur(monde, piece, voiture);
   else { piece.stock = (piece.stock ?? 0) + 1; invaliderVoitures(monde); }
   ajouterEvenement(monde, {
@@ -308,65 +305,6 @@ export function decisionsFabrication(monde: Monde, commander: (c: { type: string
     for (const p of concues) {
       if (gainSurVoiture(monde, e, p, 1) <= 0) { delete p.conceptionSeule; elaguer(monde, id, p.type as TypePiece); continue; }
       const prm = { ecurie: id, piece: p.id, quantite: riche(p.type) ? 3 : 2, approche: 'normale' };
-      if (!motifRefusFabrication(monde, auteur.id, prm)) commander({ type: 'fabrication.lancer', auteur: auteur.id, parametres: prm });
-    }
-  }
-}
-
-/* ===================================================================== D-334 : verdict en piste */
-
-/** Responsable des décisions techniques d'une écurie (directeur technique, sinon team principal). */
-function decideurTechnique(monde: Monde, idEcurie: string): Personne | undefined {
-  return (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === idEcurie && (p.poste === 'directeur_technique' || p.poste === 'team_principal'));
-}
-
-/** Meilleure autre version du même type (estimation du responsable), et si elle a un exemplaire en réserve. */
-function meilleureAutreVersion(monde: Monde, piece: PieceVoiture): PieceVoiture | undefined {
-  const est = (x: PieceVoiture) => x.estimee ?? x.efficacite;
-  return versions(monde, piece.ecurie, piece.type as TypePiece).filter((x) => x.id !== piece.id && !x.verdict && !x.conceptionSeule && est(x) > est(piece))
-    .sort((a, b) => est(b) - est(a) || b.version - a.version)[0];
-}
-
-/**
- * D-334 (porteur, 15/12 : verdict « dès les essais libres », retour « proposé par le DT ») — la semaine qui précède un Grand Prix, chaque
- * paquet ambitieux monté et pas encore jugé reçoit son verdict (essais libres du vendredi) : l'estimation du responsable devient celle du
- * résultat réel. En cas d'échec, l'IA et le directeur technique délégué remontent aussitôt la meilleure autre version (réserve, sinon
- * fabrication) ; pour le joueur, le directeur technique le propose (écran Fabrication). Mêmes informations pour tous.
- */
-export function revelerVerdicts(monde: Monde, commander: (c: { type: string; auteur: string; parametres: Record<string, unknown> }) => unknown): void {
-  const gp = (Object.values(table(monde, TABLES.grandsPrix)) as unknown as GrandPrix[]).filter((g) => !g.termine && g.saison === monde.date.annee).sort((a, b) => a.semaine - b.semaine)[0];
-  if (!gp || gp.semaine !== monde.date.semaine + 1) return;
-  const enAttente = (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((p) => p.verdict && (p.sur?.length || p.installee)).sort((a, b) => (a.id < b.id ? -1 : 1));
-  for (const piece of enAttente) {
-    const e = ecurieDe(monde, piece.ecurie);
-    if (!e || e.statut !== 'active') continue;
-    const { reussi, estimeeApres } = piece.verdict!;
-    const avant = piece.estimee;
-    piece.estimee = estimeeApres;
-    delete piece.verdict;
-    const libelle = `${PIECES[piece.type as TypePiece].libelle.toLowerCase()} v${piece.version}`;
-    const autre = reussi ? undefined : meilleureAutreVersion(monde, piece);
-    const auto = !e.pilotee || !!e.delegationRecherche;
-    const proposition = reussi || !autre ? '' : auto ? ` Le directeur technique remonte la v${autre.version}.`
-      : (autre.stock ?? 0) > 0 ? ` Je te propose de remonter la v${autre.version} (${autre.stock} en réserve) avant les qualifications : Technique → Fabrication.`
-      : ` La v${autre.version} n'a plus d'exemplaire en réserve : il faut la refabriquer (Technique → Fabrication).`;
-    ajouterEvenement(monde, {
-      type: 'conception.verdict', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 2, visibilite: 'prive',
-      contexte: { piece: piece.id, type: piece.type, version: piece.version, reussi, grandPrix: gp.id, estimeeAvant: avant ?? null, estimee: estimeeApres, retour: autre?.id ?? null },
-      ...(e.pilotee ? { texte: reussi ? `Essais libres : le paquet ambitieux (${libelle}) fonctionne.` : `Essais libres : le paquet ambitieux (${libelle}) ne fonctionne pas, il est moins bon que prévu.${proposition}` } : {}),
-    });
-    if (reussi || !autre || !auto) continue;
-    const auteur = decideurTechnique(monde, e.id);
-    if (!auteur) continue;
-    let manque = 0;
-    for (const n of [1, 2]) {
-      if (!piecesInstallees(monde, e.id, n).some((x) => x.id === piece.id)) continue;
-      if ((autre.stock ?? 0) > 0) commander({ type: 'fabrication.monter', auteur: auteur.id, parametres: { piece: autre.id, voiture: n } });
-      else manque++;
-    }
-    if (manque) {
-      const j = joursAvantGP(monde);
-      const prm = { ecurie: e.id, piece: autre.id, quantite: manque, approche: j < FABRICATION.approches.acceleree.jours ? 'urgente' : j < FABRICATION.approches.normale.jours ? 'acceleree' : 'normale' };
       if (!motifRefusFabrication(monde, auteur.id, prm)) commander({ type: 'fabrication.lancer', auteur: auteur.id, parametres: prm });
     }
   }

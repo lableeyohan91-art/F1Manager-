@@ -10,7 +10,7 @@
  */
 
 import {
-  COMPREHENSION, DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, PARI_EVOLUTION, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, RATTRAPAGE_ERE, SOUFFLERIE, SOUFFLERIE_PILOTEE, ESTIMATION_PROJET, PROGRAMME_COMPREHENSION, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
+  COMPREHENSION, DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, RATTRAPAGE_ERE, SOUFFLERIE, SOUFFLERIE_PILOTEE, ESTIMATION_PROJET, PROGRAMME_COMPREHENSION, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
 } from '../../balance/monoplaces';
 import { USURE_SUCCES } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -172,36 +172,7 @@ function competence(monde: Monde, idEcurie: string, pole: Pole): number {
   return equipe.reduce((a, p) => a + (p.competences[comp] ?? 10) * (0.7 + 0.6 * (p.etat.motivation / 100)) * (1 - USURE_SUCCES.effetDeveloppement * usureSucces(monde, p).usure), 0) / equipe.length;
 }
 
-/** D-261 : chance de réussite d'une évolution ambitieuse, selon la corrélation du responsable du pôle (lue aussi par l'écran de conception). */
-export function chancePari(monde: Monde, idEcurie: string, pole: Pole): number {
-  const P = PARI_EVOLUTION;
-  return borner(P.chanceBase + P.chanceParPoint * (correlation(monde, idEcurie, pole) - 12), P.chanceMin, P.chanceMax);
-}
-
-/** D-273 : multiplicateur du gain d'une évolution ambitieuse réussie, selon l'âge du règlement en vigueur (lu aussi par l'écran). */
-export function gainReussitePari(monde: Monde): number {
-  const P = PARI_EVOLUTION, fixe = parametre(monde, 'pari.gainReussite', Number.NaN);
-  if (Number.isFinite(fixe)) return fixe;
-  const r = reglementEnVigueur(monde);
-  const age = r ? monde.date.annee - r.debut : P.ageMur;
-  const jeunesse = borner((P.ageMur - age) / (P.ageMur - P.ageJeune), 0, 1);
-  return P.gainReussiteMin + (P.gainReussiteMax - P.gainReussiteMin) * jeunesse;
-}
-
-/** D-273 : espérance du multiplicateur d'une évolution ambitieuse (chance de réussite × réussite + reste × déception). */
-export function esperancePari(monde: Monde, idEcurie: string, pole: Pole): number {
-  const c = chancePari(monde, idEcurie, pole);
-  return c * gainReussitePari(monde) + (1 - c) * gainDeceptionPari(monde);
-}
-
-/** D-334 : verdict en piste actif (paramètre d'expérience `pari.verdict`, 1 par défaut). */
-export const verdictEnPiste = (monde: Monde) => parametre(monde, 'pari.verdict', 1) > 0;
-
-/** D-334 : multiplicateur du gain d'une ambitieuse décevante (négatif avec le verdict en piste : la pièce recule). */
-export function gainDeceptionPari(monde: Monde): number {
-  // Paramètre de laboratoire `pari.gainDeceptionVerdict` : valeur d'essai pour le banc D-334 (−0,3 et 0).
-  return verdictEnPiste(monde) ? parametre(monde, 'pari.gainDeceptionVerdict', PARI_EVOLUTION.gainDeceptionVerdict) : PARI_EVOLUTION.gainDeception;
-}
+/* D-335 : l'évolution ambitieuse (D-261, D-273, D-317, D-334) est retirée ; voir docs/rapports/d334-verdict/. */
 
 /** Corrélation (sur 20) du responsable du pôle : précision de l'estimation. */
 function correlation(monde: Monde, idEcurie: string, pole: Pole): number {
@@ -310,7 +281,7 @@ export function voitureDeReference(monde: Monde, e: Ecurie, type: TypePiece, bas
   return route ? avecPiece(monde, e, type, route.estimee ?? route.efficacite, route.concept, base) : base;
 }
 
-export function efficaciteAttendue(monde: Monde, e: Ecurie, type: TypePiece, concept: number, ambitieux = false): number {
+export function efficaciteAttendue(monde: Monde, e: Ecurie, type: TypePiece, concept: number): number {
   const ref = referenceProjet(monde, e, type);
   const actuelle = { concept: ref.concept };
   const base = ref.efficacite;
@@ -319,9 +290,7 @@ export function efficaciteAttendue(monde: Monde, e: Ecurie, type: TypePiece, con
   // devrait recevoir apportent à la fin de conception (mêmes formules) : le bonus des heures de vent, et la meilleure des variantes
   // calculées en CFD (l'équipe garde celle qui paraît la meilleure). Avant : oubliés, d'où un effet prévu de l'aéro nettement sous-estimé.
   const { heures, cfd } = ressourcesPrevues(monde, e, type);
-  // D-273 : une évolution ambitieuse est annoncée à son espérance (réussite et déception pondérées par la chance) ; ses heures de vent
-  // comptent par semaine de projet normal, comme en fin de conception, d'où les mêmes ressources qu'un projet normal.
-  const q = (progressionAttendue(monde, e, type) + gainVariantesAttendu(monde, e, type, cfd)) * (ambitieux ? esperancePari(monde, e.id, PIECES[type].pole as Pole) : 1);
+  const q = progressionAttendue(monde, e, type) + gainVariantesAttendu(monde, e, type, cfd);
   return base + q * Math.max(0, f - base) * bonusSoufflerie(monde, heures) - PROJETS.penaliteConcept * Math.abs(concept - (actuelle?.concept ?? 0));
 }
 
@@ -390,8 +359,7 @@ export function motifRefusProjet(monde: Monde, auteur: string, prm: Record<strin
     return null;
   }
   // D-237 : la fabrication se paie à part (commande `fabrication.lancer`) ; le lancement ne demande que le coût de conception.
-  if (prm['ambitieux'] !== undefined && typeof prm['ambitieux'] !== 'boolean') return 'Ambitieux : oui ou non.';
-  const kp = facteurPaquet(monde) * (prm['ambitieux'] === true ? PARI_EVOLUTION.facteurDuree : 1); // D-261 (prototype)
+  const kp = facteurPaquet(monde);
   if (enveloppeRestante(monde, e.id) < PIECES[type].coutProjetMEUR * kp + (essais === 'renforces' ? ESSAIS_RENFORCES.surcout * PIECES[type].coutProjetMEUR * kp : 0)) return 'Le budget de développement de l’année ne couvre pas ce projet.';
   return null;
 }
@@ -404,9 +372,7 @@ export function lancerProjet(monde: Monde, auteur: string, prm: Record<string, u
   const id = `prj_${idEcurie.replace(/^eq_/, '')}_${type}_${monde.date.annee}_${monde.date.semaine}`;
   // D-181 : essais renforcés (plus cher, résultat plus sûr).
   const essais = prm['essais'] === 'renforces';
-  // D-261 (prototype) : un projet ambitieux dure et coûte `facteurDuree` fois plus.
-  const ambitieux = prm['ambitieux'] === true && prm['recherche'] === undefined;
-  const k = facteurPaquet(monde) * (ambitieux ? PARI_EVOLUTION.facteurDuree : 1);
+  const k = facteurPaquet(monde);
   // D-242 : projet de recherche (même emplacement, autre résultat : du savoir pour l'horizon choisi).
   const recherche = prm['recherche'] !== undefined ? String(prm['recherche']) : undefined;
   if (recherche) {
@@ -424,7 +390,7 @@ export function lancerProjet(monde: Monde, auteur: string, prm: Record<string, u
     return pr;
   }
   const cout = r2(def.coutProjetMEUR * k * (essais ? 1 + ESSAIS_RENFORCES.surcout : 1));
-  const p: ProjetConception = { id, ecurie: idEcurie, type, concept: r2(Number(prm['concept'])), joursRestants: r2(def.conceptionJours * k), joursTotal: r2(def.conceptionJours * k), debut: { ...monde.date }, coutMEUR: cout, ...(essais ? { essaisRenforces: true } : {}), ...(ambitieux ? { ambitieux: true } : {}) };
+  const p: ProjetConception = { id, ecurie: idEcurie, type, concept: r2(Number(prm['concept'])), joursRestants: r2(def.conceptionJours * k), joursTotal: r2(def.conceptionJours * k), debut: { ...monde.date }, coutMEUR: cout, ...(essais ? { essaisRenforces: true } : {}) };
   // D-317 : la cible (meilleure pièce visée) est relevée au lancement, comme dans l'effet prévu à l'écran ; avant, elle était relevée à la
   // fin, et un projet plus long trouvait un écart plus grand (les rivaux avaient progressé entre-temps).
   const eLance = ecurieDe(monde, idEcurie);
@@ -536,8 +502,7 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   // Phase 12b, variantes (CFD) : plusieurs exécutions possibles ; l'équipe garde celle qui PARAÎT la meilleure (prédiction imparfaite,
   // selon la corrélation) : plus de CFD donne en moyenne une meilleure pièce, avec un rendement décroissant.
   const pole = PIECES[type].pole as Pole;
-  // D-317 : pour une évolution ambitieuse, la CFD compte par semaine de projet normal, comme les heures de vent (D-273) et comme l'effet prévu.
-  const n = Math.min(SOUFFLERIE.variantesMax, 1 + Math.floor((p.cfd ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1) / SOUFFLERIE.cfdParVariante));
+  const n = Math.min(SOUFFLERIE.variantesMax, 1 + Math.floor((p.cfd ?? 0) / SOUFFLERIE.cfdParVariante));
   const sigmaExec = PROJETS.ecartExecution * Math.exp(-s / PROJETS.echelleSavoirExecution) * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1);
   const sigmaPred = SOUFFLERIE.ecartPredictionCfd * (1.5 - correlation(monde, e.id, pole) / 20);
   let q = -Infinity, predite = -Infinity;
@@ -547,31 +512,10 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
     if (pi > predite) { predite = pi; q = qi; }
   }
   q = Math.max(PROJETS.progressionMin, q);
-  // D-261 : un projet ambitieux réussit ou déçoit (chance selon la corrélation du responsable du pôle).
-  // D-334 : avec le verdict en piste, le tirage est fait ici mais reste caché ; l'équipe ne voit que l'espérance du pari.
-  const qSansPari = q;
-  let reussi: boolean | undefined;
-  const cache = !!p.ambitieux && verdictEnPiste(monde);
-  if (p.ambitieux) {
-    const cor = correlation(monde, e.id, pole);
-    const chance = chancePari(monde, e.id, pole);
-    reussi = tirageLocal(monde, 'monoplaces.pari', p.id).chance(chance);
-    q *= reussi ? gainReussitePari(monde) : gainDeceptionPari(monde);
-    ajouterEvenement(monde, {
-      type: 'conception.pari_resultat', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 2, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],
-      contexte: { projet: p.id, piece: type, reussi, chance: r2(chance), correlation: cor, cache },
-      ...(e.pilotee ? { texte: cache ? `Évolution ambitieuse (${PIECES[type].libelle.toLowerCase()}) : le paquet est dessiné. Le verdict tombera en piste, aux essais libres du premier Grand Prix où il roulera.` : `Évolution ambitieuse (${PIECES[type].libelle.toLowerCase()}) : ${reussi ? 'le paquet fonctionne, gros gain attendu.' : 'le paquet déçoit, le gain est faible.'}` } : {}),
-    });
-  }
   // Phase 12b : choix faits pendant le projet (part du gain obtenue, bonus d'une piste ou d'un matériau) et défaut caché de performance.
   // D-246 : les heures de vent reçues améliorent directement la pièce (équilibrage déclaré ; 0 par défaut tant que le porteur n'a pas choisi).
-  // D-273 : pour une évolution ambitieuse, heures comptées par semaine de projet normal (avant : un projet deux fois plus long recevait deux
-  // fois plus d'heures et la réussite valait × 2,4 au lieu du multiplicateur annoncé).
-  const ecartCible = Math.max(0, (p.cibleLancement ?? cibleProjet(monde, e, type)) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, (p.heures ?? 0) / (p.ambitieux ? PARI_EVOLUTION.facteurDuree : 1));
-  const efficaciteDe = (qx: number) => r2(base + qx * ecartCible + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)));
-  p.efficacite = efficaciteDe(q);
-  // D-334 : ce que l'équipe croit avant le verdict (espérance du pari, même calcul que l'effet prévu au lancement).
-  const efficaciteAttendue = cache ? efficaciteDe(qSansPari * esperancePari(monde, e.id, pole)) : p.efficacite;
+  const gain = q * Math.max(0, (p.cibleLancement ?? cibleProjet(monde, e, type)) - base) * (p.facteurGain ?? 1) * (p.defaut?.type === 'performance' ? 1 - p.defaut.ampleur : 1) * bonusSoufflerie(monde, p.heures ?? 0);
+  p.efficacite = r2(base + gain + (p.bonusEfficacite ?? 0) - PROJETS.penaliteConcept * Math.abs(p.concept - (actuelle?.concept ?? 0)));
   // Phase 12b, expertise : la conception et les essais font gagner du savoir propre au règlement dans les domaines de la pièce.
   apprendre(monde, e.id, type, r?.id, p.joursTotal + SOUFFLERIE.joursParHeure * (p.heures ?? 0) + SOUFFLERIE.joursParUniteCfd * (p.cfd ?? 0));
   if (p.echec) {
@@ -595,10 +539,7 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   });
   const sigma = (PROJETS.ecartEstimation * (1.5 - correlation(monde, e.id, pole) / 20) * (1 + fatiguePole(monde, e.id, pole) / 100)) / Math.sqrt(1 + (p.heures ?? 0) / SOUFFLERIE.heuresValidation)
     * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1);
-  const bruitEstimation = tirageLocal(monde, 'monoplaces.estimation', p.id).normale(0, sigma);
-  piece.estimee = r2(piece.efficacite + bruitEstimation);
-  // D-334 : verdict en piste : jusqu'aux essais libres, l'estimation est celle de l'espérance du pari (même erreur du responsable).
-  if (cache) { piece.verdict = { reussi: !!reussi, estimeeApres: piece.estimee }; piece.estimee = r2(efficaciteAttendue + bruitEstimation); }
+  piece.estimee = r2(piece.efficacite + tirageLocal(monde, 'monoplaces.estimation', p.id).normale(0, sigma));
   noterConception(monde, piece, p.coutMEUR); // D-274 : relevé pour le bilan du développement
   ajouterEvenement(monde, {
     type: 'conception.terminee', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 1, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],
@@ -1051,11 +992,7 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
       .map((x) => ({ ...x, score: (x.gain + x.bruit) / coutTotal(x.t, facteurPaquet(monde)) })).sort((a, b) => b.score - a.score);
     for (const x of candidats) {
       if (x.gain < IA_CONCEPTION.gainMin || disponible() < coutTotal(x.t, facteurPaquet(monde))) continue;
-      // D-261 : l'IA tente une évolution ambitieuse (mêmes règles que le joueur).
-      // D-273 : selon l'espérance du pari (même information que l'écran du joueur), avec une part de hasard.
-      const pari = parametre(monde, 'pari.actif', 1) > 0 && tirageLocal(monde, 'monoplaces.pari', e.id, x.t, monde.date.annee, monde.date.semaine)
-        .chance(borner(PARI_EVOLUTION.iaBase + PARI_EVOLUTION.iaPente * (esperancePari(monde, e.id, PIECES[x.t].pole as Pole) / PARI_EVOLUTION.facteurDuree - 1), PARI_EVOLUTION.iaMin, PARI_EVOLUTION.iaMax));
-      const prm = { ecurie: e.id, type: x.t, concept: x.concept, ...(pari ? { ambitieux: true } : {}) };
+      const prm = { ecurie: e.id, type: x.t, concept: x.concept };
       if (motifRefusProjet(monde, auteur.id, prm)) continue;
       commander({ type: 'conception.lancer', auteur: auteur.id, parametres: prm });
       // D-260 (B) : l'erreur de concept du personnel se voit (porteur : sinon le joueur ne comprend pas pourquoi une écurie stagne).
@@ -1149,7 +1086,6 @@ export function motifRefusFile(monde: Monde, auteur: string, prm: Record<string,
   if (typeof concept !== 'number' || !Number.isFinite(concept) || concept < -1 || concept > 1) return 'Concept entre −1 et +1.';
   const essais = prm['essais'];
   if (essais !== undefined && essais !== 'normaux' && essais !== 'renforces') return 'Essais : normaux ou renforcés.';
-  if (prm['ambitieux'] !== undefined && typeof prm['ambitieux'] !== 'boolean') return 'Ambitieux : oui ou non.';
   return null;
 }
 
@@ -1162,7 +1098,7 @@ export const commandeFileProjets: DefinitionCommande = {
     const action = c.parametres['action'];
     if (action === 'vider') file.length = 0;
     else if (action === 'retirer') file.splice(Number(c.parametres['rang']), 1);
-    else file.push({ type: String(c.parametres['type']), concept: r2(Number(c.parametres['concept'])), ...(c.parametres['essais'] === 'renforces' ? { essais: 'renforces' as const } : {}), ...(c.parametres['ambitieux'] === true ? { ambitieux: true as const } : {}) });
+    else file.push({ type: String(c.parametres['type']), concept: r2(Number(c.parametres['concept'])), ...(c.parametres['essais'] === 'renforces' ? { essais: 'renforces' as const } : {}) });
     if (!file.length) delete e.fileProjets;
   },
 };
@@ -1179,7 +1115,7 @@ export function lancerFileProjets(monde: Monde): void {
     if (!tp) continue;
     for (let i = 0; i < e.fileProjets.length;) {
       const x = e.fileProjets[i]!;
-      const prm = { ecurie: e.id, type: x.type, concept: x.concept, ...(x.essais ? { essais: x.essais } : {}), ...(x.ambitieux ? { ambitieux: true } : {}) };
+      const prm = { ecurie: e.id, type: x.type, concept: x.concept, ...(x.essais ? { essais: x.essais } : {}) };
       if (motifRefusProjet(monde, tp.id, prm)) { i++; continue; }
       const projet = lancerProjet(monde, tp.id, prm);
       const ev = projet.evenement ? monde.evenements[projet.evenement] : undefined;

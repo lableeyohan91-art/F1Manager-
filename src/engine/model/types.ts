@@ -204,7 +204,7 @@ export interface Ecurie {
   /** Phase 12b : heures effectives de soufflerie consacrées à la recherche depuis le dernier avancement des programmes. */
   heuresRecherche?: number;
   /** File d'attente des projets choisis par le joueur (FILE_PROJETS) : lancés dans l'ordre dès que possible. */
-  fileProjets?: { type: string; concept: number; essais?: 'renforces'; ambitieux?: true }[];
+  fileProjets?: { type: string; concept: number; essais?: 'renforces' }[];
   /** D-245 : moteur, électrique et boîte de chaque voiture (« 1 », « 2 ») pour la saison `saison`. */
   mecanique?: { saison: number; voitures: Record<string, EtatMecaVoiture> };
 }
@@ -703,11 +703,6 @@ export interface PieceVoiture {
   estimee?: number;
   /** Phase 12b : défaut caché de durabilité (révélé en course) : la fiabilité de la voiture baisse tant qu'elle est montée. */
   fragile?: boolean;
-  /**
-   * D-334 : évolution ambitieuse dont le verdict n'est pas encore tombé (essais libres du premier Grand Prix couru avec elle). `estimee`
-   * vaut jusque-là l'espérance du pari ; `estimeeApres` est l'estimation du responsable une fois le verdict connu ; `reussi` le résultat.
-   */
-  verdict?: { reussi: boolean; estimeeApres: number };
 }
 
 /**
@@ -753,8 +748,6 @@ export interface Fabrication {
 
 export interface ProjetConception {
   id: string;
-  /** D-261 : projet « ambitieux » (plus long et cher ; réussite ou déception tirée à la fin de la conception). */
-  ambitieux?: boolean;
   /** D-317 : cible du projet (efficacité de la meilleure pièce visée) relevée au lancement ; absente (anciennes sauvegardes) : relevée à la fin. */
   cibleLancement?: number;
   /** D-242 : projet de RECHERCHE (horizon : « suivante » ou identifiant d'un règlement futur) ; absent : projet de conception. */

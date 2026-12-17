@@ -263,30 +263,8 @@ export const INTERSAISON = { progression: 0.15 };
  */
 export const PAQUETS = { facteur: 1, progressionMax: 0.6 };
 
-/**
- * D-261, piste 1 (VALIDÉ le 03/12, actif par défaut ; paramètre d'expérience `pari.actif` : 0 = désactivé) — projet « ambitieux » : durée et coût de
- * conception × `facteurDuree` ; à la fin de la conception, réussite (gain × multiplicateur de réussite) ou déception (gain × `gainDeception`).
- * Chance de réussite = `chanceBase` + `chanceParPoint` × (corrélation du responsable du pôle − 12), bornée [`chanceMin`, `chanceMax`].
- * D-273 (porteur, 05/12 : « 2a oui ») : le multiplicateur de réussite dépend de la JEUNESSE du règlement en vigueur (il reste beaucoup à
- * trouver dans un règlement neuf, peu dans un règlement mûr) : `gainReussiteMax` jusqu'à `ageJeune` saisons d'âge (0 = année de la
- * réforme), `gainReussiteMin` à partir de `ageMur`, linéaire entre les deux (paramètre de laboratoire `pari.gainReussite` : valeur fixe).
- * IA (et domaine délégué), mêmes informations que le joueur : probabilité de choisir l'ambitieux = `iaBase` + `iaPente` × (espérance du
- * multiplicateur / `facteurDuree` − 1), bornée [`iaMin`, `iaMax`] : une ambitieuse prend le temps de `facteurDuree` projets normaux.
- * D-317 (porteur, 11/12 : « A ») : une fois l'annonce rendue juste (cible relevée au lancement, CFD par semaine de projet normal),
- * l'ambitieuse ne rapportait plus que ×1,4 une normale dans un règlement neuf pour deux fois le temps ; multiplicateurs de réussite
- * relevés (1,3–2,3 → 2–3,5) pour qu'elle batte deux normales dans un règlement neuf et pas dans un règlement mûr. Valeurs PROVISOIRES
- * (mesures docs/rapports/d317). Unités : facteurs sans unité ; âges
- * en saisons ; chances en probabilité par projet.
- */
-/*
- * D-334 (porteur, 15/12 : « oui, verdict en piste », « dès les essais libres », « proposé par le DT ») — verdict en piste : le résultat d'une
- * évolution ambitieuse reste caché jusqu'aux essais libres du premier Grand Prix couru avec la pièce ; avant, le responsable l'estime à
- * l'espérance du pari. Une déception fait alors RECULER la pièce : gain × `gainDeceptionVerdict` (négatif) au lieu de `gainDeception`.
- * Paramètre d'expérience `pari.verdict` (1 par défaut ; 0 = ancienne règle : résultat connu à la fin de la conception). Valeur PROVISOIRE,
- * à mesurer (fiche docs/systemes/fiche-pari-echec-couteux.md). Unité : facteur sans unité.
- */
-export const PARI_EVOLUTION = { facteurDuree: 2, gainReussiteMin: 2, gainReussiteMax: 3.5, ageJeune: 1, ageMur: 3, gainDeception: 0.3, gainDeceptionVerdict: -0.3,
-  chanceBase: 0.5, chanceParPoint: 0.025, chanceMin: 0.25, chanceMax: 0.8, iaBase: 0.3, iaPente: 2, iaMin: 0.05, iaMax: 0.8 };
+/* D-261, piste 1 (évolution ambitieuse, coefficients PARI_EVOLUTION) : retirée par D-335 (17/12/2026), car l'avantage d'un joueur qui la
+ * choisit toujours restait trop grand (+46 %, objectif +10 %) ; voir docs/rapports/d334-verdict/. */
 /**
  * D-261, piste 2 (VALIDÉ le 03/12, actif par défaut ; paramètre d'expérience `comprehension.actif` : 0 = désactivé) — déficit de compréhension de la
  * voiture neuve (points d'indice de voiture), tiré à la semaine 1 : moyenne `moyenne`, écart type `ecart`, jamais négatif ; × `facteurReforme`

@@ -1,26 +1,23 @@
 /**
- * D-317 (audit v1.74, point 1) — l'évolution ambitieuse rapportait plus que ce que l'écran annonce : cible relevée au lancement (comme
- * l'effet prévu), CFD comptée par semaine de projet normal, multiplicateurs relevés pour qu'elle batte deux normales dans un règlement
- * neuf seulement ; format 62.
+ * D-317 (audit v1.74, point 1) — cible d'un projet relevée au lancement (comme l'effet prévu) ; format 62. Le reste de D-317 (évolution
+ * ambitieuse) a été retiré par D-335.
  */
 import { describe, expect, it } from 'vitest';
 import { creerScenarioGrille2026, deserialiser, serialiser, table, TABLES, VERSION_FORMAT, type Ecurie, type PieceVoiture, type ProjetConception } from '../src/engine';
-import { PARI_EVOLUTION } from '../src/engine/balance/monoplaces';
-import { avancerProjetsConception, cibleProjet, esperancePari, lancerProjet } from '../src/engine/systems/monoplaces/conception';
+import { avancerProjetsConception, cibleProjet, lancerProjet } from '../src/engine/systems/monoplaces/conception';
 import { piecesInstallees } from '../src/engine/systems/monoplaces/physique';
-import { reglementEnVigueur } from '../src/engine/systems/technique/acces';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
 
-describe('D-317 — évolution ambitieuse annoncée juste', () => {
+describe('D-317 — cible relevée au lancement', () => {
   it('la cible est relevée au lancement et sert au calcul du gain, même si les rivaux progressent pendant le projet', () => {
     const m = sc.creerMonde(3);
     sc.creerMoteur().avancer(m, 1);
     const e = Object.values(table(m, TABLES.ecuries))[0] as unknown as Ecurie;
     const actuelle = piecesInstallees(m, e.id).find((x) => x.type === 'chassis')!;
     for (const p of Object.values(table(m, TABLES.projetsConception)) as unknown as ProjetConception[]) if (p.ecurie === e.id && p.type === 'chassis') delete table(m, TABLES.projetsConception)[p.id];
-    const p = lancerProjet(m, 'test', { ecurie: e.id, type: 'chassis', concept: actuelle.concept, ambitieux: true });
+    const p = lancerProjet(m, 'test', { ecurie: e.id, type: 'chassis', concept: actuelle.concept });
     expect(p.cibleLancement).toBeCloseTo(cibleProjet(m, e, 'chassis'), 2);
     // Écart nul au lancement, puis les rivaux font un bond : le projet ne doit rien en profiter.
     p.cibleLancement = actuelle.efficacite;
@@ -30,20 +27,6 @@ describe('D-317 — évolution ambitieuse annoncée juste', () => {
     avancerProjetsConception(m);
     const version = (Object.values(table(m, TABLES.pieces)) as unknown as PieceVoiture[]).filter((x) => x.ecurie === e.id && x.type === 'chassis').sort((a, b) => b.version - a.version)[0]!;
     expect(version.efficacite).toBeCloseTo(actuelle.efficacite, 1);
-  }, 120_000);
-
-  it('dans un règlement neuf, l’ambitieuse rapporte plus que deux normales en moyenne ; dans un règlement mûr, moins', () => {
-    const m = sc.creerMonde(1);
-    // D-334 : propriété mesurée sans le verdict en piste (échec à +0,3). Avec l'échec à −0,3, l'ambitieuse ne bat plus deux normales
-    // dans un règlement neuf pour un responsable moyen : remise en cause partielle de D-317, à trancher après le banc (point ouvert D-334).
-    m.parametres = { ...(m.parametres ?? {}), 'pari.verdict': 0 };
-    sc.creerMoteur().avancer(m, 1);
-    const r = reglementEnVigueur(m)!;
-    const e = Object.values(table(m, TABLES.ecuries))[0] as unknown as Ecurie;
-    m.date.annee = r.debut;
-    expect(esperancePari(m, e.id, 'aero') / PARI_EVOLUTION.facteurDuree).toBeGreaterThan(1);
-    m.date.annee = r.debut + PARI_EVOLUTION.ageMur + 2;
-    expect(esperancePari(m, e.id, 'aero') / PARI_EVOLUTION.facteurDuree).toBeLessThan(1);
   }, 120_000);
 
   it('migration v61 → v62 : la partie se recharge', () => {

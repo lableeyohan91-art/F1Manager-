@@ -2249,3 +2249,12 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### À savoir
 - Avec un échec à −0,3, l'ambitieuse ne rapporte plus en moyenne autant que deux évolutions normales dans un règlement neuf, pour un responsable de pôle moyen (multiplicateur moyen 1,79 au lieu de plus de 2). C'est une remise en cause partielle de D-317 ; le banc dira s'il faut corriger.
 - Format de sauvegarde 63 (les pièces des anciennes parties sont considérées comme déjà jugées).
+
+## [Retrait de l'évolution ambitieuse, version 1.99.12] — 17/12/2026
+
+### Retiré
+- Évolution ambitieuse (porteur, 17/12, D-335) : l'option disparaît de l'écran de lancement d'un projet, et l'IA n'en lance plus. Le verdict en piste de la version 1.99.11 disparaît avec elle. Raison : un joueur qui la choisissait à chaque fois gardait un avantage trop grand sur l'IA (+46 %, objectif +10 %), même après correction. Un choix qui n'est pas équilibré n'en est pas un.
+
+### À savoir
+- Sans l'ambitieuse, il n'y a pas plus de dominations (banc des dynasties : 30 parties de 15 saisons). L'écart entre la meilleure et la moins bonne voiture est deux fois plus petit et il y a plus de champions différents. En revanche, il y a trop d'égalité : dans 44 % des saisons, plus de 6 écuries gagnent un Grand Prix. C'est noté, et ce sera traité lors d'une campagne d'équilibrage.
+- Format de sauvegarde 64. Un projet ambitieux en cours devient un projet normal, deux fois plus court ; le coût déjà payé n'est pas rendu. Un paquet qui attendait son verdict le reçoit aussitôt.
