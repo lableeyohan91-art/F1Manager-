@@ -119,3 +119,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.10 | 15/12/2026 | `ba4df0f` | Qualifications jouées : le stratège ne sort personne, les pilotes ne sortent que sur ordre |
 | 1.99.11 | 15/12/2026 | `45d8b7f` | Évolution ambitieuse : verdict en piste (D-334), paquet raté qui recule, retour à l'ancienne version proposé par le directeur technique ; format 63 |
 | 1.99.12 | 17/12/2026 | `7b434cc` | Retrait de l'évolution ambitieuse (D-335), format de sauvegarde 64 |
+| 1.99.13 | 18/12/2026 | `ff5f195` | 2 projets en même temps par pôle (D-336) |
