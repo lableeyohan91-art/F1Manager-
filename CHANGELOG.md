@@ -2268,3 +2268,22 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### À savoir
 - Mesure (30 parties de 15 saisons) : l'équilibre du championnat change peu, plutôt dans le bon sens (moins de longues séries de titres, un peu moins d'excès d'égalité). Les voitures progressent autant.
 - Anciennes parties : les projets déjà en cours vont jusqu'au bout. On ne peut simplement pas en lancer un nouveau tant qu'un pôle en a 2 ou plus.
+
+## [Négociation en direct avec l'agent, version 1.99.14] — 18/12/2026
+
+### Ajouté
+- Négociation en direct (porteur, 15/12, D-331) : l'agent répond tout de suite à une offre. « D'accord » : le contrat est signé. « Pas assez » : il dit combien il veut. « Ce n'est pas une question d'argent » : il donne ses raisons. Rupture : plus d'offre à cette personne de la saison.
+- Jauge de patience de l'agent (2 à 5 offres ratées, selon le caractère, l'agent, le statut de star et le classement de l'écurie). Une offre insultante en coûte deux. Payer la somme demandée suffit toujours ; la même offre reçoit toujours la même réponse.
+- Fenêtre d'offre : réponse immédiate, jauge, bouton « Mettre X M€ », « Nouvelle offre ».
+
+### Modifié
+- Une personne qui a déjà une offre d'une autre écurie, ou dont l'employeur doit encore accepter l'indemnité, répond toujours la semaine suivante.
+- L'IA suit les mêmes règles : elle paie la demande la même semaine si elle tient dans son budget, sinon elle passe au candidat suivant. L'ordre de passage des écuries de l'IA est tiré chaque semaine.
+- Tutoriel du choix du pilote : textes adaptés à la réponse immédiate.
+
+### Corrigé
+- Une contre-offre faite au personnel d'une écurie de l'IA restait sans suite et bloquait le poste jusqu'à la fin du marché.
+
+### À savoir
+- Mesure (8 parties de 8 saisons) : 61 % de refus en moins, salaires inchangés. Le personnel change beaucoup plus d'écurie (+38 % de signatures) ; les stars vont un peu moins dans les trois meilleures écuries. Rapport : docs/rapports/d331-negociation/rapport.md.
+- Format de sauvegarde 65 (les anciennes parties se chargent).

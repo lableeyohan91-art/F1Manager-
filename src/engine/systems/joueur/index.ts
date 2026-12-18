@@ -434,11 +434,12 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     res.push({ type: 'proposition_personnel', titre: `Votre équipe propose de remplacer ${nomDe(r)}`, detail: `Par ${nomDe(c)} (${pp.poste.replace(/_/g, ' ')}) pour ${pp.debut}, ${pp.salaireMEUR} M€ par an.`, consequence: 'Sans réponse, rien ne change.', urgente: false, bloquante: false, personne: c.id, poste: pp.poste });
   }
   // Offres du marché : contre-propositions reçues.
-  for (const o of Object.values(table(monde, TABLES.offres)) as unknown as { id: string; ecurie: string; personne: string; statut: string; salaireMEUR: number; contreOffreMEUR?: number }[]) {
+  for (const o of Object.values(table(monde, TABLES.offres)) as unknown as { id: string; ecurie: string; personne: string; statut: string; salaireMEUR: number; salaireDemande?: number; patience?: number }[]) {
     if (o.ecurie !== idEcurie || o.statut !== 'contre_offre') continue;
     const p = personneDe(monde, o.personne);
     if (!p) continue;
-    res.push({ type: 'offre_marche', titre: `${nomDe(p)} fait une contre-proposition`, detail: `Votre offre : ${o.salaireMEUR} M€ par an.`, consequence: 'Sans nouvelle offre, la négociation s’arrête à la clôture du marché.', urgente: false, bloquante: false, personne: p.id });
+    // D-331 : la demande chiffrée de l'agent et sa patience restante.
+    res.push({ type: 'offre_marche', titre: `${nomDe(p)} fait une contre-proposition`, detail: `Votre offre : ${o.salaireMEUR} M€ par an.${o.salaireDemande ? ` Il demande ${o.salaireDemande} M€.` : ''}${o.patience !== undefined ? ` Patience de son agent : ${o.patience}.` : ''}`, consequence: 'Sans nouvelle offre, la négociation s’arrête à la clôture du marché.', urgente: false, bloquante: false, personne: p.id });
   }
   // Votes (domaine politique non délégué).
   if (!iaDecide(e, 'politique')) {

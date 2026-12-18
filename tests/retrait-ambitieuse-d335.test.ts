@@ -44,7 +44,7 @@ describe('D-335 — plus d’évolution ambitieuse', () => {
     const texte = serialiser(m).replaceAll(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":63');
     const migre = deserialiser(texte);
     expect(migre.versionFormat).toBe(VERSION_FORMAT);
-    expect(VERSION_FORMAT).toBe(64);
+    expect(VERSION_FORMAT).toBeGreaterThanOrEqual(64); // D-331 : format 65 depuis
     const q = table(migre, TABLES.projetsConception)[p.id] as unknown as Record<string, number | undefined>;
     expect('ambitieux' in q).toBe(false);
     expect(q['joursTotal']).toBeCloseTo(jours / 2, 2);

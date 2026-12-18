@@ -1,0 +1,32 @@
+# Marché — 8 graines × 8 saisons (/tmp/claude-0/-home-user/e1c3ed37-1de4-5286-a3db-c7f04fcb44a7/scratchpad/marche-avant)
+
+| Indicateur | Valeur |
+|---|---|
+| Signatures de pilotes titulaires par saison | 4.39 |
+| Signatures de personnel par saison | 19.42 |
+| Pilotes rachetés sous contrat par saison | 0.08 |
+| Personnel racheté sous contrat par saison | 0.22 |
+| Indemnités versées par saison (M€) | 1.96 |
+| Rachats refusés par l'employeur par saison | 8.48 |
+| Rachats acceptés par l'employeur par saison | 1.03 |
+| Contre-attaques (prolongation + augmentation) par saison | 5.53 |
+| Signatures d'une star (top 5 en niveau) par saison | 1.78 |
+| … dont avec une écurie classée 7e ou plus loin | 0.03 |
+| … dont pour un salaire inférieur à l'actuel | 0.63 |
+| Signatures avec clause de sortie imposée | 0.55 |
+| Clauses déclenchées (pas les podiums) | 0.00 |
+| Départs grâce à une clause | 0.00 |
+| Salaire moyen signé, pilotes (M€) | 18.9 |
+| Signatures de débutants (jamais en F1) par saison | 2.02 |
+| Salaire moyen signé, débutants (M€) | 5.6 |
+| Signatures de pilotes de grande expérience (7 saisons ou plus) par saison | 1.58 |
+| Salaire moyen signé, grande expérience (M€) | 34.9 |
+| Offres refusées par la personne, par saison | 17.64 |
+| … dont ruptures de l'agent (patience épuisée, D-331) | 0.00 |
+| Demandes chiffrées de l'agent (D-331), par saison | 0.00 |
+| Offres expirées sans accord, par saison | 0.00 |
+| Semaine moyenne des signatures de pilotes titulaires | 34.0 |
+| Signatures d'une star avec une écurie du top 3 (saison précédente), par saison | 0.97 |
+| Salaires des titulaires par écurie en fin de partie (M€/an) | 31.5 |
+| Trésorerie moyenne des écuries en fin de partie (M€) | 165.9 |
+| Écuries en trésorerie négative en fin de partie (par partie) | 0.00 |

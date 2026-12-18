@@ -155,7 +155,11 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Fenêtre d'exploitation** | Plage de conditions (températures, piste, réglages, carburant, pilote) dans laquelle une voiture donne son maximum (D-114). |
 
 | **Fenêtre de transferts** | Période (semaines 26 à 48) pendant laquelle les écuries font des offres aux pilotes pour les saisons suivantes ; les contrats signés prennent effet en semaine 50 (phase 7a, D-116). |
-| **Offre (marché)** | Proposition d'une écurie à une personne : salaire, durée, première saison, statut de n°1, indemnité à verser à l'employeur actuel ; jusqu'à trois tours de négociation (phase 7a). |
+| **Offre (marché)** | Proposition d'une écurie à une personne : salaire, durée, première saison, statut de n°1, indemnité à verser à l'employeur actuel. En direct, la négociation dure tant que l'agent a de la patience ; quand une autre écurie négocie aussi, la réponse vient la semaine suivante, en trois tours au plus (phase 7a, D-331). |
+| **Négociation en direct** | L'agent répond dans la commande d'offre elle-même : accord (contrat signé), demande chiffrée, « pas une question d'argent », ou rupture. Seulement si aucune autre écurie n'a d'offre en cours auprès de la personne et que son employeur n'a plus à donner son accord (D-331). |
+| **Salaire minimal (d'une personne)** | Salaire le plus bas qu'une personne accepte pour une offre donnée, à conditions égales. Calculé par l'agent ; jamais affiché au joueur, qui ne voit que la demande (D-331). |
+| **Demande de l'agent** | Somme que l'agent réclame quand une offre est sous le salaire minimal : le minimum majoré selon l'audace de la personne et le talent de négociation de l'agent. La payer suffit toujours (D-331). |
+| **Patience de l'agent** | Nombre d'offres ratées que l'agent tolère dans une négociation en direct (2 à 5) ; une offre insultante en coûte deux. À zéro, il rompt : plus d'offre de l'écurie à cette personne de la saison (D-331). |
 | **Pré-accord** | Contrat signé pendant la fenêtre qui ne commence qu'une saison plus tard (ou deux) ; la personne reste chez son employeur jusque-là (phase 7a, D-117). |
 | **Contrat signé** | Statut d'un contrat conclu mais pas encore commencé (« signe ») ; il devient actif en semaine 50 de l'année qui précède son début (phase 7a). |
 | **Débauchage** | Recrutement d'une personne encore sous contrat (ou affiliée à une académie) à la date de début du nouveau contrat, contre une indemnité versée à son employeur (phase 7a). |

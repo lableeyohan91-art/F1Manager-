@@ -1,6 +1,7 @@
 /**
  * D-216 — indicateurs du marché des transferts : signatures, débauchages (rachats de contrats en cours), indemnités, refus des
  * employeurs, contre-attaques, stars qui rejoignent le fond de grille. Lancer sur deux copies du dépôt (avant / après), mêmes graines.
+ * D-331 : réponses des personnes (refus, ruptures, demandes de l'agent), semaine des signatures de pilotes, stars vers le top 3.
  * Usage : npx tsx tools/diagnostic-marche.mts <racine> <graines> <saisons>
  */
 import { resolve } from 'node:path';
@@ -10,6 +11,7 @@ const eng = await import(`${racine}/src/engine/index.ts`);
 const { lireDonneesGrille2026 } = await import(`${racine}/src/platform/node/donnees.ts`);
 const sc = eng.creerScenarioGrille2026(lireDonneesGrille2026(racine));
 const t = { saisons: 0, signPilotes: 0, signPersonnel: 0, debPilotes: 0, debPersonnel: 0, indemnites: 0, refusEmployeur: 0, accordEmployeur: 0, contreAttaques: 0, stars: 0, starsFond: 0, starsMoinsPaye: 0, salaireMoyen: 0, avecClause: 0, clausesDeclenchees: 0, departsClause: 0 };
+const n = { refusPersonne: 0, ruptures: 0, demandes: 0, semaineSign: 0, starsTop3: 0, expirees: 0 };
 const x = { debutants: 0, salDebutants: 0, veterans: 0, salVeterans: 0, masse: 0, treso: 0, negatives: 0, parties: 0 };
 for (let g = 1; g <= N; g++) {
   const m = sc.creerMonde(g);
@@ -31,7 +33,7 @@ for (let g = 1; g <= N; g++) {
         const pilote = String(e.texte ?? '').includes('pilote titulaire');
         const pers = e.acteurs.find((a: any) => a.role === 'personne')?.id;
         const org = e.acteurs.find((a: any) => a.role === 'organisation')?.id;
-        if (pilote) { t.signPilotes++; t.salaireMoyen += Number(e.contexte.salaire ?? 0); } else t.signPersonnel++;
+        if (pilote) { t.signPilotes++; t.salaireMoyen += Number(e.contexte.salaire ?? 0); n.semaineSign += m.date.semaine; } else t.signPersonnel++;
         // D-311 : débutants (jamais en F1) et pilotes de grande expérience (7 saisons ou plus) signés, et leur salaire.
         if (pilote) {
           const sf1 = (eng.table(m, eng.TABLES.personnes) as any)[pers]?.carriere?.saisonsF1 ?? 0;
@@ -48,10 +50,14 @@ for (let g = 1; g <= N; g++) {
         if (pilote && top5.has(pers)) {
           t.stars++;
           if (rangPrec(org) >= 7) t.starsFond++;
+          if (rangPrec(org) >= 1 && rangPrec(org) <= 3) n.starsTop3++;
           const c = (Object.values(eng.table(m, eng.TABLES.contrats)) as any[]).find((x) => x.personne === pers && x.type === 'emploi' && x.statut === 'actif');
           if (c && Number(e.contexte.salaire) < c.salaireMEUR) t.starsMoinsPaye++;
         }
       }
+      if (e.type === 'marche.offre_refusee') { n.refusPersonne++; if ((e.contexte.raisons ?? []).some((r: string) => /rompt/.test(r))) n.ruptures++; }
+      if (e.type === 'marche.demande_agent') n.demandes++;
+      if (e.type === 'marche.offre_expiree') n.expirees++;
       if (e.type === 'marche.rachat_refuse') t.refusEmployeur++;
       if (e.type === 'marche.rachat_accepte') t.accordEmployeur++;
       if (e.type === 'marche.contre_attaque') t.contreAttaques++;
@@ -89,6 +95,12 @@ console.log(`| Signatures de débutants (jamais en F1) par saison | ${parS(x.deb
 console.log(`| Salaire moyen signé, débutants (M€) | ${x.debutants ? (x.salDebutants / x.debutants).toFixed(1) : '—'} |`);
 console.log(`| Signatures de pilotes de grande expérience (7 saisons ou plus) par saison | ${parS(x.veterans)} |`);
 console.log(`| Salaire moyen signé, grande expérience (M€) | ${x.veterans ? (x.salVeterans / x.veterans).toFixed(1) : '—'} |`);
+console.log(`| Offres refusées par la personne, par saison | ${parS(n.refusPersonne)} |`);
+console.log(`| … dont ruptures de l'agent (patience épuisée, D-331) | ${parS(n.ruptures)} |`);
+console.log(`| Demandes chiffrées de l'agent (D-331), par saison | ${parS(n.demandes)} |`);
+console.log(`| Offres expirées sans accord, par saison | ${parS(n.expirees)} |`);
+console.log(`| Semaine moyenne des signatures de pilotes titulaires | ${t.signPilotes ? (n.semaineSign / t.signPilotes).toFixed(1) : '—'} |`);
+console.log(`| Signatures d'une star avec une écurie du top 3 (saison précédente), par saison | ${parS(n.starsTop3)} |`);
 console.log(`| Salaires des titulaires par écurie en fin de partie (M€/an) | ${(x.masse / x.parties).toFixed(1)} |`);
 console.log(`| Trésorerie moyenne des écuries en fin de partie (M€) | ${(x.treso / x.parties).toFixed(1)} |`);
 console.log(`| Écuries en trésorerie négative en fin de partie (par partie) | ${(x.negatives / x.parties).toFixed(2)} |`);
