@@ -105,7 +105,7 @@ function lignes(c: Campagne): { saison: Ligne[]; serie: Ligne[]; proportions: Li
     positions: lignesPositions,
     saison: [
       { cle: 'vainqueurs', nom: 'Vainqueurs de Grand Prix différents par saison', valeurs: ps('vainqueursDifferents'), cible: [3, 8], format: (x) => f(x, 1) },
-      { cle: 'ecuriesVictorieuses', nom: 'Écuries victorieuses par saison', valeurs: ps('ecuriesVictorieuses'), cible: [2, 5], format: (x) => f(x, 1) },
+      { cle: 'ecuriesVictorieuses', nom: 'Écuries victorieuses par saison', valeurs: ps('ecuriesVictorieuses'), cible: [4, 6] /* D-081 */, format: (x) => f(x, 1) },
       { cle: 'partDominante', nom: "Part des victoires de l'écurie dominante", valeurs: ps('partVictoiresDominante'), cible: [0.35, 0.8], format: pct },
       { cle: 'abandons', nom: 'Taux d’abandon par départ', valeurs: ps('tauxAbandon'), cible: [0.05, 0.15], format: pct },
       { cle: 'ecartPerf', nom: 'Écart de performance 1re–dernière voiture (% temps au tour)', valeurs: ps('ecartPerfPct'), cible: [1.5, 4], format: (x) => f(x, 2) },
