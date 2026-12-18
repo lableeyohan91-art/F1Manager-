@@ -184,3 +184,75 @@ légendaire la réduit d'un quart (≈ −0,02 % du tour) ; un pilote sans ingé
 | `sangFroid` (ingénieur) | affiché ; radio au lot 2 (le trait est déjà lu ailleurs pour les autres personnes) |
 | `Ecurie.binomes` | effets, IA, décision du joueur, écran Équipe |
 | `BinomeSynergie.synergie` | effets, choix de l'IA, écran Équipe |
+
+## 10. Lot 2 : radio, consignes, pression, conflits, presse (proposition du 18/12/2026, à valider)
+
+### 10.1 Ce qui existe déjà (rien n'est refait)
+
+- **Pendant la course**, le joueur lit un fil de faits tiré tour par tour des aperçus de la course (`faitsDuTour`, `src/ui/jeu/CourseDirect.tsx`).
+  Deux phrases « Ingénieur de X : … » existent (piste glissante, essence), mais sans ingénieur réel derrière : l'ingénieur n'est lu que
+  par les essais libres (lot 1).
+- **Consignes d'équipe** (D-208) : le joueur (bouton en direct) ou le directeur de l'IA donne la priorité à un pilote ; l'autre peut
+  désobéir (`probaDesobeir` : ambition, tempérament, loyauté, professionnalisme, confiance envers le directeur ; n°2 sous contrat × 0,25).
+  Après la course : souvenir « consigne défavorable » (pilote sacrifié) ou « manque de respect » (directeur désobéi), événements publics.
+- **Pression** : dans les 15 derniers % de la course, un pilote sur le podium avec une voiture à moins d'une seconde derrière commet plus
+  d'erreurs, selon son sang-froid (`HUMAIN_COURSE`).
+- **Presse** : aucun article sur les consignes ni les désobéissances (événements sans texte, importance trop basse, aucune ligne
+  éditoriale ne couvre la course).
+
+### 10.2 Proposition
+
+Quatre effets, tous **petits** (critique n° 1) et **identiques pour l'IA et le joueur** : ils s'appliquent à toutes les écuries dans le
+calcul de la course, sans décision supplémentaire.
+
+1. **La radio** (affichage, aucun effet de jeu en soi).
+   - Les messages de l'ingénieur portent son **nom** (« Marco, ingénieur de Pourchère : … »).
+   - Nouveaux messages tirés des faits qui existent déjà : consigne transmise (« Laisse passer ton coéquipier ») et **réponse du pilote**
+     (il obéit, il râle, il refuse), voiture juste derrière en fin de course (« Il est à 0,8 s, reste calme »), erreur commise
+     (« Ce n'est rien, on repart »).
+   - Le ton dépend des personnes : un ingénieur calme (sang-froid élevé) apaise, un pilote vif (tempérament élevé) répond sèchement.
+     Ce sont des textes choisis selon les notes, pas un hasard ajouté.
+2. **L'ingénieur calme son pilote sous pression** (note **Sang-froid** de l'ingénieur, déjà affichée au lot 1).
+   - Le surcroît d'erreurs de fin de course est multiplié par
+     `1 − 0,03 × (sang-froid de l'ingénieur − 12) × (0,5 + 0,5 × synergie / 100)`, borné entre 0,8 et 1,2 ; sans ingénieur : × 1,1.
+   - Ordre de grandeur : un ingénieur noté 20 en binôme légendaire retire environ 20 % des erreurs **sous pression** (pas des autres
+     erreurs). À mesurer.
+3. **La consigne passe par l'ingénieur** (note **Communication** et synergie).
+   - Probabilité de désobéir : `− 0,004 × (communication de l'ingénieur − 12) − 0,03 × synergie / 100`, jamais sous 0.
+   - Un pilote obéit donc un peu mieux à un ingénieur en qui il a confiance. La relation avec le directeur (D-208) reste la cause principale.
+4. **Les conflits** (la synergie peut baisser, ce qui n'existe pas aujourd'hui).
+   - Places cédées sur consigne : synergie **− 3** (c'est l'ingénieur qui a transmis l'ordre).
+   - Désobéissance : synergie **− 6**, et souvenir « conflit » de l'ingénieur envers le pilote (mémoire existante, volumes bornés).
+   - Événement `equipe.binome.conflit` avec ses causes (Grand Prix, consigne). La baisse diminue les effets du lot 1 et ceux ci-dessus :
+     sacrifier souvent le même pilote abîme son binôme.
+5. **La presse** reprend les désobéissances.
+   - L'événement de désobéissance reçoit un texte (« Pourchère ignore la consigne de son équipe à Monza ») et une importance relevée
+     (2 → 4 quand c'est pour la victoire ou le podium) ; ajout à la ligne éditoriale des médias populaires (`tabloid`) et nationaux.
+   - Un échange tendu (désobéissance d'un pilote au tempérament vif) peut être cité comme « message radio » dans l'article.
+   - Pas d'article pour une simple place cédée : c'est courant et ça noierait la presse.
+
+### 10.3 Critiques franches
+
+- **Effets petits = peu visibles.** C'est voulu (un ingénieur ne doit pas valoir un pilote), mais le joueur verra surtout la radio et la
+  synergie qui baisse, moins l'effet chiffré. La radio est là pour rendre visible ce qui se passe.
+- **Le monde simulé change** (erreurs, désobéissances, presse) : mesure avant/après sur les mêmes graines (D-076), avec tous les
+  indicateurs suivis, dont les points du joueur face à l'IA.
+- **Plus de texte dans le fil de course** : déjà 80 faits au plus ; les messages radio passent par le même fil, avec la même limite.
+- **Non inclus** (gardés pour le lot 3 ou plus tard) : conflit après une **stratégie ratée** (difficile à juger sans erreur de mesure),
+  demande du pilote de **changer d'ingénieur**, **choix du ton** à la radio par le joueur (nouvelle décision en course).
+
+### 10.4 Format, tests, mesure
+
+- Aucun champ nouveau à sauvegarder (la synergie et les souvenirs existent déjà) : pas de changement de format prévu.
+- Coefficients dans `src/engine/balance/ingenieurs.ts` (nouvel objet `RADIO_INGENIEUR`), provisoires (D-120).
+- Tests : sang-froid de l'ingénieur et erreurs sous pression, communication et désobéissance, baisse de synergie après consigne et
+  désobéissance, article de presse, même règle pour l'IA.
+- Mesure : 16 graines × 10 saisons avant/après (erreurs sous pression, désobéissances, synergies moyennes, articles, écuries
+  victorieuses, points joueur face à l'IA).
+
+### 10.5 Questions au porteur
+
+1. Les **quatre effets** (calme sous pression, consigne mieux suivie, conflits qui font baisser la synergie, presse) te vont ?
+2. **Presse** : seulement les désobéissances (proposé), ou aussi les places cédées pour une victoire ?
+3. **Stratégie ratée** comme cause de conflit : on la laisse pour plus tard (proposé) ?
+4. **Choix du ton à la radio** (calmer ou pousser son pilote) : plus tard (proposé), ou dans ce lot ?
