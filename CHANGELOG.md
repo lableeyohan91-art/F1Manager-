@@ -2258,3 +2258,13 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### À savoir
 - Sans l'ambitieuse, il n'y a pas plus de dominations (banc des dynasties : 30 parties de 15 saisons). L'écart entre la meilleure et la moins bonne voiture est deux fois plus petit et il y a plus de champions différents. En revanche, il y a trop d'égalité : dans 44 % des saisons, plus de 6 écuries gagnent un Grand Prix. C'est noté, et ce sera traité lors d'une campagne d'équilibrage.
 - Format de sauvegarde 64. Un projet ambitieux en cours devient un projet normal, deux fois plus court ; le coût déjà payé n'est pas rendu. Un paquet qui attendait son verdict le reçoit aussitôt.
+
+## [2 projets à la fois par pôle, version 1.99.13] — 18/12/2026
+
+### Modifié
+- Projets menés en même temps (porteur, 18/12, D-336) : 2 par pôle (aérodynamique, conception) au lieu de 3, soit 4 au lieu de 6. Même règle pour toutes les écuries. Les ingénieurs restent aussi nombreux : chaque projet avance plus vite.
+- Le conseil de recherche du directeur technique ne propose plus plus de projets qu'il n'y a de places.
+
+### À savoir
+- Mesure (30 parties de 15 saisons) : l'équilibre du championnat change peu, plutôt dans le bon sens (moins de longues séries de titres, un peu moins d'excès d'égalité). Les voitures progressent autant.
+- Anciennes parties : les projets déjà en cours vont jusqu'au bout. On ne peut simplement pas en lancer un nouveau tant qu'un pôle en a 2 ou plus.

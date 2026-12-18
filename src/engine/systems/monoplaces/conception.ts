@@ -126,9 +126,10 @@ function departement(monde: Monde, idEcurie: string, pole: Pole): Departement | 
 }
 
 /** Projets simultanés possibles dans un pôle (effectif / taille d'équipe, borné). */
-export function emplacements(_monde: Monde, _idEcurie: string, _pole: Pole): number {
+export function emplacements(monde: Monde, _idEcurie: string, _pole: Pole): number {
   // D-181 : même nombre pour toutes les écuries ; l'effectif agit sur la vitesse des projets (facteurIngenieurs).
-  return PROJETS_PAR_POLE;
+  // D-332 : paramètre de laboratoire `projets.parPole` (absent = PROJETS_PAR_POLE, 2 depuis D-336).
+  return parametre(monde, 'projets.parPole', PROJETS_PAR_POLE);
 }
 
 /** D-181 : facteur de vitesse d'un projet selon les ingénieurs du pôle qui y travaillent (rendement décroissant). */
@@ -1031,7 +1032,7 @@ export function rechercheConseillee(monde: Monde, idEcurie: string): { horizon: 
   if (force >= IA_RECHERCHE.forcePretendant && sem < R.semaineFin) cible--;
   const touche = (t: TypePiece) => (reforme ? PIECES[t].domaines.reduce((a, d) => a + (reforme.intensites[d] ?? 0), 0) : 0);
   const pieces = reforme ? [...TYPES_PIECES].filter((t) => touche(t) > 0).sort((a, b) => touche(b) - touche(a) || (a < b ? -1 : 1)) : [];
-  return { horizon: reforme ? reforme.id : 'suivante', ...(reforme ? { reforme } : {}), parPole: Math.max(0, cible), pieces };
+  return { horizon: reforme ? reforme.id : 'suivante', ...(reforme ? { reforme } : {}), parPole: Math.max(0, Math.min(emplacements(monde, idEcurie, 'aero'), cible)), pieces }; // D-336 : jamais plus que les emplacements
 }
 
 function decisionsRechercheIA(monde: Monde, e: Ecurie, auteur: string, commander: Commander): void {

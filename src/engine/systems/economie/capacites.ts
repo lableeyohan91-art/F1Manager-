@@ -7,7 +7,7 @@
  */
 
 import { COUT_EMPLOYE } from '../../balance/finances';
-import { COHESION_DEPARTEMENT, FIABILITE_DEPARTEMENT, IA_EFFECTIFS, IA_INSTALLATIONS, PROJETS_PAR_POLE, RECRUTEMENT_DEPARTEMENT } from '../../balance/capacites';
+import { COHESION_DEPARTEMENT, FIABILITE_DEPARTEMENT, IA_EFFECTIFS, IA_INSTALLATIONS, RECRUTEMENT_DEPARTEMENT } from '../../balance/capacites';
 import { rangSemaine, ajouterSemaines } from '../../core/calendrier';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
@@ -152,7 +152,7 @@ function appliquerMouvements(monde: Monde): void {
 
 /** Effectif visé par l'IA : de quoi mener ses projets à pleine équipe (pôles), l'effectif de base ailleurs. */
 export function effectifVise(type: string): number {
-  const base: Record<string, number> = { aero: PROJETS_PAR_POLE * IA_EFFECTIFS.cibleParProjet, conception: PROJETS_PAR_POLE * IA_EFFECTIFS.cibleParProjet, production: 250, fiabilite: 40 };
+  const base: Record<string, number> = { aero: IA_EFFECTIFS.projetsReference * IA_EFFECTIFS.cibleParProjet, conception: IA_EFFECTIFS.projetsReference * IA_EFFECTIFS.cibleParProjet, production: 250, fiabilite: 40 };
   const b = RECRUTEMENT_DEPARTEMENT.bornes[type]!;
   return borner(base[type] ?? b[0], b[0], b[1]);
 }

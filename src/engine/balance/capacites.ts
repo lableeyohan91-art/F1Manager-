@@ -3,8 +3,11 @@
  * Estimations de game design, à mesurer (campagne 20 graines × 30 saisons).
  */
 
-/** Projets de conception menés en même temps par un pôle (aéro, conception) : même nombre pour toutes les écuries. */
-export const PROJETS_PAR_POLE = 3;
+/**
+ * Projets de conception menés en même temps par un pôle (aéro, conception) : même nombre pour toutes les écuries.
+ * D-336 (porteur, 18/12 : « ok go ») : 2 au lieu de 3 (« trop de projets à la fois », D-332) ; banc docs/rapports/d332-projets/.
+ */
+export const PROJETS_PAR_POLE = 2;
 
 /**
  * Vitesse d'un projet selon les ingénieurs du pôle qui y travaillent : × (ingénieurs affectés / `reference`)^`exposant`, bornée à
@@ -54,8 +57,10 @@ export const FIABILITE_DEPARTEMENT = { reference: 40, exposant: 0.5, min: 0.75, 
  * IA : recrute (budget de janvier et mi-saison) jusqu'à `cibleParProjet` ingénieurs par projet possible dans chaque pôle, et vers l'effectif
  * de base en production et fiabilité, si la marge sous le plafond couvre `anneesMarge` années du salaire des recrues ; réduit de
  * `partReductionCrise` de l'effectif en crise. Semaines de décision.
+ * D-336 : l'effectif visé reste calculé sur `projetsReference` projets par pôle (l'ancien nombre, 3) : passer à 2 projets ne fait pas
+ * fondre les pôles, chaque projet reçoit plus d'ingénieurs (c'est la règle mesurée par le banc D-332). Unité : projets.
  */
-export const IA_EFFECTIFS = { cibleParProjet: 45, anneesMarge: 1, partReductionCrise: 0.15, semaines: [2, 27] };
+export const IA_EFFECTIFS = { cibleParProjet: 45, projetsReference: 3, anneesMarge: 1, partReductionCrise: 0.15, semaines: [2, 27] };
 
 /**
  * Installations : entretien progressif (sous le plafond) = `entretienParNiveauCarre` × niveau² × (1 + âge/30) M€ par an (niveau 5 :
