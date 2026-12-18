@@ -6,7 +6,7 @@ import { createPortal } from 'preact/compat';
 import { CONNAISSANCE_AFFICHEE } from '../../engine/balance/carriere';
 import { TRAITS } from '../../engine/balance/personnages';
 import {
-  baquetAuJoueur, resultatsReferencePrimes, connaissanceAffichee, noteVue, placesLibres, ingenieurDe, ingenieursPiste, palierSynergie, synergie, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche, valeurTitulaire,
+  baquetAuJoueur, numeroEvenement, resultatsReferencePrimes, connaissanceAffichee, noteVue, placesLibres, ingenieurDe, ingenieursPiste, palierSynergie, synergie, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche, valeurTitulaire,
   type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
@@ -30,7 +30,7 @@ import { Image } from './Medias';
 import { Portrait } from './Portrait';
 import { Tuile, Tuiles } from './Tuiles';
 import { baquetOuvert, CarteProfilsEtudies, FenetreRapport, profilsEtudies } from './RapportsPilotes';
-import { FENETRE } from '../../engine/balance/marche';
+import { FENETRE, NEGOCIATION_DIRECTE } from '../../engine/balance/marche';
 import { PRIMES_PILOTES } from '../../engine/balance/contrats';
 import { dateJeu } from './dates';
 import { LIB_COMPETENCES, libellePoste } from './libelles';
@@ -590,7 +590,8 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
   const [remplace, setRemplace] = useState('');
   const [indemnite, setIndemnite] = useState<number | null>(null);
   const [etape, setEtape] = useState(0);
-  const [envoi, setEnvoi] = useState<{ ok: boolean; texte: string } | null>(null);
+  // D-331 : « fini » (signé, rompu, ou réponse plus tard) ferme la négociation ; « demande » la laisse ouverte pour une nouvelle offre.
+  const [envoi, setEnvoi] = useState<{ ok: boolean; texte: string; fini?: boolean } | null>(null);
   // D-226 : dernier refus de son employeur cette saison (prix annoncé).
   const refusPrec = (Object.values(table(m, TABLES.offres)) as unknown as { ecurie: string; personne: string; statut: string; refusEmployeur?: { indemniteMEUR: number; prixAnnonceMEUR: number | null } }[])
     .filter((o) => o.ecurie === e.id && o.personne === x.id && o.statut === 'refusee' && o.refusEmployeur).map((o) => o.refusEmployeur!).sort((a, b) => b.indemniteMEUR - a.indemniteMEUR)[0];
@@ -625,8 +626,17 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
   const LIB_ETAPE = { ecurie: benef ? `Offre à ${nomEcurie(m, benef.beneficiaire!)}` : '', role: 'Rôle dans l’équipe', contrat: 'Contrat' };
   const envoyer = () => {
     const r = commander(partie, 'marche.offre', prm());
-    setEnvoi(r.ok ? { ok: true, texte: 'Offre envoyée : la réponse viendra dans les semaines qui suivent (Offres en cours).' } : { ok: false, texte: `Refusé : ${(r as { motif: string }).motif}` });
+    if (!r.ok) { setEnvoi({ ok: false, texte: `Refusé : ${(r as { motif: string }).motif}` }); return; }
+    // D-331 : l'agent répond tout de suite (sauf offres concurrentes ou accord de l'employeur à attendre).
+    const o = (Object.values(table(m, TABLES.offres)) as unknown as OffreMarche[]).filter((q) => q.ecurie === e.id && q.personne === x.id && q.annee === m.date.annee && q.semaine === m.date.semaine)
+      .sort((a, b) => numeroEvenement(b.evenement ?? '') - numeroEvenement(a.evenement ?? ''))[0];
+    const raisons = (o?.raisons ?? []).map((t) => t.replace(/^[−+]\s*/, '')).slice(0, 2).join(', ');
+    if (o?.statut === 'acceptee') setEnvoi({ ok: true, fini: true, texte: `Accord ! ${nom(x)} signe : ${o.salaireMEUR.toLocaleString('fr-FR')} M€ par an jusqu’en ${o.debut + o.dureeAnnees - 1}.` });
+    else if (o?.statut === 'refusee') setEnvoi({ ok: false, fini: true, texte: `Négociation rompue${raisons ? ` : ${raisons}` : ''}. Plus d’offre possible à ${nom(x)} cette saison.` });
+    else if (o?.statut === 'contre_offre') setEnvoi({ ok: true, texte: o.salaireDemande ? `Pas assez : il demande ${o.salaireDemande.toLocaleString('fr-FR')} M€ par an. Vous pouvez faire une nouvelle offre.` : `Ce n’est pas une question d’argent${raisons ? ` : ${raisons}` : ''}. Changez les conditions ou renoncez.` });
+    else setEnvoi({ ok: true, fini: true, texte: o?.accordEmployeur === 'en_attente' ? `Offre envoyée : ${nom(x)} attend l’accord de son écurie avant de répondre (Offres en cours).` : 'Offre envoyée : il a d’autres offres en cours, il répondra la semaine prochaine (Offres en cours).' });
   };
+  const patience = contre?.patience;
   return createPortal(
     <div class="fenetre-fond jeu" onClick={fermer}>
       <div class="fenetre-rapport fenetre-offre" role="dialog" aria-label={`Offre à ${nom(x)}`} data-visite="formulaire-offre" onClick={(ev) => ev.stopPropagation()}>
@@ -705,20 +715,23 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
           </div>
           <div class="offre-agent">
             <span class="muted petit">{interlocuteur}</span>
-            <p class="bulle">{contre?.salaireDemande ? `Nous avons fait notre contre-proposition : ${contre.salaireDemande.toLocaleString('fr-FR')} M€ par an, sur ${contre.dureeAnnees} an(s).`
+            {patience !== undefined && <span class="petit" title="Chaque offre ratée use la patience de l’agent. À zéro, il rompt pour la saison.">Patience : {'●'.repeat(patience)}{'○'.repeat(Math.max(0, NEGOCIATION_DIRECTE.patienceMax - patience))}</span>}
+            <p class="bulle">{contre?.salaireDemande ? `${contre.salaireMEUR.toLocaleString('fr-FR')} M€, ce n’est pas assez. Il faut ${contre.salaireDemande.toLocaleString('fr-FR')} M€ par an, sur ${contre.dureeAnnees} an${contre.dureeAnnees > 1 ? 's' : ''}.`
+              : contre ? `Ce n’est pas une question d’argent${contre.raisons?.length ? ` : ${contre.raisons.map((t) => t.replace(/^[−+]\s*/, '')).slice(0, 2).join(', ')}` : ''}.`
               : cur === 'role' && statut === 'n2' ? `Mon client vient pour courir. Le rôle de n°2, il faudra que le reste de l’offre le vaille.`
               : cur === 'role' && statut === 'n1' ? `Le statut de n°1 compte beaucoup pour lui. Il vous jugera sur parole.`
               : cur === 'contrat' && (primeV > 0 || primeP > 0) ? `Les primes, mon client les compte d’après ${passe.source === 'saison' ? 'vos résultats de la saison passée' : 'ce que vaut votre voiture'}, et selon la confiance qu’il a en lui.${primesAuRythme > 0 ? '' : ' Avec cette voiture, il n’y croit pas : elles ne le convaincront pas.'} Il attend environ ${meur(valeur)} par an en tout.`
-              : `Voici ce que mon client attend : environ ${meur(valeur)} par an. Il répondra dans les semaines qui suivent l’offre.`}</p>
+              : `Voici ce que mon client attend : environ ${meur(valeur)} par an. Faites votre offre, je vous réponds tout de suite (s’il a d’autres offres en cours, la semaine prochaine).`}</p>
+            {contre?.salaireDemande && !envoi?.fini && salaire !== contre.salaireDemande && <button class="btn" onClick={() => setSalaire(contre.salaireDemande!)}>Mettre {contre.salaireDemande.toLocaleString('fr-FR')} M€</button>}
           </div>
         </div>
         {!enFenetre(m) && <p class="muted petit">Le marché est fermé : il ouvre le {dateJeu({ annee: m.date.annee, semaine: FENETRE.debut }, false)}.</p>}
         {envoi && <p class={envoi.ok ? 'retour' : 'alerte'}>{envoi.texte}</p>}
         <div class="actions offre-actions">
-          {envoi?.ok ? <button class="btn principal" onClick={fermer}>Terminé</button> : <>
+          {envoi?.fini ? <button class="btn principal" onClick={fermer}>Terminé</button> : <>
             <button class="btn" onClick={etapes.indexOf(cur) > 0 ? () => setEtape(etapes.indexOf(cur) - 1) : fermer}>{etapes.indexOf(cur) > 0 ? '‹ Retour' : 'Annuler'}</button>
             {derniere
-              ? <button class="btn principal" data-visite="envoyer-offre" disabled={!v.ok} onClick={envoyer}>Proposer les conditions</button>
+              ? <button class="btn principal" data-visite="envoyer-offre" disabled={!v.ok} onClick={envoyer}>{contre ? 'Nouvelle offre' : 'Proposer les conditions'}</button>
               : <button class="btn principal" disabled={cur === 'role' && !!refusStar} onClick={() => setEtape(etapes.indexOf(cur) + 1)}>Suivant ›</button>}
           </>}
         </div>

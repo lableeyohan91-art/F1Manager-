@@ -44,14 +44,18 @@ describe('D-300 — baquet libéré à la prise de fonction', () => {
     for (const id of b.liste) expect((table(m, TABLES.connaissances)[`eq_audi:${id}`] as unknown as { niveau: number }).niveau).toBe(BAQUET_LIBERE.niveauConnaissance);
   });
 
-  it('le choix bloque le temps ; une offre en cours le débloque ; un retraité ne revient pas', () => {
+  it('le choix bloque le temps ; un accord le débloque ; un retraité ne revient pas', () => {
     const { m, moteur } = partie();
     const bloque = () => decisionsEnAttente(m).some((d) => d.type === 'baquet_libre' && d.bloquante);
     expect(bloque()).toBe(true);
     const tp = teamPrincipal(m, 'eq_audi')!;
-    const offre = (pers: string) => moteur.commandes.executer(m, { type: 'marche.offre', auteur: tp.id, source: 'exterieur', parametres: { ecurie: 'eq_audi', personne: pers, salaire: 2, duree: 1, debut: m.date.annee } });
-    expect(offre('per_hulkenbergh').ok).toBe(false);
-    expect(offre('per_okon').ok).toBe(true); // grille 2027 : libre
+    const offre = (pers: string, salaire: number, duree: number) => moteur.commandes.executer(m, { type: 'marche.offre', auteur: tp.id, source: 'exterieur', parametres: { ecurie: 'eq_audi', personne: pers, salaire, duree, debut: m.date.annee } });
+    expect(offre('per_hulkenbergh', 2, 1).ok).toBe(false);
+    // D-331 : l'agent répond tout de suite. Une offre insultante est rompue aussitôt : le choix reste bloquant.
+    expect(offre('per_okon', 2, 1).ok).toBe(true); // grille 2027 : libre
+    expect(bloque()).toBe(true);
+    // Une offre à sa valeur : accord, contrat signé, le baquet est pourvu.
+    expect(offre('per_schumaker', 12, 2).ok).toBe(true);
     expect(bloque()).toBe(false);
     expect(bloque()).toBe(false);
   });
@@ -59,14 +63,16 @@ describe('D-300 — baquet libéré à la prise de fonction', () => {
   it('contre-proposition : le choix reste bloquant et le dit (pilote, somme demandée)', () => {
     const { m, moteur } = partie();
     const tp = teamPrincipal(m, 'eq_audi')!;
-    expect(moteur.commandes.executer(m, { type: 'marche.offre', auteur: tp.id, source: 'exterieur', parametres: { ecurie: 'eq_audi', personne: 'per_okon', salaire: 2, duree: 1, debut: m.date.annee } }).ok).toBe(true);
-    const o = Object.values(table(m, TABLES.offres)).find((x) => (x as unknown as { personne: string }).personne === 'per_okon') as unknown as { statut: string; salaireDemande?: number };
-    o.statut = 'contre_offre'; o.salaireDemande = 9.5;
+    // D-331 : à sa valeur, Pourchère répond tout de suite « pas assez » avec sa demande (écurie peu compétitive).
+    expect(moteur.commandes.executer(m, { type: 'marche.offre', auteur: tp.id, source: 'exterieur', parametres: { ecurie: 'eq_audi', personne: 'per_pourchere', salaire: 6.1, duree: 2, debut: m.date.annee } }).ok).toBe(true);
+    const o = Object.values(table(m, TABLES.offres)).find((x) => (x as unknown as { personne: string }).personne === 'per_pourchere') as unknown as { statut: string; salaireDemande?: number };
+    expect(o.statut).toBe('contre_offre');
+    o.salaireDemande = 9.5;
     const d = decisionsEnAttente(m).find((x) => x.type === 'baquet_libre')!;
     expect(d.bloquante).toBe(true);
-    expect(d.detail).toContain('Okon');
+    expect(d.detail).toContain('Pourchère');
     expect(d.detail).toContain('9.5 M€');
-    expect(d.personne).toBe('per_okon');
+    expect(d.personne).toBe('per_pourchere');
   });
 
   it('le recrutement d’urgence ne pourvoit pas le baquet à la place du joueur avant la saison', () => {

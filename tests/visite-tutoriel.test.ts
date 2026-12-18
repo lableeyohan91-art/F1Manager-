@@ -97,11 +97,18 @@ describe('D-303 — tutoriel du choix du pilote', () => {
     expect(offresBaquet(m)).toHaveLength(0);
     expect(offrir(m, moteur, 'per_okon').ok).toBe(true);
     expect(offresBaquet(m)).toHaveLength(1);
-    const { c, liste } = etapes(m);
-    expect(c.baquet?.offre).toContain('Okon');
-    expect(liste.at(-1)!.texte(c)).toContain('Okon répond');
-    expect(reponseBaquet(m)).toBeNull(); // pas encore de réponse
+    // D-331 : l'agent répond tout de suite (ici, offre insultante : rupture) ; la fin de la visite ne promet plus de réponse à venir.
     const o = offresBaquet(m)[0]! as OffreMarche;
+    expect(o.statut).toBe('refusee');
+    expect(reponseBaquet(m)).not.toBeNull();
+    let { c, liste } = etapes(m);
+    expect(c.baquet?.offre).toContain('Okon');
+    expect(liste.at(-1)!.texte(c)).not.toContain('Okon répond');
+    // Réponse remise à la semaine prochaine (autres offres en cours) : la fin de la visite l'annonce, pas de bulle avant la réponse.
+    o.statut = 'en_attente';
+    ({ c, liste } = etapes(m));
+    expect(liste.at(-1)!.texte(c)).toContain('Okon répond');
+    expect(reponseBaquet(m)).toBeNull();
     const textes: Record<string, string> = {};
     for (const s of ['refusee', 'contre_offre', 'expiree', 'acceptee'] as const) {
       o.statut = s; if (s === 'contre_offre') o.salaireDemande = 9.5;

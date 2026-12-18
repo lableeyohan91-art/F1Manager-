@@ -496,6 +496,9 @@ const MIGRATIONS: Record<number, Migration> = {
     }
     return { ...m, versionFormat: 64 };
   },
+  // D-331 : patience de l'agent (OffreMarche.patience, facultatif) : rien à convertir ; une contre-offre d'une ancienne sauvegarde
+  // reçoit sa patience à la prochaine réponse en direct de l'agent.
+  64: (m) => ({ ...m, versionFormat: 65 }),
 };
 
 export function serialiser(monde: Monde): string {

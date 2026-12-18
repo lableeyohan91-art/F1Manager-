@@ -32,7 +32,8 @@ interface Contexte {
   dt: string; dtTitre: string; delegue: boolean; projetSemaines?: number;
   /** D-314 : paliers du plan du président (fin de saison, place). */
   plan?: { annee: number; place: number }[];
-  baquet?: { parti?: string; retraite?: boolean; coequipier?: string; annee: number; profils: string[]; offre?: string };
+  /** D-331 : `statut` : où en est la dernière offre (l'agent répond tout de suite, sauf offres concurrentes ou accord d'employeur). */
+  baquet?: { parti?: string; retraite?: boolean; coequipier?: string; annee: number; profils: string[]; offre?: string; statut?: OffreMarche['statut'] };
 }
 
 /** D-303 : ce que l'étape attend du joueur, relu régulièrement ; l'étape suivante vient seule quand c'est fait. */
@@ -100,8 +101,11 @@ export const ETAPES_VISITE: Etape[] = [
   // expliquer l'offre quand il clique sur Faire une offre, en synthétisant ») : après les deux images, le joueur a la main ; le directeur
   // sportif parle dans un bandeau discret, et l'explication suivante ne vient que quand le joueur agit.
   { ecran: 'marche', si: avecBaquet, cible: 'rapports', discret: true, attendre: 'fiche', texte: () => `Voici les rapports. Clique sur un nom pour lire le sien ; les flèches passent d'un pilote à l'autre. Un profil te plaît ? « Faire une offre ».` },
-  { si: avecBaquet, cible: 'formulaire-offre', discret: true, attendre: 'offre', texte: () => `Ton offre se fait en étapes. D'abord son rôle : titulaire, et son statut (n°1, pas de hiérarchie, ou n°2). Puis le contrat : un salaire par an et une durée. Son agent te dit ce qu'il attend : trop bas, il refuse ou fait une contre-proposition. Promettre le n°1 aide, mais il faudra tenir parole. « Proposer les conditions » quand tu es prêt : il répondra dans les semaines qui suivent.` },
-  { si: avecBaquet, pause: true, texte: (c) => c.baquet!.offre ? `Offre envoyée à ${c.baquet!.offre}. Tu peux en faire d'autres, même à un pilote absent de nos rapports : tous sont dans l'onglet « Base de données » du Marché. Quand tu es prêt, clique sur « Suite ».` : `Prends ton temps pour choisir ton pilote : lis les rapports, puis envoie ton offre. Ensuite, clique sur « Suite ».` },
+  { si: avecBaquet, cible: 'formulaire-offre', discret: true, attendre: 'offre', texte: () => `Ton offre se fait en étapes. D'abord son rôle : titulaire, et son statut (n°1, pas de hiérarchie, ou n°2). Puis le contrat : un salaire par an et une durée. Son agent te répond tout de suite : trop bas, il te dit combien il veut, mais chaque offre ratée use sa patience, et à bout de patience il rompt pour la saison. Promettre le n°1 aide, mais il faudra tenir parole. « Proposer les conditions » quand tu es prêt.` },
+  { si: avecBaquet, pause: true, texte: (c) => !c.baquet!.offre ? `Prends ton temps pour choisir ton pilote : lis les rapports, puis envoie ton offre. Ensuite, clique sur « Suite ».`
+    : c.baquet!.statut === 'acceptee' ? `Affaire conclue : ${c.baquet!.offre} a signé ! Quand tu es prêt, clique sur « Suite ».`
+    // D-331 : l'agent a répondu tout de suite (demande, rupture), ou attend la semaine prochaine (autres offres en cours).
+    : `${c.baquet!.statut === 'en_attente' ? `Offre envoyée à ${c.baquet!.offre} : il a d'autres offres, il répondra la semaine prochaine.` : c.baquet!.statut === 'refusee' ? `${c.baquet!.offre} a rompu la négociation : il ne reviendra pas cette saison.` : `Tu négocies avec ${c.baquet!.offre} : sa demande est dans sa fenêtre d'offre.`} Tu peux faire d'autres offres, même à un pilote absent de nos rapports : tous sont dans l'onglet « Base de données » du Marché. Quand tu es prêt, clique sur « Suite ».` },
   // Porteur (15/12) : avant de passer au directeur technique, le directeur sportif envoie le joueur le voir (avec ou sans baquet).
   { scene: 'moments/moments-07', texte: (c) => `Bon, il est temps que tu passes à l'usine. Va voir ${c.dt}, notre ${c.dtTitre} : ${c.dtTitre.startsWith('directrice') ? 'elle' : 'lui'} aussi doit te briefer sur notre fonctionnement.` },
   // --- D-313 (porteur, 10/12 : « le directeur sportif passe la main au directeur technique » ; « présenter au mieux les mécaniques
@@ -125,7 +129,7 @@ export const ETAPES_VISITE: Etape[] = [
   { ecran: 'direction', president: true, si: (c) => !!c.plan, cible: 'plan-president', texte: (c) => {
     const p = c.plan ?? [];
     const place = (x?: { place: number }) => (!x ? '' : x.place === 1 ? 'champion' : `${x.place}e`);
-    return `Bienvenue chez ${c.ecurie}, ${c.prenom}. Mon plan est simple : ${place(p[0])} à la fin de ${p[0]?.annee}, ${place(p[1])} fin ${p[1]?.annee}, et fin ${p[2]?.annee}, ${p[2] && p[2].place <= 3 ? `${place(p[2])} ou mieux, pour se battre pour le titre` : `${place(p[2])} ou mieux`}. Chaque palier atteint augmentera notre apport. Tu retrouveras ces objectifs ici, dans Direction.${c.baquet?.offre ? ` Et dès que ${c.baquet.offre} répond, ${c.ds} revient te voir.` : ''} Bonne saison !`;
+    return `Bienvenue chez ${c.ecurie}, ${c.prenom}. Mon plan est simple : ${place(p[0])} à la fin de ${p[0]?.annee}, ${place(p[1])} fin ${p[1]?.annee}, et fin ${p[2]?.annee}, ${p[2] && p[2].place <= 3 ? `${place(p[2])} ou mieux, pour se battre pour le titre` : `${place(p[2])} ou mieux`}. Chaque palier atteint augmentera notre apport. Tu retrouveras ces objectifs ici, dans Direction.${c.baquet?.offre && c.baquet.statut === 'en_attente' ? ` Et dès que ${c.baquet.offre} répond, ${c.ds} revient te voir.` : ''} Bonne saison !`;
   } },
 ];
 
@@ -195,7 +199,7 @@ export function contexteVisite(m: Monde): Contexte {
     gp: gp ? { circuit: nomCircuit(m, gp.circuit), date: `le ${dateCourse({ annee: gp.saison, semaine: gp.semaine })}` } : undefined,
     budget: fi && fi.budget.developpementMEUR > 0 ? meur(fi.budget.developpementMEUR) : undefined, plafond: meur(plafond(m)),
     ...(m.joueur?.baquet && baquetAuJoueur(m, e.id) && placesLibres(m, e.id, 'pilote_titulaire', m.date.annee) > 0
-      ? { baquet: { annee: m.joueur.baquet.annee, profils: m.joueur.baquet.liste.filter((id) => !!personne(m, id) && personne(m, id)!.statut !== 'retraite'), ...(dernierOffre(m) ? { offre: dernierOffre(m) } : {}), ...(m.joueur.baquet.parti ? { parti: nom(personne(m, m.joueur.baquet.parti)), retraite: personne(m, m.joueur.baquet.parti)?.statut === 'retraite' } : {}), ...(pilotes[0] ? { coequipier: pilotes[0] } : {}) } } : {}),
+      ? { baquet: { annee: m.joueur.baquet.annee, profils: m.joueur.baquet.liste.filter((id) => !!personne(m, id) && personne(m, id)!.statut !== 'retraite'), ...(dernierOffre(m) ? { offre: dernierOffre(m), statut: offresBaquet(m).at(-1)!.statut } : {}), ...(m.joueur.baquet.parti ? { parti: nom(personne(m, m.joueur.baquet.parti)), retraite: personne(m, m.joueur.baquet.parti)?.statut === 'retraite' } : {}), ...(pilotes[0] ? { coequipier: pilotes[0] } : {}) } } : {}),
   };
 }
 
@@ -292,7 +296,7 @@ export function Visite({ partie, nav, fermer, etat, permettreContinuer }: { part
   if (etape.discret && etape.bloquer) return <><Bloqueur cadre={cadre} /><Pause partie={partie} qui={qui} texte={etape.texte(ctx)} fermer={fermer} /></>;
   // Porteur (15/12, accompagnement de la commande) : les étapes discrètes encadrent aussi la case dont elles parlent.
   if (etape.discret) return <>{cadre && <div class="visite-cadre" style={{ top: `${cadre.top}px`, left: `${cadre.left}px`, width: `${cadre.width}px`, height: `${cadre.height}px` }} aria-hidden="true" />}<Pause partie={partie} qui={qui} texte={etape.texte(ctx)} retour={i > 0 && !etape.dt ? () => setI(i - 1) : undefined} fermer={fermer} {...(etape.bouton ? { pret: true, suite: suivant, libelle: etape.bouton } : {})} /></>;
-  if (etape.pause) return <Pause partie={partie} texte={etape.texte({ ...ctx, ...(ctx.baquet && aOffre && !ctx.baquet.offre ? { baquet: { ...ctx.baquet, offre: dernierOffre(m) } } : {}) })} pret={aOffre} suite={suivant} libelle="Suite ›" retour={() => setI(i - 1)} fermer={fermer} />;
+  if (etape.pause) return <Pause partie={partie} texte={etape.texte({ ...ctx, ...(ctx.baquet && aOffre && !ctx.baquet.offre ? { baquet: { ...ctx.baquet, offre: dernierOffre(m), statut: offresBaquet(m).at(-1)!.statut } } : {}) })} pret={aOffre} suite={suivant} libelle="Suite ›" retour={() => setI(i - 1)} fermer={fermer} />;
   const deleguer = (actif: boolean) => {
     const e = ecurieJoueur(m);
     if (e) commander(partie, 'joueur.deleguer', { ecurie: e.id, domaine: 'recherche', actif });
@@ -416,7 +420,7 @@ export function reponseBaquet(m: Monde): { offre: OffreMarche; texte: string } |
   if (!o) return null;
   const p = nom(personne(m, o.personne));
   const texte = o.statut === 'acceptee' ? `Bonne nouvelle : ${p} a dit oui ! Le contrat est signé, il sera notre pilote en ${o.debut}. Pense à lui donner un ingénieur de piste dans l'écran Équipe.`
-    : o.statut === 'contre_offre' ? `${p} a répondu par une contre-proposition${o.salaireDemande ? ` : il demande ${o.salaireDemande} M€ par an` : ''}. Va voir sa fiche dans le Marché : tu peux lui refaire une offre à ce prix, négocier autre chose, ou essayer un autre pilote.`
+    : o.statut === 'contre_offre' ? `${p} a répondu par une contre-proposition${o.salaireDemande ? ` : il demande ${o.salaireDemande} M€ par an` : ''}. Va voir sa fiche dans le Marché : tu peux lui refaire une offre à ce prix (ou un peu moins, au risque d'user la patience de son agent), changer autre chose, ou essayer un autre pilote.`
     : o.statut === 'expiree' ? `${p} n'a jamais répondu : l'offre a expiré. Pas grave, retourne au Marché : les autres rapports t'attendent, ou fais une offre à quelqu'un d'autre.`
     : `${p} a dit non. Ça arrive, même aux meilleurs, mais il ne reviendra pas sur sa décision cette saison. Retourne au Marché et essaie un autre profil : les autres rapports t'attendent. La raison de son refus est dans la boîte de réception du Marché.`;
   return { offre: o, texte };

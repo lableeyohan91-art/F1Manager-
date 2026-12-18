@@ -1292,6 +1292,8 @@ export interface OffreMarche {
   refusEmployeur?: { indemniteMEUR: number; prixAnnonceMEUR: number | null };
   /** D-216 (B2) : offre faite par le joueur lui-même (commande extérieure), pas par son équipe déléguée. */
   parJoueur?: boolean;
+  /** D-331 : patience restante de l'agent (négociation en direct) ; absente tant que l'agent n'a pas répondu en direct. */
+  patience?: number;
 }
 
 /** D-216 (B2) : remplacement proposé par l'équipe déléguée du joueur (personnel). */

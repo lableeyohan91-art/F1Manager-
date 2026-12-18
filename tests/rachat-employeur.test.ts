@@ -61,16 +61,16 @@ describe('D-216 (B1) — rachat d’un contrat : accord de l’employeur', () =>
     expect(messagesMarche(m, 'eq_mclaren').some((x) => x.type === 'marche.rachat_refuse')).toBe(true);
   }, 60_000);
 
-  it('accepter laisse la personne choisir ; l’indemnité n’est versée qu’à la signature ; aucun contrat neuf n’a de clause de rachat', () => {
+  it('accepter laisse la personne répondre ; l’indemnité n’est versée qu’à la signature ; aucun contrat neuf n’a de clause de rachat', () => {
     const { m, moteur, o, repondre } = partie('eq_ferrari');
     const fW = financesDe(m, ID) as Finances;
     const avant = fW.comptes.transfertsRecus ?? 0;
     expect(repondre(true)).toEqual({ ok: true });
     expect(o.accordEmployeur).toBe('accepte');
-    expect(fW.comptes.transfertsRecus ?? 0).toBe(avant); // rien n'est encore versé
+    // D-331 : sans autre offre en cours, la personne répond dès l'accord de son écurie (l'indemnité n'est versée que si elle signe).
     for (let i = 0; i < 8 && o.statut === 'en_attente'; i++) moteur.avancer(m, 1);
     expect(o.statut).not.toBe('en_attente'); // la personne a répondu
-    if (o.statut === 'acceptee') expect(fW.comptes.transfertsRecus ?? 0).toBeCloseTo(avant + o.indemniteMEUR, 5);
+    expect(fW.comptes.transfertsRecus ?? 0).toBeCloseTo(o.statut === 'acceptee' ? avant + o.indemniteMEUR : avant, 5);
     for (const c of contrats(m).filter((x) => x.statut === 'signe')) expect(c.clauses.rachatMEUR).toBeUndefined();
   }, 60_000);
 

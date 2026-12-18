@@ -22,7 +22,7 @@ import { ecuriesActives } from '../saison/performance';
 import { candidatPour, contratEmploi, dureeContrat, indemniteRupture } from '../humain/contrats';
 import { contexteScore, forceEcurie, lassitude, niveauMetier, teamPrincipal, type ContexteScore } from '../humain/decision';
 import { placesLibres } from '../humain/effectifs';
-import { disponibilite, indexerContrats, offresMarche, scoreMarche, valeurAuPoste } from './index';
+import { disponibilite, indexerContrats, offreIA, offresMarche, ordreEcuriesIA, scoreMarche, valeurAuPoste } from './index';
 import { iaDecide } from '../joueur/acces';
 
 type Commander = (c: { type: string; auteur: string; parametres: Record<string, unknown> }) => { ok: true } | { ok: false; motif: string };
@@ -60,7 +60,7 @@ export function planPersonnel(monde: Monde, commander: Commander): void {
   const idx = indexerContrats(monde);
   const recues = candidatures(monde);
   const viviers = new Map(POSTES.map((poste) => [poste, vivierPoste(monde, poste)]));
-  for (const e of ecuriesActives(monde)) {
+  for (const e of ordreEcuriesIA(monde)) { // D-331 : ordre tiré chaque semaine (réponses en direct)
     if (!iaDecide(e, 'personnel')) continue;
     const tp = teamPrincipal(monde, e.id);
     if (!tp) continue;
@@ -93,7 +93,7 @@ export function planPersonnel(monde: Monde, commander: Commander): void {
       if (libre) {
         const meilleurLibre = notes.find((x) => !x.d.debauchage);
         if (choix.d.debauchage && meilleurLibre && choix.score < meilleurLibre.score + PLAN_MARCHE.ecartDebauchage) choix = meilleurLibre;
-        commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: choix.p.id, poste, salaire: arrondi(choix.salaire), duree: choix.duree, debut } });
+        offreIA(monde, commander, { type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: choix.p.id, poste, salaire: arrondi(choix.salaire), duree: choix.duree, debut } });
       } else if (enPlace) {
         // Remplacement : décision coût/bénéfice (balance/marche.ts, REMPLACEMENT) — pas forcément quelqu'un de meilleur,
         // pas de nombre fixe : chaque remplacement déjà décidé cette saison alourdit le coût du suivant.
@@ -119,7 +119,7 @@ export function planPersonnel(monde: Monde, commander: Commander): void {
           });
           continue;
         }
-        commander({ type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: choix.p.id, poste, salaire: arrondi(choix.salaire), duree: choix.duree, debut, remplace: enPlace.id } });
+        offreIA(monde, commander, { type: 'marche.offre', auteur: tp.id, parametres: { ecurie: e.id, personne: choix.p.id, poste, salaire: arrondi(choix.salaire), duree: choix.duree, debut, remplace: enPlace.id } });
       }
     }
   }

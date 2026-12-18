@@ -68,3 +68,47 @@ En attendant, **correctif immédiat proposé** : la bulle du directeur sportif n
 1. Après l'accord, la signature est-elle immédiate ? (recommandé : oui)
 2. Un pilote très demandé peut-il dire « j'ai d'autres offres, je vous réponds la semaine prochaine » ? (recommandé : oui, seulement s'il a déjà une autre offre en cours, pour garder la concurrence entre écuries)
 3. La négociation en direct vaut-elle aussi pour le personnel (ingénieurs, directeurs), pas seulement les pilotes ? (recommandé : oui, même fenêtre, mêmes règles)
+
+## 7. Plan technique (Claude Code, 18/12/2026)
+
+### 7.1 Quand l'agent répond-il tout de suite ?
+
+- **Tout de suite**, dans la commande `marche.offre` elle-même, quand personne d'autre ne négocie avec la personne et que son employeur n'a plus à donner son accord.
+- **La semaine suivante**, comme aujourd'hui, dans deux cas :
+  - une autre écurie a une offre en cours auprès de la même personne (question 2 : « j'ai d'autres offres, je vous réponds la semaine prochaine ») ;
+  - la personne est sous contrat et son employeur n'a pas encore accepté l'indemnité (D-226).
+- Dès que l'employeur accepte, la personne répond tout de suite, si elle n'a pas d'autre offre.
+
+### 7.2 Ce que l'agent calcule
+
+- **Salaire minimal** : le salaire le plus bas que la personne accepte, à conditions égales (durée, statut, primes, clause). Il est trouvé par dichotomie sur la même évaluation qu'aujourd'hui (`evaluerOffre`), qui augmente avec le salaire.
+- Le petit aléa de décision est **fixé pour la personne, l'écurie et la saison**. Reproposer la même offre donne donc la même réponse, et payer la somme demandée suffit toujours.
+- **Somme demandée** : le salaire minimal, majoré selon l'audace de la personne et le talent de négociation de son agent (comme les contre-offres actuelles). Une offre comprise entre le minimum et la demande est acceptée.
+- **Réponses :**
+  - offre au moins égale au minimum : accord, contrat signé tout de suite (question 1) ;
+  - offre en dessous : « pas assez », avec la somme demandée, et la patience baisse de 1 ; de 2 si l'offre est sous `seuilInsultant` × minimum ;
+  - aucun salaire, même très élevé (`plafondSalaire` × valeur), ne convainc la personne : « ce n'est pas une question d'argent », avec ses raisons (statut, écurie trop faible, etc.), et la patience baisse de 1 ;
+  - ligne rouge qui ne dépend pas du salaire (trahison, vient de partir, écurie sans ambition) : rupture immédiate, avec le motif. La ligne rouge « pas de contrat d'un an » se corrige en changeant la durée, elle est donc traitée comme un « pas assez ».
+- Patience à zéro : rupture, et la règle actuelle s'applique (plus d'offre de la saison).
+- Personne sous contrat ailleurs, qui doit encore le quitter : on compare à « rester » plus l'inertie du contrat (`INERTIE_CONTRAT`), comme aujourd'hui.
+
+### 7.3 Patience
+
+Patience = `base` + loyauté − ambition − tempérament (écarts à 10, ramenés à ±1), − 1 pour une star, − négociation de l'agent / 20, − 1 si l'écurie est classée au-delà de `rangFaible`. Arrondie et bornée entre `min` et `max`. Coefficients dans `balance/marche.ts` (`NEGOCIATION_DIRECTE`), provisoires.
+
+### 7.4 L'IA
+
+- Pilotes : quand l'agent fait une demande, l'IA la paie si elle tient sous son plafond actuel (`OFFRE_MARCHE`). Sinon elle retire l'offre et passe au candidat suivant. Elle le fait **la même semaine**, dans le même tour de plan.
+- Personnel : même règle. Aujourd'hui, une contre-offre faite au personnel de l'IA restait sans suite et bloquait le poste jusqu'à la fermeture du marché. C'est corrigé au passage.
+- L'IA paie la somme demandée, sans chercher le minimum. Le joueur peut tenter moins, au prix de sa patience. C'est une différence de stratégie, pas de règle : les commandes et les informations sont les mêmes.
+
+### 7.5 Ce qui reste comme aujourd'hui
+
+- La concurrence entre plusieurs écuries suit la réponse hebdomadaire, avec ses 3 tours.
+- Les prolongations de contrat suivent leur propre négociation (D-168), qui n'est pas touchée.
+- L'agent ne demande que du **salaire** (v1). Le statut de n°1, la durée ou les primes apparaissent seulement dans ses raisons. Le joueur peut les changer, mais l'agent ne les chiffre pas.
+
+### 7.6 Sauvegarde et mesure
+
+- Format 65 : `OffreMarche.patience`, champ facultatif. Une contre-offre d'une ancienne sauvegarde reçoit sa patience à la proposition suivante.
+- Mesure avant / après : `tools/diagnostic-marche.mts`, 8 graines × 8 saisons, sur deux copies du dépôt.

@@ -28,6 +28,25 @@ export const COUPS_PRECOCES = { semaineMin: 10, probabilite: 0.05, rangMax: 5, o
 export const TOURS_MARCHE = 3;
 
 /**
+ * D-331 — négociation en direct avec l'agent (fiche docs/systemes/fiche-negociation-en-direct.md, §7). PROVISOIRE (D-120).
+ * Quand personne d'autre ne négocie avec la personne et que son employeur n'a plus à donner son accord, l'agent répond dans la commande
+ * d'offre elle-même (mêmes règles pour le joueur et l'IA).
+ * - Patience (nombre d'offres ratées tolérées, sans unité) = `patienceBase` + (loyauté − 10)/`ecartTrait` − (ambition − 10)/`ecartTrait`
+ *   − (tempérament − 10)/`ecartTrait` − `malusStar` (une star) − `malusAgent` × négociation de l'agent / 20 − `malusEcurieFaible` si
+ *   l'écurie est classée au-delà de `rangFaible` ; arrondie, bornée entre `patienceMin` et `patienceMax`.
+ * - `patienceMin` = 2 : l'agent donne toujours sa demande chiffrée au moins une fois (sauf offre insultante), pour ne pas retomber dans le
+ *   défaut corrigé (un premier essai trop bas qui ferme tout, cas Pourchère).
+ * - Une offre sous le salaire minimal coûte 1 point de patience, 2 si elle est sous `seuilInsultant` × ce minimum (fraction).
+ * - Somme demandée = minimum × (1 + `margeBase` + `margeAudace` × audace) × surenchère de l'agent (AGENTS.surenchere), audace =
+ *   (ambition + risque) / 40.
+ * - Recherche du minimum : jusqu'à `plafondSalaire` × la valeur de la personne (fraction), à `precisionMEUR` près (M€).
+ */
+export const NEGOCIATION_DIRECTE = {
+  patienceBase: 3, ecartTrait: 10, malusStar: 1, malusAgent: 1, rangFaible: 6, malusEcurieFaible: 1, patienceMin: 2, patienceMax: 5,
+  seuilInsultant: 0.7, margeBase: 0.05, margeAudace: 0.1, plafondSalaire: 3, precisionMEUR: 0.1,
+};
+
+/**
  * Plan de personnel de l'IA (pilotes titulaires).
  * - vivier : nombre de candidats examinés à chaque tour (présélection sur l'opinion du paddock, pour borner le calcul) ;
  * - approchesBase / approchesParNiveau : nombre d'offres simultanées en attente pour une écurie (département recrutement, niveau /20) ;
