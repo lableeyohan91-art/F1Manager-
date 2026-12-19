@@ -256,3 +256,25 @@ calcul de la course, sans décision supplémentaire.
 2. **Presse** : seulement les désobéissances (proposé), ou aussi les places cédées pour une victoire ?
 3. **Stratégie ratée** comme cause de conflit : on la laisse pour plus tard (proposé) ?
 4. **Choix du ton à la radio** (calmer ou pousser son pilote) : plus tard (proposé), ou dans ce lot ?
+
+### 10.6 Réalisation (19/12/2026, version 1.99.15)
+
+- Moteur : `radioIngenieur` et `conflitBinome` (`systems/humain/ingenieurs-piste.ts`) ; calme lu par la course (`Partant.calmeIngenieur`,
+  phase de pression de `course-piste.ts`) ; baisse de la désobéissance dans `probaDesobeir` ; conflits et texte de presse après la course
+  (`systems/saison/index.ts`) ; ligne éditoriale des médias (`balance/medias.ts`). Coefficients `RADIO_INGENIEUR`, paramètre de
+  laboratoire `ingenieurs.radio`.
+- Radio : fil de la course du joueur (`ui/jeu/CourseDirect.tsx`), textes selon le sang-froid de l'ingénieur (≥ 14 : calme) et le
+  tempérament du pilote (≥ 14 : vif).
+- **Écart à la fiche** : avec les coefficients du § 10.2, l'ingénieur retirait 42 % des désobéissances, bien plus que « un peu mieux ».
+  Réglage retenu : communication 0,0015 par point (au lieu de 0,004), synergie 0,01 (au lieu de 0,03) : −17 %. Mesure :
+  `docs/rapports/d338-radio/rapport.md`.
+- Tests : `tests/ingenieurs-radio-d338.test.ts`.
+
+### 10.7 Attributs et systèmes qui les lisent (ajouts du lot 2)
+
+| Attribut | Lu par |
+| --- | --- |
+| `sangFroid` (ingénieur de piste) | course (erreurs sous pression), radio (ton) |
+| `communication` (ingénieur de piste) | désobéissance aux consignes (en plus de la synergie, lot 1) |
+| `temperament` (pilote) | radio (ton de la réponse), en plus de ses usages existants |
+| `BinomeSynergie.synergie` | calme sous pression, désobéissance ; baisse après un conflit de binôme |

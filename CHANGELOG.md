@@ -2287,3 +2287,17 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### À savoir
 - Mesure (8 parties de 8 saisons) : 61 % de refus en moins, salaires inchangés. Le personnel change beaucoup plus d'écurie (+38 % de signatures) ; les stars vont un peu moins dans les trois meilleures écuries. Rapport : docs/rapports/d331-negociation/rapport.md.
 - Format de sauvegarde 65 (les anciennes parties se chargent).
+
+## [Radio et ingénieurs de piste en course, version 1.99.15] — 19/12/2026
+
+### Ajouté
+- Radio (porteur, 18/12, D-338) : dans le fil de vos courses, les messages viennent de l'ingénieur de piste, nommé. Consigne transmise et réponse du pilote (« Compris », « Compris… mais je n'aime pas ça », « Non ! Je ne lève pas le pied ! »), fin de course serrée, petite erreur. Le ton dépend du calme de l'ingénieur et du caractère du pilote.
+- En fin de course sous pression, un ingénieur calme et bien soudé à son pilote lui fait commettre moins d'erreurs.
+- Une consigne d'équipe passe un peu mieux avec un ingénieur qui communique bien et un binôme soudé.
+- Conflits de binôme : une place cédée sur consigne fait baisser la synergie du binôme (−3), une désobéissance davantage (−6, et l'ingénieur s'en souvient).
+- La presse parle des refus de consigne, surtout quand la victoire ou le podium était en jeu.
+
+### À savoir
+- Mêmes règles pour toutes les écuries de l'IA.
+- Mesure (16 parties de 10 saisons) : 17 % de désobéissances en moins, environ 10 articles par saison sur des refus de consigne, synergie moyenne un peu plus basse (−1,8). Équilibre du championnat inchangé. Le premier réglage retirait 42 % des désobéissances, trop par rapport à la fiche : il a été réduit. Rapport : docs/rapports/d338-radio/rapport.md.
+- Pas de changement de format de sauvegarde.
