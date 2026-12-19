@@ -121,3 +121,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.12 | 17/12/2026 | `7b434cc` | Retrait de l'évolution ambitieuse (D-335), format de sauvegarde 64 |
 | 1.99.13 | 18/12/2026 | `ff5f195` | 2 projets en même temps par pôle (D-336) |
 | 1.99.14 | 18/12/2026 | `6141e72` | Négociation en direct avec l'agent (D-331) : réponse immédiate, demande chiffrée, jauge de patience ; l'IA paie la demande la même semaine ; format 65. |
+| 1.99.15 | 19/12/2026 | `098715c` | Radio et ingénieurs de piste en course (D-338) |
