@@ -278,3 +278,94 @@ calcul de la course, sans décision supplémentaire.
 | `communication` (ingénieur de piste) | désobéissance aux consignes (en plus de la synergie, lot 1) |
 | `temperament` (pilote) | radio (ton de la réponse), en plus de ses usages existants |
 | `BinomeSynergie.synergie` | calme sous pression, désobéissance ; baisse après un conflit de binôme |
+
+## 11. Lot 3 : carrière, débauchage, « l'ingénieur suit son pilote », vrais ingénieurs (proposition du 19/12/2026, à valider)
+
+Aucun code n'est écrit avant validation.
+
+### 11.1 Ce qui existe déjà (rien n'est refait)
+
+- **Débauchage** : le poste d'ingénieur de piste est déjà ouvert au marché du personnel (lot 1).
+  - L'IA peut recruter l'ingénieur d'une autre écurie, sous contrat, si son score dépasse nettement celui du meilleur ingénieur libre.
+  - Elle paie alors une indemnité et l'ingénieur est mis en retrait (non-concurrence : 26 semaines à mi-efficacité).
+  - Les ingénieurs ambitieux et lassés peuvent aussi se porter candidats ailleurs.
+  - **Le débauchage n'est donc pas à créer.** Ce qui manque, c'est qu'il tienne compte du binôme (§11.2 B).
+- **Suivre quelqu'un** : un mécanisme existe déjà, mais pour les **meneurs de groupe** seulement (D-117).
+  - Quand le meneur d'un groupe change d'écurie, ses proches peuvent postuler chez lui, selon leur affection, leur respect et leur loyauté.
+  - Le lien pilote–ingénieur n'y joue aucun rôle. Quand un pilote part, son binôme est simplement défait.
+- **Carrière** : aujourd'hui, un ingénieur de piste ne peut viser **aucun autre poste** que le sien. C'est une impasse.
+  - En F1, des ingénieurs de course deviennent directeurs sportifs, voire directeurs d'écurie.
+  - Ses notes progressent déjà avec le temps, comme pour tout le personnel.
+
+### 11.2 Proposition
+
+**A. Carrière : une porte de sortie vers le haut.**
+- Un ingénieur de piste peut être candidat au poste de **directeur sportif**, dans la même règle que les autres promotions.
+- Conditions : leadership ≥ 12 et au moins 35 ans. Sa note de métier est recalculée pour le nouveau poste, comme à toute promotion.
+- Une promotion dans la même écurie se fait sans indemnité, comme aujourd'hui.
+- Pas de nouveau poste (« ingénieur en chef ») : il n'aurait aucun effet à lire. Un attribut qu'aucune formule ne lit n'existe pas.
+
+**B. Le binôme compte au marché.**
+- Quand une écurie évalue un ingénieur, elle ajoute à son score un petit bonus pour la synergie déjà acquise avec **un de ses propres pilotes**.
+- Le même calcul que l'affectation du lot 1 est utilisé : 0,05 point par point de synergie, ramené à l'échelle du score.
+- Le joueur voit cette synergie dans la fiche de l'ingénieur (« a déjà travaillé avec X : Binôme soudé »).
+
+**C. L'ingénieur suit son pilote.**
+- Quand un pilote titulaire **signe** dans une autre écurie, son ingénieur réfléchit à le suivre, si leur binôme est au moins « Binôme soudé » (synergie ≥ 50).
+- Envie de suivre = synergie + affection pour le pilote + ambition, moins la loyauté envers son écurie actuelle et la confiance en son directeur. La forme est la même que pour « suivre le meneur ».
+- Si l'envie dépasse le seuil, il **pose sa candidature** au poste d'ingénieur de piste de la nouvelle écurie : **aucune règle nouvelle de transfert**. Ensuite :
+  - **Écurie IA** : elle accepte si l'ingénieur, bonus de binôme compris, vaut mieux que son ingénieur le plus faible. Sinon, elle refuse.
+  - **Écurie du joueur** : une décision non bloquante dans la boîte de réception, « X souhaite suivre Y chez vous : l'engager / refuser », avec le salaire demandé et l'indemnité.
+  - **L'ancienne écurie** reçoit l'indemnité du contrat ; l'ingénieur fait sa non-concurrence (mi-efficacité pendant 26 semaines, comme les vrais « congés de jardinage »). Elle recrute ensuite un remplaçant par le marché, et le joueur le voit arriver dans sa boîte.
+  - **Événement** et article de presse possible (« Y emmène son ingénieur chez Z »).
+- Le joueur qui recrute un pilote peut aussi **proposer** lui-même d'engager son ingénieur, par le marché normal ; rien de nouveau à créer.
+
+**D. Vrais ingénieurs dans les données (noms altérés, D-042).**
+- Ajouter le poste `ingenieur_piste` aux postes que l'on peut lire dans `personnes.csv`.
+- Nouveau fichier `binomes.csv` (pilote ; ingénieur ; années ensemble ; vérification). La synergie de départ vient des années ensemble : 10 + 15 par saison, au plus 85.
+- Les écuries sans ingénieur connu gardent des ingénieurs générés, comme aujourd'hui.
+- Les histoires publiques entrent dans `histoires.csv`, comme pour les pilotes (D-143). Exemple : la longue collaboration de Bonington avec Hammilton chez Mercédes.
+- **Liste proposée, à vérifier par le porteur.** Mes connaissances s'arrêtent à mi-2026, et les binômes changent souvent à l'intersaison.
+
+| Pilote (données) | Ingénieur réel → nom altéré proposé | Sûreté de l'info |
+| --- | --- | --- |
+| Verstapen (Red Bull) | Gianpiero Lambiase → **Gianpiero Lambiasi** | sûr jusqu'en 2025 ; à vérifier pour 2026 (il a pris d'autres fonctions à l'usine) |
+| Antoneli (Mercédes) | Peter Bonnington → **Peter Bonington** | sûr (2025) |
+| Russel (Mercédes) | Marcus Dudley → **Marcus Dudly** | sûr (2025) |
+| Leclerq (Ferrari) | Bryan Bozzi → **Bryan Bozzy** | sûr (2025) |
+| Hammilton (Ferrari) | Riccardo Adami (2025) → **Riccardo Adamy** ; un changement d'ingénieur a été annoncé pour 2026 | **incertain** |
+| Noris (McLaren) | Will Joseph → **Will Josef** | sûr (2025) |
+| Piastry (McLaren) | Tom Stallard → **Tom Stalard** | sûr (2025) |
+| les 15 autres titulaires | inconnus de moi avec certitude → ingénieurs générés | — |
+
+### 11.3 Critiques franches
+
+1. **L'effet en course reste petit** (moins de 0,05 % du tour, lot 1). Le lot 3 apporte surtout de l'histoire (départs, fidélités, presse) et des décisions de marché, pas de la performance. C'est voulu, mais il ne faut pas en attendre un changement de hiérarchie.
+2. **Risque pour les dynasties : faible, mais réel.** Une grande écurie qui recrute un bon pilote récupère parfois aussi son ingénieur. L'effet est petit, et l'ancienne écurie touche une indemnité. On le mesurera quand même : écuries victorieuses, écart entre voitures.
+3. **Données réelles** : je ne suis pas certain des binômes de 2026. Je n'écris dans les données que ce que tu valides ; le reste reste généré.
+4. **Joueur** : on ajoute une décision de plus dans la boîte de réception. Elle n'est pas bloquante, et seulement quand un pilote recruté a un binôme soudé : quelques fois par partie.
+
+### 11.4 Format, tests, mesure
+
+- **Sauvegarde** : aucune donnée nouvelle dans l'état (la candidature, l'indemnité et la synergie existent déjà). Pas de changement de format prévu. Les ingénieurs réels n'apparaissent que dans les **nouvelles** parties.
+- **Tests** :
+  - la promotion vers directeur sportif (conditions) ;
+  - le bonus de binôme au score ;
+  - un pilote qui part avec un binôme soudé entraîne une candidature de son ingénieur ;
+  - l'IA accepte ou refuse selon la règle ;
+  - le joueur reçoit la décision ;
+  - le chargement de `binomes.csv` et le refus d'un nom réel exact.
+- **Mesure** (mêmes graines, 16 × 10) :
+  - ingénieurs qui suivent leur pilote par saison ;
+  - ingénieurs promus ;
+  - ingénieurs débauchés ;
+  - écuries victorieuses ;
+  - écart entre voitures ;
+  - tous les indicateurs suivis.
+
+### 11.5 Questions au porteur
+
+1. **Promotion** : un ingénieur de piste peut devenir directeur sportif (leadership ≥ 12, 35 ans ou plus). D'accord ?
+2. **Suivre son pilote** : seulement à partir de « Binôme soudé » (synergie ≥ 50). D'accord ? Et chez toi, une décision « l'engager / refuser » dans la boîte ?
+3. **Vrais ingénieurs** : valides-tu la liste du tableau (et corriges-tu ce qui a changé en 2026, surtout Hammilton et Verstapen) ?
+4. **Histoires publiques** : ajouter la longue collaboration Hammilton–Bonington (2013-2024) comme souvenir fort entre eux ?
