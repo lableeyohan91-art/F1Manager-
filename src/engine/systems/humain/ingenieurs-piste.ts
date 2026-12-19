@@ -6,17 +6,18 @@
  * - aux essais libres, la note « réglages » de l'ingénieur réduit l'erreur de réglage et sa note « analyse » l'erreur d'estimation de
  *   l'usure, d'autant plus que la synergie est forte ; un pilote sans ingénieur règle moins bien sa voiture.
  */
-import { INGENIEURS_PISTE as I, SYNERGIE } from '../../balance/ingenieurs';
+import { INGENIEURS_PISTE as I, RADIO_INGENIEUR as R, SYNERGIE } from '../../balance/ingenieurs';
 import { PHASES_SAISON } from '../../balance/calendrier';
 import { NOTE_DEFAUT } from '../../balance/personnages';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
-import { idsTries, table, type Entite, type Monde } from '../../core/monde';
+import { idsTries, parametre, table, type Entite, type Monde } from '../../core/monde';
 import { tirageLocal, type Systeme } from '../../core/moteur';
 import { TABLES, type BinomeSynergie, type Ecurie, type GrandPrix, type Personne } from '../../model/types';
 import { ecurieDuJoueur } from '../joueur/acces';
 import { ecuriesActives } from '../saison/performance';
 import { personneDe, pourvoirPostes } from './contrats';
+import { lireEvenement } from '../memoire';
 import { POSTES_INDIVIDUALISES } from '../../balance/monde';
 
 const POSTE = 'ingenieur_piste' as const;
@@ -67,6 +68,43 @@ export function effetsIngenieur(monde: Monde, p: Personne): { reglages: number; 
     analyse: facteur(ing.competences['analyse'] ?? NOTE_DEFAUT, I.effetAnalyse),
     ingenieur: ing.id, synergie: s,
   };
+}
+
+/**
+ * D-338 (lot 2) — l'ingénieur pendant la course : multiplicateur (sans unité) du risque d'erreur sous pression (note sang-froid de
+ * l'ingénieur) et baisse (probabilité) de la désobéissance aux consignes (note communication), selon la synergie (`RADIO_INGENIEUR`).
+ * Paramètre de laboratoire `ingenieurs.radio` = 0 : aucun effet (1 et 0).
+ */
+export function radioIngenieur(monde: Monde, p: Personne): { calme: number; moinsDesobeir: number } {
+  if (parametre(monde, 'ingenieurs.radio', 1) <= 0) return { calme: 1, moinsDesobeir: 0 };
+  const ing = ingenieurDe(monde, p.id);
+  if (!ing) return { calme: R.calmeSansIngenieur, moinsDesobeir: 0 };
+  const s = synergie(monde, p.id, ing.id);
+  const poids = I.poidsSansSynergie + (1 - I.poidsSansSynergie) * (s / 100);
+  return {
+    calme: borner(1 - R.calmeParPoint * ((ing.traits['sangFroid'] ?? NOTE_DEFAUT) - I.noteReference) * poids, R.calmeMin, R.calmeMax),
+    moinsDesobeir: R.desobeissanceParPointCommunication * ((ing.competences['communication'] ?? NOTE_DEFAUT) - I.noteReference) + R.desobeissanceParSynergie * (s / 100),
+  };
+}
+
+/**
+ * D-338 (lot 2) — conflit dans un binôme après une consigne d'équipe vécue (`cause` : événement de la course) : la synergie baisse
+ * (place cédée : `perteCede` ; désobéissance : `perteDesobeissance`, et souvenir « conflit » de l'ingénieur envers son pilote).
+ * Événement `equipe.binome.conflit` avec ses causes. Sans ingénieur affecté : rien.
+ */
+export function conflitBinome(monde: Monde, idPilote: string, nature: 'cede' | 'desobeissance', cause: string): void {
+  const ing = ingenieurDe(monde, idPilote);
+  if (!ing) return;
+  const b = binomes(monde)[idBinome(idPilote, ing.id)];
+  if (!b) return;
+  const perte = nature === 'cede' ? R.perteCede : R.perteDesobeissance;
+  const avant = b.synergie;
+  b.synergie = Math.max(0, Math.round((b.synergie - perte) * 10) / 10);
+  const ev = ajouterEvenement(monde, {
+    type: 'equipe.binome.conflit', acteurs: [{ id: idPilote, role: 'pilote' }, { id: ing.id, role: 'ingenieur' }], importance: 1, visibilite: 'prive', causes: [cause],
+    contexte: { nature, synergieAvant: avant, synergieApres: b.synergie, cause: nature === 'cede' ? 'place_cedee' : 'desobeissance' },
+  });
+  if (nature === 'desobeissance') lireEvenement(monde, ing.id, idPilote, 'conflit', ev.id);
 }
 
 /** Clé du dernier Grand Prix couru (saison × 100 + manche ; 0 si aucun). */

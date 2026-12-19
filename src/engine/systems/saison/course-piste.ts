@@ -79,6 +79,8 @@ export interface Partant {
   pluiePilote?: number;
   /** 13c-3 : compétence condition (fatigue) et trait sang-froid (erreurs sous pression en fin de course). */
   condition?: number; sangFroid?: number;
+  /** D-338 : multiplicateur du risque d'erreur sous pression apporté par l'ingénieur de piste (sang-froid, synergie ; 1 : aucun effet). */
+  calmeIngenieur?: number;
   /** D-278 : propension au risque du pilote (trait, sur 20) : oriente son plan en duel quand personne ne le choisit. */
   risque?: number;
   /** D-256 : point « énergie » du moteur : recharge de la batterie multipliée par (1 + cette valeur). */
@@ -165,7 +167,7 @@ export interface EtatVoiture {
   deploie?: boolean;
   /** D-208 : consigne d'équipe vécue par cette voiture : places cédées au coéquipier prioritaire, situations déjà tirées (une fois par
    * course), désobéissance (elle ignore alors la consigne jusqu'à l'arrivée). */
-  consigne?: { cede: number; tirees: string[]; desobeit?: { tour: number; situation: SituationConsigne } };
+  consigne?: { cede: number; tirees: string[]; desobeit?: { tour: number; situation: SituationConsigne; place?: number } };
   /** D-213 : trains secs de la voiture (copie, usure mise à jour quand un train est démonté) et indice du train monté (-1 : neuf hors
    * dotation, pneus de pluie). */
   trains?: Train[]; trainMonte?: number;
@@ -266,7 +268,7 @@ function obeit(e: EtatCourse, v: EtatVoiture, p: Partant, situation: SituationCo
   c.tirees.push(situation);
   const K = CONSIGNE_EQUIPE;
   const enjeu = place === 1 ? K.enjeuVictoire : place <= EVALUATION.podium ? K.enjeuPodium : 1;
-  if (tirage(`${v.id}|consigne|${situation}`).chance(Math.min(K.max, (p.pDesobeir ?? 0) * enjeu))) { c.desobeit = { tour: e.tour + 1, situation }; return false; }
+  if (tirage(`${v.id}|consigne|${situation}`).chance(Math.min(K.max, (p.pDesobeir ?? 0) * enjeu))) { c.desobeit = { tour: e.tour + 1, situation, place }; return false; }
   return true;
 }
 
@@ -397,7 +399,7 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
     pErr *= 1 + H.erreurFatigue * (fatigue(e, p, t) / fMax);
     const rang = prevOrdre.indexOf(id), derriere = prevOrdre[rang + 1];
     if (t > e.tours * (1 - H.finPression) && rang < H.podium && derriere && e.voitures[derriere]!.temps - v.temps < H.ecartPressionS)
-      pErr *= Math.max(H.pressionMin, 1 + H.pressionParPoint * (H.sangFroidReference - (p.sangFroid ?? H.sangFroidReference)));
+      pErr *= Math.max(H.pressionMin, 1 + H.pressionParPoint * (H.sangFroidReference - (p.sangFroid ?? H.sangFroidReference))) * (p.calmeIngenieur ?? 1); // D-338 : l'ingénieur calme son pilote.
     if (!arret && pErr && f.chance(pErr)) { tourS += NEUTRALISATIONS.erreurPerteMinS + f.suivant() * (NEUTRALISATIONS.erreurPerteMaxS - NEUTRALISATIONS.erreurPerteMinS); v.erreurs++; }
     // D-265 : sortie de piste avec un pneu inadapté à l'humidité (slicks sur piste mouillée, intermédiaires sur piste détrempée). Flux
     // propre (`sortie`) pour ne pas décaler les autres tirages ; aucune sortie dans une course projetée (estimations du stratège).

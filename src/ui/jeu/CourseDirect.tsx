@@ -5,7 +5,7 @@
  */
 import { ChoixReaction, lireReaction, type ReactionMoment } from './lecture';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, bilanOrdre, enDuelDe, probaSortie, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type ConsignesCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, ingenieurDe, bilanOrdre, enDuelDe, probaSortie, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type ConsignesCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { Portrait } from './Portrait';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
@@ -13,7 +13,7 @@ import { MeteoDirect } from './MeteoDirect';
 import { StrategiePlans } from './StrategiePlans';
 import { allureDe, CommandesCourse, toursDepense, type OngletCommandes } from './CommandesCourse';
 import { PanneauDuel } from './PanneauDuel';
-import { CONSIGNES, DEGATS, RESSOURCES } from '../../engine/balance/course';
+import { CONSIGNES, DEGATS, HUMAIN_COURSE, RESSOURCES } from '../../engine/balance/course';
 import { imageDecor, imageFond } from './Fonds';
 import { PreparationCourse, type OngletPrep } from './PreparationCourse';
 
@@ -54,8 +54,16 @@ const perteAileronS = (tempsTourS: number) => ((tempsTourS * DEGATS.perteAileron
 const TOUR_MIN_MS = 125; // durée d'un tour à la vitesse maximale (8 tours par seconde)
 /** Réaction aux moments importants (neutralisation, météo, arrêt d'un voisin, proposition du stratège). */
 
+/**
+ * D-338 (lot 2) — la radio : l'ingénieur de piste de chaque pilote du joueur (son prénom, son calme) et le caractère du pilote. Un ingénieur
+ * au sang-froid ≥ `calme` parle posément ; un pilote au tempérament ≥ `vif` répond sèchement. Textes choisis selon les notes, sans hasard.
+ */
+export interface Radio { ingenieur: string | null; calme: boolean; vif: boolean }
+const SEUILS_RADIO = { calme: 14, vif: 14 };
+const voix = (r: Radio | undefined, pilote: string) => `${r?.ingenieur ?? 'Ingénieur'} (ingénieur de ${pilote})`;
+
 /** Ce qui s'est passé entre deux aperçus, vu du joueur (ses pilotes, les neutralisations, la météo, les arrêts de ses adversaires directs). */
-function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: string[], court: (id: string) => string, duelCompte: (attaquant: string, defenseur: string, pilote: string, t: number) => boolean): Fait[] {
+function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: string[], court: (id: string) => string, duelCompte: (attaquant: string, defenseur: string, pilote: string, t: number) => boolean, radios: Record<string, Radio> = {}, dejaDit: Set<string> = new Set()): Fait[] {
   const t = apres.tour, f: Fait[] = [];
   const nz = apres.etat.neutralisations[apres.etat.neutralisations.length - 1];
   if (apres.etat.neutralisations.length > avant.etat.neutralisations.length && nz) f.push({ tour: t, texte: `${TYPE_NZ[nz.type]} (${nz.cause === 'debris' ? 'débris' : `${nz.cause === 'incident' ? 'accident' : 'panne'} de ${court(nz.pilote ?? '')}`})`, alerte: true });
@@ -70,8 +78,20 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     if (b.aileronAbime && !a.aileronAbime) f.push({ tour: t, alerte: true, texte: `${court(id)} abîme son aileron avant dans un accrochage : environ ${perteAileronS(apres.tempsS)} s perdues par tour ; le changer à l'arrêt coûte ${DEGATS.changementAileronS} s de plus` });
     if ((b.ailerons ?? 0) > (a.ailerons ?? 0)) f.push({ tour: t, texte: `${court(id)} : aileron avant changé pendant l'arrêt` });
     // D-208 : consigne d'équipe.
-    if ((b.consigne?.cede ?? 0) > (a.consigne?.cede ?? 0)) f.push({ tour: t, texte: `${court(id)} laisse passer son coéquipier (consigne d'équipe)` });
-    if (b.consigne?.desobeit && !a.consigne?.desobeit) f.push({ tour: t, alerte: true, texte: `${court(id)} refuse la consigne d'équipe (${b.consigne.desobeit.situation === 'attaque' ? 'il attaque son coéquipier' : b.consigne.desobeit.situation === 'ceder' ? 'il ne le laisse pas passer' : 'il ne décale pas son arrêt'}) !` });
+    // D-338 : la consigne passe par la radio ; la réponse du pilote dépend de son caractère.
+    const r = radios[id], equipier = nosPilotes.find((x) => x !== id);
+    if ((b.consigne?.cede ?? 0) > (a.consigne?.cede ?? 0)) f.push({ tour: t, texte: `${court(id)} laisse passer son coéquipier (consigne d'équipe). Radio — ${voix(r, court(id))} : « Laisse passer ${equipier ? court(equipier) : 'ton coéquipier'}, c'est la consigne. » ${court(id)} : « ${r?.vif ? 'Compris… mais je n’aime pas ça.' : 'Compris.'} »` });
+    if (b.consigne?.desobeit && !a.consigne?.desobeit) f.push({ tour: t, alerte: true, texte: `${court(id)} refuse la consigne d'équipe (${b.consigne.desobeit.situation === 'attaque' ? 'il attaque son coéquipier' : b.consigne.desobeit.situation === 'ceder' ? 'il ne le laisse pas passer' : 'il ne décale pas son arrêt'}) ! Radio — ${voix(r, court(id))} : « ${b.consigne.desobeit.situation === 'attaque' ? 'On garde les positions' : b.consigne.desobeit.situation === 'ceder' ? `Laisse passer ${equipier ? court(equipier) : 'ton coéquipier'}` : 'On décale ton arrêt'}, s’il te plaît. » ${court(id)} : « ${r?.vif ? 'Non ! Je ne lève pas le pied !' : 'Désolé, je reste sur mon plan.'} »` });
+    // D-338 : fin de course sous pression (podium, voiture à moins d'une seconde derrière) : l'ingénieur parle, une fois par course.
+    const rangB = apres.etat.ordre.indexOf(id), derriere = apres.etat.ordre[rangB + 1], H = HUMAIN_COURSE;
+    if (b.enCourse && derriere && t > apres.tours * (1 - H.finPression) && rangB < H.podium && !dejaDit.has(`pression|${id}`)) {
+      const ecart = apres.etat.voitures[derriere]!.temps - b.temps;
+      if (ecart < H.ecartPressionS) {
+        dejaDit.add(`pression|${id}`);
+        const s = ecart.toFixed(1).replace('.', ',');
+        f.push({ tour: t, texte: `Radio — ${voix(r, court(id))} : « ${r?.calme ? `${court(derriere)} est à ${s} s. Reste calme, tu gères, une chose à la fois.` : `${court(derriere)} revient, il est à ${s} s ! Ne lâche rien !`} »` });
+      }
+    }
     // D-252 : un duel s'ouvre (attaque) ou une voiture ouvre un duel contre nous (défense).
     if (enDuelDe(b) && !enDuelDe(a)) f.push({ tour: t, alerte: duelCompte(id, apres.etat.ordre[pb - 2] ?? '', id, t), texte: `Duel : ${court(id)} attaque ${court(apres.etat.ordre[pb - 2] ?? '')} — choisissez son plan d’attaque dans sa carte (batterie ${Math.round((100 * b.reserve) / RESSOURCES.reserveBatterie)} %)` });
     const poursuivant = apres.etat.ordre[pb];
@@ -79,16 +99,16 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     // D-265 : sortie de piste due aux pneus (événement avec sa cause) ; risque devenu élevé : retour en ×1, l'ingénieur prévient.
     if ((b.sorties ?? 0) > (a.sorties ?? 0)) f.push({ tour: t, alerte: true, texte: `${court(id)} sort de la piste : pneus ${LIB_GOMME[b.composes[b.relais] ?? ''] ?? ''} sur piste ${motHumidite(humidite(apres.etat, t))}${b.derniereSortie?.abandon ? ' — accident, abandon' : ' — tête-à-queue, il repart'}` });
     const nsA = niveauSortie(avant, id), nsB = niveauSortie(apres, id);
-    if (b.enCourse && nsB >= 2 && nsB > nsA) f.push({ tour: t, alerte: true, texte: `Ingénieur de ${court(id)} : « Piste glissante, risque de sortie ${NIVEAU_SORTIE[nsB]} avec ces pneus. »` });
+    if (b.enCourse && nsB >= 2 && nsB > nsA) f.push({ tour: t, alerte: true, texte: `Radio — ${voix(radios[id], court(id))} : « Piste glissante, risque de sortie ${NIVEAU_SORTIE[nsB]} avec ces pneus. »` });
     // D-262 : pneus presque usés, batterie vide : moments de décider (retour en ×1).
     const ta = tableauPilote(avant, id), tbp = tableauPilote(apres, id);
     if (ta && tbp && b.relais === a.relais && tbp.pneus.toursAvantFalaise <= ALERTES_COURSE.toursAvantFalaise && ta.pneus.toursAvantFalaise > ALERTES_COURSE.toursAvantFalaise) f.push({ tour: t, alerte: true, texte: `${court(id)} : pneus presque usés (≈ ${Math.max(0, Math.round(tbp.pneus.toursAvantFalaise))} tours avant la falaise, estimation)` });
     // D-267 (porteur, 04/12) : pas de panne sèche ; dès que le calcul de carburant devient négatif, l'ingénieur prévient (information).
-    if (ta && tbp && b.enCourse && tbp.carburantMargeTours < 0 && ta.carburantMargeTours >= 0) f.push({ tour: t, alerte: true, texte: `Ingénieur de ${court(id)} : « On devrait faire attention à l'essence. »` });
+    if (ta && tbp && b.enCourse && tbp.carburantMargeTours < 0 && ta.carburantMargeTours >= 0) f.push({ tour: t, alerte: true, texte: `Radio — ${voix(radios[id], court(id))} : « On devrait faire attention à l'essence. »` });
     if (ta && tbp && tbp.batterie.reserve / tbp.batterie.max <= ALERTES_COURSE.batterieVide && ta.batterie.reserve / ta.batterie.max > ALERTES_COURSE.batterieVide) f.push({ tour: t, alerte: true, texte: `${court(id)} : batterie presque vide (${Math.round((100 * tbp.batterie.reserve) / tbp.batterie.max)} %)` });
     if (b.depassements > a.depassements) f.push({ tour: t, texte: `${court(id)} dépasse ${court(apres.etat.ordre[pb] ?? '')} (${pb}e)` });
     else if (pb > pa && b.relais === a.relais) f.push({ tour: t, texte: `${court(id)} perd ${pb - pa} place${pb - pa > 1 ? 's' : ''} (${pb}e)` + (b.erreurs > a.erreurs ? ' après une erreur' : '') });
-    else if (b.erreurs > a.erreurs) f.push({ tour: t, texte: `${court(id)} commet une petite erreur` });
+    else if (b.erreurs > a.erreurs) f.push({ tour: t, texte: `${court(id)} commet une petite erreur` + (radios[id]?.calme ? `. Radio — ${voix(radios[id], court(id))} : « Ce n’est rien, on repart. »` : '') });
     // Adversaires directs (juste devant ou juste derrière) qui s'arrêtent : moment de décider (undercut, couverture).
     for (const voisin of [avant.etat.ordre[pa - 2], avant.etat.ordre[pa]]) {
       if (!voisin || nosPilotes.includes(voisin)) continue;
@@ -114,6 +134,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const [mode, setMode] = useState<ModeCourse | null>(gp.direct?.ordres.length ? (e.modeCourse ?? 'assiste') : null);
   const presentees = useRef<Set<string>>(new Set());
   const bilans = useRef<Set<string>>(new Set());
+  const dejaDit = useRef<Set<string>>(new Set());
   const [enCours, setEnCours] = useState<(PropositionCourse & { tour: number }) | null>(null);
   // Refonte visuelle (29/11) : fenêtre ouverte par-dessus la course (stand, style, consigne, météo…).
   const [fenetre, setFenetre] = useState<Fenetre | null>(null);
@@ -175,6 +196,11 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const momentImportant = () => { if (reaction === 'pause') setLecture(false); else if (reaction === 'x1') setVitesse(1); };
   const nosPilotes = a ? Object.entries(a.ecuries).filter(([, ec]) => ec === e.id).map(([id]) => id) : [];
   const court = (id: string) => personne(m, id)?.nom ?? id;
+  // D-338 : qui parle à la radio (ingénieur affecté, son calme ; caractère du pilote).
+  const radios: Record<string, Radio> = Object.fromEntries(nosPilotes.map((id) => {
+    const ing = ingenieurDe(m, id), p = personne(m, id);
+    return [id, { ingenieur: ing ? ing.prenom : null, calme: (ing?.traits['sangFroid'] ?? 0) >= SEUILS_RADIO.calme, vif: (p?.traits['temperament'] ?? 0) >= SEUILS_RADIO.vif }];
+  }));
   const nomCourt = (ec: string) => (table(m, TABLES.ecuries)[ec] as unknown as Ecurie | undefined)?.nomCourt ?? ec;
 
   // Faits du tour et pause aux moments clés.
@@ -185,7 +211,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     const nouveaux: Fait[] = [];
     if (p) for (let k = p.tour + 1; k <= a.tour; k++) {
       const x = apercu(k)!;
-      nouveaux.push(...faitsDuTour(p, x, nosPilotes, court, duelCompte));
+      nouveaux.push(...faitsDuTour(p, x, nosPilotes, court, duelCompte, radios, dejaDit.current));
       p = x;
     }
     // D-203, lot 9 : bilan vrai de chaque ordre, 5 tours après (et à l'arrivée) : la même course rejouée sans lui.

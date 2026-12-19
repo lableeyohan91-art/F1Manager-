@@ -18,12 +18,13 @@ export const TYPES_IGNORES = ['histoire.', 'saison.', 'demo.', 'dev.', 'recrutem
 /**
  * Ligne éditoriale : bonus de score par préfixe de type de fait (le premier préfixe qui correspond).
  * Le tabloïd aime les conflits ; la revue technique, le règlement et la recherche ; le quotidien, le sport et le marché.
+ * D-338 : les désobéissances aux consignes d'équipe (tabloïd, et quotidien quand la victoire ou le podium est en jeu).
  */
 export const LIGNES_EDITORIALES: Record<string, Record<string, number>> = {
   reference: { 'gp.': 1, 'titre.': 2, 'media.lassitude_public': 1, 'marche.signature': 1, 'conseil.': 1, 'federation.': 1, 'reglement.annonce': 1, 'record.': 2, 'media.declaration': 0.5 },
-  tabloid: { 'media.lassitude_public': 2, 'media.scandale': 3, 'information.revelee': 2, 'personnel.critique': 2, 'contrat.demission': 2, 'conseil.licenciement': 2, 'media.declaration': 1.5, 'media.rumeur': 2, 'groupe.suit_leader': 1, 'contrat.demande_depart': 1, 'gp.victoire_surprise': 1 },
+  tabloid: { 'media.lassitude_public': 2, 'media.scandale': 3, 'information.revelee': 2, 'personnel.critique': 2, 'contrat.demission': 2, 'conseil.licenciement': 2, 'media.declaration': 1.5, 'media.rumeur': 2, 'groupe.suit_leader': 1, 'contrat.demande_depart': 1, 'gp.victoire_surprise': 1, 'course.consigneEquipe.desobeissance': 2 },
   technique: { 'reglement.': 2, 'recherche.': 2, 'politique.lobbying': 1, 'stands.': 1, 'infrastructure.': 1, 'federation.': 1 },
-  national: { 'gp.': 1, 'titre.': 2, 'marche.signature': 1, 'recrutement': 0.5, 'record.': 1 },
+  national: { 'gp.': 1, 'titre.': 2, 'marche.signature': 1, 'recrutement': 0.5, 'record.': 1, 'course.consigneEquipe.desobeissance': 0.5 },
 };
 
 /**

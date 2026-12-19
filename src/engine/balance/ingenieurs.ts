@@ -52,3 +52,28 @@ export const SYNERGIE = {
     { min: 0, libelle: 'Nouveau binôme' },
   ],
 };
+
+/**
+ * D-338 (lot 2) — l'ingénieur de piste pendant la course (fiche § 10). Valeurs PROVISOIRES (D-120). Mêmes règles pour toutes les écuries.
+ * - Calme sous pression : dans la phase de pression de fin de course (HUMAIN_COURSE), le risque d'erreur du pilote est multiplié par
+ *   1 − calmeParPoint × (sang-froid de l'ingénieur − 12) × (poidsSansSynergie + (1 − poidsSansSynergie) × synergie / 100),
+ *   borné à [calmeMin ; calmeMax] ; sans ingénieur : `calmeSansIngenieur`. Un ingénieur noté 20 en binôme légendaire : ≈ −20 %.
+ * - Consigne transmise par l'ingénieur : la probabilité de désobéir (D-208) baisse de
+ *   desobeissanceParPointCommunication × (communication de l'ingénieur − 12) + desobeissanceParSynergie × synergie / 100 (jamais sous 0).
+ * - Conflits : la synergie du binôme perd `perteCede` points quand le pilote cède sa place sur consigne, `perteDesobeissance` quand il
+ *   désobéit (l'ingénieur garde alors un souvenir « conflit » du pilote).
+ * - Presse : une désobéissance pour la victoire ou le podium a l'importance `importanceDesobeissancePodium` (2 sinon).
+ * Paramètre de laboratoire `ingenieurs.radio` (1 par défaut ; 0 : effets en course coupés, presse et radio gardées).
+ */
+export const RADIO_INGENIEUR = {
+  calmeParPoint: 0.03,
+  calmeMin: 0.8,
+  calmeMax: 1.2,
+  calmeSansIngenieur: 1.1,
+  desobeissanceParPointCommunication: 0.004,
+  desobeissanceParSynergie: 0.03,
+  perteCede: 3,
+  perteDesobeissance: 6,
+  importanceDesobeissance: 2,
+  importanceDesobeissancePodium: 4,
+};

@@ -49,7 +49,8 @@ import { debutSeanceS, geneAttendue, humiditesQualif, qualifierChrono, type Fene
 import { apresEssais, choisirStrategie, type RaisonStrategie, dotation, objectifChampionnat, philosophie } from './trains';
 import { changementsDepuis, courirSurPiste, humiditesCourse, qualifier, tirerAverses, type Averse, type CircuitPiste, type EtatCourse, type Partant } from './course-piste';
 import { commandeProgrammesEssais, essaisLibres, type EffetsEssais } from './essais';
-import { commandeBinome, systemeIngenieursPiste } from '../humain/ingenieurs-piste';
+import { commandeBinome, conflitBinome, radioIngenieur, systemeIngenieursPiste } from '../humain/ingenieurs-piste';
+import { RADIO_INGENIEUR } from '../../balance/ingenieurs';
 import { commandeStyleStrategie, stratege } from './stratege';
 import { commandeConsigneEquipe, commandeOrdreCourse, commandePlansCourse, commandeOrdreQualif, commandePlanQualif, commandeRegarderCourse, commandeStrategieCourse, motifConsigneEquipe } from './direct';
 import { fiabiliteVoiture, piecesInstallees } from '../monoplaces/physique';
@@ -215,7 +216,9 @@ function probaDesobeir(monde: Monde, p: Personne, ecurie: string): number {
   // D-325 : un pilote qui a signé comme n°2 a accepté les consignes en faveur de son coéquipier.
   const n2 = contratEmploi(monde, p.id)?.clauses.statutN2 ? STATUT_N2.facteurDesobeissance : 1;
   return n2 * Math.max(0, K.desobeissanceBase + K.parPointAmbition * t('ambition') + K.parPointTemperament * t('temperament')
-    - K.parPointLoyaute * t('loyaute') - K.parPointProfessionnalisme * t('professionnalisme') - K.parConfiance * confiance);
+    - K.parPointLoyaute * t('loyaute') - K.parPointProfessionnalisme * t('professionnalisme') - K.parConfiance * confiance
+    // D-338 : la consigne passe par l'ingénieur de piste (communication, synergie).
+    - radioIngenieur(monde, p).moinsDesobeir);
 }
 
 /**
@@ -468,7 +471,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       ...(c.piste!.imposee ? { strategieImposee: true } : {}), ...(c.piste!.raison ? { raisonStrategie: c.piste!.raison } : {}), ...(avecTrains ? { trains: trainsCourse[c.p.id] ?? [] } : {}),
       ...(consignesEquipe.some((x) => x.ecurie === c.e.id && x.priorite) ? { pDesobeir: probaDesobeir(monde, c.p, c.e.id) } : {}),
       pluiePilote: c.p.competences['pluie'] ?? NOTE_DEFAUT,
-      ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? NOTE_DEFAUT, condition: c.p.competences['condition'] ?? NOTE_DEFAUT, sangFroid: c.p.traits['sangFroid'] ?? NOTE_DEFAUT, risque: c.p.traits['risque'] ?? NOTE_DEFAUT,
+      ecartMeteo: c.ecartMeteo, intelligence: c.p.competences['intelligenceCourse'] ?? NOTE_DEFAUT, condition: c.p.competences['condition'] ?? NOTE_DEFAUT, sangFroid: c.p.traits['sangFroid'] ?? NOTE_DEFAUT, calmeIngenieur: radioIngenieur(monde, c.p).calme, risque: c.p.traits['risque'] ?? NOTE_DEFAUT,
       // `course.erreurs` = 0 : aucune petite erreur (banc d'essai).
       pErreur: parametre(monde, 'course.erreurs', 1) <= 0 ? 0 : (NEUTRALISATIONS.erreurBase + NEUTRALISATIONS.erreurParPoint * (NOTE_MAX - (c.p.competences['regularite'] ?? NOTE_DEFAUT))) /* × consigne du tour (course-piste) */
         /* × humidité du tour (course-piste, audit externe M3) */ * (circuit.exigences.risqueAccident / NEUTRALISATIONS.risqueReference),
@@ -498,11 +501,17 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
           importance: 1, visibilite: 'public', contexte: { grandPrix: gp.id, places: v.consigne.cede, cause: 'consigne_equipe' } });
         // D-325 : le n°2 accepté par contrat garde un souvenir bien plus faible de la place cédée.
         lireEvenement(monde, id, tp.id, 'consigne_defavorable', ev.id, contratEmploi(monde, id)?.clauses.statutN2 ? { facteur: STATUT_N2.souvenirConsigne } : {});
+        conflitBinome(monde, id, 'cede', ev.id); // D-338 : c'est l'ingénieur qui a transmis l'ordre.
       }
       if (v.consigne.desobeit) {
+        // D-338 : la presse reprend les désobéissances (texte, importance relevée quand la victoire ou le podium est en jeu).
+        const enJeu = v.consigne.desobeit.place ?? 99, pers = parId.get(id)!.p, benef = prio ? parId.get(prio)?.p : undefined;
         const ev = ajouterEvenement(monde, { type: 'course.consigneEquipe.desobeissance', acteurs: [{ id, role: 'pilote' }, ...(prio ? [{ id: prio, role: 'beneficiaire' }] : []), { id: ec.id, role: 'ecurie' }, { id: tp.id, role: 'decideur' }],
-          importance: 2, visibilite: 'public', contexte: { grandPrix: gp.id, tour: v.consigne.desobeit.tour, situation: v.consigne.desobeit.situation, cause: 'consigne_equipe' } });
+          importance: enJeu <= EVALUATION.podium ? RADIO_INGENIEUR.importanceDesobeissancePodium as 4 : RADIO_INGENIEUR.importanceDesobeissance as 2, visibilite: 'public',
+          contexte: { grandPrix: gp.id, tour: v.consigne.desobeit.tour, situation: v.consigne.desobeit.situation, place: enJeu, cause: 'consigne_equipe' },
+          texte: `${pers.prenom} ${pers.nom} (${ec.nom}) ignore la consigne de son équipe au Grand Prix de ${circuit.nom}${benef ? ` et ${v.consigne.desobeit.situation === 'attaque' ? 'attaque' : 'ne s’efface pas devant'} ${benef.prenom} ${benef.nom}` : ''}${enJeu === 1 ? ', la victoire en jeu' : enJeu <= EVALUATION.podium ? ', le podium en jeu' : ''}.` });
         lireEvenement(monde, tp.id, id, 'manque_respect', ev.id);
+        conflitBinome(monde, id, 'desobeissance', ev.id);
       }
     }
     // 13c-1 : neutralisations gardées dans le Grand Prix, chacune avec son événement (cause : pilote et type d'abandon, ou débris).
