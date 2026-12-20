@@ -1,0 +1,102 @@
+diff --git a/src/engine/systems/economie/index.ts b/src/engine/systems/economie/index.ts
+index 0a79ad6..3cf77f6 100644
+--- a/src/engine/systems/economie/index.ts
++++ b/src/engine/systems/economie/index.ts
+@@ -614,8 +614,10 @@ export const systemeEconomieAnnuelle: Systeme = {
+       if (!fi || fi.budget.annee === date.annee) continue;
+       const reserve = deciderBudget(monde, e, fi);
+       // 27/11 : une écurie étranglée par ses coûts fixes réduit d'abord ses installations les moins rentables (même commande que le joueur).
++      if (!(e.pilotee && parametre(monde, 'diag.sansInstallations', 0) > 0)) {
+       deciderReductions(monde, e, fi, commanderIA);
+       deciderProjet(monde, e, fi, reserve, commanderIA);
++      }
+     }
+     // D-215 (objectif plancher), correction du 03/12 : l'objectif est fixé avant le budget et l'arrivée d'un éventuel nouveau team
+     // principal ; si les moyens réels de la saison (budget bâti, héritage du nouveau team principal) permettent mieux, le propriétaire
+diff --git a/src/engine/systems/monoplaces/conception.ts b/src/engine/systems/monoplaces/conception.ts
+index ab2231b..a6918c5 100644
+--- a/src/engine/systems/monoplaces/conception.ts
++++ b/src/engine/systems/monoplaces/conception.ts
+@@ -956,7 +956,8 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
+     // joue le titre ou un directeur technique audacieux, si l'équipe est fraîche).
+     const dt = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((x) => x.statut === 'actif' && x.ecurie === e.id && x.poste === 'directeur_technique');
+     const enjeu = forceEcurie(monde, e.id) >= IA_RYTHME.forcePretendant || (dt?.traits['risque'] ?? 10) >= IA_RYTHME.risqueAudacieux;
+-    for (const p of projets(monde, e.id)) {
++    const DJ = (n: string) => !!e.pilotee && parametre(monde, n, 0) > 0;
++    for (const p of DJ('diag.sansRythme') ? [] : projets(monde, e.id)) {
+       if (p.fabricationJoursRestants !== undefined) continue;
+       const f = fatiguePole(monde, e.id, PIECES[p.type as TypePiece].pole as Pole);
+       // Coup de collier pour finir une pièce (les dernières semaines), si l'équipe n'est pas déjà fatiguée ; repos d'une équipe épuisée.
+@@ -969,13 +970,13 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
+       if (rythmeDe(p) !== voulu) commander({ type: 'conception.rythme', auteur: auteur.id, parametres: { projet: p.id, rythme: voulu } });
+     }
+     const voulue = partSouffleriePolitique(monde, e);
+-    if ((e.souffleriePartRecherche ?? SOUFFLERIE.partRechercheDefaut) !== voulue) commander({ type: 'conception.soufflerie', auteur: auteur.id, parametres: { ecurie: e.id, partRecherche: voulue } });
+-    decisionsRechercheIA(monde, e, auteur.id, commander);
++    if (!DJ('diag.sansRythme') && (e.souffleriePartRecherche ?? SOUFFLERIE.partRechercheDefaut) !== voulue) commander({ type: 'conception.soufflerie', auteur: auteur.id, parametres: { ecurie: e.id, partRecherche: voulue } });
++    if (!DJ('diag.sansRecherche')) decisionsRechercheIA(monde, e, auteur.id, commander);
+     // D-273 : programme de compréhension quand l'ingénieur en chef estime le déficit important (arrêt automatique une fois compris).
+-    if (!e.programmeComprehension && deficitEstime(monde, e.id) >= PROGRAMME_COMPREHENSION.seuilIA && enveloppeRestante(monde, e.id) >= PROGRAMME_COMPREHENSION.coutSemaineMEUR)
++    if (!DJ('diag.sansRythme') && !e.programmeComprehension && deficitEstime(monde, e.id) >= PROGRAMME_COMPREHENSION.seuilIA && enveloppeRestante(monde, e.id) >= PROGRAMME_COMPREHENSION.coutSemaineMEUR)
+       commander({ type: 'comprehension.programme', auteur: auteur.id, parametres: { ecurie: e.id, actif: true } });
+     // D-246 : l'IA suit le conseil de son responsable aéro, projet par projet (mêmes commandes que le joueur).
+-    for (const p of projetsAero(projets(monde, e.id))) {
++    for (const p of DJ('diag.sansRythme') ? [] : projetsAero(projets(monde, e.id))) {
+       const voulu = conseilSoufflerie(monde, p);
+       if ((p.soufflerie ?? 'normale') !== voulu) commander({ type: 'conception.soufflerie_projet', auteur: auteur.id, parametres: { projet: p.id, niveau: voulu } });
+     }
+@@ -990,12 +991,12 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
+     const avecProgrammes = parametre(monde, 'recherche.programmes', 0) > 0;
+     const reserve = avecProgrammes ? Math.max(0, 2 * (IA_RECHERCHE.partDefaut + IA_RECHERCHE.partAudace / 2) - partRecherche(monde, e.id)) * (fiIA ? budgetDeveloppementUtile(monde, e.id) : 0) : 0; // réserve sur l'argent réellement utilisable (rapport de joueur externe)
+     // D-245 : une petite réserve pour les éléments mécaniques hors quota (moteur, électrique, boîte).
+-    const disponible = () => enveloppeRestante(monde, e.id) - reserve - (usureActive(monde) ? MECANIQUE.reserveIAMEUR : 0);
++    const disponible = () => enveloppeRestante(monde, e.id) - reserve - (usureActive(monde) && !DJ('diag.sansReserve') ? MECANIQUE.reserveIAMEUR : 0);
+     if (!libres.length || disponible() < Math.min(...TYPES_PIECES.map(coutTotal))) continue;
+     const enCours = new Set(enCoursListe.map((p) => p.type));
+     const f = tirageLocal(monde, 'monoplaces.ia', e.id, monde.date.annee, monde.date.semaine);
+     // D-260 (B) : erreurs de développement du personnel selon la compétence de conception du pôle (IA_ERREURS).
+-    const erreurs = e.id === IA_ERREURS.ecurieExemptee ? 0 : parametre(monde, 'ia.erreurs', IA_ERREURS.intensite);
++    const erreurs = e.id === IA_ERREURS.ecurieExemptee || DJ('diag.assistant') ? 0 : parametre(monde, 'ia.erreurs', IA_ERREURS.intensite);
+     const poidsCompetence = parametre(monde, 'ia.erreursCompetence', IA_ERREURS.poidsCompetence);
+     const facteurErreur = (t: TypePiece) => erreurs * (poidsCompetence * borner((IA_ERREURS.competenceSansErreur - competence(monde, e.id, PIECES[t].pole as Pole)) / IA_ERREURS.etendue, 0, 1)
+       + (1 - poidsCompetence) * IA_ERREURS.facteurUniforme);
+@@ -1003,9 +1004,10 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
+       const best = meilleurProjet(monde, e, t, circuits);
+       const fe = facteurErreur(t);
+       const concept = fe > 0 && f.chance(IA_ERREURS.probaConcept * fe) ? r2(borner(best.concept + (f.chance(0.5) ? 1 : -1) * IA_ERREURS.decalageConcept, -1, 1)) : best.concept;
+-      return { t, gain: best.gain, concept, ideal: best.concept, bruit: f.normale(0, IA_CONCEPTION.alea) + (fe > 0 ? f.normale(0, IA_ERREURS.ecartGain * fe) : 0) };
++      const bruit = f.normale(0, IA_CONCEPTION.alea) + (fe > 0 ? f.normale(0, IA_ERREURS.ecartGain * fe) : 0);
++      return { t, gain: best.gain, concept, ideal: best.concept, bruit: DJ('diag.assistant') ? 0 : bruit };
+     })
+-      .map((x) => ({ ...x, score: (x.gain + x.bruit) / coutTotal(x.t, facteurPaquet(monde)) })).sort((a, b) => b.score - a.score);
++      .map((x) => ({ ...x, score: (x.gain + x.bruit) / (DJ('diag.assistant') ? coutTotal(x.t) : coutTotal(x.t, facteurPaquet(monde))) })).sort((a, b) => b.score - a.score);
+     for (const x of candidats) {
+       if (x.gain < IA_CONCEPTION.gainMin || disponible() < coutTotal(x.t, facteurPaquet(monde))) continue;
+       const prm = { ecurie: e.id, type: x.t, concept: x.concept };
+diff --git a/src/engine/systems/monoplaces/index.ts b/src/engine/systems/monoplaces/index.ts
+index 2222146..00848f6 100644
+--- a/src/engine/systems/monoplaces/index.ts
++++ b/src/engine/systems/monoplaces/index.ts
+@@ -22,7 +22,7 @@ import type { Ecurie } from '../../model/types';
+ import { appliquerUsure, commandeMonterMeca, decisionsMecanique } from './mecanique';
+ import { numeroVoiture } from '../saison/performance';
+ import { facteurAbandon } from '../economie/capacites';
+-import { table } from '../../core/monde';
++import { parametre, table } from '../../core/monde';
+ import { TABLES, type Personne } from '../../model/types';
+ import { appliquerCasses, avancerFabrications, commandeLancerFabrication, commandeMonterPiece, commandeReserveCasses, decisionsFabrication } from './fabrication';
+ 
+@@ -42,11 +42,11 @@ export const systemeMonoplaces: Systeme = {
+       (e) => (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && (p.poste === 'directeur_technique' || p.poste === 'team_principal'))?.id,
+       (c) => commanderIA(c));
+     // D-258 : changements d'architecture en cours d'ère (fin des chantiers, décisions de l'IA et des DT délégués).
+-    gererChangementsArchitecture(monde, (e: Ecurie) => !e.pilotee || !!e.delegationRecherche,
++    gererChangementsArchitecture(monde, (e: Ecurie) => !e.pilotee || (!!e.delegationRecherche && parametre(monde, 'diag.sansArchitecture', 0) <= 0 && parametre(monde, 'diag.sansArchiSeule', 0) <= 0),
+       (e: Ecurie) => (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && (p.poste === 'directeur_technique' || p.poste === 'team_principal'))?.id,
+       (c) => commanderIA(c));
+     // D-253 / D-254 : générations de moteurs (calendrier, préparation, choix des fournisseurs, entrée en vigueur).
+-    gererGenerationsMoteur(monde, (e: Ecurie) => !e.pilotee || !!e.delegationRecherche,
++    gererGenerationsMoteur(monde, (e: Ecurie) => !e.pilotee || (!!e.delegationRecherche && parametre(monde, 'diag.sansArchitecture', 0) <= 0 && parametre(monde, 'diag.sansMoteur', 0) <= 0),
+       (e: Ecurie) => (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && p.poste === 'team_principal')?.id,
+       (c) => commanderIA(c));
+   },

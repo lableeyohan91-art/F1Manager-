@@ -1,0 +1,8662 @@
+{
+ "D": [
+  {
+   "graine": 1,
+   "points": 1488,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 10,
+     "tresorerie": 113
+    },
+    {
+     "annee": 2028,
+     "points": 38,
+     "rang": 8,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2029,
+     "points": 20,
+     "rang": 10,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2030,
+     "points": 89,
+     "rang": 9,
+     "tresorerie": 88
+    },
+    {
+     "annee": 2031,
+     "points": 296,
+     "rang": 2,
+     "tresorerie": 176
+    },
+    {
+     "annee": 2032,
+     "points": 308,
+     "rang": 1,
+     "tresorerie": 222
+    },
+    {
+     "annee": 2033,
+     "points": 153,
+     "rang": 6,
+     "tresorerie": 269
+    },
+    {
+     "annee": 2034,
+     "points": 96,
+     "rang": 8,
+     "tresorerie": 217
+    },
+    {
+     "annee": 2035,
+     "points": 263,
+     "rang": 2,
+     "tresorerie": 200
+    },
+    {
+     "annee": 2036,
+     "points": 220,
+     "rang": 4,
+     "tresorerie": 212
+    }
+   ],
+   "conception": 172,
+   "recherche": 163,
+   "depenseConceptionMEUR": 203,
+   "installations": 6,
+   "fabrications": 72,
+   "licencie": 0
+  },
+  {
+   "graine": 2,
+   "points": 1562,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 8,
+     "tresorerie": 97
+    },
+    {
+     "annee": 2029,
+     "points": 33,
+     "rang": 10,
+     "tresorerie": 97
+    },
+    {
+     "annee": 2030,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 70
+    },
+    {
+     "annee": 2031,
+     "points": 282,
+     "rang": 2,
+     "tresorerie": 170
+    },
+    {
+     "annee": 2032,
+     "points": 376,
+     "rang": 1,
+     "tresorerie": 252
+    },
+    {
+     "annee": 2033,
+     "points": 287,
+     "rang": 3,
+     "tresorerie": 295
+    },
+    {
+     "annee": 2034,
+     "points": 156,
+     "rang": 5,
+     "tresorerie": 327
+    },
+    {
+     "annee": 2035,
+     "points": 184,
+     "rang": 5,
+     "tresorerie": 229
+    },
+    {
+     "annee": 2036,
+     "points": 203,
+     "rang": 4,
+     "tresorerie": 216
+    }
+   ],
+   "conception": 169,
+   "recherche": 125,
+   "depenseConceptionMEUR": 206,
+   "installations": 6,
+   "fabrications": 49,
+   "licencie": 0
+  },
+  {
+   "graine": 3,
+   "points": 2454,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 83
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 8,
+     "tresorerie": 77
+    },
+    {
+     "annee": 2029,
+     "points": 133,
+     "rang": 6,
+     "tresorerie": 146
+    },
+    {
+     "annee": 2030,
+     "points": 379,
+     "rang": 2,
+     "tresorerie": 215
+    },
+    {
+     "annee": 2031,
+     "points": 382,
+     "rang": 3,
+     "tresorerie": 268
+    },
+    {
+     "annee": 2032,
+     "points": 343,
+     "rang": 3,
+     "tresorerie": 290
+    },
+    {
+     "annee": 2033,
+     "points": 188,
+     "rang": 5,
+     "tresorerie": 241
+    },
+    {
+     "annee": 2034,
+     "points": 411,
+     "rang": 1,
+     "tresorerie": 240
+    },
+    {
+     "annee": 2035,
+     "points": 428,
+     "rang": 1,
+     "tresorerie": 234
+    },
+    {
+     "annee": 2036,
+     "points": 175,
+     "rang": 6,
+     "tresorerie": 237
+    }
+   ],
+   "conception": 228,
+   "recherche": 124,
+   "depenseConceptionMEUR": 278,
+   "installations": 6,
+   "fabrications": 74,
+   "licencie": 0
+  },
+  {
+   "graine": 4,
+   "points": 1714,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 13,
+     "rang": 8,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2028,
+     "points": 10,
+     "rang": 8,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2029,
+     "points": 61,
+     "rang": 8,
+     "tresorerie": 124
+    },
+    {
+     "annee": 2030,
+     "points": 189,
+     "rang": 4,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2031,
+     "points": 284,
+     "rang": 5,
+     "tresorerie": 167
+    },
+    {
+     "annee": 2032,
+     "points": 209,
+     "rang": 5,
+     "tresorerie": 143
+    },
+    {
+     "annee": 2033,
+     "points": 229,
+     "rang": 5,
+     "tresorerie": 146
+    },
+    {
+     "annee": 2034,
+     "points": 215,
+     "rang": 4,
+     "tresorerie": 122
+    },
+    {
+     "annee": 2035,
+     "points": 203,
+     "rang": 6,
+     "tresorerie": 191
+    },
+    {
+     "annee": 2036,
+     "points": 301,
+     "rang": 2,
+     "tresorerie": 305
+    }
+   ],
+   "conception": 154,
+   "recherche": 140,
+   "depenseConceptionMEUR": 182,
+   "installations": 7,
+   "fabrications": 75,
+   "licencie": 0
+  },
+  {
+   "graine": 5,
+   "points": 1226,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 10,
+     "tresorerie": 73
+    },
+    {
+     "annee": 2029,
+     "points": 21,
+     "rang": 9,
+     "tresorerie": 74
+    },
+    {
+     "annee": 2030,
+     "points": 34,
+     "rang": 11,
+     "tresorerie": 133
+    },
+    {
+     "annee": 2031,
+     "points": 137,
+     "rang": 7,
+     "tresorerie": 235
+    },
+    {
+     "annee": 2032,
+     "points": 136,
+     "rang": 7,
+     "tresorerie": 357
+    },
+    {
+     "annee": 2033,
+     "points": 209,
+     "rang": 3,
+     "tresorerie": 199
+    },
+    {
+     "annee": 2034,
+     "points": 226,
+     "rang": 4,
+     "tresorerie": 209
+    },
+    {
+     "annee": 2035,
+     "points": 314,
+     "rang": 2,
+     "tresorerie": 315
+    },
+    {
+     "annee": 2036,
+     "points": 130,
+     "rang": 10,
+     "tresorerie": 301
+    }
+   ],
+   "conception": 149,
+   "recherche": 155,
+   "depenseConceptionMEUR": 181,
+   "installations": 7,
+   "fabrications": 71,
+   "licencie": 0
+  },
+  {
+   "graine": 6,
+   "points": 751,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2028,
+     "points": 11,
+     "rang": 9,
+     "tresorerie": 72
+    },
+    {
+     "annee": 2029,
+     "points": 40,
+     "rang": 9,
+     "tresorerie": 41
+    },
+    {
+     "annee": 2030,
+     "points": 45,
+     "rang": 10,
+     "tresorerie": 50
+    },
+    {
+     "annee": 2031,
+     "points": 143,
+     "rang": 8,
+     "tresorerie": 184
+    },
+    {
+     "annee": 2032,
+     "points": 59,
+     "rang": 10,
+     "tresorerie": 313
+    },
+    {
+     "annee": 2033,
+     "points": 140,
+     "rang": 8,
+     "tresorerie": 175
+    },
+    {
+     "annee": 2034,
+     "points": 57,
+     "rang": 10,
+     "tresorerie": 207
+    },
+    {
+     "annee": 2035,
+     "points": 156,
+     "rang": 7,
+     "tresorerie": 138
+    },
+    {
+     "annee": 2036,
+     "points": 99,
+     "rang": 8,
+     "tresorerie": 161
+    }
+   ],
+   "conception": 79,
+   "recherche": 156,
+   "depenseConceptionMEUR": 101,
+   "installations": 8,
+   "fabrications": 63,
+   "licencie": 0
+  },
+  {
+   "graine": 7,
+   "points": 1326,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 125
+    },
+    {
+     "annee": 2028,
+     "points": 6,
+     "rang": 9,
+     "tresorerie": 76
+    },
+    {
+     "annee": 2029,
+     "points": 58,
+     "rang": 10,
+     "tresorerie": 105
+    },
+    {
+     "annee": 2030,
+     "points": 90,
+     "rang": 7,
+     "tresorerie": 107
+    },
+    {
+     "annee": 2031,
+     "points": 95,
+     "rang": 9,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2032,
+     "points": 133,
+     "rang": 7,
+     "tresorerie": 136
+    },
+    {
+     "annee": 2033,
+     "points": 210,
+     "rang": 6,
+     "tresorerie": 169
+    },
+    {
+     "annee": 2034,
+     "points": 194,
+     "rang": 5,
+     "tresorerie": 260
+    },
+    {
+     "annee": 2035,
+     "points": 316,
+     "rang": 2,
+     "tresorerie": 239
+    },
+    {
+     "annee": 2036,
+     "points": 224,
+     "rang": 3,
+     "tresorerie": 336
+    }
+   ],
+   "conception": 134,
+   "recherche": 151,
+   "depenseConceptionMEUR": 162,
+   "installations": 6,
+   "fabrications": 71,
+   "licencie": 0
+  },
+  {
+   "graine": 8,
+   "points": 747,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 98
+    },
+    {
+     "annee": 2028,
+     "points": 45,
+     "rang": 8,
+     "tresorerie": 87
+    },
+    {
+     "annee": 2029,
+     "points": 28,
+     "rang": 11,
+     "tresorerie": 128
+    },
+    {
+     "annee": 2030,
+     "points": 63,
+     "rang": 11,
+     "tresorerie": 155
+    },
+    {
+     "annee": 2031,
+     "points": 9,
+     "rang": 11,
+     "tresorerie": 152
+    },
+    {
+     "annee": 2032,
+     "points": 38,
+     "rang": 9,
+     "tresorerie": 213
+    },
+    {
+     "annee": 2033,
+     "points": 148,
+     "rang": 7,
+     "tresorerie": 178
+    },
+    {
+     "annee": 2034,
+     "points": 118,
+     "rang": 9,
+     "tresorerie": 247
+    },
+    {
+     "annee": 2035,
+     "points": 83,
+     "rang": 9,
+     "tresorerie": 149
+    },
+    {
+     "annee": 2036,
+     "points": 210,
+     "rang": 4,
+     "tresorerie": 250
+    }
+   ],
+   "conception": 91,
+   "recherche": 175,
+   "depenseConceptionMEUR": 109,
+   "installations": 6,
+   "fabrications": 63,
+   "licencie": 0
+  },
+  {
+   "graine": 9,
+   "points": 876,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 110
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 9,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2029,
+     "points": 27,
+     "rang": 9,
+     "tresorerie": 117
+    },
+    {
+     "annee": 2030,
+     "points": 105,
+     "rang": 8,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2031,
+     "points": 323,
+     "rang": 2,
+     "tresorerie": 252
+    },
+    {
+     "annee": 2032,
+     "points": 140,
+     "rang": 6,
+     "tresorerie": 273
+    },
+    {
+     "annee": 2033,
+     "points": 74,
+     "rang": 8,
+     "tresorerie": 187
+    },
+    {
+     "annee": 2034,
+     "points": 68,
+     "rang": 8,
+     "tresorerie": 215
+    },
+    {
+     "annee": 2035,
+     "points": 95,
+     "rang": 9,
+     "tresorerie": 140
+    },
+    {
+     "annee": 2036,
+     "points": 27,
+     "rang": 11,
+     "tresorerie": 133
+    }
+   ],
+   "conception": 126,
+   "recherche": 176,
+   "depenseConceptionMEUR": 160,
+   "installations": 7,
+   "fabrications": 61,
+   "licencie": 0
+  },
+  {
+   "graine": 10,
+   "points": 2167,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 11,
+     "rang": 10,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2028,
+     "points": 56,
+     "rang": 7,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2029,
+     "points": 79,
+     "rang": 8,
+     "tresorerie": 149
+    },
+    {
+     "annee": 2030,
+     "points": 234,
+     "rang": 5,
+     "tresorerie": 238
+    },
+    {
+     "annee": 2031,
+     "points": 365,
+     "rang": 1,
+     "tresorerie": 203
+    },
+    {
+     "annee": 2032,
+     "points": 414,
+     "rang": 2,
+     "tresorerie": 311
+    },
+    {
+     "annee": 2033,
+     "points": 415,
+     "rang": 1,
+     "tresorerie": 281
+    },
+    {
+     "annee": 2034,
+     "points": 210,
+     "rang": 6,
+     "tresorerie": 245
+    },
+    {
+     "annee": 2035,
+     "points": 300,
+     "rang": 2,
+     "tresorerie": 154
+    },
+    {
+     "annee": 2036,
+     "points": 83,
+     "rang": 7,
+     "tresorerie": 247
+    }
+   ],
+   "conception": 201,
+   "recherche": 130,
+   "depenseConceptionMEUR": 243,
+   "installations": 5,
+   "fabrications": 62,
+   "licencie": 0
+  },
+  {
+   "graine": 11,
+   "points": 1306,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 10,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2028,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 64
+    },
+    {
+     "annee": 2029,
+     "points": 9,
+     "rang": 11,
+     "tresorerie": 60
+    },
+    {
+     "annee": 2030,
+     "points": 57,
+     "rang": 10,
+     "tresorerie": 80
+    },
+    {
+     "annee": 2031,
+     "points": 42,
+     "rang": 11,
+     "tresorerie": 212
+    },
+    {
+     "annee": 2032,
+     "points": 119,
+     "rang": 7,
+     "tresorerie": 169
+    },
+    {
+     "annee": 2033,
+     "points": 145,
+     "rang": 5,
+     "tresorerie": 225
+    },
+    {
+     "annee": 2034,
+     "points": 424,
+     "rang": 2,
+     "tresorerie": 268
+    },
+    {
+     "annee": 2035,
+     "points": 217,
+     "rang": 6,
+     "tresorerie": 293
+    },
+    {
+     "annee": 2036,
+     "points": 284,
+     "rang": 3,
+     "tresorerie": 300
+    }
+   ],
+   "conception": 132,
+   "recherche": 168,
+   "depenseConceptionMEUR": 161,
+   "installations": 7,
+   "fabrications": 69,
+   "licencie": 0
+  },
+  {
+   "graine": 12,
+   "points": 1672,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2028,
+     "points": 21,
+     "rang": 8,
+     "tresorerie": 70
+    },
+    {
+     "annee": 2029,
+     "points": 66,
+     "rang": 7,
+     "tresorerie": 88
+    },
+    {
+     "annee": 2030,
+     "points": 35,
+     "rang": 10,
+     "tresorerie": 136
+    },
+    {
+     "annee": 2031,
+     "points": 159,
+     "rang": 7,
+     "tresorerie": 124
+    },
+    {
+     "annee": 2032,
+     "points": 208,
+     "rang": 5,
+     "tresorerie": 232
+    },
+    {
+     "annee": 2033,
+     "points": 208,
+     "rang": 6,
+     "tresorerie": 208
+    },
+    {
+     "annee": 2034,
+     "points": 339,
+     "rang": 1,
+     "tresorerie": 215
+    },
+    {
+     "annee": 2035,
+     "points": 315,
+     "rang": 1,
+     "tresorerie": 267
+    },
+    {
+     "annee": 2036,
+     "points": 321,
+     "rang": 2,
+     "tresorerie": 277
+    }
+   ],
+   "conception": 163,
+   "recherche": 153,
+   "depenseConceptionMEUR": 189,
+   "installations": 6,
+   "fabrications": 75,
+   "licencie": 0
+  }
+ ],
+ "commeAssistant": [
+  {
+   "graine": 1,
+   "points": 651,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 24,
+     "rang": 7,
+     "tresorerie": 155
+    },
+    {
+     "annee": 2028,
+     "points": 80,
+     "rang": 7,
+     "tresorerie": 189
+    },
+    {
+     "annee": 2029,
+     "points": 64,
+     "rang": 8,
+     "tresorerie": 226
+    },
+    {
+     "annee": 2030,
+     "points": 147,
+     "rang": 6,
+     "tresorerie": 230
+    },
+    {
+     "annee": 2031,
+     "points": 88,
+     "rang": 9,
+     "tresorerie": 321
+    },
+    {
+     "annee": 2032,
+     "points": 49,
+     "rang": 10,
+     "tresorerie": 182
+    },
+    {
+     "annee": 2033,
+     "points": 16,
+     "rang": 11,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2034,
+     "points": 7,
+     "rang": 11,
+     "tresorerie": 113
+    },
+    {
+     "annee": 2035,
+     "points": 98,
+     "rang": 7,
+     "tresorerie": 109
+    },
+    {
+     "annee": 2036,
+     "points": 78,
+     "rang": 7,
+     "tresorerie": 228
+    }
+   ],
+   "conception": 386,
+   "recherche": 22,
+   "depenseConceptionMEUR": 464,
+   "installations": 1,
+   "fabrications": 128,
+   "licencie": 0
+  },
+  {
+   "graine": 2,
+   "points": 697,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 32,
+     "rang": 8,
+     "tresorerie": 141
+    },
+    {
+     "annee": 2028,
+     "points": 49,
+     "rang": 8,
+     "tresorerie": 168
+    },
+    {
+     "annee": 2029,
+     "points": 46,
+     "rang": 8,
+     "tresorerie": 180
+    },
+    {
+     "annee": 2030,
+     "points": 52,
+     "rang": 9,
+     "tresorerie": 185
+    },
+    {
+     "annee": 2031,
+     "points": 32,
+     "rang": 11,
+     "tresorerie": 182
+    },
+    {
+     "annee": 2032,
+     "points": 15,
+     "rang": 11,
+     "tresorerie": 122
+    },
+    {
+     "annee": 2033,
+     "points": 30,
+     "rang": 10,
+     "tresorerie": 109
+    },
+    {
+     "annee": 2034,
+     "points": 70,
+     "rang": 8,
+     "tresorerie": 111
+    },
+    {
+     "annee": 2035,
+     "points": 356,
+     "rang": 3,
+     "tresorerie": 256
+    },
+    {
+     "annee": 2036,
+     "points": 15,
+     "rang": 10,
+     "tresorerie": 292
+    }
+   ],
+   "conception": 359,
+   "recherche": 0,
+   "depenseConceptionMEUR": 433,
+   "installations": 0,
+   "fabrications": 104,
+   "licencie": 0
+  },
+  {
+   "graine": 3,
+   "points": 615,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 95
+    },
+    {
+     "annee": 2028,
+     "points": 57,
+     "rang": 7,
+     "tresorerie": 125
+    },
+    {
+     "annee": 2029,
+     "points": 331,
+     "rang": 2,
+     "tresorerie": 261
+    },
+    {
+     "annee": 2030,
+     "points": 21,
+     "rang": 11,
+     "tresorerie": 277
+    },
+    {
+     "annee": 2031,
+     "points": 20,
+     "rang": 9,
+     "tresorerie": 186
+    },
+    {
+     "annee": 2032,
+     "points": 20,
+     "rang": 10,
+     "tresorerie": 207
+    },
+    {
+     "annee": 2033,
+     "points": 14,
+     "rang": 10,
+     "tresorerie": 164
+    },
+    {
+     "annee": 2034,
+     "points": 2,
+     "rang": 9,
+     "tresorerie": 275
+    },
+    {
+     "annee": 2035,
+     "points": 149,
+     "rang": 7,
+     "tresorerie": 238
+    },
+    {
+     "annee": 2036,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 241
+    }
+   ],
+   "conception": 417,
+   "recherche": 0,
+   "depenseConceptionMEUR": 504,
+   "installations": 0,
+   "fabrications": 108,
+   "licencie": 0
+  },
+  {
+   "graine": 4,
+   "points": 702,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 34,
+     "rang": 7,
+     "tresorerie": 153
+    },
+    {
+     "annee": 2028,
+     "points": 6,
+     "rang": 9,
+     "tresorerie": 159
+    },
+    {
+     "annee": 2029,
+     "points": 76,
+     "rang": 8,
+     "tresorerie": 204
+    },
+    {
+     "annee": 2030,
+     "points": 10,
+     "rang": 11,
+     "tresorerie": 206
+    },
+    {
+     "annee": 2031,
+     "points": 10,
+     "rang": 11,
+     "tresorerie": 116
+    },
+    {
+     "annee": 2032,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2033,
+     "points": 34,
+     "rang": 10,
+     "tresorerie": 65
+    },
+    {
+     "annee": 2034,
+     "points": 97,
+     "rang": 8,
+     "tresorerie": 50
+    },
+    {
+     "annee": 2035,
+     "points": 234,
+     "rang": 5,
+     "tresorerie": 109
+    },
+    {
+     "annee": 2036,
+     "points": 201,
+     "rang": 4,
+     "tresorerie": 181
+    }
+   ],
+   "conception": 274,
+   "recherche": 39,
+   "depenseConceptionMEUR": 333,
+   "installations": 4,
+   "fabrications": 95,
+   "licencie": 1
+  },
+  {
+   "graine": 5,
+   "points": 455,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 30,
+     "rang": 7,
+     "tresorerie": 161
+    },
+    {
+     "annee": 2028,
+     "points": 8,
+     "rang": 9,
+     "tresorerie": 128
+    },
+    {
+     "annee": 2029,
+     "points": 89,
+     "rang": 8,
+     "tresorerie": 178
+    },
+    {
+     "annee": 2030,
+     "points": 125,
+     "rang": 8,
+     "tresorerie": 265
+    },
+    {
+     "annee": 2031,
+     "points": 135,
+     "rang": 7,
+     "tresorerie": 170
+    },
+    {
+     "annee": 2032,
+     "points": 33,
+     "rang": 11,
+     "tresorerie": 250
+    },
+    {
+     "annee": 2033,
+     "points": 7,
+     "rang": 11,
+     "tresorerie": 150
+    },
+    {
+     "annee": 2034,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 159
+    },
+    {
+     "annee": 2035,
+     "points": 9,
+     "rang": 11,
+     "tresorerie": 308
+    },
+    {
+     "annee": 2036,
+     "points": 19,
+     "rang": 11,
+     "tresorerie": 180
+    }
+   ],
+   "conception": 325,
+   "recherche": 34,
+   "depenseConceptionMEUR": 411,
+   "installations": 2,
+   "fabrications": 118,
+   "licencie": 1
+  },
+  {
+   "graine": 6,
+   "points": 656,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 14,
+     "rang": 8,
+     "tresorerie": 146
+    },
+    {
+     "annee": 2028,
+     "points": 79,
+     "rang": 7,
+     "tresorerie": 134
+    },
+    {
+     "annee": 2029,
+     "points": 96,
+     "rang": 7,
+     "tresorerie": 155
+    },
+    {
+     "annee": 2030,
+     "points": 79,
+     "rang": 9,
+     "tresorerie": 213
+    },
+    {
+     "annee": 2031,
+     "points": 193,
+     "rang": 5,
+     "tresorerie": 204
+    },
+    {
+     "annee": 2032,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 193
+    },
+    {
+     "annee": 2033,
+     "points": 43,
+     "rang": 11,
+     "tresorerie": 208
+    },
+    {
+     "annee": 2034,
+     "points": 13,
+     "rang": 11,
+     "tresorerie": 280
+    },
+    {
+     "annee": 2035,
+     "points": 69,
+     "rang": 11,
+     "tresorerie": 181
+    },
+    {
+     "annee": 2036,
+     "points": 70,
+     "rang": 10,
+     "tresorerie": 200
+    }
+   ],
+   "conception": 328,
+   "recherche": 31,
+   "depenseConceptionMEUR": 385,
+   "installations": 1,
+   "fabrications": 105,
+   "licencie": 1
+  },
+  {
+   "graine": 7,
+   "points": 741,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 3,
+     "rang": 11,
+     "tresorerie": 149
+    },
+    {
+     "annee": 2028,
+     "points": 13,
+     "rang": 10,
+     "tresorerie": 84
+    },
+    {
+     "annee": 2029,
+     "points": 62,
+     "rang": 9,
+     "tresorerie": 77
+    },
+    {
+     "annee": 2030,
+     "points": 117,
+     "rang": 8,
+     "tresorerie": 162
+    },
+    {
+     "annee": 2031,
+     "points": 125,
+     "rang": 10,
+     "tresorerie": 166
+    },
+    {
+     "annee": 2032,
+     "points": 129,
+     "rang": 8,
+     "tresorerie": 129
+    },
+    {
+     "annee": 2033,
+     "points": 49,
+     "rang": 10,
+     "tresorerie": 127
+    },
+    {
+     "annee": 2034,
+     "points": 77,
+     "rang": 9,
+     "tresorerie": 141
+    },
+    {
+     "annee": 2035,
+     "points": 65,
+     "rang": 9,
+     "tresorerie": 155
+    },
+    {
+     "annee": 2036,
+     "points": 101,
+     "rang": 6,
+     "tresorerie": 288
+    }
+   ],
+   "conception": 352,
+   "recherche": 0,
+   "depenseConceptionMEUR": 421,
+   "installations": 0,
+   "fabrications": 122,
+   "licencie": 0
+  },
+  {
+   "graine": 8,
+   "points": 390,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 10,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2028,
+     "points": 101,
+     "rang": 6,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2029,
+     "points": 106,
+     "rang": 8,
+     "tresorerie": 207
+    },
+    {
+     "annee": 2030,
+     "points": 17,
+     "rang": 11,
+     "tresorerie": 303
+    },
+    {
+     "annee": 2031,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 146
+    },
+    {
+     "annee": 2032,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 137
+    },
+    {
+     "annee": 2033,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2034,
+     "points": 37,
+     "rang": 9,
+     "tresorerie": 58
+    },
+    {
+     "annee": 2035,
+     "points": 21,
+     "rang": 10,
+     "tresorerie": 49
+    },
+    {
+     "annee": 2036,
+     "points": 98,
+     "rang": 6,
+     "tresorerie": 90
+    }
+   ],
+   "conception": 271,
+   "recherche": 43,
+   "depenseConceptionMEUR": 326,
+   "installations": 3,
+   "fabrications": 87,
+   "licencie": 1
+  },
+  {
+   "graine": 9,
+   "points": 188,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 17,
+     "rang": 9,
+     "tresorerie": 144
+    },
+    {
+     "annee": 2028,
+     "points": 49,
+     "rang": 8,
+     "tresorerie": 137
+    },
+    {
+     "annee": 2029,
+     "points": 96,
+     "rang": 8,
+     "tresorerie": 216
+    },
+    {
+     "annee": 2030,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 207
+    },
+    {
+     "annee": 2031,
+     "points": 14,
+     "rang": 11,
+     "tresorerie": 246
+    },
+    {
+     "annee": 2032,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 124
+    },
+    {
+     "annee": 2033,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 105
+    },
+    {
+     "annee": 2034,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 236
+    },
+    {
+     "annee": 2035,
+     "points": 11,
+     "rang": 11,
+     "tresorerie": 168
+    },
+    {
+     "annee": 2036,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 263
+    }
+   ],
+   "conception": 403,
+   "recherche": 0,
+   "depenseConceptionMEUR": 496,
+   "installations": 0,
+   "fabrications": 97,
+   "licencie": 0
+  },
+  {
+   "graine": 10,
+   "points": 634,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 32,
+     "rang": 6,
+     "tresorerie": 150
+    },
+    {
+     "annee": 2028,
+     "points": 149,
+     "rang": 6,
+     "tresorerie": 200
+    },
+    {
+     "annee": 2029,
+     "points": 235,
+     "rang": 4,
+     "tresorerie": 406
+    },
+    {
+     "annee": 2030,
+     "points": 15,
+     "rang": 11,
+     "tresorerie": 319
+    },
+    {
+     "annee": 2031,
+     "points": 11,
+     "rang": 11,
+     "tresorerie": 132
+    },
+    {
+     "annee": 2032,
+     "points": 73,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2033,
+     "points": 33,
+     "rang": 10,
+     "tresorerie": 137
+    },
+    {
+     "annee": 2034,
+     "points": 19,
+     "rang": 10,
+     "tresorerie": 120
+    },
+    {
+     "annee": 2035,
+     "points": 67,
+     "rang": 10,
+     "tresorerie": 145
+    },
+    {
+     "annee": 2036,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 179
+    }
+   ],
+   "conception": 355,
+   "recherche": 0,
+   "depenseConceptionMEUR": 421,
+   "installations": 0,
+   "fabrications": 98,
+   "licencie": 0
+  },
+  {
+   "graine": 11,
+   "points": 264,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 18,
+     "rang": 6,
+     "tresorerie": 104
+    },
+    {
+     "annee": 2028,
+     "points": 12,
+     "rang": 10,
+     "tresorerie": 104
+    },
+    {
+     "annee": 2029,
+     "points": 55,
+     "rang": 8,
+     "tresorerie": 131
+    },
+    {
+     "annee": 2030,
+     "points": 33,
+     "rang": 10,
+     "tresorerie": 213
+    },
+    {
+     "annee": 2031,
+     "points": 6,
+     "rang": 11,
+     "tresorerie": 139
+    },
+    {
+     "annee": 2032,
+     "points": 18,
+     "rang": 11,
+     "tresorerie": 145
+    },
+    {
+     "annee": 2033,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 217
+    },
+    {
+     "annee": 2034,
+     "points": 48,
+     "rang": 7,
+     "tresorerie": 213
+    },
+    {
+     "annee": 2035,
+     "points": 28,
+     "rang": 9,
+     "tresorerie": 355
+    },
+    {
+     "annee": 2036,
+     "points": 34,
+     "rang": 11,
+     "tresorerie": 237
+    }
+   ],
+   "conception": 400,
+   "recherche": 0,
+   "depenseConceptionMEUR": 500,
+   "installations": 0,
+   "fabrications": 121,
+   "licencie": 0
+  },
+  {
+   "graine": 12,
+   "points": 615,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 22,
+     "rang": 9,
+     "tresorerie": 143
+    },
+    {
+     "annee": 2028,
+     "points": 48,
+     "rang": 7,
+     "tresorerie": 93
+    },
+    {
+     "annee": 2029,
+     "points": 76,
+     "rang": 7,
+     "tresorerie": 159
+    },
+    {
+     "annee": 2030,
+     "points": 77,
+     "rang": 8,
+     "tresorerie": 206
+    },
+    {
+     "annee": 2031,
+     "points": 104,
+     "rang": 9,
+     "tresorerie": 177
+    },
+    {
+     "annee": 2032,
+     "points": 46,
+     "rang": 9,
+     "tresorerie": 146
+    },
+    {
+     "annee": 2033,
+     "points": 55,
+     "rang": 10,
+     "tresorerie": 186
+    },
+    {
+     "annee": 2034,
+     "points": 58,
+     "rang": 8,
+     "tresorerie": 188
+    },
+    {
+     "annee": 2035,
+     "points": 16,
+     "rang": 10,
+     "tresorerie": 194
+    },
+    {
+     "annee": 2036,
+     "points": 113,
+     "rang": 8,
+     "tresorerie": 272
+    }
+   ],
+   "conception": 393,
+   "recherche": 0,
+   "depenseConceptionMEUR": 480,
+   "installations": 0,
+   "fabrications": 119,
+   "licencie": 0
+  }
+ ],
+ "sansReserve": [
+  {
+   "graine": 1,
+   "points": 1488,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 10,
+     "tresorerie": 113
+    },
+    {
+     "annee": 2028,
+     "points": 38,
+     "rang": 8,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2029,
+     "points": 20,
+     "rang": 10,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2030,
+     "points": 89,
+     "rang": 9,
+     "tresorerie": 88
+    },
+    {
+     "annee": 2031,
+     "points": 296,
+     "rang": 2,
+     "tresorerie": 176
+    },
+    {
+     "annee": 2032,
+     "points": 308,
+     "rang": 1,
+     "tresorerie": 222
+    },
+    {
+     "annee": 2033,
+     "points": 153,
+     "rang": 6,
+     "tresorerie": 269
+    },
+    {
+     "annee": 2034,
+     "points": 96,
+     "rang": 8,
+     "tresorerie": 217
+    },
+    {
+     "annee": 2035,
+     "points": 263,
+     "rang": 2,
+     "tresorerie": 200
+    },
+    {
+     "annee": 2036,
+     "points": 220,
+     "rang": 4,
+     "tresorerie": 212
+    }
+   ],
+   "conception": 172,
+   "recherche": 163,
+   "depenseConceptionMEUR": 203,
+   "installations": 6,
+   "fabrications": 72,
+   "licencie": 0
+  },
+  {
+   "graine": 2,
+   "points": 1562,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 8,
+     "tresorerie": 97
+    },
+    {
+     "annee": 2029,
+     "points": 33,
+     "rang": 10,
+     "tresorerie": 97
+    },
+    {
+     "annee": 2030,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 70
+    },
+    {
+     "annee": 2031,
+     "points": 282,
+     "rang": 2,
+     "tresorerie": 170
+    },
+    {
+     "annee": 2032,
+     "points": 376,
+     "rang": 1,
+     "tresorerie": 252
+    },
+    {
+     "annee": 2033,
+     "points": 287,
+     "rang": 3,
+     "tresorerie": 295
+    },
+    {
+     "annee": 2034,
+     "points": 156,
+     "rang": 5,
+     "tresorerie": 327
+    },
+    {
+     "annee": 2035,
+     "points": 184,
+     "rang": 5,
+     "tresorerie": 229
+    },
+    {
+     "annee": 2036,
+     "points": 203,
+     "rang": 4,
+     "tresorerie": 216
+    }
+   ],
+   "conception": 171,
+   "recherche": 124,
+   "depenseConceptionMEUR": 209,
+   "installations": 6,
+   "fabrications": 49,
+   "licencie": 0
+  },
+  {
+   "graine": 3,
+   "points": 2454,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 83
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 8,
+     "tresorerie": 77
+    },
+    {
+     "annee": 2029,
+     "points": 133,
+     "rang": 6,
+     "tresorerie": 146
+    },
+    {
+     "annee": 2030,
+     "points": 379,
+     "rang": 2,
+     "tresorerie": 215
+    },
+    {
+     "annee": 2031,
+     "points": 382,
+     "rang": 3,
+     "tresorerie": 268
+    },
+    {
+     "annee": 2032,
+     "points": 343,
+     "rang": 3,
+     "tresorerie": 290
+    },
+    {
+     "annee": 2033,
+     "points": 188,
+     "rang": 5,
+     "tresorerie": 241
+    },
+    {
+     "annee": 2034,
+     "points": 411,
+     "rang": 1,
+     "tresorerie": 240
+    },
+    {
+     "annee": 2035,
+     "points": 428,
+     "rang": 1,
+     "tresorerie": 234
+    },
+    {
+     "annee": 2036,
+     "points": 175,
+     "rang": 6,
+     "tresorerie": 237
+    }
+   ],
+   "conception": 228,
+   "recherche": 124,
+   "depenseConceptionMEUR": 278,
+   "installations": 6,
+   "fabrications": 74,
+   "licencie": 0
+  },
+  {
+   "graine": 4,
+   "points": 1799,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 13,
+     "rang": 8,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2028,
+     "points": 10,
+     "rang": 8,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2029,
+     "points": 61,
+     "rang": 8,
+     "tresorerie": 124
+    },
+    {
+     "annee": 2030,
+     "points": 189,
+     "rang": 4,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2031,
+     "points": 284,
+     "rang": 5,
+     "tresorerie": 167
+    },
+    {
+     "annee": 2032,
+     "points": 181,
+     "rang": 7,
+     "tresorerie": 139
+    },
+    {
+     "annee": 2033,
+     "points": 215,
+     "rang": 4,
+     "tresorerie": 152
+    },
+    {
+     "annee": 2034,
+     "points": 247,
+     "rang": 4,
+     "tresorerie": 135
+    },
+    {
+     "annee": 2035,
+     "points": 235,
+     "rang": 5,
+     "tresorerie": 175
+    },
+    {
+     "annee": 2036,
+     "points": 364,
+     "rang": 2,
+     "tresorerie": 238
+    }
+   ],
+   "conception": 142,
+   "recherche": 144,
+   "depenseConceptionMEUR": 170,
+   "installations": 7,
+   "fabrications": 80,
+   "licencie": 0
+  },
+  {
+   "graine": 5,
+   "points": 1261,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 10,
+     "tresorerie": 73
+    },
+    {
+     "annee": 2029,
+     "points": 21,
+     "rang": 9,
+     "tresorerie": 74
+    },
+    {
+     "annee": 2030,
+     "points": 34,
+     "rang": 11,
+     "tresorerie": 133
+    },
+    {
+     "annee": 2031,
+     "points": 137,
+     "rang": 7,
+     "tresorerie": 235
+    },
+    {
+     "annee": 2032,
+     "points": 136,
+     "rang": 7,
+     "tresorerie": 357
+    },
+    {
+     "annee": 2033,
+     "points": 209,
+     "rang": 3,
+     "tresorerie": 199
+    },
+    {
+     "annee": 2034,
+     "points": 226,
+     "rang": 4,
+     "tresorerie": 209
+    },
+    {
+     "annee": 2035,
+     "points": 314,
+     "rang": 2,
+     "tresorerie": 315
+    },
+    {
+     "annee": 2036,
+     "points": 165,
+     "rang": 6,
+     "tresorerie": 314
+    }
+   ],
+   "conception": 149,
+   "recherche": 157,
+   "depenseConceptionMEUR": 180,
+   "installations": 7,
+   "fabrications": 71,
+   "licencie": 0
+  },
+  {
+   "graine": 6,
+   "points": 678,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2028,
+     "points": 11,
+     "rang": 9,
+     "tresorerie": 72
+    },
+    {
+     "annee": 2029,
+     "points": 40,
+     "rang": 9,
+     "tresorerie": 41
+    },
+    {
+     "annee": 2030,
+     "points": 45,
+     "rang": 10,
+     "tresorerie": 50
+    },
+    {
+     "annee": 2031,
+     "points": 143,
+     "rang": 8,
+     "tresorerie": 184
+    },
+    {
+     "annee": 2032,
+     "points": 59,
+     "rang": 10,
+     "tresorerie": 313
+    },
+    {
+     "annee": 2033,
+     "points": 140,
+     "rang": 8,
+     "tresorerie": 176
+    },
+    {
+     "annee": 2034,
+     "points": 56,
+     "rang": 9,
+     "tresorerie": 209
+    },
+    {
+     "annee": 2035,
+     "points": 102,
+     "rang": 7,
+     "tresorerie": 162
+    },
+    {
+     "annee": 2036,
+     "points": 81,
+     "rang": 9,
+     "tresorerie": 186
+    }
+   ],
+   "conception": 81,
+   "recherche": 155,
+   "depenseConceptionMEUR": 103,
+   "installations": 8,
+   "fabrications": 63,
+   "licencie": 0
+  },
+  {
+   "graine": 7,
+   "points": 1317,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 125
+    },
+    {
+     "annee": 2028,
+     "points": 6,
+     "rang": 9,
+     "tresorerie": 76
+    },
+    {
+     "annee": 2029,
+     "points": 58,
+     "rang": 10,
+     "tresorerie": 105
+    },
+    {
+     "annee": 2030,
+     "points": 90,
+     "rang": 7,
+     "tresorerie": 107
+    },
+    {
+     "annee": 2031,
+     "points": 95,
+     "rang": 9,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2032,
+     "points": 133,
+     "rang": 7,
+     "tresorerie": 136
+    },
+    {
+     "annee": 2033,
+     "points": 210,
+     "rang": 6,
+     "tresorerie": 169
+    },
+    {
+     "annee": 2034,
+     "points": 194,
+     "rang": 5,
+     "tresorerie": 260
+    },
+    {
+     "annee": 2035,
+     "points": 287,
+     "rang": 2,
+     "tresorerie": 238
+    },
+    {
+     "annee": 2036,
+     "points": 244,
+     "rang": 3,
+     "tresorerie": 339
+    }
+   ],
+   "conception": 135,
+   "recherche": 152,
+   "depenseConceptionMEUR": 161,
+   "installations": 6,
+   "fabrications": 72,
+   "licencie": 0
+  },
+  {
+   "graine": 8,
+   "points": 537,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 98
+    },
+    {
+     "annee": 2028,
+     "points": 35,
+     "rang": 9,
+     "tresorerie": 90
+    },
+    {
+     "annee": 2029,
+     "points": 42,
+     "rang": 9,
+     "tresorerie": 132
+    },
+    {
+     "annee": 2030,
+     "points": 47,
+     "rang": 11,
+     "tresorerie": 181
+    },
+    {
+     "annee": 2031,
+     "points": 38,
+     "rang": 10,
+     "tresorerie": 169
+    },
+    {
+     "annee": 2032,
+     "points": 23,
+     "rang": 9,
+     "tresorerie": 231
+    },
+    {
+     "annee": 2033,
+     "points": 141,
+     "rang": 6,
+     "tresorerie": 171
+    },
+    {
+     "annee": 2034,
+     "points": 108,
+     "rang": 8,
+     "tresorerie": 236
+    },
+    {
+     "annee": 2035,
+     "points": 75,
+     "rang": 8,
+     "tresorerie": 150
+    },
+    {
+     "annee": 2036,
+     "points": 23,
+     "rang": 11,
+     "tresorerie": 171
+    }
+   ],
+   "conception": 110,
+   "recherche": 159,
+   "depenseConceptionMEUR": 128,
+   "installations": 6,
+   "fabrications": 68,
+   "licencie": 0
+  },
+  {
+   "graine": 9,
+   "points": 1050,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 110
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 9,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2029,
+     "points": 27,
+     "rang": 9,
+     "tresorerie": 117
+    },
+    {
+     "annee": 2030,
+     "points": 105,
+     "rang": 8,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2031,
+     "points": 319,
+     "rang": 2,
+     "tresorerie": 252
+    },
+    {
+     "annee": 2032,
+     "points": 141,
+     "rang": 6,
+     "tresorerie": 266
+    },
+    {
+     "annee": 2033,
+     "points": 70,
+     "rang": 7,
+     "tresorerie": 171
+    },
+    {
+     "annee": 2034,
+     "points": 143,
+     "rang": 6,
+     "tresorerie": 209
+    },
+    {
+     "annee": 2035,
+     "points": 148,
+     "rang": 6,
+     "tresorerie": 163
+    },
+    {
+     "annee": 2036,
+     "points": 80,
+     "rang": 10,
+     "tresorerie": 156
+    }
+   ],
+   "conception": 157,
+   "recherche": 157,
+   "depenseConceptionMEUR": 194,
+   "installations": 7,
+   "fabrications": 68,
+   "licencie": 0
+  },
+  {
+   "graine": 10,
+   "points": 2166,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 11,
+     "rang": 10,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2028,
+     "points": 56,
+     "rang": 7,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2029,
+     "points": 79,
+     "rang": 8,
+     "tresorerie": 149
+    },
+    {
+     "annee": 2030,
+     "points": 234,
+     "rang": 5,
+     "tresorerie": 238
+    },
+    {
+     "annee": 2031,
+     "points": 367,
+     "rang": 1,
+     "tresorerie": 202
+    },
+    {
+     "annee": 2032,
+     "points": 455,
+     "rang": 1,
+     "tresorerie": 314
+    },
+    {
+     "annee": 2033,
+     "points": 371,
+     "rang": 1,
+     "tresorerie": 289
+    },
+    {
+     "annee": 2034,
+     "points": 206,
+     "rang": 6,
+     "tresorerie": 207
+    },
+    {
+     "annee": 2035,
+     "points": 272,
+     "rang": 2,
+     "tresorerie": 127
+    },
+    {
+     "annee": 2036,
+     "points": 115,
+     "rang": 9,
+     "tresorerie": 222
+    }
+   ],
+   "conception": 203,
+   "recherche": 133,
+   "depenseConceptionMEUR": 237,
+   "installations": 5,
+   "fabrications": 65,
+   "licencie": 0
+  },
+  {
+   "graine": 11,
+   "points": 1084,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 10,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2028,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 64
+    },
+    {
+     "annee": 2029,
+     "points": 10,
+     "rang": 11,
+     "tresorerie": 58
+    },
+    {
+     "annee": 2030,
+     "points": 35,
+     "rang": 10,
+     "tresorerie": 73
+    },
+    {
+     "annee": 2031,
+     "points": 25,
+     "rang": 11,
+     "tresorerie": 206
+    },
+    {
+     "annee": 2032,
+     "points": 68,
+     "rang": 7,
+     "tresorerie": 166
+    },
+    {
+     "annee": 2033,
+     "points": 84,
+     "rang": 6,
+     "tresorerie": 215
+    },
+    {
+     "annee": 2034,
+     "points": 369,
+     "rang": 2,
+     "tresorerie": 335
+    },
+    {
+     "annee": 2035,
+     "points": 172,
+     "rang": 6,
+     "tresorerie": 301
+    },
+    {
+     "annee": 2036,
+     "points": 312,
+     "rang": 2,
+     "tresorerie": 279
+    }
+   ],
+   "conception": 131,
+   "recherche": 168,
+   "depenseConceptionMEUR": 163,
+   "installations": 7,
+   "fabrications": 76,
+   "licencie": 0
+  },
+  {
+   "graine": 12,
+   "points": 1779,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2028,
+     "points": 21,
+     "rang": 8,
+     "tresorerie": 70
+    },
+    {
+     "annee": 2029,
+     "points": 66,
+     "rang": 7,
+     "tresorerie": 88
+    },
+    {
+     "annee": 2030,
+     "points": 35,
+     "rang": 10,
+     "tresorerie": 136
+    },
+    {
+     "annee": 2031,
+     "points": 159,
+     "rang": 7,
+     "tresorerie": 124
+    },
+    {
+     "annee": 2032,
+     "points": 208,
+     "rang": 5,
+     "tresorerie": 232
+    },
+    {
+     "annee": 2033,
+     "points": 211,
+     "rang": 6,
+     "tresorerie": 208
+    },
+    {
+     "annee": 2034,
+     "points": 339,
+     "rang": 1,
+     "tresorerie": 215
+    },
+    {
+     "annee": 2035,
+     "points": 381,
+     "rang": 1,
+     "tresorerie": 269
+    },
+    {
+     "annee": 2036,
+     "points": 359,
+     "rang": 1,
+     "tresorerie": 290
+    }
+   ],
+   "conception": 163,
+   "recherche": 153,
+   "depenseConceptionMEUR": 189,
+   "installations": 6,
+   "fabrications": 78,
+   "licencie": 0
+  }
+ ],
+ "choixAssistant": [
+  {
+   "graine": 1,
+   "points": 1979,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 7,
+     "rang": 11,
+     "tresorerie": 117
+    },
+    {
+     "annee": 2028,
+     "points": 75,
+     "rang": 8,
+     "tresorerie": 95
+    },
+    {
+     "annee": 2029,
+     "points": 114,
+     "rang": 8,
+     "tresorerie": 143
+    },
+    {
+     "annee": 2030,
+     "points": 192,
+     "rang": 5,
+     "tresorerie": 192
+    },
+    {
+     "annee": 2031,
+     "points": 336,
+     "rang": 1,
+     "tresorerie": 235
+    },
+    {
+     "annee": 2032,
+     "points": 289,
+     "rang": 4,
+     "tresorerie": 280
+    },
+    {
+     "annee": 2033,
+     "points": 259,
+     "rang": 4,
+     "tresorerie": 253
+    },
+    {
+     "annee": 2034,
+     "points": 200,
+     "rang": 4,
+     "tresorerie": 216
+    },
+    {
+     "annee": 2035,
+     "points": 267,
+     "rang": 3,
+     "tresorerie": 200
+    },
+    {
+     "annee": 2036,
+     "points": 240,
+     "rang": 3,
+     "tresorerie": 159
+    }
+   ],
+   "conception": 169,
+   "recherche": 147,
+   "depenseConceptionMEUR": 202,
+   "installations": 6,
+   "fabrications": 83,
+   "licencie": 0
+  },
+  {
+   "graine": 2,
+   "points": 1966,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 17,
+     "rang": 8,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2028,
+     "points": 54,
+     "rang": 8,
+     "tresorerie": 137
+    },
+    {
+     "annee": 2029,
+     "points": 50,
+     "rang": 10,
+     "tresorerie": 131
+    },
+    {
+     "annee": 2030,
+     "points": 42,
+     "rang": 11,
+     "tresorerie": 105
+    },
+    {
+     "annee": 2031,
+     "points": 291,
+     "rang": 2,
+     "tresorerie": 227
+    },
+    {
+     "annee": 2032,
+     "points": 378,
+     "rang": 2,
+     "tresorerie": 268
+    },
+    {
+     "annee": 2033,
+     "points": 270,
+     "rang": 4,
+     "tresorerie": 274
+    },
+    {
+     "annee": 2034,
+     "points": 363,
+     "rang": 2,
+     "tresorerie": 279
+    },
+    {
+     "annee": 2035,
+     "points": 237,
+     "rang": 6,
+     "tresorerie": 265
+    },
+    {
+     "annee": 2036,
+     "points": 264,
+     "rang": 4,
+     "tresorerie": 206
+    }
+   ],
+   "conception": 178,
+   "recherche": 127,
+   "depenseConceptionMEUR": 208,
+   "installations": 6,
+   "fabrications": 56,
+   "licencie": 0
+  },
+  {
+   "graine": 3,
+   "points": 2624,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 85
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 8,
+     "tresorerie": 69
+    },
+    {
+     "annee": 2029,
+     "points": 162,
+     "rang": 6,
+     "tresorerie": 143
+    },
+    {
+     "annee": 2030,
+     "points": 552,
+     "rang": 1,
+     "tresorerie": 210
+    },
+    {
+     "annee": 2031,
+     "points": 443,
+     "rang": 2,
+     "tresorerie": 276
+    },
+    {
+     "annee": 2032,
+     "points": 428,
+     "rang": 2,
+     "tresorerie": 325
+    },
+    {
+     "annee": 2033,
+     "points": 274,
+     "rang": 3,
+     "tresorerie": 282
+    },
+    {
+     "annee": 2034,
+     "points": 418,
+     "rang": 1,
+     "tresorerie": 280
+    },
+    {
+     "annee": 2035,
+     "points": 239,
+     "rang": 3,
+     "tresorerie": 247
+    },
+    {
+     "annee": 2036,
+     "points": 91,
+     "rang": 7,
+     "tresorerie": 219
+    }
+   ],
+   "conception": 225,
+   "recherche": 129,
+   "depenseConceptionMEUR": 269,
+   "installations": 6,
+   "fabrications": 77,
+   "licencie": 0
+  },
+  {
+   "graine": 4,
+   "points": 849,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 11,
+     "rang": 8,
+     "tresorerie": 127
+    },
+    {
+     "annee": 2028,
+     "points": 5,
+     "rang": 10,
+     "tresorerie": 109
+    },
+    {
+     "annee": 2029,
+     "points": 42,
+     "rang": 9,
+     "tresorerie": 113
+    },
+    {
+     "annee": 2030,
+     "points": 10,
+     "rang": 11,
+     "tresorerie": 46
+    },
+    {
+     "annee": 2031,
+     "points": 30,
+     "rang": 10,
+     "tresorerie": 51
+    },
+    {
+     "annee": 2032,
+     "points": 30,
+     "rang": 10,
+     "tresorerie": 49
+    },
+    {
+     "annee": 2033,
+     "points": 102,
+     "rang": 8,
+     "tresorerie": 83
+    },
+    {
+     "annee": 2034,
+     "points": 105,
+     "rang": 9,
+     "tresorerie": 91
+    },
+    {
+     "annee": 2035,
+     "points": 263,
+     "rang": 3,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2036,
+     "points": 251,
+     "rang": 5,
+     "tresorerie": 239
+    }
+   ],
+   "conception": 94,
+   "recherche": 125,
+   "depenseConceptionMEUR": 121,
+   "installations": 7,
+   "fabrications": 52,
+   "licencie": 0
+  },
+  {
+   "graine": 5,
+   "points": 1794,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 23,
+     "rang": 7,
+     "tresorerie": 133
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 11,
+     "tresorerie": 79
+    },
+    {
+     "annee": 2029,
+     "points": 115,
+     "rang": 8,
+     "tresorerie": 79
+    },
+    {
+     "annee": 2030,
+     "points": 67,
+     "rang": 9,
+     "tresorerie": 151
+    },
+    {
+     "annee": 2031,
+     "points": 181,
+     "rang": 5,
+     "tresorerie": 188
+    },
+    {
+     "annee": 2032,
+     "points": 122,
+     "rang": 7,
+     "tresorerie": 188
+    },
+    {
+     "annee": 2033,
+     "points": 299,
+     "rang": 3,
+     "tresorerie": 201
+    },
+    {
+     "annee": 2034,
+     "points": 265,
+     "rang": 2,
+     "tresorerie": 218
+    },
+    {
+     "annee": 2035,
+     "points": 457,
+     "rang": 1,
+     "tresorerie": 300
+    },
+    {
+     "annee": 2036,
+     "points": 250,
+     "rang": 3,
+     "tresorerie": 284
+    }
+   ],
+   "conception": 165,
+   "recherche": 140,
+   "depenseConceptionMEUR": 200,
+   "installations": 7,
+   "fabrications": 76,
+   "licencie": 0
+  },
+  {
+   "graine": 6,
+   "points": 945,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 3,
+     "rang": 11,
+     "tresorerie": 102
+    },
+    {
+     "annee": 2028,
+     "points": 7,
+     "rang": 10,
+     "tresorerie": 71
+    },
+    {
+     "annee": 2029,
+     "points": 26,
+     "rang": 8,
+     "tresorerie": 28
+    },
+    {
+     "annee": 2030,
+     "points": 61,
+     "rang": 10,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2031,
+     "points": 236,
+     "rang": 3,
+     "tresorerie": 270
+    },
+    {
+     "annee": 2032,
+     "points": 199,
+     "rang": 5,
+     "tresorerie": 289
+    },
+    {
+     "annee": 2033,
+     "points": 199,
+     "rang": 6,
+     "tresorerie": 249
+    },
+    {
+     "annee": 2034,
+     "points": 105,
+     "rang": 7,
+     "tresorerie": 218
+    },
+    {
+     "annee": 2035,
+     "points": 66,
+     "rang": 10,
+     "tresorerie": 141
+    },
+    {
+     "annee": 2036,
+     "points": 43,
+     "rang": 9,
+     "tresorerie": 105
+    }
+   ],
+   "conception": 130,
+   "recherche": 141,
+   "depenseConceptionMEUR": 153,
+   "installations": 8,
+   "fabrications": 72,
+   "licencie": 0
+  },
+  {
+   "graine": 7,
+   "points": 698,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 7,
+     "rang": 11,
+     "tresorerie": 131
+    },
+    {
+     "annee": 2028,
+     "points": 35,
+     "rang": 9,
+     "tresorerie": 97
+    },
+    {
+     "annee": 2029,
+     "points": 42,
+     "rang": 9,
+     "tresorerie": 110
+    },
+    {
+     "annee": 2030,
+     "points": 23,
+     "rang": 10,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2031,
+     "points": 83,
+     "rang": 9,
+     "tresorerie": 123
+    },
+    {
+     "annee": 2032,
+     "points": 183,
+     "rang": 6,
+     "tresorerie": 153
+    },
+    {
+     "annee": 2033,
+     "points": 94,
+     "rang": 9,
+     "tresorerie": 225
+    },
+    {
+     "annee": 2034,
+     "points": 68,
+     "rang": 9,
+     "tresorerie": 226
+    },
+    {
+     "annee": 2035,
+     "points": 76,
+     "rang": 7,
+     "tresorerie": 230
+    },
+    {
+     "annee": 2036,
+     "points": 87,
+     "rang": 7,
+     "tresorerie": 335
+    }
+   ],
+   "conception": 101,
+   "recherche": 159,
+   "depenseConceptionMEUR": 121,
+   "installations": 6,
+   "fabrications": 71,
+   "licencie": 0
+  },
+  {
+   "graine": 8,
+   "points": 1248,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 3,
+     "rang": 11,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2028,
+     "points": 34,
+     "rang": 9,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2029,
+     "points": 49,
+     "rang": 9,
+     "tresorerie": 120
+    },
+    {
+     "annee": 2030,
+     "points": 52,
+     "rang": 10,
+     "tresorerie": 149
+    },
+    {
+     "annee": 2031,
+     "points": 41,
+     "rang": 9,
+     "tresorerie": 133
+    },
+    {
+     "annee": 2032,
+     "points": 133,
+     "rang": 7,
+     "tresorerie": 196
+    },
+    {
+     "annee": 2033,
+     "points": 286,
+     "rang": 3,
+     "tresorerie": 364
+    },
+    {
+     "annee": 2034,
+     "points": 215,
+     "rang": 5,
+     "tresorerie": 284
+    },
+    {
+     "annee": 2035,
+     "points": 347,
+     "rang": 2,
+     "tresorerie": 232
+    },
+    {
+     "annee": 2036,
+     "points": 88,
+     "rang": 6,
+     "tresorerie": 282
+    }
+   ],
+   "conception": 135,
+   "recherche": 143,
+   "depenseConceptionMEUR": 157,
+   "installations": 6,
+   "fabrications": 70,
+   "licencie": 0
+  },
+  {
+   "graine": 9,
+   "points": 2012,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 9,
+     "rang": 10,
+     "tresorerie": 120
+    },
+    {
+     "annee": 2028,
+     "points": 41,
+     "rang": 8,
+     "tresorerie": 96
+    },
+    {
+     "annee": 2029,
+     "points": 50,
+     "rang": 8,
+     "tresorerie": 140
+    },
+    {
+     "annee": 2030,
+     "points": 156,
+     "rang": 9,
+     "tresorerie": 184
+    },
+    {
+     "annee": 2031,
+     "points": 458,
+     "rang": 1,
+     "tresorerie": 258
+    },
+    {
+     "annee": 2032,
+     "points": 305,
+     "rang": 4,
+     "tresorerie": 265
+    },
+    {
+     "annee": 2033,
+     "points": 413,
+     "rang": 2,
+     "tresorerie": 217
+    },
+    {
+     "annee": 2034,
+     "points": 513,
+     "rang": 1,
+     "tresorerie": 207
+    },
+    {
+     "annee": 2035,
+     "points": 56,
+     "rang": 10,
+     "tresorerie": 204
+    },
+    {
+     "annee": 2036,
+     "points": 11,
+     "rang": 11,
+     "tresorerie": 87
+    }
+   ],
+   "conception": 160,
+   "recherche": 158,
+   "depenseConceptionMEUR": 201,
+   "installations": 7,
+   "fabrications": 73,
+   "licencie": 0
+  },
+  {
+   "graine": 10,
+   "points": 2446,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 12,
+     "rang": 10,
+     "tresorerie": 96
+    },
+    {
+     "annee": 2028,
+     "points": 91,
+     "rang": 6,
+     "tresorerie": 96
+    },
+    {
+     "annee": 2029,
+     "points": 134,
+     "rang": 7,
+     "tresorerie": 183
+    },
+    {
+     "annee": 2030,
+     "points": 226,
+     "rang": 4,
+     "tresorerie": 248
+    },
+    {
+     "annee": 2031,
+     "points": 301,
+     "rang": 3,
+     "tresorerie": 214
+    },
+    {
+     "annee": 2032,
+     "points": 478,
+     "rang": 1,
+     "tresorerie": 243
+    },
+    {
+     "annee": 2033,
+     "points": 293,
+     "rang": 3,
+     "tresorerie": 233
+    },
+    {
+     "annee": 2034,
+     "points": 329,
+     "rang": 2,
+     "tresorerie": 208
+    },
+    {
+     "annee": 2035,
+     "points": 420,
+     "rang": 1,
+     "tresorerie": 141
+    },
+    {
+     "annee": 2036,
+     "points": 162,
+     "rang": 6,
+     "tresorerie": 206
+    }
+   ],
+   "conception": 215,
+   "recherche": 113,
+   "depenseConceptionMEUR": 253,
+   "installations": 5,
+   "fabrications": 85,
+   "licencie": 0
+  },
+  {
+   "graine": 11,
+   "points": 1403,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 10,
+     "tresorerie": 89
+    },
+    {
+     "annee": 2028,
+     "points": 10,
+     "rang": 10,
+     "tresorerie": 73
+    },
+    {
+     "annee": 2029,
+     "points": 22,
+     "rang": 9,
+     "tresorerie": 54
+    },
+    {
+     "annee": 2030,
+     "points": 80,
+     "rang": 9,
+     "tresorerie": 140
+    },
+    {
+     "annee": 2031,
+     "points": 33,
+     "rang": 10,
+     "tresorerie": 257
+    },
+    {
+     "annee": 2032,
+     "points": 81,
+     "rang": 10,
+     "tresorerie": 175
+    },
+    {
+     "annee": 2033,
+     "points": 190,
+     "rang": 6,
+     "tresorerie": 181
+    },
+    {
+     "annee": 2034,
+     "points": 409,
+     "rang": 1,
+     "tresorerie": 295
+    },
+    {
+     "annee": 2035,
+     "points": 298,
+     "rang": 4,
+     "tresorerie": 334
+    },
+    {
+     "annee": 2036,
+     "points": 276,
+     "rang": 4,
+     "tresorerie": 337
+    }
+   ],
+   "conception": 125,
+   "recherche": 161,
+   "depenseConceptionMEUR": 163,
+   "installations": 7,
+   "fabrications": 71,
+   "licencie": 0
+  },
+  {
+   "graine": 12,
+   "points": 2380,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 2,
+     "rang": 11,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2028,
+     "points": 20,
+     "rang": 8,
+     "tresorerie": 74
+    },
+    {
+     "annee": 2029,
+     "points": 73,
+     "rang": 6,
+     "tresorerie": 88
+    },
+    {
+     "annee": 2030,
+     "points": 116,
+     "rang": 7,
+     "tresorerie": 153
+    },
+    {
+     "annee": 2031,
+     "points": 223,
+     "rang": 5,
+     "tresorerie": 188
+    },
+    {
+     "annee": 2032,
+     "points": 429,
+     "rang": 2,
+     "tresorerie": 240
+    },
+    {
+     "annee": 2033,
+     "points": 371,
+     "rang": 1,
+     "tresorerie": 236
+    },
+    {
+     "annee": 2034,
+     "points": 354,
+     "rang": 2,
+     "tresorerie": 247
+    },
+    {
+     "annee": 2035,
+     "points": 360,
+     "rang": 2,
+     "tresorerie": 264
+    },
+    {
+     "annee": 2036,
+     "points": 432,
+     "rang": 1,
+     "tresorerie": 290
+    }
+   ],
+   "conception": 191,
+   "recherche": 129,
+   "depenseConceptionMEUR": 227,
+   "installations": 6,
+   "fabrications": 84,
+   "licencie": 0
+  }
+ ],
+ "sansRecherche": [
+  {
+   "graine": 1,
+   "points": 1155,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 13,
+     "rang": 10,
+     "tresorerie": 133
+    },
+    {
+     "annee": 2028,
+     "points": 66,
+     "rang": 7,
+     "tresorerie": 98
+    },
+    {
+     "annee": 2029,
+     "points": 46,
+     "rang": 9,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2030,
+     "points": 123,
+     "rang": 6,
+     "tresorerie": 139
+    },
+    {
+     "annee": 2031,
+     "points": 190,
+     "rang": 5,
+     "tresorerie": 282
+    },
+    {
+     "annee": 2032,
+     "points": 248,
+     "rang": 2,
+     "tresorerie": 299
+    },
+    {
+     "annee": 2033,
+     "points": 149,
+     "rang": 7,
+     "tresorerie": 341
+    },
+    {
+     "annee": 2034,
+     "points": 94,
+     "rang": 7,
+     "tresorerie": 222
+    },
+    {
+     "annee": 2035,
+     "points": 187,
+     "rang": 6,
+     "tresorerie": 158
+    },
+    {
+     "annee": 2036,
+     "points": 39,
+     "rang": 9,
+     "tresorerie": 191
+    }
+   ],
+   "conception": 359,
+   "recherche": 0,
+   "depenseConceptionMEUR": 434,
+   "installations": 6,
+   "fabrications": 117,
+   "licencie": 0
+  },
+  {
+   "graine": 2,
+   "points": 930,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 13,
+     "rang": 10,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2028,
+     "points": 51,
+     "rang": 7,
+     "tresorerie": 107
+    },
+    {
+     "annee": 2029,
+     "points": 24,
+     "rang": 10,
+     "tresorerie": 123
+    },
+    {
+     "annee": 2030,
+     "points": 31,
+     "rang": 11,
+     "tresorerie": 82
+    },
+    {
+     "annee": 2031,
+     "points": 91,
+     "rang": 9,
+     "tresorerie": 139
+    },
+    {
+     "annee": 2032,
+     "points": 106,
+     "rang": 8,
+     "tresorerie": 247
+    },
+    {
+     "annee": 2033,
+     "points": 184,
+     "rang": 6,
+     "tresorerie": 352
+    },
+    {
+     "annee": 2034,
+     "points": 160,
+     "rang": 5,
+     "tresorerie": 440
+    },
+    {
+     "annee": 2035,
+     "points": 252,
+     "rang": 5,
+     "tresorerie": 557
+    },
+    {
+     "annee": 2036,
+     "points": 18,
+     "rang": 8,
+     "tresorerie": 582
+    }
+   ],
+   "conception": 334,
+   "recherche": 0,
+   "depenseConceptionMEUR": 406,
+   "installations": 6,
+   "fabrications": 96,
+   "licencie": 0
+  },
+  {
+   "graine": 3,
+   "points": 1019,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 93
+    },
+    {
+     "annee": 2028,
+     "points": 22,
+     "rang": 7,
+     "tresorerie": 73
+    },
+    {
+     "annee": 2029,
+     "points": 197,
+     "rang": 6,
+     "tresorerie": 170
+    },
+    {
+     "annee": 2030,
+     "points": 82,
+     "rang": 8,
+     "tresorerie": 233
+    },
+    {
+     "annee": 2031,
+     "points": 32,
+     "rang": 8,
+     "tresorerie": 197
+    },
+    {
+     "annee": 2032,
+     "points": 177,
+     "rang": 5,
+     "tresorerie": 237
+    },
+    {
+     "annee": 2033,
+     "points": 289,
+     "rang": 3,
+     "tresorerie": 188
+    },
+    {
+     "annee": 2034,
+     "points": 100,
+     "rang": 7,
+     "tresorerie": 236
+    },
+    {
+     "annee": 2035,
+     "points": 109,
+     "rang": 7,
+     "tresorerie": 153
+    },
+    {
+     "annee": 2036,
+     "points": 6,
+     "rang": 10,
+     "tresorerie": 123
+    }
+   ],
+   "conception": 386,
+   "recherche": 0,
+   "depenseConceptionMEUR": 468,
+   "installations": 6,
+   "fabrications": 97,
+   "licencie": 0
+  },
+  {
+   "graine": 4,
+   "points": 1162,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 19,
+     "rang": 7,
+     "tresorerie": 140
+    },
+    {
+     "annee": 2028,
+     "points": 3,
+     "rang": 10,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2029,
+     "points": 45,
+     "rang": 10,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2030,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 33
+    },
+    {
+     "annee": 2031,
+     "points": 172,
+     "rang": 6,
+     "tresorerie": 54
+    },
+    {
+     "annee": 2032,
+     "points": 164,
+     "rang": 6,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2033,
+     "points": 258,
+     "rang": 4,
+     "tresorerie": 150
+    },
+    {
+     "annee": 2034,
+     "points": 191,
+     "rang": 5,
+     "tresorerie": 145
+    },
+    {
+     "annee": 2035,
+     "points": 139,
+     "rang": 9,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2036,
+     "points": 171,
+     "rang": 5,
+     "tresorerie": 217
+    }
+   ],
+   "conception": 309,
+   "recherche": 0,
+   "depenseConceptionMEUR": 375,
+   "installations": 7,
+   "fabrications": 108,
+   "licencie": 0
+  },
+  {
+   "graine": 5,
+   "points": 772,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 28,
+     "rang": 7,
+     "tresorerie": 148
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 10,
+     "tresorerie": 88
+    },
+    {
+     "annee": 2029,
+     "points": 59,
+     "rang": 8,
+     "tresorerie": 87
+    },
+    {
+     "annee": 2030,
+     "points": 29,
+     "rang": 10,
+     "tresorerie": 151
+    },
+    {
+     "annee": 2031,
+     "points": 192,
+     "rang": 5,
+     "tresorerie": 158
+    },
+    {
+     "annee": 2032,
+     "points": 93,
+     "rang": 8,
+     "tresorerie": 177
+    },
+    {
+     "annee": 2033,
+     "points": 180,
+     "rang": 6,
+     "tresorerie": 230
+    },
+    {
+     "annee": 2034,
+     "points": 48,
+     "rang": 10,
+     "tresorerie": 174
+    },
+    {
+     "annee": 2035,
+     "points": 84,
+     "rang": 8,
+     "tresorerie": 191
+    },
+    {
+     "annee": 2036,
+     "points": 44,
+     "rang": 10,
+     "tresorerie": 234
+    }
+   ],
+   "conception": 368,
+   "recherche": 0,
+   "depenseConceptionMEUR": 436,
+   "installations": 7,
+   "fabrications": 106,
+   "licencie": 0
+  },
+  {
+   "graine": 6,
+   "points": 464,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 26,
+     "rang": 7,
+     "tresorerie": 136
+    },
+    {
+     "annee": 2028,
+     "points": 29,
+     "rang": 8,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2029,
+     "points": 16,
+     "rang": 9,
+     "tresorerie": 27
+    },
+    {
+     "annee": 2030,
+     "points": 55,
+     "rang": 10,
+     "tresorerie": 48
+    },
+    {
+     "annee": 2031,
+     "points": 145,
+     "rang": 6,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2032,
+     "points": 39,
+     "rang": 10,
+     "tresorerie": 187
+    },
+    {
+     "annee": 2033,
+     "points": 91,
+     "rang": 9,
+     "tresorerie": 197
+    },
+    {
+     "annee": 2034,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 271
+    },
+    {
+     "annee": 2035,
+     "points": 38,
+     "rang": 11,
+     "tresorerie": 250
+    },
+    {
+     "annee": 2036,
+     "points": 13,
+     "rang": 11,
+     "tresorerie": 221
+    }
+   ],
+   "conception": 262,
+   "recherche": 34,
+   "depenseConceptionMEUR": 310,
+   "installations": 7,
+   "fabrications": 93,
+   "licencie": 1
+  },
+  {
+   "graine": 7,
+   "points": 769,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 141
+    },
+    {
+     "annee": 2028,
+     "points": 11,
+     "rang": 9,
+     "tresorerie": 58
+    },
+    {
+     "annee": 2029,
+     "points": 44,
+     "rang": 9,
+     "tresorerie": 61
+    },
+    {
+     "annee": 2030,
+     "points": 91,
+     "rang": 9,
+     "tresorerie": 83
+    },
+    {
+     "annee": 2031,
+     "points": 92,
+     "rang": 9,
+     "tresorerie": 95
+    },
+    {
+     "annee": 2032,
+     "points": 85,
+     "rang": 11,
+     "tresorerie": 102
+    },
+    {
+     "annee": 2033,
+     "points": 116,
+     "rang": 8,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2034,
+     "points": 125,
+     "rang": 8,
+     "tresorerie": 213
+    },
+    {
+     "annee": 2035,
+     "points": 86,
+     "rang": 8,
+     "tresorerie": 224
+    },
+    {
+     "annee": 2036,
+     "points": 118,
+     "rang": 7,
+     "tresorerie": 307
+    }
+   ],
+   "conception": 333,
+   "recherche": 0,
+   "depenseConceptionMEUR": 400,
+   "installations": 6,
+   "fabrications": 113,
+   "licencie": 0
+  },
+  {
+   "graine": 8,
+   "points": 772,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 11,
+     "rang": 10,
+     "tresorerie": 108
+    },
+    {
+     "annee": 2028,
+     "points": 64,
+     "rang": 7,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2029,
+     "points": 63,
+     "rang": 8,
+     "tresorerie": 166
+    },
+    {
+     "annee": 2030,
+     "points": 10,
+     "rang": 11,
+     "tresorerie": 210
+    },
+    {
+     "annee": 2031,
+     "points": 43,
+     "rang": 10,
+     "tresorerie": 137
+    },
+    {
+     "annee": 2032,
+     "points": 126,
+     "rang": 8,
+     "tresorerie": 182
+    },
+    {
+     "annee": 2033,
+     "points": 198,
+     "rang": 5,
+     "tresorerie": 268
+    },
+    {
+     "annee": 2034,
+     "points": 78,
+     "rang": 9,
+     "tresorerie": 216
+    },
+    {
+     "annee": 2035,
+     "points": 97,
+     "rang": 7,
+     "tresorerie": 147
+    },
+    {
+     "annee": 2036,
+     "points": 82,
+     "rang": 9,
+     "tresorerie": 194
+    }
+   ],
+   "conception": 324,
+   "recherche": 0,
+   "depenseConceptionMEUR": 398,
+   "installations": 6,
+   "fabrications": 112,
+   "licencie": 0
+  },
+  {
+   "graine": 9,
+   "points": 1708,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 21,
+     "rang": 8,
+     "tresorerie": 128
+    },
+    {
+     "annee": 2028,
+     "points": 55,
+     "rang": 8,
+     "tresorerie": 122
+    },
+    {
+     "annee": 2029,
+     "points": 65,
+     "rang": 8,
+     "tresorerie": 128
+    },
+    {
+     "annee": 2030,
+     "points": 10,
+     "rang": 10,
+     "tresorerie": 151
+    },
+    {
+     "annee": 2031,
+     "points": 121,
+     "rang": 9,
+     "tresorerie": 175
+    },
+    {
+     "annee": 2032,
+     "points": 274,
+     "rang": 3,
+     "tresorerie": 155
+    },
+    {
+     "annee": 2033,
+     "points": 322,
+     "rang": 2,
+     "tresorerie": 197
+    },
+    {
+     "annee": 2034,
+     "points": 177,
+     "rang": 6,
+     "tresorerie": 220
+    },
+    {
+     "annee": 2035,
+     "points": 414,
+     "rang": 1,
+     "tresorerie": 193
+    },
+    {
+     "annee": 2036,
+     "points": 249,
+     "rang": 4,
+     "tresorerie": 210
+    }
+   ],
+   "conception": 354,
+   "recherche": 0,
+   "depenseConceptionMEUR": 435,
+   "installations": 7,
+   "fabrications": 98,
+   "licencie": 0
+  },
+  {
+   "graine": 10,
+   "points": 2318,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 7,
+     "rang": 10,
+     "tresorerie": 96
+    },
+    {
+     "annee": 2028,
+     "points": 85,
+     "rang": 6,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2029,
+     "points": 186,
+     "rang": 6,
+     "tresorerie": 172
+    },
+    {
+     "annee": 2030,
+     "points": 53,
+     "rang": 10,
+     "tresorerie": 220
+    },
+    {
+     "annee": 2031,
+     "points": 342,
+     "rang": 2,
+     "tresorerie": 147
+    },
+    {
+     "annee": 2032,
+     "points": 172,
+     "rang": 7,
+     "tresorerie": 241
+    },
+    {
+     "annee": 2033,
+     "points": 296,
+     "rang": 4,
+     "tresorerie": 142
+    },
+    {
+     "annee": 2034,
+     "points": 413,
+     "rang": 3,
+     "tresorerie": 137
+    },
+    {
+     "annee": 2035,
+     "points": 361,
+     "rang": 2,
+     "tresorerie": 108
+    },
+    {
+     "annee": 2036,
+     "points": 403,
+     "rang": 2,
+     "tresorerie": 212
+    }
+   ],
+   "conception": 359,
+   "recherche": 0,
+   "depenseConceptionMEUR": 432,
+   "installations": 5,
+   "fabrications": 111,
+   "licencie": 0
+  },
+  {
+   "graine": 11,
+   "points": 518,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 14,
+     "rang": 8,
+     "tresorerie": 96
+    },
+    {
+     "annee": 2028,
+     "points": 16,
+     "rang": 10,
+     "tresorerie": 65
+    },
+    {
+     "annee": 2029,
+     "points": 6,
+     "rang": 11,
+     "tresorerie": 57
+    },
+    {
+     "annee": 2030,
+     "points": 35,
+     "rang": 10,
+     "tresorerie": 56
+    },
+    {
+     "annee": 2031,
+     "points": 3,
+     "rang": 11,
+     "tresorerie": 178
+    },
+    {
+     "annee": 2032,
+     "points": 31,
+     "rang": 11,
+     "tresorerie": 188
+    },
+    {
+     "annee": 2033,
+     "points": 49,
+     "rang": 9,
+     "tresorerie": 154
+    },
+    {
+     "annee": 2034,
+     "points": 206,
+     "rang": 6,
+     "tresorerie": 293
+    },
+    {
+     "annee": 2035,
+     "points": 59,
+     "rang": 8,
+     "tresorerie": 234
+    },
+    {
+     "annee": 2036,
+     "points": 99,
+     "rang": 7,
+     "tresorerie": 226
+    }
+   ],
+   "conception": 364,
+   "recherche": 0,
+   "depenseConceptionMEUR": 446,
+   "installations": 7,
+   "fabrications": 102,
+   "licencie": 0
+  },
+  {
+   "graine": 12,
+   "points": 813,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 11,
+     "rang": 9,
+     "tresorerie": 128
+    },
+    {
+     "annee": 2028,
+     "points": 22,
+     "rang": 8,
+     "tresorerie": 72
+    },
+    {
+     "annee": 2029,
+     "points": 60,
+     "rang": 7,
+     "tresorerie": 74
+    },
+    {
+     "annee": 2030,
+     "points": 38,
+     "rang": 9,
+     "tresorerie": 117
+    },
+    {
+     "annee": 2031,
+     "points": 202,
+     "rang": 6,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2032,
+     "points": 98,
+     "rang": 8,
+     "tresorerie": 222
+    },
+    {
+     "annee": 2033,
+     "points": 125,
+     "rang": 9,
+     "tresorerie": 140
+    },
+    {
+     "annee": 2034,
+     "points": 130,
+     "rang": 7,
+     "tresorerie": 143
+    },
+    {
+     "annee": 2035,
+     "points": 126,
+     "rang": 5,
+     "tresorerie": 179
+    },
+    {
+     "annee": 2036,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 129
+    }
+   ],
+   "conception": 342,
+   "recherche": 0,
+   "depenseConceptionMEUR": 421,
+   "installations": 6,
+   "fabrications": 102,
+   "licencie": 0
+  }
+ ],
+ "sansRythme": [
+  {
+   "graine": 1,
+   "points": 1244,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 10,
+     "rang": 10,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2028,
+     "points": 69,
+     "rang": 7,
+     "tresorerie": 102
+    },
+    {
+     "annee": 2029,
+     "points": 68,
+     "rang": 7,
+     "tresorerie": 150
+    },
+    {
+     "annee": 2030,
+     "points": 97,
+     "rang": 8,
+     "tresorerie": 195
+    },
+    {
+     "annee": 2031,
+     "points": 222,
+     "rang": 5,
+     "tresorerie": 294
+    },
+    {
+     "annee": 2032,
+     "points": 188,
+     "rang": 6,
+     "tresorerie": 259
+    },
+    {
+     "annee": 2033,
+     "points": 171,
+     "rang": 7,
+     "tresorerie": 221
+    },
+    {
+     "annee": 2034,
+     "points": 104,
+     "rang": 8,
+     "tresorerie": 189
+    },
+    {
+     "annee": 2035,
+     "points": 194,
+     "rang": 4,
+     "tresorerie": 257
+    },
+    {
+     "annee": 2036,
+     "points": 121,
+     "rang": 8,
+     "tresorerie": 111
+    }
+   ],
+   "conception": 127,
+   "recherche": 186,
+   "depenseConceptionMEUR": 153,
+   "installations": 6,
+   "fabrications": 69,
+   "licencie": 0
+  },
+  {
+   "graine": 2,
+   "points": 2028,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 12,
+     "rang": 9,
+     "tresorerie": 117
+    },
+    {
+     "annee": 2028,
+     "points": 11,
+     "rang": 9,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2029,
+     "points": 39,
+     "rang": 9,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2030,
+     "points": 15,
+     "rang": 11,
+     "tresorerie": 79
+    },
+    {
+     "annee": 2031,
+     "points": 224,
+     "rang": 3,
+     "tresorerie": 184
+    },
+    {
+     "annee": 2032,
+     "points": 342,
+     "rang": 1,
+     "tresorerie": 332
+    },
+    {
+     "annee": 2033,
+     "points": 433,
+     "rang": 1,
+     "tresorerie": 488
+    },
+    {
+     "annee": 2034,
+     "points": 274,
+     "rang": 2,
+     "tresorerie": 550
+    },
+    {
+     "annee": 2035,
+     "points": 461,
+     "rang": 1,
+     "tresorerie": 626
+    },
+    {
+     "annee": 2036,
+     "points": 217,
+     "rang": 5,
+     "tresorerie": 694
+    }
+   ],
+   "conception": 176,
+   "recherche": 137,
+   "depenseConceptionMEUR": 213,
+   "installations": 6,
+   "fabrications": 56,
+   "licencie": 0
+  },
+  {
+   "graine": 3,
+   "points": 2547,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 82
+    },
+    {
+     "annee": 2028,
+     "points": 12,
+     "rang": 8,
+     "tresorerie": 68
+    },
+    {
+     "annee": 2029,
+     "points": 164,
+     "rang": 6,
+     "tresorerie": 131
+    },
+    {
+     "annee": 2030,
+     "points": 437,
+     "rang": 2,
+     "tresorerie": 185
+    },
+    {
+     "annee": 2031,
+     "points": 526,
+     "rang": 1,
+     "tresorerie": 253
+    },
+    {
+     "annee": 2032,
+     "points": 491,
+     "rang": 2,
+     "tresorerie": 283
+    },
+    {
+     "annee": 2033,
+     "points": 251,
+     "rang": 4,
+     "tresorerie": 248
+    },
+    {
+     "annee": 2034,
+     "points": 329,
+     "rang": 2,
+     "tresorerie": 225
+    },
+    {
+     "annee": 2035,
+     "points": 250,
+     "rang": 5,
+     "tresorerie": 219
+    },
+    {
+     "annee": 2036,
+     "points": 87,
+     "rang": 7,
+     "tresorerie": 162
+    }
+   ],
+   "conception": 206,
+   "recherche": 151,
+   "depenseConceptionMEUR": 249,
+   "installations": 6,
+   "fabrications": 77,
+   "licencie": 0
+  },
+  {
+   "graine": 4,
+   "points": 1523,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 7,
+     "rang": 10,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2028,
+     "points": 2,
+     "rang": 10,
+     "tresorerie": 91
+    },
+    {
+     "annee": 2029,
+     "points": 86,
+     "rang": 8,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2030,
+     "points": 115,
+     "rang": 7,
+     "tresorerie": 71
+    },
+    {
+     "annee": 2031,
+     "points": 244,
+     "rang": 4,
+     "tresorerie": 148
+    },
+    {
+     "annee": 2032,
+     "points": 126,
+     "rang": 6,
+     "tresorerie": 157
+    },
+    {
+     "annee": 2033,
+     "points": 213,
+     "rang": 3,
+     "tresorerie": 231
+    },
+    {
+     "annee": 2034,
+     "points": 397,
+     "rang": 2,
+     "tresorerie": 192
+    },
+    {
+     "annee": 2035,
+     "points": 136,
+     "rang": 9,
+     "tresorerie": 172
+    },
+    {
+     "annee": 2036,
+     "points": 197,
+     "rang": 4,
+     "tresorerie": 183
+    }
+   ],
+   "conception": 153,
+   "recherche": 150,
+   "depenseConceptionMEUR": 183,
+   "installations": 7,
+   "fabrications": 80,
+   "licencie": 0
+  },
+  {
+   "graine": 5,
+   "points": 764,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 9,
+     "rang": 11,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2028,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 69
+    },
+    {
+     "annee": 2029,
+     "points": 59,
+     "rang": 8,
+     "tresorerie": 72
+    },
+    {
+     "annee": 2030,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 126
+    },
+    {
+     "annee": 2031,
+     "points": 97,
+     "rang": 8,
+     "tresorerie": 232
+    },
+    {
+     "annee": 2032,
+     "points": 51,
+     "rang": 11,
+     "tresorerie": 341
+    },
+    {
+     "annee": 2033,
+     "points": 81,
+     "rang": 9,
+     "tresorerie": 148
+    },
+    {
+     "annee": 2034,
+     "points": 115,
+     "rang": 10,
+     "tresorerie": 224
+    },
+    {
+     "annee": 2035,
+     "points": 199,
+     "rang": 4,
+     "tresorerie": 241
+    },
+    {
+     "annee": 2036,
+     "points": 143,
+     "rang": 9,
+     "tresorerie": 289
+    }
+   ],
+   "conception": 100,
+   "recherche": 191,
+   "depenseConceptionMEUR": 117,
+   "installations": 7,
+   "fabrications": 61,
+   "licencie": 0
+  },
+  {
+   "graine": 6,
+   "points": 719,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 10,
+     "tresorerie": 106
+    },
+    {
+     "annee": 2028,
+     "points": 12,
+     "rang": 10,
+     "tresorerie": 65
+    },
+    {
+     "annee": 2029,
+     "points": 17,
+     "rang": 10,
+     "tresorerie": 21
+    },
+    {
+     "annee": 2030,
+     "points": 27,
+     "rang": 11,
+     "tresorerie": 44
+    },
+    {
+     "annee": 2031,
+     "points": 48,
+     "rang": 10,
+     "tresorerie": 190
+    },
+    {
+     "annee": 2032,
+     "points": 74,
+     "rang": 8,
+     "tresorerie": 327
+    },
+    {
+     "annee": 2033,
+     "points": 60,
+     "rang": 11,
+     "tresorerie": 206
+    },
+    {
+     "annee": 2034,
+     "points": 175,
+     "rang": 4,
+     "tresorerie": 188
+    },
+    {
+     "annee": 2035,
+     "points": 137,
+     "rang": 7,
+     "tresorerie": 190
+    },
+    {
+     "annee": 2036,
+     "points": 165,
+     "rang": 6,
+     "tresorerie": 183
+    }
+   ],
+   "conception": 80,
+   "recherche": 179,
+   "depenseConceptionMEUR": 98,
+   "installations": 7,
+   "fabrications": 60,
+   "licencie": 0
+  },
+  {
+   "graine": 7,
+   "points": 958,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 124
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 9,
+     "tresorerie": 77
+    },
+    {
+     "annee": 2029,
+     "points": 49,
+     "rang": 10,
+     "tresorerie": 82
+    },
+    {
+     "annee": 2030,
+     "points": 137,
+     "rang": 7,
+     "tresorerie": 76
+    },
+    {
+     "annee": 2031,
+     "points": 110,
+     "rang": 9,
+     "tresorerie": 120
+    },
+    {
+     "annee": 2032,
+     "points": 111,
+     "rang": 8,
+     "tresorerie": 131
+    },
+    {
+     "annee": 2033,
+     "points": 60,
+     "rang": 10,
+     "tresorerie": 155
+    },
+    {
+     "annee": 2034,
+     "points": 131,
+     "rang": 8,
+     "tresorerie": 168
+    },
+    {
+     "annee": 2035,
+     "points": 154,
+     "rang": 7,
+     "tresorerie": 156
+    },
+    {
+     "annee": 2036,
+     "points": 189,
+     "rang": 6,
+     "tresorerie": 187
+    }
+   ],
+   "conception": 85,
+   "recherche": 190,
+   "depenseConceptionMEUR": 101,
+   "installations": 6,
+   "fabrications": 71,
+   "licencie": 0
+  },
+  {
+   "graine": 8,
+   "points": 1220,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 96
+    },
+    {
+     "annee": 2028,
+     "points": 39,
+     "rang": 8,
+     "tresorerie": 84
+    },
+    {
+     "annee": 2029,
+     "points": 47,
+     "rang": 8,
+     "tresorerie": 125
+    },
+    {
+     "annee": 2030,
+     "points": 61,
+     "rang": 10,
+     "tresorerie": 183
+    },
+    {
+     "annee": 2031,
+     "points": 151,
+     "rang": 7,
+     "tresorerie": 165
+    },
+    {
+     "annee": 2032,
+     "points": 141,
+     "rang": 7,
+     "tresorerie": 187
+    },
+    {
+     "annee": 2033,
+     "points": 173,
+     "rang": 6,
+     "tresorerie": 248
+    },
+    {
+     "annee": 2034,
+     "points": 367,
+     "rang": 2,
+     "tresorerie": 204
+    },
+    {
+     "annee": 2035,
+     "points": 233,
+     "rang": 5,
+     "tresorerie": 221
+    },
+    {
+     "annee": 2036,
+     "points": 8,
+     "rang": 10,
+     "tresorerie": 174
+    }
+   ],
+   "conception": 127,
+   "recherche": 150,
+   "depenseConceptionMEUR": 152,
+   "installations": 6,
+   "fabrications": 79,
+   "licencie": 0
+  },
+  {
+   "graine": 9,
+   "points": 1709,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 110
+    },
+    {
+     "annee": 2028,
+     "points": 20,
+     "rang": 9,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2029,
+     "points": 46,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2030,
+     "points": 110,
+     "rang": 8,
+     "tresorerie": 139
+    },
+    {
+     "annee": 2031,
+     "points": 449,
+     "rang": 1,
+     "tresorerie": 251
+    },
+    {
+     "annee": 2032,
+     "points": 195,
+     "rang": 4,
+     "tresorerie": 271
+    },
+    {
+     "annee": 2033,
+     "points": 109,
+     "rang": 7,
+     "tresorerie": 212
+    },
+    {
+     "annee": 2034,
+     "points": 351,
+     "rang": 2,
+     "tresorerie": 170
+    },
+    {
+     "annee": 2035,
+     "points": 247,
+     "rang": 3,
+     "tresorerie": 252
+    },
+    {
+     "annee": 2036,
+     "points": 182,
+     "rang": 7,
+     "tresorerie": 242
+    }
+   ],
+   "conception": 160,
+   "recherche": 173,
+   "depenseConceptionMEUR": 189,
+   "installations": 7,
+   "fabrications": 87,
+   "licencie": 0
+  },
+  {
+   "graine": 10,
+   "points": 1810,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 11,
+     "tresorerie": 84
+    },
+    {
+     "annee": 2028,
+     "points": 45,
+     "rang": 6,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2029,
+     "points": 57,
+     "rang": 8,
+     "tresorerie": 181
+    },
+    {
+     "annee": 2030,
+     "points": 110,
+     "rang": 7,
+     "tresorerie": 228
+    },
+    {
+     "annee": 2031,
+     "points": 139,
+     "rang": 5,
+     "tresorerie": 269
+    },
+    {
+     "annee": 2032,
+     "points": 467,
+     "rang": 1,
+     "tresorerie": 282
+    },
+    {
+     "annee": 2033,
+     "points": 321,
+     "rang": 3,
+     "tresorerie": 264
+    },
+    {
+     "annee": 2034,
+     "points": 171,
+     "rang": 5,
+     "tresorerie": 199
+    },
+    {
+     "annee": 2035,
+     "points": 339,
+     "rang": 3,
+     "tresorerie": 147
+    },
+    {
+     "annee": 2036,
+     "points": 157,
+     "rang": 6,
+     "tresorerie": 260
+    }
+   ],
+   "conception": 167,
+   "recherche": 162,
+   "depenseConceptionMEUR": 200,
+   "installations": 5,
+   "fabrications": 80,
+   "licencie": 0
+  },
+  {
+   "graine": 11,
+   "points": 613,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 85
+    },
+    {
+     "annee": 2028,
+     "points": 2,
+     "rang": 11,
+     "tresorerie": 63
+    },
+    {
+     "annee": 2029,
+     "points": 62,
+     "rang": 9,
+     "tresorerie": 77
+    },
+    {
+     "annee": 2030,
+     "points": 47,
+     "rang": 10,
+     "tresorerie": 135
+    },
+    {
+     "annee": 2031,
+     "points": 29,
+     "rang": 11,
+     "tresorerie": 242
+    },
+    {
+     "annee": 2032,
+     "points": 43,
+     "rang": 10,
+     "tresorerie": 156
+    },
+    {
+     "annee": 2033,
+     "points": 92,
+     "rang": 9,
+     "tresorerie": 177
+    },
+    {
+     "annee": 2034,
+     "points": 138,
+     "rang": 6,
+     "tresorerie": 296
+    },
+    {
+     "annee": 2035,
+     "points": 118,
+     "rang": 6,
+     "tresorerie": 274
+    },
+    {
+     "annee": 2036,
+     "points": 82,
+     "rang": 8,
+     "tresorerie": 266
+    }
+   ],
+   "conception": 102,
+   "recherche": 208,
+   "depenseConceptionMEUR": 112,
+   "installations": 7,
+   "fabrications": 55,
+   "licencie": 0
+  },
+  {
+   "graine": 12,
+   "points": 1481,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 2,
+     "rang": 11,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2028,
+     "points": 23,
+     "rang": 9,
+     "tresorerie": 74
+    },
+    {
+     "annee": 2029,
+     "points": 51,
+     "rang": 7,
+     "tresorerie": 68
+    },
+    {
+     "annee": 2030,
+     "points": 54,
+     "rang": 7,
+     "tresorerie": 129
+    },
+    {
+     "annee": 2031,
+     "points": 145,
+     "rang": 6,
+     "tresorerie": 132
+    },
+    {
+     "annee": 2032,
+     "points": 165,
+     "rang": 5,
+     "tresorerie": 236
+    },
+    {
+     "annee": 2033,
+     "points": 155,
+     "rang": 9,
+     "tresorerie": 170
+    },
+    {
+     "annee": 2034,
+     "points": 353,
+     "rang": 2,
+     "tresorerie": 169
+    },
+    {
+     "annee": 2035,
+     "points": 258,
+     "rang": 4,
+     "tresorerie": 236
+    },
+    {
+     "annee": 2036,
+     "points": 275,
+     "rang": 3,
+     "tresorerie": 206
+    }
+   ],
+   "conception": 137,
+   "recherche": 176,
+   "depenseConceptionMEUR": 171,
+   "installations": 6,
+   "fabrications": 73,
+   "licencie": 0
+  }
+ ],
+ "sansInstallations": [
+  {
+   "graine": 1,
+   "points": 2415,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 10,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2028,
+     "points": 51,
+     "rang": 8,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2029,
+     "points": 36,
+     "rang": 9,
+     "tresorerie": 103
+    },
+    {
+     "annee": 2030,
+     "points": 104,
+     "rang": 9,
+     "tresorerie": 110
+    },
+    {
+     "annee": 2031,
+     "points": 396,
+     "rang": 1,
+     "tresorerie": 194
+    },
+    {
+     "annee": 2032,
+     "points": 311,
+     "rang": 2,
+     "tresorerie": 249
+    },
+    {
+     "annee": 2033,
+     "points": 291,
+     "rang": 3,
+     "tresorerie": 277
+    },
+    {
+     "annee": 2034,
+     "points": 364,
+     "rang": 2,
+     "tresorerie": 268
+    },
+    {
+     "annee": 2035,
+     "points": 442,
+     "rang": 1,
+     "tresorerie": 279
+    },
+    {
+     "annee": 2036,
+     "points": 415,
+     "rang": 1,
+     "tresorerie": 352
+    }
+   ],
+   "conception": 187,
+   "recherche": 154,
+   "depenseConceptionMEUR": 230,
+   "installations": 0,
+   "fabrications": 75,
+   "licencie": 0
+  },
+  {
+   "graine": 2,
+   "points": 1620,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 13,
+     "rang": 11,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2028,
+     "points": 21,
+     "rang": 9,
+     "tresorerie": 102
+    },
+    {
+     "annee": 2029,
+     "points": 32,
+     "rang": 9,
+     "tresorerie": 103
+    },
+    {
+     "annee": 2030,
+     "points": 49,
+     "rang": 10,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2031,
+     "points": 313,
+     "rang": 2,
+     "tresorerie": 244
+    },
+    {
+     "annee": 2032,
+     "points": 387,
+     "rang": 1,
+     "tresorerie": 398
+    },
+    {
+     "annee": 2033,
+     "points": 269,
+     "rang": 3,
+     "tresorerie": 538
+    },
+    {
+     "annee": 2034,
+     "points": 128,
+     "rang": 6,
+     "tresorerie": 551
+    },
+    {
+     "annee": 2035,
+     "points": 232,
+     "rang": 5,
+     "tresorerie": 571
+    },
+    {
+     "annee": 2036,
+     "points": 176,
+     "rang": 7,
+     "tresorerie": 602
+    }
+   ],
+   "conception": 169,
+   "recherche": 127,
+   "depenseConceptionMEUR": 206,
+   "installations": 0,
+   "fabrications": 52,
+   "licencie": 0
+  },
+  {
+   "graine": 3,
+   "points": 2262,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 89
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 8,
+     "tresorerie": 90
+    },
+    {
+     "annee": 2029,
+     "points": 133,
+     "rang": 6,
+     "tresorerie": 161
+    },
+    {
+     "annee": 2030,
+     "points": 406,
+     "rang": 2,
+     "tresorerie": 240
+    },
+    {
+     "annee": 2031,
+     "points": 349,
+     "rang": 3,
+     "tresorerie": 295
+    },
+    {
+     "annee": 2032,
+     "points": 328,
+     "rang": 3,
+     "tresorerie": 304
+    },
+    {
+     "annee": 2033,
+     "points": 136,
+     "rang": 7,
+     "tresorerie": 253
+    },
+    {
+     "annee": 2034,
+     "points": 337,
+     "rang": 2,
+     "tresorerie": 218
+    },
+    {
+     "annee": 2035,
+     "points": 389,
+     "rang": 1,
+     "tresorerie": 199
+    },
+    {
+     "annee": 2036,
+     "points": 167,
+     "rang": 6,
+     "tresorerie": 233
+    }
+   ],
+   "conception": 214,
+   "recherche": 123,
+   "depenseConceptionMEUR": 260,
+   "installations": 0,
+   "fabrications": 72,
+   "licencie": 0
+  },
+  {
+   "graine": 4,
+   "points": 1697,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 13,
+     "rang": 8,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 8,
+     "tresorerie": 131
+    },
+    {
+     "annee": 2029,
+     "points": 46,
+     "rang": 8,
+     "tresorerie": 143
+    },
+    {
+     "annee": 2030,
+     "points": 197,
+     "rang": 4,
+     "tresorerie": 132
+    },
+    {
+     "annee": 2031,
+     "points": 383,
+     "rang": 2,
+     "tresorerie": 190
+    },
+    {
+     "annee": 2032,
+     "points": 244,
+     "rang": 4,
+     "tresorerie": 191
+    },
+    {
+     "annee": 2033,
+     "points": 232,
+     "rang": 3,
+     "tresorerie": 202
+    },
+    {
+     "annee": 2034,
+     "points": 191,
+     "rang": 6,
+     "tresorerie": 170
+    },
+    {
+     "annee": 2035,
+     "points": 142,
+     "rang": 5,
+     "tresorerie": 155
+    },
+    {
+     "annee": 2036,
+     "points": 232,
+     "rang": 6,
+     "tresorerie": 236
+    }
+   ],
+   "conception": 176,
+   "recherche": 120,
+   "depenseConceptionMEUR": 219,
+   "installations": 0,
+   "fabrications": 79,
+   "licencie": 0
+  },
+  {
+   "graine": 5,
+   "points": 1157,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 9,
+     "tresorerie": 125
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 10,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2029,
+     "points": 39,
+     "rang": 9,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2030,
+     "points": 33,
+     "rang": 10,
+     "tresorerie": 164
+    },
+    {
+     "annee": 2031,
+     "points": 138,
+     "rang": 8,
+     "tresorerie": 278
+    },
+    {
+     "annee": 2032,
+     "points": 164,
+     "rang": 7,
+     "tresorerie": 226
+    },
+    {
+     "annee": 2033,
+     "points": 222,
+     "rang": 5,
+     "tresorerie": 370
+    },
+    {
+     "annee": 2034,
+     "points": 161,
+     "rang": 7,
+     "tresorerie": 241
+    },
+    {
+     "annee": 2035,
+     "points": 229,
+     "rang": 3,
+     "tresorerie": 443
+    },
+    {
+     "annee": 2036,
+     "points": 152,
+     "rang": 6,
+     "tresorerie": 347
+    }
+   ],
+   "conception": 123,
+   "recherche": 186,
+   "depenseConceptionMEUR": 150,
+   "installations": 0,
+   "fabrications": 70,
+   "licencie": 0
+  },
+  {
+   "graine": 6,
+   "points": 524,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 111
+    },
+    {
+     "annee": 2028,
+     "points": 3,
+     "rang": 10,
+     "tresorerie": 77
+    },
+    {
+     "annee": 2029,
+     "points": 43,
+     "rang": 9,
+     "tresorerie": 33
+    },
+    {
+     "annee": 2030,
+     "points": 68,
+     "rang": 10,
+     "tresorerie": 52
+    },
+    {
+     "annee": 2031,
+     "points": 118,
+     "rang": 9,
+     "tresorerie": 210
+    },
+    {
+     "annee": 2032,
+     "points": 55,
+     "rang": 9,
+     "tresorerie": 348
+    },
+    {
+     "annee": 2033,
+     "points": 96,
+     "rang": 7,
+     "tresorerie": 209
+    },
+    {
+     "annee": 2034,
+     "points": 51,
+     "rang": 9,
+     "tresorerie": 240
+    },
+    {
+     "annee": 2035,
+     "points": 65,
+     "rang": 7,
+     "tresorerie": 140
+    },
+    {
+     "annee": 2036,
+     "points": 24,
+     "rang": 9,
+     "tresorerie": 166
+    }
+   ],
+   "conception": 82,
+   "recherche": 163,
+   "depenseConceptionMEUR": 103,
+   "installations": 0,
+   "fabrications": 63,
+   "licencie": 0
+  },
+  {
+   "graine": 7,
+   "points": 1155,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 132
+    },
+    {
+     "annee": 2028,
+     "points": 8,
+     "rang": 10,
+     "tresorerie": 82
+    },
+    {
+     "annee": 2029,
+     "points": 59,
+     "rang": 9,
+     "tresorerie": 106
+    },
+    {
+     "annee": 2030,
+     "points": 86,
+     "rang": 8,
+     "tresorerie": 153
+    },
+    {
+     "annee": 2031,
+     "points": 145,
+     "rang": 8,
+     "tresorerie": 195
+    },
+    {
+     "annee": 2032,
+     "points": 95,
+     "rang": 9,
+     "tresorerie": 221
+    },
+    {
+     "annee": 2033,
+     "points": 158,
+     "rang": 8,
+     "tresorerie": 224
+    },
+    {
+     "annee": 2034,
+     "points": 205,
+     "rang": 4,
+     "tresorerie": 198
+    },
+    {
+     "annee": 2035,
+     "points": 195,
+     "rang": 5,
+     "tresorerie": 213
+    },
+    {
+     "annee": 2036,
+     "points": 204,
+     "rang": 5,
+     "tresorerie": 211
+    }
+   ],
+   "conception": 112,
+   "recherche": 164,
+   "depenseConceptionMEUR": 134,
+   "installations": 0,
+   "fabrications": 70,
+   "licencie": 0
+  },
+  {
+   "graine": 8,
+   "points": 402,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 108
+    },
+    {
+     "annee": 2028,
+     "points": 22,
+     "rang": 9,
+     "tresorerie": 88
+    },
+    {
+     "annee": 2029,
+     "points": 42,
+     "rang": 10,
+     "tresorerie": 134
+    },
+    {
+     "annee": 2030,
+     "points": 54,
+     "rang": 11,
+     "tresorerie": 174
+    },
+    {
+     "annee": 2031,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 155
+    },
+    {
+     "annee": 2032,
+     "points": 2,
+     "rang": 10,
+     "tresorerie": 146
+    },
+    {
+     "annee": 2033,
+     "points": 126,
+     "rang": 7,
+     "tresorerie": 108
+    },
+    {
+     "annee": 2034,
+     "points": 125,
+     "rang": 8,
+     "tresorerie": 117
+    },
+    {
+     "annee": 2035,
+     "points": 20,
+     "rang": 9,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2036,
+     "points": 6,
+     "rang": 10,
+     "tresorerie": 135
+    }
+   ],
+   "conception": 92,
+   "recherche": 162,
+   "depenseConceptionMEUR": 107,
+   "installations": 0,
+   "fabrications": 61,
+   "licencie": 0
+  },
+  {
+   "graine": 9,
+   "points": 1914,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2028,
+     "points": 10,
+     "rang": 10,
+     "tresorerie": 97
+    },
+    {
+     "annee": 2029,
+     "points": 20,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2030,
+     "points": 53,
+     "rang": 8,
+     "tresorerie": 161
+    },
+    {
+     "annee": 2031,
+     "points": 316,
+     "rang": 2,
+     "tresorerie": 287
+    },
+    {
+     "annee": 2032,
+     "points": 352,
+     "rang": 2,
+     "tresorerie": 319
+    },
+    {
+     "annee": 2033,
+     "points": 195,
+     "rang": 5,
+     "tresorerie": 288
+    },
+    {
+     "annee": 2034,
+     "points": 343,
+     "rang": 3,
+     "tresorerie": 240
+    },
+    {
+     "annee": 2035,
+     "points": 349,
+     "rang": 2,
+     "tresorerie": 245
+    },
+    {
+     "annee": 2036,
+     "points": 276,
+     "rang": 3,
+     "tresorerie": 248
+    }
+   ],
+   "conception": 184,
+   "recherche": 153,
+   "depenseConceptionMEUR": 218,
+   "installations": 0,
+   "fabrications": 70,
+   "licencie": 0
+  },
+  {
+   "graine": 10,
+   "points": 1886,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 11,
+     "rang": 10,
+     "tresorerie": 114
+    },
+    {
+     "annee": 2028,
+     "points": 58,
+     "rang": 7,
+     "tresorerie": 124
+    },
+    {
+     "annee": 2029,
+     "points": 60,
+     "rang": 9,
+     "tresorerie": 167
+    },
+    {
+     "annee": 2030,
+     "points": 171,
+     "rang": 5,
+     "tresorerie": 233
+    },
+    {
+     "annee": 2031,
+     "points": 422,
+     "rang": 1,
+     "tresorerie": 235
+    },
+    {
+     "annee": 2032,
+     "points": 496,
+     "rang": 1,
+     "tresorerie": 336
+    },
+    {
+     "annee": 2033,
+     "points": 378,
+     "rang": 1,
+     "tresorerie": 330
+    },
+    {
+     "annee": 2034,
+     "points": 52,
+     "rang": 9,
+     "tresorerie": 240
+    },
+    {
+     "annee": 2035,
+     "points": 144,
+     "rang": 8,
+     "tresorerie": 83
+    },
+    {
+     "annee": 2036,
+     "points": 94,
+     "rang": 8,
+     "tresorerie": 110
+    }
+   ],
+   "conception": 158,
+   "recherche": 142,
+   "depenseConceptionMEUR": 192,
+   "installations": 0,
+   "fabrications": 67,
+   "licencie": 0
+  },
+  {
+   "graine": 11,
+   "points": 619,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 10,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2028,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 65
+    },
+    {
+     "annee": 2029,
+     "points": 11,
+     "rang": 11,
+     "tresorerie": 70
+    },
+    {
+     "annee": 2030,
+     "points": 48,
+     "rang": 10,
+     "tresorerie": 73
+    },
+    {
+     "annee": 2031,
+     "points": 23,
+     "rang": 11,
+     "tresorerie": 216
+    },
+    {
+     "annee": 2032,
+     "points": 135,
+     "rang": 7,
+     "tresorerie": 198
+    },
+    {
+     "annee": 2033,
+     "points": 40,
+     "rang": 9,
+     "tresorerie": 228
+    },
+    {
+     "annee": 2034,
+     "points": 81,
+     "rang": 8,
+     "tresorerie": 159
+    },
+    {
+     "annee": 2035,
+     "points": 71,
+     "rang": 8,
+     "tresorerie": 233
+    },
+    {
+     "annee": 2036,
+     "points": 205,
+     "rang": 6,
+     "tresorerie": 238
+    }
+   ],
+   "conception": 88,
+   "recherche": 191,
+   "depenseConceptionMEUR": 101,
+   "installations": 0,
+   "fabrications": 64,
+   "licencie": 0
+  },
+  {
+   "graine": 12,
+   "points": 2299,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 127
+    },
+    {
+     "annee": 2028,
+     "points": 33,
+     "rang": 9,
+     "tresorerie": 79
+    },
+    {
+     "annee": 2029,
+     "points": 59,
+     "rang": 7,
+     "tresorerie": 109
+    },
+    {
+     "annee": 2030,
+     "points": 49,
+     "rang": 8,
+     "tresorerie": 145
+    },
+    {
+     "annee": 2031,
+     "points": 251,
+     "rang": 3,
+     "tresorerie": 208
+    },
+    {
+     "annee": 2032,
+     "points": 287,
+     "rang": 4,
+     "tresorerie": 260
+    },
+    {
+     "annee": 2033,
+     "points": 274,
+     "rang": 4,
+     "tresorerie": 239
+    },
+    {
+     "annee": 2034,
+     "points": 460,
+     "rang": 1,
+     "tresorerie": 212
+    },
+    {
+     "annee": 2035,
+     "points": 500,
+     "rang": 1,
+     "tresorerie": 263
+    },
+    {
+     "annee": 2036,
+     "points": 386,
+     "rang": 1,
+     "tresorerie": 250
+    }
+   ],
+   "conception": 178,
+   "recherche": 138,
+   "depenseConceptionMEUR": 213,
+   "installations": 0,
+   "fabrications": 78,
+   "licencie": 0
+  }
+ ],
+ "sansArchitecture": [
+  {
+   "graine": 1,
+   "points": 1019,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 10,
+     "tresorerie": 113
+    },
+    {
+     "annee": 2028,
+     "points": 38,
+     "rang": 8,
+     "tresorerie": 109
+    },
+    {
+     "annee": 2029,
+     "points": 20,
+     "rang": 10,
+     "tresorerie": 144
+    },
+    {
+     "annee": 2030,
+     "points": 89,
+     "rang": 9,
+     "tresorerie": 168
+    },
+    {
+     "annee": 2031,
+     "points": 226,
+     "rang": 4,
+     "tresorerie": 245
+    },
+    {
+     "annee": 2032,
+     "points": 179,
+     "rang": 6,
+     "tresorerie": 230
+    },
+    {
+     "annee": 2033,
+     "points": 159,
+     "rang": 7,
+     "tresorerie": 213
+    },
+    {
+     "annee": 2034,
+     "points": 77,
+     "rang": 9,
+     "tresorerie": 191
+    },
+    {
+     "annee": 2035,
+     "points": 123,
+     "rang": 8,
+     "tresorerie": 252
+    },
+    {
+     "annee": 2036,
+     "points": 103,
+     "rang": 9,
+     "tresorerie": 202
+    }
+   ],
+   "conception": 122,
+   "recherche": 192,
+   "depenseConceptionMEUR": 144,
+   "installations": 6,
+   "fabrications": 65,
+   "licencie": 0
+  },
+  {
+   "graine": 2,
+   "points": 1761,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 8,
+     "tresorerie": 106
+    },
+    {
+     "annee": 2029,
+     "points": 33,
+     "rang": 10,
+     "tresorerie": 134
+    },
+    {
+     "annee": 2030,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 106
+    },
+    {
+     "annee": 2031,
+     "points": 223,
+     "rang": 4,
+     "tresorerie": 177
+    },
+    {
+     "annee": 2032,
+     "points": 337,
+     "rang": 1,
+     "tresorerie": 273
+    },
+    {
+     "annee": 2033,
+     "points": 341,
+     "rang": 1,
+     "tresorerie": 317
+    },
+    {
+     "annee": 2034,
+     "points": 288,
+     "rang": 3,
+     "tresorerie": 333
+    },
+    {
+     "annee": 2035,
+     "points": 454,
+     "rang": 2,
+     "tresorerie": 323
+    },
+    {
+     "annee": 2036,
+     "points": 44,
+     "rang": 9,
+     "tresorerie": 318
+    }
+   ],
+   "conception": 184,
+   "recherche": 117,
+   "depenseConceptionMEUR": 223,
+   "installations": 6,
+   "fabrications": 59,
+   "licencie": 0
+  },
+  {
+   "graine": 3,
+   "points": 2623,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 83
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 8,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2029,
+     "points": 133,
+     "rang": 6,
+     "tresorerie": 190
+    },
+    {
+     "annee": 2030,
+     "points": 379,
+     "rang": 2,
+     "tresorerie": 308
+    },
+    {
+     "annee": 2031,
+     "points": 296,
+     "rang": 4,
+     "tresorerie": 291
+    },
+    {
+     "annee": 2032,
+     "points": 408,
+     "rang": 2,
+     "tresorerie": 300
+    },
+    {
+     "annee": 2033,
+     "points": 257,
+     "rang": 4,
+     "tresorerie": 261
+    },
+    {
+     "annee": 2034,
+     "points": 458,
+     "rang": 1,
+     "tresorerie": 276
+    },
+    {
+     "annee": 2035,
+     "points": 440,
+     "rang": 1,
+     "tresorerie": 250
+    },
+    {
+     "annee": 2036,
+     "points": 237,
+     "rang": 5,
+     "tresorerie": 251
+    }
+   ],
+   "conception": 213,
+   "recherche": 143,
+   "depenseConceptionMEUR": 263,
+   "installations": 6,
+   "fabrications": 63,
+   "licencie": 0
+  },
+  {
+   "graine": 4,
+   "points": 1875,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 13,
+     "rang": 8,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2028,
+     "points": 10,
+     "rang": 8,
+     "tresorerie": 140
+    },
+    {
+     "annee": 2029,
+     "points": 61,
+     "rang": 8,
+     "tresorerie": 181
+    },
+    {
+     "annee": 2030,
+     "points": 164,
+     "rang": 4,
+     "tresorerie": 181
+    },
+    {
+     "annee": 2031,
+     "points": 215,
+     "rang": 5,
+     "tresorerie": 192
+    },
+    {
+     "annee": 2032,
+     "points": 215,
+     "rang": 5,
+     "tresorerie": 137
+    },
+    {
+     "annee": 2033,
+     "points": 278,
+     "rang": 3,
+     "tresorerie": 167
+    },
+    {
+     "annee": 2034,
+     "points": 363,
+     "rang": 3,
+     "tresorerie": 204
+    },
+    {
+     "annee": 2035,
+     "points": 271,
+     "rang": 4,
+     "tresorerie": 241
+    },
+    {
+     "annee": 2036,
+     "points": 285,
+     "rang": 2,
+     "tresorerie": 242
+    }
+   ],
+   "conception": 175,
+   "recherche": 131,
+   "depenseConceptionMEUR": 222,
+   "installations": 7,
+   "fabrications": 74,
+   "licencie": 0
+  },
+  {
+   "graine": 5,
+   "points": 461,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 10,
+     "tresorerie": 83
+    },
+    {
+     "annee": 2029,
+     "points": 21,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2030,
+     "points": 35,
+     "rang": 11,
+     "tresorerie": 200
+    },
+    {
+     "annee": 2031,
+     "points": 65,
+     "rang": 10,
+     "tresorerie": 203
+    },
+    {
+     "annee": 2032,
+     "points": 91,
+     "rang": 10,
+     "tresorerie": 309
+    },
+    {
+     "annee": 2033,
+     "points": 92,
+     "rang": 9,
+     "tresorerie": 145
+    },
+    {
+     "annee": 2034,
+     "points": 27,
+     "rang": 11,
+     "tresorerie": 177
+    },
+    {
+     "annee": 2035,
+     "points": 97,
+     "rang": 10,
+     "tresorerie": 262
+    },
+    {
+     "annee": 2036,
+     "points": 14,
+     "rang": 11,
+     "tresorerie": 223
+    }
+   ],
+   "conception": 88,
+   "recherche": 203,
+   "depenseConceptionMEUR": 107,
+   "installations": 7,
+   "fabrications": 55,
+   "licencie": 0
+  },
+  {
+   "graine": 6,
+   "points": 474,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2028,
+     "points": 11,
+     "rang": 9,
+     "tresorerie": 81
+    },
+    {
+     "annee": 2029,
+     "points": 42,
+     "rang": 9,
+     "tresorerie": 71
+    },
+    {
+     "annee": 2030,
+     "points": 104,
+     "rang": 9,
+     "tresorerie": 78
+    },
+    {
+     "annee": 2031,
+     "points": 54,
+     "rang": 10,
+     "tresorerie": 208
+    },
+    {
+     "annee": 2032,
+     "points": 59,
+     "rang": 10,
+     "tresorerie": 284
+    },
+    {
+     "annee": 2033,
+     "points": 59,
+     "rang": 11,
+     "tresorerie": 159
+    },
+    {
+     "annee": 2034,
+     "points": 38,
+     "rang": 10,
+     "tresorerie": 144
+    },
+    {
+     "annee": 2035,
+     "points": 69,
+     "rang": 8,
+     "tresorerie": 149
+    },
+    {
+     "annee": 2036,
+     "points": 37,
+     "rang": 10,
+     "tresorerie": 185
+    }
+   ],
+   "conception": 83,
+   "recherche": 165,
+   "depenseConceptionMEUR": 101,
+   "installations": 8,
+   "fabrications": 65,
+   "licencie": 0
+  },
+  {
+   "graine": 7,
+   "points": 1207,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 125
+    },
+    {
+     "annee": 2028,
+     "points": 6,
+     "rang": 9,
+     "tresorerie": 85
+    },
+    {
+     "annee": 2029,
+     "points": 67,
+     "rang": 9,
+     "tresorerie": 136
+    },
+    {
+     "annee": 2030,
+     "points": 120,
+     "rang": 7,
+     "tresorerie": 187
+    },
+    {
+     "annee": 2031,
+     "points": 48,
+     "rang": 10,
+     "tresorerie": 196
+    },
+    {
+     "annee": 2032,
+     "points": 103,
+     "rang": 9,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2033,
+     "points": 144,
+     "rang": 9,
+     "tresorerie": 147
+    },
+    {
+     "annee": 2034,
+     "points": 185,
+     "rang": 6,
+     "tresorerie": 208
+    },
+    {
+     "annee": 2035,
+     "points": 292,
+     "rang": 2,
+     "tresorerie": 305
+    },
+    {
+     "annee": 2036,
+     "points": 242,
+     "rang": 3,
+     "tresorerie": 590
+    }
+   ],
+   "conception": 121,
+   "recherche": 169,
+   "depenseConceptionMEUR": 143,
+   "installations": 6,
+   "fabrications": 71,
+   "licencie": 0
+  },
+  {
+   "graine": 8,
+   "points": 367,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 98
+    },
+    {
+     "annee": 2028,
+     "points": 45,
+     "rang": 8,
+     "tresorerie": 96
+    },
+    {
+     "annee": 2029,
+     "points": 28,
+     "rang": 11,
+     "tresorerie": 153
+    },
+    {
+     "annee": 2030,
+     "points": 63,
+     "rang": 11,
+     "tresorerie": 194
+    },
+    {
+     "annee": 2031,
+     "points": 2,
+     "rang": 11,
+     "tresorerie": 186
+    },
+    {
+     "annee": 2032,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 171
+    },
+    {
+     "annee": 2033,
+     "points": 11,
+     "rang": 10,
+     "tresorerie": 126
+    },
+    {
+     "annee": 2034,
+     "points": 69,
+     "rang": 9,
+     "tresorerie": 76
+    },
+    {
+     "annee": 2035,
+     "points": 83,
+     "rang": 9,
+     "tresorerie": 98
+    },
+    {
+     "annee": 2036,
+     "points": 61,
+     "rang": 9,
+     "tresorerie": 149
+    }
+   ],
+   "conception": 90,
+   "recherche": 161,
+   "depenseConceptionMEUR": 104,
+   "installations": 6,
+   "fabrications": 67,
+   "licencie": 1
+  },
+  {
+   "graine": 9,
+   "points": 577,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 110
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 9,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2029,
+     "points": 27,
+     "rang": 9,
+     "tresorerie": 161
+    },
+    {
+     "annee": 2030,
+     "points": 105,
+     "rang": 8,
+     "tresorerie": 234
+    },
+    {
+     "annee": 2031,
+     "points": 182,
+     "rang": 5,
+     "tresorerie": 331
+    },
+    {
+     "annee": 2032,
+     "points": 86,
+     "rang": 7,
+     "tresorerie": 256
+    },
+    {
+     "annee": 2033,
+     "points": 11,
+     "rang": 10,
+     "tresorerie": 142
+    },
+    {
+     "annee": 2034,
+     "points": 7,
+     "rang": 11,
+     "tresorerie": 172
+    },
+    {
+     "annee": 2035,
+     "points": 78,
+     "rang": 9,
+     "tresorerie": 195
+    },
+    {
+     "annee": 2036,
+     "points": 64,
+     "rang": 11,
+     "tresorerie": 232
+    }
+   ],
+   "conception": 101,
+   "recherche": 198,
+   "depenseConceptionMEUR": 128,
+   "installations": 7,
+   "fabrications": 63,
+   "licencie": 0
+  },
+  {
+   "graine": 10,
+   "points": 1983,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 11,
+     "rang": 10,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2028,
+     "points": 56,
+     "rang": 7,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2029,
+     "points": 79,
+     "rang": 8,
+     "tresorerie": 207
+    },
+    {
+     "annee": 2030,
+     "points": 284,
+     "rang": 5,
+     "tresorerie": 264
+    },
+    {
+     "annee": 2031,
+     "points": 334,
+     "rang": 2,
+     "tresorerie": 200
+    },
+    {
+     "annee": 2032,
+     "points": 410,
+     "rang": 1,
+     "tresorerie": 306
+    },
+    {
+     "annee": 2033,
+     "points": 267,
+     "rang": 3,
+     "tresorerie": 317
+    },
+    {
+     "annee": 2034,
+     "points": 127,
+     "rang": 8,
+     "tresorerie": 295
+    },
+    {
+     "annee": 2035,
+     "points": 335,
+     "rang": 1,
+     "tresorerie": 230
+    },
+    {
+     "annee": 2036,
+     "points": 80,
+     "rang": 10,
+     "tresorerie": 261
+    }
+   ],
+   "conception": 203,
+   "recherche": 136,
+   "depenseConceptionMEUR": 241,
+   "installations": 5,
+   "fabrications": 67,
+   "licencie": 0
+  },
+  {
+   "graine": 11,
+   "points": 545,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 10,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2028,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 73
+    },
+    {
+     "annee": 2029,
+     "points": 9,
+     "rang": 11,
+     "tresorerie": 75
+    },
+    {
+     "annee": 2030,
+     "points": 42,
+     "rang": 10,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2031,
+     "points": 34,
+     "rang": 11,
+     "tresorerie": 244
+    },
+    {
+     "annee": 2032,
+     "points": 61,
+     "rang": 7,
+     "tresorerie": 184
+    },
+    {
+     "annee": 2033,
+     "points": 63,
+     "rang": 9,
+     "tresorerie": 261
+    },
+    {
+     "annee": 2034,
+     "points": 136,
+     "rang": 7,
+     "tresorerie": 217
+    },
+    {
+     "annee": 2035,
+     "points": 119,
+     "rang": 7,
+     "tresorerie": 229
+    },
+    {
+     "annee": 2036,
+     "points": 72,
+     "rang": 9,
+     "tresorerie": 186
+    }
+   ],
+   "conception": 87,
+   "recherche": 206,
+   "depenseConceptionMEUR": 101,
+   "installations": 7,
+   "fabrications": 56,
+   "licencie": 0
+  },
+  {
+   "graine": 12,
+   "points": 667,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2028,
+     "points": 21,
+     "rang": 8,
+     "tresorerie": 80
+    },
+    {
+     "annee": 2029,
+     "points": 67,
+     "rang": 7,
+     "tresorerie": 123
+    },
+    {
+     "annee": 2030,
+     "points": 28,
+     "rang": 10,
+     "tresorerie": 207
+    },
+    {
+     "annee": 2031,
+     "points": 15,
+     "rang": 11,
+     "tresorerie": 162
+    },
+    {
+     "annee": 2032,
+     "points": 50,
+     "rang": 9,
+     "tresorerie": 193
+    },
+    {
+     "annee": 2033,
+     "points": 98,
+     "rang": 9,
+     "tresorerie": 243
+    },
+    {
+     "annee": 2034,
+     "points": 115,
+     "rang": 8,
+     "tresorerie": 162
+    },
+    {
+     "annee": 2035,
+     "points": 131,
+     "rang": 7,
+     "tresorerie": 220
+    },
+    {
+     "annee": 2036,
+     "points": 142,
+     "rang": 6,
+     "tresorerie": 306
+    }
+   ],
+   "conception": 89,
+   "recherche": 193,
+   "depenseConceptionMEUR": 106,
+   "installations": 6,
+   "fabrications": 61,
+   "licencie": 0
+  }
+ ],
+ "sansMoteur": [
+  {
+   "graine": 1,
+   "points": 1019,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 10,
+     "tresorerie": 113
+    },
+    {
+     "annee": 2028,
+     "points": 38,
+     "rang": 8,
+     "tresorerie": 109
+    },
+    {
+     "annee": 2029,
+     "points": 20,
+     "rang": 10,
+     "tresorerie": 144
+    },
+    {
+     "annee": 2030,
+     "points": 89,
+     "rang": 9,
+     "tresorerie": 168
+    },
+    {
+     "annee": 2031,
+     "points": 226,
+     "rang": 4,
+     "tresorerie": 245
+    },
+    {
+     "annee": 2032,
+     "points": 179,
+     "rang": 6,
+     "tresorerie": 230
+    },
+    {
+     "annee": 2033,
+     "points": 159,
+     "rang": 7,
+     "tresorerie": 213
+    },
+    {
+     "annee": 2034,
+     "points": 77,
+     "rang": 9,
+     "tresorerie": 191
+    },
+    {
+     "annee": 2035,
+     "points": 123,
+     "rang": 8,
+     "tresorerie": 252
+    },
+    {
+     "annee": 2036,
+     "points": 103,
+     "rang": 9,
+     "tresorerie": 202
+    }
+   ],
+   "conception": 122,
+   "recherche": 192,
+   "depenseConceptionMEUR": 144,
+   "installations": 6,
+   "fabrications": 65,
+   "licencie": 0
+  },
+  {
+   "graine": 2,
+   "points": 1761,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 8,
+     "tresorerie": 106
+    },
+    {
+     "annee": 2029,
+     "points": 33,
+     "rang": 10,
+     "tresorerie": 134
+    },
+    {
+     "annee": 2030,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 106
+    },
+    {
+     "annee": 2031,
+     "points": 223,
+     "rang": 4,
+     "tresorerie": 177
+    },
+    {
+     "annee": 2032,
+     "points": 337,
+     "rang": 1,
+     "tresorerie": 273
+    },
+    {
+     "annee": 2033,
+     "points": 341,
+     "rang": 1,
+     "tresorerie": 317
+    },
+    {
+     "annee": 2034,
+     "points": 288,
+     "rang": 3,
+     "tresorerie": 333
+    },
+    {
+     "annee": 2035,
+     "points": 454,
+     "rang": 2,
+     "tresorerie": 323
+    },
+    {
+     "annee": 2036,
+     "points": 44,
+     "rang": 9,
+     "tresorerie": 318
+    }
+   ],
+   "conception": 184,
+   "recherche": 117,
+   "depenseConceptionMEUR": 223,
+   "installations": 6,
+   "fabrications": 59,
+   "licencie": 0
+  },
+  {
+   "graine": 3,
+   "points": 2623,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 83
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 8,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2029,
+     "points": 133,
+     "rang": 6,
+     "tresorerie": 190
+    },
+    {
+     "annee": 2030,
+     "points": 379,
+     "rang": 2,
+     "tresorerie": 308
+    },
+    {
+     "annee": 2031,
+     "points": 296,
+     "rang": 4,
+     "tresorerie": 291
+    },
+    {
+     "annee": 2032,
+     "points": 408,
+     "rang": 2,
+     "tresorerie": 300
+    },
+    {
+     "annee": 2033,
+     "points": 257,
+     "rang": 4,
+     "tresorerie": 261
+    },
+    {
+     "annee": 2034,
+     "points": 458,
+     "rang": 1,
+     "tresorerie": 276
+    },
+    {
+     "annee": 2035,
+     "points": 440,
+     "rang": 1,
+     "tresorerie": 250
+    },
+    {
+     "annee": 2036,
+     "points": 237,
+     "rang": 5,
+     "tresorerie": 251
+    }
+   ],
+   "conception": 213,
+   "recherche": 143,
+   "depenseConceptionMEUR": 263,
+   "installations": 6,
+   "fabrications": 63,
+   "licencie": 0
+  },
+  {
+   "graine": 4,
+   "points": 1875,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 13,
+     "rang": 8,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2028,
+     "points": 10,
+     "rang": 8,
+     "tresorerie": 140
+    },
+    {
+     "annee": 2029,
+     "points": 61,
+     "rang": 8,
+     "tresorerie": 181
+    },
+    {
+     "annee": 2030,
+     "points": 164,
+     "rang": 4,
+     "tresorerie": 181
+    },
+    {
+     "annee": 2031,
+     "points": 215,
+     "rang": 5,
+     "tresorerie": 192
+    },
+    {
+     "annee": 2032,
+     "points": 215,
+     "rang": 5,
+     "tresorerie": 137
+    },
+    {
+     "annee": 2033,
+     "points": 278,
+     "rang": 3,
+     "tresorerie": 167
+    },
+    {
+     "annee": 2034,
+     "points": 363,
+     "rang": 3,
+     "tresorerie": 204
+    },
+    {
+     "annee": 2035,
+     "points": 271,
+     "rang": 4,
+     "tresorerie": 241
+    },
+    {
+     "annee": 2036,
+     "points": 285,
+     "rang": 2,
+     "tresorerie": 242
+    }
+   ],
+   "conception": 175,
+   "recherche": 131,
+   "depenseConceptionMEUR": 222,
+   "installations": 7,
+   "fabrications": 74,
+   "licencie": 0
+  },
+  {
+   "graine": 5,
+   "points": 815,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 10,
+     "tresorerie": 83
+    },
+    {
+     "annee": 2029,
+     "points": 21,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2030,
+     "points": 35,
+     "rang": 11,
+     "tresorerie": 200
+    },
+    {
+     "annee": 2031,
+     "points": 65,
+     "rang": 10,
+     "tresorerie": 203
+    },
+    {
+     "annee": 2032,
+     "points": 91,
+     "rang": 10,
+     "tresorerie": 309
+    },
+    {
+     "annee": 2033,
+     "points": 124,
+     "rang": 8,
+     "tresorerie": 143
+    },
+    {
+     "annee": 2034,
+     "points": 118,
+     "rang": 9,
+     "tresorerie": 111
+    },
+    {
+     "annee": 2035,
+     "points": 234,
+     "rang": 2,
+     "tresorerie": 284
+    },
+    {
+     "annee": 2036,
+     "points": 108,
+     "rang": 8,
+     "tresorerie": 370
+    }
+   ],
+   "conception": 107,
+   "recherche": 180,
+   "depenseConceptionMEUR": 133,
+   "installations": 7,
+   "fabrications": 64,
+   "licencie": 0
+  },
+  {
+   "graine": 6,
+   "points": 474,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2028,
+     "points": 11,
+     "rang": 9,
+     "tresorerie": 81
+    },
+    {
+     "annee": 2029,
+     "points": 42,
+     "rang": 9,
+     "tresorerie": 71
+    },
+    {
+     "annee": 2030,
+     "points": 104,
+     "rang": 9,
+     "tresorerie": 78
+    },
+    {
+     "annee": 2031,
+     "points": 54,
+     "rang": 10,
+     "tresorerie": 208
+    },
+    {
+     "annee": 2032,
+     "points": 59,
+     "rang": 10,
+     "tresorerie": 284
+    },
+    {
+     "annee": 2033,
+     "points": 59,
+     "rang": 11,
+     "tresorerie": 159
+    },
+    {
+     "annee": 2034,
+     "points": 38,
+     "rang": 10,
+     "tresorerie": 144
+    },
+    {
+     "annee": 2035,
+     "points": 69,
+     "rang": 8,
+     "tresorerie": 149
+    },
+    {
+     "annee": 2036,
+     "points": 37,
+     "rang": 10,
+     "tresorerie": 185
+    }
+   ],
+   "conception": 83,
+   "recherche": 165,
+   "depenseConceptionMEUR": 101,
+   "installations": 8,
+   "fabrications": 65,
+   "licencie": 0
+  },
+  {
+   "graine": 7,
+   "points": 1207,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 125
+    },
+    {
+     "annee": 2028,
+     "points": 6,
+     "rang": 9,
+     "tresorerie": 85
+    },
+    {
+     "annee": 2029,
+     "points": 67,
+     "rang": 9,
+     "tresorerie": 136
+    },
+    {
+     "annee": 2030,
+     "points": 120,
+     "rang": 7,
+     "tresorerie": 187
+    },
+    {
+     "annee": 2031,
+     "points": 48,
+     "rang": 10,
+     "tresorerie": 196
+    },
+    {
+     "annee": 2032,
+     "points": 103,
+     "rang": 9,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2033,
+     "points": 144,
+     "rang": 9,
+     "tresorerie": 147
+    },
+    {
+     "annee": 2034,
+     "points": 185,
+     "rang": 6,
+     "tresorerie": 208
+    },
+    {
+     "annee": 2035,
+     "points": 292,
+     "rang": 2,
+     "tresorerie": 305
+    },
+    {
+     "annee": 2036,
+     "points": 242,
+     "rang": 3,
+     "tresorerie": 590
+    }
+   ],
+   "conception": 121,
+   "recherche": 169,
+   "depenseConceptionMEUR": 143,
+   "installations": 6,
+   "fabrications": 71,
+   "licencie": 0
+  },
+  {
+   "graine": 8,
+   "points": 406,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 98
+    },
+    {
+     "annee": 2028,
+     "points": 45,
+     "rang": 8,
+     "tresorerie": 96
+    },
+    {
+     "annee": 2029,
+     "points": 28,
+     "rang": 11,
+     "tresorerie": 153
+    },
+    {
+     "annee": 2030,
+     "points": 63,
+     "rang": 11,
+     "tresorerie": 194
+    },
+    {
+     "annee": 2031,
+     "points": 2,
+     "rang": 11,
+     "tresorerie": 186
+    },
+    {
+     "annee": 2032,
+     "points": 17,
+     "rang": 10,
+     "tresorerie": 175
+    },
+    {
+     "annee": 2033,
+     "points": 118,
+     "rang": 8,
+     "tresorerie": 122
+    },
+    {
+     "annee": 2034,
+     "points": 71,
+     "rang": 9,
+     "tresorerie": 134
+    },
+    {
+     "annee": 2035,
+     "points": 27,
+     "rang": 9,
+     "tresorerie": 143
+    },
+    {
+     "annee": 2036,
+     "points": 30,
+     "rang": 10,
+     "tresorerie": 158
+    }
+   ],
+   "conception": 92,
+   "recherche": 165,
+   "depenseConceptionMEUR": 107,
+   "installations": 6,
+   "fabrications": 64,
+   "licencie": 0
+  },
+  {
+   "graine": 9,
+   "points": 577,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 110
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 9,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2029,
+     "points": 27,
+     "rang": 9,
+     "tresorerie": 161
+    },
+    {
+     "annee": 2030,
+     "points": 105,
+     "rang": 8,
+     "tresorerie": 234
+    },
+    {
+     "annee": 2031,
+     "points": 182,
+     "rang": 5,
+     "tresorerie": 331
+    },
+    {
+     "annee": 2032,
+     "points": 86,
+     "rang": 7,
+     "tresorerie": 256
+    },
+    {
+     "annee": 2033,
+     "points": 11,
+     "rang": 10,
+     "tresorerie": 142
+    },
+    {
+     "annee": 2034,
+     "points": 7,
+     "rang": 11,
+     "tresorerie": 172
+    },
+    {
+     "annee": 2035,
+     "points": 78,
+     "rang": 9,
+     "tresorerie": 195
+    },
+    {
+     "annee": 2036,
+     "points": 64,
+     "rang": 11,
+     "tresorerie": 232
+    }
+   ],
+   "conception": 101,
+   "recherche": 198,
+   "depenseConceptionMEUR": 128,
+   "installations": 7,
+   "fabrications": 63,
+   "licencie": 0
+  },
+  {
+   "graine": 10,
+   "points": 1983,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 11,
+     "rang": 10,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2028,
+     "points": 56,
+     "rang": 7,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2029,
+     "points": 79,
+     "rang": 8,
+     "tresorerie": 207
+    },
+    {
+     "annee": 2030,
+     "points": 284,
+     "rang": 5,
+     "tresorerie": 264
+    },
+    {
+     "annee": 2031,
+     "points": 334,
+     "rang": 2,
+     "tresorerie": 200
+    },
+    {
+     "annee": 2032,
+     "points": 410,
+     "rang": 1,
+     "tresorerie": 306
+    },
+    {
+     "annee": 2033,
+     "points": 267,
+     "rang": 3,
+     "tresorerie": 317
+    },
+    {
+     "annee": 2034,
+     "points": 127,
+     "rang": 8,
+     "tresorerie": 295
+    },
+    {
+     "annee": 2035,
+     "points": 335,
+     "rang": 1,
+     "tresorerie": 230
+    },
+    {
+     "annee": 2036,
+     "points": 80,
+     "rang": 10,
+     "tresorerie": 261
+    }
+   ],
+   "conception": 203,
+   "recherche": 136,
+   "depenseConceptionMEUR": 241,
+   "installations": 5,
+   "fabrications": 67,
+   "licencie": 0
+  },
+  {
+   "graine": 11,
+   "points": 545,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 10,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2028,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 73
+    },
+    {
+     "annee": 2029,
+     "points": 9,
+     "rang": 11,
+     "tresorerie": 75
+    },
+    {
+     "annee": 2030,
+     "points": 42,
+     "rang": 10,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2031,
+     "points": 34,
+     "rang": 11,
+     "tresorerie": 244
+    },
+    {
+     "annee": 2032,
+     "points": 61,
+     "rang": 7,
+     "tresorerie": 184
+    },
+    {
+     "annee": 2033,
+     "points": 63,
+     "rang": 9,
+     "tresorerie": 261
+    },
+    {
+     "annee": 2034,
+     "points": 136,
+     "rang": 7,
+     "tresorerie": 217
+    },
+    {
+     "annee": 2035,
+     "points": 119,
+     "rang": 7,
+     "tresorerie": 229
+    },
+    {
+     "annee": 2036,
+     "points": 72,
+     "rang": 9,
+     "tresorerie": 186
+    }
+   ],
+   "conception": 87,
+   "recherche": 206,
+   "depenseConceptionMEUR": 101,
+   "installations": 7,
+   "fabrications": 56,
+   "licencie": 0
+  },
+  {
+   "graine": 12,
+   "points": 667,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2028,
+     "points": 21,
+     "rang": 8,
+     "tresorerie": 80
+    },
+    {
+     "annee": 2029,
+     "points": 67,
+     "rang": 7,
+     "tresorerie": 123
+    },
+    {
+     "annee": 2030,
+     "points": 28,
+     "rang": 10,
+     "tresorerie": 207
+    },
+    {
+     "annee": 2031,
+     "points": 15,
+     "rang": 11,
+     "tresorerie": 162
+    },
+    {
+     "annee": 2032,
+     "points": 50,
+     "rang": 9,
+     "tresorerie": 193
+    },
+    {
+     "annee": 2033,
+     "points": 98,
+     "rang": 9,
+     "tresorerie": 243
+    },
+    {
+     "annee": 2034,
+     "points": 115,
+     "rang": 8,
+     "tresorerie": 162
+    },
+    {
+     "annee": 2035,
+     "points": 131,
+     "rang": 7,
+     "tresorerie": 220
+    },
+    {
+     "annee": 2036,
+     "points": 142,
+     "rang": 6,
+     "tresorerie": 306
+    }
+   ],
+   "conception": 89,
+   "recherche": 193,
+   "depenseConceptionMEUR": 106,
+   "installations": 6,
+   "fabrications": 61,
+   "licencie": 0
+  }
+ ],
+ "sansArchiSeule": [
+  {
+   "graine": 1,
+   "points": 1488,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 10,
+     "tresorerie": 113
+    },
+    {
+     "annee": 2028,
+     "points": 38,
+     "rang": 8,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2029,
+     "points": 20,
+     "rang": 10,
+     "tresorerie": 100
+    },
+    {
+     "annee": 2030,
+     "points": 89,
+     "rang": 9,
+     "tresorerie": 88
+    },
+    {
+     "annee": 2031,
+     "points": 296,
+     "rang": 2,
+     "tresorerie": 176
+    },
+    {
+     "annee": 2032,
+     "points": 308,
+     "rang": 1,
+     "tresorerie": 222
+    },
+    {
+     "annee": 2033,
+     "points": 153,
+     "rang": 6,
+     "tresorerie": 269
+    },
+    {
+     "annee": 2034,
+     "points": 96,
+     "rang": 8,
+     "tresorerie": 217
+    },
+    {
+     "annee": 2035,
+     "points": 263,
+     "rang": 2,
+     "tresorerie": 200
+    },
+    {
+     "annee": 2036,
+     "points": 220,
+     "rang": 4,
+     "tresorerie": 212
+    }
+   ],
+   "conception": 172,
+   "recherche": 163,
+   "depenseConceptionMEUR": 203,
+   "installations": 6,
+   "fabrications": 72,
+   "licencie": 0
+  },
+  {
+   "graine": 2,
+   "points": 1562,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 115
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 8,
+     "tresorerie": 97
+    },
+    {
+     "annee": 2029,
+     "points": 33,
+     "rang": 10,
+     "tresorerie": 97
+    },
+    {
+     "annee": 2030,
+     "points": 12,
+     "rang": 11,
+     "tresorerie": 70
+    },
+    {
+     "annee": 2031,
+     "points": 282,
+     "rang": 2,
+     "tresorerie": 170
+    },
+    {
+     "annee": 2032,
+     "points": 376,
+     "rang": 1,
+     "tresorerie": 252
+    },
+    {
+     "annee": 2033,
+     "points": 287,
+     "rang": 3,
+     "tresorerie": 295
+    },
+    {
+     "annee": 2034,
+     "points": 156,
+     "rang": 5,
+     "tresorerie": 327
+    },
+    {
+     "annee": 2035,
+     "points": 184,
+     "rang": 5,
+     "tresorerie": 229
+    },
+    {
+     "annee": 2036,
+     "points": 203,
+     "rang": 4,
+     "tresorerie": 216
+    }
+   ],
+   "conception": 169,
+   "recherche": 125,
+   "depenseConceptionMEUR": 206,
+   "installations": 6,
+   "fabrications": 49,
+   "licencie": 0
+  },
+  {
+   "graine": 3,
+   "points": 2454,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 83
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 8,
+     "tresorerie": 77
+    },
+    {
+     "annee": 2029,
+     "points": 133,
+     "rang": 6,
+     "tresorerie": 146
+    },
+    {
+     "annee": 2030,
+     "points": 379,
+     "rang": 2,
+     "tresorerie": 215
+    },
+    {
+     "annee": 2031,
+     "points": 382,
+     "rang": 3,
+     "tresorerie": 268
+    },
+    {
+     "annee": 2032,
+     "points": 343,
+     "rang": 3,
+     "tresorerie": 290
+    },
+    {
+     "annee": 2033,
+     "points": 188,
+     "rang": 5,
+     "tresorerie": 241
+    },
+    {
+     "annee": 2034,
+     "points": 411,
+     "rang": 1,
+     "tresorerie": 240
+    },
+    {
+     "annee": 2035,
+     "points": 428,
+     "rang": 1,
+     "tresorerie": 234
+    },
+    {
+     "annee": 2036,
+     "points": 175,
+     "rang": 6,
+     "tresorerie": 237
+    }
+   ],
+   "conception": 228,
+   "recherche": 124,
+   "depenseConceptionMEUR": 278,
+   "installations": 6,
+   "fabrications": 74,
+   "licencie": 0
+  },
+  {
+   "graine": 4,
+   "points": 1714,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 13,
+     "rang": 8,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2028,
+     "points": 10,
+     "rang": 8,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2029,
+     "points": 61,
+     "rang": 8,
+     "tresorerie": 124
+    },
+    {
+     "annee": 2030,
+     "points": 189,
+     "rang": 4,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2031,
+     "points": 284,
+     "rang": 5,
+     "tresorerie": 167
+    },
+    {
+     "annee": 2032,
+     "points": 209,
+     "rang": 5,
+     "tresorerie": 143
+    },
+    {
+     "annee": 2033,
+     "points": 229,
+     "rang": 5,
+     "tresorerie": 146
+    },
+    {
+     "annee": 2034,
+     "points": 215,
+     "rang": 4,
+     "tresorerie": 122
+    },
+    {
+     "annee": 2035,
+     "points": 203,
+     "rang": 6,
+     "tresorerie": 191
+    },
+    {
+     "annee": 2036,
+     "points": 301,
+     "rang": 2,
+     "tresorerie": 305
+    }
+   ],
+   "conception": 154,
+   "recherche": 140,
+   "depenseConceptionMEUR": 182,
+   "installations": 7,
+   "fabrications": 75,
+   "licencie": 0
+  },
+  {
+   "graine": 5,
+   "points": 708,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 9,
+     "tresorerie": 119
+    },
+    {
+     "annee": 2028,
+     "points": 15,
+     "rang": 10,
+     "tresorerie": 73
+    },
+    {
+     "annee": 2029,
+     "points": 21,
+     "rang": 9,
+     "tresorerie": 74
+    },
+    {
+     "annee": 2030,
+     "points": 34,
+     "rang": 11,
+     "tresorerie": 133
+    },
+    {
+     "annee": 2031,
+     "points": 137,
+     "rang": 7,
+     "tresorerie": 235
+    },
+    {
+     "annee": 2032,
+     "points": 136,
+     "rang": 7,
+     "tresorerie": 357
+    },
+    {
+     "annee": 2033,
+     "points": 134,
+     "rang": 7,
+     "tresorerie": 191
+    },
+    {
+     "annee": 2034,
+     "points": 71,
+     "rang": 11,
+     "tresorerie": 247
+    },
+    {
+     "annee": 2035,
+     "points": 127,
+     "rang": 6,
+     "tresorerie": 190
+    },
+    {
+     "annee": 2036,
+     "points": 29,
+     "rang": 11,
+     "tresorerie": 314
+    }
+   ],
+   "conception": 102,
+   "recherche": 190,
+   "depenseConceptionMEUR": 124,
+   "installations": 7,
+   "fabrications": 60,
+   "licencie": 0
+  },
+  {
+   "graine": 6,
+   "points": 389,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 1,
+     "rang": 11,
+     "tresorerie": 101
+    },
+    {
+     "annee": 2028,
+     "points": 11,
+     "rang": 9,
+     "tresorerie": 72
+    },
+    {
+     "annee": 2029,
+     "points": 40,
+     "rang": 9,
+     "tresorerie": 41
+    },
+    {
+     "annee": 2030,
+     "points": 45,
+     "rang": 10,
+     "tresorerie": 50
+    },
+    {
+     "annee": 2031,
+     "points": 143,
+     "rang": 8,
+     "tresorerie": 184
+    },
+    {
+     "annee": 2032,
+     "points": 59,
+     "rang": 10,
+     "tresorerie": 313
+    },
+    {
+     "annee": 2033,
+     "points": 56,
+     "rang": 10,
+     "tresorerie": 175
+    },
+    {
+     "annee": 2034,
+     "points": 21,
+     "rang": 11,
+     "tresorerie": 158
+    },
+    {
+     "annee": 2035,
+     "points": 13,
+     "rang": 11,
+     "tresorerie": 95
+    },
+    {
+     "annee": 2036,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 82
+    }
+   ],
+   "conception": 81,
+   "recherche": 164,
+   "depenseConceptionMEUR": 103,
+   "installations": 8,
+   "fabrications": 57,
+   "licencie": 0
+  },
+  {
+   "graine": 7,
+   "points": 1326,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 125
+    },
+    {
+     "annee": 2028,
+     "points": 6,
+     "rang": 9,
+     "tresorerie": 76
+    },
+    {
+     "annee": 2029,
+     "points": 58,
+     "rang": 10,
+     "tresorerie": 105
+    },
+    {
+     "annee": 2030,
+     "points": 90,
+     "rang": 7,
+     "tresorerie": 107
+    },
+    {
+     "annee": 2031,
+     "points": 95,
+     "rang": 9,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2032,
+     "points": 133,
+     "rang": 7,
+     "tresorerie": 136
+    },
+    {
+     "annee": 2033,
+     "points": 210,
+     "rang": 6,
+     "tresorerie": 169
+    },
+    {
+     "annee": 2034,
+     "points": 194,
+     "rang": 5,
+     "tresorerie": 260
+    },
+    {
+     "annee": 2035,
+     "points": 316,
+     "rang": 2,
+     "tresorerie": 239
+    },
+    {
+     "annee": 2036,
+     "points": 224,
+     "rang": 3,
+     "tresorerie": 336
+    }
+   ],
+   "conception": 134,
+   "recherche": 151,
+   "depenseConceptionMEUR": 162,
+   "installations": 6,
+   "fabrications": 71,
+   "licencie": 0
+  },
+  {
+   "graine": 8,
+   "points": 461,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 98
+    },
+    {
+     "annee": 2028,
+     "points": 45,
+     "rang": 8,
+     "tresorerie": 87
+    },
+    {
+     "annee": 2029,
+     "points": 28,
+     "rang": 11,
+     "tresorerie": 128
+    },
+    {
+     "annee": 2030,
+     "points": 63,
+     "rang": 11,
+     "tresorerie": 155
+    },
+    {
+     "annee": 2031,
+     "points": 9,
+     "rang": 11,
+     "tresorerie": 152
+    },
+    {
+     "annee": 2032,
+     "points": 4,
+     "rang": 11,
+     "tresorerie": 219
+    },
+    {
+     "annee": 2033,
+     "points": 16,
+     "rang": 9,
+     "tresorerie": 209
+    },
+    {
+     "annee": 2034,
+     "points": 126,
+     "rang": 8,
+     "tresorerie": 141
+    },
+    {
+     "annee": 2035,
+     "points": 118,
+     "rang": 8,
+     "tresorerie": 168
+    },
+    {
+     "annee": 2036,
+     "points": 47,
+     "rang": 9,
+     "tresorerie": 228
+    }
+   ],
+   "conception": 90,
+   "recherche": 177,
+   "depenseConceptionMEUR": 103,
+   "installations": 6,
+   "fabrications": 66,
+   "licencie": 1
+  },
+  {
+   "graine": 9,
+   "points": 876,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 110
+    },
+    {
+     "annee": 2028,
+     "points": 17,
+     "rang": 9,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2029,
+     "points": 27,
+     "rang": 9,
+     "tresorerie": 117
+    },
+    {
+     "annee": 2030,
+     "points": 105,
+     "rang": 8,
+     "tresorerie": 130
+    },
+    {
+     "annee": 2031,
+     "points": 323,
+     "rang": 2,
+     "tresorerie": 252
+    },
+    {
+     "annee": 2032,
+     "points": 140,
+     "rang": 6,
+     "tresorerie": 273
+    },
+    {
+     "annee": 2033,
+     "points": 74,
+     "rang": 8,
+     "tresorerie": 187
+    },
+    {
+     "annee": 2034,
+     "points": 68,
+     "rang": 8,
+     "tresorerie": 215
+    },
+    {
+     "annee": 2035,
+     "points": 95,
+     "rang": 9,
+     "tresorerie": 140
+    },
+    {
+     "annee": 2036,
+     "points": 27,
+     "rang": 11,
+     "tresorerie": 133
+    }
+   ],
+   "conception": 126,
+   "recherche": 176,
+   "depenseConceptionMEUR": 160,
+   "installations": 7,
+   "fabrications": 61,
+   "licencie": 0
+  },
+  {
+   "graine": 10,
+   "points": 2167,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 11,
+     "rang": 10,
+     "tresorerie": 92
+    },
+    {
+     "annee": 2028,
+     "points": 56,
+     "rang": 7,
+     "tresorerie": 121
+    },
+    {
+     "annee": 2029,
+     "points": 79,
+     "rang": 8,
+     "tresorerie": 149
+    },
+    {
+     "annee": 2030,
+     "points": 234,
+     "rang": 5,
+     "tresorerie": 238
+    },
+    {
+     "annee": 2031,
+     "points": 365,
+     "rang": 1,
+     "tresorerie": 203
+    },
+    {
+     "annee": 2032,
+     "points": 414,
+     "rang": 2,
+     "tresorerie": 311
+    },
+    {
+     "annee": 2033,
+     "points": 415,
+     "rang": 1,
+     "tresorerie": 281
+    },
+    {
+     "annee": 2034,
+     "points": 210,
+     "rang": 6,
+     "tresorerie": 245
+    },
+    {
+     "annee": 2035,
+     "points": 300,
+     "rang": 2,
+     "tresorerie": 154
+    },
+    {
+     "annee": 2036,
+     "points": 83,
+     "rang": 7,
+     "tresorerie": 247
+    }
+   ],
+   "conception": 201,
+   "recherche": 130,
+   "depenseConceptionMEUR": 243,
+   "installations": 5,
+   "fabrications": 62,
+   "licencie": 0
+  },
+  {
+   "graine": 11,
+   "points": 1306,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 4,
+     "rang": 10,
+     "tresorerie": 86
+    },
+    {
+     "annee": 2028,
+     "points": 5,
+     "rang": 11,
+     "tresorerie": 64
+    },
+    {
+     "annee": 2029,
+     "points": 9,
+     "rang": 11,
+     "tresorerie": 60
+    },
+    {
+     "annee": 2030,
+     "points": 57,
+     "rang": 10,
+     "tresorerie": 80
+    },
+    {
+     "annee": 2031,
+     "points": 42,
+     "rang": 11,
+     "tresorerie": 212
+    },
+    {
+     "annee": 2032,
+     "points": 119,
+     "rang": 7,
+     "tresorerie": 169
+    },
+    {
+     "annee": 2033,
+     "points": 145,
+     "rang": 5,
+     "tresorerie": 225
+    },
+    {
+     "annee": 2034,
+     "points": 424,
+     "rang": 2,
+     "tresorerie": 268
+    },
+    {
+     "annee": 2035,
+     "points": 217,
+     "rang": 6,
+     "tresorerie": 293
+    },
+    {
+     "annee": 2036,
+     "points": 284,
+     "rang": 3,
+     "tresorerie": 300
+    }
+   ],
+   "conception": 132,
+   "recherche": 168,
+   "depenseConceptionMEUR": 161,
+   "installations": 7,
+   "fabrications": 69,
+   "licencie": 0
+  },
+  {
+   "graine": 12,
+   "points": 1672,
+   "saisons": [
+    {
+     "annee": 2027,
+     "points": 0,
+     "rang": 11,
+     "tresorerie": 118
+    },
+    {
+     "annee": 2028,
+     "points": 21,
+     "rang": 8,
+     "tresorerie": 70
+    },
+    {
+     "annee": 2029,
+     "points": 66,
+     "rang": 7,
+     "tresorerie": 88
+    },
+    {
+     "annee": 2030,
+     "points": 35,
+     "rang": 10,
+     "tresorerie": 136
+    },
+    {
+     "annee": 2031,
+     "points": 159,
+     "rang": 7,
+     "tresorerie": 124
+    },
+    {
+     "annee": 2032,
+     "points": 208,
+     "rang": 5,
+     "tresorerie": 232
+    },
+    {
+     "annee": 2033,
+     "points": 208,
+     "rang": 6,
+     "tresorerie": 208
+    },
+    {
+     "annee": 2034,
+     "points": 339,
+     "rang": 1,
+     "tresorerie": 215
+    },
+    {
+     "annee": 2035,
+     "points": 315,
+     "rang": 1,
+     "tresorerie": 267
+    },
+    {
+     "annee": 2036,
+     "points": 321,
+     "rang": 2,
+     "tresorerie": 277
+    }
+   ],
+   "conception": 163,
+   "recherche": 153,
+   "depenseConceptionMEUR": 189,
+   "installations": 6,
+   "fabrications": 75,
+   "licencie": 0
+  }
+ ]
+}
