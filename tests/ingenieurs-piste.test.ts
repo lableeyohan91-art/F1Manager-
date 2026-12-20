@@ -9,7 +9,7 @@ import {
   palierSynergie, serialiser, synergie, table, TABLES, verifierCoherence, type Ecurie, type Monde, type Personne,
 } from '../src/engine';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
-import { INGENIEURS_PISTE, SYNERGIE } from '../src/engine/balance/ingenieurs';
+import { INGENIEURS_PISTE, BINOMES_REELS, SYNERGIE } from '../src/engine/balance/ingenieurs';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
 const personnes = (m: Monde) => Object.values(table(m, TABLES.personnes)) as unknown as Personne[];
@@ -38,7 +38,7 @@ describe('D-302 — ingénieurs de piste', () => {
         ings.add(ing.id);
         const s = synergie(m, p.id, ing.id);
         expect(s).toBeGreaterThanOrEqual(SYNERGIE.departMin);
-        expect(s).toBeLessThanOrEqual(SYNERGIE.departMax);
+        expect(s).toBeLessThanOrEqual(Math.max(SYNERGIE.departMax, BINOMES_REELS.max)); // D-341 : vrais binômes (binomes.csv) jusqu'à 85
         expect(ing.competences['reglages']).toBeDefined();
         expect(ing.competences['analyse']).toBeDefined();
       }
