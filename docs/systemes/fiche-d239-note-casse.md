@@ -120,3 +120,24 @@ Dans le score d'un candidat, on ajoute un terme de coût :
 2. **Goût du risque** dans le risque d'accident : oui (le « génie qui casse » devient possible), ou non (régularité + inexpérience seulement) ?
 3. **Affichage** : une lettre (A à E) + « ≈ x accidents et ≈ y M€ par saison » ; cela te convient-il ?
 4. **IA** : seulement le coût en argent (recommandé), ou aussi les points perdus ?
+
+## Réalisation (20/12/2026, version 1.99.16, D-340)
+
+Réponses du porteur (20/12) : inexpérience « oui sauf certains très réguliers » ; goût du risque : oui ; affichage (lettre, accidents, M€) : oui ; ce que l'IA compte : « tout » (l'argent des pièces et les points perdus).
+
+**Code**
+- `src/engine/systems/saison/casse.ts` : facteur d'accident du pilote, lettre, coût moyen d'une casse, bilan d'un pilote, terme de recrutement, accidents réels de la saison.
+- `src/engine/systems/saison/index.ts` : la probabilité d'incident de course est multipliée par le facteur du pilote.
+- `src/engine/systems/humain/decision.ts` : raison « risque de casse » dans le score de recrutement.
+- Interface : `src/ui/jeu/NoteCasse.tsx`, fiche d'une personne (`Equipe.tsx`) et rapports de recrutement (`RapportsPilotes.tsx`). La lettre suit ce que l'écurie connaît de la régularité (fourchette, « ? ») ; le goût du risque n'est compté que si la personnalité est connue.
+- Coefficients : `src/engine/balance/course.ts` (`RISQUE_PILOTE`, `NOTE_CASSE`, `CASSE_RECRUTEMENT`). Laboratoire : `casse.pilote` et `casse.recrutement` (0 = désactivé).
+
+**Attributs lus**
+
+| Attribut | Lu par |
+| --- | --- |
+| `competences.regularite` | incident de course (déjà), exemption d'inexpérience, note casse |
+| `traits.risque` | facteur d'accident (déjà lu par les duels et la décision) |
+| `carriere.experience.gp` | part d'inexpérience (déjà lu par la course) |
+
+Aucun attribut nouveau. Mesure (16 × 10) : accidents par GP des débutants 0,035 → 0,042 (+20 %, moins que le ×1,5 visé, car l'effet décroît vite et les très réguliers en sont dispensés) ; régularité des recrues des 3 écuries pauvres 15,9 → 16,1. Tests : `tests/casse-d340.test.ts`. Mesure : `docs/rapports/d340-342/rapport.md`.

@@ -369,3 +369,21 @@ Aucun code n'est écrit avant validation.
 2. **Suivre son pilote** : seulement à partir de « Binôme soudé » (synergie ≥ 50). D'accord ? Et chez toi, une décision « l'engager / refuser » dans la boîte ?
 3. **Vrais ingénieurs** : valides-tu la liste du tableau (et corriges-tu ce qui a changé en 2026, surtout Hammilton et Verstapen) ?
 4. **Histoires publiques** : ajouter la longue collaboration Hammilton–Bonington (2013-2024) comme souvenir fort entre eux ?
+
+## 12. Réalisation du lot 3 (20/12/2026, version 1.99.16, D-341)
+
+Réponses du porteur (20/12) : promotion vers directeur sportif : oui ; suivre le pilote à partir de « Binôme soudé » : oui, avec la décision dans la boîte de réception ; liste des vrais ingénieurs : validée ; histoire commune Hammilton–Bonington : oui.
+
+**Code**
+- Promotion : `candidatPour` (`humain/contrats.ts`) accepte un ingénieur de piste au poste de directeur sportif (leadership ≥ 12, 35 ans ou plus). Le marché le juge sur son niveau **attendu à ce poste** (`niveauReconverti`, `carriere/profil.ts`), pas sur ses notes de réglage et d'analyse.
+- Bonus de binôme au recrutement : raison « binôme déjà formé » dans `scoreCandidat` (titulaires en place et titulaires déjà signés pour la saison suivante).
+- L'ingénieur suit son pilote : `suivreSonPilote` (`marche/personnel.ts`), à chaque tour du marché. Candidature par la commande commune ; réponse de l'IA (offre avec remplacement de son ingénieur le plus faible, ou refus inscrit) ; pour le joueur, une proposition « L'engager / Refuser » dans le marché et les décisions en attente (`propositionsPersonnel`, champ `suitPilote`).
+- Vrais binômes : `data/grille-2026/binomes.csv` (validé au chargement : titulaire et ingénieur actifs dans la même écurie, chacun une seule fois), 7 ingénieurs ajoutés à `personnes.csv`. Synergie de départ = min(85, 10 + 15 × saisons ensemble).
+- Fiche d'un ingénieur : « A déjà travaillé avec X (palier) ».
+- Coefficients : `src/engine/balance/ingenieurs.ts` (`CARRIERE_INGENIEUR_PISTE`, `SUIVRE_PILOTE`, `BINOMES_REELS`).
+
+**Attributs lus** : `competences.leadership` (déjà lu ailleurs), âge, synergie (déjà), `traits.ambition`, `traits.loyaute`, affinité et confiance (déjà). Aucun attribut nouveau.
+
+**Constat de la mesure** (16 graines × 10 saisons) : seul un ingénieur **en poste** est promu, jugé sur son niveau attendu au poste ; malgré cela, 196 promotions en 160 saisons (≈ 1 par saison sur la grille), souvent dès la 1re saison pour les vrais ingénieurs, qui quittent leur binôme. 20 ingénieurs ont voulu suivre leur pilote, 2 refus d'IA. Options soumises au porteur (rapport § 4.1).
+
+Tests : `tests/ingenieurs-lot3-d341.test.ts`. Mesure : `docs/rapports/d340-342/rapport.md`.

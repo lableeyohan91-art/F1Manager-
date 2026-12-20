@@ -2301,3 +2301,23 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Mêmes règles pour toutes les écuries de l'IA.
 - Mesure (16 parties de 10 saisons) : 17 % de désobéissances en moins, environ 10 articles par saison sur des refus de consigne, synergie moyenne un peu plus basse (−1,8). Équilibre du championnat inchangé. Le premier réglage retirait 42 % des désobéissances, trop par rapport à la fiche : il a été réduit. Rapport : docs/rapports/d338-radio/rapport.md.
 - Pas de changement de format de sauvegarde.
+
+## [Note casse, ingénieurs lot 3 et mentor, version 1.99.16] — 20/12/2026
+
+### Ajouté
+- Note casse (D-340) : chaque pilote a une lettre de A à E, distincte de son niveau, avec les accidents attendus par saison et leur coût en M€. Elle apparaît dans sa fiche et dans les rapports de recrutement. Un jeune casse plus au début (jusqu'à ×1,5 la première saison), sauf s'il est très régulier.
+- L'IA compte le coût des casses (argent et points perdus) quand elle choisit un pilote, surtout les écuries pauvres.
+- Ingénieurs de piste (D-341) : un ingénieur expérimenté (leadership 12 ou plus, 35 ans ou plus) peut devenir directeur sportif.
+- Un ingénieur au binôme soudé peut suivre son pilote dans sa nouvelle écurie. Chez vous, la demande arrive dans les décisions : « X souhaite suivre Y chez vous » (L'engager / Refuser).
+- Sept vrais ingénieurs de piste (noms altérés) et leurs binômes célèbres, avec une synergie de départ selon leur ancienneté. Une histoire commune de plus.
+- Fiche d'un ingénieur : « A déjà travaillé avec … ».
+- Mentor (D-342) : le mentorat d'un jeune par un coéquipier expérimenté est maintenant gradué (fort, moyen, faible) et visible dans la fiche, avec un événement au début et à la fin.
+- Pilote de référence : l'avis du pilote le plus expérimenté et le plus à l'écoute technique rend l'estimation des pièces plus juste (« Avis de X pris en compte »), sans gain de vitesse.
+
+### Modifié
+- Le marché du personnel juge un ingénieur candidat directeur sportif sur son niveau attendu à ce poste. Un ingénieur qui a déjà travaillé avec un pilote de l'écurie a un petit avantage.
+
+### À savoir
+- Mesure (16 parties de 10 saisons) : pas de dynastie ; les écuries pauvres recrutent des pilotes plus réguliers ; erreur d'estimation des pièces −13 %.
+- Défauts signalés, à trancher par le porteur : les ingénieurs deviennent directeurs sportifs beaucoup trop souvent (environ un par saison sur la grille, binômes célèbres cassés tôt) ; le mentor ne se déclenche presque jamais (l'affinité entre coéquipiers reste sous le seuil). Rapport : docs/rapports/d340-342/rapport.md.
+- Format de sauvegarde 66 (les anciennes parties se chargent).

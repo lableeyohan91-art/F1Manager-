@@ -106,3 +106,27 @@ D-310 (idée du 10/12) : « un pilote expérimenté qui conseille le développem
 1. **Mentorat gradué** (0 à +15 % de progression selon le mentor, éteint par la rivalité), visible sur les fiches : d'accord ?
 2. **Conseil technique** : il **réduit l'erreur d'estimation** des pièces (mieux informé, pas plus rapide). D'accord, ou veux-tu quand même un petit gain de vitesse, au risque des dynasties ?
 3. **Ordre** : faut-il faire ce chantier avant ou après la note « casse » (D-239) et le lot 3 des ingénieurs ?
+
+## 7. Réalisation (20/12/2026, version 1.99.16, D-342)
+
+Réponses du porteur (20/12) : mentorat gradué et visible : oui ; conseil technique : « informé » (l'erreur d'estimation baisse, aucune vitesse gagnée) ; ordre : au choix, tout le même jour.
+
+**Code**
+- `carriere/index.ts` : `mentorDe`, `intensiteMentorat`, `palierMentorat`. Le bonus fixe de 12 % est remplacé par 15 % × intensité. Le couple en cours est gardé dans `carriere.mentor` (format de sauvegarde 66), pour signaler une seule fois le début (avec un souvenir « soutien ») et la fin (départ, élève qui rattrape le maître, rivalité, relation dégradée). Les faits ne sont émis que pour les pilotes (volume borné).
+- Pour le personnel, l'expérience comptée est le nombre de saisons actives (les saisons en F1 ne concernent que les titulaires).
+- Pilote de référence : `piloteReference` (`monoplaces/conception.ts`), appliqué à l'erreur d'estimation des pièces à la fin de la conception et de la fabrication. Le tirage du hasard est le même : seule l'estimation change, jamais l'efficacité réelle.
+- Interface : fiche d'un pilote (« Encadré par X (mentorat fort) », « Encadre Y ») ; écran Voiture (« Avis de X pris en compte : estimation des pièces neuves N % plus sûre »).
+- Coefficients : `MENTOR` (`balance/carriere.ts`), `PILOTE_REFERENCE` (`balance/monoplaces.ts`). Laboratoire : `mentor.gradue` (0 = ancienne règle), `mentor.seuilAffinite`, `pilote.reference` (0 = sans effet).
+
+**Attributs lus**
+
+| Attribut | Lu par |
+| --- | --- |
+| `competences.retourTechnique` | essais libres (déjà), niveau (déjà), pilote de référence |
+| `traits.sociabilite`, `competences.leadership` | intensité du mentorat (déjà lus ailleurs) |
+| `carriere.saisonsF1`, `carriere.saisonsActives` | condition et intensité du mentorat, pilote de référence |
+| `carriere.mentor` (nouveau, facultatif) | suivi du mentorat (début, fin, affichage) |
+
+**Constat de la mesure** : voir le rapport. L'affinité entre coéquipiers reste presque toujours proche de 0, sous le seuil de 0,2 gardé de l'ancienne règle : le mentorat ne se déclenche presque jamais, ni avant ni après. Le seuil n'a pas été changé sans l'accord du porteur. Chiffres (16 × 10) : 1 mentorat commencé ; avec le seuil à 0, 666 mentorats (≈ 7 en cours par saison), progression des jeunes +0,47 contre +0,40 sans mentor. Pilote de référence : erreur d'estimation des pièces 0,847 → 0,740 (−13 %).
+
+Tests : `tests/mentor-d342.test.ts`. Mesure : `docs/rapports/d340-342/rapport.md`.
