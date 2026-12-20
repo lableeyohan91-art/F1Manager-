@@ -1,0 +1,134 @@
+APEX Manager v1.99.15 – Audy, 10 saisons jouées : recrutement, développement, courses (testeur Claude, 19/12/2026)
+Même protocole que l'audit v1.99.3 du 13/12, rejoué sur la version actuelle.
+
+CE QUI A ÉTÉ FAIT
+- Version testée : v1.99.15 (commit 098715c du 19/12, la plus récente). 12 versions depuis l'audit v1.99.3, dont 4 qui changent
+  le jeu : évolution ambitieuse retirée (D-335), 2 projets par pôle au lieu de 3 (D-336), négociation en direct avec l'agent (D-331),
+  radio et ingénieurs de piste en course (D-338). Plus : retraite qui n'annule plus un contrat signé (1.99.4), qualifications jouées
+  sans sortie automatique (1.99.10).
+- Départ RÉEL (Hülkenberg part, choix du 2e pilote dans les rapports), joueur réaliste semaine par semaine, mêmes règles qu'au 13/12 :
+  recrutement à la main, développement à la main (évolutions normales seulement, puisque l'ambitieuse n'existe plus), les 800 Grands
+  Prix en « Jouer la course », chaque course comparée à elle-même simulée / menée par l'IA / jouée sans rien toucher.
+- Adaptation du joueur à la négociation en direct : quand l'agent chiffre sa demande, le joueur la paie tout de suite si elle reste
+  raisonnable (au plus 1,3 × la valeur affichée + 0,2 M€), 2 relances au plus ; sinon il passe à autre chose.
+- 4 parties (graines 7, 11, 23, 31) × 10 saisons = 40 saisons, 800 GP joués.
+- Références sur les mêmes graines : (R1) tout délégué, courses simulées ; (R2) mon jeu complet, courses simulées ; (R3) mon jeu
+  SANS recrutement (pilotes et personnel délégués), courses simulées.
+- Batterie développement (6 graines × 10 saisons, ancien départ, comme au 13/12) : délégué au directeur technique (D), suit
+  l'assistant (A), mon jeu réfléchi (J), et nouveau : mon jeu avec beaucoup de recherche (JR).
+- Limites : le joueur est un script (règles fixes) ; qualifications laissées au stratège ; installations, sponsors, académie laissés à
+  l'équipe ; effet propre de la radio des ingénieurs non isolé. 4 graines : d'une partie à l'autre le total va de 720 à 2 062 points.
+  Les écarts de moins de ~300 points sur 10 saisons entre deux façons de jouer ne sont pas significatifs. Les mesures course par
+  course (même course rejouée) sont fiables.
+
+VERDICT EN UNE PHRASE
+Les courses jouées récompensent mieux qu'avant (+7 % de points contre l'IA, +3 % au 13/12) et le bug de la retraite a disparu,
+mais le retrait de l'évolution ambitieuse a fait apparaître un problème plus grave : un joueur appliqué ne fait plus mieux que
+l'écurie entièrement déléguée (1 575 points contre 1 663 sur 10 saisons), parce que le directeur technique délégué développe mieux
+la voiture que le joueur, et que suivre l'assistant fait renvoyer le joueur 5 fois sur 6.
+
+====================================================================
+0. CE QUI EST CORRIGÉ DEPUIS LA v1.99.3 (vérifié)
+✔ Retraite annoncée en juin qui annulait un contrat signé tôt : 0 contrat annulé sur 40 saisons (2 à 3 parties sur 4 au 13/12).
+✔ L'évolution ambitieuse n'écrase plus tout : elle n'existe plus. Le problème n° 1 du 13/12 est réglé par le retrait.
+✔ Texte « la première place est gardée » : réservé au champion (economie/index.ts l. 468-469), plus vu ailleurs.
+✔ Budget de pièces négatif en fin d'année : 9 saisons sur 40 (15 sur 40 au 13/12), reste moyen +1,9 M€.
+✔ Effet prévu d'une évolution normale : obtenu ×0,88 (×0,93 au 13/12). Châssis et suspensions ×1,01, aéro ×0,83 (voir 3c).
+✔ Négociation en direct : elle fonctionne et elle se lit bien. Sur 180 offres du joueur : 76 acceptées tout de suite, 15 demandes
+  chiffrées (ex. « 9 M€, ce n'est pas assez. Il faut 12,1 M€ par an. »), 6 « ce n'est pas une question d'argent » avec la raison
+  (écurie peu compétitive, veut devenir champion), 5 ruptures. Le refus d'Okon au départ est enfin expliqué au moment de l'offre.
+
+====================================================================
+1. LE CONSTAT PRINCIPAL : JOUER NE FAIT PLUS MIEUX QUE DÉLÉGUER
+
+1a. Totaux sur 10 saisons (moyenne des 4 graines)
+                                        v1.99.15         v1.99.3 (13/12)
+  Mon jeu complet, courses jouées       1 575 points     2 066
+  Mon jeu complet, courses simulées     1 489  (R2)      –
+  Mon jeu sans recrutement (simulées)   1 317  (R3)      1 794
+  Tout délégué (simulées)               1 663  (R1)        801
+Victoires : mon jeu 51, délégué 63. Titres constructeurs : mon jeu 2 (graines 7 et 31), délégué 1 (graine 11).
+Par graine, mon jeu / délégué : 7 → 1 799 / 1 510 ; 11 → 720 / 1 531 ; 23 → 1 719 / 1 858 ; 31 → 2 062 / 1 751.
+
+1b. Saison par saison (moyenne : rang constructeurs / points)
+Saison        2027   2028   2029   2030   2031   2032   2033   2034   2035   2036
+Mon jeu      9,8/8  6,5/56 7,3/92 5,3/216 4,5/240 5,8/216 5,3/217 5,8/204 5,5/189 6,0/138
+Délégué     10,8/3  8,0/41 7,8/74 8,3/91  6,5/170 3,5/272 4,0/267 3,0/312 4,0/243 5,8/191
+Le joueur prend de l'avance les 4 premières saisons (recrutement + courses), puis l'écurie déléguée le dépasse à partir de 2032 et
+reste devant. La voiture déléguée finit 3e-4e, la mienne 5e-6e.
+
+1c. D'où vient l'écart : le développement
+- À recrutement égal (tout délégué R1 contre mon développement R3) : 1 663 contre 1 317, le développement du joueur fait −21 %.
+  Au 13/12 il faisait ×2,2. Le joueur gagnait surtout grâce à l'évolution ambitieuse (1 projet sur 4) ; sans elle il ne reste rien.
+- Batterie (6 graines × 10 saisons, points d'Audy) :
+    Délégué au DT 894 · Suit l'assistant 477 · Mon jeu réfléchi 593 · Mon jeu + beaucoup de recherche 657
+  Le délégué bat mon jeu 4 fois sur 6 (−302 points en moyenne) et l'assistant 5 fois sur 6. C'était déjà vrai au 13/12 (848 contre
+  578) et en v1.74, mais l'ambitieuse le masquait.
+- Ce que fait le DT délégué, mesuré semaine par semaine (graine 7) : environ 9 projets de conception et 12 à 16 recherches par an,
+  6 à 9 fabrications. Le joueur qui suit l'écran : 18 à 31 projets de conception et 0 à 14 recherches. Le DT mise donc beaucoup plus
+  sur la recherche et moins sur les petites pièces. Mais mettre plus de recherche dans mon jeu (JR) ne gagne que +64 points : la
+  recherche n'explique pas tout. L'écran ne donne au joueur aucun moyen de savoir ce que le DT fait de mieux.
+- Conséquence pour le joueur : le meilleur conseil du jeu devient « délègue la technique ». Pour un jeu de gestion, c'est le pire
+  message possible : décider soi-même doit rapporter au moins autant que déléguer.
+- À faire (pour le développeur) : comparer pièce par pièce les choix du DT et ceux de l'assistant (type de pièce, concept, durée,
+  recherche) pour trouver ce que le DT sait et que l'écran ne montre pas, puis l'afficher (ou faire suivre au conseil la même règle
+  que le DT). Objectif : « suit l'assistant » au moins au niveau du délégué.
+
+1d. L'assistant fait renvoyer le joueur
+- Le joueur qui suit l'assistant est renvoyé 5 fois sur 6 (2 fois sur 6 au 13/12, 6 sur 12 en v1.74). C'est le seul profil renvoyé
+  aussi souvent. L'assistant lance 31 projets par an, ne fait aucune recherche et la voiture recule de la 4e à la 9e place entre 2029
+  et 2032. Suivre le conseil affiché du jeu ne doit pas mener au licenciement.
+
+====================================================================
+2. RECRUTEMENT
+- Le recrutement à la main rapporte toujours : +13 % (R2 1 489 contre R3 1 317), exactement comme au 13/12.
+- Négociation en direct : voir 0. Le joueur paie la demande chiffrée en direct 6 fois, la refuse 7 fois (trop chère).
+- Graine 11 : Okon accepte 17,2 M€ par an dès la semaine 3 (au lieu de refuser), il coûte 3 fois le salaire de Pourchère et l'écurie
+  finit 7e à 10e toute la partie (720 points, la pire). Ce n'est pas un bug, mais il n'y a aucun avertissement sur le poids de ce
+  salaire dans le budget.
+- Texte à corriger : l'avis de l'équipe sur une fin de contrat affiche « meilleur que ce qu'on trouverait libre (niveau 14 contre 0) »
+  quand il n'y a aucun remplaçant libre (4 fois). « contre 0 » se lit comme un remplaçant de niveau 0. Fichier
+  src/engine/systems/humain/contrats.ts l. 327 : écrire « personne de libre à ce poste » quand il n'y a pas de remplaçant.
+- 22 offres refusées parce que la personne « a prolongé avec son écurie » : normal, mais l'écran pourrait prévenir que l'employeur
+  peut encore prolonger avant la fin de contrat.
+
+====================================================================
+3. DÉVELOPPEMENT (le reste)
+3a. 2 projets par pôle (D-336) : le joueur lance encore 18 à 23 projets par an. Pas de saturation constatée ; la charge du joueur
+    est plutôt plus légère.
+3b. Casses non réparables faute de budget : toujours là. Graine 11 : 37 refus « le budget de développement de l'année ne couvre pas
+    cette fabrication » sur des casses ; graine 23 : 10 ; graine 7 : 5. La voiture court avec une pièce abîmée sans que le joueur
+    puisse rien faire.
+3c. Aéro : obtenu ×0,83 de l'effet prévu (×0,92 au 13/12). L'écran surestime encore les pièces aéro d'environ 17 %.
+3d. Trésorerie toujours inutile : 193 à 338 M€ en banque en fin de partie. L'argent ne peut pas aider à réparer une casse (3b).
+
+====================================================================
+4. COURSES
+- 800 GP joués. Place moyenne par course-pilote : joué 11,54 · IA 11,61 · simuler 12,27 · ne rien toucher 12,58.
+- Points : joué 6 315 · IA 5 885 · simuler 5 164 · rien 4 973. Jouer bat l'IA de +7 % (+3 % au 13/12, objectif du porteur +10 %),
+  bat « simuler » de +22 %.
+- Simuler coûte toujours 0,66 place par course-pilote par rapport à l'IA (0,61 au 13/12) : un joueur qui simule est pénalisé.
+- Ce qui rapporte (place gagnée quand l'ordre est utilisé) : météo +3,7 (65 GP) ; plan de course +1,7 (301 GP) ; neutralisation +0,46 ;
+  falaise des pneus +0,44 ; panneau de duel +0,30 ; duel +0,30 ; allure +0,10.
+- 55 ordres par course jouée sérieusement (51 au 13/12), dont 20 au panneau et 27 en duel.
+- Plan recommandé = le plus rapide affiché 68 % du temps, écart moyen 1 s quand ce n'est pas le cas (comme au 13/12).
+- Radio et ingénieurs de piste (D-338) : rien de cassé, mais je n'ai pas isolé leur effet. Le gain contre l'IA est passé de +3 % à
+  +7 % sans que je puisse dire si cela vient de la radio ou du retrait de l'ambitieuse.
+
+====================================================================
+5. LISIBILITÉ
+- Le même début de saison peut afficher « Objectif du propriétaire manqué (7e, objectif 5e) » et « Plan du président, palier 1 atteint
+  (7e, objectif 9e) » (graine 11, 2030). Deux objectifs différents pour deux personnes de la même écurie, l'un raté l'autre réussi :
+  à expliquer à l'écran, ou à rapprocher.
+
+====================================================================
+PRIORITÉS POUR LE DÉVELOPPEUR
+1. Faire en sorte que développer soi-même rapporte au moins autant que déléguer : trouver ce que le DT fait de mieux que l'assistant
+   (comparaison pièce par pièce) et le montrer au joueur. Mesure : « suit l'assistant » et « mon jeu » ≥ délégué sur 6 graines.
+2. L'assistant ne doit plus faire renvoyer le joueur (5 sur 6).
+3. Casses : permettre de réparer même quand le budget de l'année est épuisé (avec la trésorerie, ou une avance sur l'an prochain).
+4. Texte « niveau 14 contre 0 » (contrats.ts l. 327).
+5. Courses : il manque 3 points de gain contre l'IA pour l'objectif +10 % ; et réduire le handicap de « simuler » (0,66 place).
+
+Fichiers : apex-audit/v19915/ (campagne.mts = joueur réaliste adapté à la v1.99.15 ; dev74.mts = batterie sans ambitieuse ;
+trace-dt.mts = ce que fait le DT délégué ; analyse-H.txt, analyse-dev.txt ; resultats.tar.gz).
