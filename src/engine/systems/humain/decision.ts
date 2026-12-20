@@ -5,6 +5,7 @@
  * Anti-double comptage (D-070) : les souvenirs n'entrent qu'à travers les relations ; le moral n'entre pas.
  */
 
+import { niveauReconverti } from '../carriere/profil';
 import { termeCasseRecrutement } from '../saison/casse';
 import { synergie } from './ingenieurs-piste';
 import { CARRIERE_INGENIEUR_PISTE } from '../../balance/ingenieurs';
@@ -13,7 +14,7 @@ import { COMPETENCES_TRANSVERSALES, courbeAge } from '../../balance/personnages'
 import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_EXPERIENCE_F1, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, STAR_NEGOCIATION, STATUT_N2, PRIMES_PILOTES, PRIMES_PREMIERE_SAISON, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
 import { tirageLocal } from '../../core/moteur';
-import { TABLES, type Carriere, type Contrat, type Ecurie, type GrandPrix, type Palmares, type Personne, type Saison } from '../../model/types';
+import { TABLES, type Carriere, type Contrat, type Ecurie, type GrandPrix, type Palmares, type Personne, type Poste, type Saison } from '../../model/types';
 import { relation, souvenirsDe } from '../memoire';
 import { ecuriesActives, indiceMoyen, niveauPilote } from '../saison/performance';
 import { reputation, TABLE_PROMESSES, type Promesse, type TypePromesse } from './promesses';
@@ -417,12 +418,15 @@ export function contexteScore(monde: Monde, e: Ecurie, decideur: string): Contex
   return { affiliation, promessesDues, souvenirsDecideur: souvenirsDe(monde, decideur) };
 }
 
-export function scoreCandidat(monde: Monde, e: Ecurie, decideur: string, c: Personne, salaireMEUR: number, ctx?: ContexteScore): { score: number; raisons: Raison[] } {
+export function scoreCandidat(monde: Monde, e: Ecurie, decideur: string, c: Personne, salaireMEUR: number, ctx?: ContexteScore, poste?: Poste): { score: number; raisons: Raison[] } {
   const raisons: Raison[] = [];
   const ajouter = (libelle: string, x: number) => { raisons.push({ libelle, contribution: x }); return x; };
   const jeunesse = /jeune|junior|filière/i.test(e.politiqueRecrutement) ? 1 : 0;
   let s = 0;
-  s += ajouter('niveau', niveauMetier(c) / 20);
+  // D-341 : un ingénieur de piste candidat au poste de directeur sportif est jugé sur son niveau attendu à ce poste (reconversion),
+  // pas sur ses notes de réglage et d'analyse.
+  const reconverti = poste === 'directeur_sportif' && c.poste === 'ingenieur_piste';
+  s += ajouter('niveau', (reconverti ? niveauReconverti(c, poste) : niveauMetier(c)) / 20);
   // Phase 6a : l'écurie juge sur SON estimation du potentiel (département recrutement), pas sur le vrai potentiel.
   s += ajouter('potentiel estimé', ((potentielEstime(monde, e.id, c).centre - niveauMetier(c)) / 20) * (0.3 + 0.4 * jeunesse));
   // Phase 6b : la réputation sportive des jeunes (karting, Apex 4, Apex 3, Apex 2) compte pour les recruteurs.

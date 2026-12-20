@@ -246,8 +246,9 @@ function meilleurLibre(monde: Monde, poste: Poste, e: Ecurie): number {
 /** Qui peut postuler à quel poste (avant le vrai marché de la phase 7). */
 export function candidatPour(p: Personne, poste: Poste, annee?: number): boolean {
   if (p.poste === poste) return true;
-  // D-341 : un ingénieur de piste peut devenir directeur sportif (leadership et âge suffisants ; l'âge se lit à l'année donnée).
-  if (poste === 'directeur_sportif' && p.poste === 'ingenieur_piste') return annee !== undefined && (p.competences['leadership'] ?? 0) >= CARRIERE_INGENIEUR_PISTE.leadershipMin && annee - p.anneeNaissance >= CARRIERE_INGENIEUR_PISTE.ageMin;
+  // D-341 : un ingénieur de piste EN POSTE peut devenir directeur sportif (leadership et âge suffisants ; l'âge se lit à l'année donnée).
+  // Pas un ingénieur libre : mesure du 20/12, sinon une boucle (reconverti moyen, vite remplacé par un autre ingénieur libre).
+  if (poste === 'directeur_sportif' && p.poste === 'ingenieur_piste') return annee !== undefined && p.statut === 'actif' && (p.competences['leadership'] ?? 0) >= CARRIERE_INGENIEUR_PISTE.leadershipMin && annee - p.anneeNaissance >= CARRIERE_INGENIEUR_PISTE.ageMin;
   if (poste === 'pilote_titulaire') return p.poste === 'pilote_reserve' || p.poste === 'pilote_junior';
   if (poste === 'pilote_reserve') return p.poste === 'pilote_junior' || p.poste === 'pilote_titulaire';
   if (poste === 'responsable_aero' || poste === 'responsable_conception') return p.poste === 'ingenieur';
@@ -508,7 +509,7 @@ export function pourvoirPostes(monde: Monde, seulementPersonnel = false, seulsPo
         const f = tirageLocal(monde, 'recrutement', e.id, poste, monde.date.annee, tour);
         const notes = candidats.map((c) => {
           const salaire = valeurMarche(monde, c) * (0.95 + 0.1 * ((tp?.traits['risque'] ?? 10) / 20));
-          const s = scoreCandidat(monde, e, decideur, c, salaire);
+          const s = scoreCandidat(monde, e, decideur, c, salaire, undefined, poste);
           return { c, salaire, score: s.score + f.normale(0, 0.03 + ((tp?.traits['temperament'] ?? 10) / 20) * 0.04), raisons: s.raisons };
         }).sort((a, b) => b.score - a.score);
         const choix = notes[0]!;

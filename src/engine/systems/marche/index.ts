@@ -25,7 +25,7 @@ import { idsTries, parametre, table, type Entite, type Monde } from '../../core/
 import { tirageLocal, type Systeme } from '../../core/moteur';
 import { TABLES, type ClauseSortie, type Contrat, type GrandPrix, type Saison, type Departement, type Ecurie, type Finances, type OffreMarche, type Personne, type Poste } from '../../model/types';
 import { potentielEstime } from '../carriere/estimation';
-import { changerMetier, niveauReconverti } from '../carriere/profil';
+import { changerMetier } from '../carriere/profil';
 import { lireEvenement } from '../memoire';
 import { ecuriesActives } from '../saison/performance';
 import { affiliationDe } from '../juniors/academies';
@@ -975,9 +975,7 @@ function vivier(monde: Monde): Personne[] {
 
 /** Score de marché : score de recrutement (phase 4/6) + pari sur la progression pendant le contrat − coût de l'indemnité. */
 export function scoreMarche(monde: Monde, e: Ecurie, decideur: string, p: Personne, salaire: number, duree: number, indemnite: number, poste: Poste = POSTE_MARCHE, ctx?: ContexteScore): number {
-  // D-341 : un ingénieur de piste candidat au poste de directeur sportif est jugé sur son niveau attendu à ce poste (reconversion).
-  const reconversion = p.poste === 'ingenieur_piste' && poste === 'directeur_sportif' ? (niveauReconverti(p, poste) - niveauMetier(p)) / 20 : 0;
-  const base = scoreCandidat(monde, e, decideur, p, salaire, ctx).score + reconversion;
+  const base = scoreCandidat(monde, e, decideur, p, salaire, ctx, poste).score; // D-341 : poste visé (reconversion jugée au poste)
   const progression = Math.max(0, Math.min(potentielEstime(monde, e.id, p).centre - niveauMetier(p), HORIZON.progressionParAn * duree));
   const budgetPoste = e.budgetMEUR * (estPilote(poste) ? 0.05 : PERSONNEL_MARCHE.partBudgetPoste);
   // Phase 7c : apport commercial d'un pilote (sponsors qui le suivent, budget familial d'un débutant) — pilotes payants (D-098).

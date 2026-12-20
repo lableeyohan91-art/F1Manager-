@@ -50,6 +50,7 @@ describe('D-341 — carrière et recrutement', () => {
     expect(candidatPour(avec(C.leadershipMin, C.ageMin), 'directeur_sportif', annee)).toBe(true);
     expect(candidatPour(avec(C.leadershipMin - 1, C.ageMin), 'directeur_sportif', annee)).toBe(false);
     expect(candidatPour(avec(C.leadershipMin, C.ageMin - 1), 'directeur_sportif', annee)).toBe(false);
+    expect(candidatPour({ ...avec(C.leadershipMin, C.ageMin), statut: 'libre' }, 'directeur_sportif', annee)).toBe(false);
   });
 
   it('un ingénieur qui a déjà travaillé avec un pilote de l’écurie vaut plus (bonus de binôme)', () => {
