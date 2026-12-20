@@ -10,8 +10,9 @@
  */
 
 import { assurerPlanPresident } from '../economie/president';
-import { etatPreparationMoteur, generationAnnoncee, motoristeDeUsine } from '../monoplaces/moteur-reforme';
-import { GENERATIONS_MOTEUR } from '../../balance/monoplaces';
+import { conseilMoteur, etatPreparationMoteur, generationAnnoncee, motoristeDeUsine } from '../monoplaces/moteur-reforme';
+import { architectureConseillee } from '../monoplaces/architecture';
+import { CHANGEMENT_ARCHITECTURE, GENERATIONS_MOTEUR } from '../../balance/monoplaces';
 import { besoinMecaFinSaison, penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
 import { enveloppeRestante } from '../monoplaces/depenses';
 import { gainSurVoiture } from '../monoplaces/fabrication';
@@ -323,7 +324,7 @@ export const commandeIgnorerDemande: DefinitionCommande = {
 /* ------------------------------------------------------------------ Décisions en attente (consultation) */
 
 export interface DecisionEnAttente {
-  type: 'baquet_libre' | 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur' | 'sans_ingenieur' | 'budget_mecanique';
+  type: 'baquet_libre' | 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur' | 'sans_ingenieur' | 'budget_mecanique' | 'architecture';
   /** Phase 11c : offre de contrat ou opération exceptionnelle d'un sponsor. */
   offreSponsor?: string;
   /** D-216 (B1) : offre de rachat d'un de nos contrats, en attente de notre accord. */
@@ -522,11 +523,14 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
         consequence: 'Gardez de la marge (moins de nouvelles pièces), ou relevez le budget de pièces (Finances). Sinon le budget passera sous zéro en fin de saison.', urgente: false, bloquante: false });
     }
   }
+  // D-344 : le directeur technique changerait d'architecture (même règle que l'IA) ; le joueur qui dirige la technique décide.
+  const archi = em && em.pilotee && !em.delegationRecherche ? architectureConseillee(monde, em) : undefined;
+  if (archi) res.push({ type: 'architecture', titre: `Votre directeur technique conseille de passer à l’architecture « ${archi.famille} »`, detail: `Les écuries qui l’ont adoptée ont environ ${archi.avance.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} point${archi.avance >= 2 ? 's' : ''} d’efficacité d’avance sur les pièces concernées, à force égale. Chantier de ${CHANGEMENT_ARCHITECTURE.dureeSemaines} semaines, ${CHANGEMENT_ARCHITECTURE.coutMEUR} M€, une seule fois par règlement.`, consequence: 'À vous de décider (Technique → Voiture → Architecture actuelle). Sans décision, rien ne change.', urgente: false, bloquante: false });
   // D-253 / D-254 : génération de moteurs annoncée : effort de préparation (usine) ou fournisseur à choisir (cliente).
   const prep = em && !em.delegationRecherche ? etatPreparationMoteur(monde, idEcurie) : null;
-  if (prep && !prep.choisi) res.push({ type: 'preparation_moteur', titre: `Moteur ${prep.generation.annee} : choisir l'effort de préparation`, detail: 'À l’entrée en vigueur, les moteurs repartent d’une base commune, plus l’avance préparée, plus le hasard du pari technique.', consequence: 'Sans décision, rien n’est préparé (Technique → Recherche et avenir → Moteurs).', urgente: false, bloquante: false });
+  if (prep && !prep.choisi) res.push({ type: 'preparation_moteur', titre: `Moteur ${prep.generation.annee} : choisir l'effort de préparation`, detail: 'À l’entrée en vigueur, les moteurs repartent d’une base commune, plus l’avance préparée, plus le hasard du pari technique.', consequence: `Votre directeur technique conseille : effort ${conseilMoteur(monde, idEcurie).effort ?? 'prudent'}. Sans décision ${GENERATIONS_MOTEUR.delaiConseilJoueur} semaines après l’annonce, c’est son choix qui s’applique (Technique → Recherche et avenir → Moteurs).`, urgente: false, bloquante: false });
   const gen = generationAnnoncee(monde);
-  if (em && gen && !motoristeDeUsine(monde, idEcurie) && em.motoristeFutur?.generation !== gen.id) res.push({ type: 'preparation_moteur', titre: `Moteur ${gen.annee} : choisir notre motoriste`, detail: `Chaque motoriste fournit ${GENERATIONS_MOTEUR.maxEcuries} écuries au plus ; on choisit avant de savoir qui aura le meilleur moteur (rumeurs).`, consequence: `Sans signature à l’été ${gen.annee - GENERATIONS_MOTEUR.limiteAvant}, on garde notre fournisseur s’il a de la place, sinon on prend celui qui en a (Technique → Recherche et avenir → Moteurs).`, urgente: false, bloquante: false, echeance: { annee: gen.annee - GENERATIONS_MOTEUR.limiteAvant, semaine: GENERATIONS_MOTEUR.semaineLimite } });
+  if (em && gen && !motoristeDeUsine(monde, idEcurie) && em.motoristeFutur?.generation !== gen.id) res.push({ type: 'preparation_moteur', titre: `Moteur ${gen.annee} : choisir notre motoriste`, detail: `Chaque motoriste fournit ${GENERATIONS_MOTEUR.maxEcuries} écuries au plus ; on choisit avant de savoir qui aura le meilleur moteur (rumeurs).`, consequence: `${(() => { const c = conseilMoteur(monde, idEcurie).motoriste; const n = c ? (table(monde, TABLES.motoristes)[c] as unknown as { nom: string } | undefined)?.nom : undefined; return n ? `Votre directeur technique conseille ${n}. ` : ''; })()}Sans signature ${GENERATIONS_MOTEUR.delaiConseilJoueur} semaines après l’ouverture des signatures (mi-mai ${gen.annee - GENERATIONS_MOTEUR.choixIAAvant}), il signe lui-même (Technique → Recherche et avenir → Moteurs).`, urgente: false, bloquante: false, echeance: { annee: gen.annee - GENERATIONS_MOTEUR.limiteAvant, semaine: GENERATIONS_MOTEUR.semaineLimite } });
   return res.sort((a, b) => Number(b.bloquante) - Number(a.bloquante) || Number(b.urgente) - Number(a.urgente) || (a.echeance ? rang(a.echeance) : 1e9) - (b.echeance ? rang(b.echeance) : 1e9));
 }
 

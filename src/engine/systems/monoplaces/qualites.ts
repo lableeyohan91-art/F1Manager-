@@ -3,11 +3,11 @@
  * chaque qualité sur la grille, qualités déterminantes au prochain circuit, effet prévu d'un projet sur ces rangs, position d'une pièce
  * sur la grille. Module pur de lecture : aucune écriture, aucun hasard ; mêmes estimations que l'avis du responsable technique.
  */
-import { POSITION_PIECE, QUALITES_IMPORTANCE, QUALITES_VOITURE, type TypePiece } from '../../balance/monoplaces';
+import { PIECES, POSITION_PIECE, QUALITES_IMPORTANCE, QUALITES_VOITURE, TYPES_PIECES, type TypePiece } from '../../balance/monoplaces';
 import { table, type Monde } from '../../core/monde';
 import { TABLES, type Circuit, type Ecurie, type GrandPrix, type PieceVoiture } from '../../model/types';
 import { besoinRefroidissement, parametresVoiture, piecesInstallees, type ParametresVoiture } from './physique';
-import { avecPiece, efficaciteAttendue, versionEnRoute, voitureDeReference } from './conception';
+import { avecPiece, efficaciteAttendue, emplacements, projets, rechercheConseillee, versionEnRoute, voitureDeReference } from './conception';
 
 export type IdQualite = (typeof QUALITES_VOITURE)[number]['id'];
 export interface QualiteVoiture { id: IdQualite; libelle: string; aide: string; valeur: number; rang: number; nombre: number; importance: 0 | 1 | 2 }
@@ -69,4 +69,25 @@ export function positionPiece(monde: Monde, idEcurie: string, type: TypePiece): 
   const rang = 1 + toutes.filter((x) => x.ecurie !== idEcurie && x.efficacite > nous.efficacite + 1e-9).length;
   const n = toutes.length;
   return { rang, nombre: n, mot: rang <= Math.ceil(n * POSITION_PIECE.tiers) ? 'en avance' : rang > n - Math.ceil(n * POSITION_PIECE.tiers) ? 'en retard' : 'dans la moyenne' };
+}
+
+/**
+ * D-344 (mesure D-343 : sans recherche, −407 points sur 10 saisons) — ce que ferait le directeur technique d'un emplacement libre de ce
+ * pôle : un projet de recherche s'il en manque par rapport à son conseil (rechercheConseillee, même compte que l'IA), sinon rien (null :
+ * place à la conception). Pièce conseillée : la plus touchée par la réforme annoncée, sinon celle où l'écurie est le plus en retard sur la
+ * grille (l'IA, elle, tire la pièce au sort hors réforme).
+ */
+export function rechercheAConseiller(monde: Monde, idEcurie: string, pole: 'aero' | 'conception'): { piece: TypePiece; horizon: string } | null {
+  const conseil = rechercheConseillee(monde, idEcurie);
+  const places = emplacements(monde, idEcurie, pole);
+  const max = Math.max(0, Math.min(places, conseil.parPole));
+  const tous = projets(monde, idEcurie);
+  const liste = tous.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined);
+  if (liste.filter((p) => p.recherche).length >= max || liste.length >= places) return null;
+  const occupes = new Set(tous.map((p) => p.type));
+  const rangReforme = (t: TypePiece) => { const i = conseil.pieces.indexOf(t); return i < 0 ? 99 : i; };
+  const retard = (t: TypePiece) => { const pos = positionPiece(monde, idEcurie, t); return pos ? pos.rang / pos.nombre : 0; };
+  const candidats = TYPES_PIECES.filter((t) => PIECES[t].pole === pole && !occupes.has(t))
+    .sort((a, b) => rangReforme(a) - rangReforme(b) || retard(b) - retard(a) || (a < b ? -1 : 1));
+  return candidats[0] ? { piece: candidats[0], horizon: conseil.horizon } : null;
 }

@@ -8,9 +8,9 @@ import { Tuile, Tuiles } from './Tuiles';
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, financesDe, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  deficitEstime, dixiemesComprehension, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, piloteReference, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  deficitEstime, dixiemesComprehension, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, piloteReference, positionPiece, projets, rechercheAConseiller, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
-import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
+import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PIECES, QUALITES_VOITURE, RECHERCHE_PROJETS, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
 import { commander, ecurieJoueur, meur, type Partie } from './partie';
 import type { Navigation } from './Jeu';
@@ -175,8 +175,13 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
   // Audit v1.26 (f) : la pièce conseillée (et présélectionnée) est la meilleure parmi celles qui n'ont pas déjà un projet en cours.
   const occupees = new Set(projets(m, e.id).map((p) => p.type));
   const libres = TYPES_PIECES.filter((t) => !occupees.has(t));
-  const parmi = libres.length ? libres : [...TYPES_PIECES];
+  // D-344 (mesure D-343) : le directeur technique met d'abord la place libre d'un pôle en recherche s'il en manque ; la conception n'est
+  // conseillée que sur un pôle où la recherche est faite.
+  const rechercheConseil = { aero: rechercheAConseiller(m, e.id, 'aero'), conception: rechercheAConseiller(m, e.id, 'conception') };
+  const pourConception = libres.filter((t) => !rechercheConseil[PIECES[t].pole as 'aero' | 'conception']);
+  const parmi = pourConception.length ? pourConception : libres.length ? libres : [...TYPES_PIECES];
   const meilleure = parmi.reduce((a, b) => (conseils[b].gain / coutTotal(b) > conseils[a].gain / coutTotal(a) ? b : a));
+  const conceptionConseillee = pourConception.length > 0;
   const [type, setType] = useState<TypePiece>(pieceInitiale ?? meilleure);
   const [concept, setConcept] = useState<number>(conseils[pieceInitiale ?? meilleure].concept);
   const [essais, setEssais] = useState<'normaux' | 'renforces'>('normaux');
@@ -231,6 +236,17 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
           {etape === 1 && (
             <>
               <h3>Choisir une pièce</h3>
+              {(['aero', 'conception'] as const).map((pole) => {
+                const r = rechercheConseil[pole];
+                if (!r) return null;
+                const cout = PIECES[r.piece].coutProjetMEUR * RECHERCHE_PROJETS.cout;
+                return (
+                  <div key={pole} class="carte alerte-carte" data-visite={`recherche-${pole}`}>
+                    <p class="petit"><strong>🔬 Conseil de votre directeur technique :</strong> il mettrait la place libre du pôle {pole === 'aero' ? 'aérodynamique' : 'conception'} en <strong>recherche</strong> ({PIECES[r.piece].libelle.toLowerCase()}, {r.horizon === 'suivante' ? `pour relever notre plafond dès ${m.date.annee + 1}` : 'pour le nouveau règlement'}). Concevoir une pièce de plus aujourd’hui rapporte vite, mais sans recherche la voiture suivante repart de loin.</p>
+                    <button class="btn principal" onClick={() => { if (agir('conception.lancer', { ecurie: e.id, type: r.piece, concept: 0, recherche: r.horizon }, `Recherche lancée : ${PIECES[r.piece].libelle.toLowerCase()}.`)) fini(); }}>Lancer cette recherche · {meur(cout)}</button>
+                  </div>
+                );
+              })}
               <ul class="tech-pieces">
                 {TYPES_PIECES.map((t) => {
                   const pos = positionPiece(m, e.id, t), occupe = enCours.some((p) => p.type === t);
@@ -238,7 +254,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
                     <li key={t} data-visite={`projet-${t}`} class={`${t === type ? 'choisi' : ''}`} onClick={() => choisirPiece(t)}>
                       <strong>{PIECES[t].libelle}{occupe ? ' ❗' : ''}</strong>
                       <span class="petit muted">{pos ? `${pos.rang}e sur ${pos.nombre} · ${pos.mot}` : ''}{occupe ? ' · projet déjà en cours' : ''}</span>
-                      <span class="petit">{conseils[t].gain > 0.005 ? `≈ ${secondes(conseils[t].gain)} par tour à gagner` : 'peu à gagner'}{t === meilleure && conseils[t].gain > 0.005 ? <span class="badge">conseillé</span> : null}</span>
+                      <span class="petit">{conseils[t].gain > 0.005 ? `≈ ${secondes(conseils[t].gain)} par tour à gagner` : 'peu à gagner'}{t === meilleure && conceptionConseillee && conseils[t].gain > 0.005 ? <span class="badge">conseillé</span> : null}</span>
                     </li>
                   );
                 })}

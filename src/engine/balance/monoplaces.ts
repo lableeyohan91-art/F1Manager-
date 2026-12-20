@@ -621,6 +621,11 @@ export const GENERATIONS_MOTEUR = {
   prix: { base: 6, parPoint: 0.75, niveauReference: 18, min: 3, max: 11 },
   facteurPrixEffort: { aucun: 0.9, prudent: 1, soutenu: 1.15, maximal: 1.3 } as Record<EffortMoteur, number>,
   rattrapageEre: [0.2, 0.4, 0.65, 0.85, 0.9] as readonly number[], aleaAnnuelFacteur: 0.5,
+  /** D-344 (porteur, 20/12) : écurie du joueur qui dirige la technique : sans décision de sa part, le choix de son directeur technique
+   * (même règle que l'IA) s'applique `delaiConseilJoueur` semaines après l'ouverture du choix (annonce de la génération pour l'effort
+   * d'une usine ; fenêtre de signature de l'IA pour le motoriste d'une cliente). Avant : rien n'était préparé (mesure D-343 : −278 points
+   * sur 10 saisons pour Audy). Unité : semaines. */
+  delaiConseilJoueur: 8,
 };
 
 /**

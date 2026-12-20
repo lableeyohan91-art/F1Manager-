@@ -226,6 +226,24 @@ export function effortIA(monde: Monde, m: Motoriste, g: GenerationMoteur, tresor
   return 'aucun';
 }
 
+/** Semaines écoulées depuis une date (année, semaine) ; négatif avant. */
+function semainesDepuis(annee: number, semaine: number, a0: number, s0: number): number {
+  return (annee - a0) * 52 + (semaine - s0);
+}
+
+/**
+ * D-344 — conseil du directeur technique à l'écurie du joueur (même règle que l'IA, même tirage) : effort de préparation de son usine,
+ * ou motoriste de la cliente. Lu par l'écran (« conseillé ») et appliqué sans décision du joueur (GENERATIONS_MOTEUR.delaiConseilJoueur).
+ */
+export function conseilMoteur(monde: Monde, idEcurie: string): { effort?: EffortMoteur; motoriste?: string } {
+  const g = generationAnnoncee(monde);
+  const e = table(monde, TABLES.ecuries)[idEcurie] as unknown as Ecurie | undefined;
+  if (!g || !e) return {};
+  const m = motoristeDeUsine(monde, idEcurie);
+  if (m) return { effort: effortIA(monde, m, g, tresorerie(monde, idEcurie)) };
+  return { motoriste: fournisseurIA(monde, e) };
+}
+
 /** Choix du fournisseur par l'IA : niveau, rumeur sur la préparation, prix, fidélité, parmi les motoristes qui ont de la place et qu'elle peut payer. */
 export function fournisseurIA(monde: Monde, e: Ecurie): string | undefined {
   const g = generationAnnoncee(monde);
@@ -289,6 +307,21 @@ export function gererGenerationsMoteur(monde: Monde, iaDecide: (e: Ecurie) => bo
       if (usine && auteur) { if (effort !== p.effort || !p.choisi) executer({ type: 'moteur.preparation', auteur, parametres: { ecurie: usine.id, effort } }); }
       else if (!usine) { p.effort = effort; p.choisi = true; }
     }
+    // D-344 : usine du joueur qui dirige la technique, sans décision : le choix de son directeur technique s'applique après le délai.
+    const parDefaut = !!usine && !iaDecide(usine) && !p.choisi && semainesDepuis(annee, semaine, g.annee - G.annonceAvant, G.semaineAnnonce) >= G.delaiConseilJoueur;
+    if (parDefaut) {
+      const effort = effortIA(monde, m, g, tresorerie(monde, usine!.id));
+      const orientation = p.orientation ?? AXES_MOTEUR[Math.floor(tirageLocal(monde, 'moteur.orientation', g.id, m.id).suivant() * AXES_MOTEUR.length)]!;
+      const auteur = auteurDe(usine!);
+      if (auteur) {
+        executer({ type: 'moteur.preparation', auteur, parametres: { ecurie: usine!.id, effort, orientation } });
+        ajouterEvenement(monde, {
+          type: 'moteur.choix_par_defaut', acteurs: [{ id: usine!.id, role: 'ecurie' }], importance: 2, visibilite: 'prive', causes: [],
+          contexte: { generation: g.id, effort, orientation },
+          texte: `Sans décision de votre part, votre directeur technique a choisi la préparation du moteur ${g.annee} : effort ${effort}, point fort visé : ${LIBELLES_AXES_MOTEUR[orientation].toLowerCase()}. Vous pouvez la changer (Technique → Recherche et avenir → Moteurs).`,
+        });
+      }
+    }
     // D-256 : point fort visé : l'IA (et un motoriste sans usine) le tire au sort une fois pour la génération ; le joueur le choisit.
     if (!p.orientation && (!usine || iaDecide(usine))) p.orientation = AXES_MOTEUR[Math.floor(tirageLocal(monde, 'moteur.orientation', g.id, m.id).suivant() * AXES_MOTEUR.length)]!;
     p.points = r3(p.points + G.efforts[p.effort].gainParAn / 52);
@@ -299,9 +332,18 @@ export function gererGenerationsMoteur(monde: Monde, iaDecide: (e: Ecurie) => bo
   const clientes = ecuries(monde).filter((e) => !motoristeDeUsine(monde, e.id) && e.motoristeFutur?.generation !== g.id);
   if (annee > g.annee - G.choixIAAvant || (annee === g.annee - G.choixIAAvant && semaine >= G.semaineAnnonce)) {
     for (const e of clientes) {
-      if (!iaDecide(e)) continue;
+      // D-344 : cliente du joueur qui dirige la technique : sans signature, le choix de son directeur technique s'applique après le délai.
+      const joueurSansChoix = !iaDecide(e);
+      if (joueurSansChoix && semainesDepuis(annee, semaine, g.annee - G.choixIAAvant, G.semaineAnnonce) < G.delaiConseilJoueur) continue;
       const mot = fournisseurIA(monde, e), auteur = auteurDe(e);
-      if (mot && auteur) executer({ type: 'moteur.fournisseur', auteur, parametres: { ecurie: e.id, motoriste: mot } });
+      if (mot && auteur) {
+        executer({ type: 'moteur.fournisseur', auteur, parametres: { ecurie: e.id, motoriste: mot } });
+        if (joueurSansChoix && e.motoristeFutur?.generation === g.id) ajouterEvenement(monde, {
+          type: 'moteur.choix_par_defaut', acteurs: [{ id: e.id, role: 'ecurie' }, { id: mot, role: 'motoriste' }], importance: 2, visibilite: 'prive', causes: [],
+          contexte: { generation: g.id, motoriste: mot },
+          texte: `Sans décision de votre part, votre directeur technique a signé avec ${(table(monde, TABLES.motoristes)[mot] as unknown as Motoriste | undefined)?.nom ?? mot} pour les moteurs ${g.annee}.`,
+        });
+      }
     }
   }
   if (annee > g.annee - G.limiteAvant || (annee === g.annee - G.limiteAvant && semaine >= G.semaineLimite)) {

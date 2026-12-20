@@ -107,23 +107,33 @@ export function gererChangementsArchitecture(monde: Monde, iaDecide: (e: Ecurie)
       texte: `${e.nom} a terminé son changement d’architecture : la voiture adopte le concept « ${ch.famille} ». Les pièces concernées sont reconçues.`,
     });
   }
-  if (!r || !paysage(monde, r).familles.length) return;
-  const semainesSous = (monde.date.annee - r.debut) * 52 + monde.date.semaine;
-  if (semainesSous < C.semainesMinIA) return;
+  if (!r) return;
   for (const e of ecuries(monde)) {
-    if (!iaDecide(e) || e.chantierArchitecture || e.architecturesChangees?.includes(r.id)) continue;
-    const mienne = e.architectures?.[r.id];
-    if (!mienne || tresorerie(monde, e.id) < C.tresorerieParCout * C.coutMEUR || enveloppeRestante(monde, e.id) < C.coutMEUR) continue;
-    // D-259 : famille adoptée par au moins `ecuriesMinIA` autres écuries, avance due à l'architecture d'au moins `ecartIA`.
-    const candidates = famillesObservees(monde, r, e.id).filter((x) => x.famille !== mienne && x.ecuries >= C.ecuriesMinIA)
-      .map((x) => ({ ...x, avance: avanceArchitecture(monde, r, x.famille, e) }))
-      .filter((x): x is typeof x & { avance: number } => x.avance !== undefined && x.avance >= C.ecartIA)
-      .sort((a, b) => b.avance - a.avance || (a.famille < b.famille ? -1 : 1));
-    const meilleure = candidates[0];
+    if (!iaDecide(e)) continue;
+    const meilleure = architectureConseillee(monde, e);
     if (!meilleure) continue;
     const auteur = auteurDe(e);
     if (auteur) executer({ type: 'conception.changement_architecture', auteur, parametres: { ecurie: e.id, famille: meilleure.famille } });
   }
+}
+
+/**
+ * Règle de l'IA (D-259) pour changer d'architecture en cours d'ère, partagée avec le conseil affiché au joueur (D-344) : famille adoptée
+ * par au moins `ecuriesMinIA` autres écuries, avance due à l'architecture d'au moins `ecartIA`, de quoi payer le chantier.
+ */
+export function architectureConseillee(monde: Monde, e: Ecurie): { famille: string; avance: number } | undefined {
+  const r = reglementEnVigueur(monde);
+  if (!r || !paysage(monde, r).familles.length) return undefined;
+  const semainesSous = (monde.date.annee - r.debut) * 52 + monde.date.semaine;
+  if (semainesSous < C.semainesMinIA) return undefined;
+  if (e.chantierArchitecture || e.architecturesChangees?.includes(r.id)) return undefined;
+  const mienne = e.architectures?.[r.id];
+  if (!mienne || tresorerie(monde, e.id) < C.tresorerieParCout * C.coutMEUR || enveloppeRestante(monde, e.id) < C.coutMEUR) return undefined;
+  const candidates = famillesObservees(monde, r, e.id).filter((x) => x.famille !== mienne && x.ecuries >= C.ecuriesMinIA)
+    .map((x) => ({ famille: x.famille, avance: avanceArchitecture(monde, r, x.famille, e) }))
+    .filter((x): x is { famille: string; avance: number } => x.avance !== undefined && x.avance >= C.ecartIA)
+    .sort((a, b) => b.avance - a.avance || (a.famille < b.famille ? -1 : 1));
+  return candidates[0];
 }
 
 /** Intensité de reconception par domaine : les domaines où le règlement touche l'architecture (toute pièce qui en dépend est touchée). */
