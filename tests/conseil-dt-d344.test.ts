@@ -4,10 +4,10 @@
  * C) changement d'architecture signalé dans les décisions.
  */
 import { describe, expect, it } from 'vitest';
-import { creerScenarioGrille2026, decisionsEnAttente, generationAnnoncee, motoristeDeUsine, table, TABLES, type Ecurie } from '../src/engine';
+import { creerScenarioGrille2026, decisionsEnAttente, executerCommandeJoueur, generationAnnoncee, motoristeDeUsine, table, TABLES, teamPrincipal, type Ecurie } from '../src/engine';
 import { GENERATIONS_MOTEUR as G } from '../src/engine/balance/monoplaces';
 import { rechercheAConseiller } from '../src/engine/systems/monoplaces/qualites';
-import { rechercheConseillee } from '../src/engine/systems/monoplaces/conception';
+import { parcourirRechercheDT, rechercheConseillee } from '../src/engine/systems/monoplaces/conception';
 import { architectureConseillee } from '../src/engine/systems/monoplaces/architecture';
 import { conseilMoteur } from '../src/engine/systems/monoplaces/moteur-reforme';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
@@ -18,15 +18,26 @@ const ec = (m: M, id: string) => table(m, TABLES.ecuries)[id] as unknown as Ecur
 
 describe('D-344 — conseils du directeur technique au joueur', () => {
   it('A : conseil de recherche quand le pôle en manque, rien quand le quota conseillé est atteint', () => {
-    const m = sc.creerMonde(3);
+    const m = sc.creerMonde(3), mo = sc.creerMoteur();
     const e = ec(m, 'eq_audi');
     e.pilotee = true;
+    mo.avancer(m, 1); // budget de l'année établi
     const conseil = rechercheConseillee(m, 'eq_audi');
     const r = rechercheAConseiller(m, 'eq_audi', 'aero');
     if (conseil.parPole > 0) {
       expect(r).not.toBeNull();
       expect(r!.horizon).toBe(conseil.horizon);
     } else expect(r).toBeNull();
+    // Même règle et même tirage que le directeur technique : le conseil est la première recherche qu'il lancerait dans ce pôle.
+    const dt: string[] = [];
+    parcourirRechercheDT(m, e, (prm) => { dt.push(prm.type); return true; });
+    if (r) expect(dt).toContain(r.piece);
+    // Une fois la recherche lancée par le joueur, le conseil passe à la pièce suivante ou s'arrête au quota conseillé.
+    if (r) {
+      const tp = teamPrincipal(m, 'eq_audi')!.id;
+      expect(executerCommandeJoueur(mo, m, { type: 'conception.lancer', auteur: tp, parametres: { ecurie: 'eq_audi', type: r.piece, concept: 0, recherche: r.horizon } }).ok).toBe(true);
+      expect(rechercheAConseiller(m, 'eq_audi', 'aero')?.piece).not.toBe(r.piece);
+    }
   });
 
   it('C : architectureConseillee est la règle de l’IA (aucun conseil en début de règlement) ; pas de décision quand c’est délégué', () => {

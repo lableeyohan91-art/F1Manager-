@@ -1051,6 +1051,18 @@ export function rechercheConseillee(monde: Monde, idEcurie: string): { horizon: 
 }
 
 function decisionsRechercheIA(monde: Monde, e: Ecurie, auteur: string, commander: Commander): void {
+  parcourirRechercheDT(monde, e, (prm) => {
+    if (motifRefusProjet(monde, auteur, prm)) return false;
+    commander({ type: 'conception.lancer', auteur, parametres: prm });
+    return true;
+  });
+}
+
+/**
+ * Recherches que lance le directeur technique cette semaine (même tirage). `essayer` lance le projet (IA) ou le note comme conseil
+ * au joueur (D-344, `rechercheAConseiller`) ; il rend false si le projet est refusé.
+ */
+export function parcourirRechercheDT(monde: Monde, e: Ecurie, essayer: (prm: { ecurie: string; type: TypePiece; concept: number; recherche: string }) => boolean): void {
   const conseil = rechercheConseillee(monde, e.id);
   const futur = conseil.reforme;
   const horizon = conseil.horizon;
@@ -1066,9 +1078,7 @@ function decisionsRechercheIA(monde: Monde, e: Ecurie, auteur: string, commander
       .sort((a, b) => b.score - a.score || (a.t < b.t ? -1 : 1));
     for (const c of candidats) {
       if (n >= max || liste.length + n - liste.filter((p) => p.recherche).length >= emplacements(monde, e.id, pole)) break;
-      const prm = { ecurie: e.id, type: c.t, concept: 0, recherche: horizon };
-      if (motifRefusProjet(monde, auteur, prm)) continue;
-      commander({ type: 'conception.lancer', auteur, parametres: prm });
+      if (!essayer({ ecurie: e.id, type: c.t, concept: 0, recherche: horizon })) continue;
       n++;
     }
   }
