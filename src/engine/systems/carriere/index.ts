@@ -17,10 +17,10 @@ import { COMPETENCES_TRANSVERSALES } from '../../balance/personnages';
 import { TEMPS_DE_JEU_BAQUET_JUNIOR } from '../../balance/juniors';
 import { ajouterEvenement } from '../../core/evenements';
 import { tirageLocal, type Moteur, type Systeme } from '../../core/moteur';
-import { idsTries, table, type Entite, type Monde } from '../../core/monde';
+import { idsTries, parametre, table, type Entite, type Monde } from '../../core/monde';
 import { genererCohorte } from '../../generation/construction';
-import { TABLES, type Contrat, type EcurieJunior, type Installation, type Palmares, type Personne, type PersonneArchivee, type Poste } from '../../model/types';
-import { relation } from '../memoire';
+import { TABLES, type Contrat, type EcurieJunior, type Installation, type Palmares, type Personne, type PersonneArchivee, type Poste, type Saison } from '../../model/types';
+import { lireEvenement, relation, souvenirsDe } from '../memoire';
 import { liberer, postesVacants, pourvoirPostes } from '../humain/contrats';
 import { ecuriesActives } from '../saison/performance';
 import { niveauEffectif } from '../economie/infrastructures';
@@ -66,11 +66,89 @@ function qualiteEncadrement(p: Personne, equipe: Personne[], installations: Map<
     : (inst('centre_recherche') + chef('directeur_technique', 'visionTechnique')) / 2;
 }
 
-/** Mentor : un aîné plus fort, de la même famille de métiers, dans la même écurie, avec qui la relation est bonne. */
-function aUnMentor(monde: Monde, p: Personne, equipe: Personne[]): boolean {
+/** D-342 : un mentorat en cours (mentor, intensité de 0 à 1, rivalité qui l'atténue). */
+export interface Mentorat { mentor: Personne; intensite: number; rivaux: boolean }
+
+const experienceMentor = (m: Personne) => (estPilote(m) ? m.carriere?.saisonsF1 : m.carriere?.saisonsActives) ?? 0;
+
+/** Rivalité : souvenir négatif de l'élève envers le mentor, ou (entre pilotes) élève devant le mentor au dernier championnat. */
+function sontRivaux(monde: Monde, p: Personne, m: Personne): boolean {
+  if (souvenirsDe(monde, p.id).some((s) => s.cible === m.id && s.ressenti < 0 && MENTOR.etiquettesRivalite.includes(s.etiquette))) return true;
+  if (!estPilote(p)) return false;
+  const s = table(monde, TABLES.saisons)[`ssn_${monde.date.annee - 1}`] as unknown as Saison | undefined;
+  const lp = s?.pilotes.find((x) => x.pilote === p.id), lm = s?.pilotes.find((x) => x.pilote === m.id);
+  return !!lp && !!lm && lp.points > lm.points;
+}
+
+/** Intensité (0 à 1) d'un mentor possible pour p, avant rivalité (balance/carriere.ts, MENTOR). */
+export function intensiteMentorat(monde: Monde, p: Personne, m: Personne): number {
+  const affinite = Math.min(1, Math.max(Math.max(0, parametre(monde, 'mentor.seuilAffinite', MENTOR.seuilAffinite)), relation(monde, p.id, m.id).affinite));
+  const transmettre = ((m.traits['sociabilite'] ?? 10) + (m.competences['leadership'] ?? 10)) / 40;
+  return (Math.min(1, experienceMentor(m) / MENTOR.saisonsPleines) + transmettre + affinite) / 3;
+}
+
+/**
+ * Mentor de p dans son équipe (D-342) : un aîné plus fort, de la même famille de métiers, expérimenté, avec qui la relation est bonne ;
+ * le plus intense s'il y en a plusieurs.
+ */
+export function mentorDe(monde: Monde, p: Personne, equipe: Personne[]): Mentorat | undefined {
+  const niveau = niveauCarriere(p);
+  let meilleur: Mentorat | undefined;
+  for (const m of equipe) {
+    if (m.id === p.id || estPilote(m) !== estPilote(p) || m.anneeNaissance >= p.anneeNaissance) continue;
+    if (niveauCarriere(m) < niveau + MENTOR.ecartNiveau || experienceMentor(m) < MENTOR.saisonsMin) continue;
+    // Laboratoire : `mentor.seuilAffinite` remplace le seuil (mesure D-342 : l'affinité entre coéquipiers reste presque toujours proche de 0).
+    if (relation(monde, p.id, m.id).affinite < parametre(monde, 'mentor.seuilAffinite', MENTOR.seuilAffinite)) continue;
+    const rivaux = sontRivaux(monde, p, m);
+    const intensite = intensiteMentorat(monde, p, m) * (rivaux ? MENTOR.facteurRivalite : 1);
+    if (!meilleur || intensite > meilleur.intensite || (intensite === meilleur.intensite && m.id < meilleur.mentor.id)) meilleur = { mentor: m, intensite, rivaux };
+  }
+  return meilleur;
+}
+
+/** Palier affiché d'un mentorat (fort, moyen, faible). */
+export const palierMentorat = (intensite: number) => MENTOR.paliers.find((x) => intensite >= x.min)?.libelle ?? 'faible';
+
+/** Ancienne règle (laboratoire, `mentor.gradue` = 0) : un aîné plus fort, en bonne relation ; tout ou rien. */
+function aUnMentorFixe(monde: Monde, p: Personne, equipe: Personne[]): boolean {
   const niveau = niveauCarriere(p);
   return equipe.some((m) => m.id !== p.id && estPilote(m) === estPilote(p) && m.anneeNaissance < p.anneeNaissance
     && niveauCarriere(m) >= niveau + MENTOR.ecartNiveau && relation(monde, p.id, m.id).affinite >= MENTOR.seuilAffinite);
+}
+
+/**
+ * Multiplicateur de progression dû au mentor, et suivi du couple mentor–élève (D-342) : début et fin sont des faits (pilotes seulement,
+ * volume borné : un mentor par personne), le début laisse un souvenir « soutien » chez l'élève.
+ */
+function effetMentor(monde: Monde, p: Personne, equipe: Personne[]): number {
+  if (parametre(monde, 'mentor.gradue', 1) <= 0) return aUnMentorFixe(monde, p, equipe) ? 1 + MENTOR.bonusFixe : 1;
+  const k = p.carriere!;
+  const mt = mentorDe(monde, p, equipe);
+  if ((mt?.mentor.id ?? undefined) !== k.mentor) {
+    const ancien = k.mentor ? table(monde, TABLES.personnes)[k.mentor] as unknown as Personne | undefined : undefined;
+    if (ancien && estPilote(p)) {
+      const motif = ancien.statut !== 'actif' || ancien.ecurie !== p.ecurie ? 'depart'
+        : niveauCarriere(ancien) < niveauCarriere(p) + MENTOR.ecartNiveau ? 'depasse'
+          : sontRivaux(monde, p, ancien) ? 'rivalite' : 'relation';
+      const libelles: Record<string, string> = { depart: 'ils ne sont plus coéquipiers', depasse: 'l’élève a rattrapé le maître', rivalite: 'la rivalité a pris le dessus', relation: 'leur relation s’est dégradée' };
+      ajouterEvenement(monde, {
+        type: 'carriere.mentorat_fin', acteurs: [{ id: p.id, role: 'eleve' }, { id: ancien.id, role: 'mentor' }], importance: 1, visibilite: 'prive',
+        contexte: { motif }, texte: `${ancien.prenom} ${ancien.nom} n’encadre plus ${p.prenom} ${p.nom} : ${libelles[motif]}.`,
+      });
+    }
+    if (mt) {
+      k.mentor = mt.mentor.id;
+      if (estPilote(p)) {
+        const ev = ajouterEvenement(monde, {
+          type: 'carriere.mentorat_debut', acteurs: [{ id: p.id, role: 'eleve' }, { id: mt.mentor.id, role: 'mentor' }, ...(p.ecurie ? [{ id: p.ecurie, role: 'organisation' }] : [])],
+          importance: 2, visibilite: 'prive', contexte: { intensite: Math.round(mt.intensite * 100) / 100 },
+          texte: `${mt.mentor.prenom} ${mt.mentor.nom} prend ${p.prenom} ${p.nom} sous son aile (mentorat ${palierMentorat(mt.intensite)}).`,
+        });
+        lireEvenement(monde, p.id, mt.mentor.id, 'soutien', ev.id, { facteur: 0.5 });
+      }
+    } else delete k.mentor;
+  }
+  return mt ? 1 + MENTOR.bonusMax * mt.intensite : 1;
 }
 
 /** Qualité des écuries juniors extraite de l'index (clés « junior:<id> »). */
@@ -96,7 +174,7 @@ export function faireProgresser(monde: Monde, p: Personne, equipe: Personne[], i
   if (!k) return;
   const age = ageExact(monde, p);
   const env = tempsDeJeu(p, monde.date.annee) * (ENCADREMENT.min + ENCADREMENT.amplitude * Math.sqrt(qualiteEncadrement(p, equipe, installations, juniorsQualite(installations))))
-    * (aUnMentor(monde, p, equipe) ? 1 + MENTOR.bonus : 1)
+    * effetMentor(monde, p, equipe)
     * (MOTIVATION_PROGRESSION.min + MOTIVATION_PROGRESSION.amplitude * (p.etat.motivation / 100));
   const travail = TRAVAIL.min + TRAVAIL.amplitude * (((p.traits['professionnalisme'] ?? 10) + (p.traits['remiseEnQuestion'] ?? 10)) / 40);
   const frein = TRAVAIL.freinDeclin - TRAVAIL.amplitudeDeclin * ((p.traits['professionnalisme'] ?? 10) / 20);

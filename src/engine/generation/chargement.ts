@@ -23,6 +23,8 @@ export const FICHIERS_COMMUNS = ['nationalites.csv', 'noms.csv', 'secteurs.csv',
 const POSTES_DONNEES: readonly Poste[] = [
   'team_principal', 'directeur_technique', 'directeur_sportif', 'directeur_financier',
   'responsable_aero', 'responsable_conception', 'pilote_titulaire', 'pilote_reserve', 'ancien_pilote',
+  // D-341 : vrais ingénieurs de piste (noms altérés), en binôme avec leur pilote (binomes.csv).
+  'ingenieur_piste',
 ];
 
 /** Personne telle que décrite dans le fichier (les couches cachées seront générées). */
@@ -74,6 +76,8 @@ export interface DonneesInitiales {
   palmares: Omit<Palmares, 'id'>[];
   /** Phase 9 (D-143) : histoires et rivalités réelles, publiquement connues (faits publics, intensités estimées). */
   histoires: HistoireDonnees[];
+  /** D-341 : binômes réels pilote–ingénieur de piste au départ (fichier facultatif binomes.csv) ; saisons passées ensemble jusqu'au départ. */
+  binomes: { pilote: string; ingenieur: string; saisons: number; verification: string }[];
   circuits: Circuit[];
   voitures: VoitureDonnees[];
   finances: { ecurie: string; tresorerieMEUR: number; typeProprietaire: TypeProprietaire; apportAnnuelMEUR: number; revenusCommerciauxMEUR: number; verification: string }[];
@@ -341,6 +345,25 @@ export function chargerDonnees(f: FichiersDonnees): DonneesInitiales {
     }
   }
 
+  // D-341 : binômes réels (facultatif) : un titulaire et un ingénieur de piste actifs de la même écurie, chacun une seule fois.
+  const binomes: DonneesInitiales['binomes'] = [];
+  if (f['binomes.csv'] !== undefined) {
+    const lbi = lireCsv('binomes.csv', f['binomes.csv'], ['pilote', 'ingenieur', 'saisons']);
+    const rb = new Lecteur('binomes.csv');
+    const parId = new Map(personnes.map((p) => [p.id, p]));
+    const vus = new Set<string>();
+    for (const l of lbi) {
+      const b = { pilote: rb.reference(l, 'pilote', idsPer), ingenieur: rb.reference(l, 'ingenieur', idsPer), saisons: rb.entier(l, 'saisons', 0, 40), verification: l.valeurs['verification'] ?? '' };
+      const pp = parId.get(b.pilote), pi = parId.get(b.ingenieur);
+      if (pp && pp.poste !== 'pilote_titulaire') problemes.push(`binomes.csv ligne ${l.numero} : ${b.pilote} n'est pas pilote titulaire`);
+      if (pi && pi.poste !== 'ingenieur_piste') problemes.push(`binomes.csv ligne ${l.numero} : ${b.ingenieur} n'est pas ingénieur de piste`);
+      if (pp && pi && (pp.statut !== 'actif' || pi.statut !== 'actif' || pp.ecurie !== pi.ecurie)) problemes.push(`binomes.csv ligne ${l.numero} : ${b.pilote} et ${b.ingenieur} ne sont pas actifs dans la même écurie`);
+      if (vus.has(b.pilote) || vus.has(b.ingenieur)) problemes.push(`binomes.csv ligne ${l.numero} : pilote ou ingénieur déjà en binôme`);
+      vus.add(b.pilote); vus.add(b.ingenieur);
+      binomes.push(b);
+    }
+  }
+
   // Circuits.
   const lcir = lireCsv('circuits.csv', fichier(f, 'circuits.csv'), ['id', 'nom', 'ville', 'pays', 'type', 'altitudeM', 'climatPluie', ...CHAMPS_EXIGENCES]);
   const rci = new Lecteur('circuits.csv');
@@ -503,7 +526,7 @@ export function chargerDonnees(f: FichiersDonnees): DonneesInitiales {
   problemes.push(...rs.problemes, ...rent.problemes, ...rj.problemes);
   if (problemes.length > 0) throw new ErreurDonnees(problemes);
 
-  return { motoristes, ecuries, personnes, contrats, carrieres, palmares, histoires, circuits, voitures, finances, nationalites, noms, secteurs, racinesEntreprises, ecuriesJuniors, medias };
+  return { motoristes, ecuries, personnes, contrats, carrieres, palmares, histoires, binomes, circuits, voitures, finances, nationalites, noms, secteurs, racinesEntreprises, ecuriesJuniors, medias };
 }
 
 /**

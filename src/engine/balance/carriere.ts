@@ -72,8 +72,23 @@ export const TEMPS_DE_JEU: Record<string, number> = {
 };
 /** Encadrement : multiplicateur = min + amplitude × qualité (0 à 1), à rendements décroissants (racine). */
 export const ENCADREMENT = { min: 0.85, amplitude: 0.3 };
-/** Mentor : bonus si un aîné plus fort de l'écurie, du même métier, est en bonne relation (affinité ≥ seuil). */
-export const MENTOR = { bonus: 0.12, seuilAffinite: 0.2, ecartNiveau: 1.5 };
+/**
+ * Mentor (D-342, gradué) : un aîné de l'écurie, de la même famille de métiers (pilotes ou personnel), au niveau de carrière plus élevé
+ * d'au moins `ecartNiveau` points (sur 20), en bonne relation (affinité ≥ `seuilAffinite`) et avec au moins `saisonsMin` saisons
+ * d'expérience (saisons en F1 pour un pilote, saisons actives pour le personnel).
+ * - intensité (0 à 1) = moyenne de trois termes : expérience (saisons ÷ `saisonsPleines`, au plus 1), envie de transmettre
+ *   ((sociabilité + leadership) ÷ 40) et affinité (0,2 à 1) ; divisée par 1 / `facteurRivalite` si les deux sont rivaux
+ *   (souvenir négatif de l'élève envers le mentor parmi `etiquettesRivalite`, ou, entre pilotes, élève devant le mentor au dernier championnat) ;
+ * - bonus de progression = `bonusMax` × intensité (multiplicateur de l'environnement, sans unité) ;
+ * - `paliers` : libellés affichés (fort / moyen / faible) selon l'intensité ;
+ * - `bonusFixe` : ancienne règle (tout ou rien, sans condition d'expérience), gardée pour le laboratoire (`mentor.gradue` = 0).
+ * PROVISOIRE (D-120).
+ */
+export const MENTOR = {
+  bonusMax: 0.15, bonusFixe: 0.12, seuilAffinite: 0.2, ecartNiveau: 1.5, saisonsMin: 4, saisonsPleines: 10, facteurRivalite: 0.5,
+  etiquettesRivalite: ['rivalite', 'conflit', 'humiliation', 'injustice', 'trahison'] as readonly string[],
+  paliers: [{ min: 0.67, libelle: 'fort' }, { min: 0.45, libelle: 'moyen' }, { min: 0, libelle: 'faible' }] as readonly { min: number; libelle: string }[],
+};
 /** Motivation (0–100) : multiplicateur = min + amplitude × motivation / 100. */
 export const MOTIVATION_PROGRESSION = { min: 0.6, amplitude: 0.8 };
 /** Travail personnel : professionnalisme et remise en question (1–20). Progression × (min + amplitude × moyenne/20) ; déclin × (frein − amplitude × professionnalisme/20). */

@@ -12,6 +12,8 @@ import { createPortal } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
 import { baquetAuJoueur, connaissanceAffichee, contratEmploi, contratSigne, indemniteExigee, niveauMetier, placesLibres, potentielEstime, POSTES_MARCHE, valeurMarche, valeurTitulaire, type Personne } from '../../engine';
 import { CONNAISSANCE_AFFICHEE } from '../../engine/balance/carriere';
+import { RISQUE_PILOTE } from '../../engine/balance/course';
+import { LigneCasse } from './NoteCasse';
 import { LIB_COMPETENCES, libellePoste } from './libelles';
 import { ecurieJoueur, meur, nom, nomEcurie, personne, type Partie } from './partie';
 import { Portrait } from './Portrait';
@@ -71,7 +73,11 @@ function rapport(partie: Partie, x: Personne): Rapport {
   else if (saisons >= CONSEIL.experience) pour.push(`Expérimenté : ${saisons} saisons en F1.`);
   else if (pilote && saisons === 0) { contre.push('N’a jamais couru en F1 : il lui faudra du temps pour s’adapter.'); if (dispo) pour.push('Prêt à beaucoup pour courir en F1 : il demande un salaire modeste.'); }
   if (age >= CONSEIL.ageDeclin) contre.push(`À ${age} ans, le déclin peut venir vite.`);
-  else if (pilote && age <= CONSEIL.ageJeune && saisons < CONSEIL.experience) contre.push('Encore jeune : il fera des erreurs de débutant.');
+  // D-340 : l'inexpérience fait vraiment casser plus, sauf les pilotes très réguliers.
+  else if (pilote && age <= CONSEIL.ageJeune && saisons < CONSEIL.experience) {
+    if ((x.competences['regularite'] ?? 10) >= RISQUE_PILOTE.regulariteExempte) pour.push('Jeune, mais très régulier : il ne casse pas plus qu’un pilote expérimenté.');
+    else contre.push('Encore jeune : il fera des erreurs de débutant et cassera plus de voitures au début.');
+  }
   if (signe) contre.push(`A déjà signé avec ${nomEcurie(m, signe.organisation)} pour ${signe.debut}.`);
   else if (c) contre.push(`Sous contrat avec ${nomEcurie(m, c.organisation)} jusqu’en ${c.fin} : pas d’arrivée possible cette saison.`);
   const score = CONSEIL.poidsNiveau * niveau + (1 - CONSEIL.poidsNiveau) * est.centre;
@@ -207,6 +213,7 @@ export function FenetreRapport({ partie, ids, depart = 0, fermer, ouvrir }: { pa
           <div class="rapport-connaissance"><span class="muted petit">Connaissances</span><div>{k >= CONNAISSANCE_AFFICHEE.seuilExact ? 'Étudié à fond ●' : `Connu à ${Math.round(100 * k)} %`}</div></div>
           <button class="btn principal" data-visite="faire-offre" onClick={() => { const id = r.x.id; fermer(); ouvrir(id); }}>{r.dispo && !(r.x.ecurie === e.id && r.x.statut === 'actif') ? 'Faire une offre ›' : 'Voir la fiche ›'}</button>
         </div>
+        {pilote && <div class="rapport-casse"><LigneCasse partie={partie} x={r.x} chezMoi={r.x.ecurie === e.id && r.x.statut === 'actif'} /></div>}
         <div class="rapport-corps">
           <div class="rapport-col">
             <h4>Niveau actuel</h4>

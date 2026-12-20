@@ -25,7 +25,7 @@ import { idsTries, parametre, table, type Entite, type Monde } from '../../core/
 import { tirageLocal, type Systeme } from '../../core/moteur';
 import { TABLES, type ClauseSortie, type Contrat, type GrandPrix, type Saison, type Departement, type Ecurie, type Finances, type OffreMarche, type Personne, type Poste } from '../../model/types';
 import { potentielEstime } from '../carriere/estimation';
-import { changerMetier } from '../carriere/profil';
+import { changerMetier, niveauReconverti } from '../carriere/profil';
 import { lireEvenement } from '../memoire';
 import { ecuriesActives } from '../saison/performance';
 import { affiliationDe } from '../juniors/academies';
@@ -35,7 +35,7 @@ import {
 } from '../humain/decision';
 import { dureeMaxEffectif, lireConditions, motifRefusConseil, nombrePlaces, occupantsPour } from '../humain/effectifs';
 import { candidatPour, contratEmploi, deciderProlongation, dureeContrat, liberer, nePasProlonger, proposerProlongation } from '../humain/contrats';
-import { candidaturesSpontanees, commandeCandidature, planPersonnel } from './personnel';
+import { candidaturesSpontanees, commandeCandidature, planPersonnel, suivreSonPilote } from './personnel';
 import { offrePiloteSoutenu } from './pilote-soutenu';
 import { agentDe, apportCommercialPour, bonusPilotePayant, systemeCommercial, transfererSponsors } from './commercial';
 import { AGENTS, PILOTES_PAYANTS } from '../../balance/commercial';
@@ -252,7 +252,7 @@ export function disponibilite(monde: Monde, p: Personne, e: Ecurie, debut: numbe
   if (estPilote(poste)) {
     if (!p.poste.startsWith('pilote')) return 'Seul un pilote peut occuper un baquet de titulaire.';
     if (debut - p.anneeNaissance < AGE_MINIMAL_F1) return `Trop jeune pour la F1 à cette date (âge minimal ${AGE_MINIMAL_F1} ans).`;
-  } else if (!candidatPour(p, poste)) return `Cette personne n’a pas le profil pour le poste de ${poste.replace(/_/g, ' ')}.`;
+  } else if (!candidatPour(p, poste, monde.date.annee)) return `Cette personne n’a pas le profil pour le poste de ${poste.replace(/_/g, ' ')}.`;
   // D-300 : parti avec l'ancien team principal (contrat lié à sa présence) : ne reviendra pas.
   if (p.dernierDepart?.motif === 'clause_liee' && p.dernierDepart.organisation === e.id) return 'Parti avec l’ancien team principal : il ne reviendra pas dans l’écurie.';
   if (idx ? idx.signe.has(p.id) : contratSigne(monde, p.id)) return 'Cette personne a déjà signé ailleurs pour la suite.';
@@ -601,9 +601,11 @@ export const commandePropositionPersonnel: DefinitionCommande = {
       reponseEnDirect(monde, o); // D-331
     }
     ajouterEvenement(monde, {
-      type: 'personnel.proposition_reponse', acteurs: [{ id: c.auteur, role: 'auteur' }, { id: p.personne, role: 'cible' }, { id: p.remplace, role: 'en_place' }, { id: e.id, role: 'organisation' }],
+      type: 'personnel.proposition_reponse', acteurs: [{ id: c.auteur, role: 'auteur' }, { id: p.personne, role: 'cible' }, ...(p.remplace ? [{ id: p.remplace, role: 'en_place' }] : []), { id: e.id, role: 'organisation' }],
       importance: 1, visibilite: 'prive', contexte: { poste: p.poste, accepte: c.parametres['accepter'] === true },
-      texte: c.parametres['accepter'] === true ? `Proposition de l'équipe acceptée : offre envoyée à ${nom(monde, p.personne)} pour remplacer ${nom(monde, p.remplace)}.` : `Proposition de l'équipe écartée : ${nom(monde, p.remplace)} reste ${p.poste.replace(/_/g, ' ')}.`,
+      texte: c.parametres['accepter'] === true
+        ? `Proposition acceptée : offre envoyée à ${nom(monde, p.personne)}${p.remplace ? ` pour remplacer ${nom(monde, p.remplace)}` : ''}.`
+        : p.remplace ? `Proposition écartée : ${nom(monde, p.remplace)} reste ${p.poste.replace(/_/g, ' ')}.` : `Proposition écartée : ${nom(monde, p.personne)} ne sera pas engagé.`,
     });
   },
 };
@@ -973,7 +975,9 @@ function vivier(monde: Monde): Personne[] {
 
 /** Score de marché : score de recrutement (phase 4/6) + pari sur la progression pendant le contrat − coût de l'indemnité. */
 export function scoreMarche(monde: Monde, e: Ecurie, decideur: string, p: Personne, salaire: number, duree: number, indemnite: number, poste: Poste = POSTE_MARCHE, ctx?: ContexteScore): number {
-  const base = scoreCandidat(monde, e, decideur, p, salaire, ctx).score;
+  // D-341 : un ingénieur de piste candidat au poste de directeur sportif est jugé sur son niveau attendu à ce poste (reconversion).
+  const reconversion = p.poste === 'ingenieur_piste' && poste === 'directeur_sportif' ? (niveauReconverti(p, poste) - niveauMetier(p)) / 20 : 0;
+  const base = scoreCandidat(monde, e, decideur, p, salaire, ctx).score + reconversion;
   const progression = Math.max(0, Math.min(potentielEstime(monde, e.id, p).centre - niveauMetier(p), HORIZON.progressionParAn * duree));
   const budgetPoste = e.budgetMEUR * (estPilote(poste) ? 0.05 : PERSONNEL_MARCHE.partBudgetPoste);
   // Phase 7c : apport commercial d'un pilote (sponsors qui le suivent, budget familial d'un débutant) — pilotes payants (D-098).
@@ -1296,6 +1300,7 @@ export const systemeMarche: Systeme = {
     repondreAuxOffres(monde);
     suivreDemandesIA(monde, (c) => commanderIA(c)); // D-331
     if (date.semaine === CANDIDATURES.semaine) candidaturesSpontanees(monde, (c) => commanderIA(c));
+    suivreSonPilote(monde, (c) => commanderIA(c)); // D-341
     planIA(monde, liste, (c) => commanderIA(c));
     planPersonnel(monde, (c) => commanderIA(c));
   },

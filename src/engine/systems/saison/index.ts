@@ -33,6 +33,7 @@ import {
   type Motoriste, type Palmares, type Personne, type ResultatPilote, type Saison, type Voiture,
 } from '../../model/types';
 import { genererChronique } from './chronique';
+import { facteurAccidentPilote } from './casse';
 import { apresGrandPrix, erreurPression, modificateurNiveau, noterLuttesTitre, titreSurCircuit } from '../carriere/performance';
 import { facteurAbandon, facteurBudgetDeveloppement, financesDe, niveauEffectif, restrictionAero } from '../economie';
 import { bonusSavoirDeveloppement } from '../technique/conception';
@@ -346,9 +347,11 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
     const pElements = 1 - elementsMeca.reduce((a, x) => a * (1 - x.p), 1);
     const pMeca = Math.min(1, pResiduel + pElements);
     const usureMeca = perteMecaPct(monde, e, nVoiture);
-    const pIncBase = (INCIDENT.base + (NOTE_MAX - (p.competences['regularite'] ?? NOTE_DEFAUT)) * INCIDENT.parPoint)
+    // D-340 : facteur propre au pilote (inexpérience, sauf très réguliers ; goût du risque), le même que la note « casse » affichée.
+    const fPilote = facteurAccidentPilote(monde, p);
+    const pIncBase = (INCIDENT.base + (NOTE_MAX - (p.competences['regularite'] ?? NOTE_DEFAUT)) * INCIDENT.parPoint) * fPilote
       * (gp.pluie ? INCIDENT.multiplicateurPluie : 1) * (circuit.exigences.risqueAccident / INCIDENT.risqueReference);
-    const pInc = CONSIGNES.conduite[consignes.conduite].incident * (INCIDENT.base + (NOTE_MAX - (p.competences['regularite'] ?? NOTE_DEFAUT)) * INCIDENT.parPoint)
+    const pInc = CONSIGNES.conduite[consignes.conduite].incident * (INCIDENT.base + (NOTE_MAX - (p.competences['regularite'] ?? NOTE_DEFAUT)) * INCIDENT.parPoint) * fPilote
       * (gp.pluie ? INCIDENT.multiplicateurPluie : 1) * (circuit.exigences.risqueAccident / INCIDENT.risqueReference);
     // Banc d'essai : `course.abandons` = 0 neutralise pannes et incidents (les tirages de rythme restent identiques).
     const abandonsActifs = parametre(monde, 'course.abandons', 1) > 0;

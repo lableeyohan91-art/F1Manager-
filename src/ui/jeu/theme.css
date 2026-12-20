@@ -211,6 +211,9 @@ body:has(.visite-pause) .fenetre-rapport { max-height: calc(100dvh - var(--visit
 .lettre-reco { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; border-radius: 11px; font-weight: 700; font-size: 12px; color: #111; padding: 0 5px; }
 .lettre-reco.grande { min-width: 42px; height: 42px; border-radius: 21px; font-size: 16px; }
 .lettre-reco.l-A { background: var(--bon); } .lettre-reco.l-B { background: #b5e550; } .lettre-reco.l-C { background: var(--moyen); } .lettre-reco.l-D { background: var(--mauvais); }
+/* D-340 : note « casse » (A : casse presque jamais ; E : casse souvent). */
+.casse-A { color: var(--bon); } .casse-B { color: #b5e550; } .casse-C { color: var(--moyen); } .casse-D, .casse-E { color: var(--mauvais); }
+.rapport-casse { margin: 0.4em 0; }
 .rapport { border: 1px solid var(--bord, #333); border-radius: 8px; overflow: hidden; }
 .rapport.indispo { opacity: 0.8; }
 .rapport-entete { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 10px 12px; background: rgba(255,255,255,0.04); }

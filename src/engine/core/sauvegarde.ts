@@ -499,6 +499,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // D-331 : patience de l'agent (OffreMarche.patience, facultatif) : rien à convertir ; une contre-offre d'une ancienne sauvegarde
   // reçoit sa patience à la prochaine réponse en direct de l'agent.
   64: (m) => ({ ...m, versionFormat: 65 }),
+  // D-342 : mentor en cours (CarrierePersonne.mentor, facultatif) : rien à convertir ; le mentorat se recalcule à la période suivante
+  // (un mentorat déjà en place dans une ancienne sauvegarde est alors signalé comme commençant).
+  65: (m) => ({ ...m, versionFormat: 66 }),
 };
 
 export function serialiser(monde: Monde): string {

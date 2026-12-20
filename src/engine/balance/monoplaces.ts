@@ -184,6 +184,15 @@ export const PROJETS = {
 };
 
 /**
+ * D-342 — pilote de référence (conseiller technique) : le titulaire de l'écurie aux meilleurs retours techniques (sur 20) juge mieux les
+ * pièces neuves. L'erreur d'estimation d'une pièce (conception et fabrication) est multipliée par
+ * 1 − `parPoint` × (retourTechnique − `reference`) × min(1, saisons en F1 ÷ `saisonsPleines`), borné à [`min`, `max`].
+ * La performance réelle des pièces ne change pas : l'écurie est mieux informée, pas plus rapide (porteur, 20/12 : « informé »).
+ * Sans unité. PROVISOIRE (D-120).
+ */
+export const PILOTE_REFERENCE = { parPoint: 0.025, reference: 12, saisonsPleines: 5, min: 0.85, max: 1.1 };
+
+/**
  * D-237 (B) — fabrication, séparée de la conception (porteur : « on sélectionne une pièce déjà conçue et on la fabrique dans un certain
  * délai ; plus le délai est court, plus ça fatigue, plus il y a de risque d'erreur »). D-241 (porteur, 01/12) : délais fixes PAR PIÈCE,
  * calés sur le calendrier : `jours` = 15 en normale (« plus de deux semaines »), 10 en accélérée (« si le GP est dans deux semaines,

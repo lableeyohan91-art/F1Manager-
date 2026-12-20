@@ -358,6 +358,8 @@ export interface CarrierePersonne {
   /** Plafond propre par compétence = potentiel + écart (points forts / faibles). Lu par la progression. */
   ecarts: Record<string, number>;
   /** Expérience : saisons comme titulaire en F1, saisons d'activité. Lue par l'estimation, la retraite, l'abandon. */
+  /** D-342 : mentor en cours (identifiant), pour ne signaler qu'une fois le début et la fin du mentorat ; recalculé chaque période. */
+  mentor?: string;
   saisonsF1: number;
   saisonsActives: number;
   /** Meilleur niveau métier de la carrière. Lu par la retraite (déclin ressenti). */
@@ -1297,7 +1299,14 @@ export interface OffreMarche {
 }
 
 /** D-216 (B2) : remplacement proposé par l'équipe déléguée du joueur (personnel). */
-export interface PropositionPersonnel { poste: Poste; personne: string; remplace: string; salaireMEUR: number; dureeAnnees: number; debut: number; annee: number; semaine: number }
+export interface PropositionPersonnel {
+  poste: Poste; personne: string;
+  /** Personne remplacée ; absente quand une place est libre (D-341 : l'ingénieur qui suit son pilote). */
+  remplace?: string;
+  salaireMEUR: number; dureeAnnees: number; debut: number; annee: number; semaine: number;
+  /** D-341 : la personne veut suivre ce pilote, qui vient de signer chez nous (proposition « l'engager / refuser »). */
+  suitPilote?: string;
+}
 
 /** Phase 7b : candidature spontanée d'une personne ambitieuse ou lassée (bornée ; effacée chaque fin de saison). */
 export interface Candidature {

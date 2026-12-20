@@ -5,6 +5,10 @@
  * Anti-double comptage (D-070) : les souvenirs n'entrent qu'à travers les relations ; le moral n'entre pas.
  */
 
+import { termeCasseRecrutement } from '../saison/casse';
+import { synergie } from './ingenieurs-piste';
+import { CARRIERE_INGENIEUR_PISTE } from '../../balance/ingenieurs';
+import { CASSE_RECRUTEMENT } from '../../balance/course';
 import { COMPETENCES_TRANSVERSALES, courbeAge } from '../../balance/personnages';
 import { CROISSANCE_SALAIRE_PAR_POINT, PENALITE_AGE_RECRUTEMENT, PENALITE_BAISSE_SALAIRE, PRIME_EXPERIENCE_F1, PRIME_PALMARES, RETOUR_APRES_DEPART, SALAIRE_REFERENCE_MEUR, STAR_EXIGEANTE, STAR_NEGOCIATION, STATUT_N2, PRIMES_PILOTES, PRIMES_PREMIERE_SAISON, UTILITE, VALEUR_MARCHE } from '../../balance/contrats';
 import { idsTries, parametre, table, type Monde } from '../../core/monde';
@@ -432,6 +436,19 @@ export function scoreCandidat(monde: Monde, e: Ecurie, decideur: string, c: Pers
   if (declin > 0) s += ajouter('âge', -PENALITE_AGE_RECRUTEMENT * declin);
   const budgetPoste = e.budgetMEUR * (c.poste.startsWith('pilote') ? 0.05 : 0.015);
   s += ajouter('coût', -0.4 * Math.max(0, salaireMEUR / budgetPoste - 1));
+  // D-340 : accidents attendus (pièces à refaire et points perdus sur abandon), qui pèsent surtout sur les écuries au petit budget.
+  const casse = termeCasseRecrutement(monde, e, c, niveauMetier(c), CASSE_RECRUTEMENT.gpSaison);
+  if (casse) s += ajouter('risque de casse', casse);
+  // D-341 : un ingénieur de piste qui a déjà travaillé avec un pilote de l'écurie vaut plus (synergie acquise, même échelle que l'affectation).
+  if (c.poste === 'ingenieur_piste') {
+    // Pilotes de l'écurie : titulaires en place et titulaires déjà signés pour la saison suivante (« l'ingénieur suit son pilote »).
+    const signes = (Object.values(table(monde, TABLES.contrats)) as unknown as Contrat[])
+      .filter((k) => k.statut === 'signe' && k.organisation === e.id && k.poste === 'pilote_titulaire').map((k) => k.personne);
+    const enPlace = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[])
+      .filter((x) => x.statut === 'actif' && x.ecurie === e.id && x.poste === 'pilote_titulaire').map((x) => x.id);
+    const syn = Math.max(0, ...[...enPlace, ...signes].map((id) => synergie(monde, id, c.id)));
+    if (syn > 0) s += ajouter('binôme déjà formé', (CARRIERE_INGENIEUR_PISTE.bonusParPointSynergie * syn) / 20);
+  }
   const r = relation(monde, decideur, c.id, ctx?.souvenirsDecideur);
   s += ajouter('relation avec le team principal', 0.25 * (r.respect + r.affinite) / 2);
   const force = forceEcurie(monde, e.id);

@@ -429,8 +429,15 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
   }
   // D-216 (B2) : remplacements proposés par l'équipe déléguée (personnel).
   for (const pp of e.propositionsPersonnel ?? []) {
-    const c = personneDe(monde, pp.personne), r = personneDe(monde, pp.remplace);
-    if (!c || !r) continue;
+    const c = personneDe(monde, pp.personne), r = pp.remplace ? personneDe(monde, pp.remplace) : undefined;
+    if (!c || (pp.remplace && !r)) continue;
+    // D-341 : un ingénieur de piste veut suivre le pilote que nous venons de signer.
+    const suivi = pp.suitPilote ? personneDe(monde, pp.suitPilote) : undefined;
+    if (suivi) {
+      res.push({ type: 'proposition_personnel', titre: `${nomDe(c)} souhaite suivre ${nomDe(suivi)} chez vous`, detail: `Ingénieur de piste pour ${pp.debut}, ${pp.salaireMEUR} M€ par an sur ${pp.dureeAnnees} an(s)${r ? `, à la place de ${nomDe(r)}` : ''}.`, consequence: 'Sans réponse, rien ne change.', urgente: false, bloquante: false, personne: c.id, poste: pp.poste });
+      continue;
+    }
+    if (!r) continue;
     res.push({ type: 'proposition_personnel', titre: `Votre équipe propose de remplacer ${nomDe(r)}`, detail: `Par ${nomDe(c)} (${pp.poste.replace(/_/g, ' ')}) pour ${pp.debut}, ${pp.salaireMEUR} M€ par an.`, consequence: 'Sans réponse, rien ne change.', urgente: false, bloquante: false, personne: c.id, poste: pp.poste });
   }
   // Offres du marché : contre-propositions reçues.

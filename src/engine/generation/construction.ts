@@ -466,12 +466,17 @@ export function construireMonde(graine: number, donnees: DonneesInitiales, scena
   // D-302 (lot 1) : ingénieurs de piste, générés en dernier pour ne pas décaler les identifiants (donc les tirages) du reste du monde :
   // deux par écurie, en binôme avec ses titulaires, puis un vivier de libres.
   const nIngenieurs = POSTES_INDIVIDUALISES.find((x) => x.poste === 'ingenieur_piste')?.nombre ?? 0;
+  // D-341 : les ingénieurs réels des données occupent déjà leur place ; on génère seulement les manquants, et autant de libres en plus
+  // dans le vivier (même nombre de personnes générées, donc mêmes identifiants pour la suite de la construction).
+  let reelsPlaces = 0;
   for (const idEq of idsTries(Object.fromEntries(ecuries))) {
     const eq = ecuries.get(idEq) as Ecurie;
-    for (let i = 0; i < nIngenieurs; i++) contratGenere(ctx, personneGeneree(ctx, 'ingenieur_piste', eq, 'actif'));
+    const deja = Math.min(nIngenieurs, personnes().filter((p) => p.statut === 'actif' && p.ecurie === eq.id && p.poste === 'ingenieur_piste').length);
+    reelsPlaces += deja;
+    for (let i = deja; i < nIngenieurs; i++) contratGenere(ctx, personneGeneree(ctx, 'ingenieur_piste', eq, 'actif'));
   }
-  for (let i = 0; i < RESERVOIR.ingenieursPisteLibres; i++) personneGeneree(ctx, 'ingenieur_piste', null, 'libre');
-  initialiserBinomes(monde);
+  for (let i = 0; i < RESERVOIR.ingenieursPisteLibres + reelsPlaces; i++) personneGeneree(ctx, 'ingenieur_piste', null, 'libre');
+  initialiserBinomes(monde, d.binomes ?? []);
   // D-316 : les académies ont recruté leurs espoirs avant le début de la partie (en dernier, pour ne pas décaler les identifiants).
   recrutementInitialAcademies(monde);
 

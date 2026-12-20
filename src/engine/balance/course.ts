@@ -60,6 +60,31 @@ export const ABANDON_MECANIQUE = { base: 0.025, parPoint: 0.007, plancher: 0.01 
 export const INCIDENT = { base: 0.018, parPoint: 0.003, multiplicateurPluie: 1.8, risqueReference: 3 };
 
 /**
+ * D-340 (porteur, 20/12 : « oui sauf certains très réguliers », « oui » au goût du risque, « tout » pour l'IA) — risque d'accident propre
+ * au pilote, multiplié au risque de base de `INCIDENT` (même calcul pour la course, la note « casse » affichée et le recrutement de l'IA) :
+ * - inexpérience : × (1 + `debutant` × max(0, 1 − Grands Prix de F1 ÷ `gpApprentissage`) × part non exemptée), la part exemptée croissant
+ *   de 0 (régularité ≤ `regulariteSansExemption`) à 1 (régularité ≥ `regulariteExempte`) : un débutant très régulier ne casse pas plus ;
+ * - goût du risque (trait) : × (1 + `parPointRisque` × (risque − `risqueReference`)), borné à [`risqueMin`, `risqueMax`].
+ * Sans unité. PROVISOIRE (D-120) : à mesurer.
+ */
+export const RISQUE_PILOTE = { debutant: 0.5, gpApprentissage: 66, regulariteSansExemption: 12, regulariteExempte: 17, parPointRisque: 0.02, risqueReference: 12, risqueMin: 0.85, risqueMax: 1.2 };
+
+/**
+ * D-340 — note « casse » : lettre selon le risque d'accident d'une course type (sec, circuit moyen, conduite neutre) : A sous `seuils[0]`,
+ * B sous `seuils[1]`, etc., E au-delà (probabilités par course). Coût d'une casse : pièces cassées en moyenne (probabilités de `CASSE`) au
+ * coût unitaire, en approche `approche` (celle de l'IA). PROVISOIRE (D-120).
+ */
+export const NOTE_CASSE = { seuils: [0.0285, 0.0345, 0.0435, 0.0525] as readonly number[], approche: 'acceleree' as const };
+
+/**
+ * D-340 — l'IA compte les accidents attendus dans le score d'un pilote (porteur : « tout ») :
+ * - argent : − `poidsArgent` × (accidents par saison × coût d'une casse) ÷ (5 % du budget de l'écurie), comme le terme du salaire ;
+ * - points : − `poidsPoints` × (niveau ÷ 20) × (accidents par saison ÷ Grands Prix de la saison) : part de la saison perdue sur abandon.
+ * Sans unité (points de score). PROVISOIRE (D-120).
+ */
+export const CASSE_RECRUTEMENT = { poidsArgent: 0.4, poidsPoints: 1, /** Grands Prix d'une saison type (calendrier de 20, 11b-D). */ gpSaison: 20 };
+
+/**
  * Résultat inattendu : le vainqueur avait une voiture en retard d'au moins ce pourcentage de temps au tour
  * sur la meilleure voiture du circuit (≈ 2 points d'indice).
  */

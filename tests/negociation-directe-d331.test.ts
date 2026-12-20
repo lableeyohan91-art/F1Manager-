@@ -104,7 +104,7 @@ describe('D-331 — négociation en direct avec l’agent', () => {
 
   it('sauvegarde : la patience est gardée ; migration du format 64', () => {
     const { m, offrir } = partie();
-    expect(VERSION_FORMAT).toBe(65);
+    expect(VERSION_FORMAT).toBeGreaterThanOrEqual(65); // D-342 : format 66 depuis
     const p = personne(m, 'per_pourchere');
     expect(offrir('per_pourchere', Math.round(valeurTitulaire(m, p) * 10) / 10).ok).toBe(true);
     const o = offreDe(m, 'eq_audi', 'per_pourchere')!;

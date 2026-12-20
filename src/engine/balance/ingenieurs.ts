@@ -77,3 +77,21 @@ export const RADIO_INGENIEUR = {
   importanceDesobeissance: 2,
   importanceDesobeissancePodium: 4,
 };
+
+/**
+ * D-341 (ingénieurs de piste, lot 3 ; porteur, 20/12 : « oui » à tout) :
+ * - carrière : un ingénieur de piste peut être candidat au poste de directeur sportif avec un leadership d'au moins `leadershipMin` (sur 20)
+ *   et au moins `ageMin` ans ;
+ * - marché : bonus au score d'un ingénieur pour la synergie déjà acquise avec un pilote de l'écurie qui recrute, `bonusParPointSynergie`
+ *   point de note (sur 20) par point de synergie (même échelle que l'affectation du lot 1), ramené au score (÷ 20) ;
+ * - suivre son pilote : à la signature d'un titulaire dans une autre écurie, son ingénieur (binôme d'au moins `synergieMin`) pose sa
+ *   candidature à la nouvelle écurie si envie = `poidsSynergie` × synergie/100 + `poidsAffinite` × affection pour le pilote
+ *   + `poidsAmbition` × (ambition − 10)/10 − `poidsLoyaute` × loyauté/20 − `poidsConfianceTP` × confiance envers son directeur ≥ `seuil`.
+ *   L'écurie IA l'accepte s'il vaut (bonus de binôme compris) au moins son ingénieur le plus faible.
+ * Sans unité. PROVISOIRE (D-120).
+ */
+export const CARRIERE_INGENIEUR_PISTE = { leadershipMin: 12, ageMin: 35, bonusParPointSynergie: 0.05 };
+export const SUIVRE_PILOTE = { synergieMin: 50, poidsSynergie: 0.6, poidsAffinite: 0.4, poidsAmbition: 0.15, poidsLoyaute: 0.3, poidsConfianceTP: 0.3, seuil: 0.2 };
+
+/** D-341 — synergie de départ d'un binôme réel (binomes.csv) : `base` + `parSaison` × saisons passées ensemble, au plus `max` (0–100). */
+export const BINOMES_REELS = { base: 10, parSaison: 15, max: 85 };

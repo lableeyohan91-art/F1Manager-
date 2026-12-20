@@ -3,6 +3,7 @@
  * renouvellement du réservoir. Toutes les actions passent par des commandes (mêmes règles pour le joueur et l'IA).
  */
 
+import { CARRIERE_INGENIEUR_PISTE } from '../../balance/ingenieurs';
 import { causesConnues, dernierFait, noterFaitDepart } from './causes';
 import {
   BORNES_CONTRAT, FORME_PROLONGATION, INDEMNITE_RUPTURE, OFFRE_SALAIRE, PRIME_CONTINUITE, RESERVOIR_MINIMUM, SEUIL_PROLONGATION, SEMAINE_FIN_CONTRATS, SEMAINE_NEGOCIATIONS, TOURS_RECRUTEMENT,
@@ -237,14 +238,16 @@ function bonusEspoir(monde: Monde, p: Personne, e: Ecurie): number {
 }
 
 function meilleurLibre(monde: Monde, poste: Poste, e: Ecurie): number {
-  const libres = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).filter((p) => p.statut === 'libre' && !p.joueur && candidatPour(p, poste));
+  const libres = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).filter((p) => p.statut === 'libre' && !p.joueur && candidatPour(p, poste, monde.date.annee));
   const abordables = libres.filter((p) => valeurMarche(monde, p) <= e.budgetMEUR * (poste.startsWith('pilote') ? 0.06 : 0.02));
   return Math.max(0, ...abordables.map(niveauMetier));
 }
 
 /** Qui peut postuler à quel poste (avant le vrai marché de la phase 7). */
-export function candidatPour(p: Personne, poste: Poste): boolean {
+export function candidatPour(p: Personne, poste: Poste, annee?: number): boolean {
   if (p.poste === poste) return true;
+  // D-341 : un ingénieur de piste peut devenir directeur sportif (leadership et âge suffisants ; l'âge se lit à l'année donnée).
+  if (poste === 'directeur_sportif' && p.poste === 'ingenieur_piste') return annee !== undefined && (p.competences['leadership'] ?? 0) >= CARRIERE_INGENIEUR_PISTE.leadershipMin && annee - p.anneeNaissance >= CARRIERE_INGENIEUR_PISTE.ageMin;
   if (poste === 'pilote_titulaire') return p.poste === 'pilote_reserve' || p.poste === 'pilote_junior';
   if (poste === 'pilote_reserve') return p.poste === 'pilote_junior' || p.poste === 'pilote_titulaire';
   if (poste === 'responsable_aero' || poste === 'responsable_conception') return p.poste === 'ingenieur';
@@ -499,7 +502,7 @@ export function pourvoirPostes(monde: Monde, seulementPersonnel = false, seulsPo
         const cle = `${e.id}:${poste}`;
         const refus = refusesPar.get(cle) ?? new Set<string>();
         const candidats = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[])
-          .filter((p) => p.statut === 'libre' && !p.joueur && candidatPour(p, poste) && assezAgePourLaF1(monde, p) && engageablePar(monde, p, e) && !refus.has(p.id) && !dejaVise.has(p.id) && !signes.has(p.id))
+          .filter((p) => p.statut === 'libre' && !p.joueur && candidatPour(p, poste, monde.date.annee) && assezAgePourLaF1(monde, p) && engageablePar(monde, p, e) && !refus.has(p.id) && !dejaVise.has(p.id) && !signes.has(p.id))
           .sort((a, b) => (a.id < b.id ? -1 : 1));
         if (candidats.length === 0) continue;
         const f = tirageLocal(monde, 'recrutement', e.id, poste, monde.date.annee, tour);

@@ -68,6 +68,21 @@ export function tirerCarriere(p: Personne, f: Flux, age: number, donnees: boolea
  * des compétences voisines et des transversales, un peu en dessous ; les anciennes compétences métier disparaissent.
  * Le profil de carrière est prolongé selon la courbe du nouveau métier.
  */
+/**
+ * D-341 : niveau attendu (sur 20) d'une personne dans un autre métier, sans le hasard de la reconversion (même calcul que changerMetier :
+ * moitié compétences transversales, moitié ancien métier, moins RECONVERSION.ecartNiveau). Lu par le marché pour juger un ingénieur de
+ * piste candidat au poste de directeur sportif sur ce qu'il vaudra à ce poste, pas sur ses notes de réglage et d'analyse.
+ */
+export function niveauReconverti(p: Personne, poste: Poste): number {
+  const ancien = competencesMetier(p.poste);
+  const trans = COMPETENCES_TRANSVERSALES.map((c) => p.competences[c] ?? 10);
+  const baseTrans = trans.reduce((a, b) => a + b, 0) / trans.length;
+  const baseMetier = ancien.length ? ancien.reduce((s, c) => s + (p.competences[c] ?? 10), 0) / ancien.length : baseTrans;
+  const nouveau = competencesMetier(poste);
+  const v = nouveau.map((c) => p.competences[c] ?? borner(0.5 * baseTrans + 0.5 * baseMetier - RECONVERSION.ecartNiveau, 1, 20));
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : baseTrans;
+}
+
 export function changerMetier(p: Personne, poste: Poste, f: Flux, age: number): void {
   const ancien = competencesMetier(p.poste);
   const nouveau = competencesMetier(poste);

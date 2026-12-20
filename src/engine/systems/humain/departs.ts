@@ -77,7 +77,7 @@ export function demissionner(monde: Monde, p: Personne, c: Contrat, causes: stri
 /** Un employeur de l'IA peut-il remplacer cette personne sans perte ? (un candidat libre au moins aussi bon, à la tolérance près) */
 function remplacable(monde: Monde, p: Personne): boolean {
   const niveau = niveauMetier(p);
-  return (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).some((x) => x.statut === 'libre' && candidatPour(x, p.poste as Poste) && niveauMetier(x) >= niveau - REPONSE_EMPLOYEUR.toleranceNiveau);
+  return (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).some((x) => x.statut === 'libre' && candidatPour(x, p.poste as Poste, monde.date.annee) && niveauMetier(x) >= niveau - REPONSE_EMPLOYEUR.toleranceNiveau);
 }
 
 /** Réponse à une demande de départ (IA ou joueur). */

@@ -8,7 +8,7 @@ import { Tuile, Tuiles } from './Tuiles';
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, financesDe, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  deficitEstime, dixiemesComprehension, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  deficitEstime, dixiemesComprehension, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, piloteReference, positionPiece, projets, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
 import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PIECES, QUALITES_VOITURE, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
@@ -113,6 +113,7 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
         {/* 15/12/2026 (porteur) : projets en cours rapportés au nombre possible, par pôle (fabrication non comptée). */}
         <h3>Projets en cours <span class="petit muted">{(['aero', 'conception'] as const).map((pole) => `${pole === 'aero' ? 'aéro' : 'conception'} ${enCours.filter((p) => PIECES[p.type as TypePiece].pole === pole && p.fabricationJoursRestants === undefined).length}/${emplacements(m, e.id, pole)}`).join(' · ')}</span></h3>
         {enCours.length === 0 && <p class="muted">Aucun projet en cours.</p>}
+        <AvisPilote m={m} e={e} />
         <ul class="tech-projets" data-visite="projets-en-cours">
           {enCours.map((p) => {
             const t = p.type as TypePiece, fab = p.fabricationJoursRestants !== undefined;
@@ -482,4 +483,13 @@ function BlocSoufflerie({ m, p, delegue, agir }: { m: Monde; p: import('../../en
       ) : <span class="petit muted">Soufflerie : {LIB_SOUFFLERIE[niveau].toLowerCase()} (décidée par votre directeur technique)</span>}
     </div>
   );
+}
+
+/** D-342 : le pilote de référence (meilleurs retours techniques) rend l'estimation des pièces neuves plus ou moins sûre. */
+function AvisPilote({ m, e }: { m: Monde; e: Ecurie }) {
+  const r = piloteReference(m, e.id);
+  if (!r.pilote) return null;
+  const pct = Math.round(100 * (1 - r.facteur));
+  const nom = `${r.pilote.prenom} ${r.pilote.nom}`;
+  return <p class="petit muted">Avis de {nom} pris en compte : {pct > 0 ? `estimation des pièces neuves ${pct} % plus sûre` : pct < 0 ? `estimation des pièces neuves ${-pct} % moins sûre (retours techniques encore limités)` : 'effet neutre sur l’estimation des pièces'}.</p>;
 }

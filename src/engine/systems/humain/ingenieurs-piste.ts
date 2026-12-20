@@ -6,7 +6,7 @@
  * - aux essais libres, la note « réglages » de l'ingénieur réduit l'erreur de réglage et sa note « analyse » l'erreur d'estimation de
  *   l'usure, d'autant plus que la synergie est forte ; un pilote sans ingénieur règle moins bien sa voiture.
  */
-import { INGENIEURS_PISTE as I, RADIO_INGENIEUR as R, SYNERGIE } from '../../balance/ingenieurs';
+import { BINOMES_REELS, INGENIEURS_PISTE as I, RADIO_INGENIEUR as R, SYNERGIE } from '../../balance/ingenieurs';
 import { PHASES_SAISON } from '../../balance/calendrier';
 import { NOTE_DEFAUT } from '../../balance/personnages';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -256,10 +256,21 @@ export const systemeIngenieursPiste: Systeme = {
 };
 
 /** Monde de départ : chaque titulaire reçoit un ingénieur de son écurie, avec une synergie tirée (binômes déjà formés en 2026). */
-export function initialiserBinomes(monde: Monde): void {
+export function initialiserBinomes(monde: Monde, reels: readonly { pilote: string; ingenieur: string; saisons: number }[] = []): void {
+  // D-341 : binômes réels d'abord (synergie selon les saisons passées ensemble), puis les autres comme avant.
+  const pris = new Set<string>();
+  for (const b of reels) {
+    const p = personneDe(monde, b.pilote), ing = personneDe(monde, b.ingenieur);
+    if (!p?.ecurie || !ing || ing.ecurie !== p.ecurie) continue;
+    const e = table(monde, TABLES.ecuries)[p.ecurie] as unknown as Ecurie | undefined;
+    if (!e) continue;
+    (e.binomes ??= {})[p.id] = ing.id;
+    formerBinome(monde, p.id, ing.id, Math.min(BINOMES_REELS.max, BINOMES_REELS.base + BINOMES_REELS.parSaison * b.saisons));
+    pris.add(p.id); pris.add(ing.id);
+  }
   for (const e of ecuriesActives(monde)) {
-    const ings = ingenieursPiste(monde, e.id);
-    titulaires(monde, e.id).forEach((p, i) => {
+    const ings = ingenieursPiste(monde, e.id).filter((x) => !pris.has(x.id));
+    titulaires(monde, e.id).filter((x) => !pris.has(x.id)).forEach((p, i) => {
       const ing = ings[i];
       if (!ing) return;
       (e.binomes ??= {})[p.id] = ing.id;

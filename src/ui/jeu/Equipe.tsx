@@ -6,8 +6,8 @@ import { createPortal } from 'preact/compat';
 import { CONNAISSANCE_AFFICHEE } from '../../engine/balance/carriere';
 import { TRAITS } from '../../engine/balance/personnages';
 import {
-  baquetAuJoueur, numeroEvenement, resultatsReferencePrimes, connaissanceAffichee, noteVue, placesLibres, ingenieurDe, ingenieursPiste, palierSynergie, synergie, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche, valeurTitulaire,
-  type Contrat, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
+  baquetAuJoueur, mentorDe, palierMentorat, numeroEvenement, resultatsReferencePrimes, connaissanceAffichee, noteVue, placesLibres, ingenieurDe, ingenieursPiste, palierSynergie, synergie, avisProlongation, enReperage, recruteur, clauseExigee, contratSigne, motifRefusStar, rangStar, disponibilite, domainePoste, iaDecide, indemniteExigee, indemniteRupture, contratEmploi, motifTitulaireFige, enFenetre, messagesMarche, niveauMetier, POSTES_MARCHE, potentielEstime, table, TABLE_NEGOCIATIONS, TABLES, valeurMarche, valeurTitulaire,
+  type Contrat, type Monde, type NegociationEnCours, type OffreMarche, type Personne, type Poste,
 } from '../../engine';
 import { LIBELLES_POSTES } from '../diagnostic/outils';
 import { commander, ecurieJoueur, meur, nom, nomEcurie, personne, verifier, type Partie } from './partie';
@@ -27,6 +27,7 @@ function situation(m: Partie['monde'], x: Personne): string {
 }
 import type { Navigation } from './Jeu';
 import { Image } from './Medias';
+import { LigneCasse } from './NoteCasse';
 import { Portrait } from './Portrait';
 import { Tuile, Tuiles } from './Tuiles';
 import { baquetOuvert, CarteProfilsEtudies, FenetreRapport, profilsEtudies } from './RapportsPilotes';
@@ -304,6 +305,9 @@ export function FichePersonne({ partie, id, nav, retour, offreOuverte = false }:
             <h3>Profil</h3>
             <p>Niveau général <strong class={classeNote(niveauMetier(x))}>{Math.round(niveauMetier(x))}</strong>/20 <span class="muted petit">(connu de tout le paddock)</span></p>
             <p>Potentiel estimé <strong>{Math.round(est.centre)}</strong> ± {Math.round(est.demiLargeur)}</p>
+            <LigneCasse partie={partie} x={x} chezMoi={chezMoi} />
+            {x.poste === 'ingenieur_piste' && <BinomesPasses m={m} x={x} />}
+            <Mentorat m={m} x={x} />
             <h4>Personnalité</h4>
             {chezMoi || k >= K.seuilPersonnalite ? <Personnalite x={x} /> : <p class="muted petit">Observation nécessaire.</p>}
             <p class="muted petit">Image publique : <Image v={x.image} /></p>
@@ -858,11 +862,16 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
             })}
             {(e.propositionsPersonnel ?? []).map((pp) => (
               <div key={pp.poste} class="carte">
-                <h3>Votre équipe propose un remplacement</h3>
-                <p>Remplacer <strong>{nom(personne(m, pp.remplace))}</strong> par <strong>{nom(personne(m, pp.personne))}</strong> ({poste(pp.poste)}) : {pp.salaireMEUR} M€ × {pp.dureeAnnees} an(s).</p>
+                {pp.suitPilote ? <>
+                  <h3>{nom(personne(m, pp.personne))} souhaite suivre {nom(personne(m, pp.suitPilote))} chez vous</h3>
+                  <p>Ingénieur de piste : {pp.salaireMEUR} M€ × {pp.dureeAnnees} an(s){pp.remplace ? <>, à la place de <strong>{nom(personne(m, pp.remplace))}</strong></> : null}. Ils forment déjà un binôme soudé.</p>
+                </> : <>
+                  <h3>Votre équipe propose un remplacement</h3>
+                  <p>Remplacer <strong>{nom(personne(m, pp.remplace ?? ''))}</strong> par <strong>{nom(personne(m, pp.personne))}</strong> ({poste(pp.poste)}) : {pp.salaireMEUR} M€ × {pp.dureeAnnees} an(s).</p>
+                </>}
                 <div class="actions">
-                  <button class="btn principal" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: true }), 'Offre envoyée.'); nav.rafraichir(); }}>Faire l’offre</button>
-                  <button class="btn" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: false }), 'Proposition écartée.'); nav.rafraichir(); }}>Garder</button>
+                  <button class="btn principal" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: true }), 'Offre envoyée.'); nav.rafraichir(); }}>{pp.suitPilote ? 'L’engager' : 'Faire l’offre'}</button>
+                  <button class="btn" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: false }), 'Proposition écartée.'); nav.rafraichir(); }}>{pp.suitPilote ? 'Refuser' : 'Garder'}</button>
                 </div>
               </div>
             ))}
@@ -915,12 +924,17 @@ export function EcranMarche({ partie, nav }: { partie: Partie; nav: Navigation }
       })}
       {(e.propositionsPersonnel ?? []).map((pp) => (
         <div key={pp.poste} class="carte">
-          <h3>Votre équipe propose un remplacement</h3>
-          <p>Remplacer <strong>{nom(personne(m, pp.remplace))}</strong> ({poste(pp.poste)}) par <strong>{nom(personne(m, pp.personne))}</strong> pour {pp.debut} : {pp.salaireMEUR} M€ par an sur {pp.dureeAnnees} an(s).</p>
-          <p class="muted petit">Le personnel est délégué : votre équipe ne remplace plus personne sans votre accord, et jamais une recrue que vous avez choisie vous-même.</p>
+          {pp.suitPilote ? <>
+            <h3>{nom(personne(m, pp.personne))} souhaite suivre {nom(personne(m, pp.suitPilote))} chez vous</h3>
+            <p>Ingénieur de piste pour {pp.debut} : {pp.salaireMEUR} M€ par an sur {pp.dureeAnnees} an(s){pp.remplace ? <>, à la place de <strong>{nom(personne(m, pp.remplace))}</strong></> : null}. Ils forment déjà un binôme soudé.</p>
+          </> : <>
+            <h3>Votre équipe propose un remplacement</h3>
+            <p>Remplacer <strong>{nom(personne(m, pp.remplace ?? ''))}</strong> ({poste(pp.poste)}) par <strong>{nom(personne(m, pp.personne))}</strong> pour {pp.debut} : {pp.salaireMEUR} M€ par an sur {pp.dureeAnnees} an(s).</p>
+            <p class="muted petit">Le personnel est délégué : votre équipe ne remplace plus personne sans votre accord, et jamais une recrue que vous avez choisie vous-même.</p>
+          </>}
           <div class="actions">
-            <button class="btn principal" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: true }), 'Offre envoyée.'); nav.rafraichir(); }}>Faire l’offre</button>
-            <button class="btn" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: false }), 'Proposition écartée.'); nav.rafraichir(); }}>Garder la personne en place</button>
+            <button class="btn principal" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: true }), 'Offre envoyée.'); nav.rafraichir(); }}>{pp.suitPilote ? 'L’engager' : 'Faire l’offre'}</button>
+            <button class="btn" onClick={() => { noter(commander(partie, 'personnel.proposition', { ecurie: e.id, poste: pp.poste, accepter: false }), 'Proposition écartée.'); nav.rafraichir(); }}>{pp.suitPilote ? 'Refuser' : 'Garder la personne en place'}</button>
             <button class="btn" onClick={() => nav.ouvrirPersonne(pp.personne)}>Voir le candidat</button>
           </div>
         </div>
@@ -1056,5 +1070,30 @@ function Comparaison({ partie, a, b, fermer, nav }: { partie: Partie; a: string;
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** D-341 : pilotes avec qui cet ingénieur de piste a déjà travaillé (synergie acquise, connue du paddock). */
+function BinomesPasses({ m, x }: { m: Monde; x: Personne }) {
+  const liste = (Object.values(table(m, TABLES.binomes)) as unknown as { pilote: string; ingenieur: string; synergie: number }[])
+    .filter((b) => b.ingenieur === x.id && b.synergie > 0)
+    .sort((a, b) => b.synergie - a.synergie || (a.pilote < b.pilote ? -1 : 1))
+    .slice(0, 3);
+  if (!liste.length) return null;
+  return <p class="petit">A déjà travaillé avec {liste.map((b, i) => <span key={b.pilote}>{i ? ', ' : ''}<strong>{nom(personne(m, b.pilote))}</strong> ({palierSynergie(b.synergie)})</span>)}.</p>;
+}
+
+/** D-342 : mentorat entre coéquipiers pilotes (« Encadré par X », « Encadre Y »), recalculé depuis l'état comme le fait le moteur. */
+function Mentorat({ m, x }: { m: Monde; x: Personne }) {
+  if (!x.poste.startsWith('pilote') || x.statut !== 'actif' || !x.ecurie) return null;
+  const equipe = (Object.values(table(m, TABLES.personnes)) as unknown as Personne[]).filter((p) => p.statut === 'actif' && p.ecurie === x.ecurie);
+  const mt = mentorDe(m, x, equipe);
+  const eleves = equipe.filter((p) => p.id !== x.id && p.poste.startsWith('pilote')).map((p) => ({ p, mt: mentorDe(m, p, equipe) })).filter((y) => y.mt?.mentor.id === x.id);
+  if (!mt && !eleves.length) return null;
+  return (
+    <p class="petit">
+      {mt && <>Encadré par <strong>{nom(mt.mentor)}</strong> (mentorat {palierMentorat(mt.intensite)}{mt.rivaux ? ', freiné par leur rivalité' : ''}). </>}
+      {eleves.map((y) => <span key={y.p.id}>Encadre <strong>{nom(y.p)}</strong> (mentorat {palierMentorat(y.mt!.intensite)}). </span>)}
+    </p>
   );
 }

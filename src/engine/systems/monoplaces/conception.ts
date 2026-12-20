@@ -10,7 +10,7 @@
  */
 
 import {
-  COMPREHENSION, DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PROJETS, RECONCEPTION, RATTRAPAGE_ERE, SOUFFLERIE, SOUFFLERIE_PILOTEE, ESTIMATION_PROJET, PROGRAMME_COMPREHENSION, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
+  COMPREHENSION, DOMAINES_SOUFFLERIE, EFFICACITE_REFERENCE, FABRICATION, RECHERCHE_PROJETS, FILE_PROJETS, IA_ERREURS, PAQUETS, EVENEMENTS_CONCEPTION, FAMILLES_ARCHITECTURE, FATIGUE, FRONTIERE, IA_RYTHME, RYTHMES, IA_CONCEPTION, INTERSAISON, PAYSAGE, PIECES, PILOTE_REFERENCE, PROJETS, RECONCEPTION, RATTRAPAGE_ERE, SOUFFLERIE, SOUFFLERIE_PILOTEE, ESTIMATION_PROJET, PROGRAMME_COMPREHENSION, NIVEAUX_SOUFFLERIE, MECANIQUE, TYPES_PIECES, type NiveauSoufflerie, type TypePiece,
 } from '../../balance/monoplaces';
 import { USURE_SUCCES } from '../../balance/marche';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -174,6 +174,21 @@ function competence(monde: Monde, idEcurie: string, pole: Pole): number {
 }
 
 /* D-335 : l'évolution ambitieuse (D-261, D-273, D-317, D-334) est retirée ; voir docs/rapports/d334-verdict/. */
+
+/**
+ * D-342 — pilote de référence : le titulaire aux meilleurs retours techniques (départage : plus d'expérience, puis identifiant) et le
+ * multiplicateur qu'il applique à l'erreur d'estimation des pièces (balance/monoplaces.ts, PILOTE_REFERENCE). 1 sans titulaire.
+ */
+export function piloteReference(monde: Monde, idEcurie: string): { facteur: number; pilote?: Personne } {
+  if (parametre(monde, 'pilote.reference', 1) <= 0) return { facteur: 1 };
+  const p = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[])
+    .filter((x) => x.statut === 'actif' && x.ecurie === idEcurie && x.poste === 'pilote_titulaire')
+    .sort((a, b) => (b.competences['retourTechnique'] ?? 10) - (a.competences['retourTechnique'] ?? 10) || (b.carriere?.saisonsF1 ?? 0) - (a.carriere?.saisonsF1 ?? 0) || (a.id < b.id ? -1 : 1))[0];
+  if (!p) return { facteur: 1 };
+  const K = PILOTE_REFERENCE;
+  const f = 1 - K.parPoint * ((p.competences['retourTechnique'] ?? 10) - K.reference) * Math.min(1, (p.carriere?.saisonsF1 ?? 0) / K.saisonsPleines);
+  return { facteur: Math.min(K.max, Math.max(K.min, f)), pilote: p };
+}
 
 /** Corrélation (sur 20) du responsable du pôle : précision de l'estimation. */
 function correlation(monde: Monde, idEcurie: string, pole: Pole): number {
@@ -539,7 +554,7 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
     ...(p.defaut?.type === 'fragile' ? { fragile: true } : {}),
   });
   const sigma = (PROJETS.ecartEstimation * (1.5 - correlation(monde, e.id, pole) / 20) * (1 + fatiguePole(monde, e.id, pole) / 100)) / Math.sqrt(1 + (p.heures ?? 0) / SOUFFLERIE.heuresValidation)
-    * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1);
+    * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1) * piloteReference(monde, e.id).facteur;
   piece.estimee = r2(piece.efficacite + tirageLocal(monde, 'monoplaces.estimation', p.id).normale(0, sigma));
   noterConception(monde, piece, p.coutMEUR); // D-274 : relevé pour le bilan du développement
   ajouterEvenement(monde, {
@@ -564,7 +579,7 @@ function terminerFabrication(monde: Monde, p: ProjetConception): void {
   const pole = PIECES[type].pole as Pole;
   // Phase 12b, validation (soufflerie) : chaque heure de vent resserre l'estimation (rendement décroissant).
   const sigma = (PROJETS.ecartEstimation * (1.5 - correlation(monde, e.id, pole) / 20) * (1 + fatiguePole(monde, e.id, pole) / 100)) / Math.sqrt(1 + (p.heures ?? 0) / SOUFFLERIE.heuresValidation)
-    * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1);
+    * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1) * piloteReference(monde, e.id).facteur;
   const estimee = piece.efficacite + tirageLocal(monde, 'monoplaces.estimation', p.id).normale(0, sigma);
   const circuits = circuitsAVenir(monde);
   const avec = ecartMoyen(avecPiece(monde, e, type, estimee, piece.concept), circuits);
