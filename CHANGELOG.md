@@ -2321,3 +2321,19 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Mesure (16 parties de 10 saisons) : pas de dynastie ; les écuries pauvres recrutent des pilotes plus réguliers ; erreur d'estimation des pièces −13 %.
 - Défauts signalés, à trancher par le porteur : les ingénieurs deviennent directeurs sportifs beaucoup trop souvent (environ un par saison sur la grille, binômes célèbres cassés tôt) ; le mentor ne se déclenche presque jamais (l'affinité entre coéquipiers reste sous le seuil). Rapport : docs/rapports/d340-342/rapport.md.
 - Format de sauvegarde 66 (les anciennes parties se chargent).
+
+## [Conseils du directeur technique au joueur, version 1.99.17] — 20/12/2026
+
+### Ajouté
+- Recherche (D-344) : quand un pôle n'a pas lancé la recherche que conseillerait votre directeur technique, l'écran « Nouveau projet » le dit (pièce, horizon) avec un bouton « Lancer cette recherche ». La pièce « conseillée » pour la conception n'est proposée que dans les pôles sans recherche à lancer.
+- Futur moteur : l'effort de préparation (usine) et le motoriste (cliente) que conseille votre directeur technique sont marqués « conseillé ».
+- Architecture : quand votre directeur technique changerait d'architecture (même règle que l'IA), la proposition apparaît dans les décisions en attente. Rien ne change sans votre accord.
+
+### Modifié
+- Futur moteur : sans décision de votre part 8 semaines après l'annonce (usine) ou après l'ouverture des signatures, mi-mai (cliente), c'est le choix de votre directeur technique qui s'applique, avec un message. Avant, sans décision, rien n'était préparé.
+- Fin de contrat : « personne de libre et abordable à ce poste » au lieu de « niveau X contre 0 ».
+
+### À savoir
+- L'IA et l'écurie entièrement déléguée ne changent pas (mêmes résultats aux mêmes graines).
+- Mesure (Audy, 12 parties de 10 saisons) : un joueur qui suit l’assistant passe de 551 points (version 1.99.16) à 1 057 points et n'est plus renvoyé (0 sur 12, contre 4 sur 12). Il reste derrière l'écurie déléguée (1 441 points) : objectif non atteint, la suite du diagnostic est en cours. Rapport : docs/rapports/d344-conseils-dt/rapport.md.
+- Pas de changement de format de sauvegarde.

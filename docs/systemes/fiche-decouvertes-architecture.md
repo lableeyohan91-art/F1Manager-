@@ -30,6 +30,8 @@ rate le début d'une nouvelle ère, comme Mercedes après les victoires de Lewis
   autres) : projet long (≈ une demi-saison), cher, qui remet à plat les pièces touchées ; ensuite, la pénalité disparaît. C'est l'histoire
   de McLaren : début d'ère raté, gros chantier, retour devant.
 - L'IA le fait quand elle est nettement distancée sur les pièces touchées et qu'elle a l'argent ; le joueur le décide.
+  D-344 : quand le joueur dirige la technique, son directeur technique lui signale le changement que l'IA ferait (même règle,
+  `architectureConseillee`), dans les décisions en attente ; rien n'est appliqué sans le joueur.
 
 **C. Fin de domination (Mercedes après ses titres).** Déjà en partie : usure du succès (D-140), nouvelle ère qui efface le savoir
 (D-178, D-183), recherche délaissée par les grosses. À mesurer après A et B ; pas de mécanique nouvelle proposée.
