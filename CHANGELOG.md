@@ -2337,3 +2337,12 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - L'IA et l'écurie entièrement déléguée ne changent pas (mêmes résultats aux mêmes graines).
 - Mesure (Audy, 12 parties de 10 saisons) : un joueur qui suit l’assistant passe de 551 points (version 1.99.16) à 1 057 points et n'est plus renvoyé (0 sur 12, contre 4 sur 12). Il reste derrière l'écurie déléguée (1 441 points) : objectif non atteint, la suite du diagnostic est en cours. Rapport : docs/rapports/d344-conseils-dt/rapport.md.
 - Pas de changement de format de sauvegarde.
+
+## [Conseil de recherche corrigé, version 1.99.18] — 21/12/2026
+
+### Corrigé
+- Conseil de recherche (D-344) : il désignait toujours la pièce où l'écurie est le plus en retard, ce qui concentrait les recherches sur les mêmes pièces. Il reprend maintenant exactement la règle de votre directeur technique, qui répartit ses recherches entre les pièces et privilégie celles que touche une réforme annoncée. La pièce conseillée peut donc changer d'une semaine à l'autre.
+
+### À savoir
+- L'IA et l'écurie déléguée ne changent pas (une seule règle, partagée).
+- Mesure (12 parties de 10 saisons) : un joueur qui suit les conseils fait maintenant jeu égal avec l'écurie déléguée : Audy 1 479 points contre 1 441, Alpyne 1 392 contre 1 455 ; il fait mieux sur 7 parties sur 12. Avant cette correction : 1 057 points pour Audy. Rapport : docs/rapports/d344-conseils-dt/rapport.md.
