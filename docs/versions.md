@@ -124,3 +124,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.15 | 19/12/2026 | `098715c` | Radio et ingénieurs de piste en course (D-338) |
 | 1.99.16 | 20/12/2026 | `2b47700` | Note casse (A–E, coût des casses pour l'IA), ingénieurs lot 3 (promotion, l'ingénieur suit son pilote, vrais binômes), mentor gradué et pilote de référence ; format 66 |
 | 1.99.17 | 20/12/2026 | `98ce127` | Conseils du directeur technique au joueur : recherche, futur moteur (choix par défaut après 8 semaines), architecture (D-344) ; texte de fin de contrat |
+| 1.99.18 | 21/12/2026 | `838230b` | Conseil de recherche aligné sur la règle exacte du directeur technique (D-344) |
