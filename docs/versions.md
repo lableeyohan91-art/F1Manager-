@@ -125,3 +125,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.16 | 20/12/2026 | `2b47700` | Note casse (A–E, coût des casses pour l'IA), ingénieurs lot 3 (promotion, l'ingénieur suit son pilote, vrais binômes), mentor gradué et pilote de référence ; format 66 |
 | 1.99.17 | 20/12/2026 | `98ce127` | Conseils du directeur technique au joueur : recherche, futur moteur (choix par défaut après 8 semaines), architecture (D-344) ; texte de fin de contrat |
 | 1.99.18 | 21/12/2026 | `838230b` | Conseil de recherche aligné sur la règle exacte du directeur technique (D-344) |
+| 1.99.19 | 21/12/2026 | `700374e` | Mentorat possible dès que l'entente n'est pas négative ; promotions d'ingénieurs limitées aux postes vacants (D-345) ; enquête Yas terminée |
