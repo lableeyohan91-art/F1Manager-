@@ -2346,3 +2346,14 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### À savoir
 - L'IA et l'écurie déléguée ne changent pas (une seule règle, partagée).
 - Mesure (12 parties de 10 saisons) : un joueur qui suit les conseils fait maintenant jeu égal avec l'écurie déléguée : Audy 1 479 points contre 1 441, Alpyne 1 392 contre 1 455 ; il fait mieux sur 7 parties sur 12. Avant cette correction : 1 057 points pour Audy. Rapport : docs/rapports/d344-conseils-dt/rapport.md.
+
+## [Mentors et promotions, version 1.99.19] — 21/12/2026
+
+### Modifié
+- Mentorat (D-345) : un pilote expérimenté peut maintenant parrainer un jeune coéquipier dès qu'ils ne se détestent pas (avant, il fallait déjà une bonne entente, ce qui n'arrivait presque jamais). Les jeunes suivis progressent environ 14 % plus vite.
+- Ingénieurs de piste (D-345) : une écurie de l'IA ne promeut plus un ingénieur de piste directeur sportif pour remplacer un directeur sportif en place, seulement pour un poste vacant. Vous pouvez toujours promouvoir le vôtre.
+
+### À savoir
+- Mesure (16 parties de 10 saisons) : 622 mentorats au lieu de 1 ; promotions d'ingénieurs 182 au lieu de 196 (baisse plus faible qu'espéré, une option plus stricte est proposée). Rapport : docs/rapports/d345/rapport.md.
+- Enquête Yas Marinna terminée (D-284) : le stratège ignore que les pneus s'usent plus vite derrière une autre voiture et compte un coût d'arrêt identique partout. Aucune correction appliquée, décision en attente. Rapport : docs/rapports/yas-enquete/rapport-suite.md.
+- Pas de changement de format de sauvegarde.

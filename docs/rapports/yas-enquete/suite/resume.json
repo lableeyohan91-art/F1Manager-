@@ -1,0 +1,7912 @@
+{
+ "circuits": {
+  "cir_albert": {
+   "cas": {
+    "neutralisation": 81,
+    "calme": 31,
+    "pluie": 38
+   },
+   "tempsTourS": 83.762,
+   "facilite": 0.18,
+   "forfaitArretS": 6.56,
+   "partToursAirPerturbe": 0.303,
+   "paires": 115,
+   "ecartPrevu": {
+    "moy": 6.72,
+    "et": 0.2,
+    "n": 115
+   },
+   "ecartReel": {
+    "moy": 18.65,
+    "et": 2.09,
+    "n": 115
+   },
+   "erreur": {
+    "moy": 11.93,
+    "et": 2.07,
+    "n": 115
+   },
+   "places2moins1": {
+    "moy": 2.26,
+    "et": 0.27,
+    "n": 115
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.76,
+     "et": 0.54,
+     "n": 115
+    },
+    "est": {
+     "moy": 0.66,
+     "et": 0.17,
+     "n": 115
+    },
+    "mod": {
+     "moy": 0.03,
+     "et": 0.0,
+     "n": 115
+    },
+    "temp": {
+     "moy": -0.01,
+     "et": 0.0,
+     "n": 115
+    },
+    "usureTrafic": {
+     "moy": 3.87,
+     "et": 0.79,
+     "n": 115
+    },
+    "vie": {
+     "moy": -0.8,
+     "et": 0.35,
+     "n": 115
+    },
+    "arrets": {
+     "moy": -0.96,
+     "et": 0.66,
+     "n": 115
+    },
+    "trafic": {
+     "moy": 5.22,
+     "et": 1.46,
+     "n": 115
+    },
+    "depart": {
+     "moy": -0.0,
+     "et": 0.0,
+     "n": 115
+    },
+    "autre": {
+     "moy": 0.9,
+     "et": 0.19,
+     "n": 115
+    },
+    "alea": {
+     "moy": 1.26,
+     "et": 0.29,
+     "n": 115
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 11.8,
+    "et": 1.47,
+    "n": 115
+   },
+   "traficArretSuppPrevu": {
+    "moy": 6.58,
+    "et": 0.02,
+    "n": 115
+   },
+   "apresC1": {
+    "moy": 11.82,
+    "et": 2.07,
+    "n": 115
+   },
+   "apresC1C2": {
+    "moy": 10.0,
+    "et": 2.13,
+    "n": 115
+   },
+   "apresC1C2C3": {
+    "moy": 4.76,
+    "et": 2.14,
+    "n": 115
+   },
+   "C2b": {
+    "moy": 4.27,
+    "et": 0.45,
+    "n": 115
+   },
+   "apresC1C2b": {
+    "moy": 7.55,
+    "et": 2.14,
+    "n": 115
+   },
+   "apresC1C2bC3": {
+    "moy": 2.31,
+    "et": 2.15,
+    "n": 115
+   },
+   "partAirPlan1": 0.313,
+   "partAirPlan2": 0.392,
+   "apresC3seul": {
+    "moy": 6.7,
+    "et": 2.08,
+    "n": 115
+   },
+   "traficAir": {
+    "moy": 1.89,
+    "et": 0.37,
+    "n": 115
+   },
+   "traficBloque": {
+    "moy": 9.91,
+    "et": 1.27,
+    "n": 115
+   },
+   "arretsExecM1": {
+    "moy": 1.01,
+    "et": 0.01,
+    "n": 115
+   },
+   "arretsExecM2": {
+    "moy": 1.91,
+    "et": 0.03,
+    "n": 115
+   },
+   "partGrille2arretsOuPlus": 0.018,
+   "airPerturbeS": 0.4,
+   "choixStratege2arrets": {
+    "moy": 0.03,
+    "et": 0.01,
+    "n": 115
+   },
+   "C1": {
+    "moy": 0.11,
+    "et": 0.1,
+    "n": 115
+   },
+   "C2": {
+    "moy": 1.82,
+    "et": 0.38,
+    "n": 115
+   },
+   "C3": {
+    "moy": 5.24,
+    "et": 0.02,
+    "n": 115
+   },
+   "mclaren": {
+    "paires": 16,
+    "ecartPrevu": {
+     "moy": 5.98,
+     "et": 0.43,
+     "n": 16
+    },
+    "ecartReel": {
+     "moy": 18.67,
+     "et": 6.35,
+     "n": 16
+    }
+   },
+   "relais": {
+    "n": 1318,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1318
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.97,
+     "et": 0.14,
+     "n": 1318
+    },
+    "erreurPneusParRelais": {
+     "moy": 6.81,
+     "et": 0.22,
+     "n": 1318
+    },
+    "usureTraficParRelais": {
+     "moy": 5.65,
+     "et": 0.16,
+     "n": 1318
+    }
+   },
+   "arrets": {
+    "n": 684,
+    "placesPerdues": {
+     "moy": 4.22,
+     "et": 0.1,
+     "n": 684
+    },
+    "tempsDerriereSautesS": {
+     "moy": 5.48,
+     "et": 0.31,
+     "n": 684
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.82,
+     "et": 0.19,
+     "n": 684
+    },
+    "partAvances": 0.132
+   },
+   "accordSigneParPilote": 0.8,
+   "perteChoixEstimeeS": 0.56
+  },
+  "cir_austin": {
+   "cas": {
+    "calme": 52,
+    "neutralisation": 71,
+    "pluie": 27
+   },
+   "tempsTourS": 99.683,
+   "facilite": 0.9,
+   "forfaitArretS": 0.8,
+   "partToursAirPerturbe": 0.288,
+   "paires": 199,
+   "ecartPrevu": {
+    "moy": 2.37,
+    "et": 0.19,
+    "n": 199
+   },
+   "ecartReel": {
+    "moy": 12.61,
+    "et": 1.33,
+    "n": 199
+   },
+   "erreur": {
+    "moy": 10.25,
+    "et": 1.3,
+    "n": 199
+   },
+   "places2moins1": {
+    "moy": 1.16,
+    "et": 0.15,
+    "n": 199
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.12,
+     "et": 0.1,
+     "n": 199
+    },
+    "est": {
+     "moy": 1.04,
+     "et": 0.17,
+     "n": 199
+    },
+    "mod": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 199
+    },
+    "temp": {
+     "moy": 0.02,
+     "et": 0.0,
+     "n": 199
+    },
+    "usureTrafic": {
+     "moy": -0.21,
+     "et": 0.49,
+     "n": 199
+    },
+    "vie": {
+     "moy": -0.87,
+     "et": 0.28,
+     "n": 199
+    },
+    "arrets": {
+     "moy": 0.78,
+     "et": 0.18,
+     "n": 199
+    },
+    "trafic": {
+     "moy": 7.9,
+     "et": 0.71,
+     "n": 199
+    },
+    "depart": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 199
+    },
+    "autre": {
+     "moy": 0.79,
+     "et": 0.18,
+     "n": 199
+    },
+    "alea": {
+     "moy": 0.65,
+     "et": 0.19,
+     "n": 199
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 8.75,
+    "et": 0.71,
+    "n": 199
+   },
+   "traficArretSuppPrevu": {
+    "moy": 0.86,
+    "et": 0.0,
+    "n": 199
+   },
+   "apresC1": {
+    "moy": 10.98,
+    "et": 1.28,
+    "n": 199
+   },
+   "apresC1C2": {
+    "moy": 12.84,
+    "et": 1.22,
+    "n": 199
+   },
+   "apresC1C2C3": {
+    "moy": 4.95,
+    "et": 1.22,
+    "n": 199
+   },
+   "C2b": {
+    "moy": 0.25,
+    "et": 0.26,
+    "n": 199
+   },
+   "apresC1C2b": {
+    "moy": 10.74,
+    "et": 1.22,
+    "n": 199
+   },
+   "apresC1C2bC3": {
+    "moy": 2.85,
+    "et": 1.23,
+    "n": 199
+   },
+   "partAirPlan1": 0.246,
+   "partAirPlan2": 0.325,
+   "apresC3seul": {
+    "moy": 2.36,
+    "et": 1.3,
+    "n": 199
+   },
+   "traficAir": {
+    "moy": 2.12,
+    "et": 0.28,
+    "n": 199
+   },
+   "traficBloque": {
+    "moy": 6.63,
+    "et": 0.54,
+    "n": 199
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 199
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 199
+   },
+   "partGrille2arretsOuPlus": 0.281,
+   "airPerturbeS": 0.533,
+   "choixStratege2arrets": {
+    "moy": 0.19,
+    "et": 0.03,
+    "n": 199
+   },
+   "C1": {
+    "moy": -0.74,
+    "et": 0.06,
+    "n": 199
+   },
+   "C2": {
+    "moy": -1.85,
+    "et": 0.27,
+    "n": 199
+   },
+   "C3": {
+    "moy": 7.89,
+    "et": 0.03,
+    "n": 199
+   },
+   "mclaren": {
+    "paires": 22,
+    "ecartPrevu": {
+     "moy": 3.16,
+     "et": 0.17,
+     "n": 22
+    },
+    "ecartReel": {
+     "moy": 26.93,
+     "et": 3.64,
+     "n": 22
+    }
+   },
+   "relais": {
+    "n": 2479,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 2479
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.69,
+     "et": 0.06,
+     "n": 2479
+    },
+    "erreurPneusParRelais": {
+     "moy": 5.29,
+     "et": 0.13,
+     "n": 2479
+    },
+    "usureTraficParRelais": {
+     "moy": 4.31,
+     "et": 0.09,
+     "n": 2479
+    }
+   },
+   "arrets": {
+    "n": 1427,
+    "placesPerdues": {
+     "moy": 4.55,
+     "et": 0.07,
+     "n": 1427
+    },
+    "tempsDerriereSautesS": {
+     "moy": 3.89,
+     "et": 0.13,
+     "n": 1427
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.75,
+     "et": 0.11,
+     "n": 1427
+    },
+    "partAvances": 0.096
+   },
+   "accordSigneParPilote": 0.754,
+   "perteChoixEstimeeS": 2.4
+  },
+  "cir_bakou": {
+   "cas": {
+    "calme": 25,
+    "neutralisation": 100,
+    "pluie": 25
+   },
+   "tempsTourS": 105.834,
+   "facilite": 0.55,
+   "forfaitArretS": 3.6,
+   "partToursAirPerturbe": 0.306,
+   "paires": 95,
+   "ecartPrevu": {
+    "moy": 12.23,
+    "et": 0.12,
+    "n": 95
+   },
+   "ecartReel": {
+    "moy": 14.31,
+    "et": 1.28,
+    "n": 95
+   },
+   "erreur": {
+    "moy": 2.07,
+    "et": 1.29,
+    "n": 95
+   },
+   "places2moins1": {
+    "moy": 1.56,
+    "et": 0.2,
+    "n": 95
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 2.98,
+     "et": 0.66,
+     "n": 95
+    },
+    "est": {
+     "moy": -0.1,
+     "et": 0.09,
+     "n": 95
+    },
+    "mod": {
+     "moy": -0.02,
+     "et": 0.0,
+     "n": 95
+    },
+    "temp": {
+     "moy": 0.13,
+     "et": 0.01,
+     "n": 95
+    },
+    "usureTrafic": {
+     "moy": -2.58,
+     "et": 0.39,
+     "n": 95
+    },
+    "vie": {
+     "moy": -0.22,
+     "et": 0.27,
+     "n": 95
+    },
+    "arrets": {
+     "moy": -3.88,
+     "et": 0.94,
+     "n": 95
+    },
+    "trafic": {
+     "moy": 3.54,
+     "et": 0.81,
+     "n": 95
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 95
+    },
+    "autre": {
+     "moy": 0.69,
+     "et": 0.17,
+     "n": 95
+    },
+    "alea": {
+     "moy": 1.53,
+     "et": 0.34,
+     "n": 95
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 7.42,
+    "et": 0.81,
+    "n": 95
+   },
+   "traficArretSuppPrevu": {
+    "moy": 3.88,
+    "et": 0.01,
+    "n": 95
+   },
+   "apresC1": {
+    "moy": 2.71,
+    "et": 1.29,
+    "n": 95
+   },
+   "apresC1C2": {
+    "moy": 4.8,
+    "et": 1.28,
+    "n": 95
+   },
+   "apresC1C2C3": {
+    "moy": 1.65,
+    "et": 1.29,
+    "n": 95
+   },
+   "C2b": {
+    "moy": -1.47,
+    "et": 0.05,
+    "n": 95
+   },
+   "apresC1C2b": {
+    "moy": 4.18,
+    "et": 1.28,
+    "n": 95
+   },
+   "apresC1C2bC3": {
+    "moy": 1.04,
+    "et": 1.29,
+    "n": 95
+   },
+   "partAirPlan1": 0.298,
+   "partAirPlan2": 0.363,
+   "apresC3seul": {
+    "moy": -1.07,
+    "et": 1.3,
+    "n": 95
+   },
+   "traficAir": {
+    "moy": 0.81,
+    "et": 0.21,
+    "n": 95
+   },
+   "traficBloque": {
+    "moy": 6.61,
+    "et": 0.68,
+    "n": 95
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 95
+   },
+   "arretsExecM2": {
+    "moy": 1.81,
+    "et": 0.04,
+    "n": 95
+   },
+   "partGrille2arretsOuPlus": 0.002,
+   "airPerturbeS": 0.267,
+   "choixStratege2arrets": {
+    "moy": 0.0,
+    "et": 0.0,
+    "n": 95
+   },
+   "C1": {
+    "moy": -0.63,
+    "et": 0.02,
+    "n": 95
+   },
+   "C2": {
+    "moy": -2.09,
+    "et": 0.06,
+    "n": 95
+   },
+   "C3": {
+    "moy": 3.14,
+    "et": 0.1,
+    "n": 95
+   },
+   "mclaren": {
+    "paires": 10,
+    "ecartPrevu": {
+     "moy": 12.63,
+     "et": 0.31,
+     "n": 10
+    },
+    "ecartReel": {
+     "moy": 14.52,
+     "et": 3.49,
+     "n": 10
+    }
+   },
+   "relais": {
+    "n": 1057,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1057
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.65,
+     "et": 0.09,
+     "n": 1057
+    },
+    "erreurPneusParRelais": {
+     "moy": 4.62,
+     "et": 0.17,
+     "n": 1057
+    },
+    "usureTraficParRelais": {
+     "moy": 3.63,
+     "et": 0.12,
+     "n": 1057
+    }
+   },
+   "arrets": {
+    "n": 542,
+    "placesPerdues": {
+     "moy": 4.35,
+     "et": 0.1,
+     "n": 542
+    },
+    "tempsDerriereSautesS": {
+     "moy": 2.52,
+     "et": 0.16,
+     "n": 542
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.56,
+     "et": 0.12,
+     "n": 542
+    },
+    "partAvances": 0.14
+   },
+   "accordSigneParPilote": 0.884,
+   "perteChoixEstimeeS": 0.0
+  },
+  "cir_barcelone": {
+   "cas": {
+    "neutralisation": 73,
+    "pluie": 21,
+    "calme": 56
+   },
+   "tempsTourS": 77.555,
+   "facilite": 0.55,
+   "forfaitArretS": 3.6,
+   "partToursAirPerturbe": 0.267,
+   "paires": 217,
+   "ecartPrevu": {
+    "moy": -40.44,
+    "et": 1.0,
+    "n": 217
+   },
+   "ecartReel": {
+    "moy": -69.73,
+    "et": 1.49,
+    "n": 217
+   },
+   "erreur": {
+    "moy": -29.29,
+    "et": 1.67,
+    "n": 217
+   },
+   "places2moins1": {
+    "moy": -4.97,
+    "et": 0.23,
+    "n": 217
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.31,
+     "et": 0.05,
+     "n": 217
+    },
+    "est": {
+     "moy": -0.69,
+     "et": 0.68,
+     "n": 217
+    },
+    "mod": {
+     "moy": -0.04,
+     "et": 0.0,
+     "n": 217
+    },
+    "temp": {
+     "moy": 0.23,
+     "et": 0.0,
+     "n": 217
+    },
+    "usureTrafic": {
+     "moy": -21.99,
+     "et": 0.8,
+     "n": 217
+    },
+    "vie": {
+     "moy": -0.34,
+     "et": 0.76,
+     "n": 217
+    },
+    "arrets": {
+     "moy": 0.52,
+     "et": 0.15,
+     "n": 217
+    },
+    "trafic": {
+     "moy": -6.59,
+     "et": 0.61,
+     "n": 217
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 217
+    },
+    "autre": {
+     "moy": -1.44,
+     "et": 0.21,
+     "n": 217
+    },
+    "alea": {
+     "moy": 0.74,
+     "et": 0.19,
+     "n": 217
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": -2.43,
+    "et": 0.61,
+    "n": 217
+   },
+   "traficArretSuppPrevu": {
+    "moy": 4.16,
+    "et": 0.0,
+    "n": 217
+   },
+   "apresC1": {
+    "moy": -28.43,
+    "et": 1.65,
+    "n": 217
+   },
+   "apresC1C2": {
+    "moy": -12.41,
+    "et": 1.65,
+    "n": 217
+   },
+   "apresC1C2C3": {
+    "moy": -5.78,
+    "et": 1.65,
+    "n": 217
+   },
+   "C2b": {
+    "moy": -13.31,
+    "et": 0.04,
+    "n": 217
+   },
+   "apresC1C2b": {
+    "moy": -15.12,
+    "et": 1.65,
+    "n": 217
+   },
+   "apresC1C2bC3": {
+    "moy": -8.49,
+    "et": 1.65,
+    "n": 217
+   },
+   "partAirPlan1": 0.222,
+   "partAirPlan2": 0.227,
+   "apresC3seul": {
+    "moy": -22.67,
+    "et": 1.67,
+    "n": 217
+   },
+   "traficAir": {
+    "moy": 0.19,
+    "et": 0.29,
+    "n": 217
+   },
+   "traficBloque": {
+    "moy": -2.62,
+    "et": 0.39,
+    "n": 217
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 217
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 217
+   },
+   "partGrille2arretsOuPlus": 1.0,
+   "airPerturbeS": 0.533,
+   "choixStratege2arrets": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 217
+   },
+   "C1": {
+    "moy": -0.86,
+    "et": 0.04,
+    "n": 217
+   },
+   "C2": {
+    "moy": -16.02,
+    "et": 0.04,
+    "n": 217
+   },
+   "C3": {
+    "moy": -6.63,
+    "et": 0.02,
+    "n": 217
+   },
+   "mclaren": {
+    "paires": 25,
+    "ecartPrevu": {
+     "moy": -32.61,
+     "et": 2.39,
+     "n": 25
+    },
+    "ecartReel": {
+     "moy": -69.07,
+     "et": 3.85,
+     "n": 25
+    }
+   },
+   "relais": {
+    "n": 3546,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 3546
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.53,
+     "et": 0.03,
+     "n": 3546
+    },
+    "erreurPneusParRelais": {
+     "moy": 3.94,
+     "et": 0.07,
+     "n": 3546
+    },
+    "usureTraficParRelais": {
+     "moy": 3.18,
+     "et": 0.05,
+     "n": 3546
+    }
+   },
+   "arrets": {
+    "n": 2424,
+    "placesPerdues": {
+     "moy": 5.4,
+     "et": 0.08,
+     "n": 2424
+    },
+    "tempsDerriereSautesS": {
+     "moy": 3.05,
+     "et": 0.1,
+     "n": 2424
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.24,
+     "et": 0.09,
+     "n": 2424
+    },
+    "partAvances": 0.177
+   },
+   "accordSigneParPilote": 1.0,
+   "perteChoixEstimeeS": 0.0
+  },
+  "cir_hungaroring": {
+   "cas": {
+    "neutralisation": 73,
+    "calme": 50,
+    "pluie": 27
+   },
+   "tempsTourS": 79.556,
+   "facilite": 0.18,
+   "forfaitArretS": 6.56,
+   "partToursAirPerturbe": 0.331,
+   "paires": 192,
+   "ecartPrevu": {
+    "moy": 9.61,
+    "et": 0.17,
+    "n": 192
+   },
+   "ecartReel": {
+    "moy": 30.0,
+    "et": 2.26,
+    "n": 192
+   },
+   "erreur": {
+    "moy": 20.38,
+    "et": 2.22,
+    "n": 192
+   },
+   "places2moins1": {
+    "moy": 2.65,
+    "et": 0.23,
+    "n": 192
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.66,
+     "et": 0.38,
+     "n": 192
+    },
+    "est": {
+     "moy": 1.0,
+     "et": 0.16,
+     "n": 192
+    },
+    "mod": {
+     "moy": 0.02,
+     "et": 0.0,
+     "n": 192
+    },
+    "temp": {
+     "moy": -0.02,
+     "et": 0.01,
+     "n": 192
+    },
+    "usureTrafic": {
+     "moy": 2.59,
+     "et": 0.72,
+     "n": 192
+    },
+    "vie": {
+     "moy": -0.89,
+     "et": 0.42,
+     "n": 192
+    },
+    "arrets": {
+     "moy": -0.37,
+     "et": 0.48,
+     "n": 192
+    },
+    "trafic": {
+     "moy": 15.14,
+     "et": 1.68,
+     "n": 192
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 192
+    },
+    "autre": {
+     "moy": 0.94,
+     "et": 0.25,
+     "n": 192
+    },
+    "alea": {
+     "moy": 0.32,
+     "et": 0.21,
+     "n": 192
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 21.88,
+    "et": 1.69,
+    "n": 192
+   },
+   "traficArretSuppPrevu": {
+    "moy": 6.74,
+    "et": 0.02,
+    "n": 192
+   },
+   "apresC1": {
+    "moy": 20.95,
+    "et": 2.23,
+    "n": 192
+   },
+   "apresC1C2": {
+    "moy": 21.72,
+    "et": 2.3,
+    "n": 192
+   },
+   "apresC1C2C3": {
+    "moy": 6.62,
+    "et": 2.31,
+    "n": 192
+   },
+   "C2b": {
+    "moy": 2.98,
+    "et": 0.48,
+    "n": 192
+   },
+   "apresC1C2b": {
+    "moy": 17.97,
+    "et": 2.33,
+    "n": 192
+   },
+   "apresC1C2bC3": {
+    "moy": 2.86,
+    "et": 2.34,
+    "n": 192
+   },
+   "partAirPlan1": 0.317,
+   "partAirPlan2": 0.444,
+   "apresC3seul": {
+    "moy": 5.28,
+    "et": 2.23,
+    "n": 192
+   },
+   "traficAir": {
+    "moy": 2.13,
+    "et": 0.25,
+    "n": 192
+   },
+   "traficBloque": {
+    "moy": 19.76,
+    "et": 1.53,
+    "n": 192
+   },
+   "arretsExecM1": {
+    "moy": 1.01,
+    "et": 0.01,
+    "n": 192
+   },
+   "arretsExecM2": {
+    "moy": 1.94,
+    "et": 0.02,
+    "n": 192
+   },
+   "partGrille2arretsOuPlus": 0.026,
+   "airPerturbeS": 0.267,
+   "choixStratege2arrets": {
+    "moy": 0.02,
+    "et": 0.01,
+    "n": 192
+   },
+   "C1": {
+    "moy": -0.56,
+    "et": 0.09,
+    "n": 192
+   },
+   "C2": {
+    "moy": -0.78,
+    "et": 0.42,
+    "n": 192
+   },
+   "C3": {
+    "moy": 15.1,
+    "et": 0.07,
+    "n": 192
+   },
+   "mclaren": {
+    "paires": 27,
+    "ecartPrevu": {
+     "moy": 9.51,
+     "et": 0.35,
+     "n": 27
+    },
+    "ecartReel": {
+     "moy": 44.67,
+     "et": 6.64,
+     "n": 27
+    }
+   },
+   "relais": {
+    "n": 2133,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 2133
+    },
+    "surcoutVieParRelais": {
+     "moy": 1.3,
+     "et": 0.12,
+     "n": 2133
+    },
+    "erreurPneusParRelais": {
+     "moy": 9.12,
+     "et": 0.21,
+     "n": 2133
+    },
+    "usureTraficParRelais": {
+     "moy": 7.35,
+     "et": 0.15,
+     "n": 2133
+    }
+   },
+   "arrets": {
+    "n": 1108,
+    "placesPerdues": {
+     "moy": 3.79,
+     "et": 0.08,
+     "n": 1108
+    },
+    "tempsDerriereSautesS": {
+     "moy": 5.0,
+     "et": 0.24,
+     "n": 1108
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.1,
+     "et": 0.15,
+     "n": 1108
+    },
+    "partAvances": 0.163
+   },
+   "accordSigneParPilote": 0.875,
+   "perteChoixEstimeeS": 0.6
+  },
+  "cir_imola": {
+   "cas": {
+    "neutralisation": 74,
+    "calme": 42,
+    "pluie": 34
+   },
+   "tempsTourS": 81.543,
+   "facilite": 0.33,
+   "forfaitArretS": 5.36,
+   "partToursAirPerturbe": 0.286,
+   "paires": 158,
+   "ecartPrevu": {
+    "moy": 14.24,
+    "et": 0.17,
+    "n": 158
+   },
+   "ecartReel": {
+    "moy": 22.32,
+    "et": 1.88,
+    "n": 158
+   },
+   "erreur": {
+    "moy": 8.08,
+    "et": 1.86,
+    "n": 158
+   },
+   "places2moins1": {
+    "moy": 2.25,
+    "et": 0.18,
+    "n": 158
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 2.23,
+     "et": 0.55,
+     "n": 158
+    },
+    "est": {
+     "moy": 0.63,
+     "et": 0.16,
+     "n": 158
+    },
+    "mod": {
+     "moy": 0.02,
+     "et": 0.0,
+     "n": 158
+    },
+    "temp": {
+     "moy": -0.04,
+     "et": 0.01,
+     "n": 158
+    },
+    "usureTrafic": {
+     "moy": 2.52,
+     "et": 0.5,
+     "n": 158
+    },
+    "vie": {
+     "moy": -0.43,
+     "et": 0.29,
+     "n": 158
+    },
+    "arrets": {
+     "moy": -2.64,
+     "et": 0.78,
+     "n": 158
+    },
+    "trafic": {
+     "moy": 4.28,
+     "et": 1.3,
+     "n": 158
+    },
+    "depart": {
+     "moy": -0.0,
+     "et": 0.0,
+     "n": 158
+    },
+    "autre": {
+     "moy": 0.42,
+     "et": 0.17,
+     "n": 158
+    },
+    "alea": {
+     "moy": 1.08,
+     "et": 0.26,
+     "n": 158
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 9.75,
+    "et": 1.3,
+    "n": 158
+   },
+   "traficArretSuppPrevu": {
+    "moy": 5.46,
+    "et": 0.02,
+    "n": 158
+   },
+   "apresC1": {
+    "moy": 8.3,
+    "et": 1.85,
+    "n": 158
+   },
+   "apresC1C2": {
+    "moy": 7.65,
+    "et": 1.87,
+    "n": 158
+   },
+   "apresC1C2C3": {
+    "moy": 2.99,
+    "et": 1.88,
+    "n": 158
+   },
+   "C2b": {
+    "moy": 3.1,
+    "et": 0.36,
+    "n": 158
+   },
+   "apresC1C2b": {
+    "moy": 5.2,
+    "et": 1.88,
+    "n": 158
+   },
+   "apresC1C2bC3": {
+    "moy": 0.54,
+    "et": 1.89,
+    "n": 158
+   },
+   "partAirPlan1": 0.263,
+   "partAirPlan2": 0.351,
+   "apresC3seul": {
+    "moy": 3.42,
+    "et": 1.86,
+    "n": 158
+   },
+   "traficAir": {
+    "moy": 2.86,
+    "et": 0.41,
+    "n": 158
+   },
+   "traficBloque": {
+    "moy": 6.88,
+    "et": 1.01,
+    "n": 158
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 158
+   },
+   "arretsExecM2": {
+    "moy": 1.89,
+    "et": 0.03,
+    "n": 158
+   },
+   "partGrille2arretsOuPlus": 0.005,
+   "airPerturbeS": 0.533,
+   "choixStratege2arrets": {
+    "moy": 0.0,
+    "et": 0.0,
+    "n": 158
+   },
+   "C1": {
+    "moy": -0.23,
+    "et": 0.09,
+    "n": 158
+   },
+   "C2": {
+    "moy": 0.65,
+    "et": 0.33,
+    "n": 158
+   },
+   "C3": {
+    "moy": 4.66,
+    "et": 0.05,
+    "n": 158
+   },
+   "mclaren": {
+    "paires": 22,
+    "ecartPrevu": {
+     "moy": 13.56,
+     "et": 0.42,
+     "n": 22
+    },
+    "ecartReel": {
+     "moy": 20.79,
+     "et": 5.45,
+     "n": 22
+    }
+   },
+   "relais": {
+    "n": 1764,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1764
+    },
+    "surcoutVieParRelais": {
+     "moy": 1.13,
+     "et": 0.11,
+     "n": 1764
+    },
+    "erreurPneusParRelais": {
+     "moy": 6.95,
+     "et": 0.19,
+     "n": 1764
+    },
+    "usureTraficParRelais": {
+     "moy": 5.46,
+     "et": 0.12,
+     "n": 1764
+    }
+   },
+   "arrets": {
+    "n": 909,
+    "placesPerdues": {
+     "moy": 5.77,
+     "et": 0.11,
+     "n": 909
+    },
+    "tempsDerriereSautesS": {
+     "moy": 5.55,
+     "et": 0.24,
+     "n": 909
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 2.24,
+     "et": 0.18,
+     "n": 909
+    },
+    "partAvances": 0.171
+   },
+   "accordSigneParPilote": 0.848,
+   "perteChoixEstimeeS": 0.0
+  },
+  "cir_interlagos": {
+   "cas": {
+    "neutralisation": 81,
+    "pluie": 38,
+    "calme": 31
+   },
+   "tempsTourS": 73.404,
+   "facilite": 0.33,
+   "forfaitArretS": 5.36,
+   "partToursAirPerturbe": 0.294,
+   "paires": 120,
+   "ecartPrevu": {
+    "moy": 8.82,
+    "et": 0.43,
+    "n": 120
+   },
+   "ecartReel": {
+    "moy": 23.9,
+    "et": 2.69,
+    "n": 120
+   },
+   "erreur": {
+    "moy": 15.09,
+    "et": 2.52,
+    "n": 120
+   },
+   "places2moins1": {
+    "moy": 2.32,
+    "et": 0.26,
+    "n": 120
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.26,
+     "et": 0.21,
+     "n": 120
+    },
+    "est": {
+     "moy": 0.6,
+     "et": 0.32,
+     "n": 120
+    },
+    "mod": {
+     "moy": -0.03,
+     "et": 0.0,
+     "n": 120
+    },
+    "temp": {
+     "moy": -0.01,
+     "et": 0.0,
+     "n": 120
+    },
+    "usureTrafic": {
+     "moy": -3.12,
+     "et": 1.11,
+     "n": 120
+    },
+    "vie": {
+     "moy": -0.69,
+     "et": 0.57,
+     "n": 120
+    },
+    "arrets": {
+     "moy": 0.85,
+     "et": 0.33,
+     "n": 120
+    },
+    "trafic": {
+     "moy": 15.52,
+     "et": 1.53,
+     "n": 120
+    },
+    "depart": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 120
+    },
+    "autre": {
+     "moy": 1.56,
+     "et": 0.36,
+     "n": 120
+    },
+    "alea": {
+     "moy": 0.12,
+     "et": 0.23,
+     "n": 120
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 21.3,
+    "et": 1.53,
+    "n": 120
+   },
+   "traficArretSuppPrevu": {
+    "moy": 5.77,
+    "et": 0.01,
+    "n": 120
+   },
+   "apresC1": {
+    "moy": 16.82,
+    "et": 2.51,
+    "n": 120
+   },
+   "apresC1C2": {
+    "moy": 23.45,
+    "et": 2.39,
+    "n": 120
+   },
+   "apresC1C2C3": {
+    "moy": 7.46,
+    "et": 2.39,
+    "n": 120
+   },
+   "C2b": {
+    "moy": -2.25,
+    "et": 0.35,
+    "n": 120
+   },
+   "apresC1C2b": {
+    "moy": 19.07,
+    "et": 2.4,
+    "n": 120
+   },
+   "apresC1C2bC3": {
+    "moy": 3.09,
+    "et": 2.41,
+    "n": 120
+   },
+   "partAirPlan1": 0.243,
+   "partAirPlan2": 0.378,
+   "apresC3seul": {
+    "moy": -0.9,
+    "et": 2.52,
+    "n": 120
+   },
+   "traficAir": {
+    "moy": 3.66,
+    "et": 0.4,
+    "n": 120
+   },
+   "traficBloque": {
+    "moy": 17.64,
+    "et": 1.26,
+    "n": 120
+   },
+   "arretsExecM1": {
+    "moy": 1.01,
+    "et": 0.01,
+    "n": 120
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 120
+   },
+   "partGrille2arretsOuPlus": 0.243,
+   "airPerturbeS": 0.4,
+   "choixStratege2arrets": {
+    "moy": 0.08,
+    "et": 0.03,
+    "n": 120
+   },
+   "C1": {
+    "moy": -1.74,
+    "et": 0.05,
+    "n": 120
+   },
+   "C2": {
+    "moy": -6.62,
+    "et": 0.36,
+    "n": 120
+   },
+   "C3": {
+    "moy": 15.99,
+    "et": 0.09,
+    "n": 120
+   },
+   "mclaren": {
+    "paires": 15,
+    "ecartPrevu": {
+     "moy": 10.94,
+     "et": 0.48,
+     "n": 15
+    },
+    "ecartReel": {
+     "moy": 43.35,
+     "et": 7.2,
+     "n": 15
+    }
+   },
+   "relais": {
+    "n": 1476,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1476
+    },
+    "surcoutVieParRelais": {
+     "moy": 1.0,
+     "et": 0.15,
+     "n": 1476
+    },
+    "erreurPneusParRelais": {
+     "moy": 8.0,
+     "et": 0.26,
+     "n": 1476
+    },
+    "usureTraficParRelais": {
+     "moy": 6.59,
+     "et": 0.18,
+     "n": 1476
+    }
+   },
+   "arrets": {
+    "n": 836,
+    "placesPerdues": {
+     "moy": 4.75,
+     "et": 0.11,
+     "n": 836
+    },
+    "tempsDerriereSautesS": {
+     "moy": 6.4,
+     "et": 0.26,
+     "n": 836
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.94,
+     "et": 0.21,
+     "n": 836
+    },
+    "partAvances": 0.11
+   },
+   "accordSigneParPilote": 0.817,
+   "perteChoixEstimeeS": 1.91
+  },
+  "cir_istanbul": {
+   "cas": {
+    "calme": 46,
+    "pluie": 44,
+    "neutralisation": 60
+   },
+   "tempsTourS": 99.101,
+   "facilite": 0.33,
+   "forfaitArretS": 5.36,
+   "partToursAirPerturbe": 0.329,
+   "paires": 175,
+   "ecartPrevu": {
+    "moy": -4.88,
+    "et": 0.67,
+    "n": 175
+   },
+   "ecartReel": {
+    "moy": -16.69,
+    "et": 1.72,
+    "n": 175
+   },
+   "erreur": {
+    "moy": -11.81,
+    "et": 1.57,
+    "n": 175
+   },
+   "places2moins1": {
+    "moy": -0.34,
+    "et": 0.22,
+    "n": 175
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.54,
+     "et": 0.25,
+     "n": 175
+    },
+    "est": {
+     "moy": 0.9,
+     "et": 0.42,
+     "n": 175
+    },
+    "mod": {
+     "moy": -0.05,
+     "et": 0.0,
+     "n": 175
+    },
+    "temp": {
+     "moy": 0.3,
+     "et": 0.01,
+     "n": 175
+    },
+    "usureTrafic": {
+     "moy": -11.11,
+     "et": 0.66,
+     "n": 175
+    },
+    "vie": {
+     "moy": -1.15,
+     "et": 0.51,
+     "n": 175
+    },
+    "arrets": {
+     "moy": 0.25,
+     "et": 0.28,
+     "n": 175
+    },
+    "trafic": {
+     "moy": -1.13,
+     "et": 0.86,
+     "n": 175
+    },
+    "depart": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 175
+    },
+    "autre": {
+     "moy": -0.46,
+     "et": 0.21,
+     "n": 175
+    },
+    "alea": {
+     "moy": 0.1,
+     "et": 0.2,
+     "n": 175
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 4.87,
+    "et": 0.86,
+    "n": 175
+   },
+   "traficArretSuppPrevu": {
+    "moy": 6.0,
+    "et": 0.02,
+    "n": 175
+   },
+   "apresC1": {
+    "moy": -10.13,
+    "et": 1.57,
+    "n": 175
+   },
+   "apresC1C2": {
+    "moy": 1.13,
+    "et": 1.58,
+    "n": 175
+   },
+   "apresC1C2C3": {
+    "moy": 2.44,
+    "et": 1.6,
+    "n": 175
+   },
+   "C2b": {
+    "moy": -7.01,
+    "et": 0.19,
+    "n": 175
+   },
+   "apresC1C2b": {
+    "moy": -3.12,
+    "et": 1.58,
+    "n": 175
+   },
+   "apresC1C2bC3": {
+    "moy": -1.81,
+    "et": 1.61,
+    "n": 175
+   },
+   "partAirPlan1": 0.246,
+   "partAirPlan2": 0.323,
+   "apresC3seul": {
+    "moy": -10.5,
+    "et": 1.59,
+    "n": 175
+   },
+   "traficAir": {
+    "moy": 2.55,
+    "et": 0.43,
+    "n": 175
+   },
+   "traficBloque": {
+    "moy": 2.32,
+    "et": 0.57,
+    "n": 175
+   },
+   "arretsExecM1": {
+    "moy": 1.02,
+    "et": 0.01,
+    "n": 175
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 175
+   },
+   "partGrille2arretsOuPlus": 0.881,
+   "airPerturbeS": 0.667,
+   "choixStratege2arrets": {
+    "moy": 0.77,
+    "et": 0.03,
+    "n": 175
+   },
+   "C1": {
+    "moy": -1.68,
+    "et": 0.01,
+    "n": 175
+   },
+   "C2": {
+    "moy": -11.26,
+    "et": 0.23,
+    "n": 175
+   },
+   "C3": {
+    "moy": -1.31,
+    "et": 0.11,
+    "n": 175
+   },
+   "mclaren": {
+    "paires": 18,
+    "ecartPrevu": {
+     "moy": -0.63,
+     "et": 1.11,
+     "n": 18
+    },
+    "ecartReel": {
+     "moy": -3.14,
+     "et": 3.78,
+     "n": 18
+    }
+   },
+   "relais": {
+    "n": 2763,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 2763
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.3,
+     "et": 0.03,
+     "n": 2763
+    },
+    "erreurPneusParRelais": {
+     "moy": 3.83,
+     "et": 0.09,
+     "n": 2763
+    },
+    "usureTraficParRelais": {
+     "moy": 3.0,
+     "et": 0.06,
+     "n": 2763
+    }
+   },
+   "arrets": {
+    "n": 1862,
+    "placesPerdues": {
+     "moy": 5.44,
+     "et": 0.08,
+     "n": 1862
+    },
+    "tempsDerriereSautesS": {
+     "moy": 4.66,
+     "et": 0.14,
+     "n": 1862
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.07,
+     "et": 0.12,
+     "n": 1862
+    },
+    "partAvances": 0.144
+   },
+   "accordSigneParPilote": 0.617,
+   "perteChoixEstimeeS": 3.84
+  },
+  "cir_jeddah": {
+   "cas": {
+    "calme": 32,
+    "neutralisation": 109,
+    "pluie": 9
+   },
+   "tempsTourS": 93.266,
+   "facilite": 0.9,
+   "forfaitArretS": 0.8,
+   "partToursAirPerturbe": 0.242,
+   "paires": 122,
+   "ecartPrevu": {
+    "moy": 6.13,
+    "et": 0.21,
+    "n": 122
+   },
+   "ecartReel": {
+    "moy": 5.55,
+    "et": 1.08,
+    "n": 122
+   },
+   "erreur": {
+    "moy": -0.58,
+    "et": 1.03,
+    "n": 122
+   },
+   "places2moins1": {
+    "moy": 0.69,
+    "et": 0.15,
+    "n": 122
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.91,
+     "et": 0.53,
+     "n": 122
+    },
+    "est": {
+     "moy": -0.16,
+     "et": 0.14,
+     "n": 122
+    },
+    "mod": {
+     "moy": -0.02,
+     "et": 0.0,
+     "n": 122
+    },
+    "temp": {
+     "moy": -0.04,
+     "et": 0.0,
+     "n": 122
+    },
+    "usureTrafic": {
+     "moy": -3.3,
+     "et": 0.45,
+     "n": 122
+    },
+    "vie": {
+     "moy": -0.42,
+     "et": 0.29,
+     "n": 122
+    },
+    "arrets": {
+     "moy": -1.95,
+     "et": 0.69,
+     "n": 122
+    },
+    "trafic": {
+     "moy": 2.64,
+     "et": 0.51,
+     "n": 122
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 122
+    },
+    "autre": {
+     "moy": 0.24,
+     "et": 0.18,
+     "n": 122
+    },
+    "alea": {
+     "moy": 0.52,
+     "et": 0.23,
+     "n": 122
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 3.48,
+    "et": 0.51,
+    "n": 122
+   },
+   "traficArretSuppPrevu": {
+    "moy": 0.84,
+    "et": 0.0,
+    "n": 122
+   },
+   "apresC1": {
+    "moy": 0.55,
+    "et": 1.02,
+    "n": 122
+   },
+   "apresC1C2": {
+    "moy": 3.64,
+    "et": 1.01,
+    "n": 122
+   },
+   "apresC1C2C3": {
+    "moy": 0.97,
+    "et": 1.02,
+    "n": 122
+   },
+   "C2b": {
+    "moy": -2.31,
+    "et": 0.13,
+    "n": 122
+   },
+   "apresC1C2b": {
+    "moy": 2.86,
+    "et": 1.01,
+    "n": 122
+   },
+   "apresC1C2bC3": {
+    "moy": 0.18,
+    "et": 1.02,
+    "n": 122
+   },
+   "partAirPlan1": 0.222,
+   "partAirPlan2": 0.26,
+   "apresC3seul": {
+    "moy": -3.25,
+    "et": 1.04,
+    "n": 122
+   },
+   "traficAir": {
+    "moy": 1.36,
+    "et": 0.37,
+    "n": 122
+   },
+   "traficBloque": {
+    "moy": 2.12,
+    "et": 0.28,
+    "n": 122
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 122
+   },
+   "arretsExecM2": {
+    "moy": 1.89,
+    "et": 0.03,
+    "n": 122
+   },
+   "partGrille2arretsOuPlus": 0.152,
+   "airPerturbeS": 0.667,
+   "choixStratege2arrets": {
+    "moy": 0.1,
+    "et": 0.03,
+    "n": 122
+   },
+   "C1": {
+    "moy": -1.13,
+    "et": 0.04,
+    "n": 122
+   },
+   "C2": {
+    "moy": -3.09,
+    "et": 0.14,
+    "n": 122
+   },
+   "C3": {
+    "moy": 2.67,
+    "et": 0.1,
+    "n": 122
+   },
+   "mclaren": {
+    "paires": 17,
+    "ecartPrevu": {
+     "moy": 7.37,
+     "et": 0.33,
+     "n": 17
+    },
+    "ecartReel": {
+     "moy": 9.26,
+     "et": 2.35,
+     "n": 17
+    }
+   },
+   "relais": {
+    "n": 1457,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1457
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.95,
+     "et": 0.1,
+     "n": 1457
+    },
+    "erreurPneusParRelais": {
+     "moy": 5.14,
+     "et": 0.17,
+     "n": 1457
+    },
+    "usureTraficParRelais": {
+     "moy": 3.97,
+     "et": 0.11,
+     "n": 1457
+    }
+   },
+   "arrets": {
+    "n": 798,
+    "placesPerdues": {
+     "moy": 3.22,
+     "et": 0.08,
+     "n": 798
+    },
+    "tempsDerriereSautesS": {
+     "moy": 2.72,
+     "et": 0.13,
+     "n": 798
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.4,
+     "et": 0.1,
+     "n": 798
+    },
+    "partAvances": 0.095
+   },
+   "accordSigneParPilote": 0.746,
+   "perteChoixEstimeeS": 0.56
+  },
+  "cir_kyalami": {
+   "cas": {
+    "neutralisation": 84,
+    "pluie": 38,
+    "calme": 28
+   },
+   "tempsTourS": 86.296,
+   "facilite": 0.55,
+   "forfaitArretS": 3.6,
+   "partToursAirPerturbe": 0.334,
+   "paires": 108,
+   "ecartPrevu": {
+    "moy": 2.78,
+    "et": 0.18,
+    "n": 108
+   },
+   "ecartReel": {
+    "moy": 11.29,
+    "et": 1.56,
+    "n": 108
+   },
+   "erreur": {
+    "moy": 8.51,
+    "et": 1.57,
+    "n": 108
+   },
+   "places2moins1": {
+    "moy": 1.54,
+    "et": 0.26,
+    "n": 108
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.9,
+     "et": 0.56,
+     "n": 108
+    },
+    "est": {
+     "moy": 0.25,
+     "et": 0.15,
+     "n": 108
+    },
+    "mod": {
+     "moy": 0.04,
+     "et": 0.0,
+     "n": 108
+    },
+    "temp": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 108
+    },
+    "usureTrafic": {
+     "moy": 2.61,
+     "et": 0.56,
+     "n": 108
+    },
+    "vie": {
+     "moy": -0.51,
+     "et": 0.29,
+     "n": 108
+    },
+    "arrets": {
+     "moy": -1.22,
+     "et": 0.62,
+     "n": 108
+    },
+    "trafic": {
+     "moy": 3.38,
+     "et": 0.95,
+     "n": 108
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 108
+    },
+    "autre": {
+     "moy": 0.74,
+     "et": 0.21,
+     "n": 108
+    },
+    "alea": {
+     "moy": 1.32,
+     "et": 0.31,
+     "n": 108
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 7.04,
+    "et": 0.96,
+    "n": 108
+   },
+   "traficArretSuppPrevu": {
+    "moy": 3.66,
+    "et": 0.01,
+    "n": 108
+   },
+   "apresC1": {
+    "moy": 8.36,
+    "et": 1.56,
+    "n": 108
+   },
+   "apresC1C2": {
+    "moy": 6.15,
+    "et": 1.58,
+    "n": 108
+   },
+   "apresC1C2C3": {
+    "moy": 3.1,
+    "et": 1.58,
+    "n": 108
+   },
+   "C2b": {
+    "moy": 3.87,
+    "et": 0.32,
+    "n": 108
+   },
+   "apresC1C2b": {
+    "moy": 4.5,
+    "et": 1.59,
+    "n": 108
+   },
+   "apresC1C2bC3": {
+    "moy": 1.44,
+    "et": 1.59,
+    "n": 108
+   },
+   "partAirPlan1": 0.272,
+   "partAirPlan2": 0.338,
+   "apresC3seul": {
+    "moy": 5.45,
+    "et": 1.56,
+    "n": 108
+   },
+   "traficAir": {
+    "moy": 1.53,
+    "et": 0.28,
+    "n": 108
+   },
+   "traficBloque": {
+    "moy": 5.51,
+    "et": 0.76,
+    "n": 108
+   },
+   "arretsExecM1": {
+    "moy": 1.03,
+    "et": 0.02,
+    "n": 108
+   },
+   "arretsExecM2": {
+    "moy": 1.94,
+    "et": 0.02,
+    "n": 108
+   },
+   "partGrille2arretsOuPlus": 0.254,
+   "airPerturbeS": 0.4,
+   "choixStratege2arrets": {
+    "moy": 0.35,
+    "et": 0.05,
+    "n": 108
+   },
+   "C1": {
+    "moy": 0.15,
+    "et": 0.07,
+    "n": 108
+   },
+   "C2": {
+    "moy": 2.21,
+    "et": 0.31,
+    "n": 108
+   },
+   "C3": {
+    "moy": 3.06,
+    "et": 0.04,
+    "n": 108
+   },
+   "mclaren": {
+    "paires": 17,
+    "ecartPrevu": {
+     "moy": 1.62,
+     "et": 0.4,
+     "n": 17
+    },
+    "ecartReel": {
+     "moy": 8.35,
+     "et": 2.68,
+     "n": 17
+    }
+   },
+   "relais": {
+    "n": 1348,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1348
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.83,
+     "et": 0.1,
+     "n": 1348
+    },
+    "erreurPneusParRelais": {
+     "moy": 6.09,
+     "et": 0.18,
+     "n": 1348
+    },
+    "usureTraficParRelais": {
+     "moy": 5.08,
+     "et": 0.12,
+     "n": 1348
+    }
+   },
+   "arrets": {
+    "n": 763,
+    "placesPerdues": {
+     "moy": 5.85,
+     "et": 0.13,
+     "n": 763
+    },
+    "tempsDerriereSautesS": {
+     "moy": 6.53,
+     "et": 0.26,
+     "n": 763
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 2.89,
+     "et": 0.21,
+     "n": 763
+    },
+    "partAvances": 0.079
+   },
+   "accordSigneParPilote": 0.648,
+   "perteChoixEstimeeS": 3.95
+  },
+  "cir_lasvegas": {
+   "cas": {
+    "calme": 38,
+    "neutralisation": 104,
+    "pluie": 8
+   },
+   "tempsTourS": 94.573,
+   "facilite": 0.9,
+   "forfaitArretS": 0.8,
+   "partToursAirPerturbe": 0.26,
+   "paires": 146,
+   "ecartPrevu": {
+    "moy": 8.11,
+    "et": 0.15,
+    "n": 146
+   },
+   "ecartReel": {
+    "moy": 9.19,
+    "et": 0.86,
+    "n": 146
+   },
+   "erreur": {
+    "moy": 1.09,
+    "et": 0.83,
+    "n": 146
+   },
+   "places2moins1": {
+    "moy": 0.87,
+    "et": 0.13,
+    "n": 146
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.38,
+     "et": 0.41,
+     "n": 146
+    },
+    "est": {
+     "moy": -0.12,
+     "et": 0.11,
+     "n": 146
+    },
+    "mod": {
+     "moy": -0.04,
+     "et": 0.0,
+     "n": 146
+    },
+    "temp": {
+     "moy": 0.12,
+     "et": 0.0,
+     "n": 146
+    },
+    "usureTrafic": {
+     "moy": -2.99,
+     "et": 0.44,
+     "n": 146
+    },
+    "vie": {
+     "moy": -0.51,
+     "et": 0.24,
+     "n": 146
+    },
+    "arrets": {
+     "moy": -1.69,
+     "et": 0.58,
+     "n": 146
+    },
+    "trafic": {
+     "moy": 2.91,
+     "et": 0.43,
+     "n": 146
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 146
+    },
+    "autre": {
+     "moy": 0.47,
+     "et": 0.21,
+     "n": 146
+    },
+    "alea": {
+     "moy": 1.56,
+     "et": 0.25,
+     "n": 146
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 3.76,
+    "et": 0.43,
+    "n": 146
+   },
+   "traficArretSuppPrevu": {
+    "moy": 0.84,
+    "et": 0.0,
+    "n": 146
+   },
+   "apresC1": {
+    "moy": 1.99,
+    "et": 0.82,
+    "n": 146
+   },
+   "apresC1C2": {
+    "moy": 4.47,
+    "et": 0.81,
+    "n": 146
+   },
+   "apresC1C2C3": {
+    "moy": 1.63,
+    "et": 0.81,
+    "n": 146
+   },
+   "C2b": {
+    "moy": -2.48,
+    "et": 0.15,
+    "n": 146
+   },
+   "apresC1C2b": {
+    "moy": 4.47,
+    "et": 0.81,
+    "n": 146
+   },
+   "apresC1C2bC3": {
+    "moy": 1.63,
+    "et": 0.82,
+    "n": 146
+   },
+   "partAirPlan1": 0.276,
+   "partAirPlan2": 0.312,
+   "apresC3seul": {
+    "moy": -1.76,
+    "et": 0.83,
+    "n": 146
+   },
+   "traficAir": {
+    "moy": 0.51,
+    "et": 0.15,
+    "n": 146
+   },
+   "traficBloque": {
+    "moy": 3.25,
+    "et": 0.35,
+    "n": 146
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 146
+   },
+   "arretsExecM2": {
+    "moy": 1.91,
+    "et": 0.02,
+    "n": 146
+   },
+   "partGrille2arretsOuPlus": 0.02,
+   "airPerturbeS": 0.267,
+   "choixStratege2arrets": {
+    "moy": 0.0,
+    "et": 0.0,
+    "n": 146
+   },
+   "C1": {
+    "moy": -0.91,
+    "et": 0.04,
+    "n": 146
+   },
+   "C2": {
+    "moy": -2.48,
+    "et": 0.11,
+    "n": 146
+   },
+   "C3": {
+    "moy": 2.84,
+    "et": 0.02,
+    "n": 146
+   },
+   "mclaren": {
+    "paires": 25,
+    "ecartPrevu": {
+     "moy": 8.93,
+     "et": 0.17,
+     "n": 25
+    },
+    "ecartReel": {
+     "moy": 10.5,
+     "et": 1.88,
+     "n": 25
+    }
+   },
+   "relais": {
+    "n": 1640,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1640
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.97,
+     "et": 0.1,
+     "n": 1640
+    },
+    "erreurPneusParRelais": {
+     "moy": 5.67,
+     "et": 0.16,
+     "n": 1640
+    },
+    "usureTraficParRelais": {
+     "moy": 4.38,
+     "et": 0.11,
+     "n": 1640
+    }
+   },
+   "arrets": {
+    "n": 843,
+    "placesPerdues": {
+     "moy": 4.48,
+     "et": 0.08,
+     "n": 843
+    },
+    "tempsDerriereSautesS": {
+     "moy": 2.11,
+     "et": 0.1,
+     "n": 843
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.62,
+     "et": 0.07,
+     "n": 843
+    },
+    "partAvances": 0.116
+   },
+   "accordSigneParPilote": 0.808,
+   "perteChoixEstimeeS": 0.0
+  },
+  "cir_lusail": {
+   "cas": {
+    "calme": 56,
+    "neutralisation": 89,
+    "pluie": 5
+   },
+   "tempsTourS": 94.189,
+   "facilite": 0.9,
+   "forfaitArretS": 0.8,
+   "partToursAirPerturbe": 0.27,
+   "paires": 215,
+   "ecartPrevu": {
+    "moy": -8.53,
+    "et": 0.72,
+    "n": 215
+   },
+   "ecartReel": {
+    "moy": -22.81,
+    "et": 1.35,
+    "n": 215
+   },
+   "erreur": {
+    "moy": -14.27,
+    "et": 1.19,
+    "n": 215
+   },
+   "places2moins1": {
+    "moy": -1.85,
+    "et": 0.19,
+    "n": 215
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.3,
+     "et": 0.22,
+     "n": 215
+    },
+    "est": {
+     "moy": -0.35,
+     "et": 0.45,
+     "n": 215
+    },
+    "mod": {
+     "moy": -0.07,
+     "et": 0.0,
+     "n": 215
+    },
+    "temp": {
+     "moy": -0.05,
+     "et": 0.0,
+     "n": 215
+    },
+    "usureTrafic": {
+     "moy": -12.93,
+     "et": 0.54,
+     "n": 215
+    },
+    "vie": {
+     "moy": -0.69,
+     "et": 0.52,
+     "n": 215
+    },
+    "arrets": {
+     "moy": 0.25,
+     "et": 0.19,
+     "n": 215
+    },
+    "trafic": {
+     "moy": 0.6,
+     "et": 0.54,
+     "n": 215
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 215
+    },
+    "autre": {
+     "moy": -0.96,
+     "et": 0.2,
+     "n": 215
+    },
+    "alea": {
+     "moy": -0.39,
+     "et": 0.19,
+     "n": 215
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 1.5,
+    "et": 0.54,
+    "n": 215
+   },
+   "traficArretSuppPrevu": {
+    "moy": 0.9,
+    "et": 0.0,
+    "n": 215
+   },
+   "apresC1": {
+    "moy": -12.61,
+    "et": 1.19,
+    "n": 215
+   },
+   "apresC1C2": {
+    "moy": -1.02,
+    "et": 1.19,
+    "n": 215
+   },
+   "apresC1C2C3": {
+    "moy": -1.58,
+    "et": 1.19,
+    "n": 215
+   },
+   "C2b": {
+    "moy": -8.85,
+    "et": 0.11,
+    "n": 215
+   },
+   "apresC1C2b": {
+    "moy": -3.77,
+    "et": 1.19,
+    "n": 215
+   },
+   "apresC1C2bC3": {
+    "moy": -4.33,
+    "et": 1.19,
+    "n": 215
+   },
+   "partAirPlan1": 0.218,
+   "partAirPlan2": 0.245,
+   "apresC3seul": {
+    "moy": -14.83,
+    "et": 1.19,
+    "n": 215
+   },
+   "traficAir": {
+    "moy": 0.96,
+    "et": 0.3,
+    "n": 215
+   },
+   "traficBloque": {
+    "moy": 0.55,
+    "et": 0.33,
+    "n": 215
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 215
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 215
+   },
+   "partGrille2arretsOuPlus": 0.93,
+   "airPerturbeS": 0.667,
+   "choixStratege2arrets": {
+    "moy": 0.88,
+    "et": 0.02,
+    "n": 215
+   },
+   "C1": {
+    "moy": -1.66,
+    "et": 0.02,
+    "n": 215
+   },
+   "C2": {
+    "moy": -11.6,
+    "et": 0.13,
+    "n": 215
+   },
+   "C3": {
+    "moy": 0.56,
+    "et": 0.03,
+    "n": 215
+   },
+   "mclaren": {
+    "paires": 31,
+    "ecartPrevu": {
+     "moy": -3.08,
+     "et": 1.01,
+     "n": 31
+    },
+    "ecartReel": {
+     "moy": -9.61,
+     "et": 3.3,
+     "n": 31
+    }
+   },
+   "relais": {
+    "n": 3490,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 3490
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.26,
+     "et": 0.03,
+     "n": 3490
+    },
+    "erreurPneusParRelais": {
+     "moy": 3.05,
+     "et": 0.08,
+     "n": 3490
+    },
+    "usureTraficParRelais": {
+     "moy": 2.59,
+     "et": 0.05,
+     "n": 3490
+    }
+   },
+   "arrets": {
+    "n": 2351,
+    "placesPerdues": {
+     "moy": 6.62,
+     "et": 0.08,
+     "n": 2351
+    },
+    "tempsDerriereSautesS": {
+     "moy": 3.18,
+     "et": 0.09,
+     "n": 2351
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.95,
+     "et": 0.09,
+     "n": 2351
+    },
+    "partAvances": 0.088
+   },
+   "accordSigneParPilote": 0.842,
+   "perteChoixEstimeeS": 2.74
+  },
+  "cir_madrid": {
+   "cas": {
+    "calme": 33,
+    "neutralisation": 91,
+    "pluie": 26
+   },
+   "tempsTourS": 98.55,
+   "facilite": 0.9,
+   "forfaitArretS": 0.8,
+   "partToursAirPerturbe": 0.279,
+   "paires": 125,
+   "ecartPrevu": {
+    "moy": 5.14,
+    "et": 0.13,
+    "n": 125
+   },
+   "ecartReel": {
+    "moy": 14.24,
+    "et": 1.4,
+    "n": 125
+   },
+   "erreur": {
+    "moy": 9.1,
+    "et": 1.39,
+    "n": 125
+   },
+   "places2moins1": {
+    "moy": 1.34,
+    "et": 0.17,
+    "n": 125
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 2.6,
+     "et": 0.68,
+     "n": 125
+    },
+    "est": {
+     "moy": -0.43,
+     "et": 0.14,
+     "n": 125
+    },
+    "mod": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 125
+    },
+    "temp": {
+     "moy": -0.06,
+     "et": 0.01,
+     "n": 125
+    },
+    "usureTrafic": {
+     "moy": 1.05,
+     "et": 0.38,
+     "n": 125
+    },
+    "vie": {
+     "moy": -0.24,
+     "et": 0.26,
+     "n": 125
+    },
+    "arrets": {
+     "moy": -2.05,
+     "et": 0.78,
+     "n": 125
+    },
+    "trafic": {
+     "moy": 5.54,
+     "et": 0.78,
+     "n": 125
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 125
+    },
+    "autre": {
+     "moy": 0.97,
+     "et": 0.26,
+     "n": 125
+    },
+    "alea": {
+     "moy": 1.7,
+     "et": 0.29,
+     "n": 125
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 6.37,
+    "et": 0.78,
+    "n": 125
+   },
+   "traficArretSuppPrevu": {
+    "moy": 0.83,
+    "et": 0.0,
+    "n": 125
+   },
+   "apresC1": {
+    "moy": 9.06,
+    "et": 1.38,
+    "n": 125
+   },
+   "apresC1C2": {
+    "moy": 8.41,
+    "et": 1.37,
+    "n": 125
+   },
+   "apresC1C2C3": {
+    "moy": 2.95,
+    "et": 1.39,
+    "n": 125
+   },
+   "C2b": {
+    "moy": 1.85,
+    "et": 0.18,
+    "n": 125
+   },
+   "apresC1C2b": {
+    "moy": 7.21,
+    "et": 1.37,
+    "n": 125
+   },
+   "apresC1C2bC3": {
+    "moy": 1.75,
+    "et": 1.4,
+    "n": 125
+   },
+   "partAirPlan1": 0.284,
+   "partAirPlan2": 0.34,
+   "apresC3seul": {
+    "moy": 3.64,
+    "et": 1.41,
+    "n": 125
+   },
+   "traficAir": {
+    "moy": 0.76,
+    "et": 0.19,
+    "n": 125
+   },
+   "traficBloque": {
+    "moy": 5.62,
+    "et": 0.66,
+    "n": 125
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 125
+   },
+   "arretsExecM2": {
+    "moy": 1.9,
+    "et": 0.03,
+    "n": 125
+   },
+   "partGrille2arretsOuPlus": 0.0,
+   "airPerturbeS": 0.267,
+   "choixStratege2arrets": {
+    "moy": 0.0,
+    "et": 0.0,
+    "n": 125
+   },
+   "C1": {
+    "moy": 0.04,
+    "et": 0.04,
+    "n": 125
+   },
+   "C2": {
+    "moy": 0.66,
+    "et": 0.17,
+    "n": 125
+   },
+   "C3": {
+    "moy": 5.46,
+    "et": 0.16,
+    "n": 125
+   },
+   "mclaren": {
+    "paires": 14,
+    "ecartPrevu": {
+     "moy": 4.41,
+     "et": 0.09,
+     "n": 14
+    },
+    "ecartReel": {
+     "moy": 8.71,
+     "et": 3.7,
+     "n": 14
+    }
+   },
+   "relais": {
+    "n": 1392,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1392
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.81,
+     "et": 0.09,
+     "n": 1392
+    },
+    "erreurPneusParRelais": {
+     "moy": 5.28,
+     "et": 0.15,
+     "n": 1392
+    },
+    "usureTraficParRelais": {
+     "moy": 3.93,
+     "et": 0.1,
+     "n": 1392
+    }
+   },
+   "arrets": {
+    "n": 719,
+    "placesPerdues": {
+     "moy": 6.54,
+     "et": 0.12,
+     "n": 719
+    },
+    "tempsDerriereSautesS": {
+     "moy": 3.2,
+     "et": 0.14,
+     "n": 719
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.43,
+     "et": 0.12,
+     "n": 719
+    },
+    "partAvances": 0.076
+   },
+   "accordSigneParPilote": 0.888,
+   "perteChoixEstimeeS": 0.0
+  },
+  "cir_mexico": {
+   "cas": {
+    "neutralisation": 79,
+    "calme": 55,
+    "pluie": 16
+   },
+   "tempsTourS": 79.809,
+   "facilite": 0.55,
+   "forfaitArretS": 3.6,
+   "partToursAirPerturbe": 0.324,
+   "paires": 212,
+   "ecartPrevu": {
+    "moy": 4.73,
+    "et": 0.19,
+    "n": 212
+   },
+   "ecartReel": {
+    "moy": 1.46,
+    "et": 1.15,
+    "n": 212
+   },
+   "erreur": {
+    "moy": -3.27,
+    "et": 1.19,
+    "n": 212
+   },
+   "places2moins1": {
+    "moy": 0.49,
+    "et": 0.17,
+    "n": 212
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 2.51,
+     "et": 0.5,
+     "n": 212
+    },
+    "est": {
+     "moy": -1.06,
+     "et": 0.15,
+     "n": 212
+    },
+    "mod": {
+     "moy": -0.01,
+     "et": 0.0,
+     "n": 212
+    },
+    "temp": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 212
+    },
+    "usureTrafic": {
+     "moy": -4.48,
+     "et": 0.58,
+     "n": 212
+    },
+    "vie": {
+     "moy": -0.94,
+     "et": 0.36,
+     "n": 212
+    },
+    "arrets": {
+     "moy": -1.9,
+     "et": 0.52,
+     "n": 212
+    },
+    "trafic": {
+     "moy": 1.32,
+     "et": 0.65,
+     "n": 212
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 212
+    },
+    "autre": {
+     "moy": 0.15,
+     "et": 0.23,
+     "n": 212
+    },
+    "alea": {
+     "moy": 1.12,
+     "et": 0.2,
+     "n": 212
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 5.07,
+    "et": 0.65,
+    "n": 212
+   },
+   "traficArretSuppPrevu": {
+    "moy": 3.75,
+    "et": 0.01,
+    "n": 212
+   },
+   "apresC1": {
+    "moy": -2.4,
+    "et": 1.17,
+    "n": 212
+   },
+   "apresC1C2": {
+    "moy": 1.65,
+    "et": 1.13,
+    "n": 212
+   },
+   "apresC1C2C3": {
+    "moy": 0.33,
+    "et": 1.13,
+    "n": 212
+   },
+   "C2b": {
+    "moy": -2.73,
+    "et": 0.26,
+    "n": 212
+   },
+   "apresC1C2b": {
+    "moy": 0.33,
+    "et": 1.13,
+    "n": 212
+   },
+   "apresC1C2bC3": {
+    "moy": -0.99,
+    "et": 1.13,
+    "n": 212
+   },
+   "partAirPlan1": 0.289,
+   "partAirPlan2": 0.334,
+   "apresC3seul": {
+    "moy": -4.59,
+    "et": 1.19,
+    "n": 212
+   },
+   "traficAir": {
+    "moy": 0.75,
+    "et": 0.14,
+    "n": 212
+   },
+   "traficBloque": {
+    "moy": 4.32,
+    "et": 0.56,
+    "n": 212
+   },
+   "arretsExecM1": {
+    "moy": 1.09,
+    "et": 0.02,
+    "n": 212
+   },
+   "arretsExecM2": {
+    "moy": 1.99,
+    "et": 0.01,
+    "n": 212
+   },
+   "partGrille2arretsOuPlus": 0.156,
+   "airPerturbeS": 0.267,
+   "choixStratege2arrets": {
+    "moy": 0.04,
+    "et": 0.01,
+    "n": 212
+   },
+   "C1": {
+    "moy": -0.87,
+    "et": 0.06,
+    "n": 212
+   },
+   "C2": {
+    "moy": -4.05,
+    "et": 0.29,
+    "n": 212
+   },
+   "C3": {
+    "moy": 1.32,
+    "et": 0.01,
+    "n": 212
+   },
+   "mclaren": {
+    "paires": 27,
+    "ecartPrevu": {
+     "moy": 5.92,
+     "et": 0.6,
+     "n": 27
+    },
+    "ecartReel": {
+     "moy": -0.5,
+     "et": 3.24,
+     "n": 27
+    }
+   },
+   "relais": {
+    "n": 2505,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 2505
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.91,
+     "et": 0.1,
+     "n": 2505
+    },
+    "erreurPneusParRelais": {
+     "moy": 6.82,
+     "et": 0.17,
+     "n": 2505
+    },
+    "usureTraficParRelais": {
+     "moy": 5.41,
+     "et": 0.11,
+     "n": 2505
+    }
+   },
+   "arrets": {
+    "n": 1376,
+    "placesPerdues": {
+     "moy": 5.56,
+     "et": 0.08,
+     "n": 1376
+    },
+    "tempsDerriereSautesS": {
+     "moy": 5.54,
+     "et": 0.16,
+     "n": 1376
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.47,
+     "et": 0.1,
+     "n": 1376
+    },
+    "partAvances": 0.114
+   },
+   "accordSigneParPilote": 0.608,
+   "perteChoixEstimeeS": 0.06
+  },
+  "cir_miami": {
+   "cas": {
+    "calme": 40,
+    "neutralisation": 76,
+    "pluie": 34
+   },
+   "tempsTourS": 91.267,
+   "facilite": 0.9,
+   "forfaitArretS": 0.8,
+   "partToursAirPerturbe": 0.277,
+   "paires": 152,
+   "ecartPrevu": {
+    "moy": 0.96,
+    "et": 0.46,
+    "n": 152
+   },
+   "ecartReel": {
+    "moy": 4.02,
+    "et": 1.76,
+    "n": 152
+   },
+   "erreur": {
+    "moy": 3.07,
+    "et": 1.53,
+    "n": 152
+   },
+   "places2moins1": {
+    "moy": 0.13,
+    "et": 0.2,
+    "n": 152
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.19,
+     "et": 0.12,
+     "n": 152
+    },
+    "est": {
+     "moy": 0.51,
+     "et": 0.29,
+     "n": 152
+    },
+    "mod": {
+     "moy": -0.04,
+     "et": 0.0,
+     "n": 152
+    },
+    "temp": {
+     "moy": -0.04,
+     "et": 0.0,
+     "n": 152
+    },
+    "usureTrafic": {
+     "moy": -4.99,
+     "et": 0.73,
+     "n": 152
+    },
+    "vie": {
+     "moy": -0.89,
+     "et": 0.43,
+     "n": 152
+    },
+    "arrets": {
+     "moy": 0.66,
+     "et": 0.2,
+     "n": 152
+    },
+    "trafic": {
+     "moy": 6.35,
+     "et": 0.71,
+     "n": 152
+    },
+    "depart": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 152
+    },
+    "autre": {
+     "moy": 0.62,
+     "et": 0.22,
+     "n": 152
+    },
+    "alea": {
+     "moy": 0.69,
+     "et": 0.24,
+     "n": 152
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 7.22,
+    "et": 0.71,
+    "n": 152
+   },
+   "traficArretSuppPrevu": {
+    "moy": 0.87,
+    "et": 0.0,
+    "n": 152
+   },
+   "apresC1": {
+    "moy": 4.75,
+    "et": 1.52,
+    "n": 152
+   },
+   "apresC1C2": {
+    "moy": 11.41,
+    "et": 1.42,
+    "n": 152
+   },
+   "apresC1C2C3": {
+    "moy": 5.31,
+    "et": 1.43,
+    "n": 152
+   },
+   "C2b": {
+    "moy": -3.33,
+    "et": 0.22,
+    "n": 152
+   },
+   "apresC1C2b": {
+    "moy": 8.09,
+    "et": 1.44,
+    "n": 152
+   },
+   "apresC1C2bC3": {
+    "moy": 1.99,
+    "et": 1.44,
+    "n": 152
+   },
+   "partAirPlan1": 0.215,
+   "partAirPlan2": 0.298,
+   "apresC3seul": {
+    "moy": -3.03,
+    "et": 1.53,
+    "n": 152
+   },
+   "traficAir": {
+    "moy": 1.83,
+    "et": 0.26,
+    "n": 152
+   },
+   "traficBloque": {
+    "moy": 5.39,
+    "et": 0.56,
+    "n": 152
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 152
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 152
+   },
+   "partGrille2arretsOuPlus": 0.548,
+   "airPerturbeS": 0.4,
+   "choixStratege2arrets": {
+    "moy": 0.35,
+    "et": 0.04,
+    "n": 152
+   },
+   "C1": {
+    "moy": -1.69,
+    "et": 0.03,
+    "n": 152
+   },
+   "C2": {
+    "moy": -6.66,
+    "et": 0.26,
+    "n": 152
+   },
+   "C3": {
+    "moy": 6.1,
+    "et": 0.06,
+    "n": 152
+   },
+   "mclaren": {
+    "paires": 23,
+    "ecartPrevu": {
+     "moy": 3.68,
+     "et": 0.47,
+     "n": 23
+    },
+    "ecartReel": {
+     "moy": 9.02,
+     "et": 3.19,
+     "n": 23
+    }
+   },
+   "relais": {
+    "n": 2125,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 2125
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.46,
+     "et": 0.07,
+     "n": 2125
+    },
+    "erreurPneusParRelais": {
+     "moy": 4.7,
+     "et": 0.15,
+     "n": 2125
+    },
+    "usureTraficParRelais": {
+     "moy": 3.86,
+     "et": 0.1,
+     "n": 2125
+    }
+   },
+   "arrets": {
+    "n": 1341,
+    "placesPerdues": {
+     "moy": 5.44,
+     "et": 0.08,
+     "n": 1341
+    },
+    "tempsDerriereSautesS": {
+     "moy": 3.12,
+     "et": 0.1,
+     "n": 1341
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.27,
+     "et": 0.1,
+     "n": 1341
+    },
+    "partAvances": 0.112
+   },
+   "accordSigneParPilote": 0.803,
+   "perteChoixEstimeeS": 1.41
+  },
+  "cir_monaco": {
+   "cas": {
+    "neutralisation": 98,
+    "calme": 23,
+    "pluie": 29
+   },
+   "tempsTourS": 72.544,
+   "facilite": 0.07,
+   "forfaitArretS": 7.44,
+   "partToursAirPerturbe": 0.386,
+   "paires": 87,
+   "ecartPrevu": {
+    "moy": 19.19,
+    "et": 0.03,
+    "n": 87
+   },
+   "ecartReel": {
+    "moy": 24.3,
+    "et": 3.88,
+    "n": 87
+   },
+   "erreur": {
+    "moy": 5.11,
+    "et": 3.87,
+    "n": 87
+   },
+   "places2moins1": {
+    "moy": 2.06,
+    "et": 0.49,
+    "n": 87
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 4.83,
+     "et": 0.88,
+     "n": 87
+    },
+    "est": {
+     "moy": -0.02,
+     "et": 0.02,
+     "n": 87
+    },
+    "mod": {
+     "moy": -0.03,
+     "et": 0.0,
+     "n": 87
+    },
+    "temp": {
+     "moy": 0.06,
+     "et": 0.0,
+     "n": 87
+    },
+    "usureTrafic": {
+     "moy": 0.88,
+     "et": 1.02,
+     "n": 87
+    },
+    "vie": {
+     "moy": -0.38,
+     "et": 0.62,
+     "n": 87
+    },
+    "arrets": {
+     "moy": -6.34,
+     "et": 1.39,
+     "n": 87
+    },
+    "trafic": {
+     "moy": 6.16,
+     "et": 2.85,
+     "n": 87
+    },
+    "depart": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 87
+    },
+    "autre": {
+     "moy": -0.16,
+     "et": 0.39,
+     "n": 87
+    },
+    "alea": {
+     "moy": 0.1,
+     "et": 0.32,
+     "n": 87
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 13.88,
+    "et": 2.85,
+    "n": 87
+   },
+   "traficArretSuppPrevu": {
+    "moy": 7.72,
+    "et": 0.0,
+    "n": 87
+   },
+   "apresC1": {
+    "moy": 6.15,
+    "et": 3.87,
+    "n": 87
+   },
+   "apresC1C2": {
+    "moy": 9.6,
+    "et": 3.87,
+    "n": 87
+   },
+   "apresC1C2C3": {
+    "moy": 3.65,
+    "et": 3.88,
+    "n": 87
+   },
+   "C2b": {
+    "moy": -0.93,
+    "et": 0.08,
+    "n": 87
+   },
+   "apresC1C2b": {
+    "moy": 7.09,
+    "et": 3.88,
+    "n": 87
+   },
+   "apresC1C2bC3": {
+    "moy": 1.13,
+    "et": 3.89,
+    "n": 87
+   },
+   "partAirPlan1": 0.335,
+   "partAirPlan2": 0.457,
+   "apresC3seul": {
+    "moy": -0.84,
+    "et": 3.88,
+    "n": 87
+   },
+   "traficAir": {
+    "moy": 1.13,
+    "et": 0.23,
+    "n": 87
+   },
+   "traficBloque": {
+    "moy": 12.75,
+    "et": 2.7,
+    "n": 87
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 87
+   },
+   "arretsExecM2": {
+    "moy": 1.72,
+    "et": 0.05,
+    "n": 87
+   },
+   "partGrille2arretsOuPlus": 0.0,
+   "airPerturbeS": 0.133,
+   "choixStratege2arrets": {
+    "moy": 0.0,
+    "et": 0.0,
+    "n": 87
+   },
+   "C1": {
+    "moy": -1.05,
+    "et": 0.0,
+    "n": 87
+   },
+   "C2": {
+    "moy": -3.45,
+    "et": 0.0,
+    "n": 87
+   },
+   "C3": {
+    "moy": 5.95,
+    "et": 0.11,
+    "n": 87
+   },
+   "mclaren": {
+    "paires": 17,
+    "ecartPrevu": {
+     "moy": 19.33,
+     "et": 0.07,
+     "n": 17
+    },
+    "ecartReel": {
+     "moy": 23.66,
+     "et": 8.19,
+     "n": 17
+    }
+   },
+   "relais": {
+    "n": 974,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 974
+    },
+    "surcoutVieParRelais": {
+     "moy": 1.34,
+     "et": 0.21,
+     "n": 974
+    },
+    "erreurPneusParRelais": {
+     "moy": 7.5,
+     "et": 0.3,
+     "n": 974
+    },
+    "usureTraficParRelais": {
+     "moy": 5.97,
+     "et": 0.22,
+     "n": 974
+    }
+   },
+   "arrets": {
+    "n": 502,
+    "placesPerdues": {
+     "moy": 3.96,
+     "et": 0.13,
+     "n": 502
+    },
+    "tempsDerriereSautesS": {
+     "moy": 8.09,
+     "et": 0.52,
+     "n": 502
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.73,
+     "et": 0.17,
+     "n": 502
+    },
+    "partAvances": 0.221
+   },
+   "accordSigneParPilote": 0.782,
+   "perteChoixEstimeeS": 0.0
+  },
+  "cir_montreal": {
+   "cas": {
+    "neutralisation": 78,
+    "pluie": 45,
+    "calme": 27
+   },
+   "tempsTourS": 70.595,
+   "facilite": 0.18,
+   "forfaitArretS": 6.56,
+   "partToursAirPerturbe": 0.338,
+   "paires": 101,
+   "ecartPrevu": {
+    "moy": 7.54,
+    "et": 0.58,
+    "n": 101
+   },
+   "ecartReel": {
+    "moy": 25.78,
+    "et": 3.46,
+    "n": 101
+   },
+   "erreur": {
+    "moy": 18.24,
+    "et": 3.27,
+    "n": 101
+   },
+   "places2moins1": {
+    "moy": 2.13,
+    "et": 0.26,
+    "n": 101
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.65,
+     "et": 0.35,
+     "n": 101
+    },
+    "est": {
+     "moy": 0.38,
+     "et": 0.46,
+     "n": 101
+    },
+    "mod": {
+     "moy": -0.01,
+     "et": 0.0,
+     "n": 101
+    },
+    "temp": {
+     "moy": 0.14,
+     "et": 0.01,
+     "n": 101
+    },
+    "usureTrafic": {
+     "moy": -5.04,
+     "et": 1.38,
+     "n": 101
+    },
+    "vie": {
+     "moy": -0.58,
+     "et": 0.72,
+     "n": 101
+    },
+    "arrets": {
+     "moy": 0.58,
+     "et": 0.47,
+     "n": 101
+    },
+    "trafic": {
+     "moy": 20.6,
+     "et": 2.12,
+     "n": 101
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 101
+    },
+    "autre": {
+     "moy": 1.49,
+     "et": 0.34,
+     "n": 101
+    },
+    "alea": {
+     "moy": 0.03,
+     "et": 0.3,
+     "n": 101
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 27.64,
+    "et": 2.13,
+    "n": 101
+   },
+   "traficArretSuppPrevu": {
+    "moy": 7.04,
+    "et": 0.02,
+    "n": 101
+   },
+   "apresC1": {
+    "moy": 20.09,
+    "et": 3.27,
+    "n": 101
+   },
+   "apresC1C2": {
+    "moy": 29.91,
+    "et": 3.13,
+    "n": 101
+   },
+   "apresC1C2C3": {
+    "moy": 10.18,
+    "et": 3.15,
+    "n": 101
+   },
+   "C2b": {
+    "moy": -3.5,
+    "et": 0.28,
+    "n": 101
+   },
+   "apresC1C2b": {
+    "moy": 23.59,
+    "et": 3.15,
+    "n": 101
+   },
+   "apresC1C2bC3": {
+    "moy": 3.86,
+    "et": 3.17,
+    "n": 101
+   },
+   "partAirPlan1": 0.257,
+   "partAirPlan2": 0.435,
+   "apresC3seul": {
+    "moy": -1.49,
+    "et": 3.29,
+    "n": 101
+   },
+   "traficAir": {
+    "moy": 1.68,
+    "et": 0.17,
+    "n": 101
+   },
+   "traficBloque": {
+    "moy": 25.96,
+    "et": 2.02,
+    "n": 101
+   },
+   "arretsExecM1": {
+    "moy": 1.02,
+    "et": 0.01,
+    "n": 101
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 101
+   },
+   "partGrille2arretsOuPlus": 0.336,
+   "airPerturbeS": 0.133,
+   "choixStratege2arrets": {
+    "moy": 0.12,
+    "et": 0.03,
+    "n": 101
+   },
+   "C1": {
+    "moy": -1.85,
+    "et": 0.04,
+    "n": 101
+   },
+   "C2": {
+    "moy": -9.81,
+    "et": 0.33,
+    "n": 101
+   },
+   "C3": {
+    "moy": 19.73,
+    "et": 0.17,
+    "n": 101
+   },
+   "mclaren": {
+    "paires": 13,
+    "ecartPrevu": {
+     "moy": 10.91,
+     "et": 0.65,
+     "n": 13
+    },
+    "ecartReel": {
+     "moy": 42.47,
+     "et": 11.1,
+     "n": 13
+    }
+   },
+   "relais": {
+    "n": 1329,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1329
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.81,
+     "et": 0.16,
+     "n": 1329
+    },
+    "erreurPneusParRelais": {
+     "moy": 9.24,
+     "et": 0.3,
+     "n": 1329
+    },
+    "usureTraficParRelais": {
+     "moy": 7.45,
+     "et": 0.22,
+     "n": 1329
+    }
+   },
+   "arrets": {
+    "n": 783,
+    "placesPerdues": {
+     "moy": 4.67,
+     "et": 0.12,
+     "n": 783
+    },
+    "tempsDerriereSautesS": {
+     "moy": 7.97,
+     "et": 0.34,
+     "n": 783
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.54,
+     "et": 0.2,
+     "n": 783
+    },
+    "partAvances": 0.137
+   },
+   "accordSigneParPilote": 0.822,
+   "perteChoixEstimeeS": 3.09
+  },
+  "cir_monza": {
+   "cas": {
+    "neutralisation": 80,
+    "pluie": 38,
+    "calme": 32
+   },
+   "tempsTourS": 85.116,
+   "facilite": 0.9,
+   "forfaitArretS": 0.8,
+   "partToursAirPerturbe": 0.258,
+   "paires": 121,
+   "ecartPrevu": {
+    "moy": 6.75,
+    "et": 0.27,
+    "n": 121
+   },
+   "ecartReel": {
+    "moy": 6.42,
+    "et": 1.12,
+    "n": 121
+   },
+   "erreur": {
+    "moy": -0.33,
+    "et": 1.11,
+    "n": 121
+   },
+   "places2moins1": {
+    "moy": 0.68,
+    "et": 0.15,
+    "n": 121
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.41,
+     "et": 0.34,
+     "n": 121
+    },
+    "est": {
+     "moy": -0.17,
+     "et": 0.23,
+     "n": 121
+    },
+    "mod": {
+     "moy": -0.03,
+     "et": 0.0,
+     "n": 121
+    },
+    "temp": {
+     "moy": 0.13,
+     "et": 0.01,
+     "n": 121
+    },
+    "usureTrafic": {
+     "moy": -4.9,
+     "et": 0.64,
+     "n": 121
+    },
+    "vie": {
+     "moy": -0.34,
+     "et": 0.43,
+     "n": 121
+    },
+    "arrets": {
+     "moy": -0.05,
+     "et": 0.5,
+     "n": 121
+    },
+    "trafic": {
+     "moy": 3.77,
+     "et": 0.57,
+     "n": 121
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 121
+    },
+    "autre": {
+     "moy": 0.4,
+     "et": 0.21,
+     "n": 121
+    },
+    "alea": {
+     "moy": 0.45,
+     "et": 0.27,
+     "n": 121
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 4.61,
+    "et": 0.57,
+    "n": 121
+   },
+   "traficArretSuppPrevu": {
+    "moy": 0.84,
+    "et": 0.0,
+    "n": 121
+   },
+   "apresC1": {
+    "moy": 0.97,
+    "et": 1.09,
+    "n": 121
+   },
+   "apresC1C2": {
+    "moy": 5.33,
+    "et": 1.08,
+    "n": 121
+   },
+   "apresC1C2C3": {
+    "moy": 1.98,
+    "et": 1.11,
+    "n": 121
+   },
+   "C2b": {
+    "moy": -3.9,
+    "et": 0.25,
+    "n": 121
+   },
+   "apresC1C2b": {
+    "moy": 4.88,
+    "et": 1.09,
+    "n": 121
+   },
+   "apresC1C2bC3": {
+    "moy": 1.53,
+    "et": 1.11,
+    "n": 121
+   },
+   "partAirPlan1": 0.264,
+   "partAirPlan2": 0.303,
+   "apresC3seul": {
+    "moy": -3.68,
+    "et": 1.13,
+    "n": 121
+   },
+   "traficAir": {
+    "moy": 0.92,
+    "et": 0.24,
+    "n": 121
+   },
+   "traficBloque": {
+    "moy": 3.69,
+    "et": 0.46,
+    "n": 121
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 121
+   },
+   "arretsExecM2": {
+    "moy": 1.97,
+    "et": 0.02,
+    "n": 121
+   },
+   "partGrille2arretsOuPlus": 0.047,
+   "airPerturbeS": 0.4,
+   "choixStratege2arrets": {
+    "moy": 0.0,
+    "et": 0.0,
+    "n": 121
+   },
+   "C1": {
+    "moy": -1.31,
+    "et": 0.06,
+    "n": 121
+   },
+   "C2": {
+    "moy": -4.36,
+    "et": 0.24,
+    "n": 121
+   },
+   "C3": {
+    "moy": 3.35,
+    "et": 0.1,
+    "n": 121
+   },
+   "mclaren": {
+    "paires": 14,
+    "ecartPrevu": {
+     "moy": 8.81,
+     "et": 0.46,
+     "n": 14
+    },
+    "ecartReel": {
+     "moy": 7.51,
+     "et": 3.25,
+     "n": 14
+    }
+   },
+   "relais": {
+    "n": 1386,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1386
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.86,
+     "et": 0.13,
+     "n": 1386
+    },
+    "erreurPneusParRelais": {
+     "moy": 6.45,
+     "et": 0.21,
+     "n": 1386
+    },
+    "usureTraficParRelais": {
+     "moy": 4.92,
+     "et": 0.13,
+     "n": 1386
+    }
+   },
+   "arrets": {
+    "n": 730,
+    "placesPerdues": {
+     "moy": 4.6,
+     "et": 0.1,
+     "n": 730
+    },
+    "tempsDerriereSautesS": {
+     "moy": 3.46,
+     "et": 0.15,
+     "n": 730
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.07,
+     "et": 0.11,
+     "n": 730
+    },
+    "partAvances": 0.097
+   },
+   "accordSigneParPilote": 0.752,
+   "perteChoixEstimeeS": 0.0
+  },
+  "cir_paulricard": {
+   "cas": {
+    "calme": 57,
+    "neutralisation": 62,
+    "pluie": 31
+   },
+   "tempsTourS": 107.935,
+   "facilite": 0.55,
+   "forfaitArretS": 3.6,
+   "partToursAirPerturbe": 0.31,
+   "paires": 223,
+   "ecartPrevu": {
+    "moy": 2.59,
+    "et": 0.11,
+    "n": 223
+   },
+   "ecartReel": {
+    "moy": 1.08,
+    "et": 1.01,
+    "n": 223
+   },
+   "erreur": {
+    "moy": -1.51,
+    "et": 1.03,
+    "n": 223
+   },
+   "places2moins1": {
+    "moy": 0.9,
+    "et": 0.15,
+    "n": 223
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.82,
+     "et": 0.41,
+     "n": 223
+    },
+    "est": {
+     "moy": -1.13,
+     "et": 0.12,
+     "n": 223
+    },
+    "mod": {
+     "moy": -0.02,
+     "et": 0.0,
+     "n": 223
+    },
+    "temp": {
+     "moy": 0.03,
+     "et": 0.01,
+     "n": 223
+    },
+    "usureTrafic": {
+     "moy": -2.48,
+     "et": 0.46,
+     "n": 223
+    },
+    "vie": {
+     "moy": -0.48,
+     "et": 0.23,
+     "n": 223
+    },
+    "arrets": {
+     "moy": -1.04,
+     "et": 0.42,
+     "n": 223
+    },
+    "trafic": {
+     "moy": 0.73,
+     "et": 0.59,
+     "n": 223
+    },
+    "depart": {
+     "moy": -0.0,
+     "et": 0.0,
+     "n": 223
+    },
+    "autre": {
+     "moy": 0.19,
+     "et": 0.16,
+     "n": 223
+    },
+    "alea": {
+     "moy": 0.88,
+     "et": 0.17,
+     "n": 223
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 4.46,
+    "et": 0.59,
+    "n": 223
+   },
+   "traficArretSuppPrevu": {
+    "moy": 3.73,
+    "et": 0.01,
+    "n": 223
+   },
+   "apresC1": {
+    "moy": -0.97,
+    "et": 1.01,
+    "n": 223
+   },
+   "apresC1C2": {
+    "moy": 1.49,
+    "et": 0.96,
+    "n": 223
+   },
+   "apresC1C2C3": {
+    "moy": 0.82,
+    "et": 0.96,
+    "n": 223
+   },
+   "C2b": {
+    "moy": -0.91,
+    "et": 0.21,
+    "n": 223
+   },
+   "apresC1C2b": {
+    "moy": -0.06,
+    "et": 0.96,
+    "n": 223
+   },
+   "apresC1C2bC3": {
+    "moy": -0.73,
+    "et": 0.96,
+    "n": 223
+   },
+   "partAirPlan1": 0.266,
+   "partAirPlan2": 0.329,
+   "apresC3seul": {
+    "moy": -2.17,
+    "et": 1.03,
+    "n": 223
+   },
+   "traficAir": {
+    "moy": 1.54,
+    "et": 0.24,
+    "n": 223
+   },
+   "traficBloque": {
+    "moy": 2.92,
+    "et": 0.42,
+    "n": 223
+   },
+   "arretsExecM1": {
+    "moy": 1.08,
+    "et": 0.02,
+    "n": 223
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 223
+   },
+   "partGrille2arretsOuPlus": 0.485,
+   "airPerturbeS": 0.533,
+   "choixStratege2arrets": {
+    "moy": 0.43,
+    "et": 0.03,
+    "n": 223
+   },
+   "C1": {
+    "moy": -0.54,
+    "et": 0.05,
+    "n": 223
+   },
+   "C2": {
+    "moy": -2.46,
+    "et": 0.24,
+    "n": 223
+   },
+   "C3": {
+    "moy": 0.66,
+    "et": 0.03,
+    "n": 223
+   },
+   "mclaren": {
+    "paires": 29,
+    "ecartPrevu": {
+     "moy": 2.76,
+     "et": 0.36,
+     "n": 29
+    },
+    "ecartReel": {
+     "moy": -1.95,
+     "et": 2.93,
+     "n": 29
+    }
+   },
+   "relais": {
+    "n": 2984,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 2984
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.41,
+     "et": 0.04,
+     "n": 2984
+    },
+    "erreurPneusParRelais": {
+     "moy": 4.35,
+     "et": 0.1,
+     "n": 2984
+    },
+    "usureTraficParRelais": {
+     "moy": 3.48,
+     "et": 0.07,
+     "n": 2984
+    }
+   },
+   "arrets": {
+    "n": 1823,
+    "placesPerdues": {
+     "moy": 4.6,
+     "et": 0.07,
+     "n": 1823
+    },
+    "tempsDerriereSautesS": {
+     "moy": 4.19,
+     "et": 0.12,
+     "n": 1823
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.2,
+     "et": 0.1,
+     "n": 1823
+    },
+    "partAvances": 0.135
+   },
+   "accordSigneParPilote": 0.502,
+   "perteChoixEstimeeS": 0.46
+  },
+  "cir_portimao": {
+   "cas": {
+    "neutralisation": 74,
+    "pluie": 35,
+    "calme": 41
+   },
+   "tempsTourS": 86.124,
+   "facilite": 0.18,
+   "forfaitArretS": 6.56,
+   "partToursAirPerturbe": 0.355,
+   "paires": 158,
+   "ecartPrevu": {
+    "moy": 6.55,
+    "et": 0.15,
+    "n": 158
+   },
+   "ecartReel": {
+    "moy": 14.04,
+    "et": 1.7,
+    "n": 158
+   },
+   "erreur": {
+    "moy": 7.49,
+    "et": 1.7,
+    "n": 158
+   },
+   "places2moins1": {
+    "moy": 1.98,
+    "et": 0.25,
+    "n": 158
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 2.64,
+     "et": 0.57,
+     "n": 158
+    },
+    "est": {
+     "moy": 0.32,
+     "et": 0.13,
+     "n": 158
+    },
+    "mod": {
+     "moy": 0.04,
+     "et": 0.0,
+     "n": 158
+    },
+    "temp": {
+     "moy": -0.04,
+     "et": 0.0,
+     "n": 158
+    },
+    "usureTrafic": {
+     "moy": 2.68,
+     "et": 0.57,
+     "n": 158
+    },
+    "vie": {
+     "moy": -0.48,
+     "et": 0.29,
+     "n": 158
+    },
+    "arrets": {
+     "moy": -2.26,
+     "et": 0.58,
+     "n": 158
+    },
+    "trafic": {
+     "moy": 2.73,
+     "et": 1.22,
+     "n": 158
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 158
+    },
+    "autre": {
+     "moy": 0.45,
+     "et": 0.19,
+     "n": 158
+    },
+    "alea": {
+     "moy": 1.43,
+     "et": 0.26,
+     "n": 158
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 9.4,
+    "et": 1.23,
+    "n": 158
+   },
+   "traficArretSuppPrevu": {
+    "moy": 6.68,
+    "et": 0.01,
+    "n": 158
+   },
+   "apresC1": {
+    "moy": 7.34,
+    "et": 1.7,
+    "n": 158
+   },
+   "apresC1C2": {
+    "moy": 5.17,
+    "et": 1.73,
+    "n": 158
+   },
+   "apresC1C2C3": {
+    "moy": 2.45,
+    "et": 1.73,
+    "n": 158
+   },
+   "C2b": {
+    "moy": 3.43,
+    "et": 0.31,
+    "n": 158
+   },
+   "apresC1C2b": {
+    "moy": 3.91,
+    "et": 1.74,
+    "n": 158
+   },
+   "apresC1C2bC3": {
+    "moy": 1.19,
+    "et": 1.74,
+    "n": 158
+   },
+   "partAirPlan1": 0.343,
+   "partAirPlan2": 0.391,
+   "apresC3seul": {
+    "moy": 4.77,
+    "et": 1.7,
+    "n": 158
+   },
+   "traficAir": {
+    "moy": 1.12,
+    "et": 0.3,
+    "n": 158
+   },
+   "traficBloque": {
+    "moy": 8.29,
+    "et": 1.04,
+    "n": 158
+   },
+   "arretsExecM1": {
+    "moy": 1.04,
+    "et": 0.02,
+    "n": 158
+   },
+   "arretsExecM2": {
+    "moy": 1.91,
+    "et": 0.02,
+    "n": 158
+   },
+   "partGrille2arretsOuPlus": 0.024,
+   "airPerturbeS": 0.4,
+   "choixStratege2arrets": {
+    "moy": 0.0,
+    "et": 0.0,
+    "n": 158
+   },
+   "C1": {
+    "moy": 0.15,
+    "et": 0.06,
+    "n": 158
+   },
+   "C2": {
+    "moy": 2.17,
+    "et": 0.28,
+    "n": 158
+   },
+   "C3": {
+    "moy": 2.72,
+    "et": 0.01,
+    "n": 158
+   },
+   "mclaren": {
+    "paires": 23,
+    "ecartPrevu": {
+     "moy": 5.61,
+     "et": 0.36,
+     "n": 23
+    },
+    "ecartReel": {
+     "moy": 13.94,
+     "et": 5.87,
+     "n": 23
+    }
+   },
+   "relais": {
+    "n": 1771,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1771
+    },
+    "surcoutVieParRelais": {
+     "moy": 1.02,
+     "et": 0.11,
+     "n": 1771
+    },
+    "erreurPneusParRelais": {
+     "moy": 7.57,
+     "et": 0.19,
+     "n": 1771
+    },
+    "usureTraficParRelais": {
+     "moy": 6.18,
+     "et": 0.14,
+     "n": 1771
+    }
+   },
+   "arrets": {
+    "n": 915,
+    "placesPerdues": {
+     "moy": 5.6,
+     "et": 0.11,
+     "n": 915
+    },
+    "tempsDerriereSautesS": {
+     "moy": 7.12,
+     "et": 0.3,
+     "n": 915
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.62,
+     "et": 0.19,
+     "n": 915
+    },
+    "partAvances": 0.154
+   },
+   "accordSigneParPilote": 0.728,
+   "perteChoixEstimeeS": 0.0
+  },
+  "cir_sakhir": {
+   "cas": {
+    "calme": 59,
+    "neutralisation": 83,
+    "pluie": 8
+   },
+   "tempsTourS": 92.244,
+   "facilite": 0.9,
+   "forfaitArretS": 0.8,
+   "partToursAirPerturbe": 0.284,
+   "paires": 227,
+   "ecartPrevu": {
+    "moy": -13.06,
+    "et": 0.73,
+    "n": 227
+   },
+   "ecartReel": {
+    "moy": -29.11,
+    "et": 1.3,
+    "n": 227
+   },
+   "erreur": {
+    "moy": -16.04,
+    "et": 1.17,
+    "n": 227
+   },
+   "places2moins1": {
+    "moy": -2.32,
+    "et": 0.19,
+    "n": 227
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.09,
+     "et": 0.02,
+     "n": 227
+    },
+    "est": {
+     "moy": -0.52,
+     "et": 0.45,
+     "n": 227
+    },
+    "mod": {
+     "moy": -0.06,
+     "et": 0.0,
+     "n": 227
+    },
+    "temp": {
+     "moy": -0.02,
+     "et": 0.0,
+     "n": 227
+    },
+    "usureTrafic": {
+     "moy": -14.56,
+     "et": 0.59,
+     "n": 227
+    },
+    "vie": {
+     "moy": -0.9,
+     "et": 0.55,
+     "n": 227
+    },
+    "arrets": {
+     "moy": 0.51,
+     "et": 0.18,
+     "n": 227
+    },
+    "trafic": {
+     "moy": -0.36,
+     "et": 0.39,
+     "n": 227
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 227
+    },
+    "autre": {
+     "moy": -0.83,
+     "et": 0.18,
+     "n": 227
+    },
+    "alea": {
+     "moy": 0.61,
+     "et": 0.22,
+     "n": 227
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 0.54,
+    "et": 0.39,
+    "n": 227
+   },
+   "traficArretSuppPrevu": {
+    "moy": 0.91,
+    "et": 0.0,
+    "n": 227
+   },
+   "apresC1": {
+    "moy": -14.4,
+    "et": 1.17,
+    "n": 227
+   },
+   "apresC1C2": {
+    "moy": -1.7,
+    "et": 1.18,
+    "n": 227
+   },
+   "apresC1C2C3": {
+    "moy": -1.35,
+    "et": 1.18,
+    "n": 227
+   },
+   "C2b": {
+    "moy": -9.59,
+    "et": 0.11,
+    "n": 227
+   },
+   "apresC1C2b": {
+    "moy": -4.81,
+    "et": 1.18,
+    "n": 227
+   },
+   "apresC1C2bC3": {
+    "moy": -4.46,
+    "et": 1.18,
+    "n": 227
+   },
+   "partAirPlan1": 0.225,
+   "partAirPlan2": 0.249,
+   "apresC3seul": {
+    "moy": -15.7,
+    "et": 1.17,
+    "n": 227
+   },
+   "traficAir": {
+    "moy": 0.35,
+    "et": 0.12,
+    "n": 227
+   },
+   "traficBloque": {
+    "moy": 0.19,
+    "et": 0.31,
+    "n": 227
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 227
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 227
+   },
+   "partGrille2arretsOuPlus": 0.983,
+   "airPerturbeS": 0.267,
+   "choixStratege2arrets": {
+    "moy": 0.98,
+    "et": 0.01,
+    "n": 227
+   },
+   "C1": {
+    "moy": -1.64,
+    "et": 0.02,
+    "n": 227
+   },
+   "C2": {
+    "moy": -12.7,
+    "et": 0.13,
+    "n": 227
+   },
+   "C3": {
+    "moy": -0.34,
+    "et": 0.03,
+    "n": 227
+   },
+   "mclaren": {
+    "paires": 31,
+    "ecartPrevu": {
+     "moy": -7.37,
+     "et": 1.18,
+     "n": 31
+    },
+    "ecartReel": {
+     "moy": -18.8,
+     "et": 3.15,
+     "n": 31
+    }
+   },
+   "relais": {
+    "n": 3738,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 3738
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.28,
+     "et": 0.02,
+     "n": 3738
+    },
+    "erreurPneusParRelais": {
+     "moy": 2.95,
+     "et": 0.06,
+     "n": 3738
+    },
+    "usureTraficParRelais": {
+     "moy": 2.52,
+     "et": 0.04,
+     "n": 3738
+    }
+   },
+   "arrets": {
+    "n": 2543,
+    "placesPerdues": {
+     "moy": 6.53,
+     "et": 0.08,
+     "n": 2543
+    },
+    "tempsDerriereSautesS": {
+     "moy": 2.29,
+     "et": 0.07,
+     "n": 2543
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.21,
+     "et": 0.08,
+     "n": 2543
+    },
+    "partAvances": 0.135
+   },
+   "accordSigneParPilote": 0.903,
+   "perteChoixEstimeeS": 0.58
+  },
+  "cir_sepang": {
+   "cas": {
+    "pluie": 56,
+    "neutralisation": 61,
+    "calme": 33
+   },
+   "tempsTourS": 97.516,
+   "facilite": 0.9,
+   "forfaitArretS": 0.8,
+   "partToursAirPerturbe": 0.283,
+   "paires": 124,
+   "ecartPrevu": {
+    "moy": -11.77,
+    "et": 0.96,
+    "n": 124
+   },
+   "ecartReel": {
+    "moy": -24.9,
+    "et": 1.78,
+    "n": 124
+   },
+   "erreur": {
+    "moy": -13.13,
+    "et": 1.54,
+    "n": 124
+   },
+   "places2moins1": {
+    "moy": -2.01,
+    "et": 0.25,
+    "n": 124
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.06,
+     "et": 0.02,
+     "n": 124
+    },
+    "est": {
+     "moy": 0.51,
+     "et": 0.64,
+     "n": 124
+    },
+    "mod": {
+     "moy": -0.06,
+     "et": 0.0,
+     "n": 124
+    },
+    "temp": {
+     "moy": -0.28,
+     "et": 0.0,
+     "n": 124
+    },
+    "usureTrafic": {
+     "moy": -13.19,
+     "et": 0.73,
+     "n": 124
+    },
+    "vie": {
+     "moy": -1.46,
+     "et": 0.68,
+     "n": 124
+    },
+    "arrets": {
+     "moy": 0.91,
+     "et": 0.26,
+     "n": 124
+    },
+    "trafic": {
+     "moy": 0.7,
+     "et": 0.66,
+     "n": 124
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 124
+    },
+    "autre": {
+     "moy": -0.91,
+     "et": 0.21,
+     "n": 124
+    },
+    "alea": {
+     "moy": 0.6,
+     "et": 0.25,
+     "n": 124
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 1.62,
+    "et": 0.66,
+    "n": 124
+   },
+   "traficArretSuppPrevu": {
+    "moy": 0.92,
+    "et": 0.0,
+    "n": 124
+   },
+   "apresC1": {
+    "moy": -11.52,
+    "et": 1.54,
+    "n": 124
+   },
+   "apresC1C2": {
+    "moy": 0.96,
+    "et": 1.55,
+    "n": 124
+   },
+   "apresC1C2C3": {
+    "moy": 0.33,
+    "et": 1.55,
+    "n": 124
+   },
+   "C2b": {
+    "moy": -8.79,
+    "et": 0.13,
+    "n": 124
+   },
+   "apresC1C2b": {
+    "moy": -2.73,
+    "et": 1.55,
+    "n": 124
+   },
+   "apresC1C2bC3": {
+    "moy": -3.35,
+    "et": 1.55,
+    "n": 124
+   },
+   "partAirPlan1": 0.213,
+   "partAirPlan2": 0.249,
+   "apresC3seul": {
+    "moy": -13.75,
+    "et": 1.55,
+    "n": 124
+   },
+   "traficAir": {
+    "moy": 0.98,
+    "et": 0.32,
+    "n": 124
+   },
+   "traficBloque": {
+    "moy": 0.64,
+    "et": 0.43,
+    "n": 124
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 124
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 124
+   },
+   "partGrille2arretsOuPlus": 0.977,
+   "airPerturbeS": 0.533,
+   "choixStratege2arrets": {
+    "moy": 0.98,
+    "et": 0.01,
+    "n": 124
+   },
+   "C1": {
+    "moy": -1.61,
+    "et": 0.02,
+    "n": 124
+   },
+   "C2": {
+    "moy": -12.47,
+    "et": 0.17,
+    "n": 124
+   },
+   "C3": {
+    "moy": 0.63,
+    "et": 0.03,
+    "n": 124
+   },
+   "mclaren": {
+    "paires": 12,
+    "ecartPrevu": {
+     "moy": -6.27,
+     "et": 1.89,
+     "n": 12
+    },
+    "ecartReel": {
+     "moy": -10.95,
+     "et": 5.22,
+     "n": 12
+    }
+   },
+   "relais": {
+    "n": 2054,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 2054
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.26,
+     "et": 0.03,
+     "n": 2054
+    },
+    "erreurPneusParRelais": {
+     "moy": 2.49,
+     "et": 0.08,
+     "n": 2054
+    },
+    "usureTraficParRelais": {
+     "moy": 2.41,
+     "et": 0.05,
+     "n": 2054
+    }
+   },
+   "arrets": {
+    "n": 1410,
+    "placesPerdues": {
+     "moy": 6.36,
+     "et": 0.1,
+     "n": 1410
+    },
+    "tempsDerriereSautesS": {
+     "moy": 2.85,
+     "et": 0.12,
+     "n": 1410
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.96,
+     "et": 0.11,
+     "n": 1410
+    },
+    "partAvances": 0.099
+   },
+   "accordSigneParPilote": 0.871,
+   "perteChoixEstimeeS": 0.5
+  },
+  "cir_shanghai": {
+   "cas": {
+    "calme": 44,
+    "neutralisation": 72,
+    "pluie": 34
+   },
+   "tempsTourS": 103.121,
+   "facilite": 0.55,
+   "forfaitArretS": 3.6,
+   "partToursAirPerturbe": 0.291,
+   "paires": 170,
+   "ecartPrevu": {
+    "moy": 7.35,
+    "et": 0.14,
+    "n": 170
+   },
+   "ecartReel": {
+    "moy": 17.79,
+    "et": 1.23,
+    "n": 170
+   },
+   "erreur": {
+    "moy": 10.44,
+    "et": 1.2,
+    "n": 170
+   },
+   "places2moins1": {
+    "moy": 1.78,
+    "et": 0.16,
+    "n": 170
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.36,
+     "et": 0.38,
+     "n": 170
+    },
+    "est": {
+     "moy": 0.87,
+     "et": 0.15,
+     "n": 170
+    },
+    "mod": {
+     "moy": 0.03,
+     "et": 0.0,
+     "n": 170
+    },
+    "temp": {
+     "moy": -0.01,
+     "et": 0.01,
+     "n": 170
+    },
+    "usureTrafic": {
+     "moy": 1.46,
+     "et": 0.41,
+     "n": 170
+    },
+    "vie": {
+     "moy": -0.63,
+     "et": 0.27,
+     "n": 170
+    },
+    "arrets": {
+     "moy": -0.43,
+     "et": 0.44,
+     "n": 170
+    },
+    "trafic": {
+     "moy": 5.93,
+     "et": 0.83,
+     "n": 170
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 170
+    },
+    "autre": {
+     "moy": 0.97,
+     "et": 0.18,
+     "n": 170
+    },
+    "alea": {
+     "moy": 0.89,
+     "et": 0.21,
+     "n": 170
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 9.66,
+    "et": 0.84,
+    "n": 170
+   },
+   "traficArretSuppPrevu": {
+    "moy": 3.72,
+    "et": 0.01,
+    "n": 170
+   },
+   "apresC1": {
+    "moy": 10.65,
+    "et": 1.2,
+    "n": 170
+   },
+   "apresC1C2": {
+    "moy": 10.44,
+    "et": 1.25,
+    "n": 170
+   },
+   "apresC1C2C3": {
+    "moy": 4.36,
+    "et": 1.26,
+    "n": 170
+   },
+   "C2b": {
+    "moy": 2.2,
+    "et": 0.27,
+    "n": 170
+   },
+   "apresC1C2b": {
+    "moy": 8.45,
+    "et": 1.26,
+    "n": 170
+   },
+   "apresC1C2bC3": {
+    "moy": 2.37,
+    "et": 1.27,
+    "n": 170
+   },
+   "partAirPlan1": 0.252,
+   "partAirPlan2": 0.328,
+   "apresC3seul": {
+    "moy": 4.37,
+    "et": 1.2,
+    "n": 170
+   },
+   "traficAir": {
+    "moy": 1.45,
+    "et": 0.23,
+    "n": 170
+   },
+   "traficBloque": {
+    "moy": 8.2,
+    "et": 0.7,
+    "n": 170
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 170
+   },
+   "arretsExecM2": {
+    "moy": 1.95,
+    "et": 0.02,
+    "n": 170
+   },
+   "partGrille2arretsOuPlus": 0.012,
+   "airPerturbeS": 0.4,
+   "choixStratege2arrets": {
+    "moy": 0.01,
+    "et": 0.01,
+    "n": 170
+   },
+   "C1": {
+    "moy": -0.2,
+    "et": 0.07,
+    "n": 170
+   },
+   "C2": {
+    "moy": 0.21,
+    "et": 0.27,
+    "n": 170
+   },
+   "C3": {
+    "moy": 6.07,
+    "et": 0.07,
+    "n": 170
+   },
+   "mclaren": {
+    "paires": 20,
+    "ecartPrevu": {
+     "moy": 7.36,
+     "et": 0.29,
+     "n": 20
+    },
+    "ecartReel": {
+     "moy": 18.26,
+     "et": 4.53,
+     "n": 20
+    }
+   },
+   "relais": {
+    "n": 1879,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1879
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.93,
+     "et": 0.08,
+     "n": 1879
+    },
+    "erreurPneusParRelais": {
+     "moy": 6.6,
+     "et": 0.16,
+     "n": 1879
+    },
+    "usureTraficParRelais": {
+     "moy": 5.3,
+     "et": 0.12,
+     "n": 1879
+    }
+   },
+   "arrets": {
+    "n": 968,
+    "placesPerdues": {
+     "moy": 5.34,
+     "et": 0.11,
+     "n": 968
+    },
+    "tempsDerriereSautesS": {
+     "moy": 4.49,
+     "et": 0.19,
+     "n": 968
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 2.45,
+     "et": 0.17,
+     "n": 968
+    },
+    "partAvances": 0.088
+   },
+   "accordSigneParPilote": 0.9,
+   "perteChoixEstimeeS": 0.18
+  },
+  "cir_silverstone": {
+   "cas": {
+    "calme": 32,
+    "neutralisation": 80,
+    "pluie": 38
+   },
+   "tempsTourS": 94.365,
+   "facilite": 0.9,
+   "forfaitArretS": 0.8,
+   "partToursAirPerturbe": 0.253,
+   "paires": 122,
+   "ecartPrevu": {
+    "moy": 6.44,
+    "et": 0.38,
+    "n": 122
+   },
+   "ecartReel": {
+    "moy": 21.09,
+    "et": 2.11,
+    "n": 122
+   },
+   "erreur": {
+    "moy": 14.65,
+    "et": 2.01,
+    "n": 122
+   },
+   "places2moins1": {
+    "moy": 1.6,
+    "et": 0.2,
+    "n": 122
+   },
+   "decomposition": {
+    "dev": {
+     "moy": -0.11,
+     "et": 0.17,
+     "n": 122
+    },
+    "est": {
+     "moy": 0.69,
+     "et": 0.28,
+     "n": 122
+    },
+    "mod": {
+     "moy": -0.0,
+     "et": 0.0,
+     "n": 122
+    },
+    "temp": {
+     "moy": 0.14,
+     "et": 0.01,
+     "n": 122
+    },
+    "usureTrafic": {
+     "moy": -0.62,
+     "et": 0.66,
+     "n": 122
+    },
+    "vie": {
+     "moy": -1.11,
+     "et": 0.39,
+     "n": 122
+    },
+    "arrets": {
+     "moy": 0.75,
+     "et": 0.26,
+     "n": 122
+    },
+    "trafic": {
+     "moy": 13.24,
+     "et": 1.23,
+     "n": 122
+    },
+    "depart": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 122
+    },
+    "autre": {
+     "moy": 0.99,
+     "et": 0.21,
+     "n": 122
+    },
+    "alea": {
+     "moy": 0.68,
+     "et": 0.29,
+     "n": 122
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 14.1,
+    "et": 1.23,
+    "n": 122
+   },
+   "traficArretSuppPrevu": {
+    "moy": 0.86,
+    "et": 0.0,
+    "n": 122
+   },
+   "apresC1": {
+    "moy": 15.99,
+    "et": 1.99,
+    "n": 122
+   },
+   "apresC1C2": {
+    "moy": 19.53,
+    "et": 1.91,
+    "n": 122
+   },
+   "apresC1C2C3": {
+    "moy": 6.43,
+    "et": 1.91,
+    "n": 122
+   },
+   "C2b": {
+    "moy": -0.29,
+    "et": 0.29,
+    "n": 122
+   },
+   "apresC1C2b": {
+    "moy": 16.28,
+    "et": 1.91,
+    "n": 122
+   },
+   "apresC1C2bC3": {
+    "moy": 3.17,
+    "et": 1.91,
+    "n": 122
+   },
+   "partAirPlan1": 0.211,
+   "partAirPlan2": 0.34,
+   "apresC3seul": {
+    "moy": 1.55,
+    "et": 2.01,
+    "n": 122
+   },
+   "traficAir": {
+    "moy": 4.55,
+    "et": 0.55,
+    "n": 122
+   },
+   "traficBloque": {
+    "moy": 9.56,
+    "et": 0.91,
+    "n": 122
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 122
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 122
+   },
+   "partGrille2arretsOuPlus": 0.163,
+   "airPerturbeS": 0.667,
+   "choixStratege2arrets": {
+    "moy": 0.1,
+    "et": 0.03,
+    "n": 122
+   },
+   "C1": {
+    "moy": -1.33,
+    "et": 0.06,
+    "n": 122
+   },
+   "C2": {
+    "moy": -3.55,
+    "et": 0.29,
+    "n": 122
+   },
+   "C3": {
+    "moy": 13.11,
+    "et": 0.02,
+    "n": 122
+   },
+   "mclaren": {
+    "paires": 19,
+    "ecartPrevu": {
+     "moy": 8.13,
+     "et": 0.13,
+     "n": 19
+    },
+    "ecartReel": {
+     "moy": 29.3,
+     "et": 5.11,
+     "n": 19
+    }
+   },
+   "relais": {
+    "n": 1469,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1469
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.87,
+     "et": 0.11,
+     "n": 1469
+    },
+    "erreurPneusParRelais": {
+     "moy": 6.76,
+     "et": 0.21,
+     "n": 1469
+    },
+    "usureTraficParRelais": {
+     "moy": 5.09,
+     "et": 0.14,
+     "n": 1469
+    }
+   },
+   "arrets": {
+    "n": 808,
+    "placesPerdues": {
+     "moy": 4.89,
+     "et": 0.09,
+     "n": 808
+    },
+    "tempsDerriereSautesS": {
+     "moy": 3.67,
+     "et": 0.17,
+     "n": 808
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.65,
+     "et": 0.17,
+     "n": 808
+    },
+    "partAvances": 0.082
+   },
+   "accordSigneParPilote": 0.828,
+   "perteChoixEstimeeS": 2.11
+  },
+  "cir_singapour": {
+   "cas": {
+    "pluie": 56,
+    "calme": 25,
+    "neutralisation": 69
+   },
+   "tempsTourS": 95.595,
+   "facilite": 0.07,
+   "forfaitArretS": 7.44,
+   "partToursAirPerturbe": 0.379,
+   "paires": 93,
+   "ecartPrevu": {
+    "moy": 10.85,
+    "et": 0.15,
+    "n": 93
+   },
+   "ecartReel": {
+    "moy": 23.83,
+    "et": 2.63,
+    "n": 93
+   },
+   "erreur": {
+    "moy": 12.98,
+    "et": 2.64,
+    "n": 93
+   },
+   "places2moins1": {
+    "moy": 2.9,
+    "et": 0.37,
+    "n": 93
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 2.7,
+     "et": 0.75,
+     "n": 93
+    },
+    "est": {
+     "moy": 0.02,
+     "et": 0.15,
+     "n": 93
+    },
+    "mod": {
+     "moy": 0.04,
+     "et": 0.0,
+     "n": 93
+    },
+    "temp": {
+     "moy": 0.03,
+     "et": 0.0,
+     "n": 93
+    },
+    "usureTrafic": {
+     "moy": 3.34,
+     "et": 0.75,
+     "n": 93
+    },
+    "vie": {
+     "moy": -0.06,
+     "et": 0.31,
+     "n": 93
+    },
+    "arrets": {
+     "moy": -2.42,
+     "et": 0.92,
+     "n": 93
+    },
+    "trafic": {
+     "moy": 7.99,
+     "et": 1.97,
+     "n": 93
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 93
+    },
+    "autre": {
+     "moy": 1.05,
+     "et": 0.33,
+     "n": 93
+    },
+    "alea": {
+     "moy": 0.3,
+     "et": 0.26,
+     "n": 93
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 15.55,
+    "et": 1.98,
+    "n": 93
+   },
+   "traficArretSuppPrevu": {
+    "moy": 7.56,
+    "et": 0.02,
+    "n": 93
+   },
+   "apresC1": {
+    "moy": 12.66,
+    "et": 2.64,
+    "n": 93
+   },
+   "apresC1C2": {
+    "moy": 10.58,
+    "et": 2.65,
+    "n": 93
+   },
+   "apresC1C2C3": {
+    "moy": 2.54,
+    "et": 2.66,
+    "n": 93
+   },
+   "C2b": {
+    "moy": 4.2,
+    "et": 0.27,
+    "n": 93
+   },
+   "apresC1C2b": {
+    "moy": 8.46,
+    "et": 2.66,
+    "n": 93
+   },
+   "apresC1C2bC3": {
+    "moy": 0.42,
+    "et": 2.66,
+    "n": 93
+   },
+   "partAirPlan1": 0.354,
+   "partAirPlan2": 0.445,
+   "apresC3seul": {
+    "moy": 4.94,
+    "et": 2.65,
+    "n": 93
+   },
+   "traficAir": {
+    "moy": 0.64,
+    "et": 0.15,
+    "n": 93
+   },
+   "traficBloque": {
+    "moy": 14.91,
+    "et": 1.88,
+    "n": 93
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 93
+   },
+   "arretsExecM2": {
+    "moy": 1.88,
+    "et": 0.03,
+    "n": 93
+   },
+   "partGrille2arretsOuPlus": 0.01,
+   "airPerturbeS": 0.133,
+   "choixStratege2arrets": {
+    "moy": 0.0,
+    "et": 0.0,
+    "n": 93
+   },
+   "C1": {
+    "moy": 0.32,
+    "et": 0.05,
+    "n": 93
+   },
+   "C2": {
+    "moy": 2.08,
+    "et": 0.25,
+    "n": 93
+   },
+   "C3": {
+    "moy": 8.04,
+    "et": 0.02,
+    "n": 93
+   },
+   "mclaren": {
+    "paires": 12,
+    "ecartPrevu": {
+     "moy": 10.13,
+     "et": 0.15,
+     "n": 12
+    },
+    "ecartReel": {
+     "moy": 12.36,
+     "et": 5.31,
+     "n": 12
+    }
+   },
+   "relais": {
+    "n": 1049,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1049
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.86,
+     "et": 0.12,
+     "n": 1049
+    },
+    "erreurPneusParRelais": {
+     "moy": 6.84,
+     "et": 0.23,
+     "n": 1049
+    },
+    "usureTraficParRelais": {
+     "moy": 5.86,
+     "et": 0.17,
+     "n": 1049
+    }
+   },
+   "arrets": {
+    "n": 548,
+    "placesPerdues": {
+     "moy": 6.73,
+     "et": 0.14,
+     "n": 548
+    },
+    "tempsDerriereSautesS": {
+     "moy": 7.38,
+     "et": 0.41,
+     "n": 548
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 2.13,
+     "et": 0.31,
+     "n": 548
+    },
+    "partAvances": 0.155
+   },
+   "accordSigneParPilote": 0.817,
+   "perteChoixEstimeeS": 0.0
+  },
+  "cir_spa": {
+   "cas": {
+    "calme": 30,
+    "pluie": 45,
+    "neutralisation": 75
+   },
+   "tempsTourS": 113.618,
+   "facilite": 0.55,
+   "forfaitArretS": 3.6,
+   "partToursAirPerturbe": 0.294,
+   "paires": 116,
+   "ecartPrevu": {
+    "moy": 3.37,
+    "et": 0.19,
+    "n": 116
+   },
+   "ecartReel": {
+    "moy": 2.1,
+    "et": 1.23,
+    "n": 116
+   },
+   "erreur": {
+    "moy": -1.27,
+    "et": 1.28,
+    "n": 116
+   },
+   "places2moins1": {
+    "moy": 0.85,
+    "et": 0.18,
+    "n": 116
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.52,
+     "et": 0.52,
+     "n": 116
+    },
+    "est": {
+     "moy": -0.47,
+     "et": 0.19,
+     "n": 116
+    },
+    "mod": {
+     "moy": -0.04,
+     "et": 0.0,
+     "n": 116
+    },
+    "temp": {
+     "moy": 0.16,
+     "et": 0.01,
+     "n": 116
+    },
+    "usureTrafic": {
+     "moy": -3.56,
+     "et": 0.57,
+     "n": 116
+    },
+    "vie": {
+     "moy": -0.46,
+     "et": 0.37,
+     "n": 116
+    },
+    "arrets": {
+     "moy": -0.94,
+     "et": 0.5,
+     "n": 116
+    },
+    "trafic": {
+     "moy": 1.36,
+     "et": 0.72,
+     "n": 116
+    },
+    "depart": {
+     "moy": -0.0,
+     "et": 0.0,
+     "n": 116
+    },
+    "autre": {
+     "moy": 0.0,
+     "et": 0.25,
+     "n": 116
+    },
+    "alea": {
+     "moy": 1.15,
+     "et": 0.26,
+     "n": 116
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 5.14,
+    "et": 0.72,
+    "n": 116
+   },
+   "traficArretSuppPrevu": {
+    "moy": 3.78,
+    "et": 0.01,
+    "n": 116
+   },
+   "apresC1": {
+    "moy": -0.35,
+    "et": 1.25,
+    "n": 116
+   },
+   "apresC1C2": {
+    "moy": 3.24,
+    "et": 1.2,
+    "n": 116
+   },
+   "apresC1C2C3": {
+    "moy": 2.25,
+    "et": 1.21,
+    "n": 116
+   },
+   "C2b": {
+    "moy": -2.49,
+    "et": 0.24,
+    "n": 116
+   },
+   "apresC1C2b": {
+    "moy": 2.14,
+    "et": 1.2,
+    "n": 116
+   },
+   "apresC1C2bC3": {
+    "moy": 1.15,
+    "et": 1.21,
+    "n": 116
+   },
+   "partAirPlan1": 0.27,
+   "partAirPlan2": 0.323,
+   "apresC3seul": {
+    "moy": -2.26,
+    "et": 1.28,
+    "n": 116
+   },
+   "traficAir": {
+    "moy": 1.56,
+    "et": 0.35,
+    "n": 116
+   },
+   "traficBloque": {
+    "moy": 3.57,
+    "et": 0.53,
+    "n": 116
+   },
+   "arretsExecM1": {
+    "moy": 1.06,
+    "et": 0.02,
+    "n": 116
+   },
+   "arretsExecM2": {
+    "moy": 2.0,
+    "et": 0.0,
+    "n": 116
+   },
+   "partGrille2arretsOuPlus": 0.433,
+   "airPerturbeS": 0.667,
+   "choixStratege2arrets": {
+    "moy": 0.31,
+    "et": 0.04,
+    "n": 116
+   },
+   "C1": {
+    "moy": -0.92,
+    "et": 0.06,
+    "n": 116
+   },
+   "C2": {
+    "moy": -3.59,
+    "et": 0.26,
+    "n": 116
+   },
+   "C3": {
+    "moy": 0.99,
+    "et": 0.09,
+    "n": 116
+   },
+   "mclaren": {
+    "paires": 15,
+    "ecartPrevu": {
+     "moy": 4.34,
+     "et": 0.54,
+     "n": 15
+    },
+    "ecartReel": {
+     "moy": -1.59,
+     "et": 4.56,
+     "n": 15
+    }
+   },
+   "relais": {
+    "n": 1540,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1540
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.44,
+     "et": 0.07,
+     "n": 1540
+    },
+    "erreurPneusParRelais": {
+     "moy": 4.56,
+     "et": 0.14,
+     "n": 1540
+    },
+    "usureTraficParRelais": {
+     "moy": 3.5,
+     "et": 0.09,
+     "n": 1540
+    }
+   },
+   "arrets": {
+    "n": 926,
+    "placesPerdues": {
+     "moy": 3.56,
+     "et": 0.08,
+     "n": 926
+    },
+    "tempsDerriereSautesS": {
+     "moy": 3.69,
+     "et": 0.15,
+     "n": 926
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.94,
+     "et": 0.15,
+     "n": 926
+    },
+    "partAvances": 0.093
+   },
+   "accordSigneParPilote": 0.603,
+   "perteChoixEstimeeS": 0.65
+  },
+  "cir_spielberg": {
+   "cas": {
+    "neutralisation": 74,
+    "pluie": 26,
+    "calme": 50
+   },
+   "tempsTourS": 69.487,
+   "facilite": 0.18,
+   "forfaitArretS": 6.56,
+   "partToursAirPerturbe": 0.338,
+   "paires": 193,
+   "ecartPrevu": {
+    "moy": 3.84,
+    "et": 0.53,
+    "n": 193
+   },
+   "ecartReel": {
+    "moy": 10.91,
+    "et": 2.29,
+    "n": 193
+   },
+   "erreur": {
+    "moy": 7.06,
+    "et": 2.17,
+    "n": 193
+   },
+   "places2moins1": {
+    "moy": 1.38,
+    "et": 0.2,
+    "n": 193
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.09,
+     "et": 0.36,
+     "n": 193
+    },
+    "est": {
+     "moy": 0.89,
+     "et": 0.35,
+     "n": 193
+    },
+    "mod": {
+     "moy": -0.0,
+     "et": 0.0,
+     "n": 193
+    },
+    "temp": {
+     "moy": 0.16,
+     "et": 0.01,
+     "n": 193
+    },
+    "usureTrafic": {
+     "moy": -5.93,
+     "et": 0.9,
+     "n": 193
+    },
+    "vie": {
+     "moy": -0.8,
+     "et": 0.62,
+     "n": 193
+    },
+    "arrets": {
+     "moy": -0.15,
+     "et": 0.36,
+     "n": 193
+    },
+    "trafic": {
+     "moy": 11.74,
+     "et": 1.37,
+     "n": 193
+    },
+    "depart": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 193
+    },
+    "autre": {
+     "moy": 0.51,
+     "et": 0.2,
+     "n": 193
+    },
+    "alea": {
+     "moy": -0.45,
+     "et": 0.17,
+     "n": 193
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 18.83,
+    "et": 1.37,
+    "n": 193
+   },
+   "traficArretSuppPrevu": {
+    "moy": 7.09,
+    "et": 0.01,
+    "n": 193
+   },
+   "apresC1": {
+    "moy": 8.84,
+    "et": 2.16,
+    "n": 193
+   },
+   "apresC1C2": {
+    "moy": 19.7,
+    "et": 2.13,
+    "n": 193
+   },
+   "apresC1C2C3": {
+    "moy": 7.96,
+    "et": 2.13,
+    "n": 193
+   },
+   "C2b": {
+    "moy": -4.44,
+    "et": 0.22,
+    "n": 193
+   },
+   "apresC1C2b": {
+    "moy": 13.28,
+    "et": 2.13,
+    "n": 193
+   },
+   "apresC1C2bC3": {
+    "moy": 1.54,
+    "et": 2.13,
+    "n": 193
+   },
+   "partAirPlan1": 0.24,
+   "partAirPlan2": 0.376,
+   "apresC3seul": {
+    "moy": -4.68,
+    "et": 2.17,
+    "n": 193
+   },
+   "traficAir": {
+    "moy": 3.91,
+    "et": 0.35,
+    "n": 193
+   },
+   "traficBloque": {
+    "moy": 14.92,
+    "et": 1.13,
+    "n": 193
+   },
+   "arretsExecM1": {
+    "moy": 1.02,
+    "et": 0.01,
+    "n": 193
+   },
+   "arretsExecM2": {
+    "moy": 1.99,
+    "et": 0.01,
+    "n": 193
+   },
+   "partGrille2arretsOuPlus": 0.529,
+   "airPerturbeS": 0.4,
+   "choixStratege2arrets": {
+    "moy": 0.34,
+    "et": 0.03,
+    "n": 193
+   },
+   "C1": {
+    "moy": -1.78,
+    "et": 0.03,
+    "n": 193
+   },
+   "C2": {
+    "moy": -10.86,
+    "et": 0.27,
+    "n": 193
+   },
+   "C3": {
+    "moy": 11.74,
+    "et": 0.01,
+    "n": 193
+   },
+   "mclaren": {
+    "paires": 18,
+    "ecartPrevu": {
+     "moy": 7.5,
+     "et": 0.93,
+     "n": 18
+    },
+    "ecartReel": {
+     "moy": 13.81,
+     "et": 9.4,
+     "n": 18
+    }
+   },
+   "relais": {
+    "n": 2673,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 2673
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.86,
+     "et": 0.1,
+     "n": 2673
+    },
+    "erreurPneusParRelais": {
+     "moy": 7.22,
+     "et": 0.17,
+     "n": 2673
+    },
+    "usureTraficParRelais": {
+     "moy": 5.66,
+     "et": 0.12,
+     "n": 2673
+    }
+   },
+   "arrets": {
+    "n": 1653,
+    "placesPerdues": {
+     "moy": 5.29,
+     "et": 0.08,
+     "n": 1653
+    },
+    "tempsDerriereSautesS": {
+     "moy": 8.1,
+     "et": 0.24,
+     "n": 1653
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.63,
+     "et": 0.14,
+     "n": 1653
+    },
+    "partAvances": 0.167
+   },
+   "accordSigneParPilote": 0.674,
+   "perteChoixEstimeeS": 3.71
+  },
+  "cir_suzuka": {
+   "cas": {
+    "calme": 35,
+    "neutralisation": 89,
+    "pluie": 26
+   },
+   "tempsTourS": 94.499,
+   "facilite": 0.55,
+   "forfaitArretS": 3.6,
+   "partToursAirPerturbe": 0.265,
+   "paires": 134,
+   "ecartPrevu": {
+    "moy": 6.94,
+    "et": 0.36,
+    "n": 134
+   },
+   "ecartReel": {
+    "moy": 20.35,
+    "et": 2.15,
+    "n": 134
+   },
+   "erreur": {
+    "moy": 13.4,
+    "et": 2.04,
+    "n": 134
+   },
+   "places2moins1": {
+    "moy": 1.26,
+    "et": 0.19,
+    "n": 134
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 0.2,
+     "et": 0.26,
+     "n": 134
+    },
+    "est": {
+     "moy": 0.84,
+     "et": 0.27,
+     "n": 134
+    },
+    "mod": {
+     "moy": -0.0,
+     "et": 0.0,
+     "n": 134
+    },
+    "temp": {
+     "moy": 0.07,
+     "et": 0.01,
+     "n": 134
+    },
+    "usureTrafic": {
+     "moy": -1.03,
+     "et": 0.69,
+     "n": 134
+    },
+    "vie": {
+     "moy": -0.43,
+     "et": 0.32,
+     "n": 134
+    },
+    "arrets": {
+     "moy": 0.44,
+     "et": 0.36,
+     "n": 134
+    },
+    "trafic": {
+     "moy": 11.86,
+     "et": 1.33,
+     "n": 134
+    },
+    "depart": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 134
+    },
+    "autre": {
+     "moy": 1.1,
+     "et": 0.26,
+     "n": 134
+    },
+    "alea": {
+     "moy": 0.35,
+     "et": 0.27,
+     "n": 134
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 15.7,
+    "et": 1.33,
+    "n": 134
+   },
+   "traficArretSuppPrevu": {
+    "moy": 3.84,
+    "et": 0.01,
+    "n": 134
+   },
+   "apresC1": {
+    "moy": 14.7,
+    "et": 2.04,
+    "n": 134
+   },
+   "apresC1C2": {
+    "moy": 18.33,
+    "et": 2.0,
+    "n": 134
+   },
+   "apresC1C2C3": {
+    "moy": 5.88,
+    "et": 2.0,
+    "n": 134
+   },
+   "C2b": {
+    "moy": -0.05,
+    "et": 0.32,
+    "n": 134
+   },
+   "apresC1C2b": {
+    "moy": 14.75,
+    "et": 2.01,
+    "n": 134
+   },
+   "apresC1C2bC3": {
+    "moy": 2.29,
+    "et": 2.02,
+    "n": 134
+   },
+   "partAirPlan1": 0.227,
+   "partAirPlan2": 0.356,
+   "apresC3seul": {
+    "moy": 0.95,
+    "et": 2.05,
+    "n": 134
+   },
+   "traficAir": {
+    "moy": 4.58,
+    "et": 0.49,
+    "n": 134
+   },
+   "traficBloque": {
+    "moy": 11.12,
+    "et": 0.98,
+    "n": 134
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 134
+   },
+   "arretsExecM2": {
+    "moy": 1.99,
+    "et": 0.01,
+    "n": 134
+   },
+   "partGrille2arretsOuPlus": 0.171,
+   "airPerturbeS": 0.667,
+   "choixStratege2arrets": {
+    "moy": 0.08,
+    "et": 0.02,
+    "n": 134
+   },
+   "C1": {
+    "moy": -1.3,
+    "et": 0.06,
+    "n": 134
+   },
+   "C2": {
+    "moy": -3.63,
+    "et": 0.32,
+    "n": 134
+   },
+   "C3": {
+    "moy": 12.45,
+    "et": 0.09,
+    "n": 134
+   },
+   "mclaren": {
+    "paires": 21,
+    "ecartPrevu": {
+     "moy": 8.63,
+     "et": 0.14,
+     "n": 21
+    },
+    "ecartReel": {
+     "moy": 28.07,
+     "et": 7.49,
+     "n": 21
+    }
+   },
+   "relais": {
+    "n": 1615,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1615
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.81,
+     "et": 0.1,
+     "n": 1615
+    },
+    "erreurPneusParRelais": {
+     "moy": 6.74,
+     "et": 0.2,
+     "n": 1615
+    },
+    "usureTraficParRelais": {
+     "moy": 5.31,
+     "et": 0.14,
+     "n": 1615
+    }
+   },
+   "arrets": {
+    "n": 893,
+    "placesPerdues": {
+     "moy": 4.34,
+     "et": 0.09,
+     "n": 893
+    },
+    "tempsDerriereSautesS": {
+     "moy": 4.48,
+     "et": 0.19,
+     "n": 893
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 0.73,
+     "et": 0.18,
+     "n": 893
+    },
+    "partAvances": 0.093
+   },
+   "accordSigneParPilote": 0.791,
+   "perteChoixEstimeeS": 1.63
+  },
+  "cir_yasmarina": {
+   "cas": {
+    "calme": 59,
+    "neutralisation": 80,
+    "pluie": 11
+   },
+   "tempsTourS": 91.611,
+   "facilite": 0.55,
+   "forfaitArretS": 3.6,
+   "partToursAirPerturbe": 0.324,
+   "paires": 226,
+   "ecartPrevu": {
+    "moy": 2.45,
+    "et": 0.12,
+    "n": 226
+   },
+   "ecartReel": {
+    "moy": 5.82,
+    "et": 0.92,
+    "n": 226
+   },
+   "erreur": {
+    "moy": 3.37,
+    "et": 0.9,
+    "n": 226
+   },
+   "places2moins1": {
+    "moy": 1.06,
+    "et": 0.14,
+    "n": 226
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.87,
+     "et": 0.42,
+     "n": 226
+    },
+    "est": {
+     "moy": 0.16,
+     "et": 0.1,
+     "n": 226
+    },
+    "mod": {
+     "moy": 0.03,
+     "et": 0.0,
+     "n": 226
+    },
+    "temp": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 226
+    },
+    "usureTrafic": {
+     "moy": 1.88,
+     "et": 0.33,
+     "n": 226
+    },
+    "vie": {
+     "moy": -0.11,
+     "et": 0.19,
+     "n": 226
+    },
+    "arrets": {
+     "moy": -1.27,
+     "et": 0.44,
+     "n": 226
+    },
+    "trafic": {
+     "moy": -0.66,
+     "et": 0.5,
+     "n": 226
+    },
+    "depart": {
+     "moy": -0.0,
+     "et": 0.0,
+     "n": 226
+    },
+    "autre": {
+     "moy": 0.25,
+     "et": 0.16,
+     "n": 226
+    },
+    "alea": {
+     "moy": 1.23,
+     "et": 0.2,
+     "n": 226
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 2.93,
+    "et": 0.5,
+    "n": 226
+   },
+   "traficArretSuppPrevu": {
+    "moy": 3.59,
+    "et": 0.01,
+    "n": 226
+   },
+   "apresC1": {
+    "moy": 2.98,
+    "et": 0.89,
+    "n": 226
+   },
+   "apresC1C2": {
+    "moy": 0.79,
+    "et": 0.88,
+    "n": 226
+   },
+   "apresC1C2C3": {
+    "moy": 1.46,
+    "et": 0.88,
+    "n": 226
+   },
+   "C2b": {
+    "moy": 2.58,
+    "et": 0.16,
+    "n": 226
+   },
+   "apresC1C2b": {
+    "moy": 0.4,
+    "et": 0.88,
+    "n": 226
+   },
+   "apresC1C2bC3": {
+    "moy": 1.07,
+    "et": 0.88,
+    "n": 226
+   },
+   "partAirPlan1": 0.274,
+   "partAirPlan2": 0.301,
+   "apresC3seul": {
+    "moy": 4.05,
+    "et": 0.9,
+    "n": 226
+   },
+   "traficAir": {
+    "moy": 0.39,
+    "et": 0.1,
+    "n": 226
+   },
+   "traficBloque": {
+    "moy": 2.53,
+    "et": 0.43,
+    "n": 226
+   },
+   "arretsExecM1": {
+    "moy": 1.04,
+    "et": 0.01,
+    "n": 226
+   },
+   "arretsExecM2": {
+    "moy": 1.96,
+    "et": 0.01,
+    "n": 226
+   },
+   "partGrille2arretsOuPlus": 0.309,
+   "airPerturbeS": 0.267,
+   "choixStratege2arrets": {
+    "moy": 0.42,
+    "et": 0.03,
+    "n": 226
+   },
+   "C1": {
+    "moy": 0.39,
+    "et": 0.05,
+    "n": 226
+   },
+   "C2": {
+    "moy": 2.19,
+    "et": 0.18,
+    "n": 226
+   },
+   "C3": {
+    "moy": -0.67,
+    "et": 0.03,
+    "n": 226
+   },
+   "mclaren": {
+    "paires": 31,
+    "ecartPrevu": {
+     "moy": 1.5,
+     "et": 0.17,
+     "n": 31
+    },
+    "ecartReel": {
+     "moy": 2.37,
+     "et": 2.14,
+     "n": 31
+    }
+   },
+   "relais": {
+    "n": 2865,
+    "vieReelleSurPrevue": {
+     "moy": 0.99,
+     "et": 0.0,
+     "n": 2865
+    },
+    "surcoutVieParRelais": {
+     "moy": 0.8,
+     "et": 0.06,
+     "n": 2865
+    },
+    "erreurPneusParRelais": {
+     "moy": 5.17,
+     "et": 0.11,
+     "n": 2865
+    },
+    "usureTraficParRelais": {
+     "moy": 4.18,
+     "et": 0.07,
+     "n": 2865
+    }
+   },
+   "arrets": {
+    "n": 1668,
+    "placesPerdues": {
+     "moy": 5.75,
+     "et": 0.08,
+     "n": 1668
+    },
+    "tempsDerriereSautesS": {
+     "moy": 5.36,
+     "et": 0.14,
+     "n": 1668
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 2.6,
+     "et": 0.12,
+     "n": 1668
+    },
+    "partAvances": 0.097
+   },
+   "accordSigneParPilote": 0.655,
+   "perteChoixEstimeeS": 2.44
+  },
+  "cir_zandvoort": {
+   "cas": {
+    "neutralisation": 70,
+    "pluie": 42,
+    "calme": 38
+   },
+   "tempsTourS": 79.373,
+   "facilite": 0.18,
+   "forfaitArretS": 6.56,
+   "partToursAirPerturbe": 0.322,
+   "paires": 145,
+   "ecartPrevu": {
+    "moy": 8.54,
+    "et": 0.18,
+    "n": 145
+   },
+   "ecartReel": {
+    "moy": 27.33,
+    "et": 2.5,
+    "n": 145
+   },
+   "erreur": {
+    "moy": 18.79,
+    "et": 2.47,
+    "n": 145
+   },
+   "places2moins1": {
+    "moy": 2.61,
+    "et": 0.24,
+    "n": 145
+   },
+   "decomposition": {
+    "dev": {
+     "moy": 1.69,
+     "et": 0.46,
+     "n": 145
+    },
+    "est": {
+     "moy": 0.95,
+     "et": 0.18,
+     "n": 145
+    },
+    "mod": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 145
+    },
+    "temp": {
+     "moy": -0.01,
+     "et": 0.01,
+     "n": 145
+    },
+    "usureTrafic": {
+     "moy": 2.12,
+     "et": 0.81,
+     "n": 145
+    },
+    "vie": {
+     "moy": -0.58,
+     "et": 0.47,
+     "n": 145
+    },
+    "arrets": {
+     "moy": -1.09,
+     "et": 0.56,
+     "n": 145
+    },
+    "trafic": {
+     "moy": 14.31,
+     "et": 1.9,
+     "n": 145
+    },
+    "depart": {
+     "moy": 0.01,
+     "et": 0.0,
+     "n": 145
+    },
+    "autre": {
+     "moy": 0.93,
+     "et": 0.2,
+     "n": 145
+    },
+    "alea": {
+     "moy": 0.45,
+     "et": 0.24,
+     "n": 145
+    }
+   },
+   "traficArretSuppReel": {
+    "moy": 21.05,
+    "et": 1.91,
+    "n": 145
+   },
+   "traficArretSuppPrevu": {
+    "moy": 6.74,
+    "et": 0.03,
+    "n": 145
+   },
+   "apresC1": {
+    "moy": 19.35,
+    "et": 2.49,
+    "n": 145
+   },
+   "apresC1C2": {
+    "moy": 20.04,
+    "et": 2.62,
+    "n": 145
+   },
+   "apresC1C2C3": {
+    "moy": 5.47,
+    "et": 2.65,
+    "n": 145
+   },
+   "C2b": {
+    "moy": 3.59,
+    "et": 0.54,
+    "n": 145
+   },
+   "apresC1C2b": {
+    "moy": 15.77,
+    "et": 2.66,
+    "n": 145
+   },
+   "apresC1C2bC3": {
+    "moy": 1.19,
+    "et": 2.7,
+    "n": 145
+   },
+   "partAirPlan1": 0.3,
+   "partAirPlan2": 0.44,
+   "apresC3seul": {
+    "moy": 4.21,
+    "et": 2.5,
+    "n": 145
+   },
+   "traficAir": {
+    "moy": 4.69,
+    "et": 0.51,
+    "n": 145
+   },
+   "traficBloque": {
+    "moy": 16.36,
+    "et": 1.61,
+    "n": 145
+   },
+   "arretsExecM1": {
+    "moy": 1.0,
+    "et": 0.0,
+    "n": 145
+   },
+   "arretsExecM2": {
+    "moy": 1.92,
+    "et": 0.02,
+    "n": 145
+   },
+   "partGrille2arretsOuPlus": 0.039,
+   "airPerturbeS": 0.533,
+   "choixStratege2arrets": {
+    "moy": 0.02,
+    "et": 0.01,
+    "n": 145
+   },
+   "C1": {
+    "moy": -0.56,
+    "et": 0.1,
+    "n": 145
+   },
+   "C2": {
+    "moy": -0.69,
+    "et": 0.46,
+    "n": 145
+   },
+   "C3": {
+    "moy": 14.58,
+    "et": 0.15,
+    "n": 145
+   },
+   "mclaren": {
+    "paires": 21,
+    "ecartPrevu": {
+     "moy": 8.34,
+     "et": 0.4,
+     "n": 21
+    },
+    "ecartReel": {
+     "moy": 30.8,
+     "et": 7.26,
+     "n": 21
+    }
+   },
+   "relais": {
+    "n": 1619,
+    "vieReelleSurPrevue": {
+     "moy": 1.0,
+     "et": 0.0,
+     "n": 1619
+    },
+    "surcoutVieParRelais": {
+     "moy": 1.27,
+     "et": 0.13,
+     "n": 1619
+    },
+    "erreurPneusParRelais": {
+     "moy": 8.73,
+     "et": 0.23,
+     "n": 1619
+    },
+    "usureTraficParRelais": {
+     "moy": 6.97,
+     "et": 0.16,
+     "n": 1619
+    }
+   },
+   "arrets": {
+    "n": 851,
+    "placesPerdues": {
+     "moy": 3.69,
+     "et": 0.09,
+     "n": 851
+    },
+    "tempsDerriereSautesS": {
+     "moy": 5.55,
+     "et": 0.31,
+     "n": 851
+    },
+    "traficApres8MoinsAvant8S": {
+     "moy": 1.15,
+     "et": 0.18,
+     "n": 851
+    },
+    "partAvances": 0.137
+   },
+   "accordSigneParPilote": 0.855,
+   "perteChoixEstimeeS": 0.55
+  }
+ },
+ "global": {
+  "relaisParTranche": {
+   "<0.5": {
+    "n": 4,
+    "surcoutVie": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 4
+    },
+    "usureTrafic": {
+     "moy": 0.78,
+     "et": 0.16,
+     "n": 4
+    },
+    "temperature": {
+     "moy": -0.07,
+     "et": 0.01,
+     "n": 4
+    },
+    "estimation": {
+     "moy": 0.53,
+     "et": 0.14,
+     "n": 4
+    },
+    "erreurTotale": {
+     "moy": 1.24,
+     "et": 0.21,
+     "n": 4
+    },
+    "toursFalaisePrevus": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 4
+    },
+    "toursFalaiseReels": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 4
+    }
+   },
+   "<0.7": {
+    "n": 1081,
+    "surcoutVie": {
+     "moy": 0.02,
+     "et": 0.0,
+     "n": 1081
+    },
+    "usureTrafic": {
+     "moy": 1.52,
+     "et": 0.04,
+     "n": 1081
+    },
+    "temperature": {
+     "moy": 0.17,
+     "et": 0.01,
+     "n": 1081
+    },
+    "estimation": {
+     "moy": 0.48,
+     "et": 0.04,
+     "n": 1081
+    },
+    "erreurTotale": {
+     "moy": 2.19,
+     "et": 0.06,
+     "n": 1081
+    },
+    "toursFalaisePrevus": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 1081
+    },
+    "toursFalaiseReels": {
+     "moy": 0.04,
+     "et": 0.01,
+     "n": 1081
+    }
+   },
+   "<0.8": {
+    "n": 5009,
+    "surcoutVie": {
+     "moy": 0.13,
+     "et": 0.01,
+     "n": 5009
+    },
+    "usureTrafic": {
+     "moy": 1.83,
+     "et": 0.02,
+     "n": 5009
+    },
+    "temperature": {
+     "moy": 0.13,
+     "et": 0.0,
+     "n": 5009
+    },
+    "estimation": {
+     "moy": 0.41,
+     "et": 0.02,
+     "n": 5009
+    },
+    "erreurTotale": {
+     "moy": 2.51,
+     "et": 0.04,
+     "n": 5009
+    },
+    "toursFalaisePrevus": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 5009
+    },
+    "toursFalaiseReels": {
+     "moy": 0.29,
+     "et": 0.01,
+     "n": 5009
+    }
+   },
+   "<0.9": {
+    "n": 10759,
+    "surcoutVie": {
+     "moy": 0.36,
+     "et": 0.02,
+     "n": 10759
+    },
+    "usureTrafic": {
+     "moy": 2.31,
+     "et": 0.02,
+     "n": 10759
+    },
+    "temperature": {
+     "moy": 0.1,
+     "et": 0.0,
+     "n": 10759
+    },
+    "estimation": {
+     "moy": 0.12,
+     "et": 0.02,
+     "n": 10759
+    },
+    "erreurTotale": {
+     "moy": 2.89,
+     "et": 0.04,
+     "n": 10759
+    },
+    "toursFalaisePrevus": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 10759
+    },
+    "toursFalaiseReels": {
+     "moy": 0.87,
+     "et": 0.02,
+     "n": 10759
+    }
+   },
+   "<1.0": {
+    "n": 15885,
+    "surcoutVie": {
+     "moy": 0.84,
+     "et": 0.03,
+     "n": 15885
+    },
+    "usureTrafic": {
+     "moy": 3.95,
+     "et": 0.03,
+     "n": 15885
+    },
+    "temperature": {
+     "moy": 0.14,
+     "et": 0.0,
+     "n": 15885
+    },
+    "estimation": {
+     "moy": 0.32,
+     "et": 0.02,
+     "n": 15885
+    },
+    "erreurTotale": {
+     "moy": 5.25,
+     "et": 0.05,
+     "n": 15885
+    },
+    "toursFalaisePrevus": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 15885
+    },
+    "toursFalaiseReels": {
+     "moy": 2.48,
+     "et": 0.02,
+     "n": 15885
+    }
+   },
+   "<1.1": {
+    "n": 19075,
+    "surcoutVie": {
+     "moy": 1.0,
+     "et": 0.03,
+     "n": 19075
+    },
+    "usureTrafic": {
+     "moy": 5.69,
+     "et": 0.04,
+     "n": 19075
+    },
+    "temperature": {
+     "moy": 0.17,
+     "et": 0.0,
+     "n": 19075
+    },
+    "estimation": {
+     "moy": 0.35,
+     "et": 0.02,
+     "n": 19075
+    },
+    "erreurTotale": {
+     "moy": 7.23,
+     "et": 0.06,
+     "n": 19075
+    },
+    "toursFalaisePrevus": {
+     "moy": 1.03,
+     "et": 0.01,
+     "n": 19075
+    },
+    "toursFalaiseReels": {
+     "moy": 4.06,
+     "et": 0.02,
+     "n": 19075
+    }
+   },
+   "<1.2": {
+    "n": 6489,
+    "surcoutVie": {
+     "moy": 0.79,
+     "et": 0.07,
+     "n": 6489
+    },
+    "usureTrafic": {
+     "moy": 7.6,
+     "et": 0.08,
+     "n": 6489
+    },
+    "temperature": {
+     "moy": 0.18,
+     "et": 0.0,
+     "n": 6489
+    },
+    "estimation": {
+     "moy": -0.35,
+     "et": 0.04,
+     "n": 6489
+    },
+    "erreurTotale": {
+     "moy": 8.25,
+     "et": 0.12,
+     "n": 6489
+    },
+    "toursFalaisePrevus": {
+     "moy": 3.09,
+     "et": 0.01,
+     "n": 6489
+    },
+    "toursFalaiseReels": {
+     "moy": 5.72,
+     "et": 0.04,
+     "n": 6489
+    }
+   },
+   "<1.4": {
+    "n": 1136,
+    "surcoutVie": {
+     "moy": 0.69,
+     "et": 0.15,
+     "n": 1136
+    },
+    "usureTrafic": {
+     "moy": 9.41,
+     "et": 0.19,
+     "n": 1136
+    },
+    "temperature": {
+     "moy": 0.13,
+     "et": 0.0,
+     "n": 1136
+    },
+    "estimation": {
+     "moy": -0.61,
+     "et": 0.1,
+     "n": 1136
+    },
+    "erreurTotale": {
+     "moy": 9.64,
+     "et": 0.28,
+     "n": 1136
+    },
+    "toursFalaisePrevus": {
+     "moy": 4.53,
+     "et": 0.03,
+     "n": 1136
+    },
+    "toursFalaiseReels": {
+     "moy": 7.3,
+     "et": 0.09,
+     "n": 1136
+    }
+   }
+  },
+  "vieReelleSurPrevue": {
+   "moy": 1.0,
+   "et": 0.0,
+   "n": 59438
+  },
+  "vieReelleSurNominale": {
+   "moy": 1.0,
+   "et": 0.0,
+   "n": 59438
+  },
+  "relaisN": 59438,
+  "relaisParArretSeul": {
+   "arret": {
+    "moy": 0.63,
+    "et": 0.02,
+    "n": 34112
+   },
+   "arrivee": {
+    "moy": 0.84,
+    "et": 0.03,
+    "n": 25326
+   }
+  },
+  "voitures": 25326,
+  "voituresAvecDecision": 3656,
+  "deviationModeleAvecDecision": {
+   "moy": 1.42,
+   "et": 0.03,
+   "n": 3656
+  },
+  "deviationModeleSansDecision": {
+   "moy": 0.0,
+   "et": 0.0,
+   "n": 21670
+  },
+  "arretsAvances": 4351,
+  "arretsRetardes": 86,
+  "arretsN": 35004,
+  "avanceToursMoy": {
+   "moy": 3.05,
+   "et": 0.03,
+   "n": 4351
+  },
+  "arretsHorsPlan": 285,
+  "arretsParMoment": {
+   "<0.25": {
+    "n": 3956,
+    "places": {
+     "moy": 7.31,
+     "et": 0.06,
+     "n": 3956
+    },
+    "tempsDerriere": {
+     "moy": 6.21,
+     "et": 0.11,
+     "n": 3956
+    },
+    "simultanes": {
+     "moy": 4.11,
+     "et": 0.05,
+     "n": 3956
+    }
+   },
+   "<0.4": {
+    "n": 10965,
+    "places": {
+     "moy": 5.8,
+     "et": 0.03,
+     "n": 10965
+    },
+    "tempsDerriere": {
+     "moy": 4.38,
+     "et": 0.06,
+     "n": 10965
+    },
+    "simultanes": {
+     "moy": 4.5,
+     "et": 0.04,
+     "n": 10965
+    }
+   },
+   "<0.55": {
+    "n": 8969,
+    "places": {
+     "moy": 4.53,
+     "et": 0.03,
+     "n": 8969
+    },
+    "tempsDerriere": {
+     "moy": 4.6,
+     "et": 0.07,
+     "n": 8969
+    },
+    "simultanes": {
+     "moy": 5.26,
+     "et": 0.04,
+     "n": 8969
+    }
+   },
+   "<0.7": {
+    "n": 9971,
+    "places": {
+     "moy": 4.54,
+     "et": 0.03,
+     "n": 9971
+    },
+    "tempsDerriere": {
+     "moy": 3.67,
+     "et": 0.06,
+     "n": 9971
+    },
+    "simultanes": {
+     "moy": 4.07,
+     "et": 0.04,
+     "n": 9971
+    }
+   },
+   ">=0.7": {
+    "n": 1143,
+    "places": {
+     "moy": 4.87,
+     "et": 0.07,
+     "n": 1143
+    },
+    "tempsDerriere": {
+     "moy": 4.73,
+     "et": 0.17,
+     "n": 1143
+    },
+    "simultanes": {
+     "moy": 1.76,
+     "et": 0.05,
+     "n": 1143
+    }
+   }
+  },
+  "arretsParPlaces": {
+   "0": {
+    "n": 1915,
+    "tempsDerriere": {
+     "moy": 0.0,
+     "et": 0.0,
+     "n": 1915
+    }
+   },
+   "1": {
+    "n": 2947,
+    "tempsDerriere": {
+     "moy": 0.81,
+     "et": 0.05,
+     "n": 2947
+    }
+   },
+   "2": {
+    "n": 3464,
+    "tempsDerriere": {
+     "moy": 1.64,
+     "et": 0.05,
+     "n": 3464
+    }
+   },
+   "3": {
+    "n": 3844,
+    "tempsDerriere": {
+     "moy": 2.36,
+     "et": 0.06,
+     "n": 3844
+    }
+   },
+   "4": {
+    "n": 3808,
+    "tempsDerriere": {
+     "moy": 3.43,
+     "et": 0.08,
+     "n": 3808
+    }
+   },
+   "5": {
+    "n": 3691,
+    "tempsDerriere": {
+     "moy": 4.15,
+     "et": 0.09,
+     "n": 3691
+    }
+   },
+   "6": {
+    "n": 15335,
+    "tempsDerriere": {
+     "moy": 7.19,
+     "et": 0.06,
+     "n": 15335
+    }
+   }
+  },
+  "arretsParPosition": {
+   "tete": {
+    "n": 6328,
+    "places": {
+     "moy": 3.2,
+     "et": 0.04,
+     "n": 6328
+    },
+    "tempsDerriere": {
+     "moy": 2.96,
+     "et": 0.06,
+     "n": 6328
+    }
+   },
+   "milieu": {
+    "n": 17634,
+    "places": {
+     "moy": 6.46,
+     "et": 0.03,
+     "n": 17634
+    },
+    "tempsDerriere": {
+     "moy": 5.9,
+     "et": 0.05,
+     "n": 17634
+    }
+   },
+   "fond": {
+    "n": 11042,
+    "places": {
+     "moy": 4.51,
+     "et": 0.02,
+     "n": 11042
+    },
+    "tempsDerriere": {
+     "moy": 2.99,
+     "et": 0.05,
+     "n": 11042
+    }
+   }
+  },
+  "paires": 4591,
+  "decomposition": {
+   "dev": {
+    "moy": 1.29,
+    "et": 0.07,
+    "n": 4591
+   },
+   "est": {
+    "moy": 0.16,
+    "et": 0.06,
+    "n": 4591
+   },
+   "mod": {
+    "moy": -0.01,
+    "et": 0.0,
+    "n": 4591
+   },
+   "temp": {
+    "moy": 0.04,
+    "et": 0.0,
+    "n": 4591
+   },
+   "usureTrafic": {
+    "moy": -3.82,
+    "et": 0.16,
+    "n": 4591
+   },
+   "vie": {
+    "moy": -0.63,
+    "et": 0.08,
+    "n": 4591
+   },
+   "arrets": {
+    "moy": -0.71,
+    "et": 0.09,
+    "n": 4591
+   },
+   "trafic": {
+    "moy": 4.9,
+    "et": 0.21,
+    "n": 4591
+   },
+   "depart": {
+    "moy": 0.0,
+    "et": 0.0,
+    "n": 4591
+   },
+   "autre": {
+    "moy": 0.31,
+    "et": 0.04,
+    "n": 4591
+   },
+   "alea": {
+    "moy": 0.68,
+    "et": 0.04,
+    "n": 4591
+   }
+  },
+  "erreur": {
+   "moy": 2.21,
+   "et": 0.36,
+   "n": 4591
+  },
+  "erreurAbsMoyenneParCircuit": {
+   "erreur": 9.75,
+   "apresC1": 9.89,
+   "apresC1C2": 9.59,
+   "apresC1C2b": 8.03,
+   "apresC3seul": 5.3,
+   "apresC1C2C3": 3.65,
+   "apresC1C2bC3": 2.16
+  },
+  "cartes": {
+   "cir_albert": {
+    "prevu": 6.72,
+    "reel": 18.65,
+    "et": 2.09,
+    "signeFaux": false
+   },
+   "cir_austin": {
+    "prevu": 2.37,
+    "reel": 12.61,
+    "et": 1.33,
+    "signeFaux": false
+   },
+   "cir_bakou": {
+    "prevu": 12.23,
+    "reel": 14.31,
+    "et": 1.28,
+    "signeFaux": false
+   },
+   "cir_barcelone": {
+    "prevu": -40.44,
+    "reel": -69.73,
+    "et": 1.49,
+    "signeFaux": false
+   },
+   "cir_hungaroring": {
+    "prevu": 9.61,
+    "reel": 30.0,
+    "et": 2.26,
+    "signeFaux": false
+   },
+   "cir_imola": {
+    "prevu": 14.24,
+    "reel": 22.32,
+    "et": 1.88,
+    "signeFaux": false
+   },
+   "cir_interlagos": {
+    "prevu": 8.82,
+    "reel": 23.9,
+    "et": 2.69,
+    "signeFaux": false
+   },
+   "cir_istanbul": {
+    "prevu": -4.88,
+    "reel": -16.69,
+    "et": 1.72,
+    "signeFaux": false
+   },
+   "cir_jeddah": {
+    "prevu": 6.13,
+    "reel": 5.55,
+    "et": 1.08,
+    "signeFaux": false
+   },
+   "cir_kyalami": {
+    "prevu": 2.78,
+    "reel": 11.29,
+    "et": 1.56,
+    "signeFaux": false
+   },
+   "cir_lasvegas": {
+    "prevu": 8.11,
+    "reel": 9.19,
+    "et": 0.86,
+    "signeFaux": false
+   },
+   "cir_lusail": {
+    "prevu": -8.53,
+    "reel": -22.81,
+    "et": 1.35,
+    "signeFaux": false
+   },
+   "cir_madrid": {
+    "prevu": 5.14,
+    "reel": 14.24,
+    "et": 1.4,
+    "signeFaux": false
+   },
+   "cir_mexico": {
+    "prevu": 4.73,
+    "reel": 1.46,
+    "et": 1.15,
+    "signeFaux": false
+   },
+   "cir_miami": {
+    "prevu": 0.96,
+    "reel": 4.02,
+    "et": 1.76,
+    "signeFaux": false
+   },
+   "cir_monaco": {
+    "prevu": 19.19,
+    "reel": 24.3,
+    "et": 3.88,
+    "signeFaux": false
+   },
+   "cir_montreal": {
+    "prevu": 7.54,
+    "reel": 25.78,
+    "et": 3.46,
+    "signeFaux": false
+   },
+   "cir_monza": {
+    "prevu": 6.75,
+    "reel": 6.42,
+    "et": 1.12,
+    "signeFaux": false
+   },
+   "cir_paulricard": {
+    "prevu": 2.59,
+    "reel": 1.08,
+    "et": 1.01,
+    "signeFaux": false
+   },
+   "cir_portimao": {
+    "prevu": 6.55,
+    "reel": 14.04,
+    "et": 1.7,
+    "signeFaux": false
+   },
+   "cir_sakhir": {
+    "prevu": -13.06,
+    "reel": -29.11,
+    "et": 1.3,
+    "signeFaux": false
+   },
+   "cir_sepang": {
+    "prevu": -11.77,
+    "reel": -24.9,
+    "et": 1.78,
+    "signeFaux": false
+   },
+   "cir_shanghai": {
+    "prevu": 7.35,
+    "reel": 17.79,
+    "et": 1.23,
+    "signeFaux": false
+   },
+   "cir_silverstone": {
+    "prevu": 6.44,
+    "reel": 21.09,
+    "et": 2.11,
+    "signeFaux": false
+   },
+   "cir_singapour": {
+    "prevu": 10.85,
+    "reel": 23.83,
+    "et": 2.63,
+    "signeFaux": false
+   },
+   "cir_spa": {
+    "prevu": 3.37,
+    "reel": 2.1,
+    "et": 1.23,
+    "signeFaux": false
+   },
+   "cir_spielberg": {
+    "prevu": 3.84,
+    "reel": 10.91,
+    "et": 2.29,
+    "signeFaux": false
+   },
+   "cir_suzuka": {
+    "prevu": 6.94,
+    "reel": 20.35,
+    "et": 2.15,
+    "signeFaux": false
+   },
+   "cir_yasmarina": {
+    "prevu": 2.45,
+    "reel": 5.82,
+    "et": 0.92,
+    "signeFaux": false
+   },
+   "cir_zandvoort": {
+    "prevu": 8.54,
+    "reel": 27.33,
+    "et": 2.5,
+    "signeFaux": false
+   }
+  },
+  "pairesParGrille": {
+   "1-5": {
+    "n": 1980,
+    "erreur": {
+     "moy": 4.53,
+     "et": 0.52,
+     "n": 1980
+    },
+    "trafic": {
+     "moy": 4.73,
+     "et": 0.32,
+     "n": 1980
+    },
+    "pneus": {
+     "moy": -0.93,
+     "et": 0.27,
+     "n": 1980
+    }
+   },
+   "6-12": {
+    "n": 1503,
+    "erreur": {
+     "moy": 4.21,
+     "et": 0.73,
+     "n": 1503
+    },
+    "trafic": {
+     "moy": 7.39,
+     "et": 0.43,
+     "n": 1503
+    },
+    "pneus": {
+     "moy": -3.1,
+     "et": 0.41,
+     "n": 1503
+    }
+   },
+   "13-22": {
+    "n": 1108,
+    "erreur": {
+     "moy": -4.67,
+     "et": 0.57,
+     "n": 1108
+    },
+    "trafic": {
+     "moy": 1.82,
+     "et": 0.31,
+     "n": 1108
+    },
+    "pneus": {
+     "moy": -6.46,
+     "et": 0.44,
+     "n": 1108
+    }
+   }
+  },
+  "avancesDansPaires": {
+   "m1": 412,
+   "m2": 981,
+   "paires": 4591
+  }
+ }
+}
