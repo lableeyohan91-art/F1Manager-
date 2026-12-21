@@ -80,6 +80,9 @@ export function planPersonnel(monde: Monde, commander: Commander): void {
       ctx ??= contexteScore(monde, e, tp.id);
       const notes = (viviers.get(poste) ?? [])
         // Bilan Cadilac : un candidat déjà proposé ou visé par cette écurie pour un autre poste n'est pas proposé une seconde fois.
+        // D-345 (porteur, 21/12 : option B) : un ingénieur de piste ne devient directeur sportif que pour un poste vacant, jamais en
+        // remplacement d'un directeur sportif en place (mesure D-341 : environ une promotion par saison, binômes célèbres cassés tôt).
+        .filter((p) => !(amelioration && poste === 'directeur_sportif' && p.poste === 'ingenieur_piste'))
         .filter((p) => p.id !== enPlace?.id && !(e.propositionsPersonnel ?? []).some((x) => x.personne === p.id)
           && !offresMarche(monde).some((o) => o.ecurie === e.id && o.personne === p.id && (o.statut === 'en_attente' || o.statut === 'contre_offre' || o.statut === 'acceptee')))
         .map((p) => {

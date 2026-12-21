@@ -82,10 +82,12 @@ export const ENCADREMENT = { min: 0.85, amplitude: 0.3 };
  * - bonus de progression = `bonusMax` × intensité (multiplicateur de l'environnement, sans unité) ;
  * - `paliers` : libellés affichés (fort / moyen / faible) selon l'intensité ;
  * - `bonusFixe` : ancienne règle (tout ou rien, sans condition d'expérience), gardée pour le laboratoire (`mentor.gradue` = 0).
+ * D-345 (porteur, 21/12 : option A) : `seuilAffinite` 0,2 → 0 (mesure D-342 : l'affinité entre coéquipiers reste presque toujours
+ * proche de 0, le mentor ne se déclenchait presque jamais) ; un mentor et un élève qui se détestent (affinité négative) restent exclus.
  * PROVISOIRE (D-120).
  */
 export const MENTOR = {
-  bonusMax: 0.15, bonusFixe: 0.12, seuilAffinite: 0.2, ecartNiveau: 1.5, saisonsMin: 4, saisonsPleines: 10, facteurRivalite: 0.5,
+  bonusMax: 0.15, bonusFixe: 0.12, seuilAffinite: 0, ecartNiveau: 1.5, saisonsMin: 4, saisonsPleines: 10, facteurRivalite: 0.5,
   etiquettesRivalite: ['rivalite', 'conflit', 'humiliation', 'injustice', 'trahison'] as readonly string[],
   paliers: [{ min: 0.67, libelle: 'fort' }, { min: 0.45, libelle: 'moyen' }, { min: 0, libelle: 'faible' }] as readonly { min: number; libelle: string }[],
 };
