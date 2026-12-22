@@ -1,5 +1,31 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.22 — 22/12/2026 (en ligne)
+
+**Ce qui change pour vous**
+- **Pneus selon le circuit** (D-360, votre accord du 22/12) : « Pneus : conservatrice » protège davantage sur un circuit qui use
+  beaucoup, « agressive » coûte moins sur un circuit qui use peu. Le briefing du stratège dit quelle consigne convient et prévient si
+  celle d'un pilote est à contre-emploi. Sur un circuit moyen, rien ne change.
+- **Rendement constaté** (Technique) : ce que vos derniers projets ont donné, comparé à ce qui était annoncé au lancement.
+- **Corrections** : objectif du propriétaire décrit à l'envers, avertissement du conseil après un rachat invisible, seuils du conseil
+  faux avec une annonce « viser le titre », recherches du directeur technique incomplètes, dernier palier du président absent du
+  bilan, hausse de budget conseillée trop faible, et un bug ancien : ouvrir l'écran Technique pouvait relever votre budget de pièces.
+
+**Contrôles**
+- Suite complète : 866 tests sur 866.
+- L'IA joue à l'identique de la 1.99.21, au bit près (deux graines, deux saisons).
+- Pneus : la mesure sur le vrai code reproduit celle du prototype (18 000 courses identiques sur 18 000).
+
+**Points défavorables**
+- Pneus : en suivant le briefing, environ +13 % de points, mais pas de gain net en places, et moins bien que l'automatique une course
+  sur quatre (objectif : une sur sept). Une consigne oubliée sur le mauvais circuit coûte plus cher qu'avant, d'où l'avertissement.
+- Format de sauvegarde 66 → 67 : migration automatique ; le rendement constaté n'apparaît qu'après quelques projets.
+
+**Prochaine étape**
+- **1.99.23** : l'écran aéro annonce juste (gain obtenu / annoncé ×0,81 → ×0,91, sans hausse des dynasties sur 64 parties). Suite de
+  tests en cours.
+- Puis la suite du lot 4 : rendre visibles les ordres d'avant-course que le muret reprend au premier tour.
+
 ## Version 1.99.21 — 22/12/2026 (en ligne)
 
 **Ce qui change pour vous**
