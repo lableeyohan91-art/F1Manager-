@@ -94,6 +94,11 @@ function utileDeLAnnee(monde: Monde, idEcurie: string, fi: Finances): number {
   return Math.max(maintenant, Math.min(fi.budget.developpementMEUR, d.utileMEUR));
 }
 
+/** D-351 : part du budget de développement qui va aux pièces cette année (1 − part de la recherche en cours). */
+export function partBudgetPieces(monde: Monde, idEcurie: string): number {
+  return 1 - programmes(monde, idEcurie).filter((p) => p.statut === 'actif').reduce((a, p) => a + p.part, 0);
+}
+
 /** Enveloppe totale encore disponible (réserve pour les casses comprise). */
 function enveloppeTotale(monde: Monde, idEcurie: string): number {
   const fi = financesDe(monde, idEcurie);

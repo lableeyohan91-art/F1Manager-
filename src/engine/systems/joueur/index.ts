@@ -15,7 +15,7 @@ import { architectureConseillee } from '../monoplaces/architecture';
 import { CHANGEMENT_ARCHITECTURE, GENERATIONS_MOTEUR } from '../../balance/monoplaces';
 import { besoinMecaFinSaison, penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
 import { enveloppeRestante } from '../monoplaces/depenses';
-import { gainSurVoiture } from '../monoplaces/fabrication';
+import { conseilBudgetFabrication, gainSurVoiture } from '../monoplaces/fabrication';
 import { MECANIQUE, TYPES_MECA } from '../../balance/monoplaces';
 import { PIECES, type TypePiece } from '../../balance/monoplaces';
 import type { PieceVoiture } from '../../model/types';
@@ -501,7 +501,7 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
   }
   // D-238 : pièces cassées en course et réparées en urgence (voiture moins performante tant qu'un exemplaire neuf n'est pas monté).
   for (const p of (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[]).filter((x) => x.ecurie === idEcurie && x.abimeeSur?.length)) {
-    res.push({ type: 'piece_abimee', titre: `${PIECES[p.type as TypePiece]?.libelle ?? p.type} v${p.version} réparée en urgence (voiture ${p.abimeeSur!.join(' et ')})`, detail: 'Cassée dans un accident, sans pièce de réserve : la voiture est moins performante.', consequence: 'Fabriquez un nouvel exemplaire (Technique → Fabrication), ou montez une pièce de réserve.', urgente: true, bloquante: false });
+    res.push({ type: 'piece_abimee', titre: `${PIECES[p.type as TypePiece]?.libelle ?? p.type} v${p.version} réparée en urgence (voiture ${p.abimeeSur!.join(' et ')})`, detail: 'Cassée dans un accident, sans pièce de réserve : la voiture est moins performante.', consequence: `Fabriquez un nouvel exemplaire (Technique → Fabrication), ou montez une pièce de réserve.${((c) => (c ? ` ${c}` : ''))(conseilBudgetFabrication(monde, idEcurie, p.type as TypePiece, p.abimeeSur!.length, 'normale'))}`, urgente: true, bloquante: false });
   }
   // D-245 : moteur, électrique ou boîte en fin de vie (le joueur dirige la technique ; sinon l'ingénieur change lui-même).
   const em = table(monde, TABLES.ecuries)[idEcurie] as unknown as Ecurie | undefined;

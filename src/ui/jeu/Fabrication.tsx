@@ -6,7 +6,7 @@
  */
 import { useState } from 'preact/hooks';
 import {
-  budgetFabrication, coutRemplacementCasse, rechercheConseillee, detailBudgetPieces, devisFabrication, emplacements, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, positionPiece, risqueFabrication, surVoiture, table, TABLES, versions,
+  budgetFabrication, conseilBudgetFabrication, coutRemplacementCasse, rechercheConseillee, detailBudgetPieces, devisFabrication, emplacements, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, positionPiece, risqueFabrication, surVoiture, table, TABLES, versions,
   type GrandPrix, type PieceVoiture,
 } from '../../engine';
 import { couleurRang } from './Garage';
@@ -132,7 +132,7 @@ export function AtelierFabrication({ partie, nav }: { partie: Partie; nav: Navig
                   <tr><td>Risque par exemplaire</td><td class="num">{pct(devis.risque)} (atelier fatigué à {Math.round(fatigueAtelier(m, e.id))} %)</td></tr>
                 </tbody>
               </table>
-              {budget < devis.coutMEUR && <p class="alerte petit">Le budget de pièces de l’année ne couvre pas cette fabrication{detail.reserve > 0 && !casse ? ' (la réserve pour les casses ne sert qu’à remplacer une pièce cassée)' : ''}.</p>}
+              {budget < devis.coutMEUR && <p class="alerte petit">Le budget de pièces de l’année ne couvre pas cette fabrication{detail.reserve > 0 && !casse ? ' (la réserve pour les casses ne sert qu’à remplacer une pièce cassée)' : ''}. {conseilBudgetFabrication(m, e.id, type, quantite, approche)}</p>}
               {detail.limiteParPlafond && <p class="muted petit">Le budget de pièces est limité par la place qui reste sous le plafond de dépenses : il baisse quand les frais fixes augmentent (embauches, salaires).</p>}
               <div class="actions" data-visite="fab-confirmer">
                 <button class="btn principal" disabled={budget < devis.coutMEUR} onClick={() => agir('fabrication.lancer', { ecurie: e.id, piece: choisie.id, quantite, approche }, `Fabrication lancée : ${PIECES[type].libelle.toLowerCase()} v${choisie.version}, ${quantite} exemplaire${quantite > 1 ? 's' : ''}.`)}>✔ Confirmer · {meur(devis.coutMEUR)}</button>
