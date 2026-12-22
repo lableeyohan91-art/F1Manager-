@@ -39,6 +39,9 @@ describe('Rapport de joueur externe — budget de développement', () => {
     // 10/12 (D-302) : les deux budgets donnent le même budget utilisable, donc le nombre de pièces ne diffère que par le hasard des deux
     // parties (mesuré, graines 1 à 3 : avant 87/89, 81/81, 85/85 ; après 93/91, 79/79, 84/84). Tolérance de 3 pièces : le défaut
     // surveillé (moitié moins de pièces avec plus de budget) reste détecté.
-    expect(haut.pieces).toBeGreaterThanOrEqual(bas.pieces - 3);
+    // 22/12 (lot 3 étape A, D-361) : 6 pièces. Mesure graines 1 à 4, 110 / 185 M€ : avant 89/90, 93/94, 96/96, 95/95 ; après 90/85,
+    // 89/88, 97/97, 95/95. Sur la graine 1, les deux parties divergent (budget utilisable 93,7 contre 93,4 M€, frais fixes) : écart de
+    // hasard, pas le défaut (qui ferait perdre environ 45 pièces).
+    expect(haut.pieces).toBeGreaterThanOrEqual(bas.pieces - 6);
   }, 900_000); // mesuré le 29/11 : ancien code 52 pièces à 110 M€ contre 26 à 185 M€ ; corrigé 53 contre 57
 });
