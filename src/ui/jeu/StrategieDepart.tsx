@@ -45,7 +45,7 @@ export function StrategieDepart({ a, id, choisie, choisir }: { a: ApercuCourse; 
           </button>
         ))}
       </div>
-      <p class="muted petit">Estimations du stratège avec sa propre estimation de l’usure (elle peut se tromper). Elles comptent les places perdues dans le trafic à chaque arrêt, d’autant plus chères qu’on double mal sur ce circuit.</p>
+      <p class="muted petit">Estimations du stratège avec sa propre estimation de l’usure (elle peut se tromper). Le trafic n’y est compté qu’à peu près : un forfait par arrêt, plus cher là où l’on double mal ; l’usure plus forte derrière une autre voiture n’est pas comptée. Les vrais écarts sont souvent plus grands qu’affiché.</p>
       {trains && <p class="muted petit">Trains secs restants : {Object.entries(trains).filter(([c]) => c !== 'intermediaire' && c !== 'pluie').map(([c, x]) => `${LIB[c] ?? c} ${x.neufs} neuf${x.neufs > 1 ? 's' : ''}${x.uses.length ? ` + ${x.uses.length} usé${x.uses.length > 1 ? 's' : ''} (${x.uses.join(', ')} tours)` : ''}`).join(' · ')}. Un arrêt monte le train le moins usé du composé ; sans train neuf, un usé (plus lent, falaise plus proche). Pneus de pluie : toujours disponibles.</p>}
       <div class="editeur-strategie">
         {edition.composes.map((c, i) => (
