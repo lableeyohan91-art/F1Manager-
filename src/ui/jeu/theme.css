@@ -280,14 +280,16 @@ body:has(.visite-pause) .fenetre-rapport { max-height: calc(100dvh - var(--visit
 
 /* Lot 1 (D-354) : carte « Ce qu'on attend de vous ». */
 .liste-attentes { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .6rem; }
-.liste-attentes li { border-left: 3px solid var(--bord, #444); padding-left: .6rem; }
+.liste-attentes li { border-left: 3px solid var(--line); padding-left: .6rem; }
 .liste-attentes li.attente-grave { border-left-color: var(--mauvais); }
-.liste-attentes details summary { cursor: pointer; }
-/* Lot 5 (D-355) : duel au championnat. */
-.duel-barres { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin: .4rem 0; }
+.details-attentes summary { cursor: pointer; padding: 8px 0; min-height: 36px; }
+.details-attentes p { margin: .3rem 0; }
+/* Lot 5 (D-355) : rival au championnat. */
+.duel-barres { display: flex; align-items: flex-end; gap: 6px; height: 84px; margin: .4rem 0; }
 .duel-barre { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; max-width: 36px; }
 .duel-barre span { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; }
-.duel-barre small { font-size: 10px; opacity: .7; }
+.duel-barre small { font-size: 12px; opacity: .7; }
+.duel-barre em { font-style: normal; font-size: 12px; }
 .duel-plus { background: var(--bon); } .duel-moins { background: var(--mauvais); }
 /* Lot 5 (D-356) : débrief du directeur sportif. */
 .liste-debrief { margin: 0; padding-left: 1.1rem; display: grid; gap: .3rem; }

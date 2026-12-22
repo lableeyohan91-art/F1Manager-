@@ -26,6 +26,6 @@ describe('D-354 — attentes de la saison', () => {
     expect(b.grave).toBe(true);
     expect(b.place).toBe(6);
     expect(b.annee).toBe(m.date.annee);
-    expect(b.enjeu).toMatch(/Renvoi/);
+    expect(b.enjeu).toMatch(/renvoi/);
   }, 120_000);
 });

@@ -707,19 +707,19 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
     <div class="tel-deux-colonnes tel-accueil">
       <div class="tel-liste">
         {blocPodium}
-        <CarteDebrief m={m} ecurie={e.id} />
-        <CarteMiSaison m={m} ecurie={e.id} />
         <CarteOffresManager partie={partie} rafraichir={nav.rafraichir} />
         {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
         {blocDecisions}
+        <CarteDebrief m={m} ecurie={e.id} />
+        <CarteMiSaison m={m} ecurie={e.id} />
         <BoiteMarche m={m} idEcurie={e.id} semaines={8} max={6} />
         {blocNouvelles}
       </div>
       <div class="tel-detail">
         {blocChiffres}
-        <CarteAttentes m={m} ecurie={e.id} />
-        <CarteDuel m={m} ecurie={e.id} />
         {blocGP}
+        <CarteDuel m={m} ecurie={e.id} />
+        <CarteAttentes m={m} ecurie={e.id} />
         {blocChampionnat}
       </div>
     </div>
@@ -727,18 +727,18 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
   return (
     <>
       {blocPodium}
-      <CarteDebrief m={m} ecurie={e.id} />
-      <CarteMiSaison m={m} ecurie={e.id} />
       <CarteOffresManager partie={partie} rafraichir={nav.rafraichir} />
       {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
       {blocChiffres}
-      <CarteAttentes m={m} ecurie={e.id} />
+      <CarteDebrief m={m} ecurie={e.id} />
       <div class="grille">
-        <CarteDuel m={m} ecurie={e.id} />
         {blocGP}
+        <CarteDuel m={m} ecurie={e.id} />
         {blocChampionnat}
       </div>
       {blocDecisions}
+      <CarteAttentes m={m} ecurie={e.id} />
+      <CarteMiSaison m={m} ecurie={e.id} />
       <BoiteMarche m={m} idEcurie={e.id} semaines={8} max={6} />
       {blocNouvelles}
     </>

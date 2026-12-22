@@ -672,11 +672,11 @@ export const METEO_PISTE = {
  * Lot 5 du mode autonome (D-356) — débrief du directeur sportif après la course (texte seulement, aucun effet sur la simulation).
  * Seuils au-delà desquels un fait est jugé assez important pour être mentionné. PROVISOIRE (D-120).
  * - `reglagePct`, `usureMecaPct` : perte due au réglage des essais libres, ou à l'usure mécanique, en % du temps au tour ;
- * - `ecartPlacesVoiture` : écart (en places) entre l'arrivée et le rang de la voiture sur ce circuit pour parler d'une course au-dessus
- *   ou en dessous de ce que permettait la voiture ;
+ * - `ecartPlacesVoiture` : écart (en places, dans les deux sens) entre l'arrivée et la place que permettait la voiture, abandons des
+ *   autres déduits, pour parler d'une course au-dessus ou en dessous de ce que permettait la voiture ;
  * - `semainesAffichage` : nombre de semaines après la course pendant lesquelles le débrief reste à l'accueil.
  */
-export const DEBRIEF = { reglagePct: 0.1, usureMecaPct: 0.1, ecartPlacesVoiture: 2, semainesAffichage: 2 } as const;
+export const DEBRIEF = { reglagePct: 0.1, usureMecaPct: 0.1, ecartPlacesVoiture: 3, semainesAffichage: 2 } as const;
 
 /** Lot 5 (D-358) — bulletin de mi-saison : affiché pendant `semainesAffichage` semaines après la course qui passe la moitié du calendrier. */
 export const BULLETIN_MI_SAISON = { semainesAffichage: 3 } as const;

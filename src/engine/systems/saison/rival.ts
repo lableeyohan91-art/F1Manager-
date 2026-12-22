@@ -1,10 +1,10 @@
 /**
  * Lot 5 du mode autonome (D-355) — rival de saison : l'écurie juste devant au championnat constructeurs (ou, pour le leader, celle
  * juste derrière), l'écart de points et son évolution course après course. Lecture seule, tirée des résultats des Grands Prix de la
- * saison : aucune règle ni aucun état ajouté. Lu par : la carte « Duel au championnat » de l'accueil.
+ * saison : aucune règle ni aucun état ajouté. Lu par : la carte « Rival au championnat » de l'accueil.
  */
 import { table, type Monde } from '../../core/monde';
-import { TABLES, type GrandPrix } from '../../model/types';
+import { TABLES, type GrandPrix, type Saison } from '../../model/types';
 
 export interface DuelChampionnat {
   rival: string;
@@ -36,8 +36,10 @@ export function duelChampionnat(monde: Monde, idEcurie: string): DuelChampionnat
     for (const r of g.resultats) cumul.set(r.ecurie, (cumul.get(r.ecurie) ?? 0) + r.points);
     etapes.push(new Map(cumul));
   }
-  const ecuries = [...new Set(faits.flatMap((g) => g.resultats.map((r) => r.ecurie)))];
-  const classement = ecuries.sort((a, b) => (cumul.get(b) ?? 0) - (cumul.get(a) ?? 0) || a.localeCompare(b));
+  // Classement officiel (départage par victoires puis par places, `trierClassements`), pas un nouveau tri par points.
+  const saison = table(monde, TABLES.saisons)[`ssn_${annee}`] as unknown as Saison | undefined;
+  if (!saison) return null;
+  const classement = saison.constructeurs.map((c) => c.ecurie);
   const rang = classement.indexOf(idEcurie) + 1;
   if (rang <= 0 || classement.length < 2) return null;
   const devant = rang > 1;
@@ -46,9 +48,9 @@ export function duelChampionnat(monde: Monde, idEcurie: string): DuelChampionnat
   const historique = etapes.slice(-RIVAL_HISTORIQUE).map((m, i, t) => ({ manche: faits[faits.length - t.length + i]!.manche, ecart: ecartA(m) }));
   const der = faits[faits.length - 1]!;
   const pts = (id: string) => der.resultats.filter((r) => r.ecurie === id).reduce((a, r) => a + r.points, 0);
-  const saison = table(monde, TABLES.saisons)[`ssn_${annee}`] as unknown as { bareme?: number[] } | undefined;
-  const bareme = saison?.bareme ?? [];
+  const bareme = saison.bareme ?? [];
   const parCourse = (bareme[0] ?? 0) + (bareme[1] ?? 0);
   const restantes = gps.length - faits.length;
-  return { rival, devant, rang, ecart: ecartA(cumul), historique, dernier: { manche: der.manche, nous: pts(idEcurie), lui: pts(rival) }, restantes, enJeu: restantes * parCourse };
+  const pt = (id: string) => saison.constructeurs.find((c) => c.ecurie === id)?.points ?? 0;
+  return { rival, devant, rang, ecart: pt(idEcurie) - pt(rival), historique, dernier: { manche: der.manche, nous: pts(idEcurie), lui: pts(rival) }, restantes, enJeu: restantes * parCourse };
 }

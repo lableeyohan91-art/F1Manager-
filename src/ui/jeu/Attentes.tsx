@@ -2,8 +2,8 @@
  * Lot 1 du mode autonome (D-354) — carte « Ce qu'on attend de vous » : conseil, propriétaire et président réunis, avec l'enjeu et la
  * raison de chaque cible (audit du testeur v1.99.15, § 5 : deux objectifs semblaient se contredire). Affichage seulement.
  */
-import { attentesSaison, bulletinMiSaison, debriefRecent, duelChampionnat, type Monde } from '../../engine';
-import { nom, nomEcurie, personne } from './partie';
+import { attentesSaison, bulletinMiSaison, rangConstructeursActuel, debriefRecent, duelChampionnat, type Monde } from '../../engine';
+import { nom, nomCircuit, nomEcurie, personne } from './partie';
 
 const lib = (p: number) => (p === 1 ? 'le titre' : `${p}e ou mieux`);
 
@@ -11,55 +11,68 @@ export function CarteAttentes({ m, ecurie }: { m: Monde; ecurie: string }) {
   const liste = attentesSaison(m, ecurie);
   if (!liste.length) return null;
   const trie = [...liste].sort((a, b) => Number(b.grave) - Number(a.grave));
+  const rang = rangConstructeursActuel(m, ecurie);
+  const sources = new Set(liste.map((a) => a.source));
+  const note = [
+    'Seul le conseil peut vous renvoyer.',
+    sources.size > 1 ? `Les cibles diffèrent parce qu’elles ne partent pas du même point : ${[sources.has('proprietaire') && 'votre dernier classement pour le propriétaire', sources.has('president') && 'vos moyens à votre arrivée pour le président', 'vos moyens actuels pour le conseil'].filter(Boolean).join(', ')}.` : '',
+  ].join(' ');
   return (
     <div class="carte pleine attentes">
       <h3>Ce qu’on attend de vous</h3>
       <ul class="liste-attentes">
         {trie.map((a) => (
           <li key={a.source} class={a.grave ? 'attente-grave' : ''}>
-            <div>
-              <strong>{a.qui}</strong>
-              {a.place ? <> : {lib(a.place)} en {a.annee}</> : <> : pas d’exigence cette saison</>}
-              {a.etat && <span class={`petit ${a.etat === 'atteint' ? 'note-bon' : 'note-mauvais'}`}> · {a.etat === 'atteint' ? 'en bonne voie' : 'en retard'}</span>}
-            </div>
-            <div class="petit">{a.enjeu}</div>
-            <details class="petit muted"><summary>Pourquoi cette cible ?</summary>{a.raison}</details>
+            <strong>{a.qui}</strong>
+            {a.place ? <> : {lib(a.place)} en {a.annee}</> : <> : pas d’exigence cette saison</>}
+            {a.etat && <span class={`petit ${a.etat === 'atteint' ? 'note-bon' : 'note-mauvais'}`}> · {a.etat === 'atteint' ? 'en bonne voie' : 'en retard'}{rang ? ` (actuellement ${rang}e)` : ''}</span>}
           </li>
         ))}
       </ul>
-      <p class="muted petit">Seul le conseil peut vous renvoyer. Les cibles diffèrent parce qu’elles ne partent pas du même point : votre dernier classement pour le propriétaire, vos moyens à votre arrivée pour le président, vos moyens actuels pour le conseil.</p>
+      <details class="petit details-attentes">
+        <summary>Enjeux et raisons</summary>
+        {trie.map((a) => (
+          <p key={a.source}><strong>{a.qui}</strong> : {a.enjeu} {a.raison}</p>
+        ))}
+        <p class="muted">{note}</p>
+      </details>
     </div>
   );
 }
 
 /**
- * Lot 5 du mode autonome (D-355) — « Duel au championnat » : l'écurie juste devant (ou, en tête, celle qui vous suit), l'écart de points
+ * Lot 5 du mode autonome (D-355) — « Rival au championnat » : l'écurie juste devant (ou, en tête, celle qui vous suit), l'écart de points
  * et son évolution sur les dernières courses. Affichage seulement.
  */
+const pts = (x: number) => `${Math.abs(x)} pt${Math.abs(x) > 1 ? 's' : ''}`;
+const signe = (x: number) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : '0');
+
 export function CarteDuel({ m, ecurie }: { m: Monde; ecurie: string }) {
   const d = duelChampionnat(m, ecurie);
   if (!d) return null;
   const nom = nomEcurie(m, d.rival);
-  const pts = (x: number) => `${x > 0 ? '+' : ''}${x} pt${Math.abs(x) > 1 ? 's' : ''}`;
-  const max = Math.max(1, ...d.historique.map((h) => Math.abs(h.ecart)));
-  const titre = d.devant
-    ? `${d.rang}e, à ${Math.abs(d.ecart)} pt${Math.abs(d.ecart) > 1 ? 's' : ''} de ${nom} (${d.rang - 1}e)`
-    : `En tête, ${nom} à ${d.ecart} pt${d.ecart > 1 ? 's' : ''} derrière`;
+  const max = Math.max(5, ...d.historique.map((h) => Math.abs(h.ecart)));
+  const titre = d.ecart === 0
+    ? `${d.rang}e, à égalité de points avec ${nom} (${d.devant ? `${d.rang - 1}e` : `${d.rang + 1}e`})`
+    : d.devant ? `${d.rang}e, à ${pts(d.ecart)} de ${nom} (${d.rang - 1}e)` : `En tête, ${nom} à ${pts(d.ecart)} derrière`;
   const premier = d.historique[0];
   const tendance = premier && d.historique.length > 1 ? d.ecart - premier.ecart : 0;
+  const libelle = `Écart de points avec ${nom} après chaque manche : ${d.historique.map((h) => `manche ${h.manche} ${signe(h.ecart)}`).join(', ')}`;
   return (
     <div class="carte pleine duel">
-      <h3>Duel au championnat</h3>
+      <h3>Rival au championnat</h3>
       <p><strong>{titre}</strong></p>
-      <div class="duel-barres" aria-label="Écart de points après les dernières courses">
+      <div class="duel-barres" role="img" aria-label={libelle}>
         {d.historique.map((h) => (
-          <div key={h.manche} class="duel-barre" title={`Manche ${h.manche} : ${pts(h.ecart)}`}>
+          <div key={h.manche} class="duel-barre">
+            <em>{signe(h.ecart)}</em>
             <span class={h.ecart >= 0 ? 'duel-plus' : 'duel-moins'} style={{ height: `${Math.round((Math.abs(h.ecart) / max) * 100)}%` }} />
-            <small>{h.manche}</small>
+            <small>M{h.manche}</small>
           </div>
         ))}
       </div>
-      {d.dernier && <p class="petit">Dernier Grand Prix : vous {d.dernier.nous} pts, {nom} {d.dernier.lui} pts.{premier && d.historique.length > 1 ? ` Sur ${d.historique.length} courses, l’écart a ${tendance > 0 ? `tourné en votre faveur de ${tendance} pts` : tendance < 0 ? `tourné en sa faveur de ${-tendance} pts` : 'peu bougé'}.` : ''}</p>}
+      <p class="muted petit">Écart de points avec {nom} après chaque manche (+ : vous devant).</p>
+      {d.dernier && <p class="petit">Dernier Grand Prix : vous {pts(d.dernier.nous)}, {nom} {pts(d.dernier.lui)}.{premier && d.historique.length > 1 ? ` Depuis la manche ${premier.manche}, l’écart a ${tendance > 0 ? `tourné en votre faveur de ${pts(tendance)}` : tendance < 0 ? `tourné en sa faveur de ${pts(tendance)}` : 'peu bougé'}.` : ''}</p>}
       {d.restantes > 0 && <p class="muted petit">Encore {d.restantes} course{d.restantes > 1 ? 's' : ''}, jusqu’à {d.enJeu} points en jeu par écurie.</p>}
     </div>
   );
@@ -71,7 +84,8 @@ export function CarteDebrief({ m, ecurie }: { m: Monde; ecurie: string }) {
   if (!d) return null;
   return (
     <div class="carte pleine debrief">
-      <h3>Débrief{d.auteur ? ` de ${d.auteur}` : ''}, directeur sportif</h3>
+      <h3>Débrief · {nomCircuit(m, d.circuit)}</h3>
+      {d.auteur && <p class="muted petit">{d.auteur}, directeur sportif</p>}
       <ul class="liste-debrief">{d.phrases.map((p, i) => <li key={i}>{p}</li>)}</ul>
     </div>
   );
