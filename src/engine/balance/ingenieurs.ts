@@ -89,8 +89,10 @@ export const RADIO_INGENIEUR = {
  *   + `poidsAmbition` × (ambition − 10)/10 − `poidsLoyaute` × loyauté/20 − `poidsConfianceTP` × confiance envers son directeur ≥ `seuil`.
  *   L'écurie IA l'accepte s'il vaut (bonus de binôme compris) au moins son ingénieur le plus faible.
  * Sans unité. PROVISOIRE (D-120).
+ * D-346 (porteur, 21/12 : « Ajouter C2 ») : leadership minimal 12 → 14 et âge minimal 35 → 40 ans pour devenir directeur sportif
+ * (mesure D-345 : 182 → 147 promotions en 160 saisons). Même règle pour le joueur et l'IA.
  */
-export const CARRIERE_INGENIEUR_PISTE = { leadershipMin: 12, ageMin: 35, bonusParPointSynergie: 0.05 };
+export const CARRIERE_INGENIEUR_PISTE = { leadershipMin: 14, ageMin: 40, bonusParPointSynergie: 0.05 };
 export const SUIVRE_PILOTE = { synergieMin: 50, poidsSynergie: 0.6, poidsAffinite: 0.4, poidsAmbition: 0.15, poidsLoyaute: 0.3, poidsConfianceTP: 0.3, seuil: 0.2 };
 
 /** D-341 — synergie de départ d'un binôme réel (binomes.csv) : `base` + `parSaison` × saisons passées ensemble, au plus `max` (0–100). */
