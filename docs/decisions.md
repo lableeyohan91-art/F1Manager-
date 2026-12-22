@@ -22,6 +22,7 @@ Cette liste est la seule source des questions en attente. Quand un point est ré
 
 | Décision | Question | Urgence |
 | --- | --- | --- |
+| D-352 | **Casses (22/12, version 1.99.21)** : la règle « usé seulement s'il tient une course » fait finir 48 % des saisons-écuries avec un budget pièces négatif (13 % avant), environ 0,5 M€ par écurie et par saison ; plafond presque intact (4 puis 5 dépassements sur 800). À garder, ou limiter l'achat d'un neuf sans budget ? Effet à long terme et joueur qui dirige sa technique non mesurés (rapport `docs/rapports/d350-352/`, section « Variante retenue ») | À la relecture |
 | D-036 | Noms définitifs du jeu (APEX Manager, Apex World Championship…) et vérification juridique | Avant publication |
 | D-079 | Portraits des personnages inspirés de personnes réelles : fictifs pour tous, ou style non photoréaliste ? | Avant la phase 15 |
 | D-039 | Option : importer des résultats réels comme résultats de Grand Prix | Plus tard |
