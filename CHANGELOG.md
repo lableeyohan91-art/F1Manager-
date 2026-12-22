@@ -2368,3 +2368,24 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Stratège corrigé (D-347) : codé et mesuré, mais pas publié. Il devenait plus juste sans gagner de places, et toute la grille finissait par choisir la même stratégie.
 - Aéro surestimée à l'écran (D-348, environ ×0,81) : cause trouvée et correction mesurée (×0,90), mais pas publiée, car elle augmentait les dynasties (3 % → 16 % des séries de 10 saisons). Rapport : docs/rapports/d348/rapport.md.
 - Pas de changement de format de sauvegarde.
+
+## [Casses réparables et cartes de saison, version 1.99.21] — 22/12/2026
+
+### Corrigé
+- Pièce cassée (D-350) : elle se remplace maintenant dès que l'argent restant suffit, même quand il est inférieur à la réserve pour casses. Avant, le remplacement pouvait être refusé à tort (903 semaines bloquées sur 8 parties de 10 saisons, 0 maintenant). Concerne aussi l'IA.
+- Refus de fabrication (D-351) : le message dit quoi faire (relever le budget de développement d'environ X M€, ou attendre la saison prochaine si le plafond est atteint).
+- Moteur, électrique ou boîte cassé sans budget (D-352) : on remonte un ancien élément seulement s'il tient au moins une course ; sinon un neuf est acheté, même sans budget. Même règle pour vous et pour l'IA.
+- Contrats : « il demande ? M€ par an » quand la contre-proposition ne porte pas sur le salaire ; le message dit maintenant ce qui coince.
+- Direction : la tuile « Conseil » annonçait l'avertissement pour l'année suivante au lieu de la saison en cours.
+
+### Ajouté
+- « Ce qu’on attend de vous » (D-354), à l’accueil et dans Direction : le conseil, le propriétaire, le président et le sponsor titre, avec leur cible, ce qui se passe si elle est atteinte ou manquée, et pourquoi elles diffèrent. Seul le conseil peut vous renvoyer.
+- « Rival au championnat » (D-355), à l'accueil : l'écurie juste devant vous (ou juste derrière si vous êtes en tête), l'écart de points et son évolution sur les dernières courses.
+- « Débrief » du directeur sportif (D-356), deux semaines après chaque Grand Prix : rang de la voiture, places gagnées ou perdues, course meilleure ou moins bonne que ce que permettait la voiture, erreurs, panne, réglage, usure.
+- « Bulletin de mi-saison » (D-358) : classement, progrès de la voiture comparé à la grille, résultats des pilotes.
+- « Ce que ferait votre directeur technique » (D-357), en tête de Technique → Projets : les points où vos réglages diffèrent des siens (rythme, soufflerie, recherche, programme de compréhension, moteur). Le rythme conseillé est aussi marqué dans la liste des projets.
+
+### À savoir
+- Les nouvelles cartes ne changent rien à la simulation : même monde, au bit près, aux mêmes graines.
+- Mesure des casses (16 parties de 10 saisons) : pas de changement des dynasties ni des indicateurs généraux. Rapport : docs/rapports/d350-352/rapport.md.
+- Pas de changement de format de sauvegarde.
