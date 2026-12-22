@@ -2390,9 +2390,10 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Mesure des casses (16 parties de 10 saisons) : pas de changement net des dynasties ni des indicateurs généraux. Contrepartie de D-352 (8 parties de 10 saisons) : faute de budget après une casse, on achète maintenant un neuf plus d'une fois sur deux. Les écuries qui finissent la saison avec un budget pièces négatif passent de 13 % à 48 % (dépassement moyen d'environ 0,5 M€ par écurie et par saison). Le plafond de dépenses n'est presque pas touché (4 puis 5 dépassements sur 800 saisons-écuries). Rapport : docs/rapports/d350-352/rapport.md.
 - Pas de changement de format de sauvegarde.
 
-## [Rendement constaté et corrections des cartes, version 1.99.22] — 22/12/2026
+## [Pneus selon le circuit, rendement constaté et corrections des cartes, version 1.99.22] — 22/12/2026
 
 ### Ajouté
+- Consigne de pneus selon le circuit (D-360) : « Pneus : conservatrice » protège davantage les pneus sur un circuit qui les use beaucoup (chaleur comprise), « Pneus : agressive » coûte moins d'usure sur un circuit qui les use peu. Sur un circuit moyen, rien ne change. Le briefing du stratège dit maintenant comment les pneus vont souffrir et quelle consigne convient, et rappelle qu'elle reste en place pour les courses suivantes. L'IA, qui roule en neutre, n'est pas touchée.
 - « Rendement constaté » (D-359), dans Technique, à côté de l'effet prévu d'un projet : sur vos dernières pièces d'un même pôle, le gain estimé par vos ingénieurs à la fin de la conception, comparé au gain annoncé au lancement. Il dit si vos annonces sont fiables, sans révéler l'efficacité réelle. Ne comptent que les projets annoncés à au moins 0,3 point, conçus dans la saison et sous le règlement de leur lancement.
 
 ### Corrigé
