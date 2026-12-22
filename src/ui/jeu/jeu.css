@@ -1204,3 +1204,14 @@ ul.classement li.a-venir { opacity: .6; }
 .porte-projet strong { font-size: 1.1rem; }
 .porte-projet span { color: var(--muted, #9aa); line-height: 1.35; }
 .porte-projet:hover { border-color: var(--accent); }
+
+/* Lot 4 (relecture interface du 22/12) : sur téléphone couché, les cartes pilote gardent leur hauteur et la colonne défile, au lieu de
+   couper les jauges. */
+@media (max-height: 500px) { .ce-carte { flex: 0 0 auto; } .ce-carte .ce-jauge { flex-direction: column; gap: 2px; } }
+/* Boutons en tête de carte : trois sur une ligne, sans déborder (« Ingénieur » était coupé). */
+.ce-carte .ce-actions { margin-top: 0; padding: 6px 6px 0; }
+.ce-carte .ce-actions .btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-carte .ce-actions .ce-ingenieur { flex: 0 0 auto; }
+.ce-carte .ce-actions .btn.principal { text-transform: none; letter-spacing: 0; }
+.ce-carte .ce-mini { white-space: nowrap; font-size: .66rem; }
+@media (max-height: 500px) { .ce-carte .ce-actions .btn { padding: 5px 2px; letter-spacing: 0; } .ce-ingenieur-lib { display: none; } .ce-carte .ce-actions .ce-ingenieur { padding: 5px 8px; } }

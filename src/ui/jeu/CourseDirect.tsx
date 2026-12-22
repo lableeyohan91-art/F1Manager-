@@ -67,7 +67,6 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
   const t = apres.tour, f: Fait[] = [];
   const nz = apres.etat.neutralisations[apres.etat.neutralisations.length - 1];
   if (apres.etat.neutralisations.length > avant.etat.neutralisations.length && nz) f.push({ tour: t, texte: `${TYPE_NZ[nz.type]} (${nz.cause === 'debris' ? 'débris' : `${nz.cause === 'incident' ? 'accident' : 'panne'} de ${court(nz.pilote ?? '')}`})`, alerte: true });
-  if (apres.changementsMeteo.includes(t)) f.push({ tour: t, texte: 'La météo change : la piste ' + ((apres.changementsMeteo.filter((x) => x <= t).length % 2 === 1) !== apres.pluie ? 'devient mouillée' : 'sèche'), alerte: true });
   for (const id of nosPilotes) {
     const a = avant.etat.voitures[id], b = apres.etat.voitures[id];
     if (!a || !b) continue;
@@ -115,6 +114,9 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
       if (apres.etat.voitures[voisin]!.relais > avant.etat.voitures[voisin]!.relais) f.push({ tour: t, texte: `${court(voisin)}, juste ${voisin === avant.etat.ordre[pa - 2] ? 'devant' : 'derrière'} ${court(id)}, s'arrête`, alerte: true });
     }
   }
+  // Relecture interface (22/12) : la météo en dernier, donc en tête une fois la liste inversée (avant : recouverte par les faits des pilotes) ;
+  // « la piste sèche » se lisait « pneus secs possibles » alors qu'elle reste trop humide pour eux pendant plusieurs tours.
+  if (apres.changementsMeteo.includes(t)) f.push({ tour: t, texte: (apres.changementsMeteo.filter((x) => x <= t).length % 2 === 1) !== apres.pluie ? 'Météo : la piste devient mouillée' : 'Météo : la piste s’assèche, mais elle reste trop humide pour les pneus secs pendant quelques tours', alerte: true });
   return f;
 }
 
@@ -356,7 +358,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                         <button key={g} class={`ce-gomme-carte g-${g}`} onClick={() => { const nez = v.aileronAbime && aileronStand; if (ordonner(id, { arret: g, ...(nez ? { aileron: true } : {}) }, `${court(id)} : rentrer au tour ${ordreSuivant} pour des ${LIB_GOMME[g]}${nez ? ' et changer l’aileron avant' : ''}`)) fermer(); }}>
                           <span class="ce-titre-gomme">{LIB_GOMME_CAP[g]}</span>
                           <span class={`ce-anneau grand g-${g}`} style={{ '--p': '100' } as Record<string, string>}><span>{PNEU[g]}</span></span>
-                          <small>{g === 'intermediaire' ? 'piste humide' : g === 'pluie' ? 'piste détrempée' : g === 'tendre' ? 'rapide, s’use vite' : g === 'dur' ? 'lent, dure longtemps' : 'compromis'}</small>
+                          <small>{g === 'intermediaire' ? 'pour piste humide' : g === 'pluie' ? 'pour piste détrempée' : g === 'tendre' ? 'rapide, s’use vite' : g === 'dur' ? 'lent, dure longtemps' : 'compromis'}</small>
                           {tr && g !== 'intermediaire' && g !== 'pluie' && <small class="ce-trains">{tr.neufs} neuf{tr.neufs > 1 ? 's' : ''}{tr.uses.length ? ` + ${tr.uses.length} usé${tr.uses.length > 1 ? 's' : ''}` : ''}</small>}
                         </button>
                       );
@@ -579,6 +581,14 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                   </div>
                 )}
               </div>
+              {/* Lot 4 (relecture interface du 22/12) : les boutons d'abord, pour que « Stand » se voie sans défiler sur téléphone. */}
+              {v.enCourse && !fini && (
+                <div class="ce-actions">
+                  <button class={`btn ${a.tour === 0 ? 'principal' : ''}`} onClick={() => ouvrir('strategie', id)}>Stratégie</button>
+                  {a.tour > 0 && <button class="btn principal" onClick={() => ouvrir('stand', id)}>Stand</button>}
+                  <button class="btn ce-ingenieur" onClick={() => ouvrir('situation', id)} title="Informations de l’ingénieur de course (pas d’ordre)" aria-label="Ingénieur de course">🎧<span class="ce-ingenieur-lib"> Ingénieur</span></button>
+                </div>
+              )}
               {/* D-280 : panneau de duel (sans pause ; sans choix, le pilote décide). */}
               <PanneauDuel a={a} id={id} ordres={gp.direct?.ordres ?? []} tourSuivant={ordreSuivant} court={court}
                 choisir={(dt, texte) => { ordonner(id, { duelTour: dt }, texte); }} />
@@ -605,13 +615,6 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                     <span class="ce-mini">🛡</span>
                     <small>{({ forte: 'Attaque +', moyenne: '', basse: 'Attaque −' } as Record<string, string>)[c?.attaque ?? 'moyenne']}{({ toujours: ' Défend', neutre: '', rythme: ' Rythme' } as Record<string, string>)[c?.defense ?? 'neutre'] || ((c?.attaque ?? 'moyenne') === 'moyenne' ? 'Équilibré' : '')}</small>
                   </button>
-                </div>
-              )}
-              {v.enCourse && !fini && (
-                <div class="ce-actions">
-                  <button class={`btn ${a.tour === 0 ? 'principal' : ''}`} onClick={() => ouvrir('strategie', id)}>Stratégie</button>
-                  {a.tour > 0 && <button class="btn principal" onClick={() => ouvrir('stand', id)}>Stand</button>}
-                  <button class="btn" onClick={() => ouvrir('situation', id)} title="Informations de l’ingénieur de course (pas d’ordre)">🎧 Ingénieur</button>
                 </div>
               )}
             </section>
