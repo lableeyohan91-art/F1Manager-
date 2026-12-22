@@ -375,7 +375,7 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
       const contre = offresMarche(monde).find((o) => o.ecurie === idEcurie && o.poste === 'pilote_titulaire' && o.debut === annee && o.statut === 'contre_offre');
       const cp = contre ? personneDe(monde, contre.personne) : undefined;
       const detail = cp && contre
-        ? `${raison}${nomDe(cp)} fait une contre-proposition : il demande ${contre.salaireDemande ?? '?'} M€ par an (votre offre : ${contre.salaireMEUR} M€). Faites-lui une nouvelle offre, ou faites une offre à un autre pilote.`
+        ? `${raison}${nomDe(cp)} fait une contre-proposition : ${contre.salaireDemande !== undefined ? `il demande ${contre.salaireDemande} M€ par an (votre offre : ${contre.salaireMEUR} M€).` : `le salaire lui convient, ce sont les autres conditions qui coincent${contre.raisons?.length ? ` (${contre.raisons.slice(0, 2).join(' ; ')})` : ''}.`} Faites-lui une nouvelle offre, ou faites une offre à un autre pilote.`
         : `${raison}Le directeur sportif a étudié des profils : faites une offre à l’un d’eux, ou à un autre pilote libre.`;
       res.push({ type: 'baquet_libre', titre: `Choisir notre pilote ${annee}`, detail, consequence: 'Le temps ne peut pas avancer tant qu’aucune offre n’est en cours.', urgente: true, bloquante: true, poste: 'pilote_titulaire', ...(cp ? { personne: cp.id } : {}) });
     }
