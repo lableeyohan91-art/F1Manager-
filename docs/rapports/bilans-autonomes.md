@@ -1,5 +1,24 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.23 — 22/12/2026 (en ligne)
+
+**Ce qui change pour vous**
+- **Écran aéro juste** (D-361) : l'effet prévu d'un projet aéro annonçait trop. Une pièce donne maintenant en moyenne 91 % du gain
+  annoncé, contre 81 % avant.
+
+**Contrôles**
+- Suite complète : 866 tests sur 866, après un ajustement justifié : le test « plus de budget ne donne pas moins de pièces » tolère
+  6 pièces d'écart au lieu de 3. Sur 4 graines, les écarts vont de 0 à 5 pièces, par hasard entre deux parties ; le défaut surveillé
+  en ferait perdre environ 45.
+- Dynasties : 4 puis 5 parties sur 64 avec cinq titres constructeurs de suite, soit le hasard. Les autres indicateurs ne bougent pas.
+
+**Points défavorables**
+- L'IA utilise la même estimation : ses choix de pièces changent un peu (environ 2 % des décisions).
+- Les pièces mécaniques donnent 70 % du gain annoncé au lieu de 72 %. Cette correction ne les vise pas : reste à traiter.
+
+**Prochaine étape**
+- Lot 4 : rendre visibles les consignes d'avant-course que le muret reprend dès le premier tour (batterie, lutte).
+
 ## Version 1.99.22 — 22/12/2026 (en ligne)
 
 **Ce qui change pour vous**
