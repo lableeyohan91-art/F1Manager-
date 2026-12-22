@@ -855,6 +855,7 @@ export * from './course-tours';
 export type { LigneClassementConstructeur, LigneClassementPilote, Voiture };
 export * from './qualif-chrono';
 export * from './trains';
+export * from './rival';
 
 /**
  * D-326 : après le Grand Prix, chaque écurie verse à ses pilotes les primes prévues par leur contrat (podium, et victoire en plus pour le

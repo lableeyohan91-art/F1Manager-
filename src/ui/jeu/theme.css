@@ -283,3 +283,9 @@ body:has(.visite-pause) .fenetre-rapport { max-height: calc(100dvh - var(--visit
 .liste-attentes li { border-left: 3px solid var(--bord, #444); padding-left: .6rem; }
 .liste-attentes li.attente-grave { border-left-color: var(--mauvais); }
 .liste-attentes details summary { cursor: pointer; }
+/* Lot 5 (D-355) : duel au championnat. */
+.duel-barres { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin: .4rem 0; }
+.duel-barre { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; max-width: 36px; }
+.duel-barre span { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; }
+.duel-barre small { font-size: 10px; opacity: .7; }
+.duel-plus { background: var(--bon); } .duel-moins { background: var(--mauvais); }
