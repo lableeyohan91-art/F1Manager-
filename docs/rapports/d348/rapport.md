@@ -4,7 +4,7 @@ Date : 22/12/2026. Mesures **indicatives** (D-120). Avant = code avec C2 (D-346)
 
 ## Ce qui a été changé
 
- (), les heures de soufflerie et la CFD qu'un projet aéro devrait recevoir, compte désormais :
+`ressourcesPrevues` (`src/engine/systems/monoplaces/conception.ts`), les heures de soufflerie et la CFD qu'un projet aéro devrait recevoir, compte désormais :
 1. la durée **attendue** du projet (vitesse prévue : productivité, ingénieurs, fatigue, accélération par le vent), au lieu de la durée nominale ;
 2. le pôle aéro **plein** (au moins 1 autre projet « normal », D-336 = 2 emplacements), même s'il n'est pas encore lancé ;
 3. le niveau de soufflerie **choisi** (par défaut celui conseillé par le responsable aéro, que l'IA applique).
@@ -13,11 +13,11 @@ Aucun coefficient nouveau : la formule reprend ceux de la conception réelle. L'
 
 Texte des cartes de stratégie (D-347, option « ne pas publier ») : elles disent maintenant que le trafic n'est compté qu'à peu près et que l'usure derrière une autre voiture ne l'est pas.
 
-Test ajouté :  (heures annoncées / reçues entre 0,77 et 1,3 ; ancien code : 1,62, le test échoue bien).
+Test ajouté : `tests/aero-estimation-d348.test.ts` (heures annoncées / reçues entre 0,77 et 1,3 ; ancien code : 1,62, le test échoue bien).
 
 ## Objectif : atteint
 
-10 graines × 10 saisons, toutes écuries, projets aéro normaux (, fichiers  / ) :
+10 graines × 10 saisons, toutes écuries, projets aéro normaux (`tools/diagnostic-prevu-precis.mts`, fichiers `aero-avant.txt` / `aero-apres.txt`) :
 
 | | Avant | Après |
 |---|---|---|
@@ -35,7 +35,7 @@ Test ajouté :  (heures annoncées / reçues entre 0,77 et 1,3 ; ancien code : 1
 ## Effets défavorables (à trancher)
 
 1. **Dynasties en hausse.** Séries de 10 saisons avec 5 titres constructeurs consécutifs ou plus : 16 graines 0 % → 13 % ; **32 graines 3 % → 16 % (1 → 5 séries sur 32)**. Plus longue série de titres : 2,72 → 3,03. Reste dans la cible de l'outil (0–25 %), mais va contre la priorité du porteur (éviter les dynasties). Sur 32 séries, l'écart n'est pas certain statistiquement (1 contre 5), mais il va dans le même sens sur les deux moitiés des graines (16 premières : 0 → 2 ; 16 suivantes : 1 → 3).
-2. **Test  en échec** : avec un budget plus haut, l'IA fait 86 pièces contre 90 avec un budget plus bas (tolérance du test : 3). Passe sur l'ancien code. Non assoupli.
+2. **Test `budget-developpement` en échec** : avec un budget plus haut, l'IA fait 86 pièces contre 90 avec un budget plus bas (tolérance du test : 3). Passe sur l'ancien code. Non assoupli.
 3. Remontées (écuries qui grimpent de plusieurs places) : 13,2 → 11,7 ; écuries sans victoire sur 10 saisons : 0,13 → 0,22.
 
 Effets favorables : retournements en fin de saison 0,08 → 0,12 ; dominations constructeurs 0,21 → 0,18 ; champions différents stables (5,8).
@@ -127,4 +127,4 @@ Cause probable de la hausse des dynasties (**non vérifiée**) : l'ancienne esti
 |  | posC_stDisp | 0.4761 | 0.4787 |
 |  | posC_isol | 0.02841 | 0.02983 |
 
-Mesure sur 16 graines (mêmes conclusions, plus bruitée) :  / .
+Mesure sur 16 graines (mêmes conclusions, plus bruitée) : `equilibrage-16-avant.json` / `equilibrage-16-apres.json`.
