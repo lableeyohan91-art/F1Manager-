@@ -13,6 +13,8 @@ Aucune évolution. Aucune série de 10 saisons avec 5 titres constructeurs d'aff
 | Champions pilotes différents sur 10 saisons | 6,0 | 5,8 | -0,25 | 3,0 – 7,0 | oui/oui |
 | Champions constructeurs différents sur 10 saisons | 5,4 | 5,3 | -0,12 | — | — |
 
+**Mise à jour du 22/12 :** la règle mesurée ici sous le nom « Après » a ensuite été changée (seuil d'une course, commit 3bd338d). Voir la section « Variante retenue » en fin de rapport.
+
 ## Ce qui a changé
 
 - **Avant** : version 1.99.20 (commit 9597ea7). **Après** : avec D-350 à D-352 (commit 4c4954a).
@@ -306,3 +308,357 @@ Joueur passif : les colonnes Audy ne représentent pas un joueur réel. Les colo
 
 - Si le porteur veut vraiment « 2 courses avec un moteur usé », l'élément remonté (14 % de vie en médiane) ne le permet pas. Cela se discute à part.
 - Pour mesurer D-352 côté joueur, il faudrait un joueur simulé qui développe, fabrique et change ses éléments.
+
+## Variante retenue : seuil d'une course (3bd338d)
+
+Choix du porteur (22/12) : « usé seulement s'il tient 1 course ». Faute de budget, un ancien élément très usé n'est remonté que s'il lui reste au moins un Grand Prix de vie moyenne (moteur et boîte : 17,9 % ; électrique : 13,5 %). Sinon un neuf est acheté, même budget vide. La règle vaut pour le joueur **et pour l'IA**. **Mesure indicative (D-120), chiffres provisoires.**
+
+Versions : AVANT (9597ea7), APRÈS (4c4954a), APRÈS2 (3bd338d). Mêmes graines et même méthode. L'écart « APRÈS2 − APRÈS » isole le seuil ; « APRÈS2 − AVANT » ajoute D-350 à D-352.
+
+### En tête : dynasties et séries de titres
+
+| Indicateur | AVANT | APRÈS (4c4954a) | APRÈS2 (3bd338d) | APRÈS2 − AVANT | APRÈS2 − APRÈS | Objectif | Atteint (AVANT/APRÈS/APRÈS2) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Plus longue série de titres constructeurs consécutifs | 2,9 | 2,8 | 2,6 | -0,31 | -0,25 | — | — |
+| Séries de 10 saisons avec 5 titres constructeurs consécutifs ou plus | 0 % | 0 % | 6 % | +6,2 pt | +6,2 pt | 0 % – 25 % | oui/oui/oui |
+| Champions pilotes différents sur 10 saisons | 6,0 | 5,8 | 6,0 | 0 | +0,25 | 3,0 – 7,0 | oui/oui/oui |
+| Champions constructeurs différents sur 10 saisons | 5,4 | 5,3 | 5,4 | 0 | +0,12 | — | — |
+
+- La plus longue série moyenne baisse (2,9 puis 2,8 puis 2,6).
+- En revanche, **une série sur 16** contient maintenant 5 titres constructeurs d'affilée ou plus (0 avant). Sur une seule série, c'est compatible avec le hasard. L'objectif (0 % à 25 %) reste atteint. La graine concernée n'est pas identifiée.
+
+### Résumé
+
+| Sujet | Constat (8 graines, 10 écuries IA, sauf mention) |
+| --- | --- |
+| Moteur presque mort remonté | Corrigé pour l'essentiel : usés remontés 1 938 puis 742. Vie minimum 0,5 % avant, 13,6 % après. Médiane 13,6 % puis 18,5 % |
+| Contrepartie | Neufs achetés budget vide après une casse : 139 puis **931** (× 6,7). Audy : 11 puis 131 |
+| Budget pièces | Saisons-écuries finissant en négatif : 105 puis **386** sur 800 (13 % puis 48 %). Somme : −65,9 puis **−418,9 M€** |
+| Plafond de dépenses | Saisons-écuries au-dessus : 4 puis 5. Somme : 6,1 puis 4,9 M€. Pas d'effet net visible |
+| Casses d'éléments | 2 687 puis 2 272 (−15 %) : un neuf dure plus qu'un usé |
+| Abandons mécaniques | 1 252 puis 1 241 : **aucun effet visible** |
+| Trésorerie de fin de partie | IA : moyenne 164 puis 160 M€, minimum 26 puis 24. Audy : moyenne 260 puis 236, minimum 166 puis 105 (hasard possible) |
+| Équilibrage général | Pas de changement net. Quelques indicateurs de lutte pour le titre baissent |
+
+### Ce que cela veut dire
+
+- La règle fait ce qui était demandé : on ne remonte plus un élément qui ne tient pas une course moyenne.
+- Elle le paie par le budget. Quand l'argent manque, **plus d'une fois sur deux** (931 cas sur 1 673 côté IA ; 7 % avant) la voiture reçoit un neuf que le budget pièces ne couvre pas. Le budget pièces devient alors négatif.
+- « Tient 1 course » est un minimum **en moyenne** : la vie médiane d'un moteur usé remonté (19,1 %) correspond à environ 1,07 course. Un circuit exigeant ou un choc peut le casser avant la fin. La part de ces cas n'est pas mesurée.
+- Les boîtes de vitesses usées ne sont plus jamais remontées (646 puis 0). Cause probable, non vérifiée : les anciennes boîtes sont presque toutes sous 17,9 %.
+- Refus de fabrication de pièces : le total bouge peu (2 185 puis 2 148), mais la cause passe de « budget épuisé » (2 362 puis 1 218) à « budget négatif » (541 puis 1 453).
+
+### Effets favorables et défavorables
+
+- Favorables : plus d'élément presque mort ; moins de casses à répétition ; vie minimum garantie.
+- Défavorables : budget pièces négatif environ 4 fois plus souvent ; coût des éléments hors quota de 668 à 1 141 M€ (+71 %) côté IA ; le plafond n'empêche pas ces achats. L'effet sur le jeu d'un budget pièces négatif (au-delà des refus de fabrication) n'a pas été analysé.
+
+### Équilibrage général : tous les indicateurs
+
+16 graines × 10 saisons par version. Fichier : `equilibrage-apres2.json`. Les quatre indicateurs de titres sont dans le premier tableau de cette section. Quelques points d'écart, ou quelques dixièmes, peuvent n'être que du hasard.
+
+À noter : lutte jusqu'à la dernière manche entre écuries différentes 38 % puis 32 % et saisons très serrées entre écuries 14 % puis 9 % (défavorables) ; championnat constructeurs serré 19 % puis 23 % (favorable). Sur 160 saisons, ces écarts restent petits. « Dernière écurie marque au moins 1 point » passe dans l'objectif (92 % puis 89 %, seuil à 90 %) : un écart si faible ne prouve rien. Toujours hors objectif : vainqueurs différents, écuries victorieuses, écart de performance.
+
+| Indicateur | AVANT | APRÈS (4c4954a) | APRÈS2 (3bd338d) | APRÈS2 − AVANT | APRÈS2 − APRÈS | Objectif | Atteint (AVANT/APRÈS/APRÈS2) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Vainqueurs de Grand Prix différents par saison | 8,1 | 8,3 | 8,1 | -0,04 | -0,16 | 3,0 – 8,0 | **non**/**non**/**non** |
+| Écuries victorieuses par saison | 6,1 | 6,2 | 6,1 | +0,06 | -0,03 | 4,0 – 6,0 | **non**/**non**/**non** |
+| Part des victoires de l'écurie dominante | 39 % | 38 % | 38 % | -0,8 pt | -0,6 pt | 35 % – 80 % | oui/oui/oui |
+| Taux d’abandon par départ | 7 % | 7 % | 7 % | -0,0 pt | -0,0 pt | 5 % – 15 % | oui/oui/oui |
+| Écart de performance 1re–dernière voiture (% temps au tour) | 1,12 | 1,12 | 1,14 | +0,02 | +0,01 | 1,50 – 4,00 | **non**/**non**/**non** |
+| Écart de points entre les deux premiers | 55 | 56 | 56 | +1,29 | -0,09 | — | — |
+| Changements de leader du championnat | 3,7 | 3,7 | 3,5 | -0,18 | -0,19 | — | — |
+| Doublés par saison (toutes écuries) | 2,0 | 2,0 | 2,0 | -0,02 | -0,01 | — | — |
+| Corrélation voiture ↔ points constructeurs (Spearman) | 0,64 | 0,65 | 0,62 | -0,02 | -0,03 | — | — |
+| Plus forte progression d’une voiture dans la saison (points d’indice) | 2,22 | 2,20 | 2,22 | -0,00 | +0,03 | — | — |
+| Victoires inattendues par saison | 2,6 | 2,7 | 2,6 | +0,07 | -0,03 | — | — |
+| Courses sous la pluie par saison | 1,5 | 1,5 | 1,5 | 0 | 0 | — | — |
+| Écuries sans aucune victoire sur 10 saisons | 0,1 | 0,1 | 0,2 | +0,12 | +0,06 | — | — |
+| Remontées (+3 places ou plus d’une saison à l’autre) | 13,5 | 13,3 | 14,1 | +0,56 | +0,81 | — | — |
+| Écuries changeant d’étage par saison (étages 1–4 / 5–8 / 9+, D-081) | 4,3 | 4,4 | 4,2 | -0,06 | -0,16 | — | — |
+| Transitions de saison sans aucun changement d’étage (D-081) | 3 % | 3 % | 2 % | -0,7 pt | -1,4 pt | — | — |
+| Saisons où la dernière écurie marque au moins 1 point | 92 % | 92 % | 89 % | -2,5 pt | -2,5 pt | 40 % – 90 % | **non**/**non**/oui |
+| Titre encore ouvert avant la dernière manche (définition exacte) | 41 % | 38 % | 36 % | -5,0 pt | -1,9 pt | — | — |
+| Retournement à la dernière manche (le leader perd le titre) | 9 % | 8 % | 8 % | -1,2 pt | +0,6 pt | — | — |
+| Champion et vice-champion coéquipiers | 11 % | 9 % | 10 % | -0,6 pt | +0,6 pt | — | — |
+| Lutte jusqu’à la dernière manche entre coéquipiers | 4 % | 3 % | 4 % | +0,6 pt | +1,2 pt | — | — |
+| Lutte jusqu’à la dernière manche entre écuries différentes | 38 % | 35 % | 32 % | -5,6 pt | -3,1 pt | — | — |
+| Saisons très serrées entre écuries différentes (≤ 10 points entre le champion et le meilleur pilote d’une autre écurie) | 14 % | 14 % | 9 % | -4,4 pt | -4,4 pt | — | — |
+| Dominations (≥ 120 points d’avance sur le meilleur pilote d’une autre écurie) | 14 % | 13 % | 14 % | 0 | +0,6 pt | — | — |
+| Écart moyen entre le champion et le meilleur pilote d’une autre écurie (points) | 58 | 59 | 59 | +0,79 | -0,41 | — | — |
+| Championnat constructeurs serré (≤ 25 points entre les deux premiers) | 19 % | 16 % | 23 % | +3,8 pt | +6,2 pt | — | — |
+| Domination constructeurs (≥ 150 points entre les deux premiers) | 25 % | 23 % | 25 % | 0 | +1,9 pt | — | — |
+| Saisons très serrées, coéquipiers compris (≤ 10 points entre les deux premiers pilotes ; ancienne mesure) | 16 % | 16 % | 11 % | -5,0 pt | -5,0 pt | — | — |
+| Dominations, coéquipiers compris (≥ 120 points entre les deux premiers pilotes ; ancienne mesure) | 12 % | 11 % | 14 % | +1,9 pt | +2,5 pt | — | — |
+| Coéquipiers : écart moyen à l’arrivée (% temps au tour) | 0,43 | 0,43 | 0,43 | +0,00 | -0,00 | — | — |
+| Coéquipiers : écart moyen dû aux compétences | 0,23 | 0,24 | 0,23 | +0,00 | -0,00 | — | — |
+| Coéquipiers : écart moyen dû à la forme | 0,02 | 0,02 | 0,02 | -0,00 | -0,00 | — | — |
+| Coéquipiers : écart moyen dû à l’aléa | 0,35 | 0,35 | 0,35 | +0,00 | +0,00 | — | — |
+| Coéquipiers : part de l’écart quadratique due aux compétences | 30 % | 30 % | 30 % | -0,1 pt | -0,4 pt | — | — |
+| Coéquipiers : part de l’écart quadratique due à la forme | 0 % | 0 % | 0 % | -0,0 pt | -0,0 pt | — | — |
+| Coéquipiers : part de l’écart quadratique due à l’aléa | 70 % | 70 % | 70 % | +0,0 pt | +0,4 pt | — | — |
+
+#### Compétitivité à toutes les positions (D-113)
+
+| Indicateur | AVANT | APRÈS (4c4954a) | APRÈS2 (3bd338d) | APRÈS2 − AVANT | APRÈS2 − APRÈS | Objectif | Atteint (AVANT/APRÈS/APRÈS2) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Pilotes : mobilité — corrélation classement à 25 % ↔ final | 0,83 | 0,83 | 0,83 | +0,00 | +0,01 | — | — |
+| Pilotes : mobilité — corrélation classement à 50 % ↔ final | 0,93 | 0,93 | 0,93 | +0,00 | -0,00 | — | — |
+| Pilotes : mobilité — corrélation classement à 75 % ↔ final | 0,97 | 0,97 | 0,97 | +0,00 | +0,00 | — | — |
+| Pilotes : déplacement moyen entre la mi-saison et la fin (places) | 1,70 | 1,69 | 1,69 | -0,02 | +0,00 | — | — |
+| Pilotes : part gagnant ou perdant ≥ 2 places en seconde moitié | 44 % | 44 % | 43 % | -1,3 pt | -1,4 pt | — | — |
+| Pilotes : changements de position par concurrent sur la saison | 8,8 | 8,8 | 8,7 | -0,09 | -0,08 | — | — |
+| Pilotes : écart moyen entre voisins (points) — haut | 29,7 | 29,8 | 29,8 | +0,10 | -0,01 | — | — |
+| Pilotes : écart moyen entre voisins (points) — milieu | 14,3 | 14,2 | 14,3 | -0,00 | +0,02 | — | — |
+| Pilotes : écart moyen entre voisins (points) — bas | 5,3 | 5,4 | 5,3 | -0,03 | -0,07 | — | — |
+| Pilotes : frontières mathématiquement disputées à 3 manches de la fin | 98 % | 98 % | 99 % | +0,2 pt | +0,2 pt | — | — |
+| Pilotes : frontières raisonnablement disputées à 3 manches — toutes | 81 % | 81 % | 80 % | -0,9 pt | -1,0 pt | — | — |
+| Pilotes : frontières raisonnablement disputées — haut | 52 % | 53 % | 51 % | -1,0 pt | -1,2 pt | — | — |
+| Pilotes : frontières raisonnablement disputées — milieu | 80 % | 80 % | 79 % | -1,5 pt | -1,4 pt | — | — |
+| Pilotes : frontières raisonnablement disputées — bas | 97 % | 98 % | 97 % | -0,3 pt | -0,5 pt | — | — |
+| Pilotes : positions déjà acquises à 3 manches de la fin | 1 % | 1 % | 1 % | -0,1 pt | -0,1 pt | — | — |
+| Pilotes : positions déjà acquises — haut | 5 % | 5 % | 5 % | -0,3 pt | -0,3 pt | — | — |
+| Pilotes : positions déjà acquises — milieu | 0 % | 0 % | 0 % | 0 | 0 | — | — |
+| Pilotes : positions déjà acquises — bas | 0 % | 0 % | 0 % | 0 | 0 | — | — |
+| Pilotes : positions stables mais disputées (voisin à moins d’une victoire) | 36 % | 36 % | 34 % | -1,6 pt | -1,6 pt | — | — |
+| Pilotes : positions isolées (voisins à plus de 3 victoires) | 1 % | 1 % | 1 % | -0,1 pt | -0,1 pt | — | — |
+| Constructeurs : mobilité — corrélation classement à 25 % ↔ final | 0,84 | 0,84 | 0,84 | +0,00 | +0,00 | — | — |
+| Constructeurs : mobilité — corrélation classement à 50 % ↔ final | 0,92 | 0,93 | 0,92 | -0,00 | -0,01 | — | — |
+| Constructeurs : mobilité — corrélation classement à 75 % ↔ final | 0,96 | 0,96 | 0,96 | +0,00 | +0,00 | — | — |
+| Constructeurs : déplacement moyen entre la mi-saison et la fin (places) | 0,81 | 0,80 | 0,80 | -0,01 | 0 | — | — |
+| Constructeurs : part gagnant ou perdant ≥ 2 places en seconde moitié | 19 % | 18 % | 18 % | -0,7 pt | -0,3 pt | — | — |
+| Constructeurs : changements de position par concurrent sur la saison | 5,8 | 5,8 | 5,8 | -0,00 | -0,04 | — | — |
+| Constructeurs : écart moyen entre voisins (points) — haut | 63,1 | 62,5 | 62,0 | -1,09 | -0,44 | — | — |
+| Constructeurs : écart moyen entre voisins (points) — milieu | 34,0 | 34,4 | 35,4 | +1,33 | +0,95 | — | — |
+| Constructeurs : écart moyen entre voisins (points) — bas | 20,7 | 21,3 | 19,9 | -0,81 | -1,33 | — | — |
+| Constructeurs : frontières mathématiquement disputées à 3 manches de la fin | 96 % | 96 % | 95 % | -0,7 pt | -0,8 pt | — | — |
+| Constructeurs : frontières raisonnablement disputées à 3 manches — toutes | 62 % | 62 % | 62 % | -0,8 pt | -0,6 pt | — | — |
+| Constructeurs : frontières raisonnablement disputées — haut | 46 % | 46 % | 47 % | +0,2 pt | +0,3 pt | — | — |
+| Constructeurs : frontières raisonnablement disputées — milieu | 68 % | 68 % | 65 % | -2,7 pt | -2,3 pt | — | — |
+| Constructeurs : frontières raisonnablement disputées — bas | 83 % | 83 % | 84 % | +0,9 pt | +1,2 pt | — | — |
+| Constructeurs : positions déjà acquises à 3 manches de la fin | 2 % | 2 % | 2 % | +0,3 pt | +0,2 pt | — | — |
+| Constructeurs : positions déjà acquises — haut | 6 % | 6 % | 6 % | +0,8 pt | +0,6 pt | — | — |
+| Constructeurs : positions déjà acquises — milieu | 0 % | 0 % | 0 % | 0 | 0 | — | — |
+| Constructeurs : positions déjà acquises — bas | 0 % | 0 % | 0 % | 0 | 0 | — | — |
+| Constructeurs : positions stables mais disputées (voisin à moins d’une victoire) | 48 % | 47 % | 47 % | -0,6 pt | +0,2 pt | — | — |
+| Constructeurs : positions isolées (voisins à plus de 3 victoires) | 3 % | 3 % | 3 % | -0,2 pt | -0,4 pt | — | — |
+
+### Casses et budget : huit graines (11, 23, 7, 1 à 5), joueur qui délègue tout
+
+Catégories : « sous le seuil » veut dire qu'un ancien élément vivait encore mais ne tenait pas une course ; avant 3bd338d il était remonté. Les dépassements de plafond viennent de l'historique financier du jeu (9 saisons closes par partie) ; les autres lignes couvrent 10 saisons.
+
+| Indicateur | Audy AVANT | Audy APRÈS | Audy APRÈS2 | Reste (10) AVANT | Reste (10) APRÈS | Reste (10) APRÈS2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Saisons-écuries observées | 80 | 80 | 80 | 800 | 800 | 800 |
+| Casses d’éléments : total | 361 | 355 | 300 | 2687 | 2699 | 2272 |
+| Casse : ancien en bon état remonté | 0 | 0 | 0 | 0 | 0 | 0 |
+| Casse : usé remonté faute de budget | 253 | 247 | 79 | 1938 | 1956 | 742 |
+| Casse : neuf, quota ou budget disponible | 97 | 97 | 90 | 610 | 603 | 599 |
+| Casse : neuf acheté budget vide, total | 11 | 11 | 131 | 139 | 140 | 931 |
+| ... dont un usé existait mais sous le seuil d’une course | 0 | 0 | 131 | 0 | 0 | 893 |
+| ... dont aucun ancien élément en vie | 11 | 11 | 0 | 139 | 140 | 38 |
+| Éléments neufs hors quota achetés (toutes causes) | 110 | 106 | 238 | 1126 | 1105 | 1903 |
+| ... dont payés sans budget pièces suffisant | 11 | 11 | 131 | 139 | 140 | 931 |
+| Coût des éléments hors quota (M€) | 65,8 | 63,4 | 148,7 | 672,5 | 668,1 | 1141,1 |
+| Usés remontés (vie ≤ 40 %) : nombre | 253 | 247 | 79 | 1938 | 1956 | 742 |
+| ... dont vie ≤ 20 % | 253 | 247 | 79 | 1938 | 1956 | 742 |
+| Vie des usés remontés, tous éléments : médiane | 13,4 % | 13,4 % | 17,9 % | 13,6 % | 13,4 % | 18,5 % |
+| Vie des usés remontés, tous éléments : minimum | 1,7 % | 1,7 % | 14,0 % | 0,5 % | 0,5 % | 13,6 % |
+| Moteurs usés remontés : nombre | 66 | 70 | 10 | 534 | 551 | 163 |
+| Moteurs usés : vie médiane | 13,1 % | 13,8 % | 18,4 % | 15,3 % | 15,0 % | 19,1 % |
+| Moteurs usés : vie minimum | 1,7 % | 1,7 % | 17,9 % | 0,5 % | 0,5 % | 17,9 % |
+| Parties électriques usées remontées : nombre | 121 | 112 | 69 | 758 | 761 | 579 |
+| Électriques usées : vie médiane | 16,1 % | 15,8 % | 17,5 % | 17,2 % | 17,2 % | 18,0 % |
+| Électriques usées : vie minimum | 4,4 % | 4,8 % | 14,0 % | 2,5 % | 2,5 % | 13,6 % |
+| Boîtes usées remontées : nombre | 66 | 65 | 0 | 646 | 644 | 0 |
+| Boîtes usées : vie médiane | 13,4 % | 13,4 % | — | 13,4 % | 13,4 % | — |
+| Boîtes usées : vie minimum | 10,5 % | 10,5 % | — | 1,3 % | 1,3 % | — |
+| Résultats de course (partants) | 3208 | 3208 | 3208 | 32080 | 32080 | 32080 |
+| Abandons mécaniques | 145 | 145 | 149 | 1252 | 1259 | 1241 |
+| ... dont attribués à un élément (moteur, électrique, boîte) | 51 | 51 | 50 | 437 | 434 | 436 |
+| Saisons-écuries finissant avec un budget pièces négatif | 10 | 7 | 39 | 105 | 104 | 386 |
+| Somme des dépassements du budget pièces (M€) | -3,0 | -2,3 | -56,5 | -65,9 | -65,6 | -418,9 |
+| Saisons-écuries au-dessus du plafond de dépenses | 0 | 0 | 0 | 4 | 4 | 5 |
+| Somme des dépassements du plafond (M€) | 0,0 | 0,0 | 0,0 | 6,1 | 6,1 | 4,9 |
+| Plus gros dépassement du plafond (M€) | 0 | 0 | 0 | 2,6 | 2,6 | 2,7 |
+| Reste de budget pièces en fin de saison, total (M€) | 43,3 | 40,9 | -28,0 | 723,9 | 712,8 | 265,0 |
+| Dépenses de projets/pièces, total (M€) | 6284,5 | 6267,5 | 6323,5 | 52834,0 | 52251,4 | 53472,6 |
+| Trésorerie de fin de partie, moyenne (M€) | 259,6 | 278,4 | 235,5 | 164,3 | 170,9 | 159,8 |
+| Trésorerie de fin de partie, minimum (M€) | 166 | 175 | 105 | 26 | 4 | 24 |
+| Refus de fabrication, commande complète (semaines-écuries) | 112 | 107 | 105 | 2814 | 2460 | 2403 |
+| Refus même pour 1 exemplaire normal (semaines-écuries) | 106 | 103 | 101 | 2662 | 2185 | 2148 |
+| ... dont bloqué par la réserve (bug D-350) | 0 | 0 | 0 | 903 | 0 | 0 |
+| ... dont budget réellement épuisé | 94 | 110 | 29 | 2080 | 2362 | 1218 |
+| ... dont budget négatif | 38 | 29 | 98 | 418 | 541 | 1453 |
+| ... dont limités par le plafond | 10 | 22 | 17 | 104 | 76 | 189 |
+| Départs avec pièce abîmée | 205 | 211 | 186 | 4171 | 4004 | 3912 |
+| Départs observés | 3208 | 3208 | 3208 | 32080 | 32080 | 32080 |
+| Départs abîmés sans fabrication en cours | 60 | 65 | 50 | 1848 | 1599 | 1518 |
+| Semaines avec au moins une pièce abîmée | 380 | 390 | 348 | 7065 | 6825 | 6675 |
+| Perte moyenne par départ abîmé (% du tour) | 0,117 | 0,117 | 0,122 | 0,122 | 0,121 | 0,120 |
+| Pièces cassées réparées en urgence | 69 | 72 | 74 | 821 | 833 | 784 |
+| Pièces cassées remplacées par une réserve | 170 | 157 | 161 | 1527 | 1515 | 1525 |
+| Coupes de budget | 56 | 57 | 57 | 776 | 784 | 780 |
+
+### Graines demandées (11, 23, 7), joueur qui délègue tout
+
+| Indicateur | Audy AVANT | Audy APRÈS | Audy APRÈS2 | Reste (10) AVANT | Reste (10) APRÈS | Reste (10) APRÈS2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Saisons-écuries observées | 30 | 30 | 30 | 300 | 300 | 300 |
+| Casses d’éléments : total | 128 | 123 | 109 | 858 | 869 | 710 |
+| Casse : ancien en bon état remonté | 0 | 0 | 0 | 0 | 0 | 0 |
+| Casse : usé remonté faute de budget | 88 | 82 | 32 | 581 | 589 | 210 |
+| Casse : neuf, quota ou budget disponible | 35 | 36 | 31 | 230 | 230 | 225 |
+| Casse : neuf acheté budget vide, total | 5 | 5 | 46 | 47 | 50 | 275 |
+| ... dont un usé existait mais sous le seuil d’une course | 0 | 0 | 46 | 0 | 0 | 263 |
+| ... dont aucun ancien élément en vie | 5 | 5 | 0 | 47 | 50 | 12 |
+| Éléments neufs hors quota achetés (toutes causes) | 34 | 44 | 71 | 430 | 413 | 661 |
+| ... dont payés sans budget pièces suffisant | 5 | 5 | 46 | 47 | 50 | 275 |
+| Coût des éléments hors quota (M€) | 19,9 | 26,6 | 41,1 | 252,6 | 246,1 | 385,0 |
+| Usés remontés (vie ≤ 40 %) : nombre | 88 | 82 | 32 | 581 | 589 | 210 |
+| ... dont vie ≤ 20 % | 88 | 82 | 32 | 581 | 589 | 210 |
+| Vie des usés remontés, tous éléments : médiane | 13,4 % | 13,4 % | 18,0 % | 13,4 % | 13,4 % | 18,6 % |
+| Vie des usés remontés, tous éléments : minimum | 3,2 % | 3,2 % | 14,2 % | 0,9 % | 0,9 % | 13,6 % |
+| Moteurs usés remontés : nombre | 18 | 18 | 7 | 151 | 156 | 48 |
+| Moteurs usés : vie médiane | 14,2 % | 14,8 % | 19,1 % | 14,8 % | 14,6 % | 19,1 % |
+| Moteurs usés : vie minimum | 3,2 % | 3,2 % | 17,9 % | 0,9 % | 0,9 % | 17,9 % |
+| Parties électriques usées remontées : nombre | 44 | 38 | 25 | 231 | 245 | 162 |
+| Électriques usées : vie médiane | 14,7 % | 14,5 % | 17,4 % | 16,1 % | 16,7 % | 18,3 % |
+| Électriques usées : vie minimum | 4,8 % | 4,8 % | 14,2 % | 2,5 % | 2,5 % | 13,6 % |
+| Boîtes usées remontées : nombre | 26 | 26 | 0 | 199 | 188 | 0 |
+| Boîtes usées : vie médiane | 13,4 % | 13,4 % | — | 13,4 % | 13,4 % | — |
+| Boîtes usées : vie minimum | 10,5 % | 10,5 % | — | 9,5 % | 9,5 % | — |
+| Résultats de course (partants) | 1200 | 1200 | 1200 | 12000 | 12000 | 12000 |
+| Abandons mécaniques | 52 | 55 | 53 | 459 | 460 | 450 |
+| ... dont attribués à un élément (moteur, électrique, boîte) | 21 | 22 | 17 | 151 | 151 | 148 |
+| Saisons-écuries finissant avec un budget pièces négatif | 4 | 3 | 15 | 38 | 37 | 117 |
+| Somme des dépassements du budget pièces (M€) | -1,5 | -1,1 | -17,7 | -22,6 | -22,0 | -112,7 |
+| Saisons-écuries au-dessus du plafond de dépenses | 0 | 0 | 0 | 3 | 3 | 5 |
+| Somme des dépassements du plafond (M€) | 0,0 | 0,0 | 0,0 | 3,5 | 3,5 | 4,9 |
+| Plus gros dépassement du plafond (M€) | 0 | 0 | 0 | 2,0 | 2,0 | 2,7 |
+| Reste de budget pièces en fin de saison, total (M€) | 15,7 | 14,5 | -7,9 | 299,2 | 293,1 | 180,9 |
+| Dépenses de projets/pièces, total (M€) | 2287,1 | 2319,5 | 2280,5 | 19976,0 | 19845,1 | 20249,1 |
+| Trésorerie de fin de partie, moyenne (M€) | 194,7 | 245,3 | 203,7 | 165,8 | 158,9 | 157,1 |
+| Trésorerie de fin de partie, minimum (M€) | 179 | 185 | 155 | 28 | 22 | 24 |
+| Refus de fabrication, commande complète (semaines-écuries) | 29 | 34 | 45 | 862 | 718 | 805 |
+| Refus même pour 1 exemplaire normal (semaines-écuries) | 27 | 32 | 41 | 782 | 624 | 728 |
+| ... dont bloqué par la réserve (bug D-350) | 0 | 0 | 0 | 152 | 0 | 0 |
+| ... dont budget réellement épuisé | 20 | 38 | 10 | 729 | 748 | 404 |
+| ... dont budget négatif | 11 | 4 | 47 | 141 | 160 | 468 |
+| ... dont limités par le plafond | 0 | 8 | 10 | 66 | 31 | 64 |
+| Départs avec pièce abîmée | 62 | 72 | 72 | 1449 | 1357 | 1350 |
+| Départs observés | 1200 | 1200 | 1200 | 12000 | 12000 | 12000 |
+| Départs abîmés sans fabrication en cours | 15 | 21 | 21 | 573 | 462 | 504 |
+| Semaines avec au moins une pièce abîmée | 122 | 137 | 142 | 2469 | 2321 | 2343 |
+| Perte moyenne par départ abîmé (% du tour) | 0,124 | 0,119 | 0,126 | 0,120 | 0,121 | 0,116 |
+| Pièces cassées réparées en urgence | 27 | 27 | 30 | 282 | 276 | 256 |
+| Pièces cassées remplacées par une réserve | 69 | 71 | 65 | 547 | 551 | 551 |
+| Coupes de budget | 25 | 21 | 27 | 268 | 277 | 274 |
+
+### Variante « technique reprise » (graines 11, 23, 7)
+
+Joueur passif : les colonnes Audy ne représentent pas un joueur réel. D-352 côté joueur dirigeant sa technique **reste non mesuré**.
+
+| Indicateur | Audy AVANT | Audy APRÈS | Audy APRÈS2 | Reste (10) AVANT | Reste (10) APRÈS | Reste (10) APRÈS2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Saisons-écuries observées | 30 | 30 | 30 | 300 | 300 | 300 |
+| Casses d’éléments : total | 493 | 493 | 493 | 907 | 893 | 777 |
+| Casse : ancien en bon état remonté | 0 | 0 | 0 | 0 | 0 | 0 |
+| Casse : usé remonté faute de budget | 0 | 0 | 0 | 612 | 605 | 223 |
+| Casse : neuf, quota ou budget disponible | 493 | 493 | 493 | 241 | 235 | 229 |
+| Casse : neuf acheté budget vide, total | 0 | 0 | 0 | 54 | 53 | 325 |
+| ... dont un usé existait mais sous le seuil d’une course | 0 | 0 | 0 | 0 | 0 | 314 |
+| ... dont aucun ancien élément en vie | 0 | 0 | 0 | 54 | 53 | 11 |
+| Éléments neufs hors quota achetés (toutes causes) | 13 | 13 | 13 | 415 | 420 | 665 |
+| ... dont payés sans budget pièces suffisant | 0 | 0 | 0 | 54 | 53 | 325 |
+| Coût des éléments hors quota (M€) | 10,0 | 10,0 | 10,0 | 240,8 | 246,1 | 393,9 |
+| Usés remontés (vie ≤ 40 %) : nombre | 0 | 0 | 0 | 612 | 605 | 223 |
+| ... dont vie ≤ 20 % | 0 | 0 | 0 | 612 | 605 | 223 |
+| Vie des usés remontés, tous éléments : médiane | — | — | — | 13,4 % | 13,4 % | 18,6 % |
+| Vie des usés remontés, tous éléments : minimum | — | — | — | 0,1 % | 0,1 % | 13,6 % |
+| Moteurs usés remontés : nombre | 0 | 0 | 0 | 145 | 145 | 52 |
+| Moteurs usés : vie médiane | — | — | — | 15,8 % | 14,8 % | 19,0 % |
+| Moteurs usés : vie minimum | — | — | — | 0,1 % | 0,1 % | 17,9 % |
+| Parties électriques usées remontées : nombre | 0 | 0 | 0 | 264 | 264 | 171 |
+| Électriques usées : vie médiane | — | — | — | 17,0 % | 17,0 % | 18,5 % |
+| Électriques usées : vie minimum | — | — | — | 1,7 % | 1,7 % | 13,6 % |
+| Boîtes usées remontées : nombre | 0 | 0 | 0 | 203 | 196 | 0 |
+| Boîtes usées : vie médiane | — | — | — | 13,4 % | 13,4 % | — |
+| Boîtes usées : vie minimum | — | — | — | 9,5 % | 9,5 % | — |
+| Résultats de course (partants) | 1200 | 1200 | 1200 | 12000 | 12000 | 12000 |
+| Abandons mécaniques | 64 | 64 | 63 | 476 | 482 | 469 |
+| ... dont attribués à un élément (moteur, électrique, boîte) | 27 | 27 | 27 | 156 | 155 | 159 |
+| Saisons-écuries finissant avec un budget pièces négatif | 0 | 0 | 0 | 38 | 43 | 136 |
+| Somme des dépassements du budget pièces (M€) | 0 | 0 | 0 | -20,0 | -24,3 | -131,4 |
+| Saisons-écuries au-dessus du plafond de dépenses | 0 | 0 | 0 | 2 | 2 | 3 |
+| Somme des dépassements du plafond (M€) | 0,0 | 0,0 | 0,0 | 2,3 | 2,3 | 2,9 |
+| Plus gros dépassement du plafond (M€) | 0 | 0 | 0 | 2,2 | 2,2 | 2,1 |
+| Reste de budget pièces en fin de saison, total (M€) | 1862,2 | 1876,3 | 1854,7 | 271,4 | 264,9 | 122,6 |
+| Dépenses de projets/pièces, total (M€) | 436,9 | 436,9 | 436,9 | 19785,1 | 19737,6 | 19781,6 |
+| Trésorerie de fin de partie, moyenne (M€) | 305,7 | 301,3 | 274,7 | 175,9 | 175,9 | 177,6 |
+| Trésorerie de fin de partie, minimum (M€) | 202 | 199 | 186 | 41 | 45 | 50 |
+| Refus de fabrication, commande complète (semaines-écuries) | 0 | 0 | 0 | 858 | 828 | 778 |
+| Refus même pour 1 exemplaire normal (semaines-écuries) | 0 | 0 | 0 | 817 | 730 | 725 |
+| ... dont bloqué par la réserve (bug D-350) | 0 | 0 | 0 | 133 | 0 | 0 |
+| ... dont budget réellement épuisé | 0 | 0 | 0 | 682 | 748 | 386 |
+| ... dont budget négatif | 0 | 0 | 0 | 207 | 176 | 528 |
+| ... dont limités par le plafond | 0 | 0 | 0 | 69 | 55 | 57 |
+| Départs avec pièce abîmée | 169 | 163 | 176 | 1432 | 1483 | 1440 |
+| Départs observés | 1200 | 1200 | 1200 | 12000 | 12000 | 12000 |
+| Départs abîmés sans fabrication en cours | 169 | 163 | 176 | 542 | 562 | 514 |
+| Semaines avec au moins une pièce abîmée | 346 | 317 | 348 | 2498 | 2532 | 2517 |
+| Perte moyenne par départ abîmé (% du tour) | 0,156 | 0,157 | 0,154 | 0,116 | 0,115 | 0,116 |
+| Pièces cassées réparées en urgence | 20 | 20 | 22 | 260 | 258 | 261 |
+| Pièces cassées remplacées par une réserve | 54 | 54 | 54 | 546 | 535 | 517 |
+| Coupes de budget | 13 | 12 | 14 | 270 | 276 | 277 |
+
+### Partie par partie
+
+La hausse des achats budget vide et des budgets négatifs se retrouve dans **chacune** des 11 parties : ce n'est pas du hasard. La trésorerie finale, elle, monte ou descend selon la partie.
+
+| Partie (graine) | Version | Audy : trésorerie finale | Audy : abandons méca | Audy : casses usé / neuf budget vide | Reste : casses usé / neuf budget vide | Reste : abandons méca | Reste : dépassements budget pièces (saisons-écuries) | Reste : au-dessus du plafond | Reste : trésorerie moyenne / minimum |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 11 | AVANT | 222 | 16 | 43 / 2 | 230 / 20 | 147 | 15 | 1 | 149 / 28 |
+| 11 | APRÈS | 295 | 18 | 39 / 3 | 237 / 22 | 149 | 14 | 1 | 134 / 22 |
+| 11 | APRÈS2 | 276 | 14 | 12 / 21 | 106 / 102 | 150 | 42 | 1 | 149 / 24 |
+| 23 | AVANT | 183 | 15 | 24 / 1 | 123 / 12 | 156 | 10 | 1 | 168 / 51 |
+| 23 | APRÈS | 185 | 16 | 22 / 1 | 135 / 13 | 158 | 10 | 1 | 167 / 32 |
+| 23 | APRÈS2 | 155 | 16 | 8 / 11 | 35 / 62 | 147 | 27 | 1 | 164 / 53 |
+| 7 | AVANT | 179 | 21 | 21 / 2 | 228 / 15 | 156 | 13 | 1 | 180 / 37 |
+| 7 | APRÈS | 256 | 21 | 21 / 1 | 217 / 15 | 153 | 13 | 1 | 176 / 46 |
+| 7 | APRÈS2 | 180 | 23 | 12 / 14 | 69 / 111 | 153 | 48 | 3 | 159 / 51 |
+| 1 | AVANT | 166 | 23 | 26 / 0 | 227 / 10 | 150 | 8 | 0 | 141 / 54 |
+| 1 | APRÈS | 175 | 23 | 30 / 1 | 234 / 13 | 148 | 11 | 0 | 150 / 4 |
+| 1 | APRÈS2 | 182 | 21 | 10 / 13 | 85 / 105 | 149 | 51 | 0 | 133 / 29 |
+| 2 | AVANT | 527 | 15 | 30 / 0 | 206 / 20 | 155 | 13 | 1 | 181 / 32 |
+| 2 | APRÈS | 643 | 15 | 28 / 0 | 208 / 20 | 156 | 15 | 1 | 191 / 51 |
+| 2 | APRÈS2 | 521 | 16 | 10 / 17 | 110 / 87 | 158 | 43 | 0 | 170 / 36 |
+| 3 | AVANT | 190 | 19 | 20 / 1 | 243 / 19 | 162 | 12 | 0 | 134 / 26 |
+| 3 | APRÈS | 191 | 20 | 21 / 1 | 235 / 18 | 152 | 15 | 0 | 140 / 37 |
+| 3 | APRÈS2 | 105 | 20 | 8 / 9 | 93 / 111 | 158 | 51 | 0 | 154 / 27 |
+| 4 | AVANT | 218 | 20 | 51 / 2 | 417 / 28 | 162 | 21 | 0 | 203 / 89 |
+| 4 | APRÈS | 175 | 16 | 47 / 1 | 426 / 25 | 177 | 16 | 0 | 242 / 49 |
+| 4 | APRÈS2 | 129 | 20 | 9 / 26 | 127 / 233 | 163 | 72 | 0 | 191 / 72 |
+| 5 | AVANT | 392 | 16 | 38 / 3 | 264 / 15 | 164 | 13 | 0 | 159 / 51 |
+| 5 | APRÈS | 307 | 16 | 39 / 3 | 264 / 14 | 166 | 10 | 0 | 168 / 51 |
+| 5 | APRÈS2 | 336 | 19 | 10 / 20 | 117 / 120 | 163 | 52 | 0 | 159 / 33 |
+| 11 (technique reprise) | AVANT | 202 | 27 | 0 / 0 | 240 / 21 | 147 | 14 | 1 | 149 / 55 |
+| 11 (technique reprise) | APRÈS | 199 | 27 | 0 / 0 | 251 / 23 | 147 | 15 | 1 | 153 / 48 |
+| 11 (technique reprise) | APRÈS2 | 186 | 27 | 0 / 0 | 100 / 115 | 145 | 53 | 1 | 158 / 51 |
+| 23 (technique reprise) | AVANT | 422 | 11 | 0 / 0 | 128 / 13 | 163 | 10 | 1 | 185 / 41 |
+| 23 (technique reprise) | APRÈS | 388 | 11 | 0 / 0 | 126 / 12 | 163 | 13 | 1 | 178 / 45 |
+| 23 (technique reprise) | APRÈS2 | 342 | 10 | 0 / 0 | 42 / 75 | 162 | 31 | 1 | 185 / 66 |
+| 7 (technique reprise) | AVANT | 293 | 26 | 0 / 0 | 244 / 20 | 166 | 14 | 0 | 193 / 54 |
+| 7 (technique reprise) | APRÈS | 317 | 26 | 0 / 0 | 228 / 18 | 172 | 15 | 0 | 197 / 83 |
+| 7 (technique reprise) | APRÈS2 | 296 | 26 | 0 / 0 | 81 / 135 | 162 | 52 | 1 | 190 / 50 |
+
+### Contrôle et limites
+
+- Les parties AVANT et APRÈS ont été rejouées : résultats identiques à la première mesure (220 lignes saison, 0 différence).
+- Sonde et compteurs ajoutés dans des copies temporaires, hors dépôt.
+- Non mesuré : ressenti d'un vrai joueur ; part des éléments usés qui cassent dès la course suivante ; effet à long terme d'un budget pièces négatif.
+
+### Pistes (propositions, rien n'est décidé)
+
+- Présenter au porteur la contrepartie : « un moteur gratuit me dérange » ; ici le moteur n'est pas gratuit (la dépense est comptée), mais il est pris sur un budget déjà vide, bien plus souvent qu'avant.
+- Si cela gêne : retenir ce dépassement sur le budget pièces de la saison suivante, ou que l'IA garde une réserve plus grande (`reserveIAMEUR`). Ni l'un ni l'autre n'est mesuré.

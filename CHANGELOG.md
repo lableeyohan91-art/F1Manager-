@@ -2387,5 +2387,5 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### À savoir
 - Les nouvelles cartes ne changent rien à la simulation : même monde, au bit près, aux mêmes graines.
-- Mesure des casses (16 parties de 10 saisons) : pas de changement des dynasties ni des indicateurs généraux. Rapport : docs/rapports/d350-352/rapport.md.
+- Mesure des casses (16 parties de 10 saisons) : pas de changement net des dynasties ni des indicateurs généraux. Contrepartie de D-352 (8 parties de 10 saisons) : faute de budget après une casse, on achète maintenant un neuf plus d'une fois sur deux. Les écuries qui finissent la saison avec un budget pièces négatif passent de 13 % à 48 % (dépassement moyen d'environ 0,5 M€ par écurie et par saison). Le plafond de dépenses n'est presque pas touché (4 puis 5 dépassements sur 800 saisons-écuries). Rapport : docs/rapports/d350-352/rapport.md.
 - Pas de changement de format de sauvegarde.
