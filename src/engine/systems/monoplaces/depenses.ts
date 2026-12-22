@@ -5,13 +5,19 @@ import { TABLES, type Ecurie, type Finances } from '../../model/types';
 import { totalPlafonne } from '../../model/finances';
 import { MARGE_SECURITE_PLAFOND, PERIODES_PAR_AN } from '../../balance/finances';
 import { FABRICATION, PAQUETS, PIECES, RESERVE_CASSES } from '../../balance/monoplaces';
-import { depensesFixes } from '../economie/index';
+import { depensesFixes, plafond } from '../economie/index';
+import { BUDGET_JOUEUR } from '../../balance/joueur';
 import { programmes } from '../technique/acces';
 
 const r2 = (x: number) => Math.round(x * 100) / 100;
 const financesDe = (m: Monde, id: string) => (Object.values(table(m, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === id);
 
 /** Dépenses techniques de l'année (créées au besoin). */
+/** Lecture seule : dépenses de projets déjà engagées cette année (0 si l'année n'a pas encore d'écriture). */
+function projetsEngages(fi: Finances, annee: number): number {
+  return fi.depensesTechniques?.annee === annee ? fi.depensesTechniques.projetsMEUR : 0;
+}
+
 function depenses(fi: Finances, annee: number): NonNullable<Finances['depensesTechniques']> {
   if (!fi.depensesTechniques || fi.depensesTechniques.annee !== annee) fi.depensesTechniques = { annee, projetsMEUR: 0, aPayerMEUR: fi.depensesTechniques?.aPayerMEUR ?? 0 };
   return fi.depensesTechniques;
@@ -74,7 +80,7 @@ export function enveloppeRestante(monde: Monde, idEcurie: string): number {
 export function detailBudgetPieces(monde: Monde, idEcurie: string): { libre: number; reserve: number; reserveChoisie: number; limiteParPlafond: boolean } {
   const fi = financesDe(monde, idEcurie);
   const totale = enveloppeTotale(monde, idEcurie);
-  const sansPlafond = fi ? utileDeLAnnee(monde, idEcurie, fi) * (1 - programmes(monde, idEcurie).filter((p) => p.statut === 'actif').reduce((a, p) => a + p.part, 0)) - depenses(fi, monde.date.annee).projetsMEUR : totale;
+  const sansPlafond = fi ? utileDeLAnnee(monde, idEcurie, fi) * (1 - programmes(monde, idEcurie).filter((p) => p.statut === 'actif').reduce((a, p) => a + p.part, 0)) - projetsEngages(fi, monde.date.annee) : totale;
   return { libre: r2(enveloppeRestante(monde, idEcurie)), reserve: reserveCassesRestante(monde, idEcurie), reserveChoisie: reserveCasses(monde, idEcurie), limiteParPlafond: totale < sansPlafond - 0.005 };
 }
 
@@ -86,12 +92,24 @@ export function detailBudgetPieces(monde: Monde, idEcurie: string): { libre: num
  * assuré par le calcul exact de la place restante (`enveloppeTotale`).
  */
 function utileDeLAnnee(monde: Monde, idEcurie: string, fi: Finances): number {
+  const maintenant = budgetDeveloppementUtile(monde, idEcurie);
+  // Audit des lots autonomes (22/12, point 10) : lecture seule. Le budget retenu n'est plus écrit à chaque lecture (un écran ouvert au
+  // bon moment pouvait le relever pour toute l'année) mais une fois par semaine par le moteur (`noterBudgetsUtiles`).
+  const retenu = fi.depensesTechniques?.annee === monde.date.annee ? fi.depensesTechniques.utileMEUR : undefined;
+  return retenu === undefined ? maintenant : Math.max(maintenant, Math.min(fi.budget.developpementMEUR, retenu));
+}
+
+/**
+ * D-277 / audit v1.74 (3a) : relevé du budget de développement utile retenu pour l'année, fait par le moteur au début de chaque semaine
+ * (et après une commande de budget) pour chaque écurie : il suit les hausses (budget fixé en semaine 2, budget relevé en cours d'année) et
+ * ne baisse que par une décision explicite.
+ */
+export function noterBudgetUtile(monde: Monde, idEcurie: string): void {
+  const fi = financesDe(monde, idEcurie);
+  if (!fi) return;
   const d = depenses(fi, monde.date.annee);
   const maintenant = budgetDeveloppementUtile(monde, idEcurie);
-  // Audit v1.74 (3a) : le budget retenu suit aussi les hausses (budget de l'année fixé en semaine 2, budget relevé en cours d'année) ;
-  // avant, seule la valeur de la semaine 1 était protégée, et une hausse déjà dépensée pouvait être reprise en fin d'année.
   if (d.utileMEUR === undefined || maintenant > d.utileMEUR) d.utileMEUR = r2(maintenant);
-  return Math.max(maintenant, Math.min(fi.budget.developpementMEUR, d.utileMEUR));
 }
 
 /** D-351 : part du budget de développement qui va aux pièces cette année (1 − part de la recherche en cours). */
@@ -108,7 +126,7 @@ function enveloppeTotale(monde: Monde, idEcurie: string): number {
   if (fi.budget.annee !== monde.date.annee) return 0;
   const recherche = programmes(monde, idEcurie).filter((p) => p.statut === 'actif').reduce((a, p) => a + p.part, 0);
   const utile = utileDeLAnnee(monde, idEcurie, fi);
-  const budget = utile * (1 - recherche) - depenses(fi, monde.date.annee).projetsMEUR;
+  const budget = utile * (1 - recherche) - projetsEngages(fi, monde.date.annee);
   // Place réellement restante sous le plafond visé : déjà payé cette année + frais plafonnés des périodes restantes (au niveau actuel,
   // embauches de l'année comprises) + recherche + dépenses engagées non encore payées. Sans cette borne, une écurie qui consomme toute son
   // enveloppe dépasse le plafond quand ses frais fixes ont augmenté depuis le budget (test « aucun dépassement involontaire »).
@@ -133,3 +151,8 @@ export function depenser(monde: Monde, idEcurie: string, montant: number): void 
   d.aPayerMEUR = r2(d.aPayerMEUR + montant);
 }
 
+
+/** Budget de développement maximal qu'un team principal peut fixer (M€ par an) : part du plafond de dépenses (`BUDGET_JOUEUR`). */
+export function budgetMaxDeveloppement(monde: Monde): number {
+  return Math.round(plafond(monde) * BUDGET_JOUEUR.maxEnPartDuPlafond * 10) / 10;
+}

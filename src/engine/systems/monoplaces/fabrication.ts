@@ -13,7 +13,7 @@ import { idsTries, table, type Entite, type Monde } from '../../core/monde';
 import { tirageLocal } from '../../core/moteur';
 import { rangSemaine } from '../../core/calendrier';
 import { TABLES, type Departement, type Ecurie, type Fabrication, type Finances, type GrandPrix, type PieceVoiture, type Personne } from '../../model/types';
-import { depenser, detailBudgetPieces, enveloppeRestante, partBudgetPieces, reserveCasses, reserveCassesRestante, utiliserReserveCasses } from './depenses';
+import { budgetMaxDeveloppement, depenser, enveloppeRestante, reserveCasses, reserveCassesRestante, utiliserReserveCasses } from './depenses';
 import { evoluerFatigue } from './fatigue';
 import { noterFabrication, suiviDeveloppement, voitureDe } from './suivi-developpement';
 import { invaliderVoitures, parametresVoiture, piecesInstallees } from './physique';
@@ -92,16 +92,28 @@ export function budgetFabrication(monde: Monde, idEcurie: string, type: TypePiec
 
 /**
  * D-351 (audit v1.99.15 point 3b) : ce que le joueur peut faire quand le budget ne couvre pas une fabrication. Le budget de développement
- * se relève à tout moment (D-166) : on indique la hausse nécessaire (le manque, divisé par la part du budget qui va aux pièces, hors
- * recherche), sauf quand la place sous le plafond de dépenses limite déjà le budget de pièces (une hausse ne servirait à rien).
- * Texte seulement : rien ne change dans la simulation.
+ * se relève à tout moment (D-166), jusqu'à `budgetMax` (M€, celui de la commande `budget.developpement`). Correction de l'audit des lots
+ * autonomes (22/12, point 1) : la hausse annoncée est maintenant celle qui suffit vraiment, trouvée en essayant les montants (au dixième
+ * de M€) avec le calcul exact du budget de pièces, place sous le plafond comprise ; si même le budget maximal ne suffit pas, le texte dit
+ * que le plafond bloque. Avant : manque ÷ part des pièces, souvent trop faible (le budget utile est borné par la place sous le plafond).
+ * Le budget est modifié le temps du calcul puis remis à l'identique. Texte seulement : rien ne change dans la simulation.
  */
-export function conseilBudgetFabrication(monde: Monde, idEcurie: string, type: TypePiece, quantite: number, approche: ApprocheFabrication): string {
-  const manque = devisFabrication(monde, idEcurie, type, quantite, approche).coutMEUR - budgetFabrication(monde, idEcurie, type, quantite, approche);
-  if (manque <= 0) return '';
-  if (detailBudgetPieces(monde, idEcurie).limiteParPlafond) return 'Le plafond de dépenses est atteint : pas de nouvel exemplaire avant la saison prochaine, sauf à monter une pièce de réserve.';
-  const hausse = Math.ceil((manque / Math.max(partBudgetPieces(monde, idEcurie), 0.01)) * 10) / 10;
-  return `Relevez le budget de développement d’environ ${hausse.toFixed(1).replace('.', ',')} M€ (Finances) pour la lancer.`;
+export function conseilBudgetFabrication(monde: Monde, idEcurie: string, type: TypePiece, quantite: number, approche: ApprocheFabrication, budgetMax = budgetMaxDeveloppement(monde)): string {
+  const cout = devisFabrication(monde, idEcurie, type, quantite, approche).coutMEUR;
+  if (cout - budgetFabrication(monde, idEcurie, type, quantite, approche) <= 1e-9) return '';
+  const fi = (Object.values(table(monde, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === idEcurie);
+  const bloque = 'Même en relevant le budget de développement, la place sous le plafond de dépenses ne suffit pas : pas de nouvel exemplaire avant la saison prochaine, sauf à monter une pièce de réserve.';
+  if (!fi) return bloque;
+  const avant = fi.budget.developpementMEUR;
+  const couvre = (dixiemes: number) => {
+    fi.budget.developpementMEUR = Math.round(avant * 10 + dixiemes) / 10;
+    try { return budgetFabrication(monde, idEcurie, type, quantite, approche) >= cout - 1e-9; } finally { fi.budget.developpementMEUR = avant; }
+  };
+  const max = Math.floor((budgetMax - avant) * 10 + 1e-9);
+  if (max <= 0 || !couvre(max)) return bloque;
+  let bas = 0, haut = max; // couvre(haut) vrai, couvre(bas) faux
+  while (haut - bas > 1) { const mil = (bas + haut) >> 1; if (couvre(mil)) haut = mil; else bas = mil; }
+  return `Relevez le budget de développement d’au moins ${(haut / 10).toFixed(1).replace('.', ',')} M€ (Finances) pour la lancer.`;
 }
 
 /** Lance une fabrication : coût payé au lancement (tous les exemplaires). */

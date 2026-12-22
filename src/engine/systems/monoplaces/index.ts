@@ -26,12 +26,15 @@ import { numeroVoiture } from '../saison/performance';
 import { facteurAbandon } from '../economie/capacites';
 import { table } from '../../core/monde';
 import { TABLES, type Personne } from '../../model/types';
+import { noterBudgetUtile } from './depenses';
 import { appliquerCasses, avancerFabrications, commandeLancerFabrication, commandeMonterPiece, commandeReserveCasses, decisionsFabrication } from './fabrication';
 
 /** Chaque semaine : avancement des projets (conception, fabrication, installation), puis décisions de l'IA et des DT délégués. */
 export const systemeMonoplaces: Systeme = {
   nom: 'monoplaces.conception',
   executer({ monde, commanderIA }) {
+    // Audit des lots autonomes (22/12) : relevé hebdomadaire du budget utile retenu (les lectures ne l'écrivent plus).
+    for (const id of Object.keys(table(monde, TABLES.ecuries)).sort()) noterBudgetUtile(monde, id);
     avancerProjetsConception(monde);
     appliquerCasses(monde);
     avancerFabrications(monde);

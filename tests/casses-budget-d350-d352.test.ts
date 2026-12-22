@@ -53,10 +53,37 @@ describe('Casses et budget (D-350 à D-352)', () => {
     depenser(m, ID, total(m));
     const motif = motifRefusFabrication(m, tp.id, { ecurie: ID, piece: p.id, quantite: 1, approche: 'normale' })!;
     expect(motif).toMatch(/ne couvre pas/);
-    expect(motif).toMatch(/Relevez le budget de développement d’environ \d+,\d M€|plafond de dépenses est atteint/);
+    expect(motif).toMatch(/Relevez le budget de développement d’au moins \d+,\d M€|la place sous le plafond de dépenses ne suffit pas/);
     p.abimeeSur = [1];
     expect(conseilBudgetFabrication(m, ID, 'aileron_avant', 1, 'normale')).not.toBe('');
   });
+
+  it('D-351 (audit 22/12) : la hausse conseillée, appliquée par la commande, débloque vraiment la fabrication ; sinon le plafond est cité', () => {
+    let debloques = 0, bloques = 0;
+    for (const id of ['eq_williams', 'eq_haas', 'eq_mclaren', 'eq_alpine']) {
+      const m = sc.creerMonde(11), moteur = sc.creerMoteur();
+      const e = table(m, TABLES.ecuries)[id] as unknown as Ecurie;
+      e.pilotee = true; e.delegationRecherche = false;
+      moteur.avancer(m, 8);
+      const tp = teamPrincipal(m, id)!;
+      const p = piecesInstallees(m, id, 1).find((x) => x.type === 'aileron_avant')!;
+      p.stock = 0;
+      depenser(m, id, enveloppeRestante(m, id) + reserveCassesRestante(m, id));
+      const avant = JSON.stringify(m);
+      const c = conseilBudgetFabrication(m, id, 'aileron_avant', 2, 'normale');
+      expect(JSON.stringify(m)).toBe(avant);
+      const h = /d’au moins (\d+),(\d) M€/.exec(c);
+      if (!h) { expect(c).toMatch(/plafond de dépenses ne suffit pas/); bloques++; continue; }
+      const fi = (Object.values(table(m, TABLES.finances)) as unknown as { ecurie: string; budget: { developpementMEUR: number } }[]).find((f) => f.ecurie === id)!;
+      const r = moteur.commandes.executer(m, { type: 'budget.developpement', auteur: tp.id, source: 'exterieur', parametres: { ecurie: id, montant: fi.budget.developpementMEUR + Number(`${h[1]}.${h[2]}`) } });
+      expect(r.ok).toBe(true);
+      expect(motifRefusFabrication(m, tp.id, { ecurie: id, piece: p.id, quantite: 2, approche: 'normale' })).toBeNull();
+      debloques++;
+    }
+    expect(debloques + bloques).toBe(4);
+    expect(debloques).toBeGreaterThanOrEqual(1);
+    expect(bloques).toBeGreaterThanOrEqual(1);
+  }, 120_000);
 
   it('D-352 : boîte cassée, aucun ancien en bon état, budget vide : le joueur remonte la moins usée, sans payer de neuve', () => {
     const { m, tp } = partie(8);

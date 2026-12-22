@@ -14,7 +14,7 @@ import { conseilMoteur, etatPreparationMoteur, generationAnnoncee, motoristeDeUs
 import { architectureConseillee } from '../monoplaces/architecture';
 import { CHANGEMENT_ARCHITECTURE, GENERATIONS_MOTEUR } from '../../balance/monoplaces';
 import { besoinMecaFinSaison, penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
-import { enveloppeRestante } from '../monoplaces/depenses';
+import { budgetMaxDeveloppement, enveloppeRestante } from '../monoplaces/depenses';
 import { conseilBudgetFabrication, gainSurVoiture } from '../monoplaces/fabrication';
 import { MECANIQUE, TYPES_MECA } from '../../balance/monoplaces';
 import { PIECES, type TypePiece } from '../../balance/monoplaces';
@@ -248,7 +248,7 @@ function reprendreDossiers(monde: Monde, e: Ecurie, domaine: 'pilotes' | 'person
 
 /** Borne haute du budget de développement que le joueur peut fixer (M€). */
 export function budgetMaxJoueur(monde: Monde): number {
-  return r1(plafond(monde) * BUDGET_JOUEUR.maxEnPartDuPlafond);
+  return budgetMaxDeveloppement(monde);
 }
 
 export const commandeBudgetDeveloppement: DefinitionCommande = {
