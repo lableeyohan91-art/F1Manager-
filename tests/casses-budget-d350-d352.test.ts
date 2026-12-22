@@ -73,6 +73,19 @@ describe('Casses et budget (D-350 à D-352)', () => {
     expect(v.elements['boite']!.length).toBe(q);
   });
 
+  it('D-352 : budget vide mais l’usé ne tient pas une course : un neuf est acheté', () => {
+    const { m, tp } = partie(8);
+    const v = lireMeca(m, ecurie(m), 1)!;
+    const q = MECANIQUE.types.boite.quota;
+    const presqueMorte = (MECANIQUE.coursesMinUse / MECANIQUE.types.boite.vieGP) * 0.5;
+    v.elements['boite'] = Array.from({ length: q }, (_, i) => (i === 1 ? presqueMorte : 0));
+    v.monte['boite'] = 0;
+    depenser(m, ID, enveloppeRestante(m, ID) + 1);
+    decisionsMecanique(m, () => false, () => tp.id, () => undefined);
+    expect(v.elements['boite']!.length).toBe(q + 1);
+    expect(v.monte['boite']).toBe(q);
+  });
+
   it('D-352 : avec du budget, le joueur reçoit toujours un élément neuf ; sans aucun élément en état, un neuf quand même', () => {
     const a = partie(8);
     const va = lireMeca(a.m, ecurie(a.m), 1)!;

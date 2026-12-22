@@ -202,15 +202,16 @@ export function decisionsMecanique(monde: Monde, delegue: (e: Ecurie) => boolean
         if (vie > 0 && !(ia && vie < MECANIQUE.seuilIA)) continue;
         const ancien = meilleurAncien(v, t);
         // Un élément hors quota n'est acheté que si le budget pièces le permet : sinon on roule avec l'usé ; après une casse, on remonte
-        // le moins usé des anciens éléments (s'il en reste un en état), pour ne pas dépasser le plafond. D-352 (porteur 22/12 : « au pire
+        // le moins usé des anciens éléments s'il tient encore au moins une course (`coursesMinUse`), pour ne pas dépasser le plafond. D-352 (porteur 22/12 : « au pire
         // tu fais 2 courses avec un moteur usé ») : même règle pour le joueur et l'IA ; avant, le joueur recevait d'office un neuf payé
-        // même budget vide. Le neuf reste obligatoire (payé même sans budget) quand il ne reste aucun élément en état : on ne court pas
+        // même budget vide. Le neuf reste obligatoire (payé même sans budget) quand il ne reste aucun élément qui tienne une course : on ne court pas
         // sans moteur.
         const sansArgent = v.elements[t]!.length >= MECANIQUE.types[t].quota && enveloppeRestante(monde, e.id) < MECANIQUE.types[t].prixMEUR;
         let unite: number | null = ancien;
         if (unite === null && sansArgent) {
           if (vie > 0) continue;
-          v.elements[t]!.forEach((x, i) => { if (i !== v.monte[t] && x > 0 && (unite === null || x > v.elements[t]![unite]!)) unite = i; });
+          const vieMin = MECANIQUE.coursesMinUse / MECANIQUE.types[t].vieGP; // D-352 : l'usé doit tenir au moins une course
+          v.elements[t]!.forEach((x, i) => { if (i !== v.monte[t] && x >= vieMin && (unite === null || x > v.elements[t]![unite]!)) unite = i; });
         }
         if (vie <= 0 && !ia) {
           // Élément cassé chez le joueur : remplacement d'office, annoncé par un événement.

@@ -578,6 +578,12 @@ export const MECANIQUE = {
   circuitMin: 0.8, circuitParPoint: 0.1, ecartEcurie: 0.08, niveauReference: 15.5, niveauEtendue: 3.5,
   seuilPerte: 0.4, seuilRisque: 0.2, panneBase: 0.004, panneUsure: 0.12, partResiduelle: 0.7,
   penalitePremiere: 10, penaliteSuivante: 5, seuilIA: 0.2, vieRemontable: 0.4, voitures: 2,
+  /**
+   * D-352 (porteur 22/12 : « usé seulement s'il tient 1 course ») : faute de budget, un ancien élément très usé (sous `vieRemontable`)
+   * n'est remonté que s'il lui reste au moins ce nombre de Grands Prix de vie moyenne (vie ≥ coursesMinUse / vieGP) ; sinon, un neuf
+   * est acheté même budget vide (dépense comptée sous le plafond). Unité : Grands Prix. Joueur et IA. PROVISOIRE (D-120).
+   */
+  coursesMinUse: 1,
   /** Budget pièces que l'IA garde pour les éléments hors quota (M€), pour ne pas dépasser le plafond en fin de saison. */
   reserveIAMEUR: 4,
 } as const;
