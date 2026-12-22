@@ -289,3 +289,5 @@ body:has(.visite-pause) .fenetre-rapport { max-height: calc(100dvh - var(--visit
 .duel-barre span { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; }
 .duel-barre small { font-size: 10px; opacity: .7; }
 .duel-plus { background: var(--bon); } .duel-moins { background: var(--mauvais); }
+/* Lot 5 (D-356) : débrief du directeur sportif. */
+.liste-debrief { margin: 0; padding-left: 1.1rem; display: grid; gap: .3rem; }

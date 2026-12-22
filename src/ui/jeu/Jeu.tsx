@@ -3,7 +3,7 @@
  * Le diagnostic est accessible à l'adresse #diagnostic en développement seulement (D-271).
  */
 import { VERSION } from '../version';
-import { CarteAttentes, CarteDuel } from './Attentes';
+import { CarteAttentes, CarteDebrief, CarteDuel } from './Attentes';
 import { dateCourse, dateJeu } from './dates';
 import { BulleReponse, Visite, type EtatVisite } from './Visite';
 import { useTelephone } from '../affichage';
@@ -707,6 +707,7 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
     <div class="tel-deux-colonnes tel-accueil">
       <div class="tel-liste">
         {blocPodium}
+        <CarteDebrief m={m} ecurie={e.id} />
         <CarteOffresManager partie={partie} rafraichir={nav.rafraichir} />
         {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
         {blocDecisions}
@@ -725,6 +726,7 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
   return (
     <>
       {blocPodium}
+      <CarteDebrief m={m} ecurie={e.id} />
       <CarteOffresManager partie={partie} rafraichir={nav.rafraichir} />
       {saisonFinie !== null && <CarteBilan m={m} annee={saisonFinie} ecurie={e} />}
       {blocChiffres}

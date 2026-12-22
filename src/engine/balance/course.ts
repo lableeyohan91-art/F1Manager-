@@ -667,3 +667,13 @@ export const METEO_PISTE = {
    * éclaircie de 8 à 20 tours avant la seconde averse (avant : 3 à 10), seconde averse de 8 à 20 tours (avant : 4 à 12). PROVISOIRE. */
   intervalleSeconde: [8, 20] as const, dureeSeconde: [8, 20] as const, intensiteDefaut: 0.8,
 };
+
+/**
+ * Lot 5 du mode autonome (D-356) — débrief du directeur sportif après la course (texte seulement, aucun effet sur la simulation).
+ * Seuils au-delà desquels un fait est jugé assez important pour être mentionné. PROVISOIRE (D-120).
+ * - `reglagePct`, `usureMecaPct` : perte due au réglage des essais libres, ou à l'usure mécanique, en % du temps au tour ;
+ * - `ecartPlacesVoiture` : écart (en places) entre l'arrivée et le rang de la voiture sur ce circuit pour parler d'une course au-dessus
+ *   ou en dessous de ce que permettait la voiture ;
+ * - `semainesAffichage` : nombre de semaines après la course pendant lesquelles le débrief reste à l'accueil.
+ */
+export const DEBRIEF = { reglagePct: 0.1, usureMecaPct: 0.1, ecartPlacesVoiture: 2, semainesAffichage: 2 } as const;
