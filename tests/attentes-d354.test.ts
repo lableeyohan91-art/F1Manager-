@@ -29,3 +29,31 @@ describe('D-354 — attentes de la saison', () => {
     expect(b.enjeu).toMatch(/renvoi/);
   }, 120_000);
 });
+
+describe('D-354 — textes fidèles aux règles (audit du 22/12)', () => {
+  it('propriétaire « au moins une place de mieux », avertissement pour la saison suivante, seuils jamais au-delà du nombre d’écuries', () => {
+    const m = sc.creerMonde(3), mo = sc.creerMoteur();
+    mo.avancer(m, 54);
+    const n = Object.values(table(m, TABLES.ecuries)).filter((x) => (x as unknown as Ecurie).statut === 'active').length;
+    for (const id of Object.keys(table(m, TABLES.ecuries))) {
+      const a = attentesSaison(m, id);
+      const p = a.find((x) => x.source === 'proprietaire');
+      if (p) { expect(p.raison).toMatch(/Au moins une place de mieux/); expect(p.raison).not.toMatch(/jamais au-delà/); }
+      const c = a.find((x) => x.source === 'conseil')!;
+      for (const k of c.raison.matchAll(/finir (\d+)e ou plus bas/g)) expect(Number(k[1])).toBeLessThanOrEqual(n);
+    }
+    // Avertissement daté de la saison suivante (rachat en cours d'année) : la carte le montre, pas « pas de menace ».
+    const id = 'eq_haas';
+    const e = table(m, TABLES.ecuries)[id] as unknown as Ecurie;
+    e.avertissementConseil = { annee: m.date.annee + 1, objectif: 7, personne: teamPrincipal(m, id)!.id };
+    const c = attentesSaison(m, id).find((x) => x.source === 'conseil')!;
+    expect(c.grave).toBe(true);
+    expect(c.annee).toBe(m.date.annee + 1);
+    expect(c.etat).toBeUndefined();
+    expect(c.enjeu).toMatch(new RegExp(`saison ${m.date.annee + 1}`));
+    // « Viser le titre » en conférence relève l'exigence du conseil, comme au jugement.
+    delete e.avertissementConseil;
+    e.objectifAnnonce = { annee: m.date.annee, niveau: 'titre' };
+    expect(attentesSaison(m, id).find((x) => x.source === 'conseil')!.raison).toMatch(/viser le titre/);
+  }, 120_000);
+});

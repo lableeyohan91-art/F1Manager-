@@ -41,7 +41,7 @@ export function debriefCourse(monde: Monde, gp: GrandPrix, idEcurie: string): De
     if (x?.erreurs) morceaux.push(`${x.erreurs} petite${x.erreurs > 1 ? 's' : ''} erreur${x.erreurs > 1 ? 's' : ''}`);
     phrases.push(`${n} ${morceaux.join(', ')}.`);
     if ((x?.penaliteGrille ?? 0) > 0) phrases.push(`${n} partait avec ${x!.penaliteGrille} place${x!.penaliteGrille! > 1 ? 's' : ''} de pénalité (élément neuf hors quota).`);
-    if ((x?.reglage ?? 0) >= DEBRIEF.reglagePct) phrases.push(`Le réglage trouvé aux essais libres a coûté à ${n} environ ${x!.reglage!.toFixed(2).replace('.', ',')} % au tour : un ingénieur de piste plus solide, ou une meilleure synergie avec lui, réduirait cette perte.`);
+    if ((x?.reglage ?? 0) >= DEBRIEF.reglagePct) phrases.push(`Le réglage trouvé aux essais libres a coûté à ${n} environ ${x!.reglage!.toFixed(2).replace('.', ',')} % au tour : plus de séances « réglages » aux essais libres (fiche du pilote, Équipe), ou un ingénieur de piste plus solide, réduiraient cette perte.`);
     if ((x?.usureMeca ?? 0) >= DEBRIEF.usureMecaPct) phrases.push(`L’usure mécanique a coûté à ${n} environ ${x!.usureMeca!.toFixed(2).replace('.', ',')} % au tour.`);
   }
   return { ...(ds ? { auteur: `${ds.prenom} ${ds.nom}` } : {}), gp: gp.id, circuit: gp.circuit, manche: gp.manche, phrases };

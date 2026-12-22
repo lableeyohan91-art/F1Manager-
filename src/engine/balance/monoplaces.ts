@@ -659,5 +659,8 @@ export const PROFIL_MOTEUR = {
 /**
  * Lot 3 du mode autonome (D-359) — rendement constaté des projets : gain estimé à la fin de la conception rapporté au gain annoncé au
  * lancement, par pôle, sur les `piecesMax` dernières pièces conçues (et affiché à partir de `piecesMin`). Unité : pièces. Affichage seulement.
+ * Ne comptent que les projets annoncés à au moins `gainAnnonceMin` points d'efficacité (en dessous, le rapport n'a pas de sens : sonde du
+ * 22/12, médiane des annonces 0,6 point, un projet sur cinq sous 0,3), conçus dans la saison et sous le règlement de leur lancement.
+ * `affichageMax` : rapport au-delà duquel l'écran dit « plus de N % ». PROVISOIRE.
  */
-export const RENDEMENT_CONSTATE = { piecesMin: 3, piecesMax: 10 } as const;
+export const RENDEMENT_CONSTATE = { piecesMin: 3, piecesMax: 10, gainAnnonceMin: 0.3, affichageMax: 2 } as const;

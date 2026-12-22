@@ -680,3 +680,6 @@ export const DEBRIEF = { reglagePct: 0.1, usureMecaPct: 0.1, ecartPlacesVoiture:
 
 /** Lot 5 (D-358) — bulletin de mi-saison : affiché pendant `semainesAffichage` semaines après la course qui passe la moitié du calendrier. */
 export const BULLETIN_MI_SAISON = { semainesAffichage: 3 } as const;
+
+/** Lot 5 (D-355) — rival au championnat : nombre de manches montrées dans l'évolution de l'écart (affichage). Unité : Grands Prix. */
+export const RIVAL_HISTORIQUE = 6;

@@ -51,7 +51,9 @@ export function bilanSaison(m: Monde, annee: number, id: string): BilanSaison | 
   return {
     annee, rang, points: s.constructeurs[rang - 1]?.points ?? 0, nEcuries: s.constructeurs.length,
     objectif, objectifAtteint: objectif !== null && rang > 0 ? rang <= objectif : null,
-    president: (() => { const pl = fi?.planPresident?.paliers.find((x) => x.annee === annee && x.resultat); return pl ? { place: pl.place, atteint: pl.resultat === 'atteint', prime: !!pl.prime } : null; })(),
+    // Audit des lots (22/12, point 11) : lu dans l'événement de jugement (semaine 1 de la saison suivante), car le plan est remplacé dès que
+    // son dernier palier est jugé.
+    president: (() => { const x = de('president.palier', annee + 1)[0]; return x ? { place: Number(x.contexte['objectif']), atteint: !!x.contexte['atteint'], prime: !!x.contexte['prime'] } : null; })(),
     voiture: s.indiceDebut[id] !== undefined && s.indiceFin[id] !== undefined ? { debut: rangDans(s.indiceDebut, id), fin: rangDans(s.indiceFin, id) } : null,
     pieces: de('conception.terminee').filter((x) => x.contexte['installee']).length, piecesRatees: de('conception.echec').length,
     sponsorsSignes: de('sponsor.offre_signee').length,

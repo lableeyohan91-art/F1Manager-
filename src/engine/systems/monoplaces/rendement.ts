@@ -12,8 +12,13 @@ export interface RendementConstate { pieces: number; /** gain estimé / gain ann
 
 export function rendementConstate(monde: Monde, idEcurie: string, pole: 'aero' | 'conception'): RendementConstate | null {
   const ps = (Object.values(table(monde, TABLES.pieces)) as unknown as PieceVoiture[])
-    .filter((x) => x.ecurie === idEcurie && x.annonceLancement && x.estimee !== undefined && PIECES[x.type as TypePiece]?.pole === pole && x.annonceLancement.attendue > x.annonceLancement.base)
-    .sort((a, b) => b.saison - a.saison || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
+    .filter((x) => {
+      const a = x.annonceLancement;
+      return x.ecurie === idEcurie && !!a && x.estimee !== undefined && PIECES[x.type as TypePiece]?.pole === pole
+        && a.attendue - a.base >= RENDEMENT_CONSTATE.gainAnnonceMin && x.saison === a.annee && (!a.reglement || x.reglement === a.reglement);
+    })
+    // Les plus récentes d'abord : date de lancement (année, semaine), puis identifiant pour départager.
+    .sort((a, b) => b.annonceLancement!.annee - a.annonceLancement!.annee || b.annonceLancement!.semaine - a.annonceLancement!.semaine || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
     .slice(0, RENDEMENT_CONSTATE.piecesMax);
   if (ps.length < RENDEMENT_CONSTATE.piecesMin) return null;
   const annonce = ps.reduce((s, x) => s + (x.annonceLancement!.attendue - x.annonceLancement!.base), 0);

@@ -2,10 +2,12 @@
  * Lot 1 du mode autonome (D-354) — carte « Ce qu'on attend de vous » : conseil, propriétaire et président réunis, avec l'enjeu et la
  * raison de chaque cible (audit du testeur v1.99.15, § 5 : deux objectifs semblaient se contredire). Affichage seulement.
  */
-import { attentesSaison, bulletinMiSaison, rangConstructeursActuel, debriefRecent, duelChampionnat, type Monde } from '../../engine';
+import { attentesSaison, bulletinMiSaison, rangConstructeursActuel, rangTexte, debriefRecent, duelChampionnat, type Monde } from '../../engine';
 import { nom, nomCircuit, nomEcurie, personne } from './partie';
 
 const lib = (p: number) => (p === 1 ? 'le titre' : `${p}e ou mieux`);
+/** Rang au féminin (place, voiture) : « 1re », « 2e ». */
+const rangF = (p: number) => `${p}${p === 1 ? 're' : 'e'}`;
 
 export function CarteAttentes({ m, ecurie }: { m: Monde; ecurie: string }) {
   const liste = attentesSaison(m, ecurie);
@@ -16,7 +18,7 @@ export function CarteAttentes({ m, ecurie }: { m: Monde; ecurie: string }) {
   const note = [
     'Seul le conseil peut vous renvoyer.',
     sources.has('sponsor') ? 'Le sponsor titre ne juge que ses clauses ; il peut partir, pas vous renvoyer.' : '',
-    sources.size > 1 ? `Les cibles diffèrent parce qu’elles ne partent pas du même point : ${[sources.has('proprietaire') && 'votre dernier classement pour le propriétaire', sources.has('president') && 'vos moyens à votre arrivée pour le président', 'vos moyens actuels pour le conseil'].filter(Boolean).join(', ')}.` : '',
+    sources.size > 1 ? `Les cibles diffèrent parce qu’elles ne partent pas du même point : ${[sources.has('proprietaire') && 'votre dernier classement pour le propriétaire', sources.has('president') && 'les moyens au début de son plan pour le président', 'les moyens hérités à votre arrivée pour le conseil'].filter(Boolean).join(', ')}.` : '',
   ].join(' ');
   return (
     <div class="carte pleine attentes">
@@ -26,7 +28,7 @@ export function CarteAttentes({ m, ecurie }: { m: Monde; ecurie: string }) {
           <li key={a.source} class={a.grave ? 'attente-grave' : ''}>
             <strong>{a.qui}</strong>
             {a.place ? <> : {lib(a.place)} en {a.annee}</> : a.source === 'sponsor' ? <> : objectifs de course (voir les enjeux)</> : <> : pas d’exigence cette saison</>}
-            {a.etat && <span class={`petit ${a.etat === 'atteint' ? 'note-bon' : 'note-mauvais'}`}> · {a.etat === 'atteint' ? 'en bonne voie' : 'en retard'}{rang ? ` (actuellement ${rang}e)` : ''}</span>}
+            {a.etat && <span class={`petit ${a.etat === 'atteint' ? 'note-bon' : 'note-mauvais'}`}> · {a.etat === 'atteint' ? 'en bonne voie' : 'en retard'}{rang ? ` (actuellement ${rangTexte(rang)})` : ''}</span>}
           </li>
         ))}
       </ul>
@@ -54,8 +56,8 @@ export function CarteDuel({ m, ecurie }: { m: Monde; ecurie: string }) {
   const nom = nomEcurie(m, d.rival);
   const max = Math.max(5, ...d.historique.map((h) => Math.abs(h.ecart)));
   const titre = d.ecart === 0
-    ? `${d.rang}e, à égalité de points avec ${nom} (${d.devant ? `${d.rang - 1}e` : `${d.rang + 1}e`})`
-    : d.devant ? `${d.rang}e, à ${pts(d.ecart)} de ${nom} (${d.rang - 1}e)` : `En tête, ${nom} à ${pts(d.ecart)} derrière`;
+    ? `${rangTexte(d.rang)}, à égalité de points avec ${nom} (${rangTexte(d.devant ? d.rang - 1 : d.rang + 1)})`
+    : d.devant ? `${rangTexte(d.rang)}, à ${pts(d.ecart)} de ${nom} (${rangTexte(d.rang - 1)})` : `En tête, ${nom} à ${pts(d.ecart)} derrière`;
   const premier = d.historique[0];
   const tendance = premier && d.historique.length > 1 ? d.ecart - premier.ecart : 0;
   const libelle = `Écart de points avec ${nom} après chaque manche : ${d.historique.map((h) => `manche ${h.manche} ${signe(h.ecart)}`).join(', ')}`;
@@ -101,8 +103,8 @@ export function CarteMiSaison({ m, ecurie }: { m: Monde; ecurie: string }) {
   return (
     <div class="carte pleine mi-saison">
       <h3>Bulletin de mi-saison {b.annee}</h3>
-      <p><strong>{b.rang}e</strong> au championnat constructeurs avec {b.points} points, après {b.manches} courses sur {b.total}.</p>
-      <p>Voiture : <span class={sens}>{b.voiture.debut}e plus rapide au début de saison, {b.voiture.maintenant}e aujourd’hui</span>. Progrès depuis le début de saison {v(b.progres)} points d’indice (moyenne de la grille {v(b.progresGrille)}), {b.rangProgres === 1 ? 'le meilleur de la grille' : `${b.rangProgres}e progrès de la grille`}.</p>
+      <p><strong>{rangTexte(b.rang)}</strong> au championnat constructeurs avec {b.points} points, après {b.manches} courses sur {b.total}.</p>
+      <p>Voiture : <span class={sens}>{b.voiture.debut === 1 ? 'la plus rapide' : `${rangF(b.voiture.debut)} plus rapide`} au début de saison, {b.voiture.maintenant === 1 ? 'la plus rapide' : rangF(b.voiture.maintenant)} aujourd’hui</span>. Progrès depuis le début de saison {v(b.progres)} points d’indice (moyenne de la grille {v(b.progresGrille)}), {b.rangProgres === 1 ? 'le meilleur de la grille' : `${rangTexte(b.rangProgres)} progrès de la grille`}.</p>
       <ul class="liste-debrief">{b.pilotes.map((p) => <li key={p.pilote}>{nom(personne(m, p.pilote))} : {p.points} points{p.meilleur ? `, meilleur résultat ${p.meilleur}${p.meilleur === 1 ? 're' : 'e'} place` : ', aucune arrivée'}</li>)}</ul>
       <p class="muted petit">{b.progres < b.progresGrille ? 'La voiture progresse moins vite que la grille : regardez « Ce que ferait votre directeur technique » (Technique → Projets) et vos recherches.' : 'La voiture progresse au moins aussi vite que la grille.'}</p>
     </div>

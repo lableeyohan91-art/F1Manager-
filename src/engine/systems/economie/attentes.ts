@@ -4,10 +4,11 @@
  * règle n'est changée (D-179, D-215, D-220, D-314 restent telles quelles). Lu par : l'accueil, l'écran Direction et le bilan de saison.
  *
  * Pourquoi les cibles diffèrent (audit du testeur v1.99.15, § 5) : le propriétaire part du rang de la saison précédente (une place de
- * mieux, jamais au-dessus de ce que permettent les moyens), le président fixe trois paliers une fois pour toutes à l'arrivée du team
+ * mieux, davantage si les moyens le permettent), le président fixe trois paliers une fois pour toutes à l'arrivée du team
  * principal, d'après les moyens d'alors, et seul le conseil peut renvoyer, après une saison d'avertissement.
  */
 import { CONSEIL, OBJECTIF_PROPRIETAIRE, PLAN_PRESIDENT, SATISFACTION_SPONSOR } from '../../balance/finances';
+import { CONFERENCES } from '../../balance/medias';
 import { table, type Monde } from '../../core/monde';
 import { TABLES, type ContratSponsoring, type Ecurie, type Finances, type Saison, type Sponsor } from '../../model/types';
 import { rangAttenduMoyens } from './crises';
@@ -56,18 +57,27 @@ export function attentesSaison(monde: Monde, idEcurie: string): Attente[] {
   const attendu = Math.round(rangAttenduMoyens(monde, idEcurie));
   const res: Attente[] = [];
 
-  // Conseil (D-215, D-220) : seul à pouvoir renvoyer, et jamais sans une saison d'avertissement.
+  // Conseil (D-215, D-220) : seul à pouvoir renvoyer, et jamais sans une saison d'avertissement. L'avertissement porte sur la saison
+  // `annee` : donné en semaine 1 de cette saison, ou lors d'un rachat en cours d'année pour la saison suivante (crises.ts) ; jugé en
+  // semaine 1 de la saison d'après.
+  const Y = monde.date.annee;
+  const n = Object.values(table(monde, TABLES.ecuries)).filter((x) => (x as unknown as Ecurie).statut === 'active').length;
   const av = e.avertissementConseil;
-  // L'avertissement est donné en semaine 1 de la saison qu'il juge (`annee`), et jugé en semaine 1 de la suivante.
-  if (av && av.annee === monde.date.annee && av.personne === teamPrincipal(monde, idEcurie)?.id) {
+  // Même exigence que le jugement (`evaluerTeamPrincipal`) : « viser le titre » en conférence la relève pour la saison.
+  const titre = e.objectifAnnonce?.annee === Y && e.objectifAnnonce.niveau === 'titre';
+  const attenduConseil = titre ? Math.min(attendu, CONFERENCES.objectifTitreRangAttendu) : attendu;
+  if (av && (av.annee === Y || av.annee === Y + 1) && av.personne === teamPrincipal(monde, idEcurie)?.id) {
+    const plusTard = av.annee === Y + 1;
     res.push({ source: 'conseil', qui: 'Le conseil', place: av.objectif, annee: av.annee, grave: true, etat: etat(av.objectif, av.annee),
-      enjeu: `Si manqué : renvoi en fin de saison. Si atteint : l'avertissement est levé.`,
-      raison: `Avertissement reçu après des résultats loin de vos moyens (avec vos moyens, on vous attend ${attendu}e).` });
+      enjeu: plusTard ? `Avertissement pour la saison ${av.annee} : si l'objectif est manqué, renvoi à la fin de cette saison-là ; tenu, il est levé.` : `Si manqué : renvoi en fin de saison. Si atteint : l'avertissement est levé.`,
+      raison: plusTard ? `Le nouveau propriétaire veut juger lui-même le team principal sur la saison ${av.annee}.` : `Avertissement reçu après des résultats loin de ce qu'on attend de vos moyens (${rangTexte(attendu)}).` });
   } else {
-    const seuil = Math.min(attendu + CONSEIL.ecartGrave, 99);
+    const g = attenduConseil + CONSEIL.ecartGrave, r = attenduConseil + CONSEIL.ecartRepete;
+    const cas = [g <= n ? `finir ${rangTexte(g)} ou plus bas` : '', r <= n ? `finir ${rangTexte(r)} ou plus bas deux saisons de suite (sauf remontée d'au moins ${CONSEIL.progressionPlaces} places)` : ''].filter(Boolean);
     res.push({ source: 'conseil', qui: 'Le conseil', grave: false,
       enjeu: `Pas de menace cette saison : le conseil ne renvoie qu'après une saison d'avertissement.`,
-      raison: `Il compare vos résultats à vos moyens (avec eux, on vous attend ${attendu}e). Un avertissement devient possible en finissant ${seuil}e ou plus bas, ou ${attendu + CONSEIL.ecartRepete}e ou plus bas deux saisons de suite (sauf progression d'au moins ${CONSEIL.progressionPlaces} places).` });
+      raison: `Il compare vos résultats à ce qu'on attend des moyens hérités à votre arrivée (revus périodiquement) : ${rangTexte(attenduConseil)}${titre ? ` (vous avez annoncé viser le titre)` : ''}. ` +
+        (cas.length ? `Selon sa patience, il peut vous avertir si vous ${cas.join(', ou ')}. Une saison de nouveau règlement ne suffit pas seule.` : `Avec ces moyens, aucun classement ne peut vous valoir un avertissement.`) });
   }
 
   // Propriétaire (D-179, D-215) : objectif annuel ; prime seulement pour une progression, hors haut de grille (dynasties).
@@ -77,18 +87,18 @@ export function attentesSaison(monde: Monde, idEcurie: string): Attente[] {
     res.push({ source: 'proprietaire', qui: 'Le propriétaire', place: o.place, annee: o.annee, grave: false, etat: etat(o.place, o.annee),
       enjeu: prime ? `Si atteint : son apport augmente de ${Math.round(100 * OBJECTIF_PROPRIETAIRE.bonusApport)} % la saison suivante. Si manqué : aucune sanction.`
         : `Pas de prime possible (elle ne récompense qu'une progression hors des ${OBJECTIF_PROPRIETAIRE.placeMinBonus - 1} premières places). Si manqué : aucune sanction.`,
-      raison: o.depart ? `Une place de mieux que la saison dernière (${o.depart}e), jamais au-delà de ce que permettent vos moyens (avec eux, on vous attend ${attendu}e).` : `Fixé d'après vos moyens.` });
+      raison: o.depart ? `Au moins une place de mieux que la saison dernière (${rangTexte(o.depart)}), et davantage si vos moyens le permettent (on en attend ${rangTexte(attendu)}).` : `Fixé d'après vos moyens.` });
   }
 
   // Président (D-314) : trois paliers fixés à l'arrivée du team principal, jugés à 3, 6 et 9 saisons.
   const plan = planPresident(monde, idEcurie);
   const palier = plan?.paliers.find((x) => !x.resultat);
   if (plan && palier) {
-    const n = plan.paliers.indexOf(palier) + 1;
+    const k = plan.paliers.indexOf(palier) + 1;
     const prime = palier.place < plan.attendu && plan.attendu >= OBJECTIF_PROPRIETAIRE.placeMinBonus;
     res.push({ source: 'president', qui: 'Le président', place: palier.place, annee: palier.annee, grave: false, etat: etat(palier.place, palier.annee),
       enjeu: prime ? `Si atteint : l'apport du propriétaire augmente de ${Math.round(100 * PLAN_PRESIDENT.bonusApport)} % la saison suivante. Si manqué : aucune sanction.` : `Si manqué : aucune sanction.`,
-      raison: `Palier ${n} sur ${plan.paliers.length} de son plan, fixé à votre arrivée d'après les moyens d'alors (on vous attendait ${plan.attendu}e) : ${place(palier.place)} en ${palier.annee}.` });
+      raison: `Palier ${k} sur ${plan.paliers.length} de son plan commencé en ${plan.debut}, fixé d'après les moyens d'alors (on vous attendait ${rangTexte(plan.attendu)}) : ${place(palier.place)} en ${palier.annee}.` });
   }
 
   // Sponsor titre (phase 11c) : clauses annuelles avec prime ; une clause manquée baisse sa satisfaction, et avec une clause de sortie il

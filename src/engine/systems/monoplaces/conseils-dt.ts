@@ -5,13 +5,13 @@
  * règles, le joueur reste libre (la mesure D-343/D-344 montre que l'assistant fait mieux que le DT sur les choix de pièces).
  * Lu par : la carte de l'écran Technique.
  */
-import { PIECES, PROGRAMME_COMPREHENSION, SOUFFLERIE } from '../../balance/monoplaces';
+import { PIECES, PROGRAMME_COMPREHENSION, SOUFFLERIE, type TypePiece } from '../../balance/monoplaces';
 import { table, type Monde } from '../../core/monde';
 import { TABLES, type Ecurie } from '../../model/types';
-import { conseilSoufflerie, deficitEstime, partSouffleriePolitique, projets, rythmeConseille } from './conception';
+import { conseilSoufflerie, deficitEstime, motifRefusProjet, parcourirRechercheDT, partSouffleriePolitique, projets, rythmeConseille } from './conception';
+import { teamPrincipal } from '../humain/decision';
 import { enveloppeRestante } from './depenses';
 import { conseilMoteur, etatPreparationMoteur } from './moteur-reforme';
-import { rechercheAConseiller } from './qualites';
 
 export interface ConseilDT {
   domaine: 'rythme' | 'soufflerie' | 'soufflerie_recherche' | 'comprehension' | 'recherche' | 'moteur';
@@ -41,11 +41,18 @@ export function conseilsDirecteurTechnique(monde: Monde, idEcurie: string): Cons
   if (Math.abs(part - partA) > 1e-9) res.push({ domaine: 'soufflerie_recherche', texte: `Part de la soufflerie réservée à la recherche : ${Math.round(part * 100)} % au lieu de ${Math.round(partA * 100)} %${part > partA ? ' (une recherche prépare le prochain règlement)' : ''}.`, ou: 'Technique → Soufflerie' });
   if (!e.programmeComprehension && deficitEstime(monde, idEcurie) >= PROGRAMME_COMPREHENSION.seuilIA && enveloppeRestante(monde, idEcurie) >= PROGRAMME_COMPREHENSION.coutSemaineMEUR)
     res.push({ domaine: 'comprehension', texte: `Lancer le programme de compréhension : la voiture n’est pas comprise (environ ${deficitEstime(monde, idEcurie).toFixed(1).replace('.', ',')} points perdus selon l’ingénieur en chef).`, ou: 'Technique → Voiture' });
-  const enRecherche = new Set(enCours.filter((p) => p.recherche).map((p) => PIECES[p.type as keyof typeof PIECES].pole));
+  // Recherches : toutes celles que lancerait le directeur technique cette semaine (sa règle et son tirage), même dans un pôle où une
+  // recherche est déjà en cours (il en vise plusieurs par pôle).
+  const auteur = teamPrincipal(monde, idEcurie)?.id;
+  const lancees: { piece: TypePiece; pole: string }[] = [];
+  parcourirRechercheDT(monde, e, (prm) => {
+    if (auteur && motifRefusProjet(monde, auteur, prm)) return false;
+    lancees.push({ piece: prm.type, pole: PIECES[prm.type].pole });
+    return true;
+  });
   for (const pole of ['aero', 'conception'] as const) {
-    if (enRecherche.has(pole)) continue;
-    const c = rechercheAConseiller(monde, idEcurie, pole);
-    if (c) res.push({ domaine: 'recherche', texte: `Lancer une recherche ${pole === 'aero' ? 'aérodynamique' : 'de conception'} : ${PIECES[c.piece].libelle.toLowerCase()}.`, ou: 'Technique → Recherche et avenir' });
+    const l = lancees.filter((x) => x.pole === pole);
+    if (l.length) res.push({ domaine: 'recherche', texte: `Lancer ${l.length > 1 ? `${l.length} recherches` : 'une recherche'} ${pole === 'aero' ? 'aérodynamique' + (l.length > 1 ? 's' : '') : 'de conception'} : ${l.map((x) => PIECES[x.piece].libelle.toLowerCase()).join(', ')}.`, ou: 'Technique → Recherche et avenir' });
   }
   const prep = etatPreparationMoteur(monde, idEcurie);
   if (prep) { const c = conseilMoteur(monde, idEcurie).effort; if (c && c !== prep.effort) res.push({ domaine: 'moteur', texte: `Moteur ${prep.generation.annee} : effort de préparation « ${c} » au lieu de « ${prep.effort} ».`, ou: 'Technique → Recherche et avenir → Moteurs' }); }

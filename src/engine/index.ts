@@ -28,7 +28,7 @@ export * from './systems/humain';
 export * from './diagnostics/dilemmes';
 export * from './systems/economie';
 export { assurerPlanPresident, paliersPlan, planPresident } from './systems/economie/president';
-export { attentesSaison, rangActuel as rangConstructeursActuel, type Attente } from './systems/economie/attentes';
+export { attentesSaison, rangActuel as rangConstructeursActuel, rangTexte, type Attente } from './systems/economie/attentes';
 export * from './model/finances';
 export * from './systems/carriere';
 export * from './systems/developpeur';

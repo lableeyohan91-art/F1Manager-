@@ -18,6 +18,13 @@ describe('D-359 — rendement constaté', () => {
     expect(r!.rapport).toBeGreaterThan(0);
     expect(r!.rapport).toBeLessThan(3);
     expect(VERSION_FORMAT).toBe(67);
+    // Une pièce d'une ancienne sauvegarde (sans annonce) n'entre pas dans le calcul.
+    const id = ps[0]!.ecurie;
+    const avant = rendementConstate(m, id, 'aero')?.pieces ?? 0;
+    const pa = ps.filter((x) => x.ecurie === id);
+    for (const x of pa) delete x.annonceLancement;
+    expect(rendementConstate(m, id, 'aero')).toBeNull();
+    expect(avant).toBeGreaterThanOrEqual(0);
     const migre = deserialiser(serialiser(m).replaceAll(`"versionFormat":${VERSION_FORMAT}`, '"versionFormat":66'));
     expect(migre.versionFormat).toBe(VERSION_FORMAT);
   }, 180_000);

@@ -5,6 +5,7 @@
  */
 import { table, type Monde } from '../../core/monde';
 import { TABLES, type GrandPrix, type Saison } from '../../model/types';
+import { RIVAL_HISTORIQUE } from '../../balance/course';
 
 export interface DuelChampionnat {
   rival: string;
@@ -22,8 +23,6 @@ export interface DuelChampionnat {
   enJeu: number;
 }
 
-/** Nombre de manches montrées dans l'évolution de l'écart (affichage). Unité : Grands Prix. */
-export const RIVAL_HISTORIQUE = 6;
 
 export function duelChampionnat(monde: Monde, idEcurie: string): DuelChampionnat | null {
   const annee = monde.date.annee;

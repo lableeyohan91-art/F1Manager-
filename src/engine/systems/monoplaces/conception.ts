@@ -412,7 +412,8 @@ export function lancerProjet(monde: Monde, auteur: string, prm: Record<string, u
   const eLance = ecurieDe(monde, idEcurie);
   if (eLance) p.cibleLancement = r2(cibleProjet(monde, eLance, type));
   // Lot 3 (D-359) : on garde l'annonce de l'écran (même calcul que l'effet prévu) pour le rendement constaté ; aucune règle ne la lit.
-  if (eLance) p.annonceLancement = { base: r2(referenceProjet(monde, eLance, type).efficacite), attendue: r2(efficaciteAttendue(monde, eLance, type, p.concept)) };
+  const regLance = reglementEnVigueur(monde)?.id;
+  if (eLance) p.annonceLancement = { base: r2(referenceProjet(monde, eLance, type).efficacite), attendue: r2(efficaciteAttendue(monde, eLance, type, p.concept)), annee: monde.date.annee, semaine: monde.date.semaine, ...(regLance ? { reglement: regLance } : {}) };
   depenser(monde, idEcurie, cout);
   const evt = ajouterEvenement(monde, {
     type: 'conception.lancement', acteurs: [{ id: auteur, role: 'auteur' }, { id: idEcurie, role: 'ecurie' }], importance: 1, visibilite: 'prive',
