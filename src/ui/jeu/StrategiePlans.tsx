@@ -135,7 +135,7 @@ export function StrategiePlans({ a, id, plans, active, enregistrer, choisir, ord
             </div>
           );
         })}
-        <p class="muted petit">Temps estimés par le stratège. Trafic compté à peu près (un forfait par arrêt, plus cher là où l’on double mal), sans l’usure plus forte derrière une autre voiture : les vrais écarts sont souvent plus grands.</p>
+        <p class="muted petit">Temps estimés par le stratège. Trafic compté à peu près (un forfait par arrêt, plus cher là où l’on double mal ; rien sous la pluie au départ), sans l’usure plus forte derrière une autre voiture : les vrais écarts sont souvent plus grands.</p>
         {liste.length < 4 && <button class="btn sp-ajout" onClick={() => { const n = [...liste, { nom: NOMS[liste.length]!, composes: [...(proposees[0]?.composes ?? ['moyen', 'dur'])], relais: [...(proposees[0]?.relais ?? [Math.floor(a.tours / 2), a.tours - Math.floor(a.tours / 2)])] }]; if (enregistrer(n)) setEdition(n.length - 1); }}>＋ Nouveau plan</button>}
       </div>
       {enCourse && v.enCourse && reste > 1 && (
@@ -162,7 +162,7 @@ export function StrategiePlans({ a, id, plans, active, enregistrer, choisir, ord
       <div class="sp-regles petit muted">
         <p><strong>Règles :</strong> au moins deux composés secs différents dans la course, sauf si des pneus pluie ou intermédiaires ont servi.</p>
         {trains && <p><strong>Trains secs restants :</strong> {Object.entries(trains).filter(([c]) => c !== 'intermediaire' && c !== 'pluie').map(([c, t]) => `${LIB[c]} ${t.neufs} neuf${t.neufs > 1 ? 's' : ''}${t.uses.length ? ` + ${t.uses.length} usé${t.uses.length > 1 ? 's' : ''}` : ''}`).join(' · ')}</p>}
-        <p>Temps et usure : estimations de votre équipe (elle peut se tromper), sans trafic ni incident.</p>
+        <p>Temps et usure : estimations de votre équipe (elle peut se tromper). Trafic compté à peu près (forfait par arrêt, rien sous la pluie au départ), sans incident.</p>
       </div>
     </div>
   );

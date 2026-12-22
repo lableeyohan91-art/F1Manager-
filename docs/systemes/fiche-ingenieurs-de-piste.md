@@ -301,7 +301,7 @@ Aucun code n'est écrit avant validation.
 
 **A. Carrière : une porte de sortie vers le haut.**
 - Un ingénieur de piste peut être candidat au poste de **directeur sportif**, dans la même règle que les autres promotions.
-- Conditions : leadership ≥ 12 et au moins 35 ans. Sa note de métier est recalculée pour le nouveau poste, comme à toute promotion.
+- Conditions : leadership ≥ 14 et au moins 40 ans (D-346 ; 12 et 35 ans avant). Sa note de métier est recalculée pour le nouveau poste, comme à toute promotion.
 - Une promotion dans la même écurie se fait sans indemnité, comme aujourd'hui.
 - Pas de nouveau poste (« ingénieur en chef ») : il n'aurait aucun effet à lire. Un attribut qu'aucune formule ne lit n'existe pas.
 
@@ -365,7 +365,7 @@ Aucun code n'est écrit avant validation.
 
 ### 11.5 Questions au porteur
 
-1. **Promotion** : un ingénieur de piste peut devenir directeur sportif (leadership ≥ 12, 35 ans ou plus). D'accord ?
+1. **Promotion** : un ingénieur de piste peut devenir directeur sportif (leadership ≥ 12, 35 ans ou plus ; relevé à 14 et 40 ans par D-346). D'accord ?
 2. **Suivre son pilote** : seulement à partir de « Binôme soudé » (synergie ≥ 50). D'accord ? Et chez toi, une décision « l'engager / refuser » dans la boîte ?
 3. **Vrais ingénieurs** : valides-tu la liste du tableau (et corriges-tu ce qui a changé en 2026, surtout Hammilton et Verstapen) ?
 4. **Histoires publiques** : ajouter la longue collaboration Hammilton–Bonington (2013-2024) comme souvenir fort entre eux ?
@@ -375,7 +375,7 @@ Aucun code n'est écrit avant validation.
 Réponses du porteur (20/12) : promotion vers directeur sportif : oui ; suivre le pilote à partir de « Binôme soudé » : oui, avec la décision dans la boîte de réception ; liste des vrais ingénieurs : validée ; histoire commune Hammilton–Bonington : oui.
 
 **Code**
-- Promotion : `candidatPour` (`humain/contrats.ts`) accepte un ingénieur de piste au poste de directeur sportif (leadership ≥ 12, 35 ans ou plus). Le marché le juge sur son niveau **attendu à ce poste** (`niveauReconverti`, `carriere/profil.ts`), pas sur ses notes de réglage et d'analyse.
+- Promotion : `candidatPour` (`humain/contrats.ts`) accepte un ingénieur de piste au poste de directeur sportif (leadership ≥ 14, 40 ans ou plus depuis D-346). Le marché le juge sur son niveau **attendu à ce poste** (`niveauReconverti`, `carriere/profil.ts`), pas sur ses notes de réglage et d'analyse.
 - Bonus de binôme au recrutement : raison « binôme déjà formé » dans `scoreCandidat` (titulaires en place et titulaires déjà signés pour la saison suivante).
 - L'ingénieur suit son pilote : `suivreSonPilote` (`marche/personnel.ts`), à chaque tour du marché. Candidature par la commande commune ; réponse de l'IA (offre avec remplacement de son ingénieur le plus faible, ou refus inscrit) ; pour le joueur, une proposition « L'engager / Refuser » dans le marché et les décisions en attente (`propositionsPersonnel`, champ `suitPilote`).
 - Vrais binômes : `data/grille-2026/binomes.csv` (validé au chargement : titulaire et ingénieur actifs dans la même écurie, chacun une seule fois), 7 ingénieurs ajoutés à `personnes.csv`. Synergie de départ = min(85, 10 + 15 × saisons ensemble).
