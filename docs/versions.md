@@ -131,3 +131,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.22 | 22/12/2026 | `73811f9` | Consigne de pneus selon le circuit (D-360), rendement constaté (D-359, format 67), lecture du budget sans effet, corrections de l’audit des cartes |
 | 1.99.23 | 22/12/2026 | `46f56b1` | Écran aéro juste : durée attendue de la conception (D-361, lot 3 étape A) |
 | 1.99.24 | 22/12/2026 | `1bc7a68` | Course sur téléphone (boutons Stand visibles), alertes météo de pneus inadaptés, textes météo (lot 4) |
+| 1.99.25 | 22/12/2026 | `597c3ea` | Radar en mots dans la barre et la fenêtre météo (lot 4) |
