@@ -7,7 +7,7 @@
 import { CONSIGNES, DUEL, DUEL2, TACTIQUES } from '../../engine/balance/course';
 import { MODE_DEPASSEMENT, PISTE, RESSOURCES } from '../../engine/balance/course';
 import type { ApercuCourse, ConsignesCourse } from '../../engine';
-import { effetConsigne, tableauPilote, type EffetConsigne } from '../../engine';
+import { effetConsigne, tableauPilote, usureConsignePneus, type EffetConsigne } from '../../engine';
 import { useMemo } from 'preact/hooks';
 
 /** D-278 : choix en duel (« auto » : le pilote et le muret décident). */
@@ -126,7 +126,7 @@ export function CommandesCourse({ a, id, consignes, nom, onglet, changerOnglet, 
                   <span class="cc-points">{'●'.repeat(x.points)}<span class="vide">{'●'.repeat(5 - x.points)}</span></span>
                   <strong>{x.lib}</strong>
                   <Chrono pct={kc.rythme + kp.rythme} tempsS={a.tempsS} />
-                  <Mult x={kc.usure * kp.usure} lib="usure" />
+                  <Mult x={kc.usure * usureConsignePneus(x.pneus, p?.chargeCircuit)} lib="usure" />
                   <Mult x={kc.incident} lib="erreurs" />
                   <Arrivee x={effets[x.id]} />
                 </li>

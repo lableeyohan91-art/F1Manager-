@@ -43,7 +43,7 @@ import { nombreGrandsPrix } from '../politique/acces';
 import { avecVivier, circuitsDeLaSaison, moisDeSemaine } from './calendrier';
 import { partRecherche } from '../technique/acces';
 import { ecuriesActives, indiceMoyen, indiceSurCircuit, niveauPilote, numeroVoiture, pilotesTitulaires, voitureDe } from './performance';
-import { CONSIGNES_NEUTRES, arretEquipe, commandeConsignes, coutRelais, facteurUsure, meilleureStrategie, motifStrategie, strategiesPossibles, tempsTourS, toursCourse, type Compose, type EquipeArret, type Train } from './course-tours';
+import { CONSIGNES_NEUTRES, arretEquipe, chargeCircuit, commandeConsignes, coutRelais, facteurUsure, meilleureStrategie, motifStrategie, strategiesPossibles, tempsTourS, toursCourse, type Compose, type EquipeArret, type Train } from './course-tours';
 import { AFFICHAGE_TRAFIC, ARRETS, CONSIGNE_EQUIPE, CONSIGNES, EVALUATION, STRATEGIES_VARIEES, HUMAIN_COURSE, METEO, METEO_PISTE, NEUTRALISATIONS, PISTE, QUALIFS, QUALIF_CHRONO } from '../../balance/course';
 import { victoireSurprise } from './chronique';
 import { debutSeanceS, geneAttendue, humiditesQualif, qualifierChrono, type FenetrePiste, type ResultatQualif } from './qualif-chrono';
@@ -259,6 +259,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
   if (meteoForcee >= 0) gp.pluie = meteoForcee >= 1;
   // Phase 12 (point 9 de l'audit) : refroidissement selon la chaleur du MOIS du Grand Prix, et non la moyenne de l'année.
   const mois = moisDeSemaine(gp.semaine);
+  const chargeDuCircuit = chargeCircuit(circuit, mois);
 
   // Rang des voitures sur ce circuit (1 = la plus rapide).
   const indices = new Map([...ecuries.values()].map((e) => [e.id, indiceSurCircuit(monde, e, circuit, mois)]));
@@ -460,6 +461,8 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       // 13c-1 : petite erreur possible à chaque tour (régularité, consigne de conduite, pluie, circuit).
       // D-256 : énergie du moteur (recharge de la batterie).
       energieMoteur: PROFIL_MOTEUR.rechargeParPoint * energieDe(monde, c.e),
+      // D-360 : charge du circuit pour les pneus (l'effet des consignes de pneus en dépend).
+      chargeCircuit: chargeDuCircuit,
       ecurie: c.e.id, style: c.st.style, lecture: c.st.lecture, delaiMeteo: c.st.delaiMeteo, bruitEstimation: c.st.bruit,
       // D-260 : réactivité du muret et lecture des neutralisations (compétence du directeur sportif).
       reactionMuret: c.st.reaction, lectureNeutralisation: c.st.lectureNeutralisation,

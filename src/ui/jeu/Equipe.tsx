@@ -433,7 +433,7 @@ function ActionsEmploye({ partie, x, agir }: { partie: Partie; x: Personne; agir
             {!ecurieJoueur(m)?.styleStrategie && <option value="">selon votre directeur sportif</option>}
             <option value="prudent">prudent (répond aux arrêts des autres)</option><option value="equilibre">équilibré</option><option value="offensif">offensif (tente l’undercut)</option>
           </select></label>
-          <p class="muted petit">Valables jusqu’à nouvel ordre. Agressive : plus rapide, mais pneus, carburant ou batterie s’épuisent plus vite (et plus d’incidents en conduite) ; conservatrice : l’inverse.</p>
+          <p class="muted petit">Valables jusqu’à nouvel ordre. Agressive : plus rapide, mais pneus, carburant ou batterie s’épuisent plus vite (et plus d’incidents en conduite) ; conservatrice : l’inverse. Pour les pneus, l’effet dépend du circuit : ménager paie là où ils souffrent beaucoup, pousser là où ils souffrent peu (voir le briefing du stratège).</p>
           <div class="ligne-champs">
             {LEVIERS.map(([k, lib]) => (
               <label key={k} class="champ">{lib} <select value={String(consignes[k] ?? "neutre")} onChange={(v) => agir('course.consignes', { ecurie: ecurieJoueur(m)!.id, pilote: x.id, [k]: (v.target as HTMLSelectElement).value }, 'Consigne enregistrée.')}>

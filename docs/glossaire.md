@@ -212,6 +212,7 @@ Un mot = un sens, pour le porteur du projet, ChatGPT et Claude Code. Tout terme 
 | **Avant-projet** | Réforme préparée par la fédération avant sa publication ; seules les écuries qui en ont vent le connaissent, et approximativement (phase 8c). |
 | **Chef d'équipe des stands** | Seul mécanicien individualisé de l'équipe des stands, sous l'autorité du directeur sportif ; son encadrement fixe le plafond de cohésion et l'efficacité de l'entraînement (D-129, phase 8d). |
 | **Plan d'entraînement (stands)** | Orientation (rapidité, précision, coordination, récupération) et intensité (légère, normale, intensive) de l'entraînement de l'équipe des stands, modifiable à tout moment (D-132, phase 8d). |
+| **Charge du circuit** (`chargeCircuit`) | Part du circuit dans l'usure des pneus : dégradation du circuit et chaleur du mois du Grand Prix ; 1 pour un circuit moyen. L'effet des consignes de pneus d'avant-course en dépend (D-360). |
 | **Fatigue (stands)** | Charge accumulée par l'équipe des stands (entraînement, Grands Prix, enchaînements), réduite par la récupération ; elle freine les progrès et, en phase 13, augmentera les erreurs (phase 8d). |
 | **Encadrement (stands)** | Qualité de la direction de l'équipe des stands : chef d'équipe, directeur sportif et leur relation ; il fixe le plafond de cohésion (phase 8d). |
 | **Envie de partir** | Désir d'une personne de quitter son poste, calculé à partir de sa motivation, de sa méfiance envers le team principal, de sa rancœur envers l'écurie et de sa lassitude (phase 8d). |

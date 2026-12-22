@@ -4,7 +4,7 @@
  * modifié). Unités : % du temps au tour de référence du circuit. D-289 : la course « au temps total » de la 13a (`courirTours`) est
  * retirée ; la course se joue sur la piste (course-piste.ts).
  */
-import { ARRETS, COMPOSES, ENVOL, CONSIGNES, COURSE_TOURS, PNEUS_COURSE } from '../../balance/course';
+import { ARRETS, COMPOSES, ENVOL, CONSIGNES, COURSE_TOURS, PNEUS_COURSE, PNEUS_SELON_CIRCUIT } from '../../balance/course';
 import type { Circuit, ConsignesCourse } from '../../model/types';
 import type { DefinitionCommande } from '../../core/commandes';
 import { ajouterEvenement } from '../../core/evenements';
@@ -22,15 +22,27 @@ export function toursCourse(circuit: Circuit): number {
   return Math.max(COURSE_TOURS.toursMin, Math.min(COURSE_TOURS.toursMax, Math.round(COURSE_TOURS.dureeCibleS / tempsTourS(circuit))));
 }
 
+/** D-360 : charge du circuit pour les pneus (part circuit de l'usure) : dégradation (13a bis, contrastée) et chaleur du mois du Grand Prix. */
+export function chargeCircuit(circuit: Circuit, mois?: number): number {
+  const t = mois && circuit.temperatureMensuelle ? circuit.temperatureMensuelle[mois - 1]! : PNEUS_COURSE.chaleur.seuilC;
+  const chaleur = 1 + PNEUS_COURSE.chaleur.parDegre * Math.max(0, t - PNEUS_COURSE.chaleur.seuilC);
+  return Math.pow(circuit.exigences.degradationPneus / PNEUS_COURSE.degradationReference, PNEUS_COURSE.exposantDegradation) * chaleur;
+}
+
+/** D-360 : multiplicateur d'usure de la consigne de pneus sur un circuit de charge `charge` (neutre : toujours 1). */
+export function usureConsignePneus(niveau: ConsignesCourse['pneus'], charge: number = PNEUS_SELON_CIRCUIT.chargeReference): number {
+  const k = PNEUS_SELON_CIRCUIT, d = charge - k.chargeReference, base = CONSIGNES.pneus[niveau].usure;
+  if (niveau === 'conservatrice') return Math.min(k.usureConservatriceMax, Math.max(k.usureConservatriceMin, base - k.penteConservatrice * d));
+  if (niveau === 'agressive') return Math.min(k.usureAgressiveMax, Math.max(k.usureAgressiveMin, base + k.penteAgressive * d));
+  return base;
+}
+
 /** Multiplicateur d'usure des pneus d'un pilote : circuit, gestion du pilote et de la voiture, consignes de conduite et de pneus. */
 export function facteurUsure(circuit: Circuit, gestionPilote: number, gestionVoiture: number, c: ConsignesCourse, mois?: number): number {
   const g = Math.max(PNEUS_COURSE.facteurMin, 1 - PNEUS_COURSE.parPointPilote * (gestionPilote - PNEUS_COURSE.referencePilote))
     * Math.max(PNEUS_COURSE.facteurMin, 1 - PNEUS_COURSE.parPointVoiture * (gestionVoiture - PNEUS_COURSE.referenceVoiture));
-  // 13a bis : contraste selon la dégradation du circuit et chaleur du mois du Grand Prix.
-  const t = mois && circuit.temperatureMensuelle ? circuit.temperatureMensuelle[mois - 1]! : PNEUS_COURSE.chaleur.seuilC;
-  const chaleur = 1 + PNEUS_COURSE.chaleur.parDegre * Math.max(0, t - PNEUS_COURSE.chaleur.seuilC);
-  return Math.pow(circuit.exigences.degradationPneus / PNEUS_COURSE.degradationReference, PNEUS_COURSE.exposantDegradation) * chaleur * g
-    * CONSIGNES.conduite[c.conduite].usure * CONSIGNES.pneus[c.pneus].usure;
+  const charge = chargeCircuit(circuit, mois);
+  return charge * g * CONSIGNES.conduite[c.conduite].usure * usureConsignePneus(c.pneus, charge);
 }
 
 /** Perte cumulée (% du tour · tour) d'un relais de `l` tours sur un composé, avec le facteur d'usure `f`. */

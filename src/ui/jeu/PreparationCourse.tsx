@@ -11,7 +11,7 @@ import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { CONSIGNES } from '../../engine/balance/course';
 import { RESSOURCES } from '../../engine/balance/course';
-import { resumeTrains, tableauPilote, type ApercuCourse, type ConsignesCourse, type Personne } from '../../engine';
+import { resumeTrains, tableauPilote, usureConsignePneus, type ApercuCourse, type ConsignesCourse, type Personne } from '../../engine';
 import { FrisePlan } from './StrategiePlans';
 import { allureDe, type OngletCommandes } from './CommandesCourse';
 import { Portrait } from './Portrait';
@@ -160,7 +160,7 @@ export function PreparationCourse({ a, titre, sousTitre, nosPilotes, consignesDe
             })}
           </div>
           <div class="prep-editeur">{pilote && strategie(pilote)}</div>
-          <p class="muted petit">Effet de l’allure sur l’usure, pour mémoire : Attaque {Math.round((CONSIGNES.conduite.agressive.usure * CONSIGNES.pneus.agressive.usure - 1) * 100)} % · Conservation {Math.round((CONSIGNES.conduite.conservatrice.usure * CONSIGNES.pneus.conservatrice.usure - 1) * 100)} %. Les plans en tiennent compte au moment de la course.</p>
+          <p class="muted petit">Effet de l’allure sur l’usure, pour mémoire : Attaque {Math.round((CONSIGNES.conduite.agressive.usure * usureConsignePneus('agressive', a.partants[0]?.chargeCircuit) - 1) * 100)} % · Conservation {Math.round((CONSIGNES.conduite.conservatrice.usure * usureConsignePneus('conservatrice', a.partants[0]?.chargeCircuit) - 1) * 100)} % sur ce circuit. Les plans en tiennent compte au moment de la course.</p>
         </div>
       )}
 

@@ -140,6 +140,7 @@ export const CONSIGNES = {
   // normales (avant : +28 à +40 % de points toute la course) ; usure rapprochée de 1 et rythme conservateur plus lent. Agressive (réglage k7,
   // 04/12) : usure relevée pour qu'elle ne gagne pas non plus gardée toute la course (elle sert à attaquer quelques tours). PROVISOIRE (D-120).
   conduite: { agressive: { rythme: -0.22, usure: 1.17, incident: 1.5 }, neutre: { rythme: 0, usure: 1, incident: 1 }, conservatrice: { rythme: 0.22, usure: 0.95, incident: 0.7 } },
+  // D-360 : `usure` des pneus = valeur sur un circuit de charge moyenne (1) ; elle suit la charge du circuit (`PNEUS_SELON_CIRCUIT`).
   pneus: { agressive: { rythme: -0.27, usure: 1.2 }, neutre: { rythme: 0, usure: 1 }, conservatrice: { rythme: 0.32, usure: 0.91 } },
   // D-267 (fiche docs/systemes/fiche-batterie-carburant.md, 04/12) : effets assez marqués pour se voir (avant : pousser −0,12 %,
   // × 1,04 ; économiser +0,1 %, × 0,97). Pousser toute la course oblige à économiser fort en fin de course : ne doit pas gagner.
@@ -683,3 +684,21 @@ export const BULLETIN_MI_SAISON = { semainesAffichage: 3 } as const;
 
 /** Lot 5 (D-355) — rival au championnat : nombre de manches montrées dans l'évolution de l'écart (affichage). Unité : Grands Prix. */
 export const RIVAL_HISTORIQUE = 6;
+
+/**
+ * D-360 (lot 4, A1) — la consigne de pneus selon le circuit. « Charge » du circuit : la part circuit de l'usure, (dégradation ÷ 3)^1,5 ×
+ * chaleur du mois (1 pour une dégradation 3 sous 25 °C ; environ 0,2 sur le circuit le moins dégradant, plus de 2 sur un circuit très
+ * dégradant et chaud). Multiplicateur d'usure de la consigne = usure à charge moyenne (`CONSIGNES.pneus`) + pente × (charge − référence),
+ * borné : ménager ses pneus protège davantage là où ils souffrent, les pousser coûte moins là où ils souffrent peu. Le neutre vaut
+ * toujours 1 (l'IA, qui part neutre, n'est pas touchée). Sans unité. PROVISOIRE (prototype du rapport docs/rapports/lot4-a1/).
+ */
+export const PNEUS_SELON_CIRCUIT = {
+  chargeReference: 1,
+  /** Variation du multiplicateur par unité de charge (conservatrice : diminue ; agressive : augmente). */
+  penteConservatrice: 0.17, penteAgressive: 0.15,
+  usureConservatriceMin: 0.62, usureConservatriceMax: 0.97,
+  usureAgressiveMin: 1.08, usureAgressiveMax: 1.45,
+  /** Briefing : charge à partir de laquelle « les pneus vont beaucoup souffrir » (dégradation 4 sous 25 °C : 1,54) et en dessous de
+   *  laquelle « ils souffriront peu » (dégradation 2 : 0,54). Sans unité. */
+  briefingChargeForte: 1.5, briefingChargeFaible: 0.6,
+} as const;

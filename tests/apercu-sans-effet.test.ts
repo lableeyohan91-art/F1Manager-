@@ -22,7 +22,8 @@ describe('aperçu de course : lectures sans effet', () => {
       for (const id of Object.keys(a.ecuries)) { eng.tableauPilote(a, id); if (t > 0) eng.siArretMaintenant(a, id); }
       eng.propositionsCourse(a, ecurie, (x: string) => x);
       eng.radarEcurie(a, ecurie);
-      eng.briefingCourse(a, ecurie, (x: string) => x, 0.1);
+      // D-360 : le briefing dit toujours ce que le circuit fait aux pneus.
+      expect(eng.briefingCourse(a, ecurie, (x: string) => x, 0.1).some((l: string) => /pneus/i.test(l) && /Pneus : (conservatrice|agressive|neutre)/.test(l))).toBe(true);
       expect(JSON.stringify(a)).toBe(avant);
       expect(JSON.stringify(eng.apercuGrandPrix(m, gp.id, t))).toBe(avant);
     }

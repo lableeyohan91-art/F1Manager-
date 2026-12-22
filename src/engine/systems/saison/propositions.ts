@@ -3,7 +3,7 @@
  * avec la seule information visible (positions, écarts, tours faits sur les pneus, arrêts des autres, météo du moment) : jamais avec
  * l'avenir. Le joueur accepte (l'ordre est envoyé par la commande commune `course.ordre`) ou refuse.
  */
-import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, NEUTRALISATIONS, PNEUS_COURSE, PNEUS_VARIABLES, RESSOURCES, UNDERCUT } from '../../balance/course';
+import { ARRETS, CARBURANT, COMPOSES, CONSIGNES, EVALUATION, NEUTRALISATIONS, PNEUS_COURSE, PNEUS_SELON_CIRCUIT, PNEUS_VARIABLES, RESSOURCES, UNDERCUT } from '../../balance/course';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { OrdreCourse } from '../../model/types';
 import { estimerDecision, estimerDecisionDetail, facteurConsigneUsure, projeter, humidite, seuilDecision, meilleurPneu, meteoAuTour, occasion, penaliteHumidite, radar, type Partant } from './course-piste';
@@ -140,6 +140,12 @@ export function briefingCourse(a: ApercuCourse, ecurie: string, nom: (id: string
   lignes.push(fac < EVALUATION.facileTresDur ? 'Dépasser sera très difficile : la position en piste vaut cher. Un undercut peut payer si nous restons à moins de 2 s de la voiture devant, mais ressortir dans le trafic coûterait beaucoup.'
     : fac < EVALUATION.facileDur ? 'Dépasser sera compliqué : un arrêt anticipé peut faire gagner une place si nous sommes bloqués, à condition de ressortir dans une fenêtre libre.'
     : 'Dépasser sera assez facile : gagner une place aux stands vaut moins qu\'ailleurs ; le rythme et les pneus comptent davantage.');
+  // D-360 : charge du circuit pour les pneus, dite en mots ; c'est là que la consigne de pneus d'avant-course fait la différence.
+  const charge = p.chargeCircuit ?? PNEUS_SELON_CIRCUIT.chargeReference;
+  const fin = ` (Équipe, consignes de course : elle reste en place pour les courses suivantes, pensez à la remettre en « neutre » ensuite).`;
+  if (charge >= PNEUS_SELON_CIRCUIT.briefingChargeForte) lignes.push(`Les pneus vont beaucoup souffrir ici : la consigne « Pneus : conservatrice » réduit nettement l'usure et peut faire gagner un arrêt${fin}`);
+  else if (charge <= PNEUS_SELON_CIRCUIT.briefingChargeFaible) lignes.push(`Les pneus souffriront peu ici : la consigne « Pneus : agressive » coûte peu d'usure pour un rythme meilleur${fin}`);
+  else lignes.push(`Usure des pneus moyenne ici : sans raison particulière, la consigne « Pneus : neutre » convient.`);
   if (pluieMois !== undefined) lignes.push(`Météo : ${pluieMois >= EVALUATION.pluieElevee ? 'risque de pluie élevé' : pluieMois >= EVALUATION.pluiePossible ? 'pluie possible' : 'pluie peu probable'} à cette période (${Math.round(pluieMois * 100)} % d'après le climat) ; le radar ne voit que quelques tours à l'avance.`);
   for (const q of nous) {
     const pos = a.grille.indexOf(q.id) + 1;
@@ -179,7 +185,7 @@ export function tableauPilote(a: ApercuCourse, id: string): TableauPilote | null
   if (!v || !p) return null;
   const compose = v.composes[v.relais] as Compose;
   // Vie connue de l'équipe : nominale, avec SON estimation de l'usure de la voiture (lot 2).
-  const vie = (COMPOSES[compose].vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * (p.fBase ?? p.fReel) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes));
+  const vie = (COMPOSES[compose].vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * (p.fBase ?? p.fReel) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes, p.chargeCircuit));
   const eq = v.usureEq ?? v.tourRelais;
   const charge = CARBURANT.charge[p.consignes.charge ?? 'neutre'];
   // Audit externe (M2) : carburant déjà consommé, puis la consigne en cours jusqu'à l'arrivée.
@@ -305,7 +311,7 @@ export function vieEstimee(a: ApercuCourse, id: string, compose: string): number
   const p = a.partants.find((x) => x.id === id);
   const k = COMPOSES[compose as Compose];
   if (!p || !k) return 0;
-  return (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * (p.fBase ?? p.fReel) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes));
+  return (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * (p.fBase ?? p.fReel) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes, p.chargeCircuit));
 }
 
 /** Plan évalué : temps de course estimé (s, places perdues en piste aux arrêts comprises (D-319), sans incident), écart à la meilleure option connue (s), nombre d'arrêts, refus éventuel. */

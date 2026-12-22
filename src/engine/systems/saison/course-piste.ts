@@ -10,7 +10,7 @@ import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { RaisonStrategie } from './trains';
 import type { CauseAbandon, ConsigneEquipe, ConsignesCourse, Neutralisation, OrdreCourse, PlanDuel, ReponseDuel, StyleStrategie } from '../../model/types';
-import { arretEquipe, coutRelaisDepuis, type Compose, type EquipeArret, type Strategie, type Train } from './course-tours';
+import { arretEquipe, coutRelaisDepuis, usureConsignePneus, type Compose, type EquipeArret, type Strategie, type Train } from './course-tours';
 
 /* ===================================================================== Qualifications */
 
@@ -98,6 +98,8 @@ export interface Partant {
   manuel?: boolean;
   /** D-203 : mode assisté : le stratège ne prend plus seul ses décisions (il les propose) ; la réaction à la météo reste automatique. */
   assiste?: boolean;
+  /** D-360 : charge du circuit pour les pneus (`chargeCircuit`), même pour toutes les voitures ; absente : charge moyenne. */
+  chargeCircuit?: number;
   /** D-262 : course simulée de l'écurie du joueur : la stratégie préparée (ou celle de l'ingénieur) se déroule sans réaction en course
    * (ni lutte gérée, ni undercut, ni arrêt opportuniste sous neutralisation ; pneus changés le plus tard possible à la météo). */
   planSimple?: boolean;
@@ -311,7 +313,7 @@ function tempsDuTour(e: EtatCourse, v: EtatVoiture, p: Partant, d1MasseS: number
   const n = v.tourRelais + 1; // tour du relais (1 = pneus neufs)
   // D-203, lot 2 : usure accumulée (tours équivalents) et vie réelle cachée du train ; mise en température selon la chaleur.
   // Audit externe (M1) : `usureEq` cumule déjà la consigne de chaque tour ; la perte se calcule sur l'usure hors consignes.
-  const eq = v.usureEq ?? n - 1, vie = v.vieTrain ?? (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)))) * Math.sqrt(facteurConsigneUsure(p.consignes));
+  const eq = v.usureEq ?? n - 1, vie = v.vieTrain ?? (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)))) * Math.sqrt(facteurConsigneUsure(p.consignes, p.chargeCircuit));
   let pneus = k.ecart + k.usure * usureBase(p) * eq + ((k.chauffe as readonly number[])[n - 1] ?? 0) * facteurChauffe(e);
   if (eq + 1 > vie) pneus += PNEUS_COURSE.falaise * (eq + 1 - vie);
   // Carburant : masse réelle de ce tour (charge de départ, consommation), écart à la masse moyenne de course déjà dans les sensibilités.
@@ -525,7 +527,7 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
       // Pneus de pluie ou intermédiaires sur piste trop sèche : ils surchauffent et s'usent beaucoup plus vite (lot 10).
       const c = v.composes[v.relais] as string, hh = humidite(e, t);
       const mauvais = hh < (METEO_PISTE.seuilSecPourUsure[c] ?? -1) ? (METEO_PISTE.usureMauvais[c] ?? 1) : 1;
-      v.usureEq = (v.usureEq ?? 0) + mauvais * facteurConsigneUsure(p.consignes) * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
+      v.usureEq = (v.usureEq ?? 0) + mauvais * facteurConsigneUsure(p.consignes, p.chargeCircuit) * (1 + ((ecartDevant.get(id) ?? Infinity) < PISTE.seuilAirS ? PNEUS_VARIABLES.suiviUsure : 0));
     }
     if (v.deploie) { v.reserve -= CONSIGNES.batterie.deploiement.energie; v.detteEnergie = (v.detteEnergie ?? 0) + CONSIGNES.batterie.deploiement.energie; }
     // D-260 (A3) : l'assistance en duel active consomme la réserve tant qu'une voiture est au contact (devant ou derrière).
@@ -769,17 +771,17 @@ function appliquerOrdres(e: EtatCourse, partants: Map<string, Partant>, t: numbe
     if (!v || !v.enCourse) continue;
     // Audit externe (M1) : la nouvelle consigne compte pour l'usure des tours suivants seulement (elle ne réécrit plus le relais déjà fait).
     if (o.consignes) {
-      const usureAvant = facteurConsigneUsure(p.consignes);
+      const usureAvant = facteurConsigneUsure(p.consignes, p.chargeCircuit);
       p.consignes = { ...p.consignes, ...o.consignes };
       // Une consigne plus dure use le train plus vite : hors mode manuel, l'équipe avance l'arrêt prévu si, selon SON estimation de
       // l'usure, le train n'irait plus jusque-là (sinon la voiture tombait dans la falaise sans que personne ne réagisse).
       // D-236 : seulement si la nouvelle consigne use davantage (avant : tout ordre, même « carburant » ou « attaque forte », pouvait
       // avancer l'arrêt dès que l'estimation de l'équipe était sous le plan : un arrêt en plus, sans rapport avec l'ordre donné).
-      if (!p.manuel && !o.arret && v.relais < v.plan.length - 1 && facteurConsigneUsure(p.consignes) > usureAvant) {
+      if (!p.manuel && !o.arret && v.relais < v.plan.length - 1 && facteurConsigneUsure(p.consignes, p.chargeCircuit) > usureAvant) {
         const k = COMPOSES[v.composes[v.relais] as Compose];
         const fEstBase = (p.fEstime ?? p.fReel) * usureBase(p) / p.fReel;
-        const vieEst = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, fEstBase))) * Math.sqrt(v.consigneTrain ?? facteurConsigneUsure(p.consignes));
-        const restant = Math.max(1, Math.floor((vieEst - (v.usureEq ?? v.tourRelais)) / facteurConsigneUsure(p.consignes)));
+        const vieEst = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, fEstBase))) * Math.sqrt(v.consigneTrain ?? facteurConsigneUsure(p.consignes, p.chargeCircuit));
+        const restant = Math.max(1, Math.floor((vieEst - (v.usureEq ?? v.tourRelais)) / facteurConsigneUsure(p.consignes, p.chargeCircuit)));
         const fin = v.tourRelais + restant;
         if (fin < v.plan[v.relais]!) replanifier(e, v, p, fin, e.tours - (t - 1) - restant);
       }
@@ -894,7 +896,7 @@ export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit:
     ps.set(id, { ...p, consignes: { ...p.consignes }, abandonTour: p.abandonTour !== null && p.abandonTour <= e.tour ? p.abandonTour : null, pErreur: 0, pIncidentTour: 0,
       ordres: [...(p.ordres ?? []).filter((o) => o.tour > e.tour), ...ordres.filter((o) => o.pilote === id)] });
     const v = c.voitures[id];
-    if (v) { const k = COMPOSES[v.composes[v.relais] as Compose]; v.vieTrain = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * usureBase(p) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes)); }
+    if (v) { const k = COMPOSES[v.composes[v.relais] as Compose]; v.vieTrain = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * usureBase(p) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes, p.chargeCircuit)); }
   }
   const tir = (cle: string) => new Flux(etatInitialFlux(0, `projection|${graine}|${cle}`));
   const fin = Math.min(c.tours, e.tour + horizon);
@@ -976,8 +978,9 @@ function facteurChauffe(e: EtatCourse): number {
 }
 
 /** Audit externe (M1) : facteur d'usure des consignes en cours (conduite × gestion des pneus). */
-export function facteurConsigneUsure(c: ConsignesCourse): number {
-  return CONSIGNES.conduite[c.conduite].usure * CONSIGNES.pneus[c.pneus].usure;
+export function facteurConsigneUsure(c: ConsignesCourse, charge?: number): number {
+  // D-360 : l'effet de la consigne de pneus suit la charge du circuit.
+  return CONSIGNES.conduite[c.conduite].usure * usureConsignePneus(c.pneus, charge);
 }
 /** Usure de la voiture hors consignes (circuit, pilote, voiture, chaleur) : `fReel` est calculé avec les consignes du départ. */
 function usureBase(p: Partant): number {
@@ -996,7 +999,7 @@ function nouveauTrain(v: EtatVoiture, p: Partant, tirage: (cle: string) => Flux)
   const k = COMPOSES[v.composes[v.relais] as Compose];
   // Vie en tours-équivalents d'usure (`usureEq` cumule la consigne de chaque tour) : à consigne constante, la falaise tombe au même tour
   // que dans le calcul des stratégies (vie ÷ √(usure de base × consigne)) ; une consigne plus dure ensuite la rapproche.
-  const nominale = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)))) * Math.sqrt(facteurConsigneUsure(p.consignes));
+  const nominale = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, usureBase(p)))) * Math.sqrt(facteurConsigneUsure(p.consignes, p.chargeCircuit));
   // D-213 : le train démonté garde son usure ; le nouveau est le moins usé de son composé (un train déjà utilisé repart avec son usure).
   let u0 = 0;
   if (v.trains) {
@@ -1006,7 +1009,7 @@ function nouveauTrain(v: EtatVoiture, p: Partant, tirage: (cle: string) => Flux)
     u0 = v.trainMonte >= 0 ? v.trains[v.trainMonte]!.usure : 0;
   }
   v.usureEq = u0;
-  v.consigneTrain = facteurConsigneUsure(p.consignes);
+  v.consigneTrain = facteurConsigneUsure(p.consignes, p.chargeCircuit);
   v.vieTrain = nominale * Math.max(PNEUS_VARIABLES.vieMin, 1 + tirage(`${v.id}|vie${v.relais}`).normale(0, PNEUS_VARIABLES.aleaVie));
 }
 
@@ -1375,7 +1378,7 @@ export function courirSurPiste(grille: string[], partants: Partant[], tours: num
   }
   if (circuit.exigencePhysique !== undefined) e.exigencePhysique = circuit.exigencePhysique;
   if (circuit.temperatureC !== undefined) e.temperatureC = circuit.temperatureC;
-  for (const p of partants) { p.fBase ??= p.fReel / facteurConsigneUsure(p.consignes); nouveauTrain(e.voitures[p.id]!, p, tirage); }
+  for (const p of partants) { p.fBase ??= p.fReel / facteurConsigneUsure(p.consignes, p.chargeCircuit); nouveauTrain(e.voitures[p.id]!, p, tirage); }
   const parId = new Map(partants.map((p) => [p.id, p]));
   // 13e : `jusquAuTour` arrête la course à la fin de ce tour (aperçu de la course regardée en direct).
   const fin = jusquAuTour === undefined ? tours : Math.min(tours, jusquAuTour);
