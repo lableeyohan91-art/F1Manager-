@@ -8,7 +8,7 @@ import { Tuile, Tuiles } from './Tuiles';
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, financesDe, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  deficitEstime, dixiemesComprehension, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, piloteReference, positionPiece, projets, rechercheAConseiller, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  deficitEstime, dixiemesComprehension, rythmeConseille, conseilsDirecteurTechnique, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, piloteReference, positionPiece, projets, rechercheAConseiller, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
 import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PIECES, QUALITES_VOITURE, RECHERCHE_PROJETS, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
@@ -95,6 +95,7 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
   return (
     <>
       {msg && <div class={`carte retour ${msg.startsWith('⛔') ? 'erreur' : ''}`} role="status">{msg}</div>}
+      {!delegue && <CarteConseilsDT m={m} ecurie={e.id} />}
       {/* 12/12/2026 : chiffres des pôles en tuiles colorées (fatigue : vert fraîche, orange fatiguée, rouge épuisée). */}
       <Tuiles>
         {(['aero', 'conception'] as const).map((pole) => {
@@ -128,7 +129,8 @@ export function ProjetsEnCours({ partie, nav, nouveau }: { partie: Partie; nav: 
                 {!fab && PIECES[t].pole === 'aero' && <BlocSoufflerie m={m} p={p} delegue={delegue} agir={agir} />}
                 {!delegue && !fab && (
                   <div class="tp-actions">
-                    <select value={p.rythme ?? 'normal'} title="Rythme" onChange={(v) => agir('conception.rythme', { projet: p.id, rythme: (v.target as HTMLSelectElement).value }, 'Rythme modifié.')}>{Object.entries(LIB_RYTHME).map(([k, l]) => <option key={k} value={k}>Rythme {l}</option>)}</select>
+                    <select value={p.rythme ?? 'normal'} title="Rythme" onChange={(v) => agir('conception.rythme', { projet: p.id, rythme: (v.target as HTMLSelectElement).value }, 'Rythme modifié.')}>{Object.entries(LIB_RYTHME).map(([k, l]) => <option key={k} value={k}>Rythme {l}{k === rythmeConseille(m, e.id, p) ? ' (conseillé)' : ''}</option>)}</select>
+                    {rythmeConseille(m, e.id, p) !== (p.rythme ?? 'normal') && <span class="petit attention">Votre directeur technique mettrait ce projet en rythme {LIB_RYTHME[rythmeConseille(m, e.id, p)]} ({rythmeConseille(m, e.id, p) === 'allege' ? 'équipe épuisée' : rythmeConseille(m, e.id, p) === 'intensif' ? 'équipe fraîche et enjeu, ou fin de projet' : 'rythme sans surcoût'}).</span>}
                     <button class={`btn ${p.prioritaire ? 'actif' : ''}`} onClick={() => agir('conception.priorite', { projet: p.id, prioritaire: !p.prioritaire }, p.prioritaire ? 'Le projet n’est plus prioritaire.' : 'Projet prioritaire : il reçoit plus d’ingénieurs.')}>⚡ Prioritaire</button>
                     {confirmer === p.id
                       ? <button class="btn danger" onClick={() => { agir('conception.annuler', { projet: p.id }, 'Projet abandonné (coût de conception non remboursé).'); setConfirmer(null); }}>Confirmer l’abandon</button>
@@ -508,4 +510,21 @@ function AvisPilote({ m, e }: { m: Monde; e: Ecurie }) {
   const pct = Math.round(100 * (1 - r.facteur));
   const nom = `${r.pilote.prenom} ${r.pilote.nom}`;
   return <p class="petit muted">Avis de {nom} pris en compte : {pct > 0 ? `estimation des pièces neuves ${pct} % plus sûre` : pct < 0 ? `estimation des pièces neuves ${-pct} % moins sûre (retours techniques encore limités)` : 'effet neutre sur l’estimation des pièces'}.</p>;
+}
+
+/**
+ * Lot 2 du mode autonome (D-357) — « Ce que ferait votre directeur technique » : les écarts entre vos réglages et ses règles cette
+ * semaine. Repliée par défaut ; aucune obligation : l'assistant de choix des pièces fait mieux que lui (mesure D-344).
+ */
+function CarteConseilsDT({ m, ecurie }: { m: Monde; ecurie: string }) {
+  const liste = conseilsDirecteurTechnique(m, ecurie);
+  return (
+    <details class="carte pleine conseils-dt">
+      <summary><strong>Ce que ferait votre directeur technique</strong> <span class={liste.length ? 'badge' : 'muted petit'}>{liste.length ? liste.length : 'rien à changer'}</span></summary>
+      {liste.length ? (
+        <ul class="liste-debrief">{liste.map((c, i) => <li key={i}>{c.texte} <span class="muted petit">({c.ou})</span></li>)}</ul>
+      ) : <p class="muted petit">Vos réglages sont ceux qu’il aurait choisis cette semaine.</p>}
+      <p class="muted petit">Ce sont ses règles, pas des ordres : vous pouvez faire autrement si vous savez pourquoi. Sur 10 saisons mesurées, suivre ses choix de recherche rapportait gros ; ses choix de pièces, moins que l’assistant de l’écran « Nouvelle pièce ».</p>
+    </details>
+  );
 }

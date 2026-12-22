@@ -15,6 +15,7 @@ export * from './qualites';
 export * from './fabrication';
 export * from './mecanique';
 export * from './moteur-reforme';
+export * from './conseils-dt';
 export * from './architecture';
 import { commandeFournisseurMoteur, commandePreparationMoteur, gererGenerationsMoteur } from './moteur-reforme';
 import { commandeChangementArchitecture, gererChangementsArchitecture } from './architecture';

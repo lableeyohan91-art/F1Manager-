@@ -499,7 +499,7 @@ export const commandeSoufflerie: DefinitionCommande = {
 };
 
 /** Part de soufflerie visée par l'IA : la préparation de l'avenir si un programme aéro vise un règlement futur. */
-function partSouffleriePolitique(monde: Monde, e: Ecurie): number {
+export function partSouffleriePolitique(monde: Monde, e: Ecurie): number {
   const actuel = reglementEnVigueur(monde)?.id;
   const prepare = programmes(monde, e.id).some((p) => p.statut === 'actif' && (DOMAINES_SOUFFLERIE as readonly string[]).includes(p.domaine) && p.horizon !== 'actuelle' && p.horizon !== 'suivante' && p.horizon !== actuel);
   return prepare ? SOUFFLERIE.partRecherchePreparation : SOUFFLERIE.partRechercheDefaut;
@@ -945,6 +945,24 @@ export function meilleurProjet(monde: Monde, e: Ecurie, type: TypePiece, circuit
 }
 
 /** Décisions hebdomadaires : remplir les équipes libres avec le projet au meilleur gain estimé par million (même règle pour tous). */
+
+/**
+ * Phase 12b, rendu public par le lot 2 du mode autonome (D-357) : rythme qu'adopte le directeur technique pour un projet, selon la
+ * fatigue du pôle et l'enjeu (repos d'une équipe épuisée ; intensif pour une écurie qui joue le titre ou un directeur technique audacieux,
+ * si l'équipe est fraîche ; coup de collier en fin de projet). Même règle pour l'IA et pour le conseil affiché au joueur.
+ */
+export function rythmeConseille(monde: Monde, idEcurie: string, p: ProjetConception): 'allege' | 'normal' | 'intensif' {
+  const dt = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((x) => x.statut === 'actif' && x.ecurie === idEcurie && x.poste === 'directeur_technique');
+  const enjeu = forceEcurie(monde, idEcurie) >= IA_RYTHME.forcePretendant || (dt?.traits['risque'] ?? 10) >= IA_RYTHME.risqueAudacieux;
+  const f = fatiguePole(monde, idEcurie, PIECES[p.type as TypePiece].pole as Pole);
+  const finProche = p.joursRestants <= IA_RYTHME.joursFinProjet;
+  // Le surcoût de l'intensif se paie chaque semaine : l'IA ne le choisit que si l'enveloppe couvre le pire cas (équipe épuisée, ×2) pour
+  // le reste du projet ; sinon le plafond peut être dépassé de quelques centaines de milliers d'euros (test « aucun dépassement »).
+  const surcoutMax = FATIGUE.surcout * p.coutMEUR * Math.min(1, Math.max(0, p.joursRestants) / p.joursTotal) * 2;
+  const intensifPayable = enveloppeRestante(monde, idEcurie) >= surcoutMax;
+  return f >= IA_RYTHME.fatigueRepos ? 'allege' : intensifPayable && ((finProche && f < IA_RYTHME.fatigueFinProjet) || (f < IA_RYTHME.fatigueIntensif && enjeu)) ? 'intensif' : 'normal';
+}
+
 export function decisionsConception(monde: Monde, commander: Commander): void {
   const circuits = circuitsAVenir(monde);
   for (const id of idsTries(table(monde, TABLES.ecuries))) {
@@ -952,20 +970,9 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
     if (e.statut !== 'active' || (e.pilotee && !e.delegationRecherche)) continue;
     const auteur = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((p) => p.statut === 'actif' && p.ecurie === e.id && (p.poste === 'directeur_technique' || p.poste === 'team_principal'));
     if (!auteur) continue;
-    // Phase 12b : rythme des projets selon la fatigue du pôle et l'enjeu (repos d'une équipe épuisée, intensif pour une écurie qui
-    // joue le titre ou un directeur technique audacieux, si l'équipe est fraîche).
-    const dt = (Object.values(table(monde, TABLES.personnes)) as unknown as Personne[]).find((x) => x.statut === 'actif' && x.ecurie === e.id && x.poste === 'directeur_technique');
-    const enjeu = forceEcurie(monde, e.id) >= IA_RYTHME.forcePretendant || (dt?.traits['risque'] ?? 10) >= IA_RYTHME.risqueAudacieux;
     for (const p of projets(monde, e.id)) {
       if (p.fabricationJoursRestants !== undefined) continue;
-      const f = fatiguePole(monde, e.id, PIECES[p.type as TypePiece].pole as Pole);
-      // Coup de collier pour finir une pièce (les dernières semaines), si l'équipe n'est pas déjà fatiguée ; repos d'une équipe épuisée.
-      const finProche = p.joursRestants <= IA_RYTHME.joursFinProjet;
-      // Le surcoût de l'intensif se paie chaque semaine : l'IA ne le choisit que si l'enveloppe couvre le pire cas (équipe épuisée, ×2) pour
-      // le reste du projet ; sinon le plafond peut être dépassé de quelques centaines de milliers d'euros (test « aucun dépassement »).
-      const surcoutMax = FATIGUE.surcout * p.coutMEUR * Math.min(1, Math.max(0, p.joursRestants) / p.joursTotal) * 2;
-      const intensifPayable = enveloppeRestante(monde, e.id) >= surcoutMax;
-      const voulu = f >= IA_RYTHME.fatigueRepos ? 'allege' : intensifPayable && ((finProche && f < IA_RYTHME.fatigueFinProjet) || (f < IA_RYTHME.fatigueIntensif && enjeu)) ? 'intensif' : 'normal';
+      const voulu = rythmeConseille(monde, e.id, p);
       if (rythmeDe(p) !== voulu) commander({ type: 'conception.rythme', auteur: auteur.id, parametres: { projet: p.id, rythme: voulu } });
     }
     const voulue = partSouffleriePolitique(monde, e);
