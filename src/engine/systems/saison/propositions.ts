@@ -146,6 +146,13 @@ export function briefingCourse(a: ApercuCourse, ecurie: string, nom: (id: string
   if (charge >= PNEUS_SELON_CIRCUIT.briefingChargeForte) lignes.push(`Les pneus vont beaucoup souffrir ici : la consigne « Pneus : conservatrice » réduit nettement l'usure et peut faire gagner un arrêt${fin}`);
   else if (charge <= PNEUS_SELON_CIRCUIT.briefingChargeFaible) lignes.push(`Les pneus souffriront peu ici : la consigne « Pneus : agressive » coûte peu d'usure pour un rythme meilleur${fin}`);
   else lignes.push(`Usure des pneus moyenne ici : sans raison particulière, la consigne « Pneus : neutre » convient.`);
+  // Vérification D-360 (22/12) : une consigne à contre-emploi, souvent oubliée d'une course à l'autre, coûte plus cher qu'avant
+  // (ménager sur un circuit peu usant : −0,8 place par course). Le briefing la signale, pilote par pilote.
+  for (const q of nous) {
+    const n = q.consignes.pneus;
+    const contre = (n === 'conservatrice' && charge <= PNEUS_SELON_CIRCUIT.briefingChargeFaible) || (n === 'agressive' && charge >= PNEUS_SELON_CIRCUIT.briefingChargeForte);
+    if (contre) lignes.push(`Attention : ${nom(q.id)} est réglé sur « Pneus : ${n} », à contre-emploi sur ce circuit ; cela risque de nous coûter des places.`);
+  }
   if (pluieMois !== undefined) lignes.push(`Météo : ${pluieMois >= EVALUATION.pluieElevee ? 'risque de pluie élevé' : pluieMois >= EVALUATION.pluiePossible ? 'pluie possible' : 'pluie peu probable'} à cette période (${Math.round(pluieMois * 100)} % d'après le climat) ; le radar ne voit que quelques tours à l'avance.`);
   for (const q of nous) {
     const pos = a.grille.indexOf(q.id) + 1;
