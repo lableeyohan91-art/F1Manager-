@@ -2408,3 +2408,13 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### À savoir
 - Format de sauvegarde 66 → 67 (migration automatique) : les pièces des anciennes parties n'entrent pas dans le rendement constaté, qui apparaît après quelques projets.
 - Simulation de l'IA identique au bit près à la version 1.99.21 (deux graines, 110 semaines).
+
+## [Écran aéro juste, version 1.99.23] — 22/12/2026
+
+### Corrigé
+- Effet prévu d'un projet aéro (D-361, lot 3 étape A) : l'écran comptait les heures de soufflerie et de CFD sur la durée nominale de la conception, plus longue que la durée réelle ; il annonçait trop. Il compte maintenant la durée attendue. Mesure (64 parties de 10 saisons) : gain obtenu / annoncé ×0,81 → ×0,91.
+
+### À savoir
+- L'IA utilise la même estimation : ses choix de pièces changent un peu (environ 2 % des décisions). Même règle pour tous.
+- Dynasties : 4 puis 5 parties sur 64 avec cinq titres constructeurs de suite (hasard) ; champions, écarts et vainqueurs inchangés. Défavorable : rapport obtenu / annoncé des pièces mécaniques ×0,72 → ×0,70 (non visé par cette correction).
+- Pas de changement de format de sauvegarde.
