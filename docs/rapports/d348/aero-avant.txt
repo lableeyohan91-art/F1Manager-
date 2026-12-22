@@ -1,0 +1,13 @@
+aéro normal, base inchangée : n=8409 prévu 1.65 obtenu 1.46 ratio 0.88
+  variantes 1 n=5143 prévu 1.23 obtenu 1.00 ratio 0.82
+  variantes 2 n=2665 prévu 2.22 obtenu 2.04 ratio 0.92
+  variantes 3 n=494 prévu 2.75 obtenu 2.72 ratio 0.99
+  variantes 4 n=91 prévu 2.88 obtenu 2.90 ratio 1.01
+  variantes 5 n=14 prévu 2.38 obtenu 2.60 ratio 1.09
+  variantes 6 n=2 prévu 2.69 obtenu 3.10 ratio 1.15
+  sans facteurGain/bonus/défaut : n=8237 prévu 1.64 obtenu 1.43 ratio 0.87
+  facteurGain≠1 : n=20 prévu 1.96 obtenu 0.02 ratio 0.01  bonus : n=143 prévu 1.93 obtenu 2.88 ratio 1.49  défaut : n=9 prévu 1.82 obtenu 1.28 ratio 0.71
+aéro normal: n=9240 gain prévu 1.69 gain obtenu 1.37 ratio 0.81 heures prévues 11.5 reçues 6.2 base changée 831
+aéro ambitieux: n=0 gain prévu 0.00 gain obtenu 0.00 ratio NaN heures prévues 0.0 reçues 0.0 base changée 0
+méca normal: n=8508 gain prévu 0.86 gain obtenu 0.62 ratio 0.72 heures prévues 0.0 reçues 0.0 base changée 1210
+méca ambitieux: n=0 gain prévu 0.00 gain obtenu 0.00 ratio NaN heures prévues 0.0 reçues 0.0 base changée 0
