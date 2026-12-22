@@ -2357,3 +2357,14 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Mesure (16 parties de 10 saisons) : 622 mentorats au lieu de 1 ; promotions d'ingénieurs 182 au lieu de 196 (baisse plus faible qu'espéré, une option plus stricte est proposée). Rapport : docs/rapports/d345/rapport.md.
 - Enquête Yas Marinna terminée (D-284) : le stratège ignore que les pneus s'usent plus vite derrière une autre voiture et compte un coût d'arrêt identique partout. Aucune correction appliquée, décision en attente. Rapport : docs/rapports/yas-enquete/rapport-suite.md.
 - Pas de changement de format de sauvegarde.
+
+## [Promotions plus exigeantes, version 1.99.20] — 22/12/2026
+
+### Modifié
+- Ingénieurs de piste (D-346) : pour devenir directeur sportif, un ingénieur de piste doit maintenant avoir un leadership d'au moins 14 (12 avant) et au moins 40 ans (35 avant). Même règle pour vous et pour l'IA. Mesure : environ 147 promotions en 160 saisons au lieu de 182.
+- Cartes de stratégie (D-347) : le texte dit maintenant honnêtement que le trafic n'est compté qu'à peu près (un forfait par arrêt) et que l'usure plus forte derrière une autre voiture n'est pas comptée : les vrais écarts sont souvent plus grands qu'affiché.
+
+### À savoir
+- Stratège corrigé (D-347) : codé et mesuré, mais pas publié. Il devenait plus juste sans gagner de places, et toute la grille finissait par choisir la même stratégie.
+- Aéro surestimée à l'écran (D-348, environ ×0,81) : cause trouvée et correction mesurée (×0,90), mais pas publiée, car elle augmentait les dynasties (3 % → 16 % des séries de 10 saisons). Rapport : docs/rapports/d348/rapport.md.
+- Pas de changement de format de sauvegarde.

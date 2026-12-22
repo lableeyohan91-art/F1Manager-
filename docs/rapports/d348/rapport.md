@@ -1,6 +1,6 @@
 # D-348 — Estimation aéro corrigée (option A, « écran juste »)
 
-Date : 22/12/2026. Mesures **indicatives** (D-120). Avant = code avec C2 (D-346) sans la correction ; après = même code avec la correction. Mêmes graines, mêmes mécaniques. **Non publié : décision du porteur attendue.**
+Date : 22/12/2026. Mesures **indicatives** (D-120). Avant = code avec C2 (D-346) sans la correction ; après = même code avec la correction. Mêmes graines, mêmes mécaniques. **Non publié** : porteur, 22/12 : « Publier sans l'aéro ». Code et test retirés (ils restent dans l'historique git, commits 0bfd1b2 et 3055882) ; le texte des cartes de stratégie, lui, est publié en 1.99.20.
 
 ## Ce qui a été changé
 
