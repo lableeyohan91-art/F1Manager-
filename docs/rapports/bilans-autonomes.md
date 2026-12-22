@@ -1,5 +1,29 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.24 — 22/12/2026 (en ligne)
+
+**Ce qui change pour vous**
+- **Course en direct sur téléphone couché** : les boutons « Stratégie » et « Stand » étaient invisibles (cartes pilote coupées). Ils
+  sont maintenant en tête de carte ; la colonne des pilotes défile ; l'ingénieur devient une icône 🎧.
+- **Alertes météo** (information, jamais d'ordre) : quand les pneus d'un pilote ne conviennent plus à la piste, et un ou deux tours
+  avant un arrêt prévu en pneus inadaptés (mode manuel).
+- **Textes** : le message météo passe en tête ; « la piste s'assèche, mais reste trop humide pour les pneus secs » ; « pour piste
+  humide » dans la fenêtre Stand ; la batterie « conservatrice » d'avant-course n'agit qu'en mode manuel, et l'écran le dit.
+
+**Contrôles**
+- Suite complète : 866 tests sur 866.
+- Course sous la pluie sur le banc de l'agent interface : première alerte au tour 9 (26 % d'eau) au lieu du tour 11 ; arrêt prévu en
+  pneus secs sur piste détrempée signalé 1 à 2 tours avant.
+- Affichage vérifié par captures sur deux téléphones simulés et sur ordinateur. Une régression sur ordinateur (« S… ») a été vue et
+  corrigée avant publication.
+
+**Points défavorables**
+- Rien n'a été essayé sur un vrai téléphone : le vôtre sera le vrai test.
+- Le radar ne dit toujours pas en mots dans combien de tours la pluie arrive.
+
+**Prochaine étape**
+- Fin du lot 4 : le radar en mots (« mouillée dans environ 3 tours ») et le numéro de tour dans la fenêtre Météo.
+
 ## Version 1.99.23 — 22/12/2026 (en ligne)
 
 **Ce qui change pour vous**
