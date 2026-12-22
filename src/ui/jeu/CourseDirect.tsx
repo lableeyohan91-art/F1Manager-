@@ -5,7 +5,7 @@
  */
 import { ChoixReaction, lireReaction, type ReactionMoment } from './lecture';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, ingenieurDe, meilleurPneu, penaliteHumidite, bilanOrdre, enDuelDe, probaSortie, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type ConsignesCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, ingenieurDe, meilleurPneu, radarEnMots, penaliteHumidite, bilanOrdre, enDuelDe, probaSortie, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type ConsignesCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { Portrait } from './Portrait';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
@@ -314,6 +314,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
   const couleurs = Object.fromEntries((Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]).filter((x) => x.livree).map((x) => [x.id, x.livree!.principale]));
   const couleurDe = (id: string) => couleurs[a.ecuries[id]!] ?? '#888';
   const h = humidite(a.etat, a.tour), radar = radarEcurie(a, e.id);
+  const prevu = radarEnMots(h, radar, a.tour);
   const meteoIcone = (x: number) => (x >= 0.6 ? '🌧' : x >= 0.25 ? '🌦' : x > 0.05 ? '⛅' : '☀');
 
   const ordonner = (pilote: string, prm: Record<string, unknown>, texte: string) => {
@@ -414,7 +415,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
             {fenetre.type === 'meteo' && (
               <>
                 <h2>Météo</h2>
-                <p class="muted">Piste {motHumidite(h)}. Radar (prévision imparfaite) : {radar.map((x) => motHumidite(x)).join(' → ') || '—'}.</p>
+                <p class="muted">Tour {a.tour} : piste {motHumidite(h)}. Radar (prévision imparfaite) : {prevu ? `${prevu.mot} dès le tour ${prevu.auTour} (dans ≈ ${prevu.dans} tour${prevu.dans > 1 ? 's' : ''})` : `pas de changement prévu sur les ${radar.length} prochains tours`}.</p>
                 <MeteoDirect a={a} prevision={radar} />
               </>
             )}
@@ -647,7 +648,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
         <button class="ce-meteo" onClick={() => ouvrir('meteo')} title="Météo et radar">
           <span class="ce-meteo-actuel">{meteoIcone(h)}<small>Actuel</small></span>
           <span class="ce-eau"><small>Eau sur la piste</small><span class="ce-eau-barre"><span style={{ width: `${Math.round(h * 100)}%` }} /></span></span>
-          <span class="ce-radar">{radar.slice(0, 5).map((x, j) => <span key={j}>{meteoIcone(x)}</span>)}<small>radar</small></span>
+          <span class="ce-radar">{radar.slice(0, 5).map((x, j) => <span key={j}>{meteoIcone(x)}</span>)}<small>{prevu ? `${prevu.mot} dans ≈ ${prevu.dans} t.` : `piste ${motHumidite(h)}, stable`}</small></span>
         </button>
         {nosPilotes.length === 2 && !fini && (
           <button class="btn ce-consigne" onClick={() => ouvrir('consigne')}>🏎🏎 {consigneActuelle ? `Priorité : ${court(consigneActuelle)}` : 'Même statut'}</button>

@@ -308,6 +308,21 @@ export function motHumidite(h: number): 'sèche' | 'humide' | 'mouillée' | 'dé
   return h >= M.seuilDetrempe ? 'détrempée' : h >= M.seuilMouille ? 'mouillée' : h > M.seuilHumide ? 'humide' : 'sèche';
 }
 
+/**
+ * Lot 4 (relecture interface du 22/12) : la prévision du radar en mots : premier tour prévu où l'état de la piste (même échelle que
+ * `motHumidite`) diffère de l'état actuel, deux tours de suite. `prevision[j]` est l'humidité prévue au tour `tour + j + 1`. Null : pas de changement prévu.
+ */
+export function radarEnMots(h: number, prevision: number[], tour: number): { mot: ReturnType<typeof motHumidite>; dans: number; auTour: number } | null {
+  // Le changement doit tenir sur deux tours prévus de suite (le dernier tour du radar suffit seul) : l'erreur du radar (≈ 0,09 à un tour)
+  // dépasse le seuil « humide » (0,12), et sans cela une piste sèche était annoncée « humide dans 1 tour » à chaque tour.
+  // Depuis une piste sèche, « humide » n'est pas annoncé : il ne change rien aux pneus (les intermédiaires ne valent mieux qu'au-delà) et
+  // l'erreur corrélée du radar le faisait annoncer plusieurs tours de suite sur piste sèche.
+  const actuel = motHumidite(h);
+  const autre = (x: number) => { const m = motHumidite(x); return m !== actuel && !(actuel === 'sèche' && m === 'humide'); };
+  const j = prevision.findIndex((x, i) => autre(x) && (i === prevision.length - 1 || autre(prevision[i + 1]!)));
+  return j < 0 ? null : { mot: motHumidite(prevision[j]!), dans: j + 1, auTour: tour + j + 1 };
+}
+
 /* ===================================================================== D-234 : plans de stratégie A à D */
 
 /**

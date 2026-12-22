@@ -2432,3 +2432,11 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### À savoir
 - Rien ne change dans la simulation.
+
+## [Radar en mots, version 1.99.25] — 22/12/2026
+
+### Ajouté
+- Radar en mots (lot 4) : la barre météo de la course dit « mouillée dans ≈ 3 t. » (ou « piste sèche, stable »), et la fenêtre Météo « mouillée dès le tour 14 (dans ≈ 3 tours) », avec le tour en cours. Un changement n'est annoncé que s'il tient deux tours prévus de suite ; depuis une piste sèche, « humide » n'est pas annoncé (aucun effet sur les pneus, et l'erreur du radar le faisait annoncer à tort). La prévision reste imparfaite, selon la fiabilité de votre radar.
+
+### À savoir
+- Rien ne change dans la simulation.
