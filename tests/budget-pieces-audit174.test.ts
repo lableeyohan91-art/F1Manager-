@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { creerScenarioGrille2026, financesDe, table, TABLES, type Ecurie, type Monde } from '../src/engine';
-import { budgetDeveloppementUtile, detailBudgetPieces, enveloppeRestante, reserveCassesRestante } from '../src/engine/systems/monoplaces/depenses';
+import { budgetDeveloppementUtile, detailBudgetPieces, enveloppeRestante, noterBudgetUtile, reserveCassesRestante } from '../src/engine/systems/monoplaces/depenses';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
@@ -25,7 +25,11 @@ describe('Audit v1.74 (3a) — budget de pièces jamais négatif sans décision'
     const d = fi.depensesTechniques!;
     expect(d.utileMEUR).toBeGreaterThanOrEqual(budgetDeveloppementUtile(m, e.id) - 0.01);
     d.utileMEUR = d.utileMEUR! - 10; // valeur retenue plus basse (comme la semaine 1 avant la hausse de la semaine 2)
+    // Audit des lots (22/12, point 10) : lire le budget ne modifie plus le monde ; c'est la note hebdomadaire du moteur qui suit la hausse.
+    const lu = d.utileMEUR;
     detailBudgetPieces(m, e.id);
+    expect(d.utileMEUR).toBe(lu);
+    noterBudgetUtile(m, e.id);
     expect(d.utileMEUR).toBeGreaterThanOrEqual(budgetDeveloppementUtile(m, e.id) - 0.01);
   }, 120_000);
 });
