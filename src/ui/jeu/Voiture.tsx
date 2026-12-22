@@ -8,7 +8,7 @@ import { Tuile, Tuiles } from './Tuiles';
 import { useState } from 'preact/hooks';
 import {
   allocationPeriode, architectureRecommandee, circuitsAVenir, coutTotal, departementDe, facteurIngenieurs, dilemmes, fatiguePole, ecuriesActives, efficaciteAttendue, enveloppeRestante, financesDe, estDelegue, indiceSurCircuit, meilleurProjet, paysage, paysagePercu,
-  deficitEstime, dixiemesComprehension, rythmeConseille, conseilsDirecteurTechnique, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, piloteReference, positionPiece, projets, rechercheAConseiller, reglementAnnonce, type Circuit, type Ecurie, type Monde,
+  deficitEstime, dixiemesComprehension, rythmeConseille, conseilsDirecteurTechnique, rendementConstate, conseilSoufflerie, conseilSouffleriePiece, effetsSoufflerie, efficaciteTouchee, famillesObservees, motifRefusChangement, reglementEnVigueur, effetPrevuProjet, versionEnRoute, emplacements, piecesInstallees, piloteReference, positionPiece, projets, rechercheAConseiller, reglementAnnonce, type Circuit, type Ecurie, type Monde,
 } from '../../engine';
 import { CHANGEMENT_ARCHITECTURE, COMPREHENSION, PROGRAMME_COMPREHENSION, FABRICATION, FILE_PROJETS, NIVEAUX_SOUFFLERIE, PIECES, QUALITES_VOITURE, RECHERCHE_PROJETS, RYTHMES, TYPES_PIECES, type NiveauSoufflerie, type TypePiece } from '../../engine/balance/monoplaces';
 import { ESSAIS_RENFORCES } from '../../engine/balance/capacites';
@@ -365,6 +365,7 @@ export function NouveauProjet({ partie, nav, pieceInitiale, fini }: { partie: Pa
               <button class={`btn petit ${vueEffet === 'valeur' ? 'actif' : ''}`} onClick={() => setVueEffet('valeur')}>Valeurs</button>
             </span>
           </div>
+          {(() => { const rc = rendementConstate(m, e.id, PIECES[type].pole as 'aero' | 'conception'); if (!rc) return null; const pct = Math.round(rc.rapport * 100); return <p class={`petit ${pct < 85 ? 'attention' : 'muted'}`}>Rendement constaté de vos {rc.pieces} derniers projets {PIECES[type].pole === 'aero' ? 'aéro' : 'de conception'} : {pct} % du gain annoncé au lancement (estimations de vos ingénieurs en fin de conception).{pct < 85 ? ' Comptez sur un peu moins que ce qui est annoncé.' : pct > 115 ? ' Vos projets font mieux que l’annonce.' : ''}</p>; })()}
           {(() => { const r = versionEnRoute(m, e.id, type); return r ? <p class="attention petit">La version {r.version} de cette pièce est déjà en route ({r.conceptionSeule ? 'conçue, pas encore montée' : 'en réserve'}). Ce projet partira d’elle si elle est montée avant la fin de la conception : l’effet prévu est celui qu’il ajoute à la v{r.version}, et non à la pièce montée aujourd’hui. Si vous ne la montez pas, le gain sera plus grand.</p> : null; })()}
           <ul class="qualites-liste effet">
             {effet.apres.map((q, i) => {

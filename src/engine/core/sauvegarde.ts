@@ -502,6 +502,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // D-342 : mentor en cours (CarrierePersonne.mentor, facultatif) : rien à convertir ; le mentorat se recalcule à la période suivante
   // (un mentorat déjà en place dans une ancienne sauvegarde est alors signalé comme commençant).
   65: (m) => ({ ...m, versionFormat: 66 }),
+  // Lot 3 (D-359) : annonce faite au lancement d'un projet (ProjetConception et PieceVoiture.annonceLancement, facultatif) : rien à
+  // convertir ; les projets et pièces d'avant n'entrent pas dans le rendement constaté.
+  66: (m) => ({ ...m, versionFormat: 67 }),
 };
 
 export function serialiser(monde: Monde): string {

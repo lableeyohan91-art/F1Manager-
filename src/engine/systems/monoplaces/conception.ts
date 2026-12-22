@@ -411,6 +411,8 @@ export function lancerProjet(monde: Monde, auteur: string, prm: Record<string, u
   // fin, et un projet plus long trouvait un écart plus grand (les rivaux avaient progressé entre-temps).
   const eLance = ecurieDe(monde, idEcurie);
   if (eLance) p.cibleLancement = r2(cibleProjet(monde, eLance, type));
+  // Lot 3 (D-359) : on garde l'annonce de l'écran (même calcul que l'effet prévu) pour le rendement constaté ; aucune règle ne la lit.
+  if (eLance) p.annonceLancement = { base: r2(referenceProjet(monde, eLance, type).efficacite), attendue: r2(efficaciteAttendue(monde, eLance, type, p.concept)) };
   depenser(monde, idEcurie, cout);
   const evt = ajouterEvenement(monde, {
     type: 'conception.lancement', acteurs: [{ id: auteur, role: 'auteur' }, { id: idEcurie, role: 'ecurie' }], importance: 1, visibilite: 'prive',
@@ -556,6 +558,7 @@ function terminerConception(monde: Monde, p: ProjetConception): void {
   const sigma = (PROJETS.ecartEstimation * (1.5 - correlation(monde, e.id, pole) / 20) * (1 + fatiguePole(monde, e.id, pole) / 100)) / Math.sqrt(1 + (p.heures ?? 0) / SOUFFLERIE.heuresValidation)
     * (p.essaisRenforces ? ESSAIS_RENFORCES.facteurIncertitude : 1) * piloteReference(monde, e.id).facteur;
   piece.estimee = r2(piece.efficacite + tirageLocal(monde, 'monoplaces.estimation', p.id).normale(0, sigma));
+  if (p.annonceLancement) piece.annonceLancement = p.annonceLancement;
   noterConception(monde, piece, p.coutMEUR); // D-274 : relevé pour le bilan du développement
   ajouterEvenement(monde, {
     type: 'conception.terminee', acteurs: [{ id: e.id, role: 'ecurie' }], importance: 1, visibilite: 'prive', causes: p.evenement ? [p.evenement] : [],

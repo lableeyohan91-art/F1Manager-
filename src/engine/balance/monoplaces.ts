@@ -655,3 +655,9 @@ export const PROFIL_MOTEUR = {
   rechargeParPoint: 0.08,
 };
 
+
+/**
+ * Lot 3 du mode autonome (D-359) — rendement constaté des projets : gain estimé à la fin de la conception rapporté au gain annoncé au
+ * lancement, par pôle, sur les `piecesMax` dernières pièces conçues (et affiché à partir de `piecesMin`). Unité : pièces. Affichage seulement.
+ */
+export const RENDEMENT_CONSTATE = { piecesMin: 3, piecesMax: 10 } as const;

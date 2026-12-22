@@ -703,6 +703,8 @@ export interface PieceVoiture {
   abimeeSur?: number[];
   /** D-237 : efficacité estimée par le responsable à la fin de la conception (ce que voient le joueur et l'IA). */
   estimee?: number;
+  /** Lot 3 (D-359) : annonce de l'écran au lancement du projet (efficacité de référence et efficacité attendue), lue par le rendement constaté. */
+  annonceLancement?: { base: number; attendue: number };
   /** Phase 12b : défaut caché de durabilité (révélé en course) : la fiabilité de la voiture baisse tant qu'elle est montée. */
   fragile?: boolean;
 }
@@ -752,6 +754,8 @@ export interface ProjetConception {
   id: string;
   /** D-317 : cible du projet (efficacité de la meilleure pièce visée) relevée au lancement ; absente (anciennes sauvegardes) : relevée à la fin. */
   cibleLancement?: number;
+  /** Lot 3 (D-359) : annonce de l'écran au lancement (efficacité de référence, efficacité attendue), recopiée sur la pièce conçue. */
+  annonceLancement?: { base: number; attendue: number };
   /** D-242 : projet de RECHERCHE (horizon : « suivante » ou identifiant d'un règlement futur) ; absent : projet de conception. */
   recherche?: string;
   ecurie: string;
