@@ -128,3 +128,21 @@ Cause probable de la hausse des dynasties (**non vérifiée**) : l'ancienne esti
 |  | posC_isol | 0.02841 | 0.02983 |
 
 Mesure sur 16 graines (mêmes conclusions, plus bruitée) : `equilibrage-16-avant.json` / `equilibrage-16-apres.json`.
+
+## Lot 3, étape A — variante « durée attendue seule » (mesure du 22/12, 64 graines × 10 saisons)
+
+Mêmes graines (1 à 64), même banc (`tools/banc-dynasties.mts`), version de base = 1.99.21 + lots suivants non publiés, variante = seule la
+durée attendue du projet entre dans `ressourcesPrevues` (ni pôle aéro plein, ni soufflerie conseillée). Mesure indicative (D-120).
+
+| Indicateur | Base | Variante |
+|---|---|---|
+| Plus longue série de titres constructeurs (moyenne) | 2,77 | 2,84 |
+| Parties avec 5 titres consécutifs ou plus | 4 / 64 (6 %) | 5 / 64 (8 %) |
+| Champions différents sur 10 saisons | 5,34 | 5,34 |
+| Écart de points au championnat constructeurs | 87,5 | 86,3 |
+| Écuries ayant gagné au moins un Grand Prix par saison | 5,93 | 5,96 |
+| Victoires du champion par saison | 7,27 | 7,22 |
+
+Lecture : aucune hausse des dynasties au-delà du hasard (une partie de plus sur 64 ; la correction A complète en donnait 1 → 5 sur 32).
+Le critère de l'étape A (« publication seulement si les dynasties ne montent pas au-delà du hasard ») est rempli. Reste à mesurer ce que
+la variante corrige à l'écran (rapport obtenu / annoncé, référence ×0,81 ; correction A complète ×0,90).
