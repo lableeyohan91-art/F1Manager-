@@ -12,6 +12,8 @@ export interface BilanSaison {
   annee: number;
   rang: number; points: number; nEcuries: number;
   objectif: number | null; objectifAtteint: boolean | null;
+  /** Lot 1 (D-354) : palier du plan du président jugé sur cette saison, s'il y en a un (absent tant qu'il n'est pas jugé). */
+  president: { place: number; atteint: boolean; prime: boolean } | null;
   voiture: { debut: number; fin: number } | null;
   pieces: number; piecesRatees: number;
   sponsorsSignes: number; recrutements: number;
@@ -49,6 +51,7 @@ export function bilanSaison(m: Monde, annee: number, id: string): BilanSaison | 
   return {
     annee, rang, points: s.constructeurs[rang - 1]?.points ?? 0, nEcuries: s.constructeurs.length,
     objectif, objectifAtteint: objectif !== null && rang > 0 ? rang <= objectif : null,
+    president: (() => { const pl = fi?.planPresident?.paliers.find((x) => x.annee === annee && x.resultat); return pl ? { place: pl.place, atteint: pl.resultat === 'atteint', prime: !!pl.prime } : null; })(),
     voiture: s.indiceDebut[id] !== undefined && s.indiceFin[id] !== undefined ? { debut: rangDans(s.indiceDebut, id), fin: rangDans(s.indiceFin, id) } : null,
     pieces: de('conception.terminee').filter((x) => x.contexte['installee']).length, piecesRatees: de('conception.echec').length,
     sponsorsSignes: de('sponsor.offre_signee').length,
@@ -78,6 +81,7 @@ export function CarteBilan({ m, annee, ecurie }: { m: Monde; annee: number; ecur
       <h3>Bilan de la saison {annee} — {ecurie.nom}</h3>
       <ul class="liste-faits">
         <li><strong>{place(b.rang)}</strong> au championnat constructeurs ({b.points} points){b.objectif !== null && <> · objectif du propriétaire : {place(b.objectif)} {b.objectifAtteint ? '✔ atteint' : '✘ manqué'}</>}</li>
+        {b.president && <li>Plan du président : {place(b.president.place)} visé, {b.president.atteint ? `✔ atteint${b.president.prime ? ' (prime versée)' : ''}` : '✘ manqué (aucune sanction)'}</li>}
         {b.voiture && <li>Voiture : {place(b.voiture.debut)} au début de la saison, {place(b.voiture.fin)} à la fin {b.voiture.fin < b.voiture.debut ? '(progrès)' : b.voiture.fin > b.voiture.debut ? '(recul)' : ''}</li>}
         {b.comprehension && <li>Compréhension de la voiture : {b.comprehension.debut >= 1 ? `environ ${b.comprehension.debut} dixième${b.comprehension.debut > 1 ? 's' : ''} au tour à récupérer au début de la saison${b.comprehension.reforme ? ' (nouveau règlement)' : ''}, rattrapés au fil des courses` : 'voiture bien comprise dès le début de la saison'}{b.comprehension.programmes ? ` · programme de compréhension lancé ${b.comprehension.programmes} fois` : ''}</li>}
         {b.developpement
