@@ -323,18 +323,35 @@ export function gainVariantesAttendu(monde: Monde, e: Ecurie, type: TypePiece, c
 }
 
 /**
- * D-272 (point 5) — heures de soufflerie et unités de CFD qu'un nouveau projet de cette pièce devrait recevoir pendant sa conception :
- * allocation de la semaine (barème et efficacité actuels) partagée avec les projets aéro déjà en conception (niveau « normal » pour le
- * nouveau), sur la durée de conception, une semaine = 7 jours de travail. Estimation : l'accélération par la soufflerie, la fatigue et
- * les changements de partage en cours de route sont ignorés. 0 pour une pièce hors du pôle aéro (elle ne reçoit ni vent ni CFD).
+ * D-272 (point 5) — heures de soufflerie et unités de CFD qu'un nouveau projet de cette pièce devrait recevoir pendant sa conception.
+ * D-348 (porteur 21/12, « A : écran juste ») : l'estimation compte désormais comme la conception réelle (vitesseProjet, repartirSoufflerie) :
+ * - la durée ATTENDUE : jours de conception ÷ vitesse prévue du projet (productivité du pôle, part des ingénieurs, rythme normal, fatigue
+ *   actuelle, accélération par les heures de vent de la semaine) ; avant : durée nominale, d'où ≈ 5,5 semaines comptées pour ≈ 4,3 vécues ;
+ * - le pôle aéro PLEIN : le projet partage la soufflerie et les ingénieurs avec au moins (emplacements − 1) autres projets de niveau
+ *   « normal », même s'ils ne sont pas encore lancés (l'IA et le joueur remplissent le pôle) ; avant : seuls les projets déjà en cours ;
+ * - le niveau de soufflerie CHOISI (`niveau`, par défaut celui que conseille le responsable aéro et que l'IA applique) ; avant : « normal ».
+ * Restent ignorés : la fatigue à venir et les changements de partage en cours de route. 0 pour une pièce hors du pôle aéro.
  */
-export function ressourcesPrevues(monde: Monde, e: Ecurie, type: TypePiece, facteurDuree = 1): { heures: number; cfd: number } {
+export function ressourcesPrevues(monde: Monde, e: Ecurie, type: TypePiece, facteurDuree = 1, niveau: NiveauSoufflerie = conseilSouffleriePiece(monde, e.id, type)): { heures: number; cfd: number } {
   if (PIECES[type].pole !== 'aero') return { heures: 0, cfd: 0 };
-  const enCours = projetsAero(projets(monde, e.id)).reduce((a, p) => a + poidsSoufflerie(p), 0);
-  const nouveau = SOUFFLERIE_PILOTEE.poids.normale;
-  const semaines = (PIECES[type].conceptionJours * facteurPaquet(monde) * facteurDuree) / 7;
-  const a = allocationSemaine(monde, e.id), part = (nouveau / (enCours + nouveau)) * (e.programmeComprehension ? 1 - PROGRAMME_COMPREHENSION.partSoufflerie : 1);
-  return { heures: a.heures * efficaciteHeure(monde, e.id, 'soufflerie') * part * semaines, cfd: a.cfd * efficaciteHeure(monde, e.id, 'cfd') * part * semaines };
+  const liste = projetsAero(projets(monde, e.id));
+  const places = Math.max(1, emplacements(monde, e.id, 'aero'));
+  const autres = Math.max(liste.reduce((x, p) => x + poidsSoufflerie(p), 0), (places - 1) * SOUFFLERIE_PILOTEE.poids.normale);
+  const nouveau = SOUFFLERIE_PILOTEE.poids[niveau];
+  if (nouveau <= 0) return { heures: 0, cfd: 0 };
+  const fatigue = fatiguePole(monde, e.id, 'aero');
+  const k = (nouveau / (autres + nouveau)) * (e.programmeComprehension ? 1 - PROGRAMME_COMPREHENSION.partSoufflerie : 1);
+  const a = allocationSemaine(monde, e.id);
+  const heuresSemaine = a.heures * efficaciteHeure(monde, e.id, 'soufflerie', fraicheur(fatigue)) * k;
+  const cfdSemaine = a.cfd * efficaciteHeure(monde, e.id, 'cfd', fraicheur(fatigue)) * k;
+  // Vitesse prévue : mêmes facteurs que vitesseProjet, pour un projet de rythme normal sur un pôle plein (part des ingénieurs 1 / n).
+  const effectif = departement(monde, e.id, 'aero')?.effectif ?? INGENIEURS.reference;
+  const n = Math.max(places, liste.filter((p) => p.fabricationJoursRestants === undefined).length + 1);
+  const ingenieurs = borner((effectif / n / INGENIEURS.reference) ** INGENIEURS.exposant, INGENIEURS.vitesseMin, INGENIEURS.vitesseMax);
+  const vent = 1 + parametre(monde, 'soufflerie.vitessePiece', SOUFFLERIE_PILOTEE.vitesseDefaut) * (1 - Math.exp(-heuresSemaine / SOUFFLERIE_PILOTEE.vitesseReference));
+  const vitesse = productivite(monde, e.id, 'aero') * ingenieurs * RYTHMES.vitesse.normal * facteurProductivite(fatigue) * vent;
+  const semaines = (PIECES[type].conceptionJours * facteurPaquet(monde) * facteurDuree) / 7 / Math.max(vitesse, INGENIEURS.vitesseMin);
+  return { heures: heuresSemaine * semaines, cfd: cfdSemaine * semaines };
 }
 
 /* ===================================================================== Projets */
