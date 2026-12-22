@@ -15,7 +15,7 @@ describe('D-354 — attentes de la saison', () => {
     const id = 'eq_williams';
     const a = attentesSaison(m, id);
     const fi = financesDe(m, id)!;
-    expect(a.map((x) => x.source)).toEqual(['conseil', 'proprietaire', 'president']);
+    expect(a.map((x) => x.source).filter((x) => x !== 'sponsor')).toEqual(['conseil', 'proprietaire', 'president']);
     expect(a[1]!.place).toBe(fi.objectifProprietaire!.place);
     expect(a[2]!.place).toBe(planPresident(m, id)!.paliers.find((p) => !p.resultat)!.place);
     for (const x of a) { expect(x.enjeu.length).toBeGreaterThan(10); expect(x.raison.length).toBeGreaterThan(10); }

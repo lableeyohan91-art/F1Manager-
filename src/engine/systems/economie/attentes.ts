@@ -7,14 +7,14 @@
  * mieux, jamais au-dessus de ce que permettent les moyens), le président fixe trois paliers une fois pour toutes à l'arrivée du team
  * principal, d'après les moyens d'alors, et seul le conseil peut renvoyer, après une saison d'avertissement.
  */
-import { CONSEIL, OBJECTIF_PROPRIETAIRE, PLAN_PRESIDENT } from '../../balance/finances';
+import { CONSEIL, OBJECTIF_PROPRIETAIRE, PLAN_PRESIDENT, SATISFACTION_SPONSOR } from '../../balance/finances';
 import { table, type Monde } from '../../core/monde';
-import { TABLES, type Ecurie, type Finances, type Saison } from '../../model/types';
+import { TABLES, type ContratSponsoring, type Ecurie, type Finances, type Saison, type Sponsor } from '../../model/types';
 import { rangAttenduMoyens } from './crises';
 import { planPresident } from './president';
 import { teamPrincipal } from '../humain/decision';
 
-export type SourceAttente = 'conseil' | 'proprietaire' | 'president';
+export type SourceAttente = 'conseil' | 'proprietaire' | 'president' | 'sponsor';
 
 export interface Attente {
   source: SourceAttente;
@@ -89,6 +89,19 @@ export function attentesSaison(monde: Monde, idEcurie: string): Attente[] {
     res.push({ source: 'president', qui: 'Le président', place: palier.place, annee: palier.annee, grave: false, etat: etat(palier.place, palier.annee),
       enjeu: prime ? `Si atteint : l'apport du propriétaire augmente de ${Math.round(100 * PLAN_PRESIDENT.bonusApport)} % la saison suivante. Si manqué : aucune sanction.` : `Si manqué : aucune sanction.`,
       raison: `Palier ${n} sur ${plan.paliers.length} de son plan, fixé à votre arrivée d'après les moyens d'alors (on vous attendait ${plan.attendu}e) : ${place(palier.place)} en ${palier.annee}.` });
+  }
+
+  // Sponsor titre (phase 11c) : clauses annuelles avec prime ; une clause manquée baisse sa satisfaction, et avec une clause de sortie il
+  // peut partir. Seule la clause de rang porte sur le classement constructeurs ; les autres sont décrites telles quelles.
+  const ct = (Object.values(table(monde, TABLES.contratsSponsoring)) as unknown as ContratSponsoring[]).find((c) => c.ecurie === idEcurie && c.statut === 'actif' && c.rang === 'titre' && c.debut <= monde.date.annee && c.fin >= monde.date.annee);
+  if (ct && ct.clauses.length) {
+    const sp = table(monde, TABLES.sponsors)[ct.sponsor] as unknown as Sponsor | undefined;
+    const lib = (c: ContratSponsoring['clauses'][number]) => c.type === 'rang' || c.type === 'progression' ? place(c.seuil) : c.type === 'podium' ? 'au moins un podium' : c.type === 'victoire' ? 'au moins une victoire' : `${c.seuil} arrivées dans les points`;
+    const rangCl = ct.clauses.find((c) => c.type === 'rang' || c.type === 'progression');
+    const risque = ct.clauseSortie && ct.fin > monde.date.annee && ct.satisfaction < SATISFACTION_SPONSOR.seuilRupture + SATISFACTION_SPONSOR.perteBase;
+    res.push({ source: 'sponsor', qui: `Le sponsor titre${sp ? ` (${sp.nom})` : ''}`, ...(rangCl ? { place: rangCl.seuil, etat: etat(rangCl.seuil, monde.date.annee) } : {}), annee: monde.date.annee, grave: false,
+      enjeu: `Clauses : ${ct.clauses.map((c) => `${lib(c)} (prime ${c.primeMEUR.toLocaleString('fr-FR')} M€)`).join(', ')}. Si manquées : pas de prime et sa satisfaction baisse${ct.clauseSortie ? ' ; trop basse, il peut partir avant la fin du contrat' : ''}.${risque ? ' Il est déjà peu satisfait.' : ''}`,
+      raison: `Fixées à la signature du contrat (variante ${ct.variante}).` });
   }
   return res;
 }

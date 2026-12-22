@@ -15,6 +15,7 @@ export function CarteAttentes({ m, ecurie }: { m: Monde; ecurie: string }) {
   const sources = new Set(liste.map((a) => a.source));
   const note = [
     'Seul le conseil peut vous renvoyer.',
+    sources.has('sponsor') ? 'Le sponsor titre ne juge que ses clauses ; il peut partir, pas vous renvoyer.' : '',
     sources.size > 1 ? `Les cibles diffèrent parce qu’elles ne partent pas du même point : ${[sources.has('proprietaire') && 'votre dernier classement pour le propriétaire', sources.has('president') && 'vos moyens à votre arrivée pour le président', 'vos moyens actuels pour le conseil'].filter(Boolean).join(', ')}.` : '',
   ].join(' ');
   return (
@@ -24,7 +25,7 @@ export function CarteAttentes({ m, ecurie }: { m: Monde; ecurie: string }) {
         {trie.map((a) => (
           <li key={a.source} class={a.grave ? 'attente-grave' : ''}>
             <strong>{a.qui}</strong>
-            {a.place ? <> : {lib(a.place)} en {a.annee}</> : <> : pas d’exigence cette saison</>}
+            {a.place ? <> : {lib(a.place)} en {a.annee}</> : a.source === 'sponsor' ? <> : objectifs de course (voir les enjeux)</> : <> : pas d’exigence cette saison</>}
             {a.etat && <span class={`petit ${a.etat === 'atteint' ? 'note-bon' : 'note-mauvais'}`}> · {a.etat === 'atteint' ? 'en bonne voie' : 'en retard'}{rang ? ` (actuellement ${rang}e)` : ''}</span>}
           </li>
         ))}
