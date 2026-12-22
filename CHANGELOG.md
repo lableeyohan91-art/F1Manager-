@@ -2389,3 +2389,21 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Les nouvelles cartes ne changent rien à la simulation : même monde, au bit près, aux mêmes graines.
 - Mesure des casses (16 parties de 10 saisons) : pas de changement net des dynasties ni des indicateurs généraux. Contrepartie de D-352 (8 parties de 10 saisons) : faute de budget après une casse, on achète maintenant un neuf plus d'une fois sur deux. Les écuries qui finissent la saison avec un budget pièces négatif passent de 13 % à 48 % (dépassement moyen d'environ 0,5 M€ par écurie et par saison). Le plafond de dépenses n'est presque pas touché (4 puis 5 dépassements sur 800 saisons-écuries). Rapport : docs/rapports/d350-352/rapport.md.
 - Pas de changement de format de sauvegarde.
+
+## [Rendement constaté et corrections des cartes, version 1.99.22] — 22/12/2026
+
+### Ajouté
+- « Rendement constaté » (D-359), dans Technique, à côté de l'effet prévu d'un projet : sur vos dernières pièces d'un même pôle, le gain estimé par vos ingénieurs à la fin de la conception, comparé au gain annoncé au lancement. Il dit si vos annonces sont fiables, sans révéler l'efficacité réelle. Ne comptent que les projets annoncés à au moins 0,3 point, conçus dans la saison et sous le règlement de leur lancement.
+
+### Corrigé
+- Budget de pièces : ouvrir l'écran Technique à certains moments pouvait relever votre budget de pièces pour le reste de l'année. La lecture n'a plus d'effet ; le moteur note ce budget une fois par semaine. Seul le joueur était touché : l'IA joue à l'identique, au bit près.
+- Refus de fabrication (D-351) : la hausse conseillée est maintenant calculée pour débloquer vraiment la pièce ; si même le budget maximal ne suffit pas, le message dit que c'est le plafond de dépenses qui bloque.
+- « Ce qu’on attend de vous » : l'objectif du propriétaire était décrit à l'envers (c'est au moins une place de mieux, et davantage si vos moyens le permettent) ; l'avertissement du conseil donné après un rachat, pour la saison suivante, est maintenant affiché ; les seuils du conseil tiennent compte d'une annonce « viser le titre » et ne dépassent jamais le nombre d'écuries ; la patience du conseil et le cas des saisons de nouveau règlement sont mentionnés.
+- « Ce que ferait votre directeur technique » : toutes les recherches qu'il lancerait sont listées, même dans un pôle où une recherche est déjà en cours.
+- Bilan de saison : le palier du plan du président s'affiche toujours, y compris le dernier.
+- Débrief : le conseil sur les réglages cite aussi les séances « réglages » des essais libres.
+- Textes : « 1er », « 1re » au lieu de « 1e ».
+
+### À savoir
+- Format de sauvegarde 66 → 67 (migration automatique) : les pièces des anciennes parties n'entrent pas dans le rendement constaté, qui apparaît après quelques projets.
+- Simulation de l'IA identique au bit près à la version 1.99.21 (deux graines, 110 semaines).
