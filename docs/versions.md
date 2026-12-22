@@ -129,3 +129,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.20 | 22/12/2026 | `be3625c` | Promotions d'ingénieurs plus exigeantes (D-346), texte honnête des cartes de stratégie, équipe de quatre sous-agents (D-349) |
 | 1.99.21 | 22/12/2026 | `6960a57` | Casses réparables (D-350 à D-352), cartes « Ce qu’on attend de vous », rival, débrief, mi-saison, conseils du DT (D-354 à D-358) |
 | 1.99.22 | 22/12/2026 | `73811f9` | Consigne de pneus selon le circuit (D-360), rendement constaté (D-359, format 67), lecture du budget sans effet, corrections de l’audit des cartes |
+| 1.99.23 | 22/12/2026 | `46f56b1` | Écran aéro juste : durée attendue de la conception (D-361, lot 3 étape A) |
