@@ -1,5 +1,21 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.25 — 22/12/2026 (en ligne)
+
+**Ce qui change pour vous**
+- **Radar en mots** : la barre météo dit « mouillée dans ≈ 3 t. » ou « piste sèche, stable » ; la fenêtre Météo donne le tour en cours
+  et « mouillée dès le tour 14 ».
+
+**Contrôles**
+- Suite complète : 867 tests sur 867.
+- Course sous la pluie : dès le tour 3, « détrempée dans ≈ 6 t. » ; la pluie arrive vers le tour 9-10.
+
+**Points défavorables**
+- La prévision reste imparfaite (fiabilité du radar de votre équipe). Pour éviter les fausses annonces, un changement n'est dit que
+  s'il tient deux tours prévus de suite, et « humide » n'est jamais annoncé depuis une piste sèche.
+
+**Bilan du plan** : les lots 1 à 5 sont terminés. Le lot 6 (argent utile, difficulté, noms, portraits) attend vos décisions.
+
 ## Version 1.99.24 — 22/12/2026 (en ligne)
 
 **Ce qui change pour vous**

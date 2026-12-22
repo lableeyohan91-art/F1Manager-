@@ -18,5 +18,7 @@ contrôle `qa-audit` (et `ui-ux` si un écran change), versement sur main, publi
 
 Ordre : 1 puis 5 (rapides, sans risque), 2, 3, 4, puis 6. Le lot 6 attend des décisions du porteur.
 
+**État au 22/12 (version 1.99.25)** : lots 1 à 5 livrés (1.99.21 à 1.99.25 ; détail dans `docs/rapports/bilans-autonomes.md`). Lot 4 : il reste en suspens la mesure joueur contre IA sur saisons complètes. Lot 6 : en attente des décisions du porteur.
+
 Limites connues : interdits rappelés par l'état des lieux du 22/12 : pas de baisse du handicap « Simuler » (D-262), pas de meilleur
 conseil du stratège (D-309 C, D-264), pas de ligne « ±N places » après la course (D-260 C1).
