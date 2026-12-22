@@ -433,11 +433,11 @@ function ActionsEmploye({ partie, x, agir }: { partie: Partie; x: Personne; agir
             {!ecurieJoueur(m)?.styleStrategie && <option value="">selon votre directeur sportif</option>}
             <option value="prudent">prudent (répond aux arrêts des autres)</option><option value="equilibre">équilibré</option><option value="offensif">offensif (tente l’undercut)</option>
           </select></label>
-          <p class="muted petit">Valables jusqu’à nouvel ordre. Agressive : plus rapide, mais pneus, carburant ou batterie s’épuisent plus vite (et plus d’incidents en conduite) ; conservatrice : l’inverse. Pour les pneus, l’effet dépend du circuit : ménager paie là où ils souffrent beaucoup, pousser là où ils souffrent peu (voir le briefing du stratège).</p>
+          <p class="muted petit">Valables jusqu’à nouvel ordre. Agressive : plus rapide, mais pneus, carburant ou batterie s’épuisent plus vite (et plus d’incidents en conduite) ; conservatrice : l’inverse. Pour les pneus, l’effet dépend du circuit : ménager paie là où ils souffrent beaucoup, pousser là où ils souffrent peu (voir le briefing du stratège). Batterie : en course, le muret la gère lui-même (recharge hors lutte, dépense en fin de course) ; « conservatrice » n’agit que si vous pilotez la course en mode manuel.</p>
           <div class="ligne-champs">
             {LEVIERS.map(([k, lib]) => (
               <label key={k} class="champ">{lib} <select value={String(consignes[k] ?? "neutre")} onChange={(v) => agir('course.consignes', { ecurie: ecurieJoueur(m)!.id, pilote: x.id, [k]: (v.target as HTMLSelectElement).value }, 'Consigne enregistrée.')}>
-                <option value="agressive">agressive</option><option value="neutre">neutre</option><option value="conservatrice">conservatrice</option>
+                <option value="agressive">agressive</option><option value="neutre">neutre</option><option value="conservatrice">{k === 'batterie' ? 'conservatrice (seulement en mode manuel)' : 'conservatrice'}</option>
               </select></label>
             ))}
             <label class="champ">Carburant au départ <select value={consignes.charge ?? 'neutre'} onChange={(v) => agir('course.consignes', { ecurie: ecurieJoueur(m)!.id, pilote: x.id, charge: (v.target as HTMLSelectElement).value }, 'Charge enregistrée.')}>
