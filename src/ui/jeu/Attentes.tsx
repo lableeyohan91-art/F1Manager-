@@ -2,8 +2,8 @@
  * Lot 1 du mode autonome (D-354) — carte « Ce qu'on attend de vous » : conseil, propriétaire et président réunis, avec l'enjeu et la
  * raison de chaque cible (audit du testeur v1.99.15, § 5 : deux objectifs semblaient se contredire). Affichage seulement.
  */
-import { attentesSaison, debriefRecent, duelChampionnat, type Monde } from '../../engine';
-import { nomEcurie } from './partie';
+import { attentesSaison, bulletinMiSaison, debriefRecent, duelChampionnat, type Monde } from '../../engine';
+import { nom, nomEcurie, personne } from './partie';
 
 const lib = (p: number) => (p === 1 ? 'le titre' : `${p}e ou mieux`);
 
@@ -73,6 +73,23 @@ export function CarteDebrief({ m, ecurie }: { m: Monde; ecurie: string }) {
     <div class="carte pleine debrief">
       <h3>Débrief{d.auteur ? ` de ${d.auteur}` : ''}, directeur sportif</h3>
       <ul class="liste-debrief">{d.phrases.map((p, i) => <li key={i}>{p}</li>)}</ul>
+    </div>
+  );
+}
+
+/** Lot 5 du mode autonome (D-358) — bulletin de mi-saison, trois semaines après la course qui passe la moitié du calendrier. */
+export function CarteMiSaison({ m, ecurie }: { m: Monde; ecurie: string }) {
+  const b = bulletinMiSaison(m, ecurie);
+  if (!b) return null;
+  const v = (x: number) => `${x >= 0 ? '+' : ''}${x.toFixed(1).replace('.', ',')}`;
+  const sens = b.voiture.maintenant < b.voiture.debut ? 'note-bon' : b.voiture.maintenant > b.voiture.debut ? 'note-mauvais' : '';
+  return (
+    <div class="carte pleine mi-saison">
+      <h3>Bulletin de mi-saison {b.annee}</h3>
+      <p><strong>{b.rang}e</strong> au championnat constructeurs avec {b.points} points, après {b.manches} courses sur {b.total}.</p>
+      <p>Voiture : <span class={sens}>{b.voiture.debut}e plus rapide au début de saison, {b.voiture.maintenant}e aujourd’hui</span>. Progrès depuis le début de saison {v(b.progres)} points d’indice (moyenne de la grille {v(b.progresGrille)}), {b.rangProgres === 1 ? 'le meilleur de la grille' : `${b.rangProgres}e progrès de la grille`}.</p>
+      <ul class="liste-debrief">{b.pilotes.map((p) => <li key={p.pilote}>{nom(personne(m, p.pilote))} : {p.points} points{p.meilleur ? `, meilleur résultat ${p.meilleur}${p.meilleur === 1 ? 're' : 'e'} place` : ', aucune arrivée'}</li>)}</ul>
+      <p class="muted petit">{b.progres < b.progresGrille ? 'La voiture progresse moins vite que la grille : regardez « Ce que ferait votre directeur technique » (Technique → Projets) et vos recherches.' : 'La voiture progresse au moins aussi vite que la grille.'}</p>
     </div>
   );
 }

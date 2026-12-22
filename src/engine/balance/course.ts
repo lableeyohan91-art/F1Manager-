@@ -677,3 +677,6 @@ export const METEO_PISTE = {
  * - `semainesAffichage` : nombre de semaines après la course pendant lesquelles le débrief reste à l'accueil.
  */
 export const DEBRIEF = { reglagePct: 0.1, usureMecaPct: 0.1, ecartPlacesVoiture: 2, semainesAffichage: 2 } as const;
+
+/** Lot 5 (D-358) — bulletin de mi-saison : affiché pendant `semainesAffichage` semaines après la course qui passe la moitié du calendrier. */
+export const BULLETIN_MI_SAISON = { semainesAffichage: 3 } as const;
