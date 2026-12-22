@@ -19,7 +19,7 @@ export * from './systems/saison/propositions';
 export { accidentsReels, bilanCasse, coutMoyenCasseMEUR, lettreCasse, risqueAccidentType } from './systems/saison/casse';
 export { bilanOrdre, type BilanOrdre } from './systems/saison/direct';
 export { usureConsignePneus } from './systems/saison/course-tours';
-export { choixDuelEnVigueur, effetFaceAFace, enDuelDe, humidite, probaSortie, radar } from './systems/saison/course-piste';
+export { choixDuelEnVigueur, effetFaceAFace, enDuelDe, humidite, meilleurPneu, penaliteHumidite, probaSortie, radar } from './systems/saison/course-piste';
 export * from './systems/saison/performance';
 export * from './systems/saison/calendrier';
 export * from './diagnostics/indicateurs';

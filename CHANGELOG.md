@@ -2418,3 +2418,17 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - L'IA utilise la même estimation : ses choix de pièces changent un peu (environ 2 % des décisions). Même règle pour tous.
 - Dynasties : 4 puis 5 parties sur 64 avec cinq titres constructeurs de suite (hasard) ; champions, écarts et vainqueurs inchangés. Défavorable : rapport obtenu / annoncé des pièces mécaniques ×0,72 → ×0,70 (non visé par cette correction).
 - Pas de changement de format de sauvegarde.
+
+## [Course sur téléphone et alertes météo, version 1.99.24] — 22/12/2026
+
+### Corrigé
+- Course en direct sur téléphone couché : les cartes pilote étaient coupées et les boutons « Stratégie », « Stand » et « Ingénieur » invisibles. Les boutons passent en tête de carte et la colonne des pilotes défile.
+- Alerte « La météo change » : elle était souvent recouverte par d'autres messages ; elle passe en tête. « La piste sèche » laissait croire que les pneus secs convenaient : le message dit maintenant qu'elle reste trop humide pour eux pendant quelques tours.
+- Fenêtre Stand : « pour piste humide », « pour piste détrempée » (et non l'état actuel de la piste).
+- Consigne de batterie d'avant-course : « conservatrice » n'agit qu'en mode manuel (le muret gère la batterie sinon) ; l'écran le dit.
+
+### Ajouté
+- Alertes météo (information, aucun ordre) : quand les pneus montés ne conviennent plus à la piste (même seuil que le stratège pour changer), et un ou deux tours avant un arrêt prévu en pneus inadaptés (mode manuel).
+
+### À savoir
+- Rien ne change dans la simulation.

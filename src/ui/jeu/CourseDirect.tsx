@@ -5,7 +5,7 @@
  */
 import { ChoixReaction, lireReaction, type ReactionMoment } from './lecture';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { apercuGrandPrix, ingenieurDe, bilanOrdre, enDuelDe, probaSortie, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type ConsignesCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
+import { apercuGrandPrix, ingenieurDe, meilleurPneu, penaliteHumidite, bilanOrdre, enDuelDe, probaSortie, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type ConsignesCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
 import { Portrait } from './Portrait';
 import { commander, ecurieJoueur, nom, nomCircuit, personne, type Partie } from './partie';
 import { PisteDirect } from './PisteDirect';
@@ -13,7 +13,8 @@ import { MeteoDirect } from './MeteoDirect';
 import { StrategiePlans } from './StrategiePlans';
 import { allureDe, CommandesCourse, toursDepense, type OngletCommandes } from './CommandesCourse';
 import { PanneauDuel } from './PanneauDuel';
-import { CONSIGNES, DEGATS, HUMAIN_COURSE, RESSOURCES } from '../../engine/balance/course';
+import type { Compose } from '../../engine/systems/saison/course-tours';
+import { CONSIGNES, DEGATS, HUMAIN_COURSE, METEO_PISTE, RESSOURCES } from '../../engine/balance/course';
 import { imageDecor, imageFond } from './Fonds';
 import { PreparationCourse, type OngletPrep } from './PreparationCourse';
 
@@ -30,7 +31,8 @@ const VITESSES = [1, 2, 4, 8, 16, 32, 64, 128] as const;
 const VITESSE_DEFAUT = 8;
 const VITESSE_MAX = 0; // code de « maximum »
 /** D-262 : seuils d'alerte (retour en ×1) : pneus à moins de `toursAvantFalaise` tours de la falaise (estimation) ; batterie sous `batterieVide` (part). */
-const ALERTES_COURSE = { toursAvantFalaise: 3, batterieVide: 0.1 };
+/** `toursAvantArret` : un arrêt prévu en pneus inadaptés à la piste est signalé autant de tours avant (relecture interface, 22/12). */
+const ALERTES_COURSE = { toursAvantFalaise: 3, batterieVide: 0.1, toursAvantArret: 2 };
 /** D-265 : niveaux de risque de sortie annoncés par l'ingénieur (probabilité par tour) : « élevé » à partir de `eleve`, « très élevé » à
  * partir de `tresEleve` ; en dessous de `faible`, rien n'est dit. Le joueur voit un niveau, jamais le chiffre (D-264). */
 const ALERTES_SORTIE = { faible: 0.002, eleve: 0.01, tresEleve: 0.04 };
@@ -101,6 +103,22 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     if (b.enCourse && nsB >= 2 && nsB > nsA) f.push({ tour: t, alerte: true, texte: `Radio — ${voix(radios[id], court(id))} : « Piste glissante, risque de sortie ${NIVEAU_SORTIE[nsB]} avec ces pneus. »` });
     // D-262 : pneus presque usés, batterie vide : moments de décider (retour en ×1).
     const ta = tableauPilote(avant, id), tbp = tableauPilote(apres, id);
+    // Relecture interface (22/12, lot 4) : pneus montés devenus inadaptés à la piste (même seuil que le stratège pour changer), et arrêt
+    // prévu en pneus inadaptés ; une seule fois par relais. Information seulement : aucun ordre n'est donné (D-262).
+    if (b.enCourse) {
+      const h = humidite(apres.etat, t), monte = b.composes[b.relais] as Compose, mieux = meilleurPneu(h, apres.tours - t);
+      const gain = (c: Compose) => penaliteHumidite(c, h) - penaliteHumidite(mieux, h);
+      if (mieux !== monte && gain(monte) >= METEO_PISTE.seuilChangement && !dejaDit.has(`pneuMeteo|${id}|${b.relais}`)) {
+        dejaDit.add(`pneuMeteo|${id}|${b.relais}`);
+        f.push({ tour: t, alerte: true, texte: `${court(id)} : ses pneus ${LIB_GOMME[monte] ?? monte} ne conviennent plus à la piste ${motHumidite(h)} ; des ${mieux === 'pluie' ? 'pneus pluie' : LIB_GOMME[mieux] ?? mieux} seraient plus rapides (Stand).` });
+      }
+      const suivant = b.composes[b.relais + 1] as Compose | undefined, avantArret = (b.plan[b.relais] ?? 0) - b.tourRelais;
+      const pt = apres.partants.find((x) => x.id === id);
+      if (pt?.manuel && suivant && avantArret > 0 && avantArret <= ALERTES_COURSE.toursAvantArret && gain(suivant) >= METEO_PISTE.seuilChangement && !dejaDit.has(`arretMeteo|${id}|${b.relais}`)) {
+        dejaDit.add(`arretMeteo|${id}|${b.relais}`);
+        f.push({ tour: t, alerte: true, texte: `${court(id)} : arrêt prévu au tour ${t + avantArret} en ${suivant === 'pluie' ? 'pneus pluie' : LIB_GOMME[suivant] ?? suivant}, sur piste ${motHumidite(h)} : changez les pneus prévus dans Stand si besoin.` });
+      }
+    }
     if (ta && tbp && b.relais === a.relais && tbp.pneus.toursAvantFalaise <= ALERTES_COURSE.toursAvantFalaise && ta.pneus.toursAvantFalaise > ALERTES_COURSE.toursAvantFalaise) f.push({ tour: t, alerte: true, texte: `${court(id)} : pneus presque usés (≈ ${Math.max(0, Math.round(tbp.pneus.toursAvantFalaise))} tours avant la falaise, estimation)` });
     // D-267 (porteur, 04/12) : pas de panne sèche ; dès que le calcul de carburant devient négatif, l'ingénieur prévient (information).
     if (ta && tbp && b.enCourse && tbp.carburantMargeTours < 0 && ta.carburantMargeTours >= 0) f.push({ tour: t, alerte: true, texte: `Radio — ${voix(radios[id], court(id))} : « On devrait faire attention à l'essence. »` });
