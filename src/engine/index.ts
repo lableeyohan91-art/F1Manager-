@@ -28,6 +28,7 @@ export * from './systems/humain';
 export * from './diagnostics/dilemmes';
 export * from './systems/economie';
 export { assurerPlanPresident, paliersPlan, planPresident } from './systems/economie/president';
+export { attentesSaison, type Attente } from './systems/economie/attentes';
 export * from './model/finances';
 export * from './systems/carriere';
 export * from './systems/developpeur';

@@ -277,3 +277,9 @@ body:has(.visite-pause) .fenetre-rapport { max-height: calc(100dvh - var(--visit
   .offre-ligne { padding: 3px 8px; }
 }
 @media (max-width: 700px) { .offre-corps { grid-template-columns: 1fr; } }
+
+/* Lot 1 (D-354) : carte « Ce qu'on attend de vous ». */
+.liste-attentes { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .6rem; }
+.liste-attentes li { border-left: 3px solid var(--bord, #444); padding-left: .6rem; }
+.liste-attentes li.attente-grave { border-left-color: var(--mauvais); }
+.liste-attentes details summary { cursor: pointer; }

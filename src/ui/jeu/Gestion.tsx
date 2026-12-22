@@ -1,5 +1,6 @@
 /** Phase 10 — écrans Technique, Finances, Championnat, Direction et Réglages. */
 import { useState } from 'preact/hooks';
+import { CarteAttentes } from './Attentes';
 import {
   projets,
   budgetMaxJoueur, budgetDeveloppementUtile, detailBudgetPieces, reserveConseillee, candidatsPresidence, previsionFinances, coutChantier, economieReduction, coutImmediat, coutParPersonne, departementDe, DEPARTEMENTS_REGLABLES, niveauRecrues, type Installation, copierMonde, ecuriesActives, profilTechnique, DOMAINES_DELEGATION, equipeStands, estDelegue, federation, financesDe, plafond, programmes,
@@ -613,7 +614,7 @@ export function EcranDirection({ partie, nav }: { partie: Partie; nav: Navigatio
           ton={!prochain || !rang ? 'neutre' : rang <= prochain.place ? 'bon' : prochain.annee === m.date.annee ? 'mauvais' : 'moyen'}
           sous={prochain ? `fin ${prochain.annee}${rang ? `, actuellement ${rang}e` : ''}` : 'pas encore fixé'} onClick={() => setVue('president')} />
         <Tuile titre="Conseil" valeur={av ? 'Averti' : 'Pas averti'} ton={av ? 'mauvais' : 'bon'}
-          sous={av ? `finir ${av.objectif}e ou mieux en ${av.annee + 1}` : 'il juge chaque fin de saison'} />
+          sous={av ? `finir ${av.objectif}e ou mieux en ${av.annee}` : 'il juge chaque fin de saison'} />
         <Tuile titre="Image" valeur={`${img > 0 ? '+' : ''}${img}`} ton={img >= 8 ? 'bon' : img <= -8 ? 'mauvais' : 'neutre'} sous={libelleImage(e.image)} onClick={() => nav.aller('actualites')} />
         <Tuile titre="Délégations" valeur={`${nbDelegues} / ${DOMAINES_DELEGATION.length}`} ton="neutre" sous="domaines confiés à l’équipe" onClick={() => setVue('delegations')} />
         <Tuile titre="Votes à rendre" valeur={politiqueMoi ? String(aVoter) : '—'} ton={aVoter > 0 ? 'mauvais' : 'neutre'}
@@ -704,13 +705,14 @@ export function EcranDirection({ partie, nav }: { partie: Partie; nav: Navigatio
   if (telephone) return (
     <div class="tel-deux-colonnes">
       <div class="tel-liste">{onglets}{retour}{blocVue}</div>
-      <div class="tel-detail">{blocChiffres}</div>
+      <div class="tel-detail">{blocChiffres}<CarteAttentes m={m} ecurie={e.id} /></div>
     </div>
   );
   return (
     <>
       {retour}
       {blocChiffres}
+      <CarteAttentes m={m} ecurie={e.id} />
       {onglets}
       {blocVue}
     </>
