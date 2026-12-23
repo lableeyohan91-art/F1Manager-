@@ -134,3 +134,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.25 | 22/12/2026 | `597c3ea` | Radar en mots dans la barre et la fenêtre météo (lot 4) |
 | 1.99.26 | 23/12/2026 | `ef97998` | L'IA qui reprend l'écurie ne garde plus les réglages du joueur ; mesure joueur sur saisons |
 | 1.99.27 | 23/12/2026 | `1056084` | Tour en cours sur le graphique météo, zones tactiles de 44 px |
+| 1.99.28 | 23/12/2026 | `9bdbf3c` | Ordre en direct : le passé affiché ne change plus ; mesure longue joueur contre IA |
