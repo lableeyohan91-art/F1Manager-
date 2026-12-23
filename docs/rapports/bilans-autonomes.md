@@ -1,5 +1,24 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.28 — 23/12/2026 (en ligne)
+
+**Ce qui change pour vous**
+- Course regardée : un ordre donné au tour N ne change plus les tours déjà affichés. Avant, après une voiture de sécurité, les
+  stratèges de l'IA des tours passés « connaissaient » votre ordre à l'avance (10 courses sur 48, 0 après) (D-364).
+
+**Mesure longue joueur contre IA** (24 graines × 10 saisons, Haass, Mercédes, Aston Martyn ; faite avant la correction ;
+`docs/rapports/joueur-saisons-long/rapport.md`)
+- Joueur appliqué : +22,5 % ± 10,3 de points face à l'IA, mieux sur 20 graines sur 24 ; l'écart ne s'efface pas avec les saisons.
+- Objectif +10 % : atteint pour Haass (+33 %), en moyenne pour Aston Martyn (+25 %), **non atteint pour Mercédes (+9,3 %)**.
+- Dynasties : pas de hausse avec un joueur (2 parties sur 24 à 5 titres de suite, comme l'IA).
+
+**Points défavorables**
+- Graines neuves seules : +10,9 % ± 13,1, donc non démontré à elles seules.
+- Mercédes décline au fil des saisons : le joueur y est renvoyé dans 12 parties sur 24.
+- Avec Mercédes, le joueur prend plus de titres que l'IA (37 contre 22 sur 240), sans en enchaîner plus de 3 : à surveiller.
+
+**Contrôles** : suite complète, 869 tests sur 869 ; partie sans joueur identique (graines 1 et 7).
+
 ## Version 1.99.27 — 23/12/2026 (en ligne)
 
 **Ce qui change pour vous**
