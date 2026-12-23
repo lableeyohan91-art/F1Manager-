@@ -1,0 +1,17 @@
+--- /home/user/f1manager-/src/engine/systems/saison/course-piste.ts	2026-12-22 17:02:42.139965960 +0000
++++ course-piste.mod.ts	2026-12-23 14:13:22.764885449 +0000
+@@ -1382,6 +1382,14 @@
+   const parId = new Map(partants.map((p) => [p.id, p]));
+   // 13e : `jusquAuTour` arrête la course à la fin de ce tour (aperçu de la course regardée en direct).
+   const fin = jusquAuTour === undefined ? tours : Math.min(tours, jusquAuTour);
++  // BANC DE MESURE (copie de travail, jamais dans le dépôt) : observer chaque tour en une seule passe au lieu de resimuler la course.
++  const g = globalThis as any;
++  const crochet = jusquAuTour === undefined ? undefined : g.__crochetTour;
++  if (crochet) {
++    g.__crochetTour = undefined;
++    crochet(e, parId, grille);
++    while (e.tour < fin) { avancerTour(e, parId, circuit, d1MasseS, tirage); crochet(e, parId, grille); }
++  }
+   while (e.tour < fin) avancerTour(e, parId, circuit, d1MasseS, tirage);
+   for (const id of grille) { const pos = e.ordre.indexOf(id); if (pos >= 0) e.voitures[id]!.positionsGagnees = grille.indexOf(id) - pos; }
+   return e;

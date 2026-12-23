@@ -894,7 +894,10 @@ export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit:
   const ps = new Map<string, Partant>();
   for (const [id, p] of partants) {
     ps.set(id, { ...p, consignes: { ...p.consignes }, abandonTour: p.abandonTour !== null && p.abandonTour <= e.tour ? p.abandonTour : null, pErreur: 0, pIncidentTour: 0,
-      ordres: [...(p.ordres ?? []).filter((o) => o.tour > e.tour), ...ordres.filter((o) => o.pilote === id)] });
+      // Mesure longue (23/12) : seuls les ordres déjà décidés au tour `e.tour` (appliqués au tour suivant) sont connus. Avant, la course
+      // recalculée depuis le départ laissait les stratèges des tours passés voir un ordre donné plus tard par le joueur : le passé affiché
+      // changeait (10 courses sur 48, toutes avec une neutralisation).
+      ordres: [...(p.ordres ?? []).filter((o) => o.tour > e.tour && o.tour <= e.tour + 1), ...ordres.filter((o) => o.pilote === id)] });
     const v = c.voitures[id];
     if (v) { const k = COMPOSES[v.composes[v.relais] as Compose]; v.vieTrain = (k.vie / Math.sqrt(Math.max(PNEUS_COURSE.facteurVieMin, (p.fEstime ?? p.fReel) * usureBase(p) / p.fReel))) * Math.sqrt(facteurConsigneUsure(p.consignes, p.chargeCircuit)); }
   }

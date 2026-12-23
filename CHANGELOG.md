@@ -2460,3 +2460,11 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### À savoir
 - Rien ne change dans la simulation.
+
+## [Le passé ne change plus, version 1.99.28] — 23/12/2026
+
+### Corrigé
+- Course regardée : un ordre donné au tour N ne change plus les tours déjà affichés. Avant, quand il y avait eu une voiture de sécurité, les stratèges de l'IA des tours passés « connaissaient » votre ordre à l'avance (10 courses sur 48 touchées dans la vérification, 0 après). Une partie sans joueur reste identique (D-364).
+
+### Mesuré
+- Mesure longue joueur contre IA, 24 graines × 10 saisons, Haass, Mercédes et Aston Martyn (`docs/rapports/joueur-saisons-long/rapport.md`) : joueur appliqué +22,5 % ± 10,3 de points face à l'IA, mieux sur 20 graines sur 24 ; objectif +10 % atteint pour Haass, en moyenne pour Aston Martyn, non atteint pour Mercédes (+9,3 %). Aucune hausse des dynasties. Réserves : les graines neuves seules donnent +10,9 % ± 13,1 ; Mercédes en déclin renvoie le joueur dans 12 parties sur 24.
