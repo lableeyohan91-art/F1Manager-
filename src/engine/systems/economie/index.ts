@@ -552,7 +552,9 @@ function licencierTeamPrincipal(monde: Monde, e: Ecurie, tp: Personne, joueur: b
       ? `Le conseil de ${e.nom} vous congédie : l'objectif de la saison d'avertissement n'est pas tenu (${String(contexte['rang'])}e, objectif ${String(contexte['objectif'])}e).`
       : `Le conseil de ${e.nom} se sépare de son team principal, ${tp.prenom} ${tp.nom}.`,
   });
-  if (joueur) e.pilotee = false; // le joueur perd la main ; l'IA reprend l'écurie et recrute un successeur
+  // Le joueur perd la main ; l'IA reprend l'écurie et recrute un successeur. Mesure joueur sur saisons (23/12) : elle ne garde pas ses
+  // réglages (consignes de course, style de stratégie, programmes d'essais).
+  if (joueur) { e.pilotee = false; delete e.consignesCourse; delete e.styleStrategie; delete e.programmesEssais; }
   liberer(monde, tp, c, 'licenciement', [evtConseil.id]);
 }
 

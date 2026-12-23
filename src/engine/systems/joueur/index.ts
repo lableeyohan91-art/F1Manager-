@@ -555,7 +555,7 @@ export const systemeSuiviJoueur: Systeme = {
     const ids = Object.keys(monde.evenements).reverse();
     fin = ids.find((id) => monde.evenements[id]!.type === 'conseil.licenciement_joueur')
       ?? ids.find((id) => { const ev = monde.evenements[id]!; return ev.type === 'contrat.fin' && ev.acteurs.some((a) => a.id === j.personne); });
-    if (e) { e.pilotee = false; delete e.delegations; e.delegationRecherche = false; const eq = equipeStands(monde, e.id); if (eq) eq.delegation = false; }
+    if (e) { e.pilotee = false; delete e.delegations; e.delegationRecherche = false; delete e.consignesCourse; delete e.styleStrategie; delete e.programmesEssais; /* réglages du joueur non laissés à l'IA (23/12) */ const eq = equipeStands(monde, e.id); if (eq) eq.delegation = false; }
     if (p) {
       // Le manager redevient libre (jamais recruté par l'IA : il choisit lui-même ses offres, phase 14).
       if (p.statut === 'actif') { const c = contratEmploi(monde, p.id); if (c) liberer(monde, p, c, 'licenciement', fin ? [fin] : []); }
