@@ -1,5 +1,16 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.27 — 23/12/2026 (en ligne)
+
+**Ce qui change pour vous**
+- Graphique de la fenêtre Météo : le numéro du tour en cours est écrit au-dessus du trait pointillé.
+- Téléphone : bouton météo et croix de fermeture plus faciles à toucher (zone de 44 px, même apparence).
+
+**Contrôles** : suite complète 867 sur 868 ; le test manquant (`jalon-a`, 6 saisons) avait dépassé son délai à cause de la mesure longue
+qui tournait en même temps ; relancé seul, il passe. Captures vérifiées sur téléphones et ordinateur.
+
+**En cours** : mesure longue joueur contre IA (10 saisons).
+
 ## Version 1.99.26 — 23/12/2026 (en ligne)
 
 **Ce qui change pour vous**
