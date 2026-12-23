@@ -2440,3 +2440,14 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### À savoir
 - Rien ne change dans la simulation.
+
+## [Départ du joueur, version 1.99.26] — 23/12/2026
+
+### Corrigé
+- Quand vous quittez une écurie (renvoi, départ, retraite), l'IA qui la reprend ne garde plus vos réglages : consignes de course (pneus, batterie…), style de stratégie et programmes d'essais. Avant, elle courait par exemple avec votre consigne de pneus (D-363).
+
+### Mesuré
+- Joueur appliqué (mode assisté et consigne de pneus du briefing) contre l'IA, 12 graines × 3 saisons : +2,7 % de points pour une écurie de tête, +9,6 % pour le milieu de grille, non significatifs ; tout déléguer sans regarder les courses fait nettement moins bien que l'IA (`docs/rapports/joueur-saisons/rapport.md`).
+
+### Décisions du porteur (D-362)
+- Trésorerie : seulement des primes et salaires ; difficulté : après le test du porteur ; noms et portraits : avant publication.
