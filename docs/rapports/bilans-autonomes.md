@@ -1,5 +1,25 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.26 — 23/12/2026 (en ligne)
+
+**Ce qui change pour vous**
+- Quand vous quittez une écurie (renvoi, départ, retraite), l'IA qui la reprend ne garde plus vos consignes de course, votre style de
+  stratégie ni vos programmes d'essais (D-363).
+
+**Mesure joueur contre IA** (12 graines × 3 saisons, `docs/rapports/joueur-saisons/rapport.md`)
+- Joueur appliqué (mode assisté et consigne de pneus du briefing) : +2,7 % de points (écurie de tête), +9,6 % (milieu de grille).
+  Non significatif.
+- La consigne de pneus selon le circuit fait l'essentiel de l'avance ; le mode assisté seul est à peine au niveau de l'IA.
+
+**Points défavorables**
+- Objectif +10 % non atteint pour l'écurie de tête, non démontré pour le milieu de grille.
+- Tout déléguer sans regarder les courses fait nettement moins bien que l'IA : −7,6 % (tête), −39 % (milieu).
+
+**Contrôles** : suite complète, 868 tests sur 868.
+
+**Vos décisions (D-362)** : argent : primes et salaires seulement (déjà possible : salaires des pilotes et des cadres hors plafond, rien
+d'ajouté) ; difficulté : après votre test ; noms et portraits : avant publication.
+
 ## Version 1.99.25 — 22/12/2026 (en ligne)
 
 **Ce qui change pour vous**
