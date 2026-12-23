@@ -2451,3 +2451,12 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Décisions du porteur (D-362)
 - Trésorerie : seulement des primes et salaires ; difficulté : après le test du porteur ; noms et portraits : avant publication.
+
+## [Retouches météo, version 1.99.27] — 23/12/2026
+
+### Modifié
+- Fenêtre Météo de la course : le numéro du tour en cours est écrit au-dessus du trait pointillé du graphique.
+- Téléphone : le bouton météo de la barre du bas et la croix de fermeture des fenêtres ont une zone tactile de 44 px (plus faciles à toucher, même apparence).
+
+### À savoir
+- Rien ne change dans la simulation.
