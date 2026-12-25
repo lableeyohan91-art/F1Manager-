@@ -137,3 +137,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.28 | 23/12/2026 | `9bdbf3c` | Ordre en direct : le passé affiché ne change plus ; mesure longue joueur contre IA |
 | 1.99.29 | 25/12/2026 | `3a21bfe` | Audit final : course en direct identique au résultat, qualifications, consignes d'équipe, textes, fenêtres sur téléphone |
 | 1.99.30 | 25/12/2026 | `30a0a3b` | Disqualification sans deux composés, un seul retour de la retraite, salaire des réservistes |
+| 1.99.31 | 25/12/2026 | `6039c13` | Pneus de pluie bien plus lents sur le sec (d'après les vraies courses), radar et arrêts de l'IA corrigés |
