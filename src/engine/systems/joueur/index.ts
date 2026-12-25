@@ -9,6 +9,7 @@
  * - Licenciement par le conseil (D-089) : la partie est terminée (la suite en phase 14).
  */
 
+import { deNom, posteEnMots } from '../../core/textes';
 import { assurerPlanPresident } from '../economie/president';
 import { conseilMoteur, etatPreparationMoteur, generationAnnoncee, motoristeDeUsine } from '../monoplaces/moteur-reforme';
 import { architectureConseillee } from '../monoplaces/architecture';
@@ -133,7 +134,7 @@ export const commandePrendreEcurie: DefinitionCommande = {
     const arrivee = ajouterEvenement(monde, {
       type: 'joueur.prise_de_fonction', acteurs: [{ id: p.id, role: 'personne' }, { id: e.id, role: 'organisation' }, ...(ancien ? [{ id: ancien.id, role: 'remplace' }] : [])],
       importance: 4, visibilite: 'public', contexte: { ancien: ancien?.id ?? null },
-      texte: `${nomDe(p)} prend la tête de ${e.nom}${ancien ? `, à la place de ${nomDe(ancien)}` : ''}.`,
+      texte: `${nomDe(p)} prend la tête ${deNom(e.nom)}${ancien ? `, à la place ${deNom(nomDe(ancien))}` : ''}.`,
     });
     // L'ancien team principal part (rupture à l'initiative de l'employeur : indemnité versée, comme pour l'IA).
     if (ancien && ancienContrat) liberer(monde, ancien, ancienContrat, 'rupture_employeur', [arrivee.id]);
@@ -310,7 +311,7 @@ export const commandeIgnorerDemande: DefinitionCommande = {
     const demande = String(c.parametres['demande']);
     const evt = ajouterEvenement(monde, {
       type: 'demande.sans_reponse', acteurs: [{ id: tp.id, role: 'auteur' }, { id: p.id, role: 'cible' }, { id, role: 'organisation' }], importance: 1, visibilite: 'prive',
-      contexte: { demande }, texte: `${tp.prenom} ${tp.nom} laisse sans réponse la demande de ${p.prenom} ${p.nom}.`,
+      contexte: { demande }, texte: `${tp.prenom} ${tp.nom} laisse sans réponse la demande ${deNom(p.prenom)} ${p.nom}.`,
     });
     if (demande === 'augmentation') repondreAugmentation(monde, tp, p, false, false);
     else if (demande === 'depart') repondreDepart(monde, tp, p, false);
@@ -401,7 +402,7 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     // Bilan Cadilac : une personne qui a annoncé sa retraite n'est plus à prolonger (avant : décision proposée et laissée en attente).
     if (c.fin === annee && !c.nonProlonge && !n && !delegue && p.retraiteAnnoncee === undefined && monde.date.semaine < SEMAINE_FIN_CONTRATS) {
       const ech = { annee, semaine: SEMAINE_FIN_CONTRATS };
-      res.push({ type: 'fin_contrat', titre: `Contrat de ${nomDe(p)} : fin ${annee}`, detail: `${c.poste.replace(/_/g, ' ')}, ${c.salaireMEUR} M€ par an.`, consequence: 'Sans prolongation, la personne part en fin de saison.', echeance: ech, urgente: urgente(ech), bloquante: false, personne: p.id, contrat: c.id, poste: c.poste });
+      res.push({ type: 'fin_contrat', titre: `Contrat ${deNom(nomDe(p))} : fin ${annee}`, detail: `${posteEnMots(c.poste)}, ${c.salaireMEUR} M€ par an.`, consequence: 'Sans prolongation, la personne part en fin de saison.', echeance: ech, urgente: urgente(ech), bloquante: false, personne: p.id, contrat: c.id, poste: c.poste });
     }
   }
   // D-302 : pilote titulaire sans ingénieur de piste (le joueur affecte toujours lui-même ses ingénieurs).
@@ -416,7 +417,7 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     // Audit de la phase 10 : seulement tant que le marché permet d'agir (avant : affiché jusqu'en semaine 49, échéance dépassée).
     if (libres > 0 && monde.date.semaine <= FENETRE.fin) {
       const ech = { annee, semaine: FENETRE.fin };
-      res.push({ type: 'poste_vacant', titre: `${libres > 1 ? `${libres} places` : 'Une place'} à pourvoir en ${suivante} : ${String(poste).replace(/_/g, ' ')}`, detail: MERCATO.ouvertToutLAnnee ? 'Le marché est ouvert toute l’année ; les autres écuries recrutent surtout de l’été à l’automne.' : 'Recrutement possible pendant l’ouverture du marché.', consequence: 'Sans recrutement, un remplaçant est engagé d’office en fin de saison.', echeance: ech, urgente: urgente(ech), bloquante: false, poste: poste as Poste });
+      res.push({ type: 'poste_vacant', titre: `${libres > 1 ? `${libres} places` : 'Une place'} à pourvoir en ${suivante} : ${posteEnMots(String(poste))}`, detail: MERCATO.ouvertToutLAnnee ? 'Le marché est ouvert toute l’année ; les autres écuries recrutent surtout de l’été à l’automne.' : 'Recrutement possible pendant l’ouverture du marché.', consequence: 'Sans recrutement, un remplaçant est engagé d’office en fin de saison.', echeance: ech, urgente: urgente(ech), bloquante: false, poste: poste as Poste });
     }
   }
   // D-216 (B1) : offres de rachat de nos contrats (pilotes ou personnel non délégués) : bloquantes, comme une demande de départ.
@@ -435,11 +436,11 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     // D-341 : un ingénieur de piste veut suivre le pilote que nous venons de signer.
     const suivi = pp.suitPilote ? personneDe(monde, pp.suitPilote) : undefined;
     if (suivi) {
-      res.push({ type: 'proposition_personnel', titre: `${nomDe(c)} souhaite suivre ${nomDe(suivi)} chez vous`, detail: `Ingénieur de piste pour ${pp.debut}, ${pp.salaireMEUR} M€ par an sur ${pp.dureeAnnees} an(s)${r ? `, à la place de ${nomDe(r)}` : ''}.`, consequence: 'Sans réponse, rien ne change.', urgente: false, bloquante: false, personne: c.id, poste: pp.poste });
+      res.push({ type: 'proposition_personnel', titre: `${nomDe(c)} souhaite suivre ${nomDe(suivi)} chez vous`, detail: `Ingénieur de piste pour ${pp.debut}, ${pp.salaireMEUR} M€ par an sur ${pp.dureeAnnees} an(s)${r ? `, à la place ${deNom(nomDe(r))}` : ''}.`, consequence: 'Sans réponse, rien ne change.', urgente: false, bloquante: false, personne: c.id, poste: pp.poste });
       continue;
     }
     if (!r) continue;
-    res.push({ type: 'proposition_personnel', titre: `Votre équipe propose de remplacer ${nomDe(r)}`, detail: `Par ${nomDe(c)} (${pp.poste.replace(/_/g, ' ')}) pour ${pp.debut}, ${pp.salaireMEUR} M€ par an.`, consequence: 'Sans réponse, rien ne change.', urgente: false, bloquante: false, personne: c.id, poste: pp.poste });
+    res.push({ type: 'proposition_personnel', titre: `Votre équipe propose de remplacer ${nomDe(r)}`, detail: `Par ${nomDe(c)} (${posteEnMots(pp.poste)}) pour ${pp.debut}, ${pp.salaireMEUR} M€ par an.`, consequence: 'Sans réponse, rien ne change.', urgente: false, bloquante: false, personne: c.id, poste: pp.poste });
   }
   // Offres du marché : contre-propositions reçues.
   for (const o of Object.values(table(monde, TABLES.offres)) as unknown as { id: string; ecurie: string; personne: string; statut: string; salaireMEUR: number; salaireDemande?: number; patience?: number }[]) {
@@ -568,7 +569,7 @@ export const systemeSuiviJoueur: Systeme = {
     if (e && !teamPrincipal(monde, e.id)) pourvoirPostes(monde, true);
     const evt = ajouterEvenement(monde, {
       type: 'joueur.sans_poste', acteurs: [{ id: j.personne, role: 'personne' }, { id: j.ecurie, role: 'organisation' }], importance: 4, visibilite: 'public',
-      causes: fin ? [fin] : [], texte: `${p ? nomDe(p) : 'Le manager'} quitte la tête de ${e?.nom ?? 'son écurie'} et attend des offres.`,
+      causes: fin ? [fin] : [], texte: `${p ? nomDe(p) : 'Le manager'} quitte la tête ${deNom(e?.nom ?? 'son écurie')} et attend des offres.`,
     });
     j.evenementFin = evt.id;
   },

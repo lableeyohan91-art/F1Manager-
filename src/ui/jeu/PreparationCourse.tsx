@@ -7,6 +7,7 @@
  * - Week-end : le circuit, la météo attendue, le briefing du stratège.
  * L'écran ne calcule rien : tout vient du moteur (aperçu de la course au tour 0) et les choix passent par les commandes communes.
  */
+import { ordF } from './libelles';
 import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { CONSIGNES } from '../../engine/balance/course';
@@ -81,7 +82,7 @@ export function PreparationCourse({ a, titre, sousTitre, nosPilotes, consignesDe
                   <div class="prep-pilote">
                     <Portrait p={p} couleur={couleur} taille={52} />
                     <div><small>Voiture {k + 1}</small><strong>{p ? `${p.prenom} ${p.nom}` : id}</strong></div>
-                    <div class="prep-place"><small>Départ</small><strong>{a.grille.indexOf(id) + 1}e</strong></div>
+                    <div class="prep-place"><small>Départ</small><strong>{ordF(a.grille.indexOf(id) + 1)}</strong></div>
                   </div>
                   <button class="prep-frise" onClick={() => { setPilote(id); changerOnglet('strategie'); }} title="Ouvrir l’éditeur de stratégie">
                     <FrisePlan a={a} id={id} plan={plan} />
@@ -113,7 +114,7 @@ export function PreparationCourse({ a, titre, sousTitre, nosPilotes, consignesDe
                       <strong>attaque {LIB_ATTAQUE[c.attaque ?? 'moyenne']} · défense {LIB_DEFENSE[c.defense ?? 'neutre']}</strong>
                     </li>
                   </ul>
-                  <div class="prep-place-bas">Position au départ <strong>{a.grille.indexOf(id) + 1}e</strong></div>
+                  <div class="prep-place-bas">Position au départ <strong>{ordF(a.grille.indexOf(id) + 1)}</strong></div>
                 </section>
               );
             })}

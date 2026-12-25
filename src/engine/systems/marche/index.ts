@@ -13,6 +13,7 @@
  * Le remplacement provisoire D-066 (pourvoirPostes) ne sert plus que de filet de sécurité en semaine 50.
  */
 
+import { deNom, posteEnMots } from '../../core/textes';
 import { causesConnues, dernierFait, noterFaitDepart } from '../humain/causes';
 import { AGE_MINIMAL_F1 } from '../../balance/carriere';
 import { PRIME_CONTINUITE, PRIMES_PILOTES, SEMAINE_FIN_CONTRATS, STAR_NEGOCIATION, UTILITE } from '../../balance/contrats';
@@ -99,7 +100,7 @@ export function expirerOffres(monde: Monde): void {
     ajouterEvenement(monde, {
       type: 'marche.offre_expiree', acteurs: [{ id: o.personne, role: 'personne' }, { id: o.decideur, role: 'auteur' }, { id: o.ecurie, role: 'organisation' }],
       importance: 1, visibilite: 'prive', contexte: { offre: o.id, salaire: o.salaireMEUR, debut: o.debut, salaireDemande: o.salaireDemande ?? null, poste: o.poste },
-      texte: `L'offre de ${nom(monde, o.ecurie)} à ${nom(monde, o.personne)} expire sans accord.`,
+      texte: `L'offre ${deNom(nom(monde, o.ecurie))} à ${nom(monde, o.personne)} expire sans accord.`,
     });
   }
 }
@@ -252,7 +253,7 @@ export function disponibilite(monde: Monde, p: Personne, e: Ecurie, debut: numbe
   if (estPilote(poste)) {
     if (!p.poste.startsWith('pilote')) return 'Seul un pilote peut occuper un baquet de titulaire.';
     if (debut - p.anneeNaissance < AGE_MINIMAL_F1) return `Trop jeune pour la F1 à cette date (âge minimal ${AGE_MINIMAL_F1} ans).`;
-  } else if (!candidatPour(p, poste, monde.date.annee)) return `Cette personne n’a pas le profil pour le poste de ${poste.replace(/_/g, ' ')}.`;
+  } else if (!candidatPour(p, poste, monde.date.annee)) return `Cette personne n’a pas le profil pour le poste de ${posteEnMots(poste)}.`;
   // D-300 : parti avec l'ancien team principal (contrat lié à sa présence) : ne reviendra pas.
   if (p.dernierDepart?.motif === 'clause_liee' && p.dernierDepart.organisation === e.id) return 'Parti avec l’ancien team principal : il ne reviendra pas dans l’écurie.';
   if (idx ? idx.signe.has(p.id) : contratSigne(monde, p.id)) return 'Cette personne a déjà signé ailleurs pour la suite.';
@@ -285,7 +286,7 @@ export function motifRefusEngagement(monde: Monde, e: Ecurie, p: Personne, salai
   if (typeof d === 'string') return d;
   // Effectif (audit n°3) ; phase 7b : la personne remplacée libère sa place.
   for (let y = debut; y < debut + cond.duree; y++) {
-    if (occupantsPour(monde, e.id, poste, y).filter((id) => id !== p.id && id !== remplace).length >= nombrePlaces(poste)) return `Effectif complet : aucune place de ${poste.replace(/_/g, ' ')} libre en ${y}.`;
+    if (occupantsPour(monde, e.id, poste, y).filter((id) => id !== p.id && id !== remplace).length >= nombrePlaces(poste)) return `Effectif complet : aucune place de ${posteEnMots(poste)} libre en ${y}.`;
   }
   const fi = finances(monde, e.id);
   if (d.indemniteMEUR > 0 && fi && (fi.etatCrise === 'crise' || fi.etatCrise === 'administration')) return 'L’écurie est en difficulté financière : pas de débauchage possible.';
@@ -414,7 +415,7 @@ function enregistrerOffre(monde: Monde, auteur: string, prm: Record<string, unkn
     ajouterEvenement(monde, {
       type: 'marche.offre_rachat', acteurs: [{ id: p.id, role: 'personne' }, { id: auteur, role: 'auteur' }, { id: e.id, role: 'organisation' }, { id: d.beneficiaire!, role: 'cedant' }],
       importance: 2, visibilite: 'prive', causes: [o.evenement], contexte: { offre: o.id, indemnite: o.indemniteMEUR, salaire: o.salaireMEUR, debut },
-      texte: `${e.nom} veut racheter le contrat de ${nom(monde, p.id)} à ${nom(monde, d.beneficiaire!)} : indemnité proposée ${o.indemniteMEUR} M€ (arrivée en ${debut}).`,
+      texte: `${e.nom} veut racheter le contrat ${deNom(nom(monde, p.id))} à ${nom(monde, d.beneficiaire!)} : indemnité proposée ${o.indemniteMEUR} M€ (arrivée en ${debut}).`,
     });
   }
   return o;
@@ -465,7 +466,7 @@ export const commandeReponseRachat: DefinitionCommande = {
       ajouterEvenement(monde, {
         type: 'marche.rachat_accepte', acteurs, importance: 2, visibilite: 'prive', causes: causesConnues(monde, o.evenement),
         contexte: { offre: o.id, indemnite: o.indemniteMEUR },
-        texte: `${nom(monde, o.beneficiaireIndemnite!)} accepte de libérer ${nom(monde, p.id)} pour ${o.indemniteMEUR} M€ si l'offre de ${nom(monde, o.ecurie)} le convainc.`,
+        texte: `${nom(monde, o.beneficiaireIndemnite!)} accepte de libérer ${nom(monde, p.id)} pour ${o.indemniteMEUR} M€ si l'offre ${deNom(nom(monde, o.ecurie))} le convainc.`,
       });
       reponseEnDirect(monde, o); // D-331 : la personne répond tout de suite, si personne d'autre ne négocie
       return;
@@ -480,7 +481,7 @@ export const commandeReponseRachat: DefinitionCommande = {
     const evt = ajouterEvenement(monde, {
       type: 'marche.rachat_refuse', acteurs, importance: 2, visibilite: 'prive', causes: causesConnues(monde, o.evenement),
       contexte: { offre: o.id, indemnite: o.indemniteMEUR, prixAnnonce: annonce },
-      texte: `${nom(monde, o.beneficiaireIndemnite!)} refuse de libérer ${nom(monde, p.id)} : l'offre de ${nom(monde, o.ecurie)} (${o.indemniteMEUR} M€) est rejetée. ${annonce !== null ? `Son prix : environ ${annonce} M€.` : 'Il n’est pas à vendre.'}`,
+      texte: `${nom(monde, o.beneficiaireIndemnite!)} refuse de libérer ${nom(monde, p.id)} : l'offre ${deNom(nom(monde, o.ecurie))} (${o.indemniteMEUR} M€) est rejetée. ${annonce !== null ? `Son prix : environ ${annonce} M€.` : 'Il n’est pas à vendre.'}`,
     });
     // « Selon son envie de partir » : l'offre le séduisait plus que rester (même seuil que sa propre réponse).
     const ce = contratEmploi(monde, p.id);
@@ -605,7 +606,7 @@ export const commandePropositionPersonnel: DefinitionCommande = {
       importance: 1, visibilite: 'prive', contexte: { poste: p.poste, accepte: c.parametres['accepter'] === true },
       texte: c.parametres['accepter'] === true
         ? `Proposition acceptée : offre envoyée à ${nom(monde, p.personne)}${p.remplace ? ` pour remplacer ${nom(monde, p.remplace)}` : ''}.`
-        : p.remplace ? `Proposition écartée : ${nom(monde, p.remplace)} reste ${p.poste.replace(/_/g, ' ')}.` : `Proposition écartée : ${nom(monde, p.personne)} ne sera pas engagé.`,
+        : p.remplace ? `Proposition écartée : ${nom(monde, p.remplace)} reste ${posteEnMots(p.poste)}.` : `Proposition écartée : ${nom(monde, p.personne)} ne sera pas engagé.`,
     });
   },
 };
@@ -668,7 +669,7 @@ function signer(monde: Monde, o: OffreMarche, p: Personne, raisons: string[], nb
       // D-131 : apport commercial net attendu par l'écurie au moment de la signature (mesure des recrutements motivés par l'argent).
       ...(estPilote(o.poste) ? { apportNet: Math.round(apportCommercialPour(monde, e, p, o.debut).netNouveau * 10) / 10 } : {}),
     },
-    texte: `${nom(monde, p.id)} signe avec ${e.nom} comme ${o.poste.replace(/_/g, ' ')} à partir de ${o.debut} (${o.salaireMEUR} M€/an, jusqu'en ${c.fin})${o.indemniteMEUR > 0 ? ` ; indemnité de ${o.indemniteMEUR} M€ versée à ${nom(monde, o.beneficiaireIndemnite ?? '')}` : ''}.`,
+    texte: `${nom(monde, p.id)} signe avec ${e.nom} comme ${posteEnMots(o.poste)} à partir de ${o.debut} (${o.salaireMEUR} M€/an, jusqu'en ${c.fin})${o.indemniteMEUR > 0 ? ` ; indemnité de ${o.indemniteMEUR} M€ versée à ${nom(monde, o.beneficiaireIndemnite ?? '')}` : ''}.`,
   });
   // Un débauchage abîme les relations entre l'ancien employeur et l'acheteur, et avec le partant.
   if (debauche && ancien) {
@@ -695,7 +696,7 @@ function refuserOffre(monde: Monde, o: OffreMarche, raisons: string[]): void {
   ajouterEvenement(monde, {
     type: 'marche.offre_refusee', acteurs: [{ id: o.personne, role: 'personne' }, { id: o.decideur, role: 'auteur' }, { id: o.ecurie, role: 'organisation' }],
     importance: 1, visibilite: 'prive', causes: o.evenement ? [o.evenement] : [], contexte: { offre: o.id, salaire: o.salaireMEUR, raisons, poste: o.poste },
-    texte: `${nom(monde, o.personne)} refuse l'offre de ${nom(monde, o.ecurie)} (${o.salaireMEUR} M€ par an)${raisons.length ? ` : ${raisons.map((r) => r.replace(/^[−+]\s*/, '')).slice(0, 2).join(', ')}` : ''}.`,
+    texte: `${nom(monde, o.personne)} refuse l'offre ${deNom(nom(monde, o.ecurie))} (${o.salaireMEUR} M€ par an)${raisons.length ? ` : ${raisons.map((r) => r.replace(/^[−+]\s*/, '')).slice(0, 2).join(', ')}` : ''}.`,
   });
 }
 
@@ -912,8 +913,8 @@ function reponseEnDirect(monde: Monde, o: OffreMarche): void {
     importance: 1, visibilite: 'prive', causes: o.evenement ? [o.evenement] : [],
     contexte: { offre: o.id, salaire: o.salaireMEUR, demande: o.salaireDemande ?? null, patience: o.patience, raisons: o.raisons, poste: o.poste },
     texte: avis.type === 'pas_assez'
-      ? `${agent ? `L'agent de ${nom(monde, p.id)}` : nom(monde, p.id)} : « ${o.salaireMEUR} M€, ce n'est pas assez. Il faut ${avis.demande} M€ par an. »`
-      : `${agent ? `L'agent de ${nom(monde, p.id)}` : nom(monde, p.id)} : « Ce n'est pas une question d'argent${o.raisons.length ? ` : ${o.raisons.map((r) => r.replace(/^[−+]\s*/, '')).slice(0, 2).join(', ')}` : ''}. »`,
+      ? `${agent ? `L'agent ${deNom(nom(monde, p.id))}` : nom(monde, p.id)} : « ${o.salaireMEUR} M€, ce n'est pas assez. Il faut ${avis.demande} M€ par an. »`
+      : `${agent ? `L'agent ${deNom(nom(monde, p.id))}` : nom(monde, p.id)} : « Ce n'est pas une question d'argent${o.raisons.length ? ` : ${o.raisons.map((r) => r.replace(/^[−+]\s*/, '')).slice(0, 2).join(', ')}` : ''}. »`,
   });
 }
 
@@ -1186,7 +1187,7 @@ function activerContrat(monde: Monde, c: Contrat): void {
       contexte: { contrat: c.id, poste: c.poste, salaire: c.salaireMEUR, marche: true, ancienneEcurie: ancienne || null },
       // Bilan Cadilac : une personne qui avait re-signé avec son écurie « reste », elle ne « rejoint » pas l'écurie où elle était déjà.
       texte: ancienne === e.id ? `${nom(monde, p.id)} entame son nouveau contrat avec ${e.nom} (jusqu’en ${c.fin}).`
-        : `${nom(monde, p.id)} rejoint ${e.nom}${ancienne ? ` (en provenance de ${nom(monde, ancienne)})` : ''}.`,
+        : `${nom(monde, p.id)} rejoint ${e.nom}${ancienne ? ` (en provenance ${deNom(nom(monde, ancienne))})` : ''}.`,
     });
   }
 }
@@ -1261,7 +1262,7 @@ export function cloturerFenetre(monde: Monde): void {
     ajouterEvenement(monde, {
       type: 'marche.offre_expiree', acteurs: [{ id: o.personne, role: 'personne' }, { id: o.decideur, role: 'auteur' }, { id: o.ecurie, role: 'organisation' }],
       importance: 1, visibilite: 'prive', contexte: { offre: o.id, salaire: o.salaireMEUR, debut: o.debut, salaireDemande: o.salaireDemande ?? null, poste: o.poste },
-      texte: `La fenêtre de transferts se ferme : l'offre de ${nom(monde, o.ecurie)} à ${nom(monde, o.personne)} expire sans accord.`,
+      texte: `La fenêtre de transferts se ferme : l'offre ${deNom(nom(monde, o.ecurie))} à ${nom(monde, o.personne)} expire sans accord.`,
     });
   }
 }

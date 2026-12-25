@@ -10,6 +10,7 @@
  * - Archives : records (systems/medias/archives.ts).
  */
 
+import { deNom } from '../../core/textes';
 import { phraseFait } from '../information/libelles';
 import {
   ARTICLES, CONFERENCES, EXPOSITION, IMAGE, IMAGE_PAR_FAIT, LASSITUDE_PUBLIC, IMAGE_PAR_REPONSE, LIGNES_EDITORIALES, RETOUR_ZERO_SEUIL, RUMEURS_MEDIAS, SCANDALE, SCANDALES, TYPES_IGNORES,
@@ -107,7 +108,7 @@ export function lassitudePublic(m: Monde): Evenement[] {
     const nomX = 'prenom' in x ? nomDe(x) : x.nom;
     faits.push(ajouterEvenement(m, {
       type: 'media.lassitude_public', acteurs: [{ id: x.id, role: 'prenom' in x ? 'pilote' : 'ecurie' }], importance: 2, visibilite: 'public', contexte: { titresConsecutifs: n },
-      texte: `Après ${n} titres d'affilée, le public commence à se lasser de la domination de ${nomX}.`,
+      texte: `Après ${n} titres d'affilée, le public commence à se lasser de la domination ${deNom(nomX)}.`,
     }));
   }
   return faits;
@@ -268,7 +269,7 @@ function rumeurs(m: Monde): void {
       }
       if (cible && ec && cible.ecurie !== ec.id) {
         const ev = ajouterEvenement(m, { type: 'media.rumeur', acteurs: [{ id: cible.id, role: 'personne' }, { id: ec.id, role: 'ecurie' }], importance: 1, visibilite: 'public', contexte: { media: media.id, vraie, genre: 'transfert' } });
-        publier(m, { media: media.id, genre: 'rumeur', titre: `${nomDe(cible)} dans le viseur de ${ec.nom} ?`, texte: `${media.nom} affirme que ${ec.nom} s'intéresse à ${nomDe(cible)}. Ni l'écurie ni le pilote n'ont confirmé.`, source: ev.id, sujets: [cible.id, ec.id], importance: 2, vraie });
+        publier(m, { media: media.id, genre: 'rumeur', titre: `${nomDe(cible)} dans le viseur ${deNom(ec.nom)} ?`, texte: `${media.nom} affirme que ${ec.nom} s'intéresse à ${nomDe(cible)}. Ni l'écurie ni le pilote n'ont confirmé.`, source: ev.id, sujets: [cible.id, ec.id], importance: 2, vraie });
       }
     }
   }

@@ -8,6 +8,7 @@
  * - Lassitude : un propriétaire impatient qui perd de l'argent et des places peut vendre.
  */
 
+import { deNom } from '../../core/textes';
 import {
   CRISE_MOTIVATION, INVESTISSEUR, LASSITUDE, LIMITE_DETTE_RECETTES, PERIODES_CRISE_AVANT_ADMINISTRATION, PERIODES_PAR_AN, RACHAT, REMBOURSEMENT, REPRENEURS,
   RESERVE_MINIMALE_PERIODES, SAUVETAGE, TAUX_DETTE, CONSEIL,
@@ -113,7 +114,7 @@ function tenterSauvetage(monde: Monde, e: Ecurie, fi: Finances, depensesPeriode:
     fi.periodesEnCrise = 0;
     ajouterEvenement(monde, {
       type: 'proprietaire.sauvetage', acteurs: [{ id: p.id, role: 'auteur' }, { id: e.id, role: 'ecurie' }], causes: fi.evenementCrise && monde.evenements[fi.evenementCrise] ? [fi.evenementCrise] : [], importance: 3, visibilite: 'public',
-      contexte: { montant: arrondi(montant) }, texte: `Le propriétaire de ${e.nom} injecte ${arrondi(montant)} M€ pour sauver l'écurie.`,
+      contexte: { montant: arrondi(montant) }, texte: `Le propriétaire ${deNom(e.nom)} injecte ${arrondi(montant)} M€ pour sauver l'écurie.`,
     });
     return;
   }
@@ -171,8 +172,8 @@ export function racheter(monde: Monde, e: Ecurie, fi: Finances, motif: 'administ
     ajouterEvenement(monde, {
       type: 'conseil.avertissement', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }],
       importance: e.pilotee ? 5 : 3, visibilite: 'public', causes: [ev.id], contexte: { motif: 'nouveau_proprietaire', objectif, attendu },
-      texte: e.pilotee ? `Le nouveau propriétaire de ${e.nom} vous met à l'épreuve : finir ${objectif}e ou mieux en ${annee}, sinon vous serez remplacé.`
-        : `Le nouveau propriétaire de ${e.nom} met son team principal à l'épreuve : finir ${objectif}e ou mieux en ${annee}.`,
+      texte: e.pilotee ? `Le nouveau propriétaire ${deNom(e.nom)} vous met à l'épreuve : finir ${objectif}e ou mieux en ${annee}, sinon vous serez remplacé.`
+        : `Le nouveau propriétaire ${deNom(e.nom)} met son team principal à l'épreuve : finir ${objectif}e ou mieux en ${annee}.`,
     });
   }
 }

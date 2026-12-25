@@ -9,6 +9,7 @@
  * - Candidatures spontanées : une personne ambitieuse et lassée propose ses services (commande dont elle est l'auteur).
  */
 
+import { deNom, posteEnMots } from '../../core/textes';
 import { causesConnues, dernierFait, noterFaitDepart } from '../humain/causes';
 import { SUIVRE_PILOTE } from '../../balance/ingenieurs';
 import { ingenieurDe, synergie } from '../humain/ingenieurs-piste';
@@ -122,7 +123,7 @@ export function planPersonnel(monde: Monde, commander: Commander): void {
           ajouterEvenement(monde, {
             type: 'personnel.proposition', acteurs: [{ id: tp.id, role: 'auteur' }, { id: enPlace.id, role: 'en_place' }, { id: choix.p.id, role: 'cible' }, { id: e.id, role: 'organisation' }],
             importance: 3, visibilite: 'prive', contexte: { poste, ...bilan },
-            texte: `Votre équipe propose de remplacer ${enPlace.prenom} ${enPlace.nom} (${poste.replace(/_/g, ' ')}) par ${choix.p.prenom} ${choix.p.nom} pour ${debut} (${arrondi(choix.salaire)} M€ par an).`,
+            texte: `Votre équipe propose de remplacer ${enPlace.prenom} ${enPlace.nom} (${posteEnMots(poste)}) par ${choix.p.prenom} ${choix.p.nom} pour ${debut} (${arrondi(choix.salaire)} M€ par an).`,
           });
           continue;
         }
@@ -181,7 +182,7 @@ export const commandeCandidature: DefinitionCommande = {
     const evt = ajouterEvenement(monde, {
       type: 'marche.candidature', acteurs: [{ id: p.id, role: 'personne' }, { id: cand.ecurie, role: 'organisation' }, ...(p.ecurie ? [{ id: p.ecurie, role: 'employeur' }] : [])],
       importance: 2, visibilite: 'prive', causes: causesConnues(monde, p.dernierFaitDepart), contexte: { candidature: cand.id, poste: cand.poste },
-      texte: `${p.prenom} ${p.nom} propose ses services à ${(table(monde, TABLES.ecuries)[cand.ecurie] as unknown as Ecurie).nom} (${cand.poste.replace(/_/g, ' ')}).`,
+      texte: `${p.prenom} ${p.nom} propose ses services à ${(table(monde, TABLES.ecuries)[cand.ecurie] as unknown as Ecurie).nom} (${posteEnMots(cand.poste)}).`,
     });
     noterFaitDepart(p, evt.id);
     // Son employeur peut l'apprendre : la confiance du team principal s'en ressent.
@@ -282,7 +283,7 @@ function repondreAuSuiveur(monde: Monde, commander: Commander, e: Ecurie, ing: P
     ajouterEvenement(monde, {
       type: 'personnel.proposition', acteurs: [{ id: tp.id, role: 'auteur' }, ...(faible ? [{ id: faible.x.id, role: 'en_place' }] : []), { id: ing.id, role: 'cible' }, { id: e.id, role: 'organisation' }],
       importance: 3, visibilite: 'prive', causes: [cause], contexte: { poste: 'ingenieur_piste', suitPilote: p.id, salaire: arrondi(salaire), indemnite: d.indemniteMEUR },
-      texte: `${ing.prenom} ${ing.nom} souhaite suivre ${p.prenom} ${p.nom} chez vous (ingénieur de piste, ${arrondi(salaire)} M€ par an, indemnité ${d.indemniteMEUR} M€)${faible ? ` à la place de ${faible.x.prenom} ${faible.x.nom}` : ''}.`,
+      texte: `${ing.prenom} ${ing.nom} souhaite suivre ${p.prenom} ${p.nom} chez vous (ingénieur de piste, ${arrondi(salaire)} M€ par an, indemnité ${d.indemniteMEUR} M€)${faible ? ` à la place ${deNom(faible.x.prenom)} ${faible.x.nom}` : ''}.`,
     });
     return;
   }

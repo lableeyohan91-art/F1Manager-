@@ -9,6 +9,7 @@
  * une fenêtre par-dessus la page (pilote précédent / suivant, « Faire une offre », « Fermer »).
  */
 import { createPortal } from 'preact/compat';
+import { racineJeu } from '../affichage';
 import { useEffect, useState } from 'preact/hooks';
 import { baquetAuJoueur, connaissanceAffichee, contratEmploi, contratSigne, indemniteExigee, niveauMetier, placesLibres, potentielEstime, POSTES_MARCHE, valeurMarche, valeurTitulaire, type Personne } from '../../engine';
 import { CONNAISSANCE_AFFICHEE } from '../../engine/balance/carriere';
@@ -241,5 +242,5 @@ export function FenetreRapport({ partie, ids, depart = 0, fermer, ouvrir }: { pa
         </div>
       </div>
       </div>
-      </div>, document.body);
+      </div>, racineJeu());
 }

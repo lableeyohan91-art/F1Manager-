@@ -2,6 +2,7 @@
  * Phase 10 — interface du joueur (docs/systemes/phase-10-joueur.md) : mobile d'abord, utilisable sur ordinateur.
  * Le diagnostic est accessible à l'adresse #diagnostic en développement seulement (D-271).
  */
+import { ordM } from './libelles';
 import { VERSION } from '../version';
 import { CarteAttentes, CarteDebrief, CarteDuel, CarteMiSaison } from './Attentes';
 import { dateCourse, dateJeu } from './dates';
@@ -589,7 +590,8 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
   // Bilan joueur du 29/11 : pas de classement affiché avant la première course de la saison.
   const courue = grandsPrix(m).some((g) => g.saison === m.date.annee && g.termine);
   const rangC = s && courue ? s.constructeurs.findIndex((x) => x.ecurie === e.id) + 1 : 0;
-  const lignesPilotes = s ? s.pilotes.map((l, i) => ({ ...l, rang: i + 1 })).filter((l) => l.ecurie === e.id) : [];
+  // Audit final (25/12) : pas de rang des pilotes non plus avant la première course (« — »).
+  const lignesPilotes = s ? s.pilotes.map((l, i) => ({ ...l, rang: i + 1 })).filter((l) => l.ecurie === e.id).map((l) => (courue ? l : { ...l, rang: 0 })) : [];
   const fi = financesDe(m, e.id);
   const gp = prochainGP(m);
   const derniers = grandsPrix(m).filter((g) => g.termine).slice(-1)[0];
@@ -639,7 +641,7 @@ function TableauDeBord({ partie, nav, lancer, occupe, regarder }: { partie: Part
                       <span class="muted petit">{r ? `Dernier GP : ${r.position ? `${r.position}e` : 'abandon'}` : 'Pas encore couru cette saison'}</span>
                     </div>
                     <div class="pa-rang">
-                      <strong class={l ? (l.rang <= 3 ? 'note-bon' : l.rang <= 10 ? 'note-moyen' : 'note-mauvais') : 'muted'}>{l ? `${l.rang}e` : '—'}</strong>
+                      <strong class={l && l.rang ? (l.rang <= 3 ? 'note-bon' : l.rang <= 10 ? 'note-moyen' : 'note-mauvais') : 'muted'}>{l && l.rang ? ordM(l.rang) : '—'}</strong>
                       <span class="muted petit">{l ? `${l.points} pts` : 'pilotes'}</span>
                     </div>
                   </li>

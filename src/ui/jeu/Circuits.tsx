@@ -3,6 +3,7 @@
  * Les fiches viennent de data/grille-2026/circuits-fiches.json (calculées par le moteur, outil generer-fiches-jeu.mts), chargées à la
  * demande pour ne pas alourdir le premier affichage sur téléphone. Les éditions simulées viennent de la partie.
  */
+import { virgule } from './libelles';
 import { useEffect, useState } from 'preact/hooks';
 import { moisDeSemaine, table, TABLES, type Circuit, type Monde } from '../../engine';
 import { ecurieJoueur, grandsPrix, nom, nomCircuit, nomEcurie, personne, type Partie } from './partie';
@@ -92,7 +93,7 @@ function FicheCircuit({ partie, id, f, retour }: { partie: Partie; id: string; f
         <Carte f={f} />
         <p>{(f.A.longueurM / 1000).toLocaleString('fr-FR')} km · {f.A.virages} virages · sens {f.A.sens} · {f.A.nature}{f.A.nuit ? ' · de nuit' : ''}</p>
         <p class="muted petit">Lignes droites : {f.A.lignesDroites.length} (la plus longue {Math.max(0, ...f.A.lignesDroites.map((l) => l.longueurM))} m) · freinages appuyés : {f.A.freinages.length} · dénivelé {f.A.denivele.ecartM} m, pente maximale {f.A.denivele.penteMaxPct} %</p>
-        {f.A.tourReelS && <p class="muted petit">Tour de référence relevé ({f.A.anneeReleve}) : {Math.floor(f.A.tourReelS / 60)} min {(f.A.tourReelS % 60).toFixed(1)} s</p>}
+        {f.A.tourReelS && <p class="muted petit">Tour de référence relevé ({f.A.anneeReleve}) : {Math.floor(f.A.tourReelS / 60)} min {virgule(f.A.tourReelS % 60, 1)} s</p>}
         <details><summary class="muted petit">Virages ({f.A.statutVirages.startsWith('R (rapprochement') ? 'numérotation officielle' : 'numérotation reconstruite, à vérifier'})</summary>
           <ul class="liste-faits petit">{f.A.virages_.map((v) => <li key={v.numero}><strong>{v.numero}</strong>{v.nom ? ` ${v.nom}` : ''} · {v.sens} · {v.classe} ({v.vMinKmh} km/h)</li>)}</ul>
         </details>
@@ -132,7 +133,7 @@ function FicheCircuit({ partie, id, f, retour }: { partie: Partie; id: string; f
 
       <details class="carte">
         <summary><h3>Stratégie et incidents</h3></summary>
-        <p>Arrêt au stand : {f.strategie.stands.tempsPassageS} s dans la voie (limite {f.strategie.stands.vitesseLimiteKmh} km/h), soit ≈ {f.strategie.stands.perteNetteS} s perdues sur un tour normal.</p>
+        <p>Arrêt au stand : {virgule(f.strategie.stands.tempsPassageS)} s dans la voie (limite {f.strategie.stands.vitesseLimiteKmh} km/h), soit ≈ {virgule(f.strategie.stands.perteNetteS)} s perdues sur un tour normal.</p>
         <p>Dépassement : {['', 'facile', 'assez facile', 'moyen', 'difficile', 'très difficile'][f.strategie.difficulteDepassement]}{f.strategie.zonesDepassement.length ? ` — surtout au freinage des virages ${f.strategie.zonesDepassement.map((z) => z.virage).join(', ')}` : ''}.</p>
         <p>Zones à risque : {f.incidents.zonesRisque.map((z) => `virage ${z.virage} (${z.raison})`).join(' ; ')}.</p>
         <p>Murs {niveau(f.incidents.murs)} · dégagements {niveau(f.incidents.degagements)} · évacuation difficile {niveau(f.incidents.evacuation)}</p>
@@ -160,8 +161,8 @@ function TuilesCircuit({ m, id, f }: { m: Monde; id: string; f: Fiche }) {
     <Tuiles>
       <Tuile titre="Longueur" valeur={`${(f.A.longueurM / 1000).toLocaleString('fr-FR')} km`} ton="neutre" sous={`${f.A.virages} virages · sens ${f.A.sens}`} />
       <Tuile titre="Dépassement" valeur={DEPASSEMENT[d] ?? '—'} ton={d >= 4 ? 'mauvais' : d <= 2 ? 'bon' : 'moyen'} sous={f.strategie.zonesDepassement.length ? `virages ${f.strategie.zonesDepassement.map((z) => z.virage).filter((v) => v !== null).join(', ')}` : ''} />
-      <Tuile titre={`Pluie en ${MOIS[mois - 1]}`} valeur={pct(pluie)} ton={pluie === null ? 'neutre' : pluie >= 0.3 ? 'mauvais' : pluie >= 0.15 ? 'moyen' : 'bon'} sous={f.C.climat ? `air ≈ ${f.C.climat.mois[String(mois)]?.airC ?? '—'} °C` : ''} />
-      <Tuile titre="Arrêt au stand" valeur={`${f.strategie.stands.perteNetteS} s`} ton="neutre" sous="perdues sur un tour normal" />
+      <Tuile titre={`Pluie en ${MOIS[mois - 1]}`} valeur={pct(pluie)} ton={pluie === null ? 'neutre' : pluie >= 0.3 ? 'mauvais' : pluie >= 0.15 ? 'moyen' : 'bon'} sous={f.C.climat ? `air ≈ ${f.C.climat.mois[String(mois)]?.airC !== undefined ? virgule(f.C.climat.mois[String(mois)]!.airC) : '—'} °C` : ''} />
+      <Tuile titre="Arrêt au stand" valeur={`${virgule(f.strategie.stands.perteNetteS)} s`} ton="neutre" sous="perdues sur un tour normal" />
     </Tuiles>
   );
 }

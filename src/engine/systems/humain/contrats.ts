@@ -3,6 +3,7 @@
  * renouvellement du réservoir. Toutes les actions passent par des commandes (mêmes règles pour le joueur et l'IA).
  */
 
+import { posteEnMots } from '../../core/textes';
 import { CARRIERE_INGENIEUR_PISTE } from '../../balance/ingenieurs';
 import { causesConnues, dernierFait, noterFaitDepart } from './causes';
 import {
@@ -575,7 +576,7 @@ export function recruter(monde: Monde, c: Personne, e: Ecurie, poste: Poste, sal
       && (table(monde, TABLES.contrats)[String(x.contexte['contrat'])] as unknown as Contrat | undefined)?.poste === poste && x.acteurs.some((a) => a.id !== c.id && a.role === 'personne'))),
     importance: poste === 'pilote_titulaire' || poste === 'team_principal' || poste === 'directeur_technique' ? 3 : 2,
     visibilite: 'public', contexte: { contrat: contrat.id, poste, salaire: arrondi(salaire), offresConcurrentes: nbOffres },
-    texte: `${nomDe(monde, c.id)} rejoint ${e.nom} (${poste.replace(/_/g, ' ')})${nbOffres > 1 ? `, préféré à ${nbOffres - 1} autre(s) offre(s)` : ''}.`,
+    texte: `${nomDe(monde, c.id)} rejoint ${e.nom} (${posteEnMots(poste)})${nbOffres > 1 ? `, préféré à ${nbOffres - 1} autre(s) offre(s)` : ''}.`,
   });
   // Une opportunité offerte (promotion de poste) laisse de la gratitude.
   if (ancienPoste !== poste) lireEvenement(monde, c.id, decideur, 'gratitude', evt.id, { facteur: 0.8 });

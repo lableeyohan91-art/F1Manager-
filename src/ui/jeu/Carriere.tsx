@@ -2,6 +2,7 @@
  * Phase 14 (D-217) — écrans de la carrière du manager : offres de poste (en poste après la saison, ou sans poste), écran « sans poste »
  * (bilan de carrière, réputation, attendre des offres, prendre sa retraite). Toutes les actions passent par les commandes du moteur.
  */
+import { ordF } from './libelles';
 import { useState } from 'preact/hooks';
 import { dateJeu } from './dates';
 import { exigenceEcurie, reputationManager, semainesRestantes, table, TABLES, type Ecurie } from '../../engine';
@@ -55,7 +56,7 @@ function BilanCarriere({ partie }: { partie: Partie }) {
       {(j.saisons ?? []).length > 0 && (
         <table class="compact">
           <thead><tr><th>Saison</th><th>Écurie</th><th>Classement</th><th>Attendu</th><th>Écart</th></tr></thead>
-          <tbody>{j.saisons!.map((s) => <tr key={s.annee}><td>{s.annee}</td><td>{nomEcurie(m, s.ecurie)}</td><td>{s.rang}e{s.titre ? ' 🏆' : ''}</td><td>{s.attendu}e</td><td class={s.attendu - s.rang >= 0 ? '' : 'alerte'}>{s.attendu - s.rang >= 0 ? '+' : ''}{s.attendu - s.rang}</td></tr>)}</tbody>
+          <tbody>{j.saisons!.map((s) => <tr key={s.annee}><td>{s.annee}</td><td>{nomEcurie(m, s.ecurie)}</td><td>{ordF(s.rang)}{s.titre ? ' 🏆' : ''}</td><td>{ordF(s.attendu)}</td><td class={s.attendu - s.rang >= 0 ? '' : 'alerte'}>{s.attendu - s.rang >= 0 ? '+' : ''}{s.attendu - s.rang}</td></tr>)}</tbody>
         </table>
       )}
     </div>

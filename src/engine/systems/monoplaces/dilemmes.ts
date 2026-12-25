@@ -5,6 +5,7 @@
  * directeur technique délégué, il est tranché tout de suite, avec la même information.
  */
 
+import { deNom } from '../../core/textes';
 import { ALERTES, EVENEMENTS_CONCEPTION, PIECES, SOUFFLERIE, type TypePiece } from '../../balance/monoplaces';
 import { DOMAINES, PISTE_CONCURRENT } from '../../balance/technique';
 import { savoir } from '../technique/acces';
@@ -131,7 +132,7 @@ export function proposerPiste(monde: Monde, e: Ecurie, domaine: string, idReglem
   creerDilemme(monde, {
     ecurie: e.id, projet: `piste_${e.id}`, famille: 'imitation', options: ['etudier', 'ignorer'],
     recommandation: enveloppeRestante(monde, e.id) >= PISTE_CONCURRENT.coutMEUR ? 'etudier' : 'ignorer',
-    texte: `Chef, en analysant les photos et les données de ${leader.nom}, on pense avoir compris une partie de leur avance (${libelle}). Une étude coûterait ${PISTE_CONCURRENT.coutMEUR} M€ ; on pourrait rattraper environ ${Math.round(100 * PISTE_CONCURRENT.part)} % de notre retard dans ce domaine. Est-ce qu'on travaille sur cette piste ?`,
+    texte: `Chef, en analysant les photos et les données ${deNom(leader.nom)}, on pense avoir compris une partie de leur avance (${libelle}). Une étude coûterait ${PISTE_CONCURRENT.coutMEUR} M€ ; on pourrait rattraper environ ${Math.round(100 * PISTE_CONCURRENT.part)} % de notre retard dans ce domaine. Est-ce qu'on travaille sur cette piste ?`,
     verite: { domaine, reglement: idReglement, ecart: Math.round(ecart * 1000) / 1000, fausse: t.chance(pFausse), leader: leader.id },
   });
 }

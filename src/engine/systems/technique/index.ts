@@ -15,6 +15,7 @@
  * La conversion du savoir en performance est PROVISOIRE et isolée dans `conception.ts` (remplacée par la phase 12).
  */
 
+import { deNom } from '../../core/textes';
 import { budgetDeveloppementUtile } from '../monoplaces/depenses';
 import { projets, vitesseProjet } from '../monoplaces/conception';
 import { PIECES, RECHERCHE_PROJETS, type TypePiece } from '../../balance/monoplaces';
@@ -134,7 +135,7 @@ export function preparerReformes(monde: Monde): void {
     ajouterEvenement(monde, {
       type: 'reglement.anti_domination', acteurs: [{ id: dominante, role: 'ecurie' }], importance: 3, visibilite: 'public',
       contexte: { domaines: vises, hausse: ANTI_DOMINATION.hausseIntensite },
-      texte: `La fédération prépare un règlement pensé pour relancer la compétition : les points forts de ${e?.nom ?? dominante} seront les plus touchés.`,
+      texte: `La fédération prépare un règlement pensé pour relancer la compétition : les points forts ${deNom(e?.nom ?? dominante)} seront les plus touchés.`,
     });
   }
   choisies.forEach((o, i) => {

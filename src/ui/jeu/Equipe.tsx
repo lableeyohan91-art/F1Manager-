@@ -3,6 +3,7 @@ import { CarteStands } from './Gestion';
 import { useTelephone } from '../affichage';
 import { useEffect, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
+import { racineJeu } from '../affichage';
 import { CONNAISSANCE_AFFICHEE } from '../../engine/balance/carriere';
 import { TRAITS } from '../../engine/balance/personnages';
 import {
@@ -741,7 +742,7 @@ function FenetreOffre({ partie, x, fermer }: { partie: Partie; x: Personne; ferm
         </div>
         {derniere && !v.ok && !envoi && <p class="muted petit">{(v as { motif: string }).motif}</p>}
       </div>
-    </div>, document.body,
+    </div>, racineJeu(),
   );
 }
 

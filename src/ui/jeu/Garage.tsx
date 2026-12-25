@@ -4,6 +4,7 @@
  * l'écurie sait (D-170) : le niveau de ses propres pièces (mesuré en essais), le projet en cours, le rang de la voiture sur les circuits
  * à venir (temps au tour observés) — jamais le niveau exact des pièces adverses.
  */
+import { virgule } from './libelles';
 import { circuitsAVenir, ecuriesActives, enveloppeRestante, fatiguePole, indiceSurCircuit, piecesInstallees, positionPiece, prochainCircuit, projets, qualitesVoiture, voitureDe, type Circuit, type Ecurie, type Monde } from '../../engine';
 import { EFFICACITE_REFERENCE, PIECES, type TypePiece } from '../../engine/balance/monoplaces';
 import { ecurieJoueur, meur, type Partie } from './partie';
@@ -101,7 +102,7 @@ export function Garage({ partie, choisir }: { partie: Partie; choisir?: (t: Type
           <div><span class="petit muted">Niveau des pièces</span><strong style={{ color: couleurNiveau(global) }}>{global}</strong></div>
           <div><span class="petit muted">Fiabilité</span><strong>{Math.round((v.fiabilite / 20) * 100)} %</strong></div>
         </div>
-        <p class="petit">Rang moyen sur les {circuits.length} prochains circuits : <strong>{rangMoyen ? `${rangMoyen.toFixed(1)}e` : '—'}</strong> sur {n}</p>
+        <p class="petit">Rang moyen sur les {circuits.length} prochains circuits : <strong>{rangMoyen ? `${virgule(rangMoyen, 1)}e` : '—'}</strong> sur {n}</p>
         <QualitesVoiture m={m} idEcurie={e.id} />
         <p class="petit muted">Pôle aéro : fatigue {Math.round(fatiguePole(m, e.id, 'aero'))}/100 · pôle conception : {Math.round(fatiguePole(m, e.id, 'conception'))}/100</p>
         <p class="petit muted">Budget pièces encore disponible cette année : {meur(Math.max(0, enveloppeRestante(m, e.id)))}</p>

@@ -13,6 +13,7 @@
  * Pas de triche (D-081) : l'IA ne lit que ses propres comptes et des informations publiques (classements).
  */
 
+import { deNom } from '../../core/textes';
 import { GENERATIONS_MOTEUR as G_MOTEUR } from '../../balance/monoplaces';
 import { forfaitMecanique } from '../monoplaces/mecanique';
 import { budgetDeveloppementUtile, enveloppeRestante } from '../monoplaces/depenses';
@@ -161,7 +162,7 @@ function apportPeriode(monde: Monde, e: Ecurie, fi: Finances, annee: number): nu
     const p = proprietaireDe(monde, e.id);
     ajouterEvenement(monde, {
       type: 'proprietaire.retrait', acteurs: [...(p ? [{ id: p.id, role: 'auteur' }] : []), { id: e.id, role: 'cible' }], importance: 3, visibilite: 'public',
-      contexte: { reduction: Math.round(100 * (1 - ch.facteur)) }, texte: `Le propriétaire de ${e.nom} réduit brutalement son soutien (−${Math.round(100 * (1 - ch.facteur))} % de son apport).`,
+      contexte: { reduction: Math.round(100 * (1 - ch.facteur)) }, texte: `Le propriétaire ${deNom(e.nom)} réduit brutalement son soutien (−${Math.round(100 * (1 - ch.facteur))} % de son apport).`,
     });
   }
   return base * ch.facteur;
@@ -476,7 +477,7 @@ function objectifProprietaire(monde: Monde, e: Ecurie, fi: Finances): void {
   ajouterEvenement(monde, {
     type: 'proprietaire.objectif', acteurs: [{ id: p.id, role: 'auteur' }, { id: e.id, role: 'ecurie' }], importance: 2, visibilite: 'prive',
     contexte: { place, annee: monde.date.annee },
-    texte: `Le propriétaire de ${e.nom} fixe l'objectif de la saison : ${place === 1 ? 'le titre' : `${place}e place ou mieux`} au championnat constructeurs.`,
+    texte: `Le propriétaire ${deNom(e.nom)} fixe l'objectif de la saison : ${place === 1 ? 'le titre' : `${place}e place ou mieux`} au championnat constructeurs.`,
   });
 }
 
@@ -514,7 +515,7 @@ function evaluerTeamPrincipal(monde: Monde, e: Ecurie): void {
     if (rangs[0] <= av.objectif) {
       ajouterEvenement(monde, {
         type: 'conseil.avertissement_leve', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }], importance: joueur ? 4 : 2, visibilite: joueur ? 'prive' : 'public',
-        contexte: { objectif: av.objectif, rang: rangs[0] }, texte: `Le conseil de ${e.nom} lève son avertissement : objectif tenu (${rangs[0]}e, objectif ${av.objectif}e).`,
+        contexte: { objectif: av.objectif, rang: rangs[0] }, texte: `Le conseil ${deNom(e.nom)} lève son avertissement : objectif tenu (${rangs[0]}e, objectif ${av.objectif}e).`,
       });
       return;
     }
@@ -535,8 +536,8 @@ function evaluerTeamPrincipal(monde: Monde, e: Ecurie): void {
     type: 'conseil.avertissement', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }], importance: joueur ? 5 : 3, visibilite: 'public',
     contexte: { ecarts, attendu, objectif, rang: rangs[0] ?? null },
     texte: joueur
-      ? `Le conseil de ${e.nom} vous adresse un avertissement : les résultats sont loin de ce que permet ${e.heritage?.recalcule ? 'la voiture que vous avez construite' : 'ce que vous avez trouvé en arrivant'} (voiture, installations et budget utilisable : ${attendu}e attendu ; ${rangs.length ? `vos dernières saisons : ${rangs.map((r) => `${r}e`).join(', ')}` : 'pas encore de saison complète'}). Objectif de la saison : finir ${objectif}e ou mieux, sinon vous serez remplacé. Une progression d'au moins ${CONSEIL.progressionPlaces} places en une saison suffit à éviter un nouvel avertissement.`
-      : `Le conseil de ${e.nom} avertit son team principal, ${tp.prenom} ${tp.nom} : finir ${objectif}e ou mieux cette saison.`,
+      ? `Le conseil ${deNom(e.nom)} vous adresse un avertissement : les résultats sont loin de ce que permet ${e.heritage?.recalcule ? 'la voiture que vous avez construite' : 'ce que vous avez trouvé en arrivant'} (voiture, installations et budget utilisable : ${attendu}e attendu ; ${rangs.length ? `vos dernières saisons : ${rangs.map((r) => `${r}e`).join(', ')}` : 'pas encore de saison complète'}). Objectif de la saison : finir ${objectif}e ou mieux, sinon vous serez remplacé. Une progression d'au moins ${CONSEIL.progressionPlaces} places en une saison suffit à éviter un nouvel avertissement.`
+      : `Le conseil ${deNom(e.nom)} avertit son team principal, ${tp.prenom} ${tp.nom} : finir ${objectif}e ou mieux cette saison.`,
   });
 }
 
@@ -549,8 +550,8 @@ function licencierTeamPrincipal(monde: Monde, e: Ecurie, tp: Personne, joueur: b
     type: joueur ? 'conseil.licenciement_joueur' : 'conseil.licenciement_tp', acteurs: [{ id: e.id, role: 'auteur' }, { id: tp.id, role: 'cible' }],
     importance: joueur ? 5 : 4, visibilite: 'public', contexte: { ...contexte, ecarts, attendu, joueur },
     texte: joueur
-      ? `Le conseil de ${e.nom} vous congédie : l'objectif de la saison d'avertissement n'est pas tenu (${String(contexte['rang'])}e, objectif ${String(contexte['objectif'])}e).`
-      : `Le conseil de ${e.nom} se sépare de son team principal, ${tp.prenom} ${tp.nom}.`,
+      ? `Le conseil ${deNom(e.nom)} vous congédie : l'objectif de la saison d'avertissement n'est pas tenu (${String(contexte['rang'])}e, objectif ${String(contexte['objectif'])}e).`
+      : `Le conseil ${deNom(e.nom)} se sépare de son team principal, ${tp.prenom} ${tp.nom}.`,
   });
   // Le joueur perd la main ; l'IA reprend l'écurie et recrute un successeur. Mesure joueur sur saisons (23/12) : elle ne garde pas ses
   // réglages (consignes de course, style de stratégie, programmes d'essais).

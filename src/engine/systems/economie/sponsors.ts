@@ -8,6 +8,7 @@
  * - Mêmes règles pour toutes les écuries, joueur compris (les décisions du joueur viendront avec l'interface de jeu).
  */
 
+import { deNom } from '../../core/textes';
 import {
   ALEA_CHOIX_SPONSOR, CONJONCTURE, DUREE_CONTRAT_SPONSOR, EMPLACEMENTS_SPONSORS, OFFRE_SPONSOR, POIDS_ATTRAIT, RANCUNE_SPONSOR_ANNEES,
   SATISFACTION_SPONSOR, SEUILS_RANG_SPONSOR, VIVIER_SPONSORS,
@@ -248,7 +249,7 @@ export function signerSponsor(monde: Monde, s: Sponsor, e: Ecurie, rang: RangSpo
     type: renouvellement ? 'sponsor.renouvellement' : 'sponsor.signature', acteurs: [{ id: e.id, role: 'ecurie' }, { id: s.id, role: 'sponsor' }],
     importance: rang === 'titre' ? 3 : 1, visibilite: 'public', causes,
     contexte: { rang, montant: c.montantAnnuelMEUR, duree, variante: c.variante, clauses: c.clauses.length, enveloppeGP: c.enveloppeGPMEUR ?? 0 },
-    texte: rang === 'titre' ? `${s.nom} devient le sponsor titre de ${e.nom} (${c.montantAnnuelMEUR} M€ par an de fixe, ${duree} an${duree > 1 ? 's' : ''}).` : undefined,
+    texte: rang === 'titre' ? `${s.nom} devient le sponsor titre ${deNom(e.nom)} (${c.montantAnnuelMEUR} M€ par an de fixe, ${duree} an${duree > 1 ? 's' : ''}).` : undefined,
   });
   return c;
 }

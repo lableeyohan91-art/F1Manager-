@@ -6,6 +6,7 @@
  * ou un contrat signé (pré-accord) qui la couvre.
  */
 
+import { posteEnMots } from '../../core/textes';
 import { BORNES_CONTRAT, ENGAGEMENTS_PILOTES } from '../../balance/contrats';
 import { POSTES_INDIVIDUALISES } from '../../balance/monde';
 import { idsTries, table, type Monde } from '../../core/monde';
@@ -43,7 +44,7 @@ export function placesLibres(monde: Monde, idEcurie: string, poste: Poste, annee
 /** Une personne peut-elle occuper ce poste dans l'écurie de la saison `de` à la saison `a` sans dépasser l'effectif ? */
 export function motifRefusEffectif(monde: Monde, idEcurie: string, personne: string, poste: Poste, de: number, a: number): string | null {
   for (let y = de; y <= a; y++) {
-    if (placesLibres(monde, idEcurie, poste, y, personne) <= 0) return `Effectif complet : aucune place de ${poste.replace(/_/g, ' ')} libre en ${y}.`;
+    if (placesLibres(monde, idEcurie, poste, y, personne) <= 0) return `Effectif complet : aucune place de ${posteEnMots(poste)} libre en ${y}.`;
   }
   return null;
 }

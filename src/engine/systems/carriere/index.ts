@@ -8,6 +8,7 @@
  * - En intersaison : nouvelle cohorte de jeunes pilotes et de jeunes ingénieurs.
  */
 
+import { posteEnMots } from '../../core/textes';
 import {
   ABANDON_AGE_MIN, ABANDON_AGE_QUASI_CERTAIN, ABANDON_JEUNES, ABANDON_PROBABILITE_MAX, ALEA_PROGRESSION, ARCHETYPES, DECLIC, DECLIN, ENCADREMENT,
   ANNONCE_RETRAITE, MENTOR, MOTIVATION_PROGRESSION, NATURE_COMPETENCE, NATURES, PROGRESSION_PLATEAU, RECONVERSION, RETOUR, RETRAITE, STAGNATION, TAUX_PROGRESSION,
@@ -335,7 +336,7 @@ function tenterReconversion(monde: Monde, p: Personne, f: ReturnType<typeof tira
   delete p.retraiteDepuis;
   ajouterEvenement(monde, {
     type: 'personne.reconversion', acteurs: [{ id: p.id, role: 'personne' }], importance: 2, visibilite: 'public',
-    contexte: { ancien, nouveau: poste }, texte: `${p.prenom} ${p.nom} se reconvertit (${poste.replace(/_/g, ' ')}).`,
+    contexte: { ancien, nouveau: poste }, texte: `${p.prenom} ${p.nom} se reconvertit (${posteEnMots(poste)}).`,
   });
 }
 

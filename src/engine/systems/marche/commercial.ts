@@ -10,6 +10,7 @@
  * - Agents : clients bornés, commission négociée, surenchère en négociation, poussée vers les transferts, démarchage des écuries.
  */
 
+import { deNom } from '../../core/textes';
 import { budgetFamille } from '../juniors';
 import {
   AGENTS, ATTRAIT_PILOTES, DEMARCHAGE_ANTICIPE, ENGAGEMENT_JUNIOR, ENTREPRISES_LIEES, PILOTES_PAYANTS, REMPLACEMENT_SPONSOR, POPULARITE, SPONSORS_PERSONNELS, TAILLE_MARCHE, TAILLE_MARCHE_DEFAUT, VALEUR_COMMERCIALE,
@@ -175,7 +176,7 @@ export function entrepriseLiee(monde: Monde, p: Personne, genre: 'fam' | 'nat', 
   if (entreprisesLieesActives(monde) >= ENTREPRISES_LIEES.maximum) return null;
   if (existant) { existant.actif = true; return existant; }
   const s: Sponsor = {
-    id, nom: genre === 'fam' ? `Groupe ${p.nom}` : `Entreprise ${p.nationalite} (soutien de ${p.nom})`,
+    id, nom: genre === 'fam' ? `Groupe ${p.nom}` : `Entreprise ${p.nationalite} (soutien ${deNom(p.nom)})`,
     secteur: `${genre === 'fam' ? 'groupe familial' : 'soutien national'} ${p.id}`, nationalite: p.nationalite,
     budgetMEUR: arrondi(montant * ENTREPRISES_LIEES.multipleBudget), image: 'nationalite', fidelite: genre === 'fam' ? 18 : 14, exigence: genre === 'fam' ? 4 : 6,
     rancunes: [], actif: true, derniereAnneeContrat: 0, lie: p.id,
@@ -239,7 +240,7 @@ export function sponsorsPersonnels(monde: Monde, annee: number): void {
     } else {
       p.sponsorPersonnel = { sponsor: s.id, montantMEUR: montant, jusqua: annee + SPONSORS_PERSONNELS.dureeAns - 1 };
       s.derniereAnneeContrat = p.sponsorPersonnel.jusqua;
-      ajouterEvenement(monde, { type: 'sponsor.personnel', acteurs: [{ id: p.id, role: 'pilote' }, { id: s.id, role: 'sponsor' }], importance: 1, visibilite: 'public', contexte: { montant, genre: 'personnel' }, texte: `${s.nom} devient le sponsor personnel de ${p.prenom} ${p.nom}.` });
+      ajouterEvenement(monde, { type: 'sponsor.personnel', acteurs: [{ id: p.id, role: 'pilote' }, { id: s.id, role: 'sponsor' }], importance: 1, visibilite: 'public', contexte: { montant, genre: 'personnel' }, texte: `${s.nom} devient le sponsor personnel ${deNom(p.prenom)} ${p.nom}.` });
     }
   }
   // 4. D-131 : engagements conditionnels des juniors (partenaire réel, financé, plafonné ; déclenché seulement à l'arrivée en F1).

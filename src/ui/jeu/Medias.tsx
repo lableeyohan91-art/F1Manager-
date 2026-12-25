@@ -1,4 +1,5 @@
 /** Phase 11 — écrans Actualités (articles, rumeurs, conférence de presse) et Archives (records, palmarès). */
+import { ordF } from './libelles';
 import { useEffect, useState } from 'preact/hooks';
 import {
   decisionsEnAttente, type Ecurie, type Monde, type Personne,
@@ -292,7 +293,7 @@ export function EcranArchives({ partie }: { partie: Partie }) {
         <Tuile titre="Champion en titre" valeur={dernier ? nomArchive(m, dernier.championPilote) : '—'} ton="neutre" sous={dernier ? `${nomArchive(m, dernier.ecurieChampionPilote)}, ${dernier.saison}` : ''} onClick={() => setVue('palmares')} />
         <Tuile titre="Nos titres" valeur={`${titresC} constr. · ${titresP} pil.`} ton={titresC + titresP > 0 ? 'bon' : 'neutre'} sous={`depuis ${palm.at(-1)?.saison ?? 2010}`} onClick={() => setVue('palmares')} />
         <Tuile titre="Saisons à la tête" valeur={String(anneesJoueur.length)} ton="neutre" sous={meilleur ? `meilleur classement : ${meilleur === 1 ? '1re' : `${meilleur}e`}` : 'aucune terminée'} onClick={() => setVue('bilans')} />
-        <Tuile titre="Notre image" valeur={rangImage ? `${rangImage}e / ${parImage.length}` : '—'} ton={img >= 8 ? 'bon' : img <= -8 ? 'mauvais' : 'neutre'} sous={libelleImage(e?.image)} onClick={() => setVue('image')} />
+        <Tuile titre="Notre image" valeur={rangImage ? `${ordF(rangImage)} / ${parImage.length}` : '—'} ton={img >= 8 ? 'bon' : img <= -8 ? 'mauvais' : 'neutre'} sous={libelleImage(e?.image)} onClick={() => setVue('image')} />
       </Tuiles>
     );
   })();

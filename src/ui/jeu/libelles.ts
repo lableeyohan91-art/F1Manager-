@@ -13,3 +13,10 @@ export const LIB_COMPETENCES: Record<string, string> = {
 
 /** Nom d'un poste en français. */
 export const libellePoste = (x: string) => (x === 'chef_stands' ? 'Chef des stands' : LIBELLES_POSTES[x] ?? x.replace(/_/g, ' '));
+
+/** Audit final (25/12) : ordinaux, « 1er » pour un pilote ou un rang au masculin, « 1re » pour une écurie, une place, une position. */
+export const ordM = (n: number) => `${n}${n === 1 ? 'er' : 'e'}`;
+export const ordF = (n: number) => `${n}${n === 1 ? 're' : 'e'}`;
+
+/** Audit final (25/12) : nombre écrit à la française (virgule décimale) ; `d` chiffres après la virgule, ou tel quel si absent. */
+export const virgule = (x: number, d?: number) => (d === undefined ? String(x) : x.toFixed(d)).replace('.', ',');

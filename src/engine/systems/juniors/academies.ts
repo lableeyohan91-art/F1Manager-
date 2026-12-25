@@ -8,6 +8,7 @@
  * Toutes les écuries suivent les mêmes règles ; pour l'instant, l'IA gère aussi l'académie de l'écurie du joueur (délégation).
  */
 
+import { deNom } from '../../core/textes';
 import { budgetFamille } from './index';
 import {
   ACADEMIE, AFFILIATION, CATEGORIES_JUNIORS, CONNAISSANCE, MECENE, MEMOIRE_ACADEMIE, PROMESSE_ACADEMIE, RENOUVELLEMENT_AFFILIATION, REPERAGE, RECRUTEURS, REPUTATION_ACADEMIE, TUYAUX,
@@ -184,7 +185,7 @@ function affilier(monde: Monde, e: Ecurie, p: Personne, centre: number, annee: n
   const tp = teamPrincipal(monde, e.id);
   const ev = ajouterEvenement(monde, {
     type: 'academie.affiliation', acteurs: [{ id: p.id, role: 'personne' }, { id: e.id, role: 'organisation' }], importance: 2, visibilite: 'public',
-    contexte: { contrat: c.id, duree, financement: c.clauses.financementAnnuelMEUR }, texte: `${p.prenom} ${p.nom} rejoint l'académie de ${e.nom}.`,
+    contexte: { contrat: c.id, duree, financement: c.clauses.financementAnnuelMEUR }, texte: `${p.prenom} ${p.nom} rejoint l'académie ${deNom(e.nom)}.`,
   });
   if (tp) lireEvenement(monde, p.id, tp.id, 'gratitude', ev.id, { facteur: AFFILIATION.gratitude });
   // Promesse de titularisation à un très grand espoir : tenue ou rompue, elle entre dans la mémoire (phase 4).

@@ -40,3 +40,12 @@ export function useTelephone(): boolean {
   useEffect(() => { const f = () => setT(estTelephone()); abonnes.add(f); f(); return () => { abonnes.delete(f); }; }, []);
   return t;
 }
+
+/**
+ * Audit final (25/12) : racine des fenêtres posées hors de l'arbre (createPortal). Le conteneur du jeu (#app), qui tourne avec l'écran
+ * sur un téléphone tenu droit ; avant, ces fenêtres étaient posées sur document.body : elles ne tournaient pas mais recevaient les règles
+ * de l'écran tourné (fenêtre « Faire une offre » illisible, boutons recouverts, sur Pixel 7 tenu droit).
+ */
+export function racineJeu(): HTMLElement {
+  return document.getElementById('app') ?? document.body;
+}

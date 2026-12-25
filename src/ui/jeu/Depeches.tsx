@@ -2,6 +2,7 @@
  * Habillage (29/11) — dépêches des médias : après une simulation, les articles marquants de la période (ceux qui parlent de l'écurie du
  * joueur, ou les grands titres) s'affichent un à un, comme un fil d'actualité. Affichage seulement : les articles viennent du moteur.
  */
+import { ordF } from './libelles';
 import { useState } from 'preact/hooks';
 import { dateCourse, dateJeu } from './dates';
 import { articles, ecurieDuJoueur, medias, table, TABLES, texteArticle, type Article, type Ecurie, type Finances, type GrandPrix, type Media, type Monde, type Personne, type Saison } from '../../engine';
@@ -105,8 +106,8 @@ export function resultatGrandPrix(m: Monde, gpAvant: Set<string>): Depeche | nul
     const i = cl.findIndex((c) => c.ecurie === e);
     if (i >= 0) {
       const restantes = s.calendrier.length - gp.manche;
-      const devant = i > 0 ? `, ${cl[i - 1]!.points - cl[i]!.points} points derrière l'écurie ${i}e` : '';
-      lignes.push(`Championnat : ${i + 1}e avec ${cl[i]!.points} points${devant} ; ${restantes} course${restantes > 1 ? 's' : ''} restante${restantes > 1 ? 's' : ''}`);
+      const devant = i > 0 ? `, ${cl[i - 1]!.points - cl[i]!.points} point${cl[i - 1]!.points - cl[i]!.points > 1 ? 's' : ''} derrière l'écurie ${ordF(i)}` : '';
+      lignes.push(`Championnat : ${ordF(i + 1)} avec ${cl[i]!.points} point${cl[i]!.points > 1 ? 's' : ''}${devant} ; ${restantes} course${restantes > 1 ? 's' : ''} restante${restantes > 1 ? 's' : ''}`);
       const fi = (Object.values(table(m, TABLES.finances)) as unknown as Finances[]).find((f) => f.ecurie === e);
       const obj = fi?.objectifProprietaire;
       if (obj && obj.annee === gp.saison) {

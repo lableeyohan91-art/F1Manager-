@@ -3,6 +3,7 @@
  * principal, pour toutes les écuries (mêmes règles pour le joueur et l'IA). Fiche : docs/systemes/fiche-objectifs-president.md.
  * Lu par : l'apport du propriétaire (`bonusApport`, economie/index.ts), l'écran Direction et le tutoriel (interface).
  */
+import { deNom } from '../../core/textes';
 import { OBJECTIF_PROPRIETAIRE, PLAN_PRESIDENT } from '../../balance/finances';
 import { ajouterEvenement } from '../../core/evenements';
 import { parametre, table, type Monde } from '../../core/monde';
@@ -43,7 +44,7 @@ export function assurerPlanPresident(monde: Monde, e: Ecurie): void {
   ajouterEvenement(monde, {
     type: 'president.plan', acteurs: [{ id: e.id, role: 'ecurie' }, { id: tp.id, role: 'cible' }], importance: 2, visibilite: 'prive',
     contexte: { attendu, debut, paliers: places.join(',') },
-    texte: `Le président de ${e.nom} fixe son plan : ${t} au championnat constructeurs.`,
+    texte: `Le président ${deNom(e.nom)} fixe son plan : ${t} au championnat constructeurs.`,
   });
 }
 

@@ -3,6 +3,7 @@
  * calcule rien : il demande au moteur l'état des séances à l'instant affiché (`apercuQualifications`) et envoie les ordres du joueur par
  * les commandes communes `qualif.ordre` (envoyer, rappeler). La grille obtenue est celle de la course.
  */
+import { virgule } from './libelles';
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ecrireReaction, lireReaction, type ReactionMoment } from './lecture';
@@ -140,7 +141,7 @@ export function QualifDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
     setVersion((v) => v + 1);
   };
   const meilleur = seance.classement[0]?.meilleur ?? null;
-  const ecartS = (x: number | null) => (x === null ? '—' : meilleur === null || x === meilleur ? 'meilleur' : `+${(((x - meilleur) / 100) * a.tempsTourS).toFixed(3)} s`);
+  const ecartS = (x: number | null) => (x === null ? '—' : meilleur === null || x === meilleur ? 'meilleur' : `+${virgule(((x - meilleur) / 100) * a.tempsTourS, 3)} s`);
   const h = a.resultat.humidites[Math.floor(t / 60)] ?? 0;
 
   const couleurs = Object.fromEntries((Object.values(table(m, TABLES.ecuries)) as unknown as Ecurie[]).filter((x) => x.livree).map((x) => [x.id, x.livree!.principale]));

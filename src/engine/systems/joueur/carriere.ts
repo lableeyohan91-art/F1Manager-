@@ -3,6 +3,7 @@
  * réputation (calculée), offres de poste (sans poste, ou approché en poste après la saison), prise d'un nouveau poste, refus, retraite.
  * Les écuries jugent le manager avec ce que leur conseil lit déjà : classement obtenu contre classement attendu (D-215).
  */
+import { deNom } from '../../core/textes';
 import { CARRIERE_MANAGER, DELEGATION_RECHERCHE_DEFAUT, DELEGATION_STANDS_DEFAUT, DELEGATIONS_DEFAUT } from '../../balance/joueur';
 import { ajouterSemaines, rangSemaine, type DateJeu } from '../../core/calendrier';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -146,7 +147,7 @@ export const commandePrendrePoste: DefinitionCommande = {
     const evt = ajouterEvenement(monde, {
       type: 'joueur.prise_de_fonction', acteurs: [{ id: p.id, role: 'personne' }, { id: e.id, role: 'organisation' }, ...(ancien ? [{ id: ancien.id, role: 'remplace' }] : []), ...(ancienneEcurie ? [{ id: ancienneEcurie, role: 'ancienne' }] : [])],
       importance: 4, visibilite: 'public', contexte: { ancien: ancien?.id ?? null, salaire: o.salaireMEUR, ancienneEcurie },
-      texte: `${p.prenom} ${p.nom} prend la tête de ${e.nom}${ancien ? `, à la place de ${ancien.prenom} ${ancien.nom}` : ''}${ancienneEcurie ? ` (il quitte ${ecurieDe(monde, ancienneEcurie)?.nom ?? ancienneEcurie})` : ''}.`,
+      texte: `${p.prenom} ${p.nom} prend la tête ${deNom(e.nom)}${ancien ? `, à la place ${deNom(ancien.prenom)} ${ancien.nom}` : ''}${ancienneEcurie ? ` (il quitte ${ecurieDe(monde, ancienneEcurie)?.nom ?? ancienneEcurie})` : ''}.`,
     });
     if (ancien && ancienContrat) liberer(monde, ancien, ancienContrat, 'rupture_employeur', [evt.id]);
     p.statut = 'actif';
@@ -175,7 +176,7 @@ export const commandeRefuserOffre: DefinitionCommande = {
     j.offres = j.offres!.filter((x) => x.ecurie !== id);
     (j.refus ??= []).push({ ecurie: id, annee: monde.date.annee });
     j.refus = j.refus.filter((x) => x.annee >= monde.date.annee - 1);
-    ajouterEvenement(monde, { type: 'joueur.offre_refusee', acteurs: [{ id: j.personne, role: 'personne' }, { id, role: 'organisation' }], importance: 1, visibilite: 'prive', contexte: {}, texte: `Vous déclinez l'offre de ${ecurieDe(monde, id)?.nom ?? id}.` });
+    ajouterEvenement(monde, { type: 'joueur.offre_refusee', acteurs: [{ id: j.personne, role: 'personne' }, { id, role: 'organisation' }], importance: 1, visibilite: 'prive', contexte: {}, texte: `Vous déclinez l'offre ${deNom(ecurieDe(monde, id)?.nom ?? id)}.` });
   },
 };
 

@@ -8,6 +8,7 @@
  *   saison.finDeSaison   (semaine 49)       : titres, palmarès, primes, chronique
  */
 
+import { deNom } from '../../core/textes';
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
 import { STATUT_N2 } from '../../balance/contrats';
 import { contratEmploi } from '../humain/contrats';
@@ -15,7 +16,7 @@ import { PERSONNEL_MARCHE, USURE_SUCCES } from '../../balance/marche';
 import { SEMAINES_PAR_AN } from '../../balance/calendrier';
 import { PHASES_SAISON } from '../../balance/calendrier';
 import { CARACTERISTIQUES_VITESSE, PROBABILITE_PLUIE } from '../../balance/circuits';
-import type { CauseAbandon, ConsigneEquipe } from '../../model/types';
+import type { CauseAbandon, ConsigneEquipe, PieceVoiture } from '../../model/types';
 import {
   ABANDON_MECANIQUE, ALEA_SIGMA, CONFIANCE_REFERENCE, DIFFICULTE_CIRCUIT, ECART_PILOTE_PAR_POINT, ECART_VOITURE_PAR_POINT, EFFET_FORME_MAX, INCIDENT,
   MULTIPLICATEUR_ALEA_PLUIE, SEUIL_SURPRISE_PCT,
@@ -238,6 +239,14 @@ function consigneIA(monde: Monde, gp: GrandPrix, e: Ecurie, saison: Saison, pilo
 }
 
 function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qualifJusqua?: number, sansRouge = -1): GrandPrix | ApercuCourse | ApercuQualif | null {
+  if (apercuTour === undefined && qualifJusqua === undefined) return deroulerGrandPrixBrut(monde, idGp, apercuTour, qualifJusqua, sansRouge);
+  // Audit final (25/12) : en aperçu, les pièces fragiles trouvées aux essais sont réparées le temps du calcul, puis remises en place :
+  // l'aperçu ne modifie pas le monde, mais il voit la même voiture que la vraie course.
+  const masques: PieceVoiture[] = [];
+  try { return deroulerGrandPrixBrut(monde, idGp, apercuTour, qualifJusqua, sansRouge, masques); } finally { for (const x of masques) x.fragile = true; }
+}
+
+function deroulerGrandPrixBrut(monde: Monde, idGp: string, apercuTour?: number, qualifJusqua?: number, sansRouge = -1, masques?: PieceVoiture[]): GrandPrix | ApercuCourse | ApercuQualif | null {
   const apercu = apercuTour !== undefined || qualifJusqua !== undefined;
   // En aperçu, on travaille sur une copie du Grand Prix : rien n'est écrit dans le monde.
   const gp = apercu ? { ...grandPrix(monde, idGp) } : grandPrix(monde, idGp);
@@ -296,7 +305,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
   const perteVoie = circuit.course ? circuit.course.perteVoieS + ARRETS.perteEntreeSortieS : ARRETS.perteVoieS;
   // Phase 13b+ : essais libres (programmes de chaque titulaire, pièce fragile trouvée, jeune pilote). Paramètre `course.essais` (1 par
   // défaut ; 0 = sans essais libres, aucun effet).
-  const essais = parametre(monde, 'course.essais', 1) > 0 ? essaisLibres(monde, gp, circuit, partants, !apercu) : new Map<string, EffetsEssais>();
+  const essais = parametre(monde, 'course.essais', 1) > 0 ? essaisLibres(monde, gp, circuit, partants, !apercu, masques) : new Map<string, EffetsEssais>();
   // Phase 13d : stratège de chaque écurie (style, qualité).
   const strateges = new Map([...ecuries.values()].map((e) => [e.id, stratege(monde, e)]));
   const calcul = partants.map((p) => {
@@ -515,7 +524,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
         const ev = ajouterEvenement(monde, { type: 'course.consigneEquipe.desobeissance', acteurs: [{ id, role: 'pilote' }, ...(prio ? [{ id: prio, role: 'beneficiaire' }] : []), { id: ec.id, role: 'ecurie' }, { id: tp.id, role: 'decideur' }],
           importance: enJeu <= EVALUATION.podium ? RADIO_INGENIEUR.importanceDesobeissancePodium as 4 : RADIO_INGENIEUR.importanceDesobeissance as 2, visibilite: 'public',
           contexte: { grandPrix: gp.id, tour: v.consigne.desobeit.tour, situation: v.consigne.desobeit.situation, place: enJeu, cause: 'consigne_equipe' },
-          texte: `${pers.prenom} ${pers.nom} (${ec.nom}) ignore la consigne de son équipe au Grand Prix de ${circuit.nom}${benef ? ` et ${v.consigne.desobeit.situation === 'attaque' ? 'attaque' : 'ne s’efface pas devant'} ${benef.prenom} ${benef.nom}` : ''}${enJeu === 1 ? ', la victoire en jeu' : enJeu <= EVALUATION.podium ? ', le podium en jeu' : ''}.` });
+          texte: `${pers.prenom} ${pers.nom} (${ec.nom}) ignore la consigne de son équipe au Grand Prix ${deNom(circuit.nom)}${benef ? ` et ${v.consigne.desobeit.situation === 'attaque' ? 'attaque' : 'ne s’efface pas devant'} ${benef.prenom} ${benef.nom}` : ''}${enJeu === 1 ? ', la victoire en jeu' : enJeu <= EVALUATION.podium ? ', le podium en jeu' : ''}.` });
         lireEvenement(monde, tp.id, id, 'manque_respect', ev.id);
         conflitBinome(monde, id, 'desobeissance', ev.id);
       }
@@ -605,7 +614,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
       acteurs: [{ id: vainqueur.pilote, role: 'vainqueur' }, { id: vainqueur.ecurie, role: 'ecurie' }],
       importance: 3,
       contexte: { gp: gp.id, circuit: circuit.id, pluie: gp.pluie, double: doubl },
-      texte: `${nom(vainqueur.pilote)} (${eq.nom}) remporte le Grand Prix de ${circuit.nom}${gp.pluie ? ' sous la pluie' : ''}${doubl ? ', doublé de son écurie' : ''}.`,
+      texte: `${nom(vainqueur.pilote)} (${eq.nom}) remporte le Grand Prix ${deNom(circuit.nom)}${gp.pluie ? ' sous la pluie' : ''}${doubl ? ', doublé de son écurie' : ''}.`,
     });
     if (victoireSurprise(monde, gp, vainqueur)) {
       ajouterEvenement(monde, {
@@ -614,7 +623,7 @@ function deroulerGrandPrix(monde: Monde, idGp: string, apercuTour?: number, qual
         importance: 4,
         causes: [victoire.id],
         contexte: { gp: gp.id, rangVoiture: vainqueur.rangVoiture, retardVoiturePct: vainqueur.retardVoiturePct },
-        texte: `Victoire surprise de ${nom(vainqueur.pilote)} (${eq.nom}) à ${circuit.nom}, avec la ${vainqueur.rangVoiture}e voiture du plateau sur ce circuit (${vainqueur.retardVoiturePct.toFixed(2)} % de retard).`,
+        texte: `Victoire surprise ${deNom(nom(vainqueur.pilote))} (${eq.nom}) à ${circuit.nom}, avec la ${vainqueur.rangVoiture}e voiture du plateau sur ce circuit (${vainqueur.retardVoiturePct.toFixed(2)} % de retard).`,
       });
     }
   }
@@ -847,10 +856,11 @@ export function installerSaison(moteur: Moteur): Moteur {
   moteur.commandes.enregistrer(commandePlanQualif);
   moteur.commandes.enregistrer(commandeOrdreQualif);
   moteur.commandes.enregistrer(commandeRegarderCourse);
-  // D-302 : ingénieurs de piste (avant les Grands Prix de la semaine : affectations et synergie à jour).
+  // D-302 : ingénieurs de piste. Audit final (25/12) : passe APRÈS les Grands Prix de la semaine (affectations et synergie à jour pour la
+  // course suivante). Avant, il passait juste avant la course : la course regardée en direct (calculée avant d'avancer la semaine) ne
+  // voyait ni la synergie gagnée la semaine d'avant ni une réaffectation de l'IA, et son arrivée différait du résultat enregistré.
   moteur.commandes.enregistrer(commandeBinome);
-  moteur.ajouterSysteme(systemeIngenieursPiste);
-  return moteur.ajouterSysteme(systemeIntersaison).ajouterSysteme(systemeGrandsPrix).ajouterSysteme(systemeDeveloppement).ajouterSysteme(systemeFinDeSaison);
+  return moteur.ajouterSysteme(systemeIntersaison).ajouterSysteme(systemeGrandsPrix).ajouterSysteme(systemeIngenieursPiste).ajouterSysteme(systemeDeveloppement).ajouterSysteme(systemeFinDeSaison);
 }
 
 export { CARACTERISTIQUES_VITESSE, SEMAINES_PAR_AN };

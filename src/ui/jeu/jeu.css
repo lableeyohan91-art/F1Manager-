@@ -726,6 +726,7 @@ button.lien:hover { text-decoration: underline; }
 .prep-pilote > div:nth-child(2) { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .prep-pilote small, .prep-place small { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
 .prep-pilote strong { font-size: 1.05rem; text-transform: uppercase; }
+.prep-place strong { text-transform: none; } /* audit final : « 21e », pas « 21E » */
 .prep-place { display: flex; flex-direction: column; align-items: flex-end; }
 .prep-place strong { font-size: 1.6rem; font-weight: 800; }
 .prep-frise { display: block; width: 100%; text-align: left; background: #0d1117; border: 1px solid var(--line); border-radius: 10px; padding: 8px; color: var(--text); cursor: pointer; }

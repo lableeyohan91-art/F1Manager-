@@ -3,6 +3,7 @@
  * il demande au moteur l'aperçu de la course à la fin d'un tour (`apercuGrandPrix`, sans rien modifier) et envoie les ordres du joueur
  * par la commande commune `course.ordre`. Le résultat final est le même calcul que ce que le joueur a regardé.
  */
+import { ordF, ordM, virgule } from './libelles';
 import { ChoixReaction, lireReaction, type ReactionMoment } from './lecture';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { apercuGrandPrix, ingenieurDe, meilleurPneu, radarEnMots, penaliteHumidite, bilanOrdre, enDuelDe, probaSortie, briefingCourse, humidite, motHumidite, radarEcurie, siArretMaintenant, tableauPilote, moisDeSemaine, montantSansObjectif, objectifsGP, propositionsCourse, resumeTrains, table, TABLES, type ApercuCourse, type ConsignesCourse, type Ecurie, type GrandPrix, type ModeCourse, type PropositionCourse } from '../../engine';
@@ -448,11 +449,11 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
               const pneuDe = (k: string) => { const w = a.etat.voitures[k]!; return `${PNEU[w.composes[w.relais] ?? ''] ?? '?'}, ${w.tourRelais} t.${w.relais ? ` (${w.relais} arrêt${w.relais > 1 ? 's' : ''})` : ''}`; };
               return (
                 <>
-                  <h2>🎧 Ingénieur de {nom(personne(m, id))} — {ordre.indexOf(id) + 1}e</h2>
+                  <h2>🎧 Ingénieur de {nom(personne(m, id))} — {ordM(ordre.indexOf(id) + 1)}</h2>
                   {/* D-262 : l'ingénieur informe, il ne décide pas (estimations de l'équipe, imparfaites). */}
                   {tb && <p class="petit">Pneus {Math.max(0, Math.round((1 - tb.pneus.usure) * 100))} % (≈ {Math.max(0, Math.round(tb.pneus.toursAvantFalaise))} tours avant la falaise) · carburant {tb.carburantMargeTours >= 0 ? `${tb.carburantMargeTours.toLocaleString('fr-FR')} tours de marge` : `${(-tb.carburantMargeTours).toLocaleString('fr-FR')} tours de manque à cette allure`} · batterie {Math.round((100 * tb.batterie.reserve) / tb.batterie.max)} %</p>}
                   {(() => { const n = niveauSortie(a, id); return n ? <p class={n >= 2 ? 'alerte petit' : 'petit'}>Risque de sortie avec ces pneus : <strong>{NIVEAU_SORTIE[n]}</strong></p> : null; })()}
-                  {sa && <p><strong>Si on rentre maintenant :</strong> ≈ {sec(sa.perteS)} au stand → ressort <strong>{sa.place}e</strong>{sa.devant ? `, ${sec(sa.ecartDevantS!)} derrière ${court(sa.devant)}` : ''}{sa.derriere ? `, ${sec(sa.ecartDerriereS!)} devant ${court(sa.derriere)}` : ''}.{nz?.type === 'sc' ? ' (Peloton qui se resserre : estimation approximative.)' : ''}</p>}
+                  {sa && <p><strong>Si on rentre maintenant :</strong> ≈ {sec(sa.perteS)} au stand → ressort <strong>{ordM(sa.place)}</strong>{sa.devant ? `, ${sec(sa.ecartDevantS!)} derrière ${court(sa.devant)}` : ''}{sa.derriere ? `, ${sec(sa.ecartDerriereS!)} devant ${court(sa.derriere)}` : ''}.{nz?.type === 'sc' ? ' (Peloton qui se resserre : estimation approximative.)' : ''}</p>}
                   <table class="compact">
                     <thead><tr><th></th><th>Pilote</th><th>Écart</th><th>Tendance</th><th>Dernier tour</th><th>Pneus</th></tr></thead>
                     <tbody>
@@ -558,7 +559,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
               <span class="ce-barre" style={{ background: couleurDe(id) }} />
               <span class="ce-nom">{court(id)}</span>
               <span class={`ce-gomme g-${c}`} title={`${c}, ${v.tourRelais} tours`}>{PNEU[c] ?? '?'}</span>
-              <span class="ce-ecart">{!v.enCourse ? 'abandon' : i === 0 ? (a.tour === 0 ? 'Pole' : 'Leader') : a.tour === 0 ? `${i + 1}e` : `+${(v.temps - t0).toFixed(1)}`}</span>
+              <span class="ce-ecart">{!v.enCourse ? 'abandon' : i === 0 ? (a.tour === 0 ? 'Pole' : 'Leader') : a.tour === 0 ? ordF(i + 1) : `+${virgule(v.temps - t0, 1)}`}</span>
               {tb && <span class="ce-usure">{Math.max(0, Math.round((1 - tb.pneus.usure) * 100))} %</span>}
             </div>
           );

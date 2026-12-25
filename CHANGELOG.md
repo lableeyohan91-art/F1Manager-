@@ -2468,3 +2468,18 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Mesuré
 - Mesure longue joueur contre IA, 24 graines × 10 saisons, Haass, Mercédes et Aston Martyn (`docs/rapports/joueur-saisons-long/rapport.md`) : joueur appliqué +22,5 % ± 10,3 de points face à l'IA, mieux sur 20 graines sur 24 ; objectif +10 % atteint pour Haass, en moyenne pour Aston Martyn, non atteint pour Mercédes (+9,3 %). Aucune hausse des dynasties. Réserves : les graines neuves seules donnent +10,9 % ± 13,1 ; Mercédes en déclin renvoie le joueur dans 12 parties sur 24.
+
+## [Audit final, version 1.99.29] — 25/12/2026
+
+### Corrigé
+- Course regardée : l'arrivée vue en direct est de nouveau exactement le résultat enregistré, y compris quand deux Grands Prix se suivent (entente pilote-ingénieur et ingénieurs réaffectés par l'IA) et quand une pièce fragile est trouvée aux essais libres.
+- Qualifications : envoyer une voiture en piste ne change plus les temps déjà affichés des autres pilotes.
+- Course : une consigne d'équipe donnée en direct ne change plus les tours déjà vus.
+- Départ du joueur : la réserve pour les casses qu'il avait fixée n'est plus laissée à l'IA.
+- Préparation des qualifications : une pièce au défaut caché « fragile » n'est plus signalée en rouge.
+- Téléphone tenu droit : les fenêtres « Faire une offre » et rapports de pilotes s'affichent dans le jeu (boutons « Pilote titulaire » et « Pilote de réserve » de nouveau accessibles).
+- Textes : « d'Audy », « d'Apex » ; postes en français (« pilote de réserve ») ; 1er / 1re au lieu de « 1e » ; « 21e » au lieu de « 21E » ; virgule décimale dans les écarts de course et de qualifications, la fiche des circuits et le garage ; « 1 point » ; pas de rang des pilotes avant la première course.
+
+### À savoir
+- Les tirages des qualifications sont repérés autrement : une partie rejouée avec la même graine n'a plus les mêmes grilles qu'avant. Aucune règle de jeu ne change.
+- Constats de l'audit laissés au porteur ou à une mesure : `docs/decisions.md`, Points ouverts.

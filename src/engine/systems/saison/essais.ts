@@ -56,7 +56,7 @@ export function planParDefaut(monde: Monde, e: Ecurie, p: Personne, circuit: Cir
  * apprend le circuit), avec leurs événements ; `appliquer` = false (aperçu de la course en direct, 13e) : mêmes effets calculés, rien
  * n'est modifié.
  */
-export function essaisLibres(monde: Monde, gp: GrandPrix, circuit: Circuit, partants: Personne[], appliquer = true): Map<string, EffetsEssais> {
+export function essaisLibres(monde: Monde, gp: GrandPrix, circuit: Circuit, partants: Personne[], appliquer = true, masques?: PieceVoiture[]): Map<string, EffetsEssais> {
   const res = new Map<string, EffetsEssais>();
   for (const p of partants) {
     const e = table(monde, TABLES.ecuries)[p.ecurie] as unknown as Ecurie;
@@ -77,7 +77,11 @@ export function essaisLibres(monde: Monde, gp: GrandPrix, circuit: Circuit, part
     // Essai de pièce : chaque séance a une chance de trouver une pièce montée fragile.
     for (let k = 0; k < n('essaiPiece'); k++) {
       const fragile = piecesInstallees(monde, e.id).filter((x: PieceVoiture) => x.fragile).sort((a, b) => (a.id < b.id ? -1 : 1))[0];
-      if (fragile && f.chance(ESSAIS.probaPiece) && appliquer) {
+      // Audit final (25/12) : en aperçu (`masques` fourni), la pièce trouvée est aussi réparée, le temps de l'aperçu (remise en place par
+      // l'appelant) : sinon la course regardée en direct gardait la pièce fragile alors que la vraie course la voyait réparée.
+      const trouvee = fragile !== undefined && f.chance(ESSAIS.probaPiece); // un seul tirage, comme avant
+      if (trouvee && !appliquer && masques) { delete fragile.fragile; masques.push(fragile); }
+      else if (trouvee && appliquer) {
         delete fragile.fragile;
         ajouterEvenement(monde, { type: 'essais.piece', acteurs: [{ id: e.id, role: 'ecurie' }, { id: p.id, role: 'pilote' }], importance: 2, visibilite: 'prive', contexte: { grandPrix: gp.id, piece: fragile.id, type: fragile.type, cause: 'essai d\'une pièce aux essais libres' } });
       }

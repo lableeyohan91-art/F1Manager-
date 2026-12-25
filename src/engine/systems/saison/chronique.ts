@@ -4,6 +4,7 @@
  * Aucune phrase n'invente un fait : tout vient des classements et des Grands Prix de la saison.
  */
 
+import { deNom } from '../../core/textes';
 import { SEUIL_SURPRISE_PCT, SURPRISE } from '../../balance/course';
 import { table, type Monde } from '../../core/monde';
 import { TABLES, type Circuit, type Ecurie, type GrandPrix, type Personne, type Saison } from '../../model/types';
@@ -63,7 +64,7 @@ export function genererChronique(monde: Monde, s: Saison): string[] {
     const v = gp.resultats[0];
     if (v?.position === 1 && victoireSurprise(monde, gp, v)) {
       const c = table(monde, TABLES.circuits)[gp.circuit] as unknown as Circuit;
-      lignes.push(`Victoire surprise de ${nomP(v.pilote)} (${nomE(v.ecurie)}) à ${c.nom}${gp.pluie ? ', sous la pluie' : ''}.`);
+      lignes.push(`Victoire surprise ${deNom(nomP(v.pilote))} (${nomE(v.ecurie)}) à ${c.nom}${gp.pluie ? ', sous la pluie' : ''}.`);
     }
   }
 

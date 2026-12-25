@@ -10,6 +10,7 @@
  *   la personne accepte si l'indemnité proposée suffit, compte tenu de son envie de partir.
  */
 
+import { deNom } from '../../core/textes';
 import { RANG_POSTE } from '../../balance/marche';
 import { DEMANDES_DEPART, ENVIE_DE_PARTIR, REPONSE_EMPLOYEUR, RUPTURE_NEGOCIEE, SOUVENIRS_DEPARTS } from '../../balance/departs';
 import { ajouterEvenement } from '../../core/evenements';
@@ -63,7 +64,7 @@ export function demissionner(monde: Monde, p: Personne, c: Contrat, causes: stri
   const evt = ajouterEvenement(monde, {
     type: 'contrat.demission', acteurs: [{ id: p.id, role: 'auteur' }, { id: ecurie, role: 'organisation' }, ...(tp ? [{ id: tp.id, role: 'cible' }] : [])],
     importance: 3, visibilite: 'public', causes: causesConnues(monde, ...causes, c.demandeDepart?.refus, p.dernierFaitDepart), contexte: { contrat: c.id, envie: Math.round(envieDePartir(monde, p).envie * 100) / 100 },
-    texte: `${nom(p)} démissionne de ${(table(monde, TABLES.ecuries)[ecurie] as unknown as Ecurie | undefined)?.nom ?? ecurie}.`,
+    texte: `${nom(p)} démissionne ${deNom((table(monde, TABLES.ecuries)[ecurie] as unknown as Ecurie | undefined)?.nom ?? ecurie)}.`,
   });
   delete c.demandeDepart;
   c.clauses.indemniteRuptureMEUR = 0;

@@ -10,6 +10,7 @@
  * - Mêmes commandes et mêmes règles pour le joueur et l'IA (D-012).
  */
 
+import { deNom } from '../../core/textes';
 import { ESTIMATION_GP, CHOIX_EQUIPE, OBJECTIFS_GP, OPERATIONS } from '../../balance/sponsoring';
 import { ajouterSemaines, rangSemaine, type DateJeu } from '../../core/calendrier';
 import type { DefinitionCommande } from '../../core/commandes';
@@ -96,7 +97,7 @@ export function declinerOffre(monde: Monde, o: OffreSponsor, motif: string): voi
   if (!s || !e) return;
   ajouterEvenement(monde, {
     type: 'sponsor.offre_declinee', acteurs: [{ id: e.id, role: 'auteur' }, { id: s.id, role: 'sponsor' }], importance: 1, visibilite: 'prive', connuPar: [e.id],
-    contexte: { offre: o.id, motif }, texte: `L'offre de ${s.nom} n'est pas retenue (${motif}).`,
+    contexte: { offre: o.id, motif }, texte: `L'offre ${deNom(s.nom)} n'est pas retenue (${motif}).`,
   });
   const autre = meilleurPlacement(monde, s, o.annee, e.id);
   if (autre) conclure(monde, s, autre.e, autre.rang, autre.montant, o.annee, false);
@@ -347,7 +348,7 @@ export function accepterOperation(monde: Monde, op: OperationSponsor, format: Fo
     causes: op.evenement ? [op.evenement] : [],
     // `sollicitation` : fait daté que la jauge d'énergie de la phase 13 lira (aucun effet sportif avant).
     contexte: { operation: op.id, format, sollicitation, montant, parQui, gene: format === 'visibilite' && !!titre },
-    texte: `${nomDe(p)} participe à une opération ${LIBELLES_FORMATS[format]} de ${s.nom} pour ${e.nom} (${montant} M€).`,
+    texte: `${nomDe(p)} participe à une opération ${LIBELLES_FORMATS[format]} ${deNom(s.nom)} pour ${e.nom} (${montant} M€).`,
   });
   // Souvenir selon la personnalité : mis en valeur, ou sollicité à l'excès (d'autant plus si l'écurie multiplie les opérations lourdes).
   const tp = teamPrincipal(monde, e.id);
