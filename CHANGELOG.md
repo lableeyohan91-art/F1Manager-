@@ -2496,3 +2496,11 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### À savoir
 - Format de sauvegarde 68 : les anciennes sauvegardes se chargent (migration).
+
+## [Pneus de pluie sur le sec, version 1.99.31] — 25/12/2026
+
+### Modifié (D-367, porteur : « go pour la pénalité et l'IA corrigée »)
+- Intermédiaires sur piste sèche : environ 12 % du tour perdu (11 s sur un tour de 90 s) au lieu de 3,5 %, d'après les vraies courses ; pneus pluie 18 %.
+- Radar : il ne prévoit plus de pluie sur une piste sèche ; il se trompe sur le moment et la force de l'averse.
+- IA : à un arrêt prévu, elle monte le pneu adapté à la piste (plus d'intermédiaires neufs sur une piste sèche). Les pneus imposés par vos ordres sont respectés.
+- Mesure : voitures de l'IA coincées 8 tours ou plus en pneus de pluie sur le sec : 200 → 3 sur 77 courses avec averse.
