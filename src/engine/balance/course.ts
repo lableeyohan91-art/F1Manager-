@@ -631,8 +631,8 @@ export const SORTIE_PNEUS = {
  * D-203, lot 10 — humidité de la piste (0 sèche → 1 détrempée), averses d'intensité variable, trois familles de pneus. Pendant une
  * averse d'intensité I, l'humidité va vers I de `montee` × l'écart à chaque tour ; sans pluie, elle baisse de `sechage` par tour. Piste
  * « mouillée » (règles anciennes) au-dessus de `seuilMouille`. Pénalité des pneus (% du tour) selon l'humidité h :
- * secs : `slickPente` × (h − `slickSeuil`) ; intermédiaires : `interSec` × (`interSecSeuil` − h) / `interSecSeuil` sur piste trop sèche,
- * `interPluie` × (h − `interPluieSeuil`) sur piste trop mouillée ; pluie : `pluieSec` × (`pluieSecSeuil` − h) / `pluieSecSeuil`.
+ * secs : `slickPente` × (h − `slickSeuil`) ; intermédiaires : `interSec` × ((`interSecSeuil` − h) / `interSecSeuil`) ^ `exposantSec` (D-367) sur piste trop sèche,
+ * `interPluie` × (h − `interPluieSeuil`) sur piste trop mouillée ; pluie : `pluieSec` × ((`pluieSecSeuil` − h) / `pluieSecSeuil`) ^ `exposantSec`.
  * Pneus de pluie usés × `usureMauvais` sur piste trop sèche (surchauffe). Réaction : changer si le meilleur pneu gagne au moins
  * `seuilChangement` (% du tour). Radar : prévision de l'humidité sur `horizon` tours, erreur d'écart type `sigmaBase` + `sigmaParTour` ×
  * tour, × erreur du stratège. D-204 : avant une décision, le stratège imagine `scenariosRadar` météos possibles (autant de lectures du
@@ -648,7 +648,17 @@ export const METEO_PISTE = {
   anticipationRadar: 4, fiabiliteBonne: 0.8, fiabiliteMoyenne: 1.2,
   /** Intensité d'une pluie présente dès le départ : `intensiteDepart[0]` + tirage × `intensiteDepart[1]` (0 à 1). */
   intensiteDepart: [0.4, 0.6] as const,
-  slickSeuil: 0.1, slickPente: 20, interSec: 3.5, interSecSeuil: 0.25, interPluie: 10, interPluieSeuil: 0.65, pluieSec: 6, pluieSecSeuil: 0.6,
+  /** D-367 (porteur, 25/12 : « go pour la pénalité ») : pneus de pluie sur piste trop sèche, courbe en puissance `exposantSec` (sans
+   * unité) : `interSec` × ((`interSecSeuil` − h) / `interSecSeuil`) ^ `exposantSec`. Comparaison aux vraies courses
+   * (docs/rapports/intermediaires-sec/) : intermédiaires 3,5 % du tour en début de séchage, 6 à 8 % sur piste presque sèche, 14 à 19 % sur
+   * piste sèche ; avant : 3,5 % au plus. `pluieSec` (pneus pluie, estimé, non mesuré) relevé pour rester au-dessus des intermédiaires sur
+   * le sec. Avant : interSec 3,5, pluieSec 6, courbe en ligne droite. PROVISOIRE (D-120). */
+  slickSeuil: 0.1, slickPente: 20, interSec: 12, interSecSeuil: 0.25, interPluie: 10, interPluieSeuil: 0.65, pluieSec: 18, pluieSecSeuil: 0.6,
+  exposantSec: 1.5,
+  /** D-367 (audit M2) : erreur du radar sur le MOMENT de la pluie (tours, écart type `radarDecalageBase` + `radarDecalageParTour` × tour
+   * visé, × erreur du stratège), et sur son intensité, relative (`sigmaBase` + `sigmaParTour` × tour, sans unité). Avant : erreur ajoutée
+   * à l'humidité puis bornée à 0, toujours vers la pluie sur piste sèche. PROVISOIRE (D-120). */
+  radarDecalageBase: 0.5, radarDecalageParTour: 0.4,
   usureMauvais: { intermediaire: 2, pluie: 3 } as Record<string, number>, seuilSecPourUsure: { intermediaire: 0.12, pluie: 0.3 } as Record<string, number>,
   seuilChangement: 1.5, horizonRadar: 6, sigmaBase: 0.05, sigmaParTour: 0.04, scenariosRadar: 4,
   /** D-267 : lien entre les erreurs du radar sur deux tours visés successifs (0 = indépendantes, 1 = identiques ; sans unité). L'erreur

@@ -520,7 +520,7 @@ export function avancerTour(e: EtatCourse, partants: Map<string, Partant>, circu
     } else { v.temps = fin; nouvel.push(id); }
     // Relais et batterie.
     if (propre.get(id)!.arret) {
-      v.relais++; v.tourRelais = 0; v.dernierArret = t; nouveauTrain(v, p, tirage);
+      v.relais++; v.tourRelais = 0; v.dernierArret = t; adapterPneuArret(e, v, p, t); nouveauTrain(v, p, tirage);
       const k = prevOrdre.indexOf(id);
       if (k > 0) { v.devantAuArret = prevOrdre[k - 1]; v.ecartAuArret = ecartDevant.get(id); } else delete v.devantAuArret;
       if (prevOrdre[k + 1]) v.derriereAuArret = prevOrdre[k + 1]; else delete v.derriereAuArret;
@@ -1003,6 +1003,21 @@ function trainLibre(trains: readonly Train[], c: Compose, sauf: number): number 
 }
 
 /** Nouveau train de pneus monté : usure à zéro, vie réelle tirée autour de la vie nominale (inconnue de l'équipe). */
+/**
+ * D-367 (audit M3) : à un arrêt prévu, le stratège (hors voiture du joueur) monte le pneu adapté à la piste du moment si celui du plan ne
+ * l'est plus (même seuil que la réaction à la météo). Avant : le pneu prévu au départ, même des intermédiaires sur une piste sèche.
+ */
+function adapterPneuArret(e: EtatCourse, v: EtatVoiture, p: Partant, t: number): void {
+  if (p.manuel || !(e.averses?.length || e.changementsMeteo?.length || e.departPluie)) return;
+  // Pneu choisi par un ordre (arrêt demandé, nouvelle fin de course) : respecté pendant le pari (`toursPari`).
+  if (v.ordreTour === t || (v.pariJusqua !== undefined && t <= v.pariJusqua)) return;
+  const prevu = v.composes[v.relais] as Compose | undefined;
+  if (!prevu) return;
+  const h = humidite(e, t), best = meilleurPneu(h, e.tours - t);
+  if (penaliteHumidite(prevu, h) - penaliteHumidite(best, h) < METEO_PISTE.seuilChangement) return;
+  v.composes = [...v.composes]; v.composes[v.relais] = best;
+}
+
 function nouveauTrain(v: EtatVoiture, p: Partant, tirage: (cle: string) => Flux): void {
   const k = COMPOSES[v.composes[v.relais] as Compose];
   // Vie en tours-équivalents d'usure (`usureEq` cumule la consigne de chaque tour) : à consigne constante, la falaise tombe au même tour
@@ -1075,8 +1090,8 @@ export function changementsDepuis(h: number[]): number[] {
 /** Pénalité d'un pneu selon l'humidité (% du tour, 0 = bon pneu pour ces conditions). */
 export function penaliteHumidite(c: Compose, h: number): number {
   const M = METEO_PISTE;
-  if (c === 'intermediaire') return M.interSec * Math.max(0, M.interSecSeuil - h) / M.interSecSeuil + M.interPluie * Math.max(0, h - M.interPluieSeuil);
-  if (c === 'pluie') return M.pluieSec * Math.max(0, M.pluieSecSeuil - h) / M.pluieSecSeuil;
+  if (c === 'intermediaire') return M.interSec * Math.pow(Math.max(0, M.interSecSeuil - h) / M.interSecSeuil, M.exposantSec) + M.interPluie * Math.max(0, h - M.interPluieSeuil);
+  if (c === 'pluie') return M.pluieSec * Math.pow(Math.max(0, M.pluieSecSeuil - h) / M.pluieSecSeuil, M.exposantSec);
   return M.slickPente * Math.max(0, h - M.slickSeuil);
 }
 
@@ -1120,7 +1135,12 @@ export function radar(e: EtatCourse, t: number, horizon: number, bruitEquipe: nu
   let z = f.normale(0, 1);
   for (let T = 1; T <= t + horizon; T++) {
     z = rho * z + k * f.normale(0, 1);
-    if (T > t) r.push(Math.max(0, Math.min(1, humidite(e, T) + z * (M.sigmaBase + M.sigmaParTour * (T - t)) * bruitEquipe)));
+    if (T <= t) continue;
+    // D-367 (audit M2) : le radar se trompe sur le moment de la pluie et sur son intensité, pas en inventant de l'eau sur une piste
+    // sèche (avant : erreur ajoutée puis bornée à 0, donc toujours vers la pluie quand la piste était sèche).
+    const d = T - t, x = T + z * (M.radarDecalageBase + M.radarDecalageParTour * d) * bruitEquipe;
+    const bas = Math.floor(x), part = x - bas, hx = humidite(e, bas) * (1 - part) + humidite(e, bas + 1) * part;
+    r.push(Math.max(0, Math.min(1, hx * Math.max(0, 1 + z * (M.sigmaBase + M.sigmaParTour * d) * bruitEquipe))));
   }
   return r;
 }
@@ -1312,7 +1332,7 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
     const { arret, perteArretS } = tempsDuTour(e, v, p, d1MasseS, circuit.perteVoieS, (x) => f.chance(x), facteurStand);
     arrets.set(id, arret ? perteArretS : 0);
     // Audit externe (B2). Nuit du 30/11 : le « sinon » était resté dans le commentaire (le relais ne vieillissait pas sous neutralisation).
-    if (arret) { v.relais++; v.tourRelais = 0; v.dernierArret = t; delete v.devantAuArret; delete v.derriereAuArret; nouveauTrain(v, p, tirage); }
+    if (arret) { v.relais++; v.tourRelais = 0; v.dernierArret = t; delete v.devantAuArret; delete v.derriereAuArret; adapterPneuArret(e, v, p, t); nouveauTrain(v, p, tirage); }
     else { v.tourRelais++; v.usureEq = (v.usureEq ?? 0) + PNEUS_VARIABLES.neutralisationUsure; }
     v.deploie = false; // D-234 : pas de déploiement derrière la voiture de sécurité (rien à gagner)
     rechargerBatterie(v, p);
