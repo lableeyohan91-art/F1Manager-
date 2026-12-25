@@ -496,7 +496,8 @@ function deroulerGrandPrixBrut(monde: Monde, idGp: string, apercuTour?: number, 
     const etat = courirSurPiste(grille, partantsPiste, tours, tempsS, circuitPiste, d1MasseS, (cle) => tirageLocal(monde, 'course.piste', gp.id, cle), apercuTour);
     if (apercu) return { partants: partantsPiste, circuitPiste, d1MasseS, gp: gp.id, circuit: gp.circuit, tour: etat.tour, tours, tempsS, grille, etat, ecuries: Object.fromEntries(calcul.map((c) => [c.p.id, c.e.id])), pluie: gp.pluie, changementsMeteo };
     // Accident survenu en course (conduite rendue plus agressive par un ordre) : abandon sur incident.
-    for (const c of calcul) if (!c.abandon && !etat.voitures[c.p.id]!.enCourse) (c as { abandon: CauseAbandon | null }).abandon = 'incident';
+    // Porteur (25/12) : disqualification à l'arrivée (deux composés) : cause à part.
+  for (const c of calcul) if (!c.abandon && !etat.voitures[c.p.id]!.enCourse) (c as { abandon: CauseAbandon | null }).abandon = etat.voitures[c.p.id]!.disqualifie ? 'disqualification' : 'incident';
     const parId = new Map(calcul.map((c) => [c.p.id, c]));
     arrives = etat.ordre.filter((id) => etat.voitures[id]!.enCourse).map((id) => parId.get(id)!);
     const t0 = etat.voitures[arrives[0]?.p.id ?? '']?.temps ?? 0;

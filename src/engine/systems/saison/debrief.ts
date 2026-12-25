@@ -26,7 +26,8 @@ export function debriefCourse(monde: Monde, gp: GrandPrix, idEcurie: string): De
       const el = x?.panneElement ? MECANIQUE.types[x.panneElement as TypeMeca]?.libelle.toLowerCase() : undefined;
       phrases.push(r.abandon === 'mecanique'
         ? `${n} abandonne sur panne${el ? ` (${el}) : regarde l’usure de cet élément dans Mécanique avant la prochaine course` : ''}.`
-        : r.abandon === 'carburant' ? `${n} tombe en panne sèche : le carburant embarqué était trop juste.` : `${n} abandonne après un incident.`);
+        : r.abandon === 'carburant' ? `${n} tombe en panne sèche : le carburant embarqué était trop juste.`
+        : r.abandon === 'disqualification' ? `${n} est disqualifié : il a fini la course sur le sec sans utiliser deux types de pneus secs différents.` : `${n} abandonne après un incident.`);
       continue;
     }
     const morceaux: string[] = [];

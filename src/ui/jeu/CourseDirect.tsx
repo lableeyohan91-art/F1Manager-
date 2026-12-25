@@ -559,7 +559,7 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
               <span class="ce-barre" style={{ background: couleurDe(id) }} />
               <span class="ce-nom">{court(id)}</span>
               <span class={`ce-gomme g-${c}`} title={`${c}, ${v.tourRelais} tours`}>{PNEU[c] ?? '?'}</span>
-              <span class="ce-ecart">{!v.enCourse ? 'abandon' : i === 0 ? (a.tour === 0 ? 'Pole' : 'Leader') : a.tour === 0 ? ordF(i + 1) : `+${virgule(v.temps - t0, 1)}`}</span>
+              <span class="ce-ecart">{!v.enCourse ? (v.disqualifie ? 'disqualifié' : 'abandon') : i === 0 ? (a.tour === 0 ? 'Pole' : 'Leader') : a.tour === 0 ? ordF(i + 1) : `+${virgule(v.temps - t0, 1)}`}</span>
               {tb && <span class="ce-usure">{Math.max(0, Math.round((1 - tb.pneus.usure) * 100))} %</span>}
             </div>
           );

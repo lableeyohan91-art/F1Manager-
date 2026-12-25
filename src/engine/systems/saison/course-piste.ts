@@ -122,6 +122,8 @@ export interface Partant {
 export interface EtatVoiture {
   id: string; temps: number; tour: number; relais: number; tourRelais: number; reserve: number; enCourse: boolean;
   depassements: number; positionsGagnees: number; erreursArret: number;
+  /** Porteur (25/12) : disqualifié à l'arrivée (course finie sur le sec sans deux composés secs différents). */
+  disqualifie?: boolean;
   /** 13c-1 : longueurs des relais (copie de la stratégie, recalculée après un arrêt sous neutralisation) ; petites erreurs commises. */
   plan: number[]; erreurs: number;
   /** 13c-2 : composés des relais (copie de la stratégie, changée quand la météo change) ; tour où la voiture rentrera changer de pneus. */
@@ -1351,6 +1353,20 @@ function tourNeutralise(e: EtatCourse, partants: Map<string, Partant>, circuit: 
 }
 
 /** Course complète : départ puis tous les tours. Renvoie l'état final (ordre d'arrivée des voitures encore en course, puis abandons). */
+/**
+ * Porteur (25/12, audit final M4 : « disqualification si pas deux types de pneus quand c'est prévu ») : à l'arrivée, une voiture qui n'a
+ * monté ni pneus pluie ni intermédiaires doit avoir utilisé au moins deux composés secs différents ; sinon elle est disqualifiée (retirée
+ * du classement, aucun point). Même règle pour le joueur et l'IA (les plans de l'IA la respectent déjà).
+ */
+function disqualifierComposes(e: EtatCourse): void {
+  for (const v of Object.values(e.voitures)) {
+    if (!v.enCourse) continue;
+    const utilises = v.composes.slice(0, v.relais + 1);
+    if (utilises.some((x) => x === 'pluie' || x === 'intermediaire') || new Set(utilises).size >= 2) continue;
+    v.enCourse = false; v.disqualifie = true;
+  }
+}
+
 export function courirSurPiste(grille: string[], partants: Partant[], tours: number, tempsS: number, circuit: CircuitPiste, d1MasseS: number, tirage: (cle: string) => Flux, jusquAuTour?: number): EtatCourse {
   const e = initialiserCourse(grille, partants, tours, tempsS, tirage);
   if (circuit.departPluie) e.departPluie = true;
@@ -1389,6 +1405,7 @@ export function courirSurPiste(grille: string[], partants: Partant[], tours: num
   // 13e : `jusquAuTour` arrête la course à la fin de ce tour (aperçu de la course regardée en direct).
   const fin = jusquAuTour === undefined ? tours : Math.min(tours, jusquAuTour);
   while (e.tour < fin) avancerTour(e, parId, circuit, d1MasseS, tirage);
+  if (e.tour >= tours) disqualifierComposes(e);
   for (const id of grille) { const pos = e.ordre.indexOf(id); if (pos >= 0) e.voitures[id]!.positionsGagnees = grille.indexOf(id) - pos; }
   return e;
 }

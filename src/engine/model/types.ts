@@ -800,7 +800,8 @@ export interface ProjetConception {
   evenement?: string;
 }
 
-export type CauseAbandon = 'mecanique' | 'incident' | 'carburant';
+/** 'disqualification' (porteur, 25/12) : course finie sur le sec sans deux composés secs différents. */
+export type CauseAbandon = 'mecanique' | 'incident' | 'carburant' | 'disqualification';
 
 /** Phase 13c-1 : neutralisation d'une course (voiture de sécurité, VSC, drapeau rouge), avec sa cause. */
 export interface Neutralisation { type: 'sc' | 'vsc' | 'rouge'; tour: number; tours: number; cause: 'incident' | 'mecanique' | 'debris'; pilote?: string }
