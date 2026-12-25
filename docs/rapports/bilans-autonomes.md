@@ -1,5 +1,26 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.29 — 25/12/2026 (en ligne) — audit final
+
+Quatre audits (code, moteur de course, écrans, santé des parties longues) : `docs/rapports/audit-final-2026-12-25/`.
+
+**Ce qui change pour vous**
+- La course regardée en direct donne exactement le résultat enregistré, y compris quand deux Grands Prix se suivent (avant : un
+  week-end sur sept environ, parfois un autre vainqueur) et quand une pièce fragile est trouvée aux essais.
+- Qualifications : envoyer une voiture en piste ne change plus les temps déjà affichés des autres.
+- Une consigne d'équipe en direct ne change plus les tours déjà vus.
+- Téléphone tenu droit : la fenêtre « Faire une offre » est de nouveau utilisable (à vérifier sur votre téléphone).
+- Textes : « d'Audy », « pilote de réserve », 1er / 1re, virgules décimales, « 1 point », pas de rang avant la première course.
+
+**Contrôles** : suite complète 869 sur 869 ; sonde de l'audit sur 3 graines × 60 Grands Prix : 0 écart entre direct et résultat
+(10 avant).
+
+**Points défavorables et restes**
+- Les grilles de qualifications d'une graine donnée ne sont plus les mêmes qu'avant (tirage repéré autrement, aucune règle changée).
+- À trancher par vous (Points ouverts de `docs/decisions.md`) : règle des deux composés contournable par vos ordres ; pneus pluie gardés
+  sur le sec par l'IA ; vieux pilotes qui reviennent de la retraite en boucle ; réservistes payés comme des titulaires ; taille de la
+  sauvegarde ; derniers points d'écran (M€ avec un point, boutons du duel petits, temps d'arrêt au stand, mots « F1 »).
+
 ## Version 1.99.28 — 23/12/2026 (en ligne)
 
 **Ce qui change pour vous**
