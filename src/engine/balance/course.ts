@@ -702,3 +702,6 @@ export const PNEUS_SELON_CIRCUIT = {
    *  laquelle « ils souffriront peu » (dégradation 2 : 0,54). Sans unité. */
   briefingChargeForte: 1.5, briefingChargeFaible: 0.6,
 } as const;
+
+/** Porteur (25/12, D-366) : nombre minimal de composés secs différents à utiliser sur une course sèche, sous peine de disqualification. */
+export const REGLE_COMPOSES = { secsMin: 2 };

@@ -5,7 +5,7 @@
  * tour par tour (`avancerTour`), ce qui permettra de l'arrêter et de la reprendre (13e). Unités : secondes et % du tour de référence.
  */
 import { NOTE_DEFAUT, NOTE_MAX } from '../../balance/personnages';
-import { ARRETS, DEGATS, ENVOL, DUEL, DUEL2, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MODE_DEPASSEMENT, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, SORTIE_PNEUS, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
+import { REGLE_COMPOSES, ARRETS, DEGATS, ENVOL, DUEL, DUEL2, CARBURANT, CONSIGNE_EQUIPE, TACTIQUES, COMPOSES, CONSIGNES, EVALUATION, HUMAIN_COURSE, INCIDENT, METEO, METEO_PISTE, MODE_DEPASSEMENT, MURET, NEUTRALISATIONS, PISTE, PNEUS_COURSE, PNEUS_VARIABLES, QUALIFS, RESSOURCES, SORTIE_PNEUS, STYLES_STRATEGIE, UNDERCUT } from '../../balance/course';
 import { CONDITIONS_COURSE, VOITURE_REFERENCE } from '../../balance/profil';
 import { Flux, etatInitialFlux } from '../../core/hasard';
 import type { RaisonStrategie } from './trains';
@@ -1362,7 +1362,7 @@ function disqualifierComposes(e: EtatCourse): void {
   for (const v of Object.values(e.voitures)) {
     if (!v.enCourse) continue;
     const utilises = v.composes.slice(0, v.relais + 1);
-    if (utilises.some((x) => x === 'pluie' || x === 'intermediaire') || new Set(utilises).size >= 2) continue;
+    if (utilises.some((x) => x === 'pluie' || x === 'intermediaire') || new Set(utilises).size >= REGLE_COMPOSES.secsMin) continue;
     v.enCourse = false; v.disqualifie = true;
   }
 }
