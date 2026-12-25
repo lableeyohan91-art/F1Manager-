@@ -133,8 +133,11 @@ export const RETRAITE = {
  * probabilité de l'année multipliée par `partSurprise` (rare, H).
  */
 export const ANNONCE_RETRAITE = { semaine: 24, partSurprise: 0.1 };
-/** Retour après une retraite (D-072) : années maximales, ambition et niveau minimaux, probabilité annuelle. */
-export const RETOUR = { anneesMax: 2, ambitionMin: 14, niveauMin: 14, probabilite: 0.15 };
+/**
+ * Retour après une retraite (D-072) : années maximales, ambition et niveau minimaux, probabilité annuelle. `retoursMax` (porteur, 25/12,
+ * audit de santé : un pilote revenait plusieurs fois, jusqu'à 48 ans) : nombre de retours permis par carrière.
+ */
+export const RETOUR = { anneesMax: 2, ambitionMin: 14, niveauMin: 14, probabilite: 0.15, retoursMax: 1 };
 /** Abandon des jeunes pilotes qui n'ont jamais eu de baquet en F1 (D-101) : probabilité annuelle par âge. */
 export const ABANDON_JEUNES: Record<number, number> = { 23: 0.2, 24: 0.35, 25: 0.5, 26: 0.7 };
 /** Âge à partir duquel un jeune sans baquet en F1 peut abandonner (première clé d'ABANDON_JEUNES). */

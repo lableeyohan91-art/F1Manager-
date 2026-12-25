@@ -362,6 +362,8 @@ export interface CarrierePersonne {
   mentor?: string;
   saisonsF1: number;
   saisonsActives: number;
+  /** Porteur (25/12) : retours après une retraite déjà faits (absent = 0). Lu par les retours (bilanCarrieres, RETOUR.retoursMax). */
+  retours?: number;
   /** Meilleur niveau métier de la carrière. Lu par la retraite (déclin ressenti). */
   niveauMax: number;
   /** Déclic ou stagnation en cours : multiplicateur et périodes restantes. Lu par la progression. */

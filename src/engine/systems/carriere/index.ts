@@ -348,11 +348,12 @@ export function bilanCarrieres(monde: Monde): void {
     if (!k) continue;
     // Retours (D-072) : un retraité récent, ambitieux et encore performant peut revenir.
     if (p.statut === 'retraite') {
-      if (estPilote(p) && p.retraiteDepuis !== undefined && annee - p.retraiteDepuis <= RETOUR.anneesMax && (p.traits['ambition'] ?? 10) >= RETOUR.ambitionMin
+      if (estPilote(p) && (k.retours ?? 0) < RETOUR.retoursMax && p.retraiteDepuis !== undefined && annee - p.retraiteDepuis <= RETOUR.anneesMax && (p.traits['ambition'] ?? 10) >= RETOUR.ambitionMin
         && niveauCarriere(p) >= RETOUR.niveauMin && tirageLocal(monde, 'carriere.retour', p.id, annee).chance(RETOUR.probabilite)) {
         p.statut = 'libre';
         p.libreDepuis = annee;
         delete p.retraiteDepuis;
+        k.retours = (k.retours ?? 0) + 1;
         ajouterEvenement(monde, { type: 'personne.retour', acteurs: [{ id: p.id, role: 'personne' }], importance: 3, visibilite: 'public', texte: `${p.prenom} ${p.nom} annonce son retour.` });
       }
       continue;

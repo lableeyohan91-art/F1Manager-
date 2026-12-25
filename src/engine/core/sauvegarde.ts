@@ -505,6 +505,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // Lot 3 (D-359) : annonce faite au lancement d'un projet (ProjetConception et PieceVoiture.annonceLancement, facultatif) : rien à
   // convertir ; les projets et pièces d'avant n'entrent pas dans le rendement constaté.
   66: (m) => ({ ...m, versionFormat: 67 }),
+  // Porteur (25/12) : un seul retour de la retraite par carrière (CarrierePersonne.retours, facultatif, absent = 0) : rien à convertir ;
+  // un pilote déjà revenu dans une ancienne sauvegarde pourra revenir une fois encore (l'ancien retour n'était pas compté).
+  67: (m) => ({ ...m, versionFormat: 68 }),
 };
 
 export function serialiser(monde: Monde): string {

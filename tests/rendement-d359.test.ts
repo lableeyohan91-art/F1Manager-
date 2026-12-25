@@ -17,7 +17,7 @@ describe('D-359 — rendement constaté', () => {
     expect(r!.pieces).toBeGreaterThanOrEqual(3);
     expect(r!.rapport).toBeGreaterThan(0);
     expect(r!.rapport).toBeLessThan(3);
-    expect(VERSION_FORMAT).toBe(67);
+    expect(VERSION_FORMAT).toBeGreaterThanOrEqual(67);
     // Une pièce d'une ancienne sauvegarde (sans annonce) n'entre pas dans le calcul.
     const id = ps[0]!.ecurie;
     const avant = rendementConstate(m, id, 'aero')?.pieces ?? 0;
