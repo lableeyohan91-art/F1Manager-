@@ -1,5 +1,19 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.30 — 25/12/2026 (en ligne)
+
+**Ce qui change pour vous** (vos décisions sur l'audit, D-366)
+- Finir une course sur le sec sans deux types de pneus secs différents : disqualification à l'arrivée, pour tous (l'IA ne
+  l'enfreint jamais : partie sans joueur identique).
+- Un seul retour de la retraite par carrière (j'ai compris « un max » ainsi ; à corriger si vous vouliez un âge maximal).
+- Réservistes payés comme des réservistes : le mieux payé passe d'environ 18 M€ à 1,5 M€ ; toutes les écuries gardent le leur.
+- Vérifié : les intermédiaires sur le sec coûtent déjà environ 3 s par tour.
+
+**Contrôles** : suite complète 872 sur 873 ; le seul échec (un « 2 » écrit en dur, interdit par les règles du projet) est corrigé et
+ses tests repassent ; suite complète non relancée après ce renommage sans effet.
+
+**Format de sauvegarde 68** : les anciennes parties se chargent.
+
 ## Version 1.99.29 — 25/12/2026 (en ligne) — audit final
 
 Quatre audits (code, moteur de course, écrans, santé des parties longues) : `docs/rapports/audit-final-2026-12-25/`.
