@@ -1,5 +1,17 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.31 — 25/12/2026 (en ligne)
+
+**Ce qui change pour vous** (D-367, comparaison aux vraies courses : `docs/rapports/intermediaires-sec/rapport.md`)
+- Intermédiaires sur piste sèche : environ 12 % du tour perdu (avant 3,5 %) ; pneus pluie 18 % (estimé).
+- Radar juste sur piste sèche : il ne prévoit plus de pluie qui ne vient pas.
+- IA : à un arrêt prévu, pneu adapté à la piste ; elle repasse aux pneus secs quand la piste sèche.
+
+**Mesure** (77 courses avec averse, mêmes graines) : voitures de l'IA 8 tours ou plus en pneus de pluie sur le sec 200 → 3 ;
+défavorable : arrêts par voiture 1,49 → 1,66, arrêts rapprochés 54 → 58. Partie sans joueur changée (attendu).
+
+**Contrôles** : suite complète 876 sur 876.
+
 ## Version 1.99.30 — 25/12/2026 (en ligne)
 
 **Ce qui change pour vous** (vos décisions sur l'audit, D-366)
