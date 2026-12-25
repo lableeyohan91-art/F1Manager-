@@ -126,7 +126,7 @@ export function PreparationQualif({ partie, gpId, nosPilotes, humiditeDepart, co
                             <td>{PIECES[t].libelle}</td><td>v{x.version}</td>
                             <td style={{ color: couleurNiveau(nv) }}>{nv}</td>
                             <td class={rechanges ? '' : 'alerte'}>{rechanges}{autres ? <span class="muted"> (+{autres} autre version)</span> : null}</td>
-                            <td class={abimee || x.fragile ? 'alerte' : ''}>{abimee ? 'abîmée (réparée en urgence)' : 'bon'}</td>
+                            <td class={abimee ? 'alerte' : ''}>{/* Audit final : « fragile » est un défaut caché (révélé en course), jamais montré ici. */}{abimee ? 'abîmée (réparée en urgence)' : 'bon'}</td>
                           </tr>
                         );
                       })}

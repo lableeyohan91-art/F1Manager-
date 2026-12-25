@@ -12,7 +12,7 @@ import type { Systeme } from '../../core/moteur';
 import { TABLES, type Ecurie, type Personne, type Saison } from '../../model/types';
 import { contratEmploi, creerContrat, liberer, pourvoirPostes } from '../humain/contrats';
 import { teamPrincipal, valeurMarche } from '../humain/decision';
-import { rangAttendu } from '../economie';
+import { financesDe, rangAttendu } from '../economie';
 import { ecuriesActives } from '../saison/performance';
 import { equipeStands } from '../stands';
 
@@ -118,7 +118,7 @@ function quitterPoste(monde: Monde, motif: 'depart' | 'retraite'): void {
   const j = monde.joueur!, e = ecurieDe(monde, j.ecurie), p = personneDe(monde, j.personne)!;
   const c = contratEmploi(monde, p.id);
   if (c) liberer(monde, p, c, 'demission');
-  if (e) { e.pilotee = false; delete e.delegations; e.delegationRecherche = false; delete e.consignesCourse; delete e.styleStrategie; delete e.programmesEssais; /* réglages du joueur non laissés à l'IA (23/12) */ const eq = equipeStands(monde, e.id); if (eq) eq.delegation = false; }
+  if (e) { e.pilotee = false; delete e.delegations; e.delegationRecherche = false; delete e.consignesCourse; delete e.styleStrategie; delete e.programmesEssais; const fj = financesDe(monde, e.id); if (fj) delete fj.reserveCassesMEUR; /* réglages du joueur non laissés à l'IA (23/12, réserve des casses : audit final 25/12) */ const eq = equipeStands(monde, e.id); if (eq) eq.delegation = false; }
   const der = (j.carriere ?? []).at(-1);
   if (der && der.fin === undefined) { der.fin = monde.date.annee; der.motif = motif; }
   if (e && !teamPrincipal(monde, e.id)) pourvoirPostes(monde, true);

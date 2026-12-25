@@ -227,9 +227,14 @@ export function qualifierChrono(pilotes: PiloteQualif[], tempsTourS: number, h: 
     }
     // 2. Temps des tours lancés (trafic selon les voitures en piste au même moment, piste qui s'améliore, humidité, erreur).
     const sorties: SortieFaite[] = [];
+    const sortiesDuPilote = new Map<string, number>();
     fenetres.forEach((f, i) => {
       const p = parId.get(f.pilote)!;
-      const ff = tirage(`${f.pilote}|q${s + 1}|s${i}`);
+      // Audit final (25/12) : le tirage est repéré par le rang de la sortie DU PILOTE, pas par son rang parmi toutes les sorties ; sinon
+      // envoyer une autre voiture en piste changeait les temps déjà affichés des autres (on pouvait « relancer les dés » de la grille).
+      const rang = sortiesDuPilote.get(f.pilote) ?? 0;
+      sortiesDuPilote.set(f.pilote, rang + 1);
+      const ff = tirage(`${f.pilote}|q${s + 1}|s${rang}`);
       const tourLance = (l: { debutS: number; finS: number }, k: number): TourLance => {
         const debutAbs = t0 + l.debutS, humide = hA(h, debutAbs);
         // D-213 : composé et usure du train monté (tour de sortie, puis chaque tour lancé déjà fait) ; un train usé est plus lent.

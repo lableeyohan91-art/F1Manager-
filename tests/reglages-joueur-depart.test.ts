@@ -1,6 +1,6 @@
 /** Mesure joueur sur saisons (23/12) : quand le joueur quitte l'écurie, l'IA qui la reprend ne garde pas ses réglages. */
 import { describe, expect, it } from 'vitest';
-import { creerScenarioGrille2026, executerCommandeJoueur, table, TABLES, type Ecurie } from '../src/engine';
+import { creerScenarioGrille2026, executerCommandeJoueur, financesDe, table, TABLES, type Ecurie } from '../src/engine';
 import { lireDonneesGrille2026 } from '../src/platform/node/donnees';
 
 const sc = creerScenarioGrille2026(lireDonneesGrille2026());
@@ -15,11 +15,13 @@ describe('Départ du joueur', () => {
     expect(executerCommandeJoueur(mo, m, { type: 'course.consignes', auteur: m.joueur!.personne, parametres: { ecurie: 'eq_haas', pilote: pilote.id, pneus: 'conservatrice' } }).ok).toBe(true);
     expect(e.consignesCourse?.[pilote.id]?.pneus).toBe('conservatrice');
     e.styleStrategie = 'offensif';
+    financesDe(m, 'eq_haas')!.reserveCassesMEUR = 4.5;
     e.programmesEssais = { [pilote.id]: ['reglages', 'reglages', 'reglages'] };
     expect(executerCommandeJoueur(mo, m, { type: 'joueur.retraite', auteur: m.joueur!.personne, parametres: {} }).ok).toBe(true);
     expect(e.pilotee).toBe(false);
     expect(e.consignesCourse).toBeUndefined();
     expect(e.styleStrategie).toBeUndefined();
     expect(e.programmesEssais).toBeUndefined();
+    expect(financesDe(m, 'eq_haas')!.reserveCassesMEUR).toBeUndefined();
   });
 });

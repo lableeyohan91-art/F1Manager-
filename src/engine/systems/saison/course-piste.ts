@@ -883,6 +883,9 @@ export function projeter(e: EtatCourse, partants: Map<string, Partant>, circuit:
   // trains de la course (affichage « → arrivée » faux, et courses réelles faussées par les projections du stratège).
   for (const [id, v] of Object.entries(e.voitures)) c.voitures[id] = { ...v, plan: [...v.plan], composes: [...v.composes], ...(v.trains ? { trains: v.trains.map((t) => ({ ...t })) } : {}), ...(v.consigne ? { consigne: { ...v.consigne, tirees: [...v.consigne.tirees] } } : {}) };
   c.projection = true; c.debrisTour = null;
+  // Audit final (25/12), même famille que D-364 : les consignes d'équipe pas encore décidées au tour `e.tour` (appliquées au tour suivant
+  // au plus tard) sont inconnues ; sinon le passé affiché changeait après une consigne d'équipe donnée en direct.
+  if (e.consignesEquipe) c.consignesEquipe = e.consignesEquipe.filter((x) => x.tour <= e.tour + 1);
   if (c.changementsMeteo) c.changementsMeteo = c.changementsMeteo.filter((x) => x <= e.tour + 1);
   // Humidité future : ce que montre le radar (quelques tours, avec erreur), puis persistance ; jamais la vraie météo lointaine.
   if (c.humidites) {

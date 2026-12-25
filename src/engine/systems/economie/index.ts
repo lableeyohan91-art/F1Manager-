@@ -554,7 +554,7 @@ function licencierTeamPrincipal(monde: Monde, e: Ecurie, tp: Personne, joueur: b
   });
   // Le joueur perd la main ; l'IA reprend l'écurie et recrute un successeur. Mesure joueur sur saisons (23/12) : elle ne garde pas ses
   // réglages (consignes de course, style de stratégie, programmes d'essais).
-  if (joueur) { e.pilotee = false; delete e.consignesCourse; delete e.styleStrategie; delete e.programmesEssais; }
+  if (joueur) { e.pilotee = false; delete e.consignesCourse; delete e.styleStrategie; delete e.programmesEssais; const fj = financesDe(monde, e.id); if (fj) delete fj.reserveCassesMEUR; }
   liberer(monde, tp, c, 'licenciement', [evtConseil.id]);
 }
 
