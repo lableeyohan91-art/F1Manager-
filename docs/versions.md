@@ -136,3 +136,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.27 | 23/12/2026 | `1056084` | Tour en cours sur le graphique météo, zones tactiles de 44 px |
 | 1.99.28 | 23/12/2026 | `9bdbf3c` | Ordre en direct : le passé affiché ne change plus ; mesure longue joueur contre IA |
 | 1.99.29 | 25/12/2026 | `3a21bfe` | Audit final : course en direct identique au résultat, qualifications, consignes d'équipe, textes, fenêtres sur téléphone |
+| 1.99.30 | 25/12/2026 | `30a0a3b` | Disqualification sans deux composés, un seul retour de la retraite, salaire des réservistes |
