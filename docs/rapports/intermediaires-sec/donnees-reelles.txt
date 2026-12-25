@@ -1,0 +1,13 @@
+Zandvoort 2023 (meilleur tour 73.8 s) : 31 tours en intermédiaires alors que les slicks étaient plus rapides ; écart médian 2.9 s (3.5 %), max 6.4 s (8.0 %) ; tours [8, 9, 10, 11]
+Silverstone 2024 (meilleur tour 88.3 s) : 15 tours en intermédiaires alors que les slicks étaient plus rapides ; écart médian 13.5 s (14.4 %), max 17.9 s (19.2 %) ; tours [21, 22, 23, 24, 25]
+Montréal 2024: aucun tour où des slicks plus rapides croisent des intermédiaires
+São Paulo 2024: aucun tour où des slicks plus rapides croisent des intermédiaires
+Monaco 2023: aucun tour où des slicks plus rapides croisent des intermédiaires
+Melbourne 2025: aucun tour où des slicks plus rapides croisent des intermédiaires
+Silverstone 2025 (meilleur tour 89.3 s) : 11 tours en intermédiaires alors que les slicks étaient plus rapides ; écart médian 6.1 s (6.0 %), max 7.7 s (7.5 %) ; tours [9, 43]
+Spa 2025: aucun tour où des slicks plus rapides croisent des intermédiaires
+Singapour 2025: aucun tour où des slicks plus rapides croisent des intermédiaires
+Singapour 2023: aucun tour où des slicks plus rapides croisent des intermédiaires
+São Paulo 2023: aucun tour où des slicks plus rapides croisent des intermédiaires
+
+ENSEMBLE : 57 tours ; médiane 4.6 s (5.1 %) ; quartiles [2.4370292905567927, 5.064083677077194, 9.560459543879176] % ; max 19.2 %
