@@ -2483,3 +2483,16 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 ### À savoir
 - Les tirages des qualifications sont repérés autrement : une partie rejouée avec la même graine n'a plus les mêmes grilles qu'avant. Aucune règle de jeu ne change.
 - Constats de l'audit laissés au porteur ou à une mesure : `docs/decisions.md`, Points ouverts.
+
+## [Décisions sur l'audit, version 1.99.30] — 25/12/2026
+
+### Modifié (décisions du porteur, D-366)
+- Règle des deux composés : une voiture qui finit sur le sec sans avoir utilisé deux types de pneus secs différents est disqualifiée à l'arrivée (aucun point), en direct comme dans le résultat. Même règle pour tous ; l'IA ne l'enfreint jamais.
+- Un pilote ne peut revenir de la retraite qu'une seule fois par carrière.
+- Les pilotes de réserve sont payés au salaire d'un réserviste, même s'ils ont été titulaires (le mieux payé passe d'environ 18 M€ à 1,5 M€).
+
+### Vérifié
+- Intermédiaires sur piste sèche : la perte de temps est bien appliquée à chaque tour (environ 3 s par tour).
+
+### À savoir
+- Format de sauvegarde 68 : les anciennes sauvegardes se chargent (migration).

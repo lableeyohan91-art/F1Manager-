@@ -509,7 +509,9 @@ export function pourvoirPostes(monde: Monde, seulementPersonnel = false, seulsPo
         if (candidats.length === 0) continue;
         const f = tirageLocal(monde, 'recrutement', e.id, poste, monde.date.annee, tour);
         const notes = candidats.map((c) => {
-          const salaire = valeurMarche(monde, c) * (0.95 + 0.1 * ((tp?.traits['risque'] ?? 10) / 20));
+          // Audit de santé (25/12, porteur : « oui ») : salaire selon le poste à pourvoir (un ancien titulaire engagé comme réserviste
+          // touchait encore un salaire de titulaire, jusqu'à 28,8 M€).
+          const salaire = valeurMarche(monde, c.poste === poste ? c : { ...c, poste }) * (0.95 + 0.1 * ((tp?.traits['risque'] ?? 10) / 20));
           const s = scoreCandidat(monde, e, decideur, c, salaire, undefined, poste);
           return { c, salaire, score: s.score + f.normale(0, 0.03 + ((tp?.traits['temperament'] ?? 10) / 20) * 0.04), raisons: s.raisons };
         }).sort((a, b) => b.score - a.score);
