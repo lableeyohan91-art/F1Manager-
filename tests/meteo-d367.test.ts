@@ -41,3 +41,23 @@ describe('D-367 — pneus de pluie sur le sec', () => {
     expect(coinces.map(([id]) => id)).toEqual([]);
   }, 300_000);
 });
+
+describe('D-367 — radar des qualifications', () => {
+  it('séance sèche : le radar n’annonce jamais la pluie (une sortie tardive en Q1 pour une voiture de tête)', async () => {
+    const { planStratege } = await import('../src/engine/systems/saison/qualif-chrono');
+    const { Flux, etatInitialFlux } = await import('../src/engine/core/hasard');
+    const sec = new Array(200).fill(0);
+    for (let g = 0; g < 300; g++) {
+      const plan = planStratege({ id: 'a', ecurie: 'e', rythme: 1, regularite: 15, bruitRadar: 2 }, 0, 1, 15, sec, new Flux(etatInitialFlux(0, `q${g}`)));
+      expect(plan.length).toBe(1);
+    }
+  });
+  it('pluie qui arrive : le radar la voit quand même (au moins une fois sur deux)', async () => {
+    const { planStratege } = await import('../src/engine/systems/saison/qualif-chrono');
+    const { Flux, etatInitialFlux } = await import('../src/engine/core/hasard');
+    const h = new Array(200).fill(0).map((_, i) => (i >= 8 ? 0.6 : 0));
+    let vue = 0;
+    for (let g = 0; g < 300; g++) if (planStratege({ id: 'a', ecurie: 'e', rythme: 1, regularite: 15 }, 0, 1, 15, h, new Flux(etatInitialFlux(0, `q${g}`))).length > 1) vue++;
+    expect(vue).toBeGreaterThan(150);
+  });
+});

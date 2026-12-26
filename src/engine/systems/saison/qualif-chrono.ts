@@ -117,7 +117,11 @@ export function geneAttendue(fenetres: FenetrePiste[], pilote: string, departS: 
  */
 export function planStratege(p: PiloteQualif, s: number, rangRythme: number, limite: number, h: number[], tirage: Flux, occupation?: (departS: number, tours: number) => number): SortiePrevue[] {
   const C = QUALIF_CHRONO, D = dureeS(s), t0 = debutSeanceS(s);
-  const radar = (m: number) => hA(h, t0 + m * 60) + tirage.normale(0, METEO_PISTE.sigmaBase * (p.bruitRadar ?? 1) * (1 + m / C.horizonRadarMin));
+  // D-367 : erreur sur le moment et l'intensité de la pluie (un seul tirage, comme avant), plus de pluie inventée sur une piste sèche.
+  const radar = (m: number) => {
+    const z = tirage.normale(0, 1), k = (p.bruitRadar ?? 1) * (m / C.horizonRadarMin);
+    return hA(h, Math.max(0, t0 + (m + z * C.radarDecalageMin * k) * 60)) * Math.max(0, 1 + z * METEO_PISTE.sigmaBase * (p.bruitRadar ?? 1) * (1 + m / C.horizonRadarMin));
+  };
   const pluieAnnoncee = radar(C.horizonRadarMin) - hA(h, t0) >= METEO_PISTE.seuilHumide;
   // D-225 (A) : chaque sortie décalée vers le moment le moins encombré (voitures déjà annoncées, estimées avec erreur), en pesant la
   // piste qui s'améliore (sortir plus tôt coûte un peu de temps au tour).

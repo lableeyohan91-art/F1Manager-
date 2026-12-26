@@ -2504,3 +2504,4 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - Radar : il ne prévoit plus de pluie sur une piste sèche ; il se trompe sur le moment et la force de l'averse.
 - IA : à un arrêt prévu, elle monte le pneu adapté à la piste (plus d'intermédiaires neufs sur une piste sèche). Les pneus imposés par vos ordres sont respectés.
 - Mesure : voitures de l'IA coincées 8 tours ou plus en pneus de pluie sur le sec : 200 → 3 sur 77 courses avec averse.
+- Radar des qualifications : plus de fausse alerte de pluie sur une séance sèche (avant, environ une fois sur 9 par pilote, le stratège avançait sa première sortie pour rien).

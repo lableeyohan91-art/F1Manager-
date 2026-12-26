@@ -381,6 +381,10 @@ export const QUALIF_CHRONO = {
   rougeParSeance: 0.05, risqueReference: 3, rougeEntre: [0.1, 0.9] as const, repriseS: 300,
   partPluieDebut: 0.5, partAverse: 0.5, averseDureeMin: [10, 40] as const,
   planSorties: [0.3, 0.75] as const, toursDerniereSortie: 2 as const, planUneSeule: 0.72, margeUneSortie: 3, horizonRadarMin: 10,
+  /** D-367 (porteur, 26/12 : « go radar des qualifs ») : erreur du radar des qualifications sur le MOMENT de la pluie (minutes à
+   * `horizonRadarMin`, × erreur du stratège) ; l'intensité garde l'erreur relative `METEO_PISTE.sigmaBase`. Avant : erreur ajoutée à
+   * l'humidité (environ une fausse alerte de pluie sur 9 par pilote et par séance sèche). PROVISOIRE (D-120). */
+  radarDecalageMin: 4,
   /**
    * D-225 (A) : le stratège décale chaque sortie de son plan parmi `decalages` (part de la séance) pour éviter les voitures déjà
    * annoncées en piste (voir la gêne par proximité ci-dessus). (B) : un tour lancé gêné
