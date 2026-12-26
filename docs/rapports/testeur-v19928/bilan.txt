@@ -1,0 +1,129 @@
+APEX Manager v1.99.28 – Campagne d'équilibrage : un joueur qui décide tout, les 11 écuries (testeur Claude, 25/12/2026)
+À transmettre au développeur.
+
+VERDICT
+Jouer soi-même rapporte enfin nettement plus que déléguer (+45 % de points, devant 30 fois sur 37). Mais la progression dépend trop de
+l'écurie choisie au départ : une petite écurie monte presque toujours, une grande s'effondre presque toujours, même bien dirigée
+(4 grandes : 2e de moyenne les 3 premières saisons, 8e les 3 dernières, renvoyé 10 fois sur 13). Une cause importante est trouvée et testée :
+la règle de recherche demande aux écuries de tête de presque cesser de chercher, et l'écran donne ce même conseil au joueur. Elle
+n'explique pas tout : le coût fixe des grandes écuries semble jouer aussi.
+
+====================================================================
+CE QUI A ÉTÉ FAIT
+- Version 1.99.28 (commit a0a3460), code du jeu non modifié. Départ réel, saisons 2027 à 2036.
+- Le joueur automatique a un seul but, progresser. Il choisit pilotes, personnel, départements, pièces, recherche, soufflerie, rythme,
+  moteur, installations, budget et sponsors, par les commandes des boutons. Stands, académie, politique et presse restent délégués.
+- 12 parties sans joueur ; 37 carrières « je décide tout » et 37 « je délègue tout » sur les 11 écuries (3 ou 4 graines chacune) ;
+  69 carrières pour isoler chaque levier et deux styles ; 9 parties de 3 saisons (540 Grands Prix) jouées ordre par ordre ;
+  2 × 8 parties sans joueur avec une règle modifiée dans une copie du jeu.
+- Hors des 540 Grands Prix, les courses sont menées par le muret automatique, sans le handicap de « Simuler », pour ne mesurer que la gestion.
+- Limites : le joueur est un script. La campagne a été arrêtée à sa limite de 2 h : 26 parties prévues (4e graine) n'ont pas tourné.
+  Les « ± » (95 %) sont un peu optimistes, car plusieurs écuries partagent la même graine. Après un renvoi, l'IA finit la carrière et
+  ses points restent comptés.
+
+====================================================================
+1. LA PROGRESSION
+Rang moyen par saison        2027 2028 2029 2030 2031 2032 2033 2034 2035 2036   renvoyé   carrières titrées
+4 grandes, je décide tout     2,1  1,6  2,0  4,8  6,6  7,5  7,8  7,7  7,9  8,2    10/13        10/13 (aucun titre après 2032)
+4 grandes, sans joueur        2,4  2,6  3,1  4,6  6,2  6,5  6,7  7,4  7,5  7,5
+3 moyennes, je décide tout    6,8  5,9  5,3  4,0  3,6  4,3  4,1  4,1  3,6  3,2     0/9          6/9
+4 petites, je décide tout     8,1  6,9  6,4  3,3  2,5  2,5  2,9  2,8  3,4  5,2     0/15        10/15 (1er titre vers la 5e saison)
+4 petites, sans joueur        8,2  8,2  7,9  5,9  4,9  4,4  4,3  4,6  5,5  5,1
+(grandes : Mercédes, Ferrary, McLarren, Red Bul ; moyennes : Aston Martyn, Wiliams, Racing Buls ; petites : Alpyne, Haass, Audy, Cadilac)
+
+- Bien : avec une petite ou une moyenne écurie, la remontée se sent et elle est méritée (1,5 à 2,5 places de mieux que sans joueur de 2030 à 2034).
+- Problème : la hiérarchie ne se resserre pas, elle se RETOURNE. Sans joueur, la corrélation entre le classement de 2027 et celui de
+  2036 est négative (−0,25 sur 12 parties). Mercédes passe de 2,3e à 8,0e, Cadilac de 10,1e à 3,8e.
+  La bascule commence en 2030, alors que la première réforme s'applique entre 2030 et 2033 selon les parties.
+- Je sais que le porteur a choisi d'éviter les dynasties (D-328 abandonné) et je ne remets pas ce choix en cause. Mais « pas de dynastie »
+  ne devrait pas vouloir dire « une grande écurie est condamnée quoi que fasse le joueur ».
+
+====================================================================
+2. POURQUOI LES GRANDES S'EFFONDRENT
+2a. La recherche. Dans `rechercheConseillee` (src/engine/systems/monoplaces/conception.ts, lignes 1071-1072) : une écurie distancée a un
+    emplacement de recherche EN PLUS par pôle, une écurie de tête en a un EN MOINS jusqu'en fin de saison.
+    Relevé sur 2 parties, 2027-2028 : 2,8 recherches par an chez les grandes contre 21,3 chez les petites. Les petites préparent
+    donc chaque voiture suivante et la réforme, pas les grandes. Depuis D-344, l'écran conseille cette même règle au joueur : bien suivre le conseil avec Mercédes le dessert (voir 2b).
+2b. Vérification avec le joueur (4 grandes, 12 paires de parties) : chercher beaucoup plus (14 recherches par an au lieu de 2 au début)
+    rapporte +458 points sur 10 saisons (± 415), 9 fois sur 12, et fait passer les renvois de 9 à 4 sur 12. Le prix est juste :
+    environ 70 points de moins par an en 2028 et 2029, puis +60 à +165 par an à partir de 2031.
+    À l'inverse, pour 3 petites écuries, chercher encore plus fait perdre 486 points (± 308), 8 fois sur 9.
+2c. Vérification sans joueur (8 parties par colonne, mêmes graines, copie du jeu) :
+                                     règle actuelle   sans la ligne 1072   même recherche pour tous (sans 1071 ni 1072)
+      Rang des 4 grandes en 2033          6,9                5,5                    5,9
+      Rang des 4 grandes en 2036          7,4                7,3                    6,7
+      Rang des 4 petites en 2036          5,3                6,4                    6,7
+      Corrélation 2027 ↔ 2036           −0,38              −0,26                  −0,11
+      Plus longue série de titres          5                  5                      6
+      Écuries victorieuses par an         5,8                6,0                    6,1
+    Lecture : la règle accélère la chute, mais la corriger ne suffit pas. Sans la ligne 1072, les grandes tiennent environ deux ans de plus
+    puis retombent. Avec 8 parties, ces écarts sont indicatifs et l'effet sur les dynasties ne peut PAS être jugé.
+2d. L'argent joue aussi (constat, non testé) : les départements des grandes coûtent 80 M€ sous le plafond contre 49 M€ chez les petites ;
+    il leur reste 66 M€ par an pour la voiture contre 88 M€. C'est le constat déjà fait le 27/11.
+2e. Le conseil punit ensuite le joueur : les renvois tombent entre 2033 et 2035, pour un déclin que les règles du jeu ont en bonne partie fabriqué.
+
+====================================================================
+3. CE QUI RAPPORTE AU JOUEUR (Audy, Haass, Mercédes, Alpyne, contre tout déléguer, points sur 10 saisons)
+  Tout décider                               +854 ± 321    devant 15 fois sur 16
+  Argent et sponsors seulement               +421 ± 380    devant  8 sur 12
+  Technique et installations seulement       +363 ± 248    devant  8 sur 12
+  Recrutement seulement                      +274 ± 278    devant  9 sur 12   (non prouvé : la fourchette touche zéro)
+- Bien : aucun levier n'écrase les autres, et ils s'additionnent. C'est ce qu'on attend d'un jeu de gestion.
+- Le problème n° 1 de la v1.99.15 (le délégué battait le joueur) est corrigé.
+- Argent : le joueur monte le budget de pièces quand il est presque vide et que le plafond laisse de la place (93 M€ en moyenne contre
+  69 M€ quand on délègue). L'équipe déléguée n'y touche pas. La marge s'affiche dans Finances, mais rien ne dit de l'utiliser.
+- « La saison en cours d'abord » fait aussi bien que l'équilibre (−49 ± 213) : les deux styles sont jouables, c'est sain.
+- Déléguer tout fait un peu moins bien que l'IA sans joueur (−208 ± 149, derrière 24 fois sur 37), même sans le handicap de
+  « Simuler ». Écart déjà noté en D-304, toujours inexpliqué.
+- Pilotes trop faciles à signer : 123 offres sur 159 acceptées tout de suite (77 %), 4 refusées.
+
+====================================================================
+4. LE MOTEUR DE COURSE (540 GP : Audy, Haass, Mercédes)
+  Façon de jouer                  place moyenne    points
+  Mes ordres                          11,17         5 629
+  IA                                  11,16         5 622
+  Assisté, sans rien faire            11,25         5 591
+  Simuler                             11,50         5 361
+  Manuel, sans rien faire             11,71         5 263
+- L'objectif « un joueur attentif fait +10 % » n'est PAS atteint ici : gain nul contre l'IA (−0,01 place ± 0,20), pour 46 ordres par
+  course. Au 19/12 je mesurais +7 % avec Audy seule, sur 10 saisons : les échantillons diffèrent, je ne conclus pas à une régression.
+- Mon joueur n'utilise pas la consigne de pneus selon le circuit (1.99.22). Le développeur mesure de son côté +7,6 % (± 7,5) avec elle.
+- Ce qu'un ordre rapporte, en places par voiture quand il est donné :
+    météo +2,9 ± 1,7 · plan de course +1,1 ± 0,3 · panneau de duel +0,27 ± 0,08 · falaise des pneus +0,19 ± 0,17 · duel +0,17 ± 0,08 ·
+    carburant +0,13 ± 0,04 · allure +0,11 ± 0,09 · batterie +0,02 ± 0,03 (rien) · voiture de sécurité −0,10 ± 0,33 (rien)
+- Les gros gains viennent de deux décisions (plan, météo). Les 40 autres ordres pèsent très peu.
+- Voiture de sécurité : s'arrêter dès qu'elle sort n'apporte rien en moyenne (aide 40 % du temps, nuit 37 %). Un joueur s'attend au contraire.
+- Circuits où jouer coûte le plus : Singapour −1,9 place, Montréal −1,3, Monaco −1,2 (27 GP chacun, à confirmer). À Singapour et
+  Monaco, l'arrêt sous voiture de sécurité fait partie de la perte (−2,1 et −0,7).
+- Aileron abîmé : un arrêt exprès pour le changer coûte 0,85 place (± 0,41). C'est logique (0,5 % du tour contre un arrêt complet plus 9 s) :
+  c'est mon joueur qui avait tort, mais le jeu pourrait le dire.
+
+====================================================================
+5. LE RESTE, MESURÉ AU PASSAGE
+✔ Effet annoncé d'une pièce : obtenu ×0,95 en moyenne. Restent en dessous : aileron avant ×0,85, aileron arrière ×0,91.
+✔ Monde : 5,4 champions différents sur 10 saisons, une série de 5 titres sur 12 parties. Un joueur ne crée pas plus de séries (5 sur 37 carrières).
+✘ 5,8 écuries victorieuses par an (objectif 2 à 5) : toujours au-dessus, connu.
+✘ Casses : 1,4 par saison, mais une pièce attend sa réparation l'équivalent de 4 semaines par saison, presque toujours avec le message
+  « même en relevant le budget, la place sous le plafond ne suffit pas ». Le message est clair ; le joueur, lui, reste bloqué.
+
+====================================================================
+CE QU'IL FAUT AMÉLIORER, ET COMMENT (par ordre de priorité)
+1. Recherche des écuries de tête (décision du porteur nécessaire, car cela touche l'IA).
+   Comment : supprimer la ligne 1072 (l'emplacement en moins) et garder l'aide aux écuries distancées (ligne 1071). Testé en 2c : la chute
+   est retardée d'environ deux ans, pas supprimée. C'est un premier pas sans risque visible, pas la solution complète.
+   Contrôle avant publication : 64 parties × 10 saisons, dynasties d'abord (séries de 5 titres ≤ 25 %).
+   Ensuite, si le porteur veut qu'une grande écurie bien dirigée puisse rester devant : regarder le coût des départements et des
+   installations sous le plafond (2d). C'est le sujet de D-328, abandonné ; ne pas le rouvrir sans son accord.
+2. Conseil de recherche au joueur (possible tout de suite, sans toucher l'IA).
+   Comment : quand une réforme est annoncée, afficher « vos rivaux lancent X recherches par an, vous Y » et prévenir une écurie de tête
+   que le conseil du directeur technique favorise la saison en cours.
+3. Renvoi des grandes écuries : attendre la mesure du point 1 avant d'y toucher, il peut baisser tout seul (9 → 4 sur 12 quand le joueur cherche plus).
+4. Budget de pièces : quand il est presque vide et que le plafond et la trésorerie laissent de la place, ajouter une décision en attente
+   « vous pouvez ajouter X M€ à la voiture cette année ». Même calcul que la marge de l'écran Finances.
+5. Course : afficher le bilan attendu d'un arrêt sous voiture de sécurité (place perdue maintenant, place attendue à l'arrivée), surtout à
+   Singapour et Monaco. Et réduire le nombre d'alertes qui ne rapportent rien (batterie, allure), pour que plan et météo ressortent.
+6. Pilotes : une star devrait comparer plusieurs offres avant de signer. À discuter avec le porteur.
+7. Aileron abîmé sans arrêt prévu : écrire « rester en piste coûte moins cher qu'un arrêt ».
+
+Fichiers : apex-audit/v19928/ (progresseur.mts = le joueur ; ia.mts ; hierarchie.mts ; contre.mjs ; analyse.txt ; contre-epreuve.txt ;
+resultats.tar.gz).

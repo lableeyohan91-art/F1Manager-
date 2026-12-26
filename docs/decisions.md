@@ -22,6 +22,7 @@ Cette liste est la seule source des questions en attente. Quand un point est ré
 
 | Décision | Question | Urgence |
 | --- | --- | --- |
+| Testeur v1.99.28 (`docs/rapports/testeur-v19928/`) | **Recherche des écuries de tête** : la règle de D-242 (VALIDÉE) retire un emplacement de recherche à un prétendant jusqu à la semaine 36 (`rechercheConseillee`, vérifié) ; le testeur mesure que les grandes écuries chutent (8e en fin de carrière, renvoyées 10 fois sur 13) ; supprimer ce retrait retarde la chute d environ 2 ans. Remise en cause de D-242 à trancher ; mesure longue avant publication. Autres propositions : conseil de recherche face aux rivaux, rappel du budget de pièces inutilisé, bilan d un arrêt sous voiture de sécurité, moins d alertes inutiles, aileron abîmé, stars qui comparent les offres | Haute |
 | D-367 | Relire la correction des pneus de pluie sur le sec (pneus pluie à 18 % estimés, non mesurés ; 19 % de changements de pneus en plus sous la pluie). | Moyenne |
 | Audit 25/12 (qa 4) | **Les stratèges connaissent l'usure réelle des pneus de toutes les voitures** dans leurs projections (`usureBase`) : défaut ancien, effet non mesuré ; corriger change l'IA | Basse |
 | Audit 25/12 (qa) | `mecanique.monter` accepte un élément neuf sans contrôle de budget : voulu ou non ? | Basse |
