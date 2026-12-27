@@ -34,9 +34,24 @@ export function budgetDeveloppementUtile(monde: Monde, idEcurie: string): number
   if (!fi) return 0;
   const e = table(monde, TABLES.ecuries)[idEcurie] as unknown as Ecurie | undefined;
   if (!e || !fi.budget.plafondVise) return fi.budget.developpementMEUR;
+  return Math.max(0, Math.min(fi.budget.developpementMEUR, placeDeveloppement(monde, e, fi)));
+}
+
+/** Place sous le plafond visé pour le développement, une fois les frais fixes payés (M€). */
+function placeDeveloppement(monde: Monde, e: Ecurie, fi: Finances): number {
   const f = depensesFixes(monde, e);
-  const place = fi.budget.plafondVise * (1 - MARGE_SECURITE_PLAFOND) - (f.personnelPlafonne + f.departements + f.operations + (f.moteurPlafonne ?? 0) + f.entretien);
-  return Math.max(0, Math.min(fi.budget.developpementMEUR, place));
+  return (fi.budget.plafondVise ?? 0) * (1 - MARGE_SECURITE_PLAFOND) - (f.personnelPlafonne + f.departements + f.operations + (f.moteurPlafonne ?? 0) + f.entretien);
+}
+
+/**
+ * D-368 : ce qu'on pourrait encore ajouter au budget de développement annuel (M€), borné par la place sous le plafond et le budget
+ * maximal (la trésorerie est vérifiée par l'appelant, avec la prévision de fin d'année). 0 si aucun plafond n'est visé.
+ */
+export function ajoutBudgetPossible(monde: Monde, idEcurie: string): number {
+  const fi = financesDe(monde, idEcurie), e = table(monde, TABLES.ecuries)[idEcurie] as unknown as Ecurie | undefined;
+  if (!fi || !e || !fi.budget.plafondVise) return 0;
+  const dev = fi.budget.developpementMEUR;
+  return r2(Math.max(0, Math.min(placeDeveloppement(monde, e, fi) - dev, budgetMaxDeveloppement(monde) - dev)));
 }
 
 /** D-274 : réserve pour les casses conseillée (M€) : un exemplaire des pièces les plus souvent cassées, en approche accélérée. */

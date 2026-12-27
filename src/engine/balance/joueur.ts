@@ -33,6 +33,13 @@ export const MANAGER_JOUEUR = {
 /** Budget de développement fixé par le joueur (commande `budget.developpement`) : borne haute en multiple du plafond budgétaire. */
 export const BUDGET_JOUEUR = { maxEnPartDuPlafond: 1 };
 
+/**
+ * D-368 (testeur v1.99.28 : le joueur gagnait en relevant le budget de pièces presque vide, rien ne le lui disait) : décision en attente
+ * (information) quand le budget de pièces libre passe sous `libreMaxMEUR` alors que le plafond et la trésorerie permettraient d'ajouter au
+ * moins `ajoutMinMEUR` au budget de développement ; on garde `margeTresorerieMEUR` de trésorerie. M€. PROVISOIRE.
+ */
+export const RAPPEL_BUDGET_PIECES = { libreMaxMEUR: 5, ajoutMinMEUR: 3, margeTresorerieMEUR: 20 };
+
 /** Décisions en attente : nombre de semaines avant l'échéance au-delà duquel une décision n'est pas encore signalée comme urgente. */
 export const URGENCE_SEMAINES = 4;
 

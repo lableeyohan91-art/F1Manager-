@@ -15,13 +15,14 @@ import { conseilMoteur, etatPreparationMoteur, generationAnnoncee, motoristeDeUs
 import { architectureConseillee } from '../monoplaces/architecture';
 import { CHANGEMENT_ARCHITECTURE, GENERATIONS_MOTEUR } from '../../balance/monoplaces';
 import { besoinMecaFinSaison, penaliteSiNeuf, usureActive, vieMontee } from '../monoplaces/mecanique';
-import { budgetMaxDeveloppement, enveloppeRestante } from '../monoplaces/depenses';
+import { ajoutBudgetPossible, budgetMaxDeveloppement, enveloppeRestante } from '../monoplaces/depenses';
 import { conseilBudgetFabrication, gainSurVoiture } from '../monoplaces/fabrication';
 import { MECANIQUE, TYPES_MECA } from '../../balance/monoplaces';
 import { PIECES, type TypePiece } from '../../balance/monoplaces';
 import type { PieceVoiture } from '../../model/types';
-import { BAQUET_LIBERE, BUDGET_JOUEUR, DELEGATION_RECHERCHE_DEFAUT, DELEGATION_STANDS_DEFAUT, DELEGATIONS_DEFAUT, MANAGER_JOUEUR, URGENCE_SEMAINES } from '../../balance/joueur';
-import { DEVELOPPEMENT_MINIMUM } from '../../balance/finances';
+import { RAPPEL_BUDGET_PIECES, BAQUET_LIBERE, BUDGET_JOUEUR, DELEGATION_RECHERCHE_DEFAUT, DELEGATION_STANDS_DEFAUT, DELEGATIONS_DEFAUT, MANAGER_JOUEUR, URGENCE_SEMAINES } from '../../balance/joueur';
+import { DEVELOPPEMENT_MINIMUM, PERIODES_PAR_AN } from '../../balance/finances';
+import { previsionFinances } from '../economie/previsions';
 import { COMPETENCES_PAR_POSTE, COMPETENCES_TRANSVERSALES } from '../../balance/personnages';
 import { DEMANDE_AUGMENTATION, SEMAINE_FIN_CONTRATS, SEMAINE_NEGOCIATIONS } from '../../balance/contrats';
 import { DEMANDES_DEPART } from '../../balance/departs';
@@ -325,7 +326,7 @@ export const commandeIgnorerDemande: DefinitionCommande = {
 /* ------------------------------------------------------------------ Décisions en attente (consultation) */
 
 export interface DecisionEnAttente {
-  type: 'baquet_libre' | 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur' | 'sans_ingenieur' | 'budget_mecanique' | 'architecture';
+  type: 'budget_pieces' | 'baquet_libre' | 'rachat' | 'proposition_personnel' | 'contre_offre' | 'augmentation' | 'depart' | 'fin_contrat' | 'poste_vacant' | 'offre_marche' | 'vote_reglement' | 'election' | 'vote_federation' | 'conference' | 'offre_sponsor' | 'operation_sponsor' | 'dilemme_technique' | 'a_fabriquer' | 'piece_abimee' | 'element_use' | 'preparation_moteur' | 'sans_ingenieur' | 'budget_mecanique' | 'architecture';
   /** Phase 11c : offre de contrat ou opération exceptionnelle d'un sponsor. */
   offreSponsor?: string;
   /** D-216 (B1) : offre de rachat d'un de nos contrats, en attente de notre accord. */
@@ -352,6 +353,19 @@ export interface DecisionEnAttente {
 }
 
 const rang = (d: DateJeu) => rangSemaine(d);
+
+/**
+ * D-368 : ajout possible au budget de développement annuel (M€) : place sous le plafond et budget maximal, et trésorerie prévue en fin
+ * d'année (prévision de l'écran Finances) gardée au-dessus de `RAPPEL_BUDGET_PIECES.margeTresorerieMEUR` ; la hausse annuelle n'est payée
+ * que sur les écritures restantes de l'année.
+ */
+export function ajoutBudgetJoueur(monde: Monde, idEcurie: string): number {
+  const prev = previsionFinances(monde, idEcurie);
+  if (!prev || prev.periodesRestantes <= 0) return 0;
+  const part = prev.periodesRestantes / PERIODES_PAR_AN;
+  const parTresorerie = (prev.tresorerie.finAvantDividendes - RAPPEL_BUDGET_PIECES.margeTresorerieMEUR) / part;
+  return Math.round(Math.max(0, Math.min(ajoutBudgetPossible(monde, idEcurie), parTresorerie)) * 10) / 10;
+}
 
 /** Ce qui attend une décision du joueur pour son écurie (aucun effet sur l'état). */
 export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde)): DecisionEnAttente[] {
@@ -522,6 +536,16 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
       res.push({ type: 'budget_mecanique', titre: `Budget de pièces : il manque environ ${f(besoin.coutMEUR - Math.max(0, libre))} M€ pour les moteurs d'ici la fin de saison`,
         detail: `Il faudra encore environ ${besoin.elements} élément${besoin.elements > 1 ? 's' : ''} hors quota (moteur, électrique, boîte : ${f(besoin.coutMEUR)} M€ estimés, plus en cas d'accident) ; il reste ${f(libre)} M€ au budget de pièces. Ces remplacements sont payés même si le budget est vide.`,
         consequence: 'Gardez de la marge (moins de nouvelles pièces), ou relevez le budget de pièces (Finances). Sinon le budget passera sous zéro en fin de saison.', urgente: false, bloquante: false });
+    }
+  }
+  // D-368 (testeur v1.99.28) : budget de pièces presque vide alors que le plafond et la trésorerie laissent de la place (information).
+  if (em?.pilotee) {
+    const R = RAPPEL_BUDGET_PIECES, libre = enveloppeRestante(monde, idEcurie), ajout = ajoutBudgetJoueur(monde, idEcurie);
+    if (libre < R.libreMaxMEUR && ajout >= R.ajoutMinMEUR) {
+      const f = (x: number) => x.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+      res.push({ type: 'budget_pieces', titre: `Vous pouvez ajouter ${f(ajout)} M€ à la voiture cette année`,
+        detail: `Il reste ${f(Math.max(0, libre))} M€ au budget de pièces. Le plafond de dépenses et la trésorerie permettent de relever le budget de développement d'environ ${f(ajout)} M€ (en gardant ${R.margeTresorerieMEUR} M€ de trésorerie).`,
+        consequence: 'Sans changement, le développement de la voiture ralentit faute de budget de pièces. À régler dans Finances, « Budget de développement ».', urgente: false, bloquante: false });
     }
   }
   // D-344 : le directeur technique changerait d'architecture (même règle que l'IA) ; le joueur qui dirige la technique décide.
