@@ -140,3 +140,4 @@ Attention : une version ancienne ne lit pas une sauvegarde faite avec une versio
 | 1.99.31 | 25/12/2026 | `6039c13` | Pneus de pluie bien plus lents sur le sec (d'après les vraies courses), radar et arrêts de l'IA corrigés |
 | 1.99.32 | 27/12/2026 | `fcc04f2` | Radar des qualifications sans fausse alerte de pluie |
 | 1.99.33 | 27/12/2026 | `38ec7e9` | Aides du bilan du testeur : aileron, voiture de sécurité, budget de pièces, recherche des rivaux |
+| 1.99.34 | 27/12/2026 | `195f9c9` | Les écuries de tête cherchent autant que les autres (mesure sur 64 parties) |
