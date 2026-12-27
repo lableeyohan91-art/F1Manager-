@@ -1,5 +1,19 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.33 — 27/12/2026 (en ligne)
+
+**Ce qui change pour vous** (aides retenues sur le bilan du testeur, D-368)
+- Aileron abîmé sans arrêt prévu : comparaison « rester en piste » / « arrêt exprès » (pneus neufs non comptés, c'est écrit).
+- Voiture de sécurité : sous VSC, places perdues tout de suite (environ) ; sous voiture de sécurité, explication (peloton regroupé,
+  chiffre impossible à prévoir de façon fiable).
+- « Batterie presque vide » ne ralentit plus la course.
+- Rappel « Vous pouvez ajouter X M€ à la voiture cette année », borné par la trésorerie (20 M€ gardés) ; rien en fin de saison.
+- Avant une réforme : vos recherches pour la réforme face à celles des rivaux.
+
+**Contrôles** : l'agent qualité a trouvé 5 défauts dans la première version (dont un rappel budgétaire qui proposait plus que la
+trésorerie) ; corrigés avant publication. Suite complète 881 sur 881. Non testé automatiquement : les textes de la course (aileron,
+voiture de sécurité, batterie).
+
 ## Version 1.99.32 — 27/12/2026 (en ligne)
 
 - Radar des qualifications : plus de fausse alerte de pluie sur une séance sèche (avant, environ une fois sur 9 par pilote, la première

@@ -116,7 +116,7 @@ for (const [g, ids] of Object.entries(GR)) {
   const F = (lib: string, fn: (x: any) => number, d = 1) => rang(`${lib}, ${g}`, (p) => moyGr(p, ids, 0, S, (s, id) => fn(fin(s, id))), d);
   F('Trésorerie de fin de saison', (x) => x.treso); F('Dette', (x) => x.dette); F('Recettes', (x) => x.recettes); F('Dépenses', (x) => x.depenses);
   F('Apports exceptionnels', (x) => x.exceptionnels, 2); F('Amendes', (x) => x.amendes, 3); F('Dépassement du plafond', (x) => x.depassement, 3);
-  F('Part des saisons en état de crise ou de tension (%)', (x) => 100 * Number(!!x.crise && x.crise !== 'saine' && x.crise !== 'aucune'));
+  F('Part des saisons en état de crise ou de tension (%)', (x) => 100 * Number(x.crise !== 'sain'));
   rang(`Trésorerie 2036, ${g}`, (p) => moyGr(p, ids, S - 1, S, (s, id) => fin(s, id).treso), 0);
 }
 const types = [...new Set(V.flatMap((v) => P[v].flatMap((p) => p.saisons.flatMap((s: any) => Object.keys(s.evs)))))].sort();
