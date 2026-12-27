@@ -52,7 +52,8 @@ function niveauSortie(ap: ApercuCourse, id: string): number {
  * Mesuré (tools/compter-duels.mts, 3 écuries × 3 GP) : 9 à 15 alertes de duel par course → 3 à 6.
  */
 const ALERTES_DUEL = { toursResserrement: 2, resserrementS: 0.05, delaiPaire: 10, delaiPilote: 5 };
-/** D-267 (porteur, 04/12) : on affiche seulement la perte par tour d'un aileron abîmé (arrondie au dixième), sans calcul de rentabilité. */
+/** D-267 (porteur, 04/12) : perte par tour d'un aileron abîmé (arrondie au dixième). D-368 (porteur, 27/12) : dans la fenêtre du stand, sans
+ * arrêt encore prévu, on compare aussi rester en piste jusqu'à l'arrivée et un arrêt exprès (le testeur s'arrêtait à perte). */
 const perteAileronS = (tempsTourS: number) => ((tempsTourS * DEGATS.perteAileronPct) / 100).toFixed(1).replace('.', ',');
 const TOUR_MIN_MS = 125; // durée d'un tour à la vitesse maximale (8 tours par seconde)
 /** Réaction aux moments importants (neutralisation, météo, arrêt d'un voisin, proposition du stratège). */
@@ -123,7 +124,8 @@ function faitsDuTour(avant: ApercuCourse, apres: ApercuCourse, nosPilotes: strin
     if (ta && tbp && b.relais === a.relais && tbp.pneus.toursAvantFalaise <= ALERTES_COURSE.toursAvantFalaise && ta.pneus.toursAvantFalaise > ALERTES_COURSE.toursAvantFalaise) f.push({ tour: t, alerte: true, texte: `${court(id)} : pneus presque usés (≈ ${Math.max(0, Math.round(tbp.pneus.toursAvantFalaise))} tours avant la falaise, estimation)` });
     // D-267 (porteur, 04/12) : pas de panne sèche ; dès que le calcul de carburant devient négatif, l'ingénieur prévient (information).
     if (ta && tbp && b.enCourse && tbp.carburantMargeTours < 0 && ta.carburantMargeTours >= 0) f.push({ tour: t, alerte: true, texte: `Radio — ${voix(radios[id], court(id))} : « On devrait faire attention à l'essence. »` });
-    if (ta && tbp && tbp.batterie.reserve / tbp.batterie.max <= ALERTES_COURSE.batterieVide && ta.batterie.reserve / ta.batterie.max > ALERTES_COURSE.batterieVide) f.push({ tour: t, alerte: true, texte: `${court(id)} : batterie presque vide (${Math.round((100 * tbp.batterie.reserve) / tbp.batterie.max)} %)` });
+    // D-368 (testeur v1.99.28 : un ordre de batterie rapporte +0,02 place, rien) : simple fait, sans ralentir la course comme une alerte.
+    if (ta && tbp && tbp.batterie.reserve / tbp.batterie.max <= ALERTES_COURSE.batterieVide && ta.batterie.reserve / ta.batterie.max > ALERTES_COURSE.batterieVide) f.push({ tour: t, texte: `${court(id)} : batterie presque vide (${Math.round((100 * tbp.batterie.reserve) / tbp.batterie.max)} %)` });
     if (b.depassements > a.depassements) f.push({ tour: t, texte: `${court(id)} dépasse ${court(apres.etat.ordre[pb] ?? '')} (${pb}e)` });
     else if (pb > pa && b.relais === a.relais) f.push({ tour: t, texte: `${court(id)} perd ${pb - pa} place${pb - pa > 1 ? 's' : ''} (${pb}e)` + (b.erreurs > a.erreurs ? ' après une erreur' : '') });
     else if (b.erreurs > a.erreurs) f.push({ tour: t, texte: `${court(id)} commet une petite erreur` + (radios[id]?.calme ? `. Radio — ${voix(radios[id], court(id))} : « Ce n’est rien, on repart. »` : '') });
@@ -366,11 +368,17 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                   <h2>Stand — {court(id)}</h2>
                   {v.aileronAbime && (() => {
                     const reste = (a.partants.find((x) => x.id === id)?.reservesAileron ?? 0) - (v.ailerons ?? 0);
-                    return reste > 0
+                    const prevu = v.relais < v.plan.length - 1;
+                    const resteS = Math.round((a.tempsS * DEGATS.perteAileronPct / 100) * Math.max(0, a.tours - a.etat.tour));
+                    const arretS = sa ? Math.round(sa.perteS + DEGATS.changementAileronS) : null;
+                    const conseil = reste > 0 && !prevu && arretS !== null
+                      ? <p class="petit">Aucun arrêt n'est encore prévu : rester en piste jusqu'à l'arrivée coûte environ {resteS} s, un arrêt exprès environ {arretS} s{resteS < arretS ? ' : rester en piste coûte moins cher.' : ' : l\'arrêt est rentable.'}</p>
+                      : null;
+                    return <>{reste > 0
                       ? <label class="case alerte"><input type="checkbox" checked={aileronStand} onChange={() => setAileronStand(!aileronStand)} /> Aileron avant abîmé (environ {perteAileronS(a.tempsS)} s perdues par tour) : le changer pendant cet arrêt (+{DEGATS.changementAileronS} s, {reste} en réserve)</label>
-                      : <p class="alerte petit">Aileron avant abîmé (environ {perteAileronS(a.tempsS)} s perdues par tour), et aucun aileron de réserve : il restera abîmé jusqu'à l'arrivée.</p>;
+                      : <p class="alerte petit">Aileron avant abîmé (environ {perteAileronS(a.tempsS)} s perdues par tour), et aucun aileron de réserve : il restera abîmé jusqu'à l'arrivée.</p>}{conseil}</>;
                   })()}
-                  <p class="muted">Rentrer au tour {ordreSuivant}.{sa ? ` Perte ≈ ${sec(sa.perteS)}, ressort ${sa.place}e.` : ''}</p>
+                  <p class="muted">Rentrer au tour {ordreSuivant}.{sa ? ` Perte ≈ ${sec(sa.perteS)}, ressort ${ordM(sa.place)}.` : ''}</p>
                   <div class="ce-gommes">
                     {(['tendre', 'moyen', 'dur', 'intermediaire', 'pluie'] as const).map((g) => {
                       const tr = trains?.[g];

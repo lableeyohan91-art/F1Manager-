@@ -31,6 +31,13 @@ export interface PropositionCourse {
  * (météo, neutralisation) toujours présentées avec le conseil du stratège.
  */
 export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: string) => string = (x) => x, tous = false): PropositionCourse[] {
+  // D-368 (bilan du testeur v1.99.28) : sous neutralisation, dire aussi ce que l'arrêt coûte tout de suite en places.
+  const immediat = (id: string): string => {
+    const sa = siArretMaintenant(a, id), avant = a.etat.ordre.filter((k) => a.etat.voitures[k]!.enCourse).indexOf(id) + 1;
+    if (!sa || avant <= 0) return '';
+    const perdu = sa.place - avant;
+    return ` En rentrant : ${perdu > 0 ? `${perdu} place${perdu > 1 ? 's' : ''} perdue${perdu > 1 ? 's' : ''} tout de suite` : 'aucune place perdue tout de suite'} (${sa.place === 1 ? '1er' : `${sa.place}e`} à la sortie des stands).`;
+  };
   const e = a.etat, t = a.tour + 1;
   const res: Omit<PropositionCourse, 'estimation' | 'recommande' | 'fourchette'>[] = [];
   if (a.tour >= a.tours - 1) return [];
@@ -78,7 +85,7 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
     // Neutralisation : arrêt à perte réduite si le relais est assez avancé.
     if (e.neutralisation && e.neutralisation.type !== 'rouge' && restants > 0 && fait >= EVALUATION.partRelaisNeutralisation) {
       res.push({ cle: cle('neutralisation'), pilote: id, type: 'neutralisation', ordre: { arret: suivant as never },
-        texte: `${e.neutralisation.type === 'vsc' ? 'VSC' : 'Voiture de sécurité'} : un arrêt coûte moins de temps maintenant. ${nom(id)} a fait ${v.tourRelais} tours sur ses pneus. On rentre ?` });
+        texte: `${e.neutralisation.type === 'vsc' ? 'VSC' : 'Voiture de sécurité'} : un arrêt coûte moins de temps maintenant. ${nom(id)} a fait ${v.tourRelais} tours sur ses pneus.${immediat(id)} On rentre ?` });
       continue;
     }
     // Undercut ou couverture : mêmes règles que le stratège (style équilibré).
@@ -108,7 +115,8 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
     // Audit externe (I4) : même seuil que le stratège de l'IA (style de l'écurie, position : on tente plus hors des points, on protège un podium).
     const recommande = est >= seuilDecision(p?.style ?? 'equilibre', ordre.indexOf(r.pilote) + 1);
     const signe = (x: number) => `${x > 0 ? '+' : ''}${x}`;
-    const conseil = `Avis du stratège : entre ${signe(fourchette[0])} et ${signe(fourchette[1])} places, le plus probable ${signe(est)} (${recommande ? 'il conseille' : 'il déconseille'} ; à vous de décider).`;
+    // D-368 : on dit sur quelle durée l'avis compte les places (horizon de la projection, arrêts restants comptés).
+    const conseil = `Avis du stratège, ${EVALUATION.horizonTours} tours plus tard (arrêts restants comptés) : entre ${signe(fourchette[0])} et ${signe(fourchette[1])} places, le plus probable ${signe(est)} (${recommande ? 'il conseille' : 'il déconseille'} ; à vous de décider).`;
     const x = { ...r, estimation: est, recommande, fourchette, texte: `${r.texte} ${conseil}` };
     // D-236 (D) : une anticipation du radar que le stratège déconseille n'est plus présentée (bilan Audy : 40 sur 60 GP, du bruit) ;
     // les alertes du moment (piste inadaptée, neutralisation, drapeau rouge) restent toujours présentées.
