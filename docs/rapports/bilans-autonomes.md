@@ -1,5 +1,12 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.32 — 27/12/2026 (en ligne)
+
+- Radar des qualifications : plus de fausse alerte de pluie sur une séance sèche (avant, environ une fois sur 9 par pilote, la première
+  sortie était avancée pour rien). Même correction que le radar de course (D-367).
+- Retour de la retraite : un seul par carrière, confirmé par le porteur.
+- Contrôles : suite complète 878 sur 878.
+
 ## Version 1.99.31 — 25/12/2026 (en ligne)
 
 **Ce qui change pour vous** (D-367, comparaison aux vraies courses : `docs/rapports/intermediaires-sec/rapport.md`)
