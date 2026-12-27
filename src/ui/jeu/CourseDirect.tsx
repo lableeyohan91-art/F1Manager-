@@ -31,7 +31,7 @@ interface Fait { tour: number; texte: string; alerte?: boolean }
 const VITESSES = [1, 2, 4, 8, 16, 32, 64, 128] as const;
 const VITESSE_DEFAUT = 8;
 const VITESSE_MAX = 0; // code de « maximum »
-/** D-262 : seuils d'alerte (retour en ×1) : pneus à moins de `toursAvantFalaise` tours de la falaise (estimation) ; batterie sous `batterieVide` (part). */
+/** D-262 : seuils d'alerte (retour en ×1) : pneus à moins de `toursAvantFalaise` tours de la falaise (estimation) ; batterie sous `batterieVide` (part : simple fait depuis D-368, sans retour en ×1). */
 /** `toursAvantArret` : un arrêt prévu en pneus inadaptés à la piste est signalé autant de tours avant (relecture interface, 22/12). */
 const ALERTES_COURSE = { toursAvantFalaise: 3, batterieVide: 0.1, toursAvantArret: 2 };
 /** D-265 : niveaux de risque de sortie annoncés par l'ingénieur (probabilité par tour) : « élevé » à partir de `eleve`, « très élevé » à
@@ -368,11 +368,13 @@ export function CourseDirect({ partie, gpId, terminer }: { partie: Partie; gpId:
                   <h2>Stand — {court(id)}</h2>
                   {v.aileronAbime && (() => {
                     const reste = (a.partants.find((x) => x.id === id)?.reservesAileron ?? 0) - (v.ailerons ?? 0);
-                    const prevu = v.relais < v.plan.length - 1;
-                    const resteS = Math.round((a.tempsS * DEGATS.perteAileronPct / 100) * Math.max(0, a.tours - a.etat.tour));
-                    const arretS = sa ? Math.round(sa.perteS + DEGATS.changementAileronS) : null;
+                    // Contrôle qualité (27/12) : arrêt déjà demandé compris ; l'arrêt a lieu au tour suivant, encore roulé avec l'aileron abîmé.
+                    const prevu = v.relais < v.plan.length - 1 || (gp.direct?.ordres ?? []).some((o) => o.pilote === id && o.tour > a.tour && !!o.arret);
+                    const parTour = a.tempsS * DEGATS.perteAileronPct / 100;
+                    const resteS = Math.round(parTour * Math.max(0, a.tours - a.etat.tour));
+                    const arretS = sa ? Math.round(sa.perteS + DEGATS.changementAileronS + parTour) : null;
                     const conseil = reste > 0 && !prevu && arretS !== null
-                      ? <p class="petit">Aucun arrêt n'est encore prévu : rester en piste jusqu'à l'arrivée coûte environ {resteS} s, un arrêt exprès environ {arretS} s{resteS < arretS ? ' : rester en piste coûte moins cher.' : ' : l\'arrêt est rentable.'}</p>
+                      ? <p class="petit">Aucun arrêt n'est encore prévu : rester en piste jusqu'à l'arrivée coûte environ {resteS} s, un arrêt exprès environ {arretS} s{resteS < arretS ? ' : rester en piste coûte moins cher' : ' : l\'arrêt se rembourse'} (sans compter des pneus neufs, qui peuvent changer le calcul si les vôtres sont usés).</p>
                       : null;
                     return <>{reste > 0
                       ? <label class="case alerte"><input type="checkbox" checked={aileronStand} onChange={() => setAileronStand(!aileronStand)} /> Aileron avant abîmé (environ {perteAileronS(a.tempsS)} s perdues par tour) : le changer pendant cet arrêt (+{DEGATS.changementAileronS} s, {reste} en réserve)</label>

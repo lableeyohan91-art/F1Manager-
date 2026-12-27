@@ -31,12 +31,15 @@ export interface PropositionCourse {
  * (météo, neutralisation) toujours présentées avec le conseil du stratège.
  */
 export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: string) => string = (x) => x, tous = false): PropositionCourse[] {
-  // D-368 (bilan du testeur v1.99.28) : sous neutralisation, dire aussi ce que l'arrêt coûte tout de suite en places.
+  // D-368 (bilan du testeur v1.99.28) : sous neutralisation, dire aussi ce que l'arrêt coûte tout de suite en places. Contrôle qualité
+  // (27/12, 3 graines) : juste sous VSC (4,6 places annoncées, 4,8 réelles), faux de 3 places ou plus une fois sur deux sous voiture de
+  // sécurité (le peloton se regroupe, les autres s'arrêtent aussi) : là, on le dit au lieu de donner un chiffre.
   const immediat = (id: string): string => {
+    if (a.etat.neutralisation?.type === 'sc') return ' Le peloton se regroupe derrière la voiture de sécurité : la place à la sortie des stands dépend aussi des voitures qui s’arrêtent en même temps.';
     const sa = siArretMaintenant(a, id), avant = a.etat.ordre.filter((k) => a.etat.voitures[k]!.enCourse).indexOf(id) + 1;
     if (!sa || avant <= 0) return '';
     const perdu = sa.place - avant;
-    return ` En rentrant : ${perdu > 0 ? `${perdu} place${perdu > 1 ? 's' : ''} perdue${perdu > 1 ? 's' : ''} tout de suite` : 'aucune place perdue tout de suite'} (${sa.place === 1 ? '1er' : `${sa.place}e`} à la sortie des stands).`;
+    return ` En rentrant : environ ${perdu > 0 ? `${perdu} place${perdu > 1 ? 's' : ''} perdue${perdu > 1 ? 's' : ''} tout de suite` : 'aucune place perdue tout de suite'} (vers la ${sa.place === 1 ? '1re' : String(sa.place) + 'e'} place à la sortie des stands, si les autres ne s’arrêtent pas).`;
   };
   const e = a.etat, t = a.tour + 1;
   const res: Omit<PropositionCourse, 'estimation' | 'recommande' | 'fourchette'>[] = [];
@@ -116,7 +119,9 @@ export function propositionsCourse(a: ApercuCourse, ecurie: string, nom: (id: st
     const recommande = est >= seuilDecision(p?.style ?? 'equilibre', ordre.indexOf(r.pilote) + 1);
     const signe = (x: number) => `${x > 0 ? '+' : ''}${x}`;
     // D-368 : on dit sur quelle durée l'avis compte les places (horizon de la projection, arrêts restants comptés).
-    const conseil = `Avis du stratège, ${EVALUATION.horizonTours} tours plus tard (arrêts restants comptés) : entre ${signe(fourchette[0])} et ${signe(fourchette[1])} places, le plus probable ${signe(est)} (${recommande ? 'il conseille' : 'il déconseille'} ; à vous de décider).`;
+    const horizon = Math.min(EVALUATION.horizonTours, Math.max(1, a.tours - a.tour));
+    const quand = horizon >= a.tours - a.tour ? 'à l’arrivée' : String(horizon) + ' tours plus tard';
+    const conseil = `Avis du stratège, ${quand} (arrêts restants comptés) : entre ${signe(fourchette[0])} et ${signe(fourchette[1])} places, le plus probable ${signe(est)} (${recommande ? 'il conseille' : 'il déconseille'} ; à vous de décider).`;
     const x = { ...r, estimation: est, recommande, fourchette, texte: `${r.texte} ${conseil}` };
     // D-236 (D) : une anticipation du radar que le stratège déconseille n'est plus présentée (bilan Audy : 40 sur 60 GP, du bruit) ;
     // les alertes du moment (piste inadaptée, neutralisation, drapeau rouge) restent toujours présentées.

@@ -21,7 +21,7 @@ import { MECANIQUE, TYPES_MECA } from '../../balance/monoplaces';
 import { PIECES, type TypePiece } from '../../balance/monoplaces';
 import type { PieceVoiture } from '../../model/types';
 import { RAPPEL_BUDGET_PIECES, BAQUET_LIBERE, BUDGET_JOUEUR, DELEGATION_RECHERCHE_DEFAUT, DELEGATION_STANDS_DEFAUT, DELEGATIONS_DEFAUT, MANAGER_JOUEUR, URGENCE_SEMAINES } from '../../balance/joueur';
-import { DEVELOPPEMENT_MINIMUM, PERIODES_PAR_AN } from '../../balance/finances';
+import { DEVELOPPEMENT_MINIMUM } from '../../balance/finances';
 import { previsionFinances } from '../economie/previsions';
 import { COMPETENCES_PAR_POSTE, COMPETENCES_TRANSVERSALES } from '../../balance/personnages';
 import { DEMANDE_AUGMENTATION, SEMAINE_FIN_CONTRATS, SEMAINE_NEGOCIATIONS } from '../../balance/contrats';
@@ -355,15 +355,19 @@ export interface DecisionEnAttente {
 const rang = (d: DateJeu) => rangSemaine(d);
 
 /**
- * D-368 : ajout possible au budget de développement annuel (M€) : place sous le plafond et budget maximal, et trésorerie prévue en fin
- * d'année (prévision de l'écran Finances) gardée au-dessus de `RAPPEL_BUDGET_PIECES.margeTresorerieMEUR` ; la hausse annuelle n'est payée
- * que sur les écritures restantes de l'année.
+ * D-368 : ajout possible au budget de développement annuel (M€) : place sous le plafond et budget maximal, et trésorerie gardée au-dessus
+ * de `RAPPEL_BUDGET_PIECES.margeTresorerieMEUR`, aujourd'hui comme dans la prévision de fin d'année. Contrôle qualité (27/12) : la hausse
+ * peut être dépensée tout de suite en pièces (budget libre), elle n'est donc pas étalée sur les écritures restantes. 0 sans Grand Prix
+ * restant cette saison (relever le budget ne servirait plus).
  */
 export function ajoutBudgetJoueur(monde: Monde, idEcurie: string): number {
   const prev = previsionFinances(monde, idEcurie);
   if (!prev || prev.periodesRestantes <= 0) return 0;
-  const part = prev.periodesRestantes / PERIODES_PAR_AN;
-  const parTresorerie = (prev.tresorerie.finAvantDividendes - RAPPEL_BUDGET_PIECES.margeTresorerieMEUR) / part;
+  const restants = (Object.values(table(monde, TABLES.grandsPrix)) as unknown as { saison: number; termine?: boolean }[]).filter((g) => g.saison === monde.date.annee && !g.termine).length;
+  if (restants === 0) return 0;
+  // Le budget de pièces déjà libre peut être dépensé à tout moment, puis payé : il compte comme déjà engagé (sinon le rappel proposerait
+  // encore la même somme juste après la hausse, avant l'écriture comptable).
+  const parTresorerie = Math.min(prev.tresorerie.maintenant, prev.tresorerie.finAvantDividendes) - RAPPEL_BUDGET_PIECES.margeTresorerieMEUR - Math.max(0, enveloppeRestante(monde, idEcurie));
   return Math.round(Math.max(0, Math.min(ajoutBudgetPossible(monde, idEcurie), parTresorerie)) * 10) / 10;
 }
 
@@ -544,7 +548,7 @@ export function decisionsEnAttente(monde: Monde, idEcurie = ecurieDuJoueur(monde
     if (libre < R.libreMaxMEUR && ajout >= R.ajoutMinMEUR) {
       const f = (x: number) => x.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
       res.push({ type: 'budget_pieces', titre: `Vous pouvez ajouter ${f(ajout)} M€ à la voiture cette année`,
-        detail: `Il reste ${f(Math.max(0, libre))} M€ au budget de pièces. Le plafond de dépenses et la trésorerie permettent de relever le budget de développement d'environ ${f(ajout)} M€ (en gardant ${R.margeTresorerieMEUR} M€ de trésorerie).`,
+        detail: `Il reste ${f(Math.max(0, libre))} M€ au budget de pièces. Le plafond de dépenses et la trésorerie permettent de relever le budget de développement d'environ ${f(ajout)} M€ (en gardant au moins ${R.margeTresorerieMEUR} M€ de trésorerie, aujourd'hui et en fin d'année, une fois le budget de pièces actuel dépensé).`,
         consequence: 'Sans changement, le développement de la voiture ralentit faute de budget de pièces. À régler dans Finances, « Budget de développement ».', urgente: false, bloquante: false });
     }
   }

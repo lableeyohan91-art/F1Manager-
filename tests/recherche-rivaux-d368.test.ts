@@ -16,5 +16,9 @@ describe('D-368 — recherche des rivaux', () => {
     expect(r.nous).toBe(nous);
     expect(r.moyenne).toBeCloseTo((tous.length - nous) / (n - 1), 1);
     expect(r.max).toBeGreaterThanOrEqual(r.moyenne);
+    expect(r.max).toBeGreaterThanOrEqual(r.mediane);
+    // Avec un horizon, seules les recherches pour cet horizon comptent (contrôle qualité du 27/12).
+    const h = tous[0]!.recherche!, rh = recherchesRivaux(m, 'eq_haas', h);
+    expect(rh.nous + rh.moyenne * (n - 1)).toBeCloseTo(tous.filter((p) => p.recherche === h).length, 0);
   }, 300_000);
 });

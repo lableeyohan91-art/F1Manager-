@@ -1078,15 +1078,19 @@ export function rechercheConseillee(monde: Monde, idEcurie: string): { horizon: 
 
 /**
  * D-368 (testeur v1.99.28 : le joueur ne savait pas que ses rivaux préparaient la réforme) : projets de recherche en cours, chez nous et
- * chez les autres écuries (moyenne, et l'écurie qui en a le plus). Information affichée au joueur ; l'IA ne la lit pas.
+ * chez les autres écuries (moyenne, médiane, et l'écurie qui en a le plus). `horizon` : seulement les recherches pour cet horizon (le
+ * règlement de la réforme ; contrôle qualité du 27/12 : sinon la recherche pour la saison suivante comptait comme préparation de la
+ * réforme). Information affichée au joueur ; l'IA ne la lit pas.
  */
-export function recherchesRivaux(monde: Monde, idEcurie: string): { nous: number; moyenne: number; max: number; ecurieMax?: string } {
+export function recherchesRivaux(monde: Monde, idEcurie: string, horizon?: string): { nous: number; moyenne: number; mediane: number; max: number; ecurieMax?: string } {
   const n = new Map<string, number>();
-  for (const p of projets(monde)) if (p.recherche) n.set(p.ecurie, (n.get(p.ecurie) ?? 0) + 1);
+  for (const p of projets(monde)) if (p.recherche && (!horizon || p.recherche === horizon)) n.set(p.ecurie, (n.get(p.ecurie) ?? 0) + 1);
   const autres = ecuriesActives(monde).filter((e) => e.id !== idEcurie).map((e) => ({ id: e.id, k: n.get(e.id) ?? 0 }));
   const top = [...autres].sort((a, b) => b.k - a.k || (a.id < b.id ? -1 : 1))[0];
   const moyenne = autres.length ? autres.reduce((a, x) => a + x.k, 0) / autres.length : 0;
-  return { nous: n.get(idEcurie) ?? 0, moyenne: Math.round(moyenne * 10) / 10, max: top?.k ?? 0, ...(top && top.k > 0 ? { ecurieMax: top.id } : {}) };
+  const tri = autres.map((x) => x.k).sort((a, b) => a - b), mil = Math.floor(tri.length / 2);
+  const mediane = tri.length ? (tri.length % 2 ? tri[mil]! : (tri[mil - 1]! + tri[mil]!) / 2) : 0;
+  return { nous: n.get(idEcurie) ?? 0, moyenne: Math.round(moyenne * 10) / 10, mediane, max: top?.k ?? 0, ...(top && top.k > 0 ? { ecurieMax: top.id } : {}) };
 }
 
 function decisionsRechercheIA(monde: Monde, e: Ecurie, auteur: string, commander: Commander): void {
