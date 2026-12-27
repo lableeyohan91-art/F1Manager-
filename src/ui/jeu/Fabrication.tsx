@@ -6,12 +6,12 @@
  */
 import { useState } from 'preact/hooks';
 import {
-  budgetFabrication, conseilBudgetFabrication, coutRemplacementCasse, rechercheConseillee, detailBudgetPieces, devisFabrication, emplacements, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, positionPiece, risqueFabrication, surVoiture, table, TABLES, versions,
+  budgetFabrication, recherchesRivaux, conseilBudgetFabrication, coutRemplacementCasse, rechercheConseillee, detailBudgetPieces, devisFabrication, emplacements, projets, fabrications, fatigueAtelier, gainSurVoiture, piecesInstallees, positionPiece, risqueFabrication, surVoiture, table, TABLES, versions,
   type GrandPrix, type PieceVoiture,
 } from '../../engine';
 import { couleurRang } from './Garage';
 import { APPROCHES_FABRICATION, FABRICATION, PIECES, RECHERCHE_PROJETS, TYPES_PIECES, type ApprocheFabrication, type TypePiece } from '../../engine/balance/monoplaces';
-import { commander, ecurieJoueur, meur, type Partie } from './partie';
+import { commander, ecurieJoueur, meur, nomEcurie, type Partie } from './partie';
 import type { Navigation } from './Jeu';
 
 const LIB_APPROCHE: Record<ApprocheFabrication, { lib: string; aide: string }> = {
@@ -173,6 +173,9 @@ export function ConseilRecherche({ partie, aller }: { partie: Partie; aller?: ()
         ? <p>Un <strong>nouveau règlement</strong> entre en vigueur en {c.reforme.debut} : la voiture actuelle ne servira plus. Sans recherche, la voiture de {c.reforme.debut} repartira de loin, et le conseil vous jugera sur ses résultats.</p>
         : <p>La recherche relève notre <strong>plafond</strong> : le niveau maximum que nos pièces peuvent atteindre dans le règlement actuel. Elle compte dès {m.date.annee + 1} : la voiture neuve de l'hiver en profite, puis chaque projet de conception vise plus haut.</p>}
       <p>En ce moment, il consacrerait <strong>{c.parPole} projet{c.parPole > 1 ? 's' : ''} de recherche par pôle</strong> (c'est ce que font les écuries de l'IA). Vous en avez : aéro {a}, conception {k}.{c.pieces.length ? ` Pièces les plus touchées par la réforme : ${c.pieces.slice(0, 3).map((t) => PIECES[t].libelle.toLowerCase()).join(', ')}.` : ''}</p>
+      {/* D-368 (testeur v1.99.28) : avant une réforme, ce que préparent les rivaux. */}
+      {c.reforme && (() => { const r = recherchesRivaux(m, e.id), nomMax = r.ecurieMax ? nomEcurie(m, r.ecurieMax) : ''; return (
+        <p class={r.nous < r.moyenne ? 'attention' : 'muted petit'}>Projets de recherche en cours : vous <strong>{r.nous}</strong>, vos rivaux <strong>{r.moyenne.toLocaleString('fr-FR')}</strong> en moyenne{nomMax ? ` (${nomMax} : ${r.max})` : ''}.{r.nous < r.moyenne ? ' Vous préparez moins la réforme que la plupart des écuries.' : ''}</p>); })()}
       {!manque && <p class="muted petit">Vous suivez son conseil.</p>}
       {aller && manque && <button class="btn" onClick={aller}>Aller à la recherche</button>}
     </div>

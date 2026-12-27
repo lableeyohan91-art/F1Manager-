@@ -35,6 +35,7 @@ import { facteurDetection, niveauUtile } from '../economie/capacites';
 import { alertesResponsables, creerDilemme, dilemmes, echeancesDilemmes, resoudre, responsable, stresser } from './dilemmes';
 import { presenterEvenement, tirerEvenement } from './evenements';
 import { rangSemaine } from '../../core/calendrier';
+import { ecuriesActives } from '../saison/performance';
 export { depenser, enveloppeRestante } from './depenses';
 import { IA_RECHERCHE, SAVOIR } from '../../balance/technique';
 import { forceEcurie, usureSucces } from '../humain/decision';
@@ -1073,6 +1074,19 @@ export function rechercheConseillee(monde: Monde, idEcurie: string): { horizon: 
   const touche = (t: TypePiece) => (reforme ? PIECES[t].domaines.reduce((a, d) => a + (reforme.intensites[d] ?? 0), 0) : 0);
   const pieces = reforme ? [...TYPES_PIECES].filter((t) => touche(t) > 0).sort((a, b) => touche(b) - touche(a) || (a < b ? -1 : 1)) : [];
   return { horizon: reforme ? reforme.id : 'suivante', ...(reforme ? { reforme } : {}), parPole: Math.max(0, Math.min(emplacements(monde, idEcurie, 'aero'), cible)), pieces }; // D-336 : jamais plus que les emplacements
+}
+
+/**
+ * D-368 (testeur v1.99.28 : le joueur ne savait pas que ses rivaux préparaient la réforme) : projets de recherche en cours, chez nous et
+ * chez les autres écuries (moyenne, et l'écurie qui en a le plus). Information affichée au joueur ; l'IA ne la lit pas.
+ */
+export function recherchesRivaux(monde: Monde, idEcurie: string): { nous: number; moyenne: number; max: number; ecurieMax?: string } {
+  const n = new Map<string, number>();
+  for (const p of projets(monde)) if (p.recherche) n.set(p.ecurie, (n.get(p.ecurie) ?? 0) + 1);
+  const autres = ecuriesActives(monde).filter((e) => e.id !== idEcurie).map((e) => ({ id: e.id, k: n.get(e.id) ?? 0 }));
+  const top = [...autres].sort((a, b) => b.k - a.k || (a.id < b.id ? -1 : 1))[0];
+  const moyenne = autres.length ? autres.reduce((a, x) => a + x.k, 0) / autres.length : 0;
+  return { nous: n.get(idEcurie) ?? 0, moyenne: Math.round(moyenne * 10) / 10, max: top?.k ?? 0, ...(top && top.k > 0 ? { ecurieMax: top.id } : {}) };
 }
 
 function decisionsRechercheIA(monde: Monde, e: Ecurie, auteur: string, commander: Commander): void {
