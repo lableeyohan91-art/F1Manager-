@@ -22,7 +22,7 @@ Cette liste est la seule source des questions en attente. Quand un point est ré
 
 | Décision | Question | Urgence |
 | --- | --- | --- |
-| D-368 | Chantier en cours : (1) mesure longue de la recherche des écuries de tête avant publication ; (2) quatre aides d'écran ; (3) conception « une star compare les offres », à relire avant le code | Haute |
+| D-368 | Chantier en cours : (1) mesure longue de la recherche des écuries de tête avant publication ; (2) quatre aides d'écran faites (version 1.99.33) ; (3) **fiche « une star compare les offres » à relire** (`docs/systemes/fiche-star-compare-offres.md`, 3 questions au porteur) | Haute |
 | D-367 | Relire la correction des pneus de pluie sur le sec (pneus pluie à 18 % estimés, non mesurés ; 19 % de changements de pneus en plus sous la pluie). | Moyenne |
 | Audit 25/12 (qa 4) | **Les stratèges connaissent l'usure réelle des pneus de toutes les voitures** dans leurs projections (`usureBase`) : défaut ancien, effet non mesuré ; corriger change l'IA | Basse |
 | Audit 25/12 (qa) | `mecanique.monter` accepte un élément neuf sans contrôle de budget : voulu ou non ? | Basse |

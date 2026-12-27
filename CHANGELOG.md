@@ -2505,3 +2505,15 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 - IA : à un arrêt prévu, elle monte le pneu adapté à la piste (plus d'intermédiaires neufs sur une piste sèche). Les pneus imposés par vos ordres sont respectés.
 - Mesure : voitures de l'IA coincées 8 tours ou plus en pneus de pluie sur le sec : 200 → 3 sur 77 courses avec averse.
 - Radar des qualifications : plus de fausse alerte de pluie sur une séance sèche (avant, environ une fois sur 9 par pilote, le stratège avançait sa première sortie pour rien).
+
+## [Aides du bilan du testeur, version 1.99.33] — 27/12/2026
+
+### Ajouté (D-368, porteur : aides d'écran retenues)
+- Course, fenêtre du stand : avec un aileron abîmé et aucun arrêt prévu, le jeu compare rester en piste jusqu'à l'arrivée et un arrêt exprès.
+- Course, voiture de sécurité : la proposition du stratège dit combien de places l'arrêt fait perdre tout de suite, et sur combien de tours son avis compte les places.
+- Course : « batterie presque vide » reste dans les faits mais ne ralentit plus la course (agir dessus ne rapporte presque rien).
+- Décision en attente « Vous pouvez ajouter X M€ à la voiture cette année » quand le budget de pièces est presque vide alors que le plafond et la trésorerie prévue laissent de la place.
+- Conseil de recherche : avant une réforme, vos projets de recherche en cours comparés à ceux des rivaux.
+
+### Corrigé
+- Fenêtre du stand : « ressort 1er » au lieu de « ressort 1e ».
