@@ -1054,8 +1054,8 @@ export function decisionsConception(monde: Monde, commander: Commander): void {
 
 /**
  * D-242 — IA (et directeur technique délégué) : emplacements consacrés à la recherche selon le moment de la saison (la conception d'abord,
- * puis la voiture suivante), +1 pour une écurie distancée ou une réforme qui entre en vigueur la saison suivante, −1 pour un prétendant
- * avant la fin de saison. Horizon : la réforme à venir (annoncée ou proposée), sinon la saison suivante. Pièce : la plus touchée par la
+ * puis la voiture suivante), +1 pour une écurie distancée ou une réforme qui entre en vigueur la saison suivante (D-368 : plus de −1
+ * pour un prétendant avant la fin de saison). Horizon : la réforme à venir (annoncée ou proposée), sinon la saison suivante. Pièce : la plus touchée par la
  * réforme, sinon au jugement (tirage propre à l'écurie).
  */
 /**
@@ -1070,7 +1070,8 @@ export function rechercheConseillee(monde: Monde, idEcurie: string): { horizon: 
   const force = forceEcurie(monde, idEcurie);
   let cible = R.emplacementsIA[sem < R.semaineMilieu ? 0 : sem < R.semaineFin ? 1 : 2]!;
   if (force <= IA_RECHERCHE.forceDistancee || (futur && futur.debut === monde.date.annee + 1)) cible++;
-  if (force >= IA_RECHERCHE.forcePretendant && sem < R.semaineFin) cible--;
+  // D-368 (porteur, 27/12 : « mesurer puis publier ») : plus d'emplacement de recherche en moins pour une écurie de tête avant la fin de
+  // saison (remise en cause signalée de D-242). Mesure : docs/rapports/recherche-tete-d368/.
   const touche = (t: TypePiece) => (reforme ? PIECES[t].domaines.reduce((a, d) => a + (reforme.intensites[d] ?? 0), 0) : 0);
   const pieces = reforme ? [...TYPES_PIECES].filter((t) => touche(t) > 0).sort((a, b) => touche(b) - touche(a) || (a < b ? -1 : 1)) : [];
   return { horizon: reforme ? reforme.id : 'suivante', ...(reforme ? { reforme } : {}), parPole: Math.max(0, Math.min(emplacements(monde, idEcurie, 'aero'), cible)), pieces }; // D-336 : jamais plus que les emplacements

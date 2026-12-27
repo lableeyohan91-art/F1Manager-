@@ -2517,3 +2517,9 @@ Rien ne change dans la simulation (même monde qu'en 1.88). Format de sauvegarde
 
 ### Corrigé
 - Fenêtre du stand : « ressort 1er » au lieu de « ressort 1e ».
+
+## [Recherche des écuries de tête, version 1.99.34] — 27/12/2026
+
+### Modifié (D-368, porteur : « mesurer puis publier » ; remise en cause signalée de D-242)
+- Une écurie de tête ne perd plus un emplacement de recherche jusqu'à la fin de saison : elle prépare aussi la voiture suivante et la réforme. Le conseil du directeur technique au joueur suit la même règle.
+- Mesure (64 parties × 10 saisons, sans joueur) : séries de 5 titres d'affilée 1 → 4 parties sur 64 (objectif : au plus 16) ; grandes écuries en fin de période 6,9e → 6,5e en moyenne ; la chute des grandes est retardée d'un à deux ans, pas supprimée. Défavorable : un peu moins de champions différents (5,5 → 5,1), petites écuries un peu moins hautes (5,1e → 5,5e).
