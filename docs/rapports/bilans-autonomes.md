@@ -1,5 +1,18 @@
 # Bilans courts du mode autonome (D-353)
 
+## Version 1.99.34 — 27/12/2026 (en ligne)
+
+**Ce qui change** (D-368, « mesurer puis publier ») : une écurie de tête ne perd plus un emplacement de recherche avant la fin de saison
+(le conseil du directeur technique au joueur suit la même règle).
+
+**Mesure** (64 parties × 10 saisons sans joueur, `docs/rapports/recherche-tete-d368/rapport.md`) : séries de 5 titres d'affilée
+1 → 4 sur 64 (objectif ≤ 16 : atteint) ; grandes écuries en 2034-2036 6,87e → 6,54e ; au moins une grande dans le top 3 en 2036 :
+50 % → 69 %. Défavorable : champions différents 5,5 → 5,1 ; petites écuries 5,12e → 5,46e. Effet modeste : la chute des grandes est
+retardée d'un à deux ans, pas supprimée (coût fixe des grandes : à étudier avec le porteur).
+
+**Contrôles** : suite complète 882 sur 882 ; partie sans joueur changée (attendu) : graine 1 `7f24ecebaa488ea9`, graine 7
+`db0c27a0339e4d7b`.
+
 ## Version 1.99.33 — 27/12/2026 (en ligne)
 
 **Ce qui change pour vous** (aides retenues sur le bilan du testeur, D-368)
